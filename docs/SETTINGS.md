@@ -109,6 +109,17 @@ right after a word that takes a noun ("of", "for", "changed"; not after a comma,
 word such as "no" or "ok"), with "it's" next on the bar, and for a typed "its" there "it's" leaves the bar's middle slot. Off,
 swiped and typed words are exactly as in 0.1.28 (`ItsOffGoldenTest`, against outputs recorded from tag v0.1.28;
 docs/AUTOCORRECT.md, swipe/docs/swipe-accuracy.md).
+Right after it come "Fix it's/its-like pairs by the sentence" (`typing.pairs_by_sentence`, `pairs_by_sentence`, on) and "Light
+grammar fixes" (`typing.light_grammar`, `light_grammar`, on), both never dimmed and both for English layouts only. The first
+lets the word right before pick a word of were/we're, well/we'll, ill/I'll, hell/he'll, shell/she'll, id/I'd, lose/loose,
+then/than and affect/effect: a swipe of a pair whose words share their keys goes in as the word asked for ("I think we're",
+"to lose"), and for a typed word the bar offers the word asked for first, never putting it in by itself ("better then" offers
+"than"). The second turns "alot" into "a lot" on space and offers "have" for an "of" typed after should, could, would, must
+or might. Both also drive the spell checker's grammar marks (Android 12 and later: a or an, a small word typed twice, should
+of, a small i, alot, the pairs, and your welcome, their is, me to). Nothing is ever changed in text already written. Off,
+typed and swiped words, the bar and what is learned are exactly as in 0.1.30 (`PairsOffGoldenTest`), and the spell checker's
+answers too (`SpellSentencesOffGoldenTest`), both against outputs recorded from tag v0.1.30 (docs/AUTOCORRECT.md,
+docs/SPELLCHECK.md).
 The Languages screen has, after the language-mix group, a group *Hindi (Latin → देवनागरी)* with two switches that act only on
 that layout, shown only while that layout is in use (search finds them either way; `showsTranslitSwitches`): "Space writes the Devanagari word" (`languages.translit_space`,
 `translit_space`, on; off, a space keeps the Latin word and the Devanagari words are on the strip to tap) and "Swipes write
@@ -301,3 +312,18 @@ The message says how many settings were restored and how many entries of the fil
   does not run then). A privacy switch: a settings file that leaves it out does not change it
   (`SettingsBackup.KEEP_WHEN_MISSING`). A new key with nothing to migrate (`PreferenceCompatibilityTest`). Tested by
   `KaonSpellCheckerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
+
+## Pairs by the sentence and light grammar
+
+| Setting | Screen | Key | Default | Off / 0.1.30 |
+|---|---|---|---|---|
+| Fix it's/its-like pairs by the sentence | Typing, under Pick its or it's by the sentence (`typing.pairs_by_sentence`) | `pairs_by_sentence` | on | off: typed and swiped words, the bar and the spell checker as in 0.1.30 |
+| Light grammar fixes | Typing, under Fix it's/its-like pairs by the sentence (`typing.light_grammar`) | `light_grammar` | on | off: "alot" stays, no "have" offered, no grammar marks from the spell checker, as in 0.1.30 |
+
+- English layouts only; never dimmed. Read by the keyboard with its other settings (`KaonInputMethodService` sets
+  `InputLogic.Config.pairsBySentence` / `lightGrammar`) and by the spell checker on each request (`SpellResources`, so it
+  applies at once). The spell checker's grammar marks are made only on Android 12 and later, where an app can show one
+  (`RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR`); before that its answers are 0.1.30's whatever the switches.
+- New keys with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`). Tested by
+  `ContextFixesTest`, `ContextFixesTypingTest`, `SpellGrammarTest`, `PairsOffGoldenTest`, `SpellSentencesOffGoldenTest`,
+  `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.

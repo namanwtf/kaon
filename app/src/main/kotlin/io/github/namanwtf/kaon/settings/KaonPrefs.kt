@@ -137,6 +137,24 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val ITS_BY_SENTENCE = "its_by_sentence"
 
+        /**
+         * Boolean (after 0.1.30). "Fix it's/its-like pairs by the sentence", on an English layout: where the word right before
+         * says which word of a pair is meant ("I think we're", "you were", "was ill", "your id", "to lose", "is loose", "rather
+         * than", "the effect"), a swiped word goes in as that one with the other next on the bar, and for a typed one the bar
+         * offers it first or keeps the other out of the middle slot; the spell checker underlines the other one in a sentence
+         * ([io.github.namanwtf.kaon.prediction.ContextPairs]). On by default; off, swiped and typed words and the spell checker
+         * are exactly as in 0.1.30.
+         */
+        const val PAIRS_BY_SENTENCE = "pairs_by_sentence"
+
+        /**
+         * Boolean (after 0.1.30). "Light grammar fixes", on an English layout: "alot" becomes "a lot" on space and "have" is
+         * offered for an "of" typed after "should", "could", "would"; the spell checker underlines "a" / "an" before the wrong
+         * sound, a small word typed twice, "should of", a small "i" and "alot" as grammar
+         * ([io.github.namanwtf.kaon.prediction.LightGrammar]). On by default; off, exactly as in 0.1.30.
+         */
+        const val LIGHT_GRAMMAR = "light_grammar"
+
         /** Boolean. Show the suggestion strip. */
         const val SUGGESTIONS = "suggestions"
 
@@ -494,6 +512,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             FIX_APOSTROPHES,
             FIX_APOSTROPHES_SWIPE,
             ITS_BY_SENTENCE,
+            PAIRS_BY_SENTENCE, LIGHT_GRAMMAR,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
             TOOLBAR_ITEMS, TOOLBAR_CLASSIC, GESTURE_TRACKPAD_SELECT,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
@@ -547,6 +566,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val FIX_APOSTROPHES_SWIPE = true
         /** On: "its" or "it's" follows the word before it (off is 0.1.28). */
         const val ITS_BY_SENTENCE = true
+        /** On: the other pairs follow the word before them as well (off is 0.1.30). */
+        const val PAIRS_BY_SENTENCE = true
+        /** On: "alot", "should of", "a" / "an" and the like are fixed or underlined (off is 0.1.30). */
+        const val LIGHT_GRAMMAR = true
 
         /**
          * On: on the bench's tuning split and held-out text it fixes far more slips; false corrections, summed over every
@@ -809,6 +832,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var itsBySentence: Boolean
         get() = prefs.getBoolean(Keys.ITS_BY_SENTENCE, Defaults.ITS_BY_SENTENCE)
         set(v) = put(Keys.ITS_BY_SENTENCE, v)
+
+    /** "Fix it's/its-like pairs by the sentence" under "Pick its or it's by the sentence" ([Keys.PAIRS_BY_SENTENCE]). */
+    var pairsBySentence: Boolean
+        get() = prefs.getBoolean(Keys.PAIRS_BY_SENTENCE, Defaults.PAIRS_BY_SENTENCE)
+        set(v) = put(Keys.PAIRS_BY_SENTENCE, v)
+
+    /** "Light grammar fixes" under "Fix it's/its-like pairs by the sentence" ([Keys.LIGHT_GRAMMAR]). */
+    var lightGrammar: Boolean
+        get() = prefs.getBoolean(Keys.LIGHT_GRAMMAR, Defaults.LIGHT_GRAMMAR)
+        set(v) = put(Keys.LIGHT_GRAMMAR, v)
     var suggestions: Boolean
         get() = prefs.getBoolean(Keys.SUGGESTIONS, Defaults.SUGGESTIONS)
         set(v) = put(Keys.SUGGESTIONS, v)

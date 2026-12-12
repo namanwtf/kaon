@@ -392,6 +392,19 @@ All 35 shipped dictionaries: parse median 1.6 ms (max 2.5), ready (parse, engine
   (0 of 36). Typing: every number of `ApostropheBenchTest` is the same off and on. Decode time the same. Off gives back 0.1.28
   exactly (`ItsOffGoldenTest`, against outputs recorded from tag v0.1.28); swipe/docs/swipe-accuracy.md, "its or it's by the
   sentence (after 0.1.28)".
+* **"Fix it's/its-like pairs by the sentence" and "Light grammar fixes" (on by default after 0.1.30).** The word right before
+  picks a word of were/we're, well/we'll, ill/I'll, hell/he'll, shell/she'll, id/I'd, lose/loose, then/than, affect/effect. On
+  evaluation sentences written before tuning, the rule never asks for the wrong word (0 of 91 tune, 0 of 90 test, 0 of 149 in
+  the corpora); synthetic swipes of the pair words: tune 54.1 to 71.5 % top-1 (201 fixed, 0 broken), test 58.3 to 76.5 % (209
+  / 0), corpora 87.5 to 88.6 % (29 / 0); people's strokes (FUTO) unchanged (test 0 swipes changed). Typed words are never
+  replaced: the word meant is in the middle slot for 48 of 54 test mistakes against 34 in 0.1.30. Light grammar: "alot"
+  becomes "a lot", "have" is offered for "should of" (4 of 4 test), and the spell checker marks a/an, doubled small words,
+  should of, a small i and alot (24 of 24 test mistakes, none of the 3479 corpus sentences marked). Every number of
+  `ApostropheBenchTest` is the same with both off (0.1.30) and on, and of the whole Kaon Bench only English (Common Voice)
+  completion top-1 after 2 letters moved (36.4 to 36.5 %); the cost numbers of that run were all about a quarter higher,
+  dictionary loading and the untouched geometric decoder alike, as other jobs shared the machine. Off gives back 0.1.30 exactly (`PairsOffGoldenTest`,
+  `SpellSentencesOffGoldenTest`, against outputs recorded from tag v0.1.30); docs/AUTOCORRECT.md, "Pairs by the sentence"
+  and "Light grammar".
 * **The sentence context helps swipe a little in English and more in Hinglish** (*Pick swiped words by the sentence*, on by
   default): on the held-out sentences swiped word by word, top-1 goes from 93.2 to 93.3 % (standard noise) and 91.3 to
   91.5 % (sloppy) in English, 89.4 to 90.4 % and 84.7 to 87.2 % in Hinglish, top-3 unchanged or up. It put first 16 and 26
@@ -581,6 +594,9 @@ them on Kaon's keyboard geometry (`RealTraceBench` in the swipe module's tests) 
 | context: right where the column before was wrong / the reverse | - | 62 / 27 | 18 / 4 | 43 / 7 | 18 / 0 |
 | decode CPU p50 / p95 | 1.62 / 1.99 ms | 1.64 / 2.01 ms | 1.62 / 1.99 ms | 1.61 / 1.98 ms | 1.58 / 1.89 ms (0.1.28 in the same run: 1.58 / 1.90) |
 
+  "Fix it's/its-like pairs by the sentence" (after 0.1.30) changes none of these swipes (test split: 0; validation: 1, wrong
+  either way): the strokes' sentences have no apostrophes and almost no "we're", "I'll" or "loose", so its gain is measured on
+  synthetic strokes of hand-written sentences (swipe/docs/swipe-accuracy.md, "Pairs by the sentence").
 * **Where swipe fails on people's strokes**: 3.2 % of the words are not in the dictionary (names mostly: "Wallstreet",
   "Hordaland"), which no swipe can type: without them top-1 is 91.9 %. The misses that are left are mostly a
   different last key (1.6 % of words: "has" / "had", "studied" / "studies", "glass" / "glad"; people's strokes end sloppily: the

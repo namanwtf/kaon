@@ -210,7 +210,78 @@ the same word before as a swipe (none after a comma: "Come on, its" is as before
 ("it'") is left as it is.
 `ApostropheBenchTest` gives the same numbers, to the hundredth, with it off (0.1.28) and on: on every corpus clean and at
 n1, n2, n3, and for the person who leaves out apostrophes (English and Hinglish + English). Only "its" / "it's": the other
-words in the list above stay as they were, as nothing could measure a gain for them.
+words in the list above stay as they were, as nothing could measure a gain for them then; after 0.1.30 most of them have a
+rule of their own, measured on hand-written sentences (next section).
+
+### Pairs by the sentence (after 0.1.30)
+
+Settings, Typing, *Fix it's/its-like pairs by the sentence* (`pairs_by_sentence`, on by default, under *Pick its or it's by
+the sentence*; off is exactly 0.1.30), English layouts only (`ContextPairs`, prediction module). The same idea as "its" /
+"it's", for more pairs: the word right before (spaces only between; nothing after a comma, a full stop or at the start of a
+sentence) says which word of a pair is meant, from fixed lists written down for each word:
+
+| pair | the first is asked for after | the second is asked for after |
+|---|---|---|
+| were / we're | I, you, he, she, it, we, they, there, these, those | think, hope, guess, bet, maybe, hopefully, if, because, cuz, unless, until, once, promise, mean, glad, since |
+| well / we'll | very, pretty, really, quite, too, did, do, done, went, go, played, worked, feel, felt, sing, speak, cook, write, eat, paid, perform, fairly, extremely, perfectly... | the words that start a sentence part above, and when, sure, probably, definitely, then, now, tomorrow, tonight, later, soon, otherwise |
+| ill / I'll | is, was, are, were, be, been, am, it's, he's, she's..., the, a, my, your..., feel, fell, got, became, look, seem, seriously, mentally, critically, terminally, very, quite | think, hope, guess, bet, sure, maybe, hopefully, because, cuz, unless, until, once, promise, then, now |
+| hell / he'll | the forms of "to be", the, a, to, of, in, from, through, bloody, living | think, hope, guess, sure, maybe, if, because..., so, then, now, know (not when, until, unless, once: "when hell freezes over") |
+| shell / she'll | the, a, my, your..., this, egg, sea, outer, hard, turtle, snail, crab, bash, command, empty | as for he'll, with when and until |
+| id / I'd | the, a, my, your..., this, user, email, login, order, student, account, customer, player, ticket, voter, aadhaar... | think, guess, knew, thought, hope, if, when, so, said |
+| lose / loose | to, will, would, could, can, don't, never, might, may, must, should, gonna, wanna, I, you, he, she, we, they, always | the forms of "to be", the, a, my..., too, so, very, came, come, broke, cut, let, hang, set, turned, got, get, fairly, quite, bit, pretty, kinda, of |
+| then / than | and, since, until, till, by, back, just, but, from, even, only | rather, other, more, less, fewer, better, worse, bigger, smaller, older, faster, higher, cheaper, easier, harder, longer, sooner... |
+| affect(s) / effect(s) | will, would, could, can, don't, never, might, may, must, should..., negatively, directly, adversely | the, a, my..., no, side, positive, negative, big, huge, any, greenhouse, domino, butterfly, placebo, ripple, adverse, lasting, overall, same, in, into, take, took... |
+
+The lists were cut where a sentence could go either way: never after an interjection or particle of chat (ok, lol, yeah,
+oh, hey, well, fine, damn: people leave out the comma after them, "ok we'll see", "oh we'll", "hey were you there"),
+never "when were you born", "they sure were", "they probably were", "he is probably ill", "if ill, stay home", "they mean
+well", "as we'll see", "I feel so ill", "let it loose", "not loose", "people I know were there", "the man who we're
+meeting", "when hell freezes over" (all pinned in `ContextFixesTest`). to/too was left out (the word before cannot tell
+"I want to" from "me too"), and your/you're and their/there/they're need the word after, so only the spell checker has them
+(below); cant/can't and wont/won't were already fixed by *Fix missing apostrophes*.
+
+What it does:
+
+- **A swipe** of a pair whose two words a stroke cannot tell apart (the apostrophe twins and lose/loose, whose doubled letter is
+  one key) goes in as the word asked for, with the other next on the bar, where the decoder found both
+  (`ContextPairs.reorder`, from `InputLogic.onSwipeWords` through `SuggestionProvider.swipePairs`, after the "its" rule).
+- **A typed word** is never replaced by its other word. Typed as the other word ("better then", "I would rather loose",
+  "it will effect"), the word asked for is offered first, in the middle slot; typed as the word asked for ("you were"), the
+  other word leaves the middle slot (0.1.30 offered "we're" first after any word); a slip the bar corrects into a word of a
+  pair is corrected into the one asked for where the bar has both.
+
+Measured on evaluation sentences written before any tuning (`prediction/src/test/resources/bench/context_pairs_en.txt`: chat
+and prose using both words of every pair, a tune and a test half) and on every English sentence of the repository's corpora
+(3479), the rule never asks for the wrong word: tune 0 of 91 pair words after a word, test 0 of 90, corpora 0 of 149
+(`ContextFixesBench`; it asks for the right one for 62, 63 and 98 of them and says nothing for the rest). Synthetic swipes
+of the same sentences (bundled model, sentence context, `PairsSwipeBench`): tune top-1 of the pair words 54.1 to 71.5 %
+(201 swipes fixed, none broken), test 58.3 to 76.5 % (209 / 0), corpora 87.5 to 88.6 % (29 / 0). People's strokes (FUTO,
+Wikipedia-like sentences with the apostrophes taken out, so almost no contractions): on the test split no swipe changed (top-1 with context 89.7 % either way), on the validation split one, wrong either way ("member I'd" for "member of" became "member id"); decode time the same (p95 2.40 against 2.39 ms). Typed with exact taps
+(`ContextTypingBench`, every pair word of the sentences typed after the sentence before it, once as written and once as its
+other word or without its apostrophe): what a space puts in is the same as 0.1.30 for every word, and the word meant is in
+the middle slot for 53 of 58 such mistakes against 37 in 0.1.30 (tune), 48 of 54 against 34 (test) and 50 of 64 against 17 (corpora): the gain is then/than, lose/loose and affect/effect, as 0.1.30 already offered the apostrophe twins first.
+
+### Light grammar (after 0.1.30)
+
+Settings, Typing, *Light grammar fixes* (`light_grammar`, on by default; off is exactly 0.1.30), English layouts only
+(`LightGrammar`, prediction module). The keyboard has no safe way to change a word already put in, so while typing it does
+only what the word being typed allows:
+
+- "alot" becomes "a lot" on space (a backspace right after takes it back, as for any correction; "a" and "lot" are learned,
+  never "alot"); where you taught "alot" as a word of your own, or took this back before, it is only offered.
+- an "of" typed after should, could, would, must or might ("should of") has "have" offered first in the middle slot, never
+  put in by itself ("I could of course").
+
+The rest is for the spell checker (below), which marks a whole sentence: "a" or "an" before the wrong sound ("a apple", "an
+great day"; "an hour", "an honest", "a university", "a one-time", "a euro"; never before a word in capitals, a letter, a
+number, a word in "h" or "x" other than hour/honest/honour/heir, a word the dictionary lacks, nor after plan, vitamin, type,
+grade, part...: "Plan A", "vitamin a"), a small word typed twice ("the the", "to to"; not "that that", "had had", nor "in
+in-house"), "should of", a small "i" before a word ("i think"; not "for i in", "int i", "part i"), and "alot".
+On the grammar evaluation sentences (`bench/grammar_en.txt`, written before tuning): tune 22 of 22 mistakes found, test 24 of
+24, and no change to any of the right sentences next to them (0 of 42, 0 of 44) nor to any sentence of the corpora (0 of
+2876 written with their capitals, 0 of 603 written in small letters on purpose, there without the small-i rule). Typed with
+exact taps (`ContextTypingBench`): "have" is in the middle slot for every "should of" (3 of 3 tune, 4 of 4 test; 0.1.30
+none), "alot" becomes "a lot", and no right sentence is typed differently from 0.1.30.
 
 ## Outside the keyboard: Android's spell checker
 
@@ -332,6 +403,11 @@ three).
   corrected.
 * German compounds stay the hardest case (21 % of words wrong at n2 after correction).
 * The learned shapes follow *Learn how you type*: with it off, every key has the same plain shape.
+* The pairs and the light grammar look only at the word right before (and, in the spell checker, the word after): a
+  sentence start, a comma or a word that is in no list leaves the pair as typed. The keyboard never changes a word already
+  put in, so "a apple" and "the the" are only marked by the spell checker, and only on Android 12 and later. People's strokes
+  (FUTO) hold almost no contractions, so the swipe gain is measured on synthetic strokes of hand-written and repository
+  sentences; to/too, your/you're and their/there are not judged while typing.
 
 ## What to check on a real phone
 

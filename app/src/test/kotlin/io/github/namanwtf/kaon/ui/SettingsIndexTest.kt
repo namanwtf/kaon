@@ -201,6 +201,20 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun confusedWordsAndGrammarFindTheirSwitches() {
+        for (q in listOf("we're or were", "then or than", "lose or loose", "affect or effect", "confused words")) {
+            assertEquals("typing.pairs_by_sentence", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("light grammar", "a or an", "should of", "alot", "doubled word")) {
+            assertEquals("typing.light_grammar", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("grammar").any { it.item.id == "typing.light_grammar" }, titles("grammar").toString())
+        // the words that found its or it's before still find it first
+        assertEquals("typing.its_by_sentence", index().search("its or it's").firstOrNull()?.item?.id, titles("its or it's").toString())
+        assertEquals("typing.fix_apostrophes", index().search("apostrophe").firstOrNull()?.item?.id, titles("apostrophe").toString())
+    }
+
+    @Test
     fun shortSwipedWordsFindTheShortWordsSwitch() {
         for (q in listOf("short words", "better short words", "short swiped words")) {
             assertEquals("gestures.swipe_short_words", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")

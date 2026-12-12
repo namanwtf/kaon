@@ -135,6 +135,19 @@ class InputLogic(
         var twinsBySentence = false
 
         /**
+         * "Fix it's/its-like pairs by the sentence" (`KaonPrefs.Keys.PAIRS_BY_SENTENCE`): on an English layout, a swiped word of a
+         * pair goes in as the one the word right before asks for ("I think we're", "was ill", "to lose";
+         * [SuggestionProvider.swipePairs]), and for a typed one the bar follows the same rule. Off gives the behaviour of 0.1.30.
+         */
+        var pairsBySentence = false
+
+        /**
+         * "Light grammar fixes" (`KaonPrefs.Keys.LIGHT_GRAMMAR`): on an English layout "alot" becomes "a lot" on space, and an
+         * "of" typed after "should", "could", "would" has "have" offered first. Off gives the behaviour of 0.1.30.
+         */
+        var lightGrammar = false
+
+        /**
          * On "Hindi (Latin to Devanagari)" ([Transliteration]) only: a space writes the Devanagari word of the Latin word typed
          * (`KaonPrefs.Keys.TRANSLIT_SPACE`), in place of [autoCorrect], which the layout does not read. Off: the Latin word stays
          * as typed and the Devanagari words are on the strip to tap. Every other layout ignores it.
@@ -863,9 +876,15 @@ class InputLogic(
             } else {
                 words
             }
-            val swipedBest = ordered.first()
+            // "Fix it's/its-like pairs by the sentence": "were" after "I think" goes in as "we're", the decoder's choice on the strip
+            val paired = if (config.pairsBySentence && !Transliteration.isLayout(languageId)) {
+                provider.swipePairs(ordered, adjacentWord(before), languageId).ifEmpty { ordered }
+            } else {
+                ordered
+            }
+            val swipedBest = paired.first()
             // "Fix missing apostrophes" for swiped words: "im" becomes "I'm" with "im" second on the strip, "its" stays with "it's"
-            val shown = if (fixing) swipeApostrophes(wide, before, ordered) else ordered
+            val shown = if (fixing) swipeApostrophes(wide, before, paired) else paired
             val word = shown.first()
             ed.commitText("$word ")
             lastSwipe = SwipeCommit(word, fix = if (word != swipedBest) SwipeFix(swipedBest, word) else null)
@@ -931,6 +950,19 @@ class InputLogic(
         if (end == 0 || !Character.isLetter(before[end - 1])) return null
         return TextUtil.previousWords(before.subSequence(0, end), 0, 1).lastOrNull()
     }
+
+    /** True if [text] is the "a lot" that "Light grammar fixes" puts in for "alot" (only with the setting on). */
+    private fun isALot(text: String): Boolean = config.lightGrammar && (text == "a lot" || text == "A lot")
+
+    /** Learns "a lot" ([isALot]) as the words "a" and "lot", the first after [previous], as if typed one by one. */
+    private fun learnALot(text: String, previous: String?) {
+        val a = text.substringBefore(' ')
+        provider.onWordCommitted(a, previous, languageId)
+        provider.onWordCommitted("lot", a, languageId)
+    }
+
+    /** A rule that reads the word right before the one typed is on: "its or it's", the pairs or the light grammar. */
+    private fun byWordBefore(): Boolean = config.twinsBySentence || config.pairsBySentence || config.lightGrammar
 
     /** "Fix missing apostrophes" and its "Also for swiped words" are both on, and the layout is not "Hindi (Latin to Devanagari)". */
     private fun swipeFixes(): Boolean = config.fixApostrophes && config.fixApostrophesSwipe && !Transliteration.isLayout(languageId)
@@ -1626,7 +1658,11 @@ class InputLogic(
         spaceAutoInserted = spaceWanted && smartText
         pendingSpaceAfter = null
         lastSpaceAt = NEVER // an auto space does not start a double space (see onSpace)
-        if (learns) {
+        if (learns && isALot(text)) {
+            // "a lot" for "alot" ("Light grammar fixes"): its two words are learned, never a word with a space or a fix into one
+            learnALot(text, previous)
+            handFixes.take()
+        } else if (learns) {
             provider.onWordCommitted(text, previous, languageId)
             if (picked) provider.onSuggestionPicked(text, previous, languageId)
             // a word of the bar in place of the typed one (or of the one being fixed) is a fix by hand
@@ -1996,10 +2032,10 @@ class InputLogic(
         if (learns && !composingFragment) {
             // the user undid a correction and then kept the word as typed: only now is it a word they chose
             if (rejected != null && out == rejected && rejectedAs != null) provider.onAutoCorrectRejected(rejected, rejectedAs, languageId)
-            provider.onWordCommitted(out, previous, languageId)
+            if (isALot(out)) learnALot(out, previous) else provider.onWordCommitted(out, previous, languageId)
             // the word replaces one the user is fixing by hand (backspaced into, undone or deleted)
             val fixed = handFixes.take()
-            if (fixed != null && fixed != out && ownCorrections && !composingGlued) {
+            if (fixed != null && fixed != out && ownCorrections && !composingGlued && !isALot(out)) {
                 provider.onWordFixed(fixed, out, previous, viaBar = false, languageId, committed = handFixes.takenCommitted)
             }
             // a word an emoji finished ("birthd" to "birthday") counts as a picked suggestion, not as a correction
@@ -2078,7 +2114,7 @@ class InputLogic(
                 TextUtil.previousWords(before, typed.length, 2)
             }
             // the same word before as a swipe reads: none after a comma, a full stop or any other mark ("Come on, itz")
-            adjacent = if (config.twinsBySentence) adjacentWord(before.subSequence(0, (before.length - typed.length).coerceAtLeast(0))) else null
+            adjacent = if (byWordBefore()) adjacentWord(before.subSequence(0, (before.length - typed.length).coerceAtLeast(0))) else null
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
@@ -2110,7 +2146,9 @@ class InputLogic(
             mixLanguages = config.mixLanguages,
             fixApostrophes = config.fixApostrophes,
             twinsBySentence = config.twinsBySentence,
-            adjacentWord = if (config.twinsBySentence) adjacent else null,
+            adjacentWord = if (byWordBefore()) adjacent else null,
+            pairsBySentence = config.pairsBySentence,
+            lightGrammar = config.lightGrammar,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }

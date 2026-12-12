@@ -456,6 +456,9 @@ class KdicSuggestionProvider(
         // "Pick its or it's by the sentence" (English only): after "of", "it's" leaves the middle slot for a typed "its"; the word
         // right before only (none after a comma: "Come on, itz"), as for a swipe
         if (request.twinsBySentence && head.isEmpty()) prediction = engine.withTwinsBySentence(prediction, request.adjacentWord)
+        // "Fix it's/its-like pairs by the sentence" and "Light grammar fixes" (English only), by the word right before, as above
+        if (request.pairsBySentence && head.isEmpty()) prediction = engine.withSentencePairs(prediction, request.adjacentWord)
+        if (request.lightGrammar && head.isEmpty()) prediction = engine.withLightGrammar(prediction, request.adjacentWord)
         // the user's typing habits: their own corrections, and shorthand left as typed with its full forms offered
         val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
         if (forms != null || request.learnCorrections) {
@@ -613,6 +616,16 @@ class KdicSuggestionProvider(
         return a.engine.swipeTwins(words, previous)
     }
 
+    /**
+     * "Fix it's/its-like pairs by the sentence" for a swiped word, by the layout's language (English only: its engine says so);
+     * [words] unchanged while the dictionary is not loaded or for any other language. Reads nothing the user taught.
+     */
+    override fun swipePairs(words: List<String>, previous: String?, languageId: String): List<String> {
+        if (words.size < 2 || previous == null) return words
+        val a = (if (loadOnCaller) ensure(languageId) else ready(languageId)) ?: return words
+        return a.engine.swipePairs(words, previous)
+    }
+
     /** The engine of the layout's language that the request's "Careful auto-correct" asks for. */
     private fun engineOf(a: Active, careful: Boolean) = if (careful) a.engine else a.plain
 
@@ -691,6 +704,11 @@ class KdicSuggestionProvider(
         }
         // "Pick its or it's by the sentence", by the layout's language (English only)
         if (request.twinsBySentence && head.isEmpty()) prediction = lead.withTwinsBySentence(prediction, request.adjacentWord)
+        // the pairs and the light grammar, by the layout's language (English only), while the sentence is most likely in it
+        if (head.isEmpty() && top == 0) {
+            if (request.pairsBySentence) prediction = lead.withSentencePairs(prediction, request.adjacentWord)
+            if (request.lightGrammar) prediction = lead.withLightGrammar(prediction, request.adjacentWord)
+        }
         if (forms != null || request.learnCorrections) {
             val visible = if (max >= 2) max - 1 else max
             prediction = if (head.isEmpty()) {

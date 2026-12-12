@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.KeyNeighbours
 import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.prediction.PredictionEngine
+import io.github.namanwtf.kaon.prediction.SentenceCheck
 import io.github.namanwtf.kaon.prediction.SuggestionKind
 
 /**
@@ -18,7 +19,7 @@ import io.github.namanwtf.kaon.prediction.SuggestionKind
  */
 class SpellLexicon(
     val language: String,
-    main: KdicDictionary,
+    private val main: KdicDictionary,
     others: List<KdicDictionary> = emptyList(),
     neighbours: KeyNeighbours = KeyNeighbours.NONE,
     /**
@@ -43,6 +44,12 @@ class SpellLexicon(
         if (forms(w).any { engine.isValidWord(it) }) return true
         val l = learned ?: return false
         return forms(w).any { runCatching { l(it) }.getOrDefault(false) }
+    }
+
+    /** True if [word] (any case) is a word of the shipped dictionary of [language] itself: never a learned word. */
+    fun isDictionaryWord(word: String): Boolean {
+        val w = word.replace('’', '\'')
+        return main.contains(w.lowercase(main.locale)) || main.contains(w)
     }
 
     /** [w], then the word after an elided article ("homme" in "l'homme"), then the name before a possessive ("John"). */
@@ -96,6 +103,21 @@ interface SpellLexicons {
      * dictionary cannot be read.
      */
     fun lexicon(plan: SpellLanguages.Plan): SpellLexicon?
+
+    /**
+     * Which sentence checks are on: "Fix it's/its-like pairs by the sentence" and "Light grammar fixes" ([SentenceCheck]).
+     * Neither (the default, and both settings off) is the spell checker of 0.1.30.
+     */
+    fun sentenceChecks(): SentenceChecks = SentenceChecks.NONE
+}
+
+/** The sentence checks the spell checker makes ([SentenceCheck]): the pairs by the sentence, the light grammar. */
+data class SentenceChecks(val pairs: Boolean, val grammar: Boolean) {
+    val any: Boolean get() = pairs || grammar
+
+    companion object {
+        val NONE = SentenceChecks(pairs = false, grammar = false)
+    }
 }
 
 /**
@@ -115,6 +137,11 @@ class KaonSpellChecker(
     private val limits: Limits = Limits(),
     /** A clock in nanoseconds, for [Limits.timeBudgetMs]. */
     private val nanoTime: () -> Long = System::nanoTime,
+    /**
+     * Whether the app side can show a grammar mistake (Android 12 and later: `RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR`). False:
+     * the sentence checks are never made, whatever the settings, and the answers are those of 0.1.30.
+     */
+    private val grammarShown: Boolean = false,
 ) {
     /** The caps on one call. */
     class Limits(
@@ -133,12 +160,15 @@ class KaonSpellChecker(
         val timeBudgetMs: Long = 150,
     )
 
-    /** The answer for one word: [Verdict.UNKNOWN] (not checked), [Verdict.KNOWN], or [Verdict.TYPO] with [suggestions]. */
+    /**
+     * The answer for one word: [Verdict.UNKNOWN] (not checked), [Verdict.KNOWN], [Verdict.TYPO] with [suggestions], or
+     * [Verdict.GRAMMAR] with what should stand there ([suggestions], one, recommended).
+     */
     class Answer(val verdict: Verdict, val suggestions: List<String> = emptyList(), val recommended: Boolean = false) {
         override fun toString(): String = "$verdict$suggestions${if (recommended) "!" else ""}"
     }
 
-    enum class Verdict { UNKNOWN, KNOWN, TYPO }
+    enum class Verdict { UNKNOWN, KNOWN, TYPO, GRAMMAR }
 
     /** One word of a sentence and its answer: the characters [start] to [start] + [length] of the text. */
     class Placed(val start: Int, val length: Int, val answer: Answer)
@@ -200,9 +230,11 @@ class KaonSpellChecker(
         val budget = Budget(cancelled)
         val session = SpellLanguages.ofLocale(locale)
         val enabled = lexicons.enabledLanguages()
+        val checks = if (grammarShown) lexicons.sentenceChecks() else SentenceChecks.NONE
         return texts.map { full ->
             val text = if (full.length > limits.maxTextLength) full.substring(0, limits.maxTextLength) else full
             val out = ArrayList<Placed>()
+            val tokens = ArrayList<SpellToken>()
             var previous: SpellToken? = null
             for (t in SpellText.tokens(text, max = limits.maxWords)) {
                 if (!budget.mayLook()) break
@@ -210,10 +242,43 @@ class KaonSpellChecker(
                 val before = previous?.takeIf { !sentenceStart && it.checked }?.text
                 val answer = if (!t.checked) Answer(Verdict.UNKNOWN) else answer(t.text, before, sentenceStart, session, enabled, max, budget)
                 out += Placed(t.start, t.end - t.start, answer)
+                tokens += t
                 previous = t
             }
-            out
+            if (checks.any && !cancelled()) withSentenceChecks(text, tokens, out, session, enabled, checks) else out
         }
+    }
+
+    /**
+     * [placed] (the answers for [tokens] of [text], one each) with the mistakes of [SentenceCheck] marked as grammar: an English
+     * text only (the session's language for the Latin alphabet), and only words that are not typos already. A small word typed
+     * twice is one answer for both words ("the the" -> "the"). Reads the shipped English dictionary, never anything learned.
+     */
+    private fun withSentenceChecks(
+        text: String, tokens: List<SpellToken>, placed: List<Placed>, session: String?, enabled: List<String>, checks: SentenceChecks,
+    ): List<Placed> {
+        val plan = SpellLanguages.plan(session, LATIN, enabled) ?: return placed
+        if (!PredictionApplies.english(plan.main)) return placed
+        val lexicon = lexicons.lexicon(plan) ?: return placed
+        val words = ArrayList<SentenceCheck.Word>(tokens.size)
+        for ((i, t) in tokens.withIndex()) {
+            val joined = i > 0 && t.start > tokens[i - 1].end && (tokens[i - 1].end until t.start).all { text[it] == ' ' }
+            words += SentenceCheck.Word(t.text, t.start, t.end, joined)
+        }
+        val found = SentenceCheck.check(text, words, lexicon::isDictionaryWord, checks.pairs, checks.grammar)
+        if (found.isEmpty()) return placed
+        val out = ArrayList<Placed>(placed.size)
+        var k = 0
+        for (f in found) {
+            // a typo stays a typo: a word not in the dictionary is not judged as grammar
+            if ((f.from..f.to).any { placed[it].answer.verdict == Verdict.TYPO }) continue
+            while (k < f.from) out += placed[k++]
+            val start = tokens[f.from].start
+            out += Placed(start, tokens[f.to].end - start, Answer(Verdict.GRAMMAR, listOf(f.replacement), recommended = true))
+            k = f.to + 1
+        }
+        while (k < placed.size) out += placed[k++]
+        return out
     }
 
     private fun answer(
@@ -240,5 +305,11 @@ class KaonSpellChecker(
 
     private companion object {
         const val SENTENCE_END = ".!?…।؟。"
+        const val LATIN = "latn"
+    }
+
+    /** The languages the sentence checks are for. */
+    private object PredictionApplies {
+        fun english(language: String): Boolean = io.github.namanwtf.kaon.prediction.ContextPairs.applies(language)
     }
 }

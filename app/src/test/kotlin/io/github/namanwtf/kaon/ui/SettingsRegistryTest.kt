@@ -258,6 +258,25 @@ class SettingsRegistryTest {
         assertEquals(typing.indexOf("typing.fix_apostrophes_swipe") + 1, typing.indexOf("typing.its_by_sentence"), "$typing")
     }
 
+    @Test
+    fun thePairsAndGrammarSwitchesAreTypingSwitchesRightAfterItsOrIts() {
+        val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
+        for ((id, key) in listOf("typing.pairs_by_sentence" to KaonPrefs.Keys.PAIRS_BY_SENTENCE, "typing.light_grammar" to KaonPrefs.Keys.LIGHT_GRAMMAR)) {
+            val e = assertNotNull(SettingsRegistry.byId(id), "$id is gone from the registry")
+            assertEquals(key, e.prefKey)
+            assertEquals(Route.TYPING, e.route)
+            assertEquals(SettingEntry.Kind.SETTING, e.kind)
+            val summary = context.getString(assertNotNull(e.summary))
+            assertTrue("0.1.30" in summary, "the description says what off does: $summary")
+            assertTrue("spell checker" in summary, "and that the spell checker follows it: $summary")
+        }
+        assertTrue("we're" in context.getString(SettingsRegistry.byId("typing.pairs_by_sentence")!!.summary!!))
+        assertTrue("a lot" in context.getString(SettingsRegistry.byId("typing.light_grammar")!!.summary!!))
+        // right under "Pick its or it's by the sentence", in this order
+        assertEquals(typing.indexOf("typing.its_by_sentence") + 1, typing.indexOf("typing.pairs_by_sentence"), "$typing")
+        assertEquals(typing.indexOf("typing.pairs_by_sentence") + 1, typing.indexOf("typing.light_grammar"), "$typing")
+    }
+
     // ---- the registry files ----
 
     private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()

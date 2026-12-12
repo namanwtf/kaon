@@ -1,0 +1,2116 @@
+plain||T:were  || T:were  || were  || you not going
+plain||T:were  || learned || 0 0 []
+plain||T:well  || T:well  || well  || as done known
+plain||T:well  || learned || 0 0 []
+plain||T:ill  || T:ill  || ill  || and health be
+plain||T:ill  || learned || 0 0 []
+plain||T:hell  || T:hell  || hell  || of is out
+plain||T:hell  || learned || 0 0 []
+plain||T:shell  || T:shell  || shell  || and script of
+plain||T:shell  || learned || 0 0 []
+plain||T:id  || T:id  || id  || and of for
+plain||T:id  || learned || 0 0 []
+plain||T:lose  || T:lose  || lose  || weight the their
+plain||T:lose  || learned || 0 0 []
+plain||T:loose  || T:loose  || loose  || and in ends
+plain||T:loose  || learned || 0 0 []
+plain||T:then  || T:then  || then  || the you it
+plain||T:then  || learned || 0 0 []
+plain||T:than  || T:than  || than  || the a one
+plain||T:than  || learned || 0 0 []
+plain||T:affect  || T:affect  || affect  || the your their
+plain||T:affect  || learned || 0 0 []
+plain||T:effect  || T:effect  || effect  || of on is
+plain||T:effect  || learned || 0 0 []
+plain||T:alot  || T:alot  || alot  || the a of
+plain||T:alot  || learned || 0 0 []
+plain||T:Alot  || T:Alot  || Alot  || the a of
+plain||T:Alot  || learned || 0 0 []
+plain||T:of  || T:of  || of  || the course a
+plain||T:of  || learned || 0 0 []
+plain||T:were || T:were || were || were we're weren't
+plain||T:were || learned || 0 0 []
+plain||T:wel  || T:wel  || wel  || the a of
+plain||T:wel  || learned || 0 0 []
+plain||T:thn  || T:thn  || thn  || the a of
+plain||T:thn  || learned || 0 0 []
+plain||T:were < || T:were < || were || were we're weren't
+plain||T:were < || learned || 0 0 []
+plain||T:alot < || T:alot < || alot || alot lot alto
+plain||T:alot < || learned || 0 0 []
+plain||S:were,we're,wee || S:were,we're,wee || were  || were we're wee
+plain||S:were,we're,wee || learned || 0 0 []
+plain||S:well,we'll,wel || S:well,we'll,wel || well  || well we'll wel
+plain||S:well,we'll,wel || learned || 0 0 []
+plain||S:ill,I'll,i'll || S:ill,I'll,i'll || ill  || ill I'll i'll
+plain||S:ill,I'll,i'll || learned || 0 0 []
+plain||S:lose,loose,love || S:lose,loose,love || lose  || lose loose love
+plain||S:lose,loose,love || learned || 0 0 []
+plain||S:loose,lose,goose || S:loose,lose,goose || loose  || loose lose goose
+plain||S:loose,lose,goose || learned || 0 0 []
+plain||S:id,I'd,is || S:id,I'd,is || id  || id I'd is
+plain||S:id,I'd,is || learned || 0 0 []
+plain||S:hell,he'll,help || S:hell,he'll,help || hell  || hell he'll help
+plain||S:hell,he'll,help || learned || 0 0 []
+plain||S:shell,she'll,shall || S:shell,she'll,shall || shell  || shell she'll shall
+plain||S:shell,she'll,shall || learned || 0 0 []
+plain||S:then,than,them || S:then,than,them || then  || then than them
+plain||S:then,than,them || learned || 0 0 []
+plain|we |T:were  || T:we  || we  || are have will
+plain|we |T:were  || T:were  || we were  || you not going
+plain|we |T:were  || learned || 0 0 []
+plain|we |T:well  || T:we  || we  || are have will
+plain|we |T:well  || T:well  || we well  || as done known
+plain|we |T:well  || learned || 0 0 []
+plain|we |T:ill  || T:we  || we  || are have will
+plain|we |T:ill  || T:ill  || we ill  || and health be
+plain|we |T:ill  || learned || 0 0 []
+plain|we |T:hell  || T:we  || we  || are have will
+plain|we |T:hell  || T:hell  || we hell  || of is out
+plain|we |T:hell  || learned || 0 0 []
+plain|we |T:shell  || T:we  || we  || are have will
+plain|we |T:shell  || T:shell  || we shell  || and script of
+plain|we |T:shell  || learned || 0 0 []
+plain|we |T:id  || T:we  || we  || are have will
+plain|we |T:id  || T:id  || we id  || and of for
+plain|we |T:id  || learned || 0 0 []
+plain|we |T:lose  || T:we  || we  || are have will
+plain|we |T:lose  || T:lose  || we lose  || weight the their
+plain|we |T:lose  || learned || 0 0 []
+plain|we |T:loose  || T:we  || we  || are have will
+plain|we |T:loose  || T:loose  || we loose  || and in ends
+plain|we |T:loose  || learned || 0 0 []
+plain|we |T:then  || T:we  || we  || are have will
+plain|we |T:then  || T:then  || we then  || the you it
+plain|we |T:then  || learned || 0 0 []
+plain|we |T:than  || T:we  || we  || are have will
+plain|we |T:than  || T:than  || we than  || the a one
+plain|we |T:than  || learned || 0 0 []
+plain|we |T:affect  || T:we  || we  || are have will
+plain|we |T:affect  || T:affect  || we affect  || the your their
+plain|we |T:affect  || learned || 0 0 []
+plain|we |T:effect  || T:we  || we  || are have will
+plain|we |T:effect  || T:effect  || we effect  || of on is
+plain|we |T:effect  || learned || 0 0 []
+plain|we |T:alot  || T:we  || we  || are have will
+plain|we |T:alot  || T:alot  || we alot  || the a of
+plain|we |T:alot  || learned || 0 0 []
+plain|we |T:Alot  || T:we  || we  || are have will
+plain|we |T:Alot  || T:Alot  || we Alot  || the a of
+plain|we |T:Alot  || learned || 0 0 []
+plain|we |T:of  || T:we  || we  || are have will
+plain|we |T:of  || T:of  || we of  || the course a
+plain|we |T:of  || learned || 0 0 []
+plain|we |T:were || T:we  || we  || are have will
+plain|we |T:were || T:were || we were || were we're weren't
+plain|we |T:were || learned || 0 0 []
+plain|we |T:wel  || T:we  || we  || are have will
+plain|we |T:wel  || T:wel  || we wel  || the a of
+plain|we |T:wel  || learned || 0 0 []
+plain|we |T:thn  || T:we  || we  || are have will
+plain|we |T:thn  || T:thn  || we thn  || the a of
+plain|we |T:thn  || learned || 0 0 []
+plain|we |T:were < || T:we  || we  || are have will
+plain|we |T:were < || T:were < || we were || were we're weren't
+plain|we |T:were < || learned || 0 0 []
+plain|we |T:alot < || T:we  || we  || are have will
+plain|we |T:alot < || T:alot < || we alot || alot lot alto
+plain|we |T:alot < || learned || 0 0 []
+plain|we |S:were,we're,wee || T:we  || we  || are have will
+plain|we |S:were,we're,wee || S:were,we're,wee || we were  || were we're wee
+plain|we |S:were,we're,wee || learned || 0 0 []
+plain|we |S:well,we'll,wel || T:we  || we  || are have will
+plain|we |S:well,we'll,wel || S:well,we'll,wel || we well  || well we'll wel
+plain|we |S:well,we'll,wel || learned || 0 0 []
+plain|we |S:ill,I'll,i'll || T:we  || we  || are have will
+plain|we |S:ill,I'll,i'll || S:ill,I'll,i'll || we ill  || ill I'll i'll
+plain|we |S:ill,I'll,i'll || learned || 0 0 []
+plain|we |S:lose,loose,love || T:we  || we  || are have will
+plain|we |S:lose,loose,love || S:lose,loose,love || we lose  || lose loose love
+plain|we |S:lose,loose,love || learned || 0 0 []
+plain|we |S:loose,lose,goose || T:we  || we  || are have will
+plain|we |S:loose,lose,goose || S:loose,lose,goose || we loose  || loose lose goose
+plain|we |S:loose,lose,goose || learned || 0 0 []
+plain|we |S:id,I'd,is || T:we  || we  || are have will
+plain|we |S:id,I'd,is || S:id,I'd,is || we id  || id I'd is
+plain|we |S:id,I'd,is || learned || 0 0 []
+plain|we |S:hell,he'll,help || T:we  || we  || are have will
+plain|we |S:hell,he'll,help || S:hell,he'll,help || we hell  || hell he'll help
+plain|we |S:hell,he'll,help || learned || 0 0 []
+plain|we |S:shell,she'll,shall || T:we  || we  || are have will
+plain|we |S:shell,she'll,shall || S:shell,she'll,shall || we shell  || shell she'll shall
+plain|we |S:shell,she'll,shall || learned || 0 0 []
+plain|we |S:then,than,them || T:we  || we  || are have will
+plain|we |S:then,than,them || S:then,than,them || we then  || then than them
+plain|we |S:then,than,them || learned || 0 0 []
+plain|I think |T:were  || T:I think  || I think  || that it of
+plain|I think |T:were  || T:were  || I think were  || you not going
+plain|I think |T:were  || learned || 0 0 []
+plain|I think |T:well  || T:I think  || I think  || that it of
+plain|I think |T:well  || T:well  || I think well  || as done known
+plain|I think |T:well  || learned || 0 0 []
+plain|I think |T:ill  || T:I think  || I think  || that it of
+plain|I think |T:ill  || T:ill  || I think ill  || and health be
+plain|I think |T:ill  || learned || 0 0 []
+plain|I think |T:hell  || T:I think  || I think  || that it of
+plain|I think |T:hell  || T:hell  || I think hell  || of is out
+plain|I think |T:hell  || learned || 0 0 []
+plain|I think |T:shell  || T:I think  || I think  || that it of
+plain|I think |T:shell  || T:shell  || I think shell  || and script of
+plain|I think |T:shell  || learned || 0 0 []
+plain|I think |T:id  || T:I think  || I think  || that it of
+plain|I think |T:id  || T:id  || I think id  || and of for
+plain|I think |T:id  || learned || 0 0 []
+plain|I think |T:lose  || T:I think  || I think  || that it of
+plain|I think |T:lose  || T:lose  || I think lose  || weight the their
+plain|I think |T:lose  || learned || 0 0 []
+plain|I think |T:loose  || T:I think  || I think  || that it of
+plain|I think |T:loose  || T:loose  || I think loose  || and in ends
+plain|I think |T:loose  || learned || 0 0 []
+plain|I think |T:then  || T:I think  || I think  || that it of
+plain|I think |T:then  || T:then  || I think then  || the you it
+plain|I think |T:then  || learned || 0 0 []
+plain|I think |T:than  || T:I think  || I think  || that it of
+plain|I think |T:than  || T:than  || I think than  || the a one
+plain|I think |T:than  || learned || 0 0 []
+plain|I think |T:affect  || T:I think  || I think  || that it of
+plain|I think |T:affect  || T:affect  || I think affect  || the your their
+plain|I think |T:affect  || learned || 0 0 []
+plain|I think |T:effect  || T:I think  || I think  || that it of
+plain|I think |T:effect  || T:effect  || I think effect  || of on is
+plain|I think |T:effect  || learned || 0 0 []
+plain|I think |T:alot  || T:I think  || I think  || that it of
+plain|I think |T:alot  || T:alot  || I think alot  || the a of
+plain|I think |T:alot  || learned || 0 0 []
+plain|I think |T:Alot  || T:I think  || I think  || that it of
+plain|I think |T:Alot  || T:Alot  || I think Alot  || the a of
+plain|I think |T:Alot  || learned || 0 0 []
+plain|I think |T:of  || T:I think  || I think  || that it of
+plain|I think |T:of  || T:of  || I think of  || the course a
+plain|I think |T:of  || learned || 0 0 []
+plain|I think |T:were || T:I think  || I think  || that it of
+plain|I think |T:were || T:were || I think were || were we're weren't
+plain|I think |T:were || learned || 0 0 []
+plain|I think |T:wel  || T:I think  || I think  || that it of
+plain|I think |T:wel  || T:wel  || I think wel  || the a of
+plain|I think |T:wel  || learned || 0 0 []
+plain|I think |T:thn  || T:I think  || I think  || that it of
+plain|I think |T:thn  || T:thn  || I think thn  || the a of
+plain|I think |T:thn  || learned || 0 0 []
+plain|I think |T:were < || T:I think  || I think  || that it of
+plain|I think |T:were < || T:were < || I think were || were we're weren't
+plain|I think |T:were < || learned || 0 0 []
+plain|I think |T:alot < || T:I think  || I think  || that it of
+plain|I think |T:alot < || T:alot < || I think alot || alot lot alto
+plain|I think |T:alot < || learned || 0 0 []
+plain|I think |S:were,we're,wee || T:I think  || I think  || that it of
+plain|I think |S:were,we're,wee || S:were,we're,wee || I think were  || were we're wee
+plain|I think |S:were,we're,wee || learned || 0 0 []
+plain|I think |S:well,we'll,wel || T:I think  || I think  || that it of
+plain|I think |S:well,we'll,wel || S:well,we'll,wel || I think well  || well we'll wel
+plain|I think |S:well,we'll,wel || learned || 0 0 []
+plain|I think |S:ill,I'll,i'll || T:I think  || I think  || that it of
+plain|I think |S:ill,I'll,i'll || S:ill,I'll,i'll || I think ill  || ill I'll i'll
+plain|I think |S:ill,I'll,i'll || learned || 0 0 []
+plain|I think |S:lose,loose,love || T:I think  || I think  || that it of
+plain|I think |S:lose,loose,love || S:lose,loose,love || I think lose  || lose loose love
+plain|I think |S:lose,loose,love || learned || 0 0 []
+plain|I think |S:loose,lose,goose || T:I think  || I think  || that it of
+plain|I think |S:loose,lose,goose || S:loose,lose,goose || I think loose  || loose lose goose
+plain|I think |S:loose,lose,goose || learned || 0 0 []
+plain|I think |S:id,I'd,is || T:I think  || I think  || that it of
+plain|I think |S:id,I'd,is || S:id,I'd,is || I think id  || id I'd is
+plain|I think |S:id,I'd,is || learned || 0 0 []
+plain|I think |S:hell,he'll,help || T:I think  || I think  || that it of
+plain|I think |S:hell,he'll,help || S:hell,he'll,help || I think hell  || hell he'll help
+plain|I think |S:hell,he'll,help || learned || 0 0 []
+plain|I think |S:shell,she'll,shall || T:I think  || I think  || that it of
+plain|I think |S:shell,she'll,shall || S:shell,she'll,shall || I think shell  || shell she'll shall
+plain|I think |S:shell,she'll,shall || learned || 0 0 []
+plain|I think |S:then,than,them || T:I think  || I think  || that it of
+plain|I think |S:then,than,them || S:then,than,them || I think then  || then than them
+plain|I think |S:then,than,them || learned || 0 0 []
+plain|oh |T:were  || T:oh  || oh  || the a of
+plain|oh |T:were  || T:were  || oh were  || you not going
+plain|oh |T:were  || learned || 0 0 []
+plain|oh |T:well  || T:oh  || oh  || the a of
+plain|oh |T:well  || T:well  || oh well  || as done known
+plain|oh |T:well  || learned || 0 0 []
+plain|oh |T:ill  || T:oh  || oh  || the a of
+plain|oh |T:ill  || T:ill  || oh ill  || and health be
+plain|oh |T:ill  || learned || 0 0 []
+plain|oh |T:hell  || T:oh  || oh  || the a of
+plain|oh |T:hell  || T:hell  || oh hell  || of is out
+plain|oh |T:hell  || learned || 0 0 []
+plain|oh |T:shell  || T:oh  || oh  || the a of
+plain|oh |T:shell  || T:shell  || oh shell  || and script of
+plain|oh |T:shell  || learned || 0 0 []
+plain|oh |T:id  || T:oh  || oh  || the a of
+plain|oh |T:id  || T:id  || oh id  || and of for
+plain|oh |T:id  || learned || 0 0 []
+plain|oh |T:lose  || T:oh  || oh  || the a of
+plain|oh |T:lose  || T:lose  || oh lose  || weight the their
+plain|oh |T:lose  || learned || 0 0 []
+plain|oh |T:loose  || T:oh  || oh  || the a of
+plain|oh |T:loose  || T:loose  || oh loose  || and in ends
+plain|oh |T:loose  || learned || 0 0 []
+plain|oh |T:then  || T:oh  || oh  || the a of
+plain|oh |T:then  || T:then  || oh then  || the you it
+plain|oh |T:then  || learned || 0 0 []
+plain|oh |T:than  || T:oh  || oh  || the a of
+plain|oh |T:than  || T:than  || oh than  || the a one
+plain|oh |T:than  || learned || 0 0 []
+plain|oh |T:affect  || T:oh  || oh  || the a of
+plain|oh |T:affect  || T:affect  || oh affect  || the your their
+plain|oh |T:affect  || learned || 0 0 []
+plain|oh |T:effect  || T:oh  || oh  || the a of
+plain|oh |T:effect  || T:effect  || oh effect  || of on is
+plain|oh |T:effect  || learned || 0 0 []
+plain|oh |T:alot  || T:oh  || oh  || the a of
+plain|oh |T:alot  || T:alot  || oh alot  || the a of
+plain|oh |T:alot  || learned || 0 0 []
+plain|oh |T:Alot  || T:oh  || oh  || the a of
+plain|oh |T:Alot  || T:Alot  || oh Alot  || the a of
+plain|oh |T:Alot  || learned || 0 0 []
+plain|oh |T:of  || T:oh  || oh  || the a of
+plain|oh |T:of  || T:of  || oh of  || the course a
+plain|oh |T:of  || learned || 0 0 []
+plain|oh |T:were || T:oh  || oh  || the a of
+plain|oh |T:were || T:were || oh were || were we're weren't
+plain|oh |T:were || learned || 0 0 []
+plain|oh |T:wel  || T:oh  || oh  || the a of
+plain|oh |T:wel  || T:wel  || oh wel  || the a of
+plain|oh |T:wel  || learned || 0 0 []
+plain|oh |T:thn  || T:oh  || oh  || the a of
+plain|oh |T:thn  || T:thn  || oh thn  || the a of
+plain|oh |T:thn  || learned || 0 0 []
+plain|oh |T:were < || T:oh  || oh  || the a of
+plain|oh |T:were < || T:were < || oh were || were we're weren't
+plain|oh |T:were < || learned || 0 0 []
+plain|oh |T:alot < || T:oh  || oh  || the a of
+plain|oh |T:alot < || T:alot < || oh alot || alot lot alto
+plain|oh |T:alot < || learned || 0 0 []
+plain|oh |S:were,we're,wee || T:oh  || oh  || the a of
+plain|oh |S:were,we're,wee || S:were,we're,wee || oh were  || were we're wee
+plain|oh |S:were,we're,wee || learned || 0 0 []
+plain|oh |S:well,we'll,wel || T:oh  || oh  || the a of
+plain|oh |S:well,we'll,wel || S:well,we'll,wel || oh well  || well we'll wel
+plain|oh |S:well,we'll,wel || learned || 0 0 []
+plain|oh |S:ill,I'll,i'll || T:oh  || oh  || the a of
+plain|oh |S:ill,I'll,i'll || S:ill,I'll,i'll || oh ill  || ill I'll i'll
+plain|oh |S:ill,I'll,i'll || learned || 0 0 []
+plain|oh |S:lose,loose,love || T:oh  || oh  || the a of
+plain|oh |S:lose,loose,love || S:lose,loose,love || oh lose  || lose loose love
+plain|oh |S:lose,loose,love || learned || 0 0 []
+plain|oh |S:loose,lose,goose || T:oh  || oh  || the a of
+plain|oh |S:loose,lose,goose || S:loose,lose,goose || oh loose  || loose lose goose
+plain|oh |S:loose,lose,goose || learned || 0 0 []
+plain|oh |S:id,I'd,is || T:oh  || oh  || the a of
+plain|oh |S:id,I'd,is || S:id,I'd,is || oh id  || id I'd is
+plain|oh |S:id,I'd,is || learned || 0 0 []
+plain|oh |S:hell,he'll,help || T:oh  || oh  || the a of
+plain|oh |S:hell,he'll,help || S:hell,he'll,help || oh hell  || hell he'll help
+plain|oh |S:hell,he'll,help || learned || 0 0 []
+plain|oh |S:shell,she'll,shall || T:oh  || oh  || the a of
+plain|oh |S:shell,she'll,shall || S:shell,she'll,shall || oh shell  || shell she'll shall
+plain|oh |S:shell,she'll,shall || learned || 0 0 []
+plain|oh |S:then,than,them || T:oh  || oh  || the a of
+plain|oh |S:then,than,them || S:then,than,them || oh then  || then than them
+plain|oh |S:then,than,them || learned || 0 0 []
+plain|the |T:were  || T:the  || the  || best same first
+plain|the |T:were  || T:were  || the were  || you not going
+plain|the |T:were  || learned || 0 0 []
+plain|the |T:well  || T:the  || the  || best same first
+plain|the |T:well  || T:well  || the well  || as done known
+plain|the |T:well  || learned || 0 0 []
+plain|the |T:ill  || T:the  || the  || best same first
+plain|the |T:ill  || T:ill  || the ill  || and health be
+plain|the |T:ill  || learned || 0 0 []
+plain|the |T:hell  || T:the  || the  || best same first
+plain|the |T:hell  || T:hell  || the hell  || of is out
+plain|the |T:hell  || learned || 0 0 []
+plain|the |T:shell  || T:the  || the  || best same first
+plain|the |T:shell  || T:shell  || the shell  || and script of
+plain|the |T:shell  || learned || 0 0 []
+plain|the |T:id  || T:the  || the  || best same first
+plain|the |T:id  || T:id  || the id  || and of for
+plain|the |T:id  || learned || 0 0 []
+plain|the |T:lose  || T:the  || the  || best same first
+plain|the |T:lose  || T:lose  || the lose  || weight the their
+plain|the |T:lose  || learned || 0 0 []
+plain|the |T:loose  || T:the  || the  || best same first
+plain|the |T:loose  || T:loose  || the loose  || and in ends
+plain|the |T:loose  || learned || 0 0 []
+plain|the |T:then  || T:the  || the  || best same first
+plain|the |T:then  || T:then  || the then  || the you it
+plain|the |T:then  || learned || 0 0 []
+plain|the |T:than  || T:the  || the  || best same first
+plain|the |T:than  || T:than  || the than  || the a one
+plain|the |T:than  || learned || 0 0 []
+plain|the |T:affect  || T:the  || the  || best same first
+plain|the |T:affect  || T:affect  || the affect  || the your their
+plain|the |T:affect  || learned || 0 0 []
+plain|the |T:effect  || T:the  || the  || best same first
+plain|the |T:effect  || T:effect  || the effect  || of on is
+plain|the |T:effect  || learned || 0 0 []
+plain|the |T:alot  || T:the  || the  || best same first
+plain|the |T:alot  || T:alot  || the alot  || the a of
+plain|the |T:alot  || learned || 0 0 []
+plain|the |T:Alot  || T:the  || the  || best same first
+plain|the |T:Alot  || T:Alot  || the Alot  || the a of
+plain|the |T:Alot  || learned || 0 0 []
+plain|the |T:of  || T:the  || the  || best same first
+plain|the |T:of  || T:of  || the of  || the course a
+plain|the |T:of  || learned || 0 0 []
+plain|the |T:were || T:the  || the  || best same first
+plain|the |T:were || T:were || the were || were we're weren't
+plain|the |T:were || learned || 0 0 []
+plain|the |T:wel  || T:the  || the  || best same first
+plain|the |T:wel  || T:wel  || the wel  || the a of
+plain|the |T:wel  || learned || 0 0 []
+plain|the |T:thn  || T:the  || the  || best same first
+plain|the |T:thn  || T:thn  || the thn  || the a of
+plain|the |T:thn  || learned || 0 0 []
+plain|the |T:were < || T:the  || the  || best same first
+plain|the |T:were < || T:were < || the were || were we're weren't
+plain|the |T:were < || learned || 0 0 []
+plain|the |T:alot < || T:the  || the  || best same first
+plain|the |T:alot < || T:alot < || the alot || alot lot alto
+plain|the |T:alot < || learned || 0 0 []
+plain|the |S:were,we're,wee || T:the  || the  || best same first
+plain|the |S:were,we're,wee || S:were,we're,wee || the were  || were we're wee
+plain|the |S:were,we're,wee || learned || 0 0 []
+plain|the |S:well,we'll,wel || T:the  || the  || best same first
+plain|the |S:well,we'll,wel || S:well,we'll,wel || the well  || well we'll wel
+plain|the |S:well,we'll,wel || learned || 0 0 []
+plain|the |S:ill,I'll,i'll || T:the  || the  || best same first
+plain|the |S:ill,I'll,i'll || S:ill,I'll,i'll || the ill  || ill I'll i'll
+plain|the |S:ill,I'll,i'll || learned || 0 0 []
+plain|the |S:lose,loose,love || T:the  || the  || best same first
+plain|the |S:lose,loose,love || S:lose,loose,love || the lose  || lose loose love
+plain|the |S:lose,loose,love || learned || 0 0 []
+plain|the |S:loose,lose,goose || T:the  || the  || best same first
+plain|the |S:loose,lose,goose || S:loose,lose,goose || the loose  || loose lose goose
+plain|the |S:loose,lose,goose || learned || 0 0 []
+plain|the |S:id,I'd,is || T:the  || the  || best same first
+plain|the |S:id,I'd,is || S:id,I'd,is || the id  || id I'd is
+plain|the |S:id,I'd,is || learned || 0 0 []
+plain|the |S:hell,he'll,help || T:the  || the  || best same first
+plain|the |S:hell,he'll,help || S:hell,he'll,help || the hell  || hell he'll help
+plain|the |S:hell,he'll,help || learned || 0 0 []
+plain|the |S:shell,she'll,shall || T:the  || the  || best same first
+plain|the |S:shell,she'll,shall || S:shell,she'll,shall || the shell  || shell she'll shall
+plain|the |S:shell,she'll,shall || learned || 0 0 []
+plain|the |S:then,than,them || T:the  || the  || best same first
+plain|the |S:then,than,them || S:then,than,them || the then  || then than them
+plain|the |S:then,than,them || learned || 0 0 []
+plain|she said |T:were  || T:she said  || she said  || that the he
+plain|she said |T:were  || T:were  || she said were  || you not going
+plain|she said |T:were  || learned || 0 0 []
+plain|she said |T:well  || T:she said  || she said  || that the he
+plain|she said |T:well  || T:well  || she said well  || as done known
+plain|she said |T:well  || learned || 0 0 []
+plain|she said |T:ill  || T:she said  || she said  || that the he
+plain|she said |T:ill  || T:ill  || she said ill  || and health be
+plain|she said |T:ill  || learned || 0 0 []
+plain|she said |T:hell  || T:she said  || she said  || that the he
+plain|she said |T:hell  || T:hell  || she said hell  || of is out
+plain|she said |T:hell  || learned || 0 0 []
+plain|she said |T:shell  || T:she said  || she said  || that the he
+plain|she said |T:shell  || T:shell  || she said shell  || and script of
+plain|she said |T:shell  || learned || 0 0 []
+plain|she said |T:id  || T:she said  || she said  || that the he
+plain|she said |T:id  || T:id  || she said id  || and of for
+plain|she said |T:id  || learned || 0 0 []
+plain|she said |T:lose  || T:she said  || she said  || that the he
+plain|she said |T:lose  || T:lose  || she said lose  || weight the their
+plain|she said |T:lose  || learned || 0 0 []
+plain|she said |T:loose  || T:she said  || she said  || that the he
+plain|she said |T:loose  || T:loose  || she said loose  || and in ends
+plain|she said |T:loose  || learned || 0 0 []
+plain|she said |T:then  || T:she said  || she said  || that the he
+plain|she said |T:then  || T:then  || she said then  || the you it
+plain|she said |T:then  || learned || 0 0 []
+plain|she said |T:than  || T:she said  || she said  || that the he
+plain|she said |T:than  || T:than  || she said than  || the a one
+plain|she said |T:than  || learned || 0 0 []
+plain|she said |T:affect  || T:she said  || she said  || that the he
+plain|she said |T:affect  || T:affect  || she said affect  || the your their
+plain|she said |T:affect  || learned || 0 0 []
+plain|she said |T:effect  || T:she said  || she said  || that the he
+plain|she said |T:effect  || T:effect  || she said effect  || of on is
+plain|she said |T:effect  || learned || 0 0 []
+plain|she said |T:alot  || T:she said  || she said  || that the he
+plain|she said |T:alot  || T:alot  || she said alot  || the a of
+plain|she said |T:alot  || learned || 0 0 []
+plain|she said |T:Alot  || T:she said  || she said  || that the he
+plain|she said |T:Alot  || T:Alot  || she said Alot  || the a of
+plain|she said |T:Alot  || learned || 0 0 []
+plain|she said |T:of  || T:she said  || she said  || that the he
+plain|she said |T:of  || T:of  || she said of  || the course a
+plain|she said |T:of  || learned || 0 0 []
+plain|she said |T:were || T:she said  || she said  || that the he
+plain|she said |T:were || T:were || she said were || were we're weren't
+plain|she said |T:were || learned || 0 0 []
+plain|she said |T:wel  || T:she said  || she said  || that the he
+plain|she said |T:wel  || T:wel  || she said wel  || the a of
+plain|she said |T:wel  || learned || 0 0 []
+plain|she said |T:thn  || T:she said  || she said  || that the he
+plain|she said |T:thn  || T:thn  || she said thn  || the a of
+plain|she said |T:thn  || learned || 0 0 []
+plain|she said |T:were < || T:she said  || she said  || that the he
+plain|she said |T:were < || T:were < || she said were || were we're weren't
+plain|she said |T:were < || learned || 0 0 []
+plain|she said |T:alot < || T:she said  || she said  || that the he
+plain|she said |T:alot < || T:alot < || she said alot || alot lot alto
+plain|she said |T:alot < || learned || 0 0 []
+plain|she said |S:were,we're,wee || T:she said  || she said  || that the he
+plain|she said |S:were,we're,wee || S:were,we're,wee || she said were  || were we're wee
+plain|she said |S:were,we're,wee || learned || 0 0 []
+plain|she said |S:well,we'll,wel || T:she said  || she said  || that the he
+plain|she said |S:well,we'll,wel || S:well,we'll,wel || she said well  || well we'll wel
+plain|she said |S:well,we'll,wel || learned || 0 0 []
+plain|she said |S:ill,I'll,i'll || T:she said  || she said  || that the he
+plain|she said |S:ill,I'll,i'll || S:ill,I'll,i'll || she said ill  || ill I'll i'll
+plain|she said |S:ill,I'll,i'll || learned || 0 0 []
+plain|she said |S:lose,loose,love || T:she said  || she said  || that the he
+plain|she said |S:lose,loose,love || S:lose,loose,love || she said lose  || lose loose love
+plain|she said |S:lose,loose,love || learned || 0 0 []
+plain|she said |S:loose,lose,goose || T:she said  || she said  || that the he
+plain|she said |S:loose,lose,goose || S:loose,lose,goose || she said loose  || loose lose goose
+plain|she said |S:loose,lose,goose || learned || 0 0 []
+plain|she said |S:id,I'd,is || T:she said  || she said  || that the he
+plain|she said |S:id,I'd,is || S:id,I'd,is || she said id  || id I'd is
+plain|she said |S:id,I'd,is || learned || 0 0 []
+plain|she said |S:hell,he'll,help || T:she said  || she said  || that the he
+plain|she said |S:hell,he'll,help || S:hell,he'll,help || she said hell  || hell he'll help
+plain|she said |S:hell,he'll,help || learned || 0 0 []
+plain|she said |S:shell,she'll,shall || T:she said  || she said  || that the he
+plain|she said |S:shell,she'll,shall || S:shell,she'll,shall || she said shell  || shell she'll shall
+plain|she said |S:shell,she'll,shall || learned || 0 0 []
+plain|she said |S:then,than,them || T:she said  || she said  || that the he
+plain|she said |S:then,than,them || S:then,than,them || she said then  || then than them
+plain|she said |S:then,than,them || learned || 0 0 []
+plain|so |T:were  || T:so  || so  || that much good
+plain|so |T:were  || T:were  || so were  || you not going
+plain|so |T:were  || learned || 0 0 []
+plain|so |T:well  || T:so  || so  || that much good
+plain|so |T:well  || T:well  || so well  || as done known
+plain|so |T:well  || learned || 0 0 []
+plain|so |T:ill  || T:so  || so  || that much good
+plain|so |T:ill  || T:ill  || so ill  || and health be
+plain|so |T:ill  || learned || 0 0 []
+plain|so |T:hell  || T:so  || so  || that much good
+plain|so |T:hell  || T:hell  || so hell  || of is out
+plain|so |T:hell  || learned || 0 0 []
+plain|so |T:shell  || T:so  || so  || that much good
+plain|so |T:shell  || T:shell  || so shell  || and script of
+plain|so |T:shell  || learned || 0 0 []
+plain|so |T:id  || T:so  || so  || that much good
+plain|so |T:id  || T:id  || so id  || and of for
+plain|so |T:id  || learned || 0 0 []
+plain|so |T:lose  || T:so  || so  || that much good
+plain|so |T:lose  || T:lose  || so lose  || weight the their
+plain|so |T:lose  || learned || 0 0 []
+plain|so |T:loose  || T:so  || so  || that much good
+plain|so |T:loose  || T:loose  || so loose  || and in ends
+plain|so |T:loose  || learned || 0 0 []
+plain|so |T:then  || T:so  || so  || that much good
+plain|so |T:then  || T:then  || so then  || the you it
+plain|so |T:then  || learned || 0 0 []
+plain|so |T:than  || T:so  || so  || that much good
+plain|so |T:than  || T:than  || so than  || the a one
+plain|so |T:than  || learned || 0 0 []
+plain|so |T:affect  || T:so  || so  || that much good
+plain|so |T:affect  || T:affect  || so affect  || the your their
+plain|so |T:affect  || learned || 0 0 []
+plain|so |T:effect  || T:so  || so  || that much good
+plain|so |T:effect  || T:effect  || so effect  || of on is
+plain|so |T:effect  || learned || 0 0 []
+plain|so |T:alot  || T:so  || so  || that much good
+plain|so |T:alot  || T:alot  || so alot  || the a of
+plain|so |T:alot  || learned || 0 0 []
+plain|so |T:Alot  || T:so  || so  || that much good
+plain|so |T:Alot  || T:Alot  || so Alot  || the a of
+plain|so |T:Alot  || learned || 0 0 []
+plain|so |T:of  || T:so  || so  || that much good
+plain|so |T:of  || T:of  || so of  || the course a
+plain|so |T:of  || learned || 0 0 []
+plain|so |T:were || T:so  || so  || that much good
+plain|so |T:were || T:were || so were || were we're weren't
+plain|so |T:were || learned || 0 0 []
+plain|so |T:wel  || T:so  || so  || that much good
+plain|so |T:wel  || T:wel  || so wel  || the a of
+plain|so |T:wel  || learned || 0 0 []
+plain|so |T:thn  || T:so  || so  || that much good
+plain|so |T:thn  || T:thn  || so thn  || the a of
+plain|so |T:thn  || learned || 0 0 []
+plain|so |T:were < || T:so  || so  || that much good
+plain|so |T:were < || T:were < || so were || were we're weren't
+plain|so |T:were < || learned || 0 0 []
+plain|so |T:alot < || T:so  || so  || that much good
+plain|so |T:alot < || T:alot < || so alot || alot lot alto
+plain|so |T:alot < || learned || 0 0 []
+plain|so |S:were,we're,wee || T:so  || so  || that much good
+plain|so |S:were,we're,wee || S:were,we're,wee || so were  || were we're wee
+plain|so |S:were,we're,wee || learned || 0 0 []
+plain|so |S:well,we'll,wel || T:so  || so  || that much good
+plain|so |S:well,we'll,wel || S:well,we'll,wel || so well  || well we'll wel
+plain|so |S:well,we'll,wel || learned || 0 0 []
+plain|so |S:ill,I'll,i'll || T:so  || so  || that much good
+plain|so |S:ill,I'll,i'll || S:ill,I'll,i'll || so ill  || ill I'll i'll
+plain|so |S:ill,I'll,i'll || learned || 0 0 []
+plain|so |S:lose,loose,love || T:so  || so  || that much good
+plain|so |S:lose,loose,love || S:lose,loose,love || so lose  || lose loose love
+plain|so |S:lose,loose,love || learned || 0 0 []
+plain|so |S:loose,lose,goose || T:so  || so  || that much good
+plain|so |S:loose,lose,goose || S:loose,lose,goose || so loose  || loose lose goose
+plain|so |S:loose,lose,goose || learned || 0 0 []
+plain|so |S:id,I'd,is || T:so  || so  || that much good
+plain|so |S:id,I'd,is || S:id,I'd,is || so id  || id I'd is
+plain|so |S:id,I'd,is || learned || 0 0 []
+plain|so |S:hell,he'll,help || T:so  || so  || that much good
+plain|so |S:hell,he'll,help || S:hell,he'll,help || so hell  || hell he'll help
+plain|so |S:hell,he'll,help || learned || 0 0 []
+plain|so |S:shell,she'll,shall || T:so  || so  || that much good
+plain|so |S:shell,she'll,shall || S:shell,she'll,shall || so shell  || shell she'll shall
+plain|so |S:shell,she'll,shall || learned || 0 0 []
+plain|so |S:then,than,them || T:so  || so  || that much good
+plain|so |S:then,than,them || S:then,than,them || so then  || then than them
+plain|so |S:then,than,them || learned || 0 0 []
+plain|and |T:were  || T:and  || and  || I the then
+plain|and |T:were  || T:were  || and were  || you not going
+plain|and |T:were  || learned || 0 0 []
+plain|and |T:well  || T:and  || and  || I the then
+plain|and |T:well  || T:well  || and well  || as done known
+plain|and |T:well  || learned || 0 0 []
+plain|and |T:ill  || T:and  || and  || I the then
+plain|and |T:ill  || T:ill  || and ill  || and health be
+plain|and |T:ill  || learned || 0 0 []
+plain|and |T:hell  || T:and  || and  || I the then
+plain|and |T:hell  || T:hell  || and hell  || of is out
+plain|and |T:hell  || learned || 0 0 []
+plain|and |T:shell  || T:and  || and  || I the then
+plain|and |T:shell  || T:shell  || and shell  || and script of
+plain|and |T:shell  || learned || 0 0 []
+plain|and |T:id  || T:and  || and  || I the then
+plain|and |T:id  || T:id  || and id  || and of for
+plain|and |T:id  || learned || 0 0 []
+plain|and |T:lose  || T:and  || and  || I the then
+plain|and |T:lose  || T:lose  || and lose  || weight the their
+plain|and |T:lose  || learned || 0 0 []
+plain|and |T:loose  || T:and  || and  || I the then
+plain|and |T:loose  || T:loose  || and loose  || and in ends
+plain|and |T:loose  || learned || 0 0 []
+plain|and |T:then  || T:and  || and  || I the then
+plain|and |T:then  || T:then  || and then  || the you it
+plain|and |T:then  || learned || 0 0 []
+plain|and |T:than  || T:and  || and  || I the then
+plain|and |T:than  || T:than  || and than  || the a one
+plain|and |T:than  || learned || 0 0 []
+plain|and |T:affect  || T:and  || and  || I the then
+plain|and |T:affect  || T:affect  || and affect  || the your their
+plain|and |T:affect  || learned || 0 0 []
+plain|and |T:effect  || T:and  || and  || I the then
+plain|and |T:effect  || T:effect  || and effect  || of on is
+plain|and |T:effect  || learned || 0 0 []
+plain|and |T:alot  || T:and  || and  || I the then
+plain|and |T:alot  || T:alot  || and alot  || the a of
+plain|and |T:alot  || learned || 0 0 []
+plain|and |T:Alot  || T:and  || and  || I the then
+plain|and |T:Alot  || T:Alot  || and Alot  || the a of
+plain|and |T:Alot  || learned || 0 0 []
+plain|and |T:of  || T:and  || and  || I the then
+plain|and |T:of  || T:of  || and of  || the course a
+plain|and |T:of  || learned || 0 0 []
+plain|and |T:were || T:and  || and  || I the then
+plain|and |T:were || T:were || and were || were we're weren't
+plain|and |T:were || learned || 0 0 []
+plain|and |T:wel  || T:and  || and  || I the then
+plain|and |T:wel  || T:wel  || and wel  || the a of
+plain|and |T:wel  || learned || 0 0 []
+plain|and |T:thn  || T:and  || and  || I the then
+plain|and |T:thn  || T:thn  || and thn  || the a of
+plain|and |T:thn  || learned || 0 0 []
+plain|and |T:were < || T:and  || and  || I the then
+plain|and |T:were < || T:were < || and were || were we're weren't
+plain|and |T:were < || learned || 0 0 []
+plain|and |T:alot < || T:and  || and  || I the then
+plain|and |T:alot < || T:alot < || and alot || alot lot alto
+plain|and |T:alot < || learned || 0 0 []
+plain|and |S:were,we're,wee || T:and  || and  || I the then
+plain|and |S:were,we're,wee || S:were,we're,wee || and were  || were we're wee
+plain|and |S:were,we're,wee || learned || 0 0 []
+plain|and |S:well,we'll,wel || T:and  || and  || I the then
+plain|and |S:well,we'll,wel || S:well,we'll,wel || and well  || well we'll wel
+plain|and |S:well,we'll,wel || learned || 0 0 []
+plain|and |S:ill,I'll,i'll || T:and  || and  || I the then
+plain|and |S:ill,I'll,i'll || S:ill,I'll,i'll || and ill  || ill I'll i'll
+plain|and |S:ill,I'll,i'll || learned || 0 0 []
+plain|and |S:lose,loose,love || T:and  || and  || I the then
+plain|and |S:lose,loose,love || S:lose,loose,love || and lose  || lose loose love
+plain|and |S:lose,loose,love || learned || 0 0 []
+plain|and |S:loose,lose,goose || T:and  || and  || I the then
+plain|and |S:loose,lose,goose || S:loose,lose,goose || and loose  || loose lose goose
+plain|and |S:loose,lose,goose || learned || 0 0 []
+plain|and |S:id,I'd,is || T:and  || and  || I the then
+plain|and |S:id,I'd,is || S:id,I'd,is || and id  || id I'd is
+plain|and |S:id,I'd,is || learned || 0 0 []
+plain|and |S:hell,he'll,help || T:and  || and  || I the then
+plain|and |S:hell,he'll,help || S:hell,he'll,help || and hell  || hell he'll help
+plain|and |S:hell,he'll,help || learned || 0 0 []
+plain|and |S:shell,she'll,shall || T:and  || and  || I the then
+plain|and |S:shell,she'll,shall || S:shell,she'll,shall || and shell  || shell she'll shall
+plain|and |S:shell,she'll,shall || learned || 0 0 []
+plain|and |S:then,than,them || T:and  || and  || I the then
+plain|and |S:then,than,them || S:then,than,them || and then  || then than them
+plain|and |S:then,than,them || learned || 0 0 []
+plain|Hey, |T:were  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:were  || T:were  || Hey, were  || you not going
+plain|Hey, |T:were  || learned || 0 0 []
+plain|Hey, |T:well  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:well  || T:well  || Hey, well  || as done known
+plain|Hey, |T:well  || learned || 0 0 []
+plain|Hey, |T:ill  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:ill  || T:ill  || Hey, ill  || and health be
+plain|Hey, |T:ill  || learned || 0 0 []
+plain|Hey, |T:hell  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:hell  || T:hell  || Hey, hell  || of is out
+plain|Hey, |T:hell  || learned || 0 0 []
+plain|Hey, |T:shell  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:shell  || T:shell  || Hey, shell  || and script of
+plain|Hey, |T:shell  || learned || 0 0 []
+plain|Hey, |T:id  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:id  || T:id  || Hey, id  || and of for
+plain|Hey, |T:id  || learned || 0 0 []
+plain|Hey, |T:lose  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:lose  || T:lose  || Hey, lose  || weight the their
+plain|Hey, |T:lose  || learned || 0 0 []
+plain|Hey, |T:loose  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:loose  || T:loose  || Hey, loose  || and in ends
+plain|Hey, |T:loose  || learned || 0 0 []
+plain|Hey, |T:then  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:then  || T:then  || Hey, then  || the you it
+plain|Hey, |T:then  || learned || 0 0 []
+plain|Hey, |T:than  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:than  || T:than  || Hey, than  || the a one
+plain|Hey, |T:than  || learned || 0 0 []
+plain|Hey, |T:affect  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:affect  || T:affect  || Hey, affect  || the your their
+plain|Hey, |T:affect  || learned || 0 0 []
+plain|Hey, |T:effect  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:effect  || T:effect  || Hey, effect  || of on is
+plain|Hey, |T:effect  || learned || 0 0 []
+plain|Hey, |T:alot  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:alot  || T:alot  || Hey, alot  || the a of
+plain|Hey, |T:alot  || learned || 0 0 []
+plain|Hey, |T:Alot  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:Alot  || T:Alot  || Hey, Alot  || the a of
+plain|Hey, |T:Alot  || learned || 0 0 []
+plain|Hey, |T:of  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:of  || T:of  || Hey, of  || the course a
+plain|Hey, |T:of  || learned || 0 0 []
+plain|Hey, |T:were || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:were || T:were || Hey, were || were we're weren't
+plain|Hey, |T:were || learned || 0 0 []
+plain|Hey, |T:wel  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:wel  || T:wel  || Hey, wel  || the a of
+plain|Hey, |T:wel  || learned || 0 0 []
+plain|Hey, |T:thn  || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:thn  || T:thn  || Hey, thn  || the a of
+plain|Hey, |T:thn  || learned || 0 0 []
+plain|Hey, |T:were < || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:were < || T:were < || Hey, were || were we're weren't
+plain|Hey, |T:were < || learned || 0 0 []
+plain|Hey, |T:alot < || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |T:alot < || T:alot < || Hey, alot || alot lot alto
+plain|Hey, |T:alot < || learned || 0 0 []
+plain|Hey, |S:were,we're,wee || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:were,we're,wee || S:were,we're,wee || Hey, were  || were we're wee
+plain|Hey, |S:were,we're,wee || learned || 0 0 []
+plain|Hey, |S:well,we'll,wel || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:well,we'll,wel || S:well,we'll,wel || Hey, well  || well we'll wel
+plain|Hey, |S:well,we'll,wel || learned || 0 0 []
+plain|Hey, |S:ill,I'll,i'll || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:ill,I'll,i'll || S:ill,I'll,i'll || Hey, ill  || ill I'll i'll
+plain|Hey, |S:ill,I'll,i'll || learned || 0 0 []
+plain|Hey, |S:lose,loose,love || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:lose,loose,love || S:lose,loose,love || Hey, lose  || lose loose love
+plain|Hey, |S:lose,loose,love || learned || 0 0 []
+plain|Hey, |S:loose,lose,goose || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:loose,lose,goose || S:loose,lose,goose || Hey, loose  || loose lose goose
+plain|Hey, |S:loose,lose,goose || learned || 0 0 []
+plain|Hey, |S:id,I'd,is || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:id,I'd,is || S:id,I'd,is || Hey, id  || id I'd is
+plain|Hey, |S:id,I'd,is || learned || 0 0 []
+plain|Hey, |S:hell,he'll,help || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:hell,he'll,help || S:hell,he'll,help || Hey, hell  || hell he'll help
+plain|Hey, |S:hell,he'll,help || learned || 0 0 []
+plain|Hey, |S:shell,she'll,shall || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:shell,she'll,shall || S:shell,she'll,shall || Hey, shell  || shell she'll shall
+plain|Hey, |S:shell,she'll,shall || learned || 0 0 []
+plain|Hey, |S:then,than,them || T:Hey,  || Hey,  || there all everyone
+plain|Hey, |S:then,than,them || S:then,than,them || Hey, then  || then than them
+plain|Hey, |S:then,than,them || learned || 0 0 []
+plain|I |T:were  || T:I  || I  || am have think
+plain|I |T:were  || T:were  || I were  || you not going
+plain|I |T:were  || learned || 0 0 []
+plain|I |T:well  || T:I  || I  || am have think
+plain|I |T:well  || T:well  || I well  || as done known
+plain|I |T:well  || learned || 0 0 []
+plain|I |T:ill  || T:I  || I  || am have think
+plain|I |T:ill  || T:ill  || I ill  || and health be
+plain|I |T:ill  || learned || 0 0 []
+plain|I |T:hell  || T:I  || I  || am have think
+plain|I |T:hell  || T:hell  || I hell  || of is out
+plain|I |T:hell  || learned || 0 0 []
+plain|I |T:shell  || T:I  || I  || am have think
+plain|I |T:shell  || T:shell  || I shell  || and script of
+plain|I |T:shell  || learned || 0 0 []
+plain|I |T:id  || T:I  || I  || am have think
+plain|I |T:id  || T:id  || I id  || and of for
+plain|I |T:id  || learned || 0 0 []
+plain|I |T:lose  || T:I  || I  || am have think
+plain|I |T:lose  || T:lose  || I lose  || weight the their
+plain|I |T:lose  || learned || 0 0 []
+plain|I |T:loose  || T:I  || I  || am have think
+plain|I |T:loose  || T:loose  || I loose  || and in ends
+plain|I |T:loose  || learned || 0 0 []
+plain|I |T:then  || T:I  || I  || am have think
+plain|I |T:then  || T:then  || I then  || the you it
+plain|I |T:then  || learned || 0 0 []
+plain|I |T:than  || T:I  || I  || am have think
+plain|I |T:than  || T:than  || I than  || the a one
+plain|I |T:than  || learned || 0 0 []
+plain|I |T:affect  || T:I  || I  || am have think
+plain|I |T:affect  || T:affect  || I affect  || the your their
+plain|I |T:affect  || learned || 0 0 []
+plain|I |T:effect  || T:I  || I  || am have think
+plain|I |T:effect  || T:effect  || I effect  || of on is
+plain|I |T:effect  || learned || 0 0 []
+plain|I |T:alot  || T:I  || I  || am have think
+plain|I |T:alot  || T:alot  || I alot  || the a of
+plain|I |T:alot  || learned || 0 0 []
+plain|I |T:Alot  || T:I  || I  || am have think
+plain|I |T:Alot  || T:Alot  || I Alot  || the a of
+plain|I |T:Alot  || learned || 0 0 []
+plain|I |T:of  || T:I  || I  || am have think
+plain|I |T:of  || T:of  || I of  || the course a
+plain|I |T:of  || learned || 0 0 []
+plain|I |T:were || T:I  || I  || am have think
+plain|I |T:were || T:were || I were || were we're weren't
+plain|I |T:were || learned || 0 0 []
+plain|I |T:wel  || T:I  || I  || am have think
+plain|I |T:wel  || T:wel  || I wel  || the a of
+plain|I |T:wel  || learned || 0 0 []
+plain|I |T:thn  || T:I  || I  || am have think
+plain|I |T:thn  || T:thn  || I thn  || the a of
+plain|I |T:thn  || learned || 0 0 []
+plain|I |T:were < || T:I  || I  || am have think
+plain|I |T:were < || T:were < || I were || were we're weren't
+plain|I |T:were < || learned || 0 0 []
+plain|I |T:alot < || T:I  || I  || am have think
+plain|I |T:alot < || T:alot < || I alot || alot lot alto
+plain|I |T:alot < || learned || 0 0 []
+plain|I |S:were,we're,wee || T:I  || I  || am have think
+plain|I |S:were,we're,wee || S:were,we're,wee || I were  || were we're wee
+plain|I |S:were,we're,wee || learned || 0 0 []
+plain|I |S:well,we'll,wel || T:I  || I  || am have think
+plain|I |S:well,we'll,wel || S:well,we'll,wel || I well  || well we'll wel
+plain|I |S:well,we'll,wel || learned || 0 0 []
+plain|I |S:ill,I'll,i'll || T:I  || I  || am have think
+plain|I |S:ill,I'll,i'll || S:ill,I'll,i'll || I ill  || ill I'll i'll
+plain|I |S:ill,I'll,i'll || learned || 0 0 []
+plain|I |S:lose,loose,love || T:I  || I  || am have think
+plain|I |S:lose,loose,love || S:lose,loose,love || I lose  || lose loose love
+plain|I |S:lose,loose,love || learned || 0 0 []
+plain|I |S:loose,lose,goose || T:I  || I  || am have think
+plain|I |S:loose,lose,goose || S:loose,lose,goose || I loose  || loose lose goose
+plain|I |S:loose,lose,goose || learned || 0 0 []
+plain|I |S:id,I'd,is || T:I  || I  || am have think
+plain|I |S:id,I'd,is || S:id,I'd,is || I id  || id I'd is
+plain|I |S:id,I'd,is || learned || 0 0 []
+plain|I |S:hell,he'll,help || T:I  || I  || am have think
+plain|I |S:hell,he'll,help || S:hell,he'll,help || I hell  || hell he'll help
+plain|I |S:hell,he'll,help || learned || 0 0 []
+plain|I |S:shell,she'll,shall || T:I  || I  || am have think
+plain|I |S:shell,she'll,shall || S:shell,she'll,shall || I shell  || shell she'll shall
+plain|I |S:shell,she'll,shall || learned || 0 0 []
+plain|I |S:then,than,them || T:I  || I  || am have think
+plain|I |S:then,than,them || S:then,than,them || I then  || then than them
+plain|I |S:then,than,them || learned || 0 0 []
+plain|it was |T:were  || T:it was  || it was  || a the not
+plain|it was |T:were  || T:were  || it was were  || you not going
+plain|it was |T:were  || learned || 0 0 []
+plain|it was |T:well  || T:it was  || it was  || a the not
+plain|it was |T:well  || T:well  || it was well  || as done known
+plain|it was |T:well  || learned || 0 0 []
+plain|it was |T:ill  || T:it was  || it was  || a the not
+plain|it was |T:ill  || T:ill  || it was ill  || and health be
+plain|it was |T:ill  || learned || 0 0 []
+plain|it was |T:hell  || T:it was  || it was  || a the not
+plain|it was |T:hell  || T:hell  || it was hell  || of is out
+plain|it was |T:hell  || learned || 0 0 []
+plain|it was |T:shell  || T:it was  || it was  || a the not
+plain|it was |T:shell  || T:shell  || it was shell  || and script of
+plain|it was |T:shell  || learned || 0 0 []
+plain|it was |T:id  || T:it was  || it was  || a the not
+plain|it was |T:id  || T:id  || it was id  || and of for
+plain|it was |T:id  || learned || 0 0 []
+plain|it was |T:lose  || T:it was  || it was  || a the not
+plain|it was |T:lose  || T:lose  || it was lose  || weight the their
+plain|it was |T:lose  || learned || 0 0 []
+plain|it was |T:loose  || T:it was  || it was  || a the not
+plain|it was |T:loose  || T:loose  || it was loose  || and in ends
+plain|it was |T:loose  || learned || 0 0 []
+plain|it was |T:then  || T:it was  || it was  || a the not
+plain|it was |T:then  || T:then  || it was then  || the you it
+plain|it was |T:then  || learned || 0 0 []
+plain|it was |T:than  || T:it was  || it was  || a the not
+plain|it was |T:than  || T:than  || it was than  || the a one
+plain|it was |T:than  || learned || 0 0 []
+plain|it was |T:affect  || T:it was  || it was  || a the not
+plain|it was |T:affect  || T:affect  || it was affect  || the your their
+plain|it was |T:affect  || learned || 0 0 []
+plain|it was |T:effect  || T:it was  || it was  || a the not
+plain|it was |T:effect  || T:effect  || it was effect  || of on is
+plain|it was |T:effect  || learned || 0 0 []
+plain|it was |T:alot  || T:it was  || it was  || a the not
+plain|it was |T:alot  || T:alot  || it was alot  || the a of
+plain|it was |T:alot  || learned || 0 0 []
+plain|it was |T:Alot  || T:it was  || it was  || a the not
+plain|it was |T:Alot  || T:Alot  || it was Alot  || the a of
+plain|it was |T:Alot  || learned || 0 0 []
+plain|it was |T:of  || T:it was  || it was  || a the not
+plain|it was |T:of  || T:of  || it was of  || the course a
+plain|it was |T:of  || learned || 0 0 []
+plain|it was |T:were || T:it was  || it was  || a the not
+plain|it was |T:were || T:were || it was were || were we're weren't
+plain|it was |T:were || learned || 0 0 []
+plain|it was |T:wel  || T:it was  || it was  || a the not
+plain|it was |T:wel  || T:wel  || it was wel  || the a of
+plain|it was |T:wel  || learned || 0 0 []
+plain|it was |T:thn  || T:it was  || it was  || a the not
+plain|it was |T:thn  || T:thn  || it was thn  || the a of
+plain|it was |T:thn  || learned || 0 0 []
+plain|it was |T:were < || T:it was  || it was  || a the not
+plain|it was |T:were < || T:were < || it was were || were we're weren't
+plain|it was |T:were < || learned || 0 0 []
+plain|it was |T:alot < || T:it was  || it was  || a the not
+plain|it was |T:alot < || T:alot < || it was alot || alot lot alto
+plain|it was |T:alot < || learned || 0 0 []
+plain|it was |S:were,we're,wee || T:it was  || it was  || a the not
+plain|it was |S:were,we're,wee || S:were,we're,wee || it was were  || were we're wee
+plain|it was |S:were,we're,wee || learned || 0 0 []
+plain|it was |S:well,we'll,wel || T:it was  || it was  || a the not
+plain|it was |S:well,we'll,wel || S:well,we'll,wel || it was well  || well we'll wel
+plain|it was |S:well,we'll,wel || learned || 0 0 []
+plain|it was |S:ill,I'll,i'll || T:it was  || it was  || a the not
+plain|it was |S:ill,I'll,i'll || S:ill,I'll,i'll || it was ill  || ill I'll i'll
+plain|it was |S:ill,I'll,i'll || learned || 0 0 []
+plain|it was |S:lose,loose,love || T:it was  || it was  || a the not
+plain|it was |S:lose,loose,love || S:lose,loose,love || it was lose  || lose loose love
+plain|it was |S:lose,loose,love || learned || 0 0 []
+plain|it was |S:loose,lose,goose || T:it was  || it was  || a the not
+plain|it was |S:loose,lose,goose || S:loose,lose,goose || it was loose  || loose lose goose
+plain|it was |S:loose,lose,goose || learned || 0 0 []
+plain|it was |S:id,I'd,is || T:it was  || it was  || a the not
+plain|it was |S:id,I'd,is || S:id,I'd,is || it was id  || id I'd is
+plain|it was |S:id,I'd,is || learned || 0 0 []
+plain|it was |S:hell,he'll,help || T:it was  || it was  || a the not
+plain|it was |S:hell,he'll,help || S:hell,he'll,help || it was hell  || hell he'll help
+plain|it was |S:hell,he'll,help || learned || 0 0 []
+plain|it was |S:shell,she'll,shall || T:it was  || it was  || a the not
+plain|it was |S:shell,she'll,shall || S:shell,she'll,shall || it was shell  || shell she'll shall
+plain|it was |S:shell,she'll,shall || learned || 0 0 []
+plain|it was |S:then,than,them || T:it was  || it was  || a the not
+plain|it was |S:then,than,them || S:then,than,them || it was then  || then than them
+plain|it was |S:then,than,them || learned || 0 0 []
+plain|you |T:were  || T:you  || you  || are can have
+plain|you |T:were  || T:were  || you were  || you not going
+plain|you |T:were  || learned || 0 0 []
+plain|you |T:well  || T:you  || you  || are can have
+plain|you |T:well  || T:well  || you well  || as done known
+plain|you |T:well  || learned || 0 0 []
+plain|you |T:ill  || T:you  || you  || are can have
+plain|you |T:ill  || T:ill  || you ill  || and health be
+plain|you |T:ill  || learned || 0 0 []
+plain|you |T:hell  || T:you  || you  || are can have
+plain|you |T:hell  || T:hell  || you hell  || of is out
+plain|you |T:hell  || learned || 0 0 []
+plain|you |T:shell  || T:you  || you  || are can have
+plain|you |T:shell  || T:shell  || you shell  || and script of
+plain|you |T:shell  || learned || 0 0 []
+plain|you |T:id  || T:you  || you  || are can have
+plain|you |T:id  || T:id  || you id  || and of for
+plain|you |T:id  || learned || 0 0 []
+plain|you |T:lose  || T:you  || you  || are can have
+plain|you |T:lose  || T:lose  || you lose  || weight the their
+plain|you |T:lose  || learned || 0 0 []
+plain|you |T:loose  || T:you  || you  || are can have
+plain|you |T:loose  || T:loose  || you loose  || and in ends
+plain|you |T:loose  || learned || 0 0 []
+plain|you |T:then  || T:you  || you  || are can have
+plain|you |T:then  || T:then  || you then  || the you it
+plain|you |T:then  || learned || 0 0 []
+plain|you |T:than  || T:you  || you  || are can have
+plain|you |T:than  || T:than  || you than  || the a one
+plain|you |T:than  || learned || 0 0 []
+plain|you |T:affect  || T:you  || you  || are can have
+plain|you |T:affect  || T:affect  || you affect  || the your their
+plain|you |T:affect  || learned || 0 0 []
+plain|you |T:effect  || T:you  || you  || are can have
+plain|you |T:effect  || T:effect  || you effect  || of on is
+plain|you |T:effect  || learned || 0 0 []
+plain|you |T:alot  || T:you  || you  || are can have
+plain|you |T:alot  || T:alot  || you alot  || the a of
+plain|you |T:alot  || learned || 0 0 []
+plain|you |T:Alot  || T:you  || you  || are can have
+plain|you |T:Alot  || T:Alot  || you Alot  || the a of
+plain|you |T:Alot  || learned || 0 0 []
+plain|you |T:of  || T:you  || you  || are can have
+plain|you |T:of  || T:of  || you of  || the course a
+plain|you |T:of  || learned || 0 0 []
+plain|you |T:were || T:you  || you  || are can have
+plain|you |T:were || T:were || you were || were we're weren't
+plain|you |T:were || learned || 0 0 []
+plain|you |T:wel  || T:you  || you  || are can have
+plain|you |T:wel  || T:wel  || you wel  || the a of
+plain|you |T:wel  || learned || 0 0 []
+plain|you |T:thn  || T:you  || you  || are can have
+plain|you |T:thn  || T:thn  || you thn  || the a of
+plain|you |T:thn  || learned || 0 0 []
+plain|you |T:were < || T:you  || you  || are can have
+plain|you |T:were < || T:were < || you were || were we're weren't
+plain|you |T:were < || learned || 0 0 []
+plain|you |T:alot < || T:you  || you  || are can have
+plain|you |T:alot < || T:alot < || you alot || alot lot alto
+plain|you |T:alot < || learned || 0 0 []
+plain|you |S:were,we're,wee || T:you  || you  || are can have
+plain|you |S:were,we're,wee || S:were,we're,wee || you were  || were we're wee
+plain|you |S:were,we're,wee || learned || 0 0 []
+plain|you |S:well,we'll,wel || T:you  || you  || are can have
+plain|you |S:well,we'll,wel || S:well,we'll,wel || you well  || well we'll wel
+plain|you |S:well,we'll,wel || learned || 0 0 []
+plain|you |S:ill,I'll,i'll || T:you  || you  || are can have
+plain|you |S:ill,I'll,i'll || S:ill,I'll,i'll || you ill  || ill I'll i'll
+plain|you |S:ill,I'll,i'll || learned || 0 0 []
+plain|you |S:lose,loose,love || T:you  || you  || are can have
+plain|you |S:lose,loose,love || S:lose,loose,love || you lose  || lose loose love
+plain|you |S:lose,loose,love || learned || 0 0 []
+plain|you |S:loose,lose,goose || T:you  || you  || are can have
+plain|you |S:loose,lose,goose || S:loose,lose,goose || you loose  || loose lose goose
+plain|you |S:loose,lose,goose || learned || 0 0 []
+plain|you |S:id,I'd,is || T:you  || you  || are can have
+plain|you |S:id,I'd,is || S:id,I'd,is || you id  || id I'd is
+plain|you |S:id,I'd,is || learned || 0 0 []
+plain|you |S:hell,he'll,help || T:you  || you  || are can have
+plain|you |S:hell,he'll,help || S:hell,he'll,help || you hell  || hell he'll help
+plain|you |S:hell,he'll,help || learned || 0 0 []
+plain|you |S:shell,she'll,shall || T:you  || you  || are can have
+plain|you |S:shell,she'll,shall || S:shell,she'll,shall || you shell  || shell she'll shall
+plain|you |S:shell,she'll,shall || learned || 0 0 []
+plain|you |S:then,than,them || T:you  || you  || are can have
+plain|you |S:then,than,them || S:then,than,them || you then  || then than them
+plain|you |S:then,than,them || learned || 0 0 []
+plain|more |T:were  || T:more  || more  || than information about
+plain|more |T:were  || T:were  || more were  || you not going
+plain|more |T:were  || learned || 0 0 []
+plain|more |T:well  || T:more  || more  || than information about
+plain|more |T:well  || T:well  || more well  || as done known
+plain|more |T:well  || learned || 0 0 []
+plain|more |T:ill  || T:more  || more  || than information about
+plain|more |T:ill  || T:ill  || more ill  || and health be
+plain|more |T:ill  || learned || 0 0 []
+plain|more |T:hell  || T:more  || more  || than information about
+plain|more |T:hell  || T:hell  || more hell  || of is out
+plain|more |T:hell  || learned || 0 0 []
+plain|more |T:shell  || T:more  || more  || than information about
+plain|more |T:shell  || T:shell  || more shell  || and script of
+plain|more |T:shell  || learned || 0 0 []
+plain|more |T:id  || T:more  || more  || than information about
+plain|more |T:id  || T:id  || more id  || and of for
+plain|more |T:id  || learned || 0 0 []
+plain|more |T:lose  || T:more  || more  || than information about
+plain|more |T:lose  || T:lose  || more lose  || weight the their
+plain|more |T:lose  || learned || 0 0 []
+plain|more |T:loose  || T:more  || more  || than information about
+plain|more |T:loose  || T:loose  || more loose  || and in ends
+plain|more |T:loose  || learned || 0 0 []
+plain|more |T:then  || T:more  || more  || than information about
+plain|more |T:then  || T:then  || more then  || the you it
+plain|more |T:then  || learned || 0 0 []
+plain|more |T:than  || T:more  || more  || than information about
+plain|more |T:than  || T:than  || more than  || the a one
+plain|more |T:than  || learned || 0 0 []
+plain|more |T:affect  || T:more  || more  || than information about
+plain|more |T:affect  || T:affect  || more affect  || the your their
+plain|more |T:affect  || learned || 0 0 []
+plain|more |T:effect  || T:more  || more  || than information about
+plain|more |T:effect  || T:effect  || more effect  || of on is
+plain|more |T:effect  || learned || 0 0 []
+plain|more |T:alot  || T:more  || more  || than information about
+plain|more |T:alot  || T:alot  || more alot  || the a of
+plain|more |T:alot  || learned || 0 0 []
+plain|more |T:Alot  || T:more  || more  || than information about
+plain|more |T:Alot  || T:Alot  || more Alot  || the a of
+plain|more |T:Alot  || learned || 0 0 []
+plain|more |T:of  || T:more  || more  || than information about
+plain|more |T:of  || T:of  || more of  || the course a
+plain|more |T:of  || learned || 0 0 []
+plain|more |T:were || T:more  || more  || than information about
+plain|more |T:were || T:were || more were || were we're weren't
+plain|more |T:were || learned || 0 0 []
+plain|more |T:wel  || T:more  || more  || than information about
+plain|more |T:wel  || T:wel  || more wel  || the a of
+plain|more |T:wel  || learned || 0 0 []
+plain|more |T:thn  || T:more  || more  || than information about
+plain|more |T:thn  || T:thn  || more thn  || the a of
+plain|more |T:thn  || learned || 0 0 []
+plain|more |T:were < || T:more  || more  || than information about
+plain|more |T:were < || T:were < || more were || were we're weren't
+plain|more |T:were < || learned || 0 0 []
+plain|more |T:alot < || T:more  || more  || than information about
+plain|more |T:alot < || T:alot < || more alot || alot lot alto
+plain|more |T:alot < || learned || 0 0 []
+plain|more |S:were,we're,wee || T:more  || more  || than information about
+plain|more |S:were,we're,wee || S:were,we're,wee || more were  || were we're wee
+plain|more |S:were,we're,wee || learned || 0 0 []
+plain|more |S:well,we'll,wel || T:more  || more  || than information about
+plain|more |S:well,we'll,wel || S:well,we'll,wel || more well  || well we'll wel
+plain|more |S:well,we'll,wel || learned || 0 0 []
+plain|more |S:ill,I'll,i'll || T:more  || more  || than information about
+plain|more |S:ill,I'll,i'll || S:ill,I'll,i'll || more ill  || ill I'll i'll
+plain|more |S:ill,I'll,i'll || learned || 0 0 []
+plain|more |S:lose,loose,love || T:more  || more  || than information about
+plain|more |S:lose,loose,love || S:lose,loose,love || more lose  || lose loose love
+plain|more |S:lose,loose,love || learned || 0 0 []
+plain|more |S:loose,lose,goose || T:more  || more  || than information about
+plain|more |S:loose,lose,goose || S:loose,lose,goose || more loose  || loose lose goose
+plain|more |S:loose,lose,goose || learned || 0 0 []
+plain|more |S:id,I'd,is || T:more  || more  || than information about
+plain|more |S:id,I'd,is || S:id,I'd,is || more id  || id I'd is
+plain|more |S:id,I'd,is || learned || 0 0 []
+plain|more |S:hell,he'll,help || T:more  || more  || than information about
+plain|more |S:hell,he'll,help || S:hell,he'll,help || more hell  || hell he'll help
+plain|more |S:hell,he'll,help || learned || 0 0 []
+plain|more |S:shell,she'll,shall || T:more  || more  || than information about
+plain|more |S:shell,she'll,shall || S:shell,she'll,shall || more shell  || shell she'll shall
+plain|more |S:shell,she'll,shall || learned || 0 0 []
+plain|more |S:then,than,them || T:more  || more  || than information about
+plain|more |S:then,than,them || S:then,than,them || more then  || then than them
+plain|more |S:then,than,them || learned || 0 0 []
+plain|rather |T:were  || T:rather  || rather  || than a be
+plain|rather |T:were  || T:were  || rather were  || you not going
+plain|rather |T:were  || learned || 0 0 []
+plain|rather |T:well  || T:rather  || rather  || than a be
+plain|rather |T:well  || T:well  || rather well  || as done known
+plain|rather |T:well  || learned || 0 0 []
+plain|rather |T:ill  || T:rather  || rather  || than a be
+plain|rather |T:ill  || T:ill  || rather ill  || and health be
+plain|rather |T:ill  || learned || 0 0 []
+plain|rather |T:hell  || T:rather  || rather  || than a be
+plain|rather |T:hell  || T:hell  || rather hell  || of is out
+plain|rather |T:hell  || learned || 0 0 []
+plain|rather |T:shell  || T:rather  || rather  || than a be
+plain|rather |T:shell  || T:shell  || rather shell  || and script of
+plain|rather |T:shell  || learned || 0 0 []
+plain|rather |T:id  || T:rather  || rather  || than a be
+plain|rather |T:id  || T:id  || rather id  || and of for
+plain|rather |T:id  || learned || 0 0 []
+plain|rather |T:lose  || T:rather  || rather  || than a be
+plain|rather |T:lose  || T:lose  || rather lose  || weight the their
+plain|rather |T:lose  || learned || 0 0 []
+plain|rather |T:loose  || T:rather  || rather  || than a be
+plain|rather |T:loose  || T:loose  || rather loose  || and in ends
+plain|rather |T:loose  || learned || 0 0 []
+plain|rather |T:then  || T:rather  || rather  || than a be
+plain|rather |T:then  || T:then  || rather then  || the you it
+plain|rather |T:then  || learned || 0 0 []
+plain|rather |T:than  || T:rather  || rather  || than a be
+plain|rather |T:than  || T:than  || rather than  || the a one
+plain|rather |T:than  || learned || 0 0 []
+plain|rather |T:affect  || T:rather  || rather  || than a be
+plain|rather |T:affect  || T:affect  || rather affect  || the your their
+plain|rather |T:affect  || learned || 0 0 []
+plain|rather |T:effect  || T:rather  || rather  || than a be
+plain|rather |T:effect  || T:effect  || rather effect  || of on is
+plain|rather |T:effect  || learned || 0 0 []
+plain|rather |T:alot  || T:rather  || rather  || than a be
+plain|rather |T:alot  || T:alot  || rather alot  || the a of
+plain|rather |T:alot  || learned || 0 0 []
+plain|rather |T:Alot  || T:rather  || rather  || than a be
+plain|rather |T:Alot  || T:Alot  || rather Alot  || the a of
+plain|rather |T:Alot  || learned || 0 0 []
+plain|rather |T:of  || T:rather  || rather  || than a be
+plain|rather |T:of  || T:of  || rather of  || the course a
+plain|rather |T:of  || learned || 0 0 []
+plain|rather |T:were || T:rather  || rather  || than a be
+plain|rather |T:were || T:were || rather were || were we're weren't
+plain|rather |T:were || learned || 0 0 []
+plain|rather |T:wel  || T:rather  || rather  || than a be
+plain|rather |T:wel  || T:wel  || rather wel  || the a of
+plain|rather |T:wel  || learned || 0 0 []
+plain|rather |T:thn  || T:rather  || rather  || than a be
+plain|rather |T:thn  || T:thn  || rather thn  || the a of
+plain|rather |T:thn  || learned || 0 0 []
+plain|rather |T:were < || T:rather  || rather  || than a be
+plain|rather |T:were < || T:were < || rather were || were we're weren't
+plain|rather |T:were < || learned || 0 0 []
+plain|rather |T:alot < || T:rather  || rather  || than a be
+plain|rather |T:alot < || T:alot < || rather alot || alot lot alto
+plain|rather |T:alot < || learned || 0 0 []
+plain|rather |S:were,we're,wee || T:rather  || rather  || than a be
+plain|rather |S:were,we're,wee || S:were,we're,wee || rather were  || were we're wee
+plain|rather |S:were,we're,wee || learned || 0 0 []
+plain|rather |S:well,we'll,wel || T:rather  || rather  || than a be
+plain|rather |S:well,we'll,wel || S:well,we'll,wel || rather well  || well we'll wel
+plain|rather |S:well,we'll,wel || learned || 0 0 []
+plain|rather |S:ill,I'll,i'll || T:rather  || rather  || than a be
+plain|rather |S:ill,I'll,i'll || S:ill,I'll,i'll || rather ill  || ill I'll i'll
+plain|rather |S:ill,I'll,i'll || learned || 0 0 []
+plain|rather |S:lose,loose,love || T:rather  || rather  || than a be
+plain|rather |S:lose,loose,love || S:lose,loose,love || rather lose  || lose loose love
+plain|rather |S:lose,loose,love || learned || 0 0 []
+plain|rather |S:loose,lose,goose || T:rather  || rather  || than a be
+plain|rather |S:loose,lose,goose || S:loose,lose,goose || rather loose  || loose lose goose
+plain|rather |S:loose,lose,goose || learned || 0 0 []
+plain|rather |S:id,I'd,is || T:rather  || rather  || than a be
+plain|rather |S:id,I'd,is || S:id,I'd,is || rather id  || id I'd is
+plain|rather |S:id,I'd,is || learned || 0 0 []
+plain|rather |S:hell,he'll,help || T:rather  || rather  || than a be
+plain|rather |S:hell,he'll,help || S:hell,he'll,help || rather hell  || hell he'll help
+plain|rather |S:hell,he'll,help || learned || 0 0 []
+plain|rather |S:shell,she'll,shall || T:rather  || rather  || than a be
+plain|rather |S:shell,she'll,shall || S:shell,she'll,shall || rather shell  || shell she'll shall
+plain|rather |S:shell,she'll,shall || learned || 0 0 []
+plain|rather |S:then,than,them || T:rather  || rather  || than a be
+plain|rather |S:then,than,them || S:then,than,them || rather then  || then than them
+plain|rather |S:then,than,them || learned || 0 0 []
+plain|will |T:were  || T:will  || will  || be you do
+plain|will |T:were  || T:were  || will were  || you not going
+plain|will |T:were  || learned || 0 0 []
+plain|will |T:well  || T:will  || will  || be you do
+plain|will |T:well  || T:well  || will well  || as done known
+plain|will |T:well  || learned || 0 0 []
+plain|will |T:ill  || T:will  || will  || be you do
+plain|will |T:ill  || T:ill  || will ill  || and health be
+plain|will |T:ill  || learned || 0 0 []
+plain|will |T:hell  || T:will  || will  || be you do
+plain|will |T:hell  || T:hell  || will hell  || of is out
+plain|will |T:hell  || learned || 0 0 []
+plain|will |T:shell  || T:will  || will  || be you do
+plain|will |T:shell  || T:shell  || will shell  || and script of
+plain|will |T:shell  || learned || 0 0 []
+plain|will |T:id  || T:will  || will  || be you do
+plain|will |T:id  || T:id  || will id  || and of for
+plain|will |T:id  || learned || 0 0 []
+plain|will |T:lose  || T:will  || will  || be you do
+plain|will |T:lose  || T:lose  || will lose  || weight the their
+plain|will |T:lose  || learned || 0 0 []
+plain|will |T:loose  || T:will  || will  || be you do
+plain|will |T:loose  || T:loose  || will loose  || and in ends
+plain|will |T:loose  || learned || 0 0 []
+plain|will |T:then  || T:will  || will  || be you do
+plain|will |T:then  || T:then  || will then  || the you it
+plain|will |T:then  || learned || 0 0 []
+plain|will |T:than  || T:will  || will  || be you do
+plain|will |T:than  || T:than  || will than  || the a one
+plain|will |T:than  || learned || 0 0 []
+plain|will |T:affect  || T:will  || will  || be you do
+plain|will |T:affect  || T:affect  || will affect  || the your their
+plain|will |T:affect  || learned || 0 0 []
+plain|will |T:effect  || T:will  || will  || be you do
+plain|will |T:effect  || T:effect  || will effect  || of on is
+plain|will |T:effect  || learned || 0 0 []
+plain|will |T:alot  || T:will  || will  || be you do
+plain|will |T:alot  || T:alot  || will alot  || the a of
+plain|will |T:alot  || learned || 0 0 []
+plain|will |T:Alot  || T:will  || will  || be you do
+plain|will |T:Alot  || T:Alot  || will Alot  || the a of
+plain|will |T:Alot  || learned || 0 0 []
+plain|will |T:of  || T:will  || will  || be you do
+plain|will |T:of  || T:of  || will of  || the course a
+plain|will |T:of  || learned || 0 0 []
+plain|will |T:were || T:will  || will  || be you do
+plain|will |T:were || T:were || will were || were we're weren't
+plain|will |T:were || learned || 0 0 []
+plain|will |T:wel  || T:will  || will  || be you do
+plain|will |T:wel  || T:wel  || will wel  || the a of
+plain|will |T:wel  || learned || 0 0 []
+plain|will |T:thn  || T:will  || will  || be you do
+plain|will |T:thn  || T:thn  || will thn  || the a of
+plain|will |T:thn  || learned || 0 0 []
+plain|will |T:were < || T:will  || will  || be you do
+plain|will |T:were < || T:were < || will were || were we're weren't
+plain|will |T:were < || learned || 0 0 []
+plain|will |T:alot < || T:will  || will  || be you do
+plain|will |T:alot < || T:alot < || will alot || alot lot alto
+plain|will |T:alot < || learned || 0 0 []
+plain|will |S:were,we're,wee || T:will  || will  || be you do
+plain|will |S:were,we're,wee || S:were,we're,wee || will were  || were we're wee
+plain|will |S:were,we're,wee || learned || 0 0 []
+plain|will |S:well,we'll,wel || T:will  || will  || be you do
+plain|will |S:well,we'll,wel || S:well,we'll,wel || will well  || well we'll wel
+plain|will |S:well,we'll,wel || learned || 0 0 []
+plain|will |S:ill,I'll,i'll || T:will  || will  || be you do
+plain|will |S:ill,I'll,i'll || S:ill,I'll,i'll || will ill  || ill I'll i'll
+plain|will |S:ill,I'll,i'll || learned || 0 0 []
+plain|will |S:lose,loose,love || T:will  || will  || be you do
+plain|will |S:lose,loose,love || S:lose,loose,love || will lose  || lose loose love
+plain|will |S:lose,loose,love || learned || 0 0 []
+plain|will |S:loose,lose,goose || T:will  || will  || be you do
+plain|will |S:loose,lose,goose || S:loose,lose,goose || will loose  || loose lose goose
+plain|will |S:loose,lose,goose || learned || 0 0 []
+plain|will |S:id,I'd,is || T:will  || will  || be you do
+plain|will |S:id,I'd,is || S:id,I'd,is || will id  || id I'd is
+plain|will |S:id,I'd,is || learned || 0 0 []
+plain|will |S:hell,he'll,help || T:will  || will  || be you do
+plain|will |S:hell,he'll,help || S:hell,he'll,help || will hell  || hell he'll help
+plain|will |S:hell,he'll,help || learned || 0 0 []
+plain|will |S:shell,she'll,shall || T:will  || will  || be you do
+plain|will |S:shell,she'll,shall || S:shell,she'll,shall || will shell  || shell she'll shall
+plain|will |S:shell,she'll,shall || learned || 0 0 []
+plain|will |S:then,than,them || T:will  || will  || be you do
+plain|will |S:then,than,them || S:then,than,them || will then  || then than them
+plain|will |S:then,than,them || learned || 0 0 []
+plain|to |T:were  || T:to  || to  || be the do
+plain|to |T:were  || T:were  || to were  || you not going
+plain|to |T:were  || learned || 0 0 []
+plain|to |T:well  || T:to  || to  || be the do
+plain|to |T:well  || T:well  || to well  || as done known
+plain|to |T:well  || learned || 0 0 []
+plain|to |T:ill  || T:to  || to  || be the do
+plain|to |T:ill  || T:ill  || to ill  || and health be
+plain|to |T:ill  || learned || 0 0 []
+plain|to |T:hell  || T:to  || to  || be the do
+plain|to |T:hell  || T:hell  || to hell  || of is out
+plain|to |T:hell  || learned || 0 0 []
+plain|to |T:shell  || T:to  || to  || be the do
+plain|to |T:shell  || T:shell  || to shell  || and script of
+plain|to |T:shell  || learned || 0 0 []
+plain|to |T:id  || T:to  || to  || be the do
+plain|to |T:id  || T:id  || to id  || and of for
+plain|to |T:id  || learned || 0 0 []
+plain|to |T:lose  || T:to  || to  || be the do
+plain|to |T:lose  || T:lose  || to lose  || weight the their
+plain|to |T:lose  || learned || 0 0 []
+plain|to |T:loose  || T:to  || to  || be the do
+plain|to |T:loose  || T:loose  || to loose  || and in ends
+plain|to |T:loose  || learned || 0 0 []
+plain|to |T:then  || T:to  || to  || be the do
+plain|to |T:then  || T:then  || to then  || the you it
+plain|to |T:then  || learned || 0 0 []
+plain|to |T:than  || T:to  || to  || be the do
+plain|to |T:than  || T:than  || to than  || the a one
+plain|to |T:than  || learned || 0 0 []
+plain|to |T:affect  || T:to  || to  || be the do
+plain|to |T:affect  || T:affect  || to affect  || the your their
+plain|to |T:affect  || learned || 0 0 []
+plain|to |T:effect  || T:to  || to  || be the do
+plain|to |T:effect  || T:effect  || to effect  || of on is
+plain|to |T:effect  || learned || 0 0 []
+plain|to |T:alot  || T:to  || to  || be the do
+plain|to |T:alot  || T:alot  || to alot  || the a of
+plain|to |T:alot  || learned || 0 0 []
+plain|to |T:Alot  || T:to  || to  || be the do
+plain|to |T:Alot  || T:Alot  || to Alot  || the a of
+plain|to |T:Alot  || learned || 0 0 []
+plain|to |T:of  || T:to  || to  || be the do
+plain|to |T:of  || T:of  || to of  || the course a
+plain|to |T:of  || learned || 0 0 []
+plain|to |T:were || T:to  || to  || be the do
+plain|to |T:were || T:were || to were || were we're weren't
+plain|to |T:were || learned || 0 0 []
+plain|to |T:wel  || T:to  || to  || be the do
+plain|to |T:wel  || T:wel  || to wel  || the a of
+plain|to |T:wel  || learned || 0 0 []
+plain|to |T:thn  || T:to  || to  || be the do
+plain|to |T:thn  || T:thn  || to thn  || the a of
+plain|to |T:thn  || learned || 0 0 []
+plain|to |T:were < || T:to  || to  || be the do
+plain|to |T:were < || T:were < || to were || were we're weren't
+plain|to |T:were < || learned || 0 0 []
+plain|to |T:alot < || T:to  || to  || be the do
+plain|to |T:alot < || T:alot < || to alot || alot lot alto
+plain|to |T:alot < || learned || 0 0 []
+plain|to |S:were,we're,wee || T:to  || to  || be the do
+plain|to |S:were,we're,wee || S:were,we're,wee || to were  || were we're wee
+plain|to |S:were,we're,wee || learned || 0 0 []
+plain|to |S:well,we'll,wel || T:to  || to  || be the do
+plain|to |S:well,we'll,wel || S:well,we'll,wel || to well  || well we'll wel
+plain|to |S:well,we'll,wel || learned || 0 0 []
+plain|to |S:ill,I'll,i'll || T:to  || to  || be the do
+plain|to |S:ill,I'll,i'll || S:ill,I'll,i'll || to ill  || ill I'll i'll
+plain|to |S:ill,I'll,i'll || learned || 0 0 []
+plain|to |S:lose,loose,love || T:to  || to  || be the do
+plain|to |S:lose,loose,love || S:lose,loose,love || to lose  || lose loose love
+plain|to |S:lose,loose,love || learned || 0 0 []
+plain|to |S:loose,lose,goose || T:to  || to  || be the do
+plain|to |S:loose,lose,goose || S:loose,lose,goose || to loose  || loose lose goose
+plain|to |S:loose,lose,goose || learned || 0 0 []
+plain|to |S:id,I'd,is || T:to  || to  || be the do
+plain|to |S:id,I'd,is || S:id,I'd,is || to id  || id I'd is
+plain|to |S:id,I'd,is || learned || 0 0 []
+plain|to |S:hell,he'll,help || T:to  || to  || be the do
+plain|to |S:hell,he'll,help || S:hell,he'll,help || to hell  || hell he'll help
+plain|to |S:hell,he'll,help || learned || 0 0 []
+plain|to |S:shell,she'll,shall || T:to  || to  || be the do
+plain|to |S:shell,she'll,shall || S:shell,she'll,shall || to shell  || shell she'll shall
+plain|to |S:shell,she'll,shall || learned || 0 0 []
+plain|to |S:then,than,them || T:to  || to  || be the do
+plain|to |S:then,than,them || S:then,than,them || to then  || then than them
+plain|to |S:then,than,them || learned || 0 0 []
+plain|you should |T:were  || T:you should  || you should  || be we I
+plain|you should |T:were  || T:were  || you should were  || you not going
+plain|you should |T:were  || learned || 0 0 []
+plain|you should |T:well  || T:you should  || you should  || be we I
+plain|you should |T:well  || T:well  || you should well  || as done known
+plain|you should |T:well  || learned || 0 0 []
+plain|you should |T:ill  || T:you should  || you should  || be we I
+plain|you should |T:ill  || T:ill  || you should ill  || and health be
+plain|you should |T:ill  || learned || 0 0 []
+plain|you should |T:hell  || T:you should  || you should  || be we I
+plain|you should |T:hell  || T:hell  || you should hell  || of is out
+plain|you should |T:hell  || learned || 0 0 []
+plain|you should |T:shell  || T:you should  || you should  || be we I
+plain|you should |T:shell  || T:shell  || you should shell  || and script of
+plain|you should |T:shell  || learned || 0 0 []
+plain|you should |T:id  || T:you should  || you should  || be we I
+plain|you should |T:id  || T:id  || you should id  || and of for
+plain|you should |T:id  || learned || 0 0 []
+plain|you should |T:lose  || T:you should  || you should  || be we I
+plain|you should |T:lose  || T:lose  || you should lose  || weight the their
+plain|you should |T:lose  || learned || 0 0 []
+plain|you should |T:loose  || T:you should  || you should  || be we I
+plain|you should |T:loose  || T:loose  || you should loose  || and in ends
+plain|you should |T:loose  || learned || 0 0 []
+plain|you should |T:then  || T:you should  || you should  || be we I
+plain|you should |T:then  || T:then  || you should then  || the you it
+plain|you should |T:then  || learned || 0 0 []
+plain|you should |T:than  || T:you should  || you should  || be we I
+plain|you should |T:than  || T:than  || you should than  || the a one
+plain|you should |T:than  || learned || 0 0 []
+plain|you should |T:affect  || T:you should  || you should  || be we I
+plain|you should |T:affect  || T:affect  || you should affect  || the your their
+plain|you should |T:affect  || learned || 0 0 []
+plain|you should |T:effect  || T:you should  || you should  || be we I
+plain|you should |T:effect  || T:effect  || you should effect  || of on is
+plain|you should |T:effect  || learned || 0 0 []
+plain|you should |T:alot  || T:you should  || you should  || be we I
+plain|you should |T:alot  || T:alot  || you should alot  || the a of
+plain|you should |T:alot  || learned || 0 0 []
+plain|you should |T:Alot  || T:you should  || you should  || be we I
+plain|you should |T:Alot  || T:Alot  || you should Alot  || the a of
+plain|you should |T:Alot  || learned || 0 0 []
+plain|you should |T:of  || T:you should  || you should  || be we I
+plain|you should |T:of  || T:of  || you should of  || the course a
+plain|you should |T:of  || learned || 0 0 []
+plain|you should |T:were || T:you should  || you should  || be we I
+plain|you should |T:were || T:were || you should were || were we're weren't
+plain|you should |T:were || learned || 0 0 []
+plain|you should |T:wel  || T:you should  || you should  || be we I
+plain|you should |T:wel  || T:wel  || you should wel  || the a of
+plain|you should |T:wel  || learned || 0 0 []
+plain|you should |T:thn  || T:you should  || you should  || be we I
+plain|you should |T:thn  || T:thn  || you should thn  || the a of
+plain|you should |T:thn  || learned || 0 0 []
+plain|you should |T:were < || T:you should  || you should  || be we I
+plain|you should |T:were < || T:were < || you should were || were we're weren't
+plain|you should |T:were < || learned || 0 0 []
+plain|you should |T:alot < || T:you should  || you should  || be we I
+plain|you should |T:alot < || T:alot < || you should alot || alot lot alto
+plain|you should |T:alot < || learned || 0 0 []
+plain|you should |S:were,we're,wee || T:you should  || you should  || be we I
+plain|you should |S:were,we're,wee || S:were,we're,wee || you should were  || were we're wee
+plain|you should |S:were,we're,wee || learned || 0 0 []
+plain|you should |S:well,we'll,wel || T:you should  || you should  || be we I
+plain|you should |S:well,we'll,wel || S:well,we'll,wel || you should well  || well we'll wel
+plain|you should |S:well,we'll,wel || learned || 0 0 []
+plain|you should |S:ill,I'll,i'll || T:you should  || you should  || be we I
+plain|you should |S:ill,I'll,i'll || S:ill,I'll,i'll || you should ill  || ill I'll i'll
+plain|you should |S:ill,I'll,i'll || learned || 0 0 []
+plain|you should |S:lose,loose,love || T:you should  || you should  || be we I
+plain|you should |S:lose,loose,love || S:lose,loose,love || you should lose  || lose loose love
+plain|you should |S:lose,loose,love || learned || 0 0 []
+plain|you should |S:loose,lose,goose || T:you should  || you should  || be we I
+plain|you should |S:loose,lose,goose || S:loose,lose,goose || you should loose  || loose lose goose
+plain|you should |S:loose,lose,goose || learned || 0 0 []
+plain|you should |S:id,I'd,is || T:you should  || you should  || be we I
+plain|you should |S:id,I'd,is || S:id,I'd,is || you should id  || id I'd is
+plain|you should |S:id,I'd,is || learned || 0 0 []
+plain|you should |S:hell,he'll,help || T:you should  || you should  || be we I
+plain|you should |S:hell,he'll,help || S:hell,he'll,help || you should hell  || hell he'll help
+plain|you should |S:hell,he'll,help || learned || 0 0 []
+plain|you should |S:shell,she'll,shall || T:you should  || you should  || be we I
+plain|you should |S:shell,she'll,shall || S:shell,she'll,shall || you should shell  || shell she'll shall
+plain|you should |S:shell,she'll,shall || learned || 0 0 []
+plain|you should |S:then,than,them || T:you should  || you should  || be we I
+plain|you should |S:then,than,them || S:then,than,them || you should then  || then than them
+plain|you should |S:then,than,them || learned || 0 0 []
+plain|can |T:were  || T:can  || can  || you I be
+plain|can |T:were  || T:were  || can were  || you not going
+plain|can |T:were  || learned || 0 0 []
+plain|can |T:well  || T:can  || can  || you I be
+plain|can |T:well  || T:well  || can well  || as done known
+plain|can |T:well  || learned || 0 0 []
+plain|can |T:ill  || T:can  || can  || you I be
+plain|can |T:ill  || T:ill  || can ill  || and health be
+plain|can |T:ill  || learned || 0 0 []
+plain|can |T:hell  || T:can  || can  || you I be
+plain|can |T:hell  || T:hell  || can hell  || of is out
+plain|can |T:hell  || learned || 0 0 []
+plain|can |T:shell  || T:can  || can  || you I be
+plain|can |T:shell  || T:shell  || can shell  || and script of
+plain|can |T:shell  || learned || 0 0 []
+plain|can |T:id  || T:can  || can  || you I be
+plain|can |T:id  || T:id  || can id  || and of for
+plain|can |T:id  || learned || 0 0 []
+plain|can |T:lose  || T:can  || can  || you I be
+plain|can |T:lose  || T:lose  || can lose  || weight the their
+plain|can |T:lose  || learned || 0 0 []
+plain|can |T:loose  || T:can  || can  || you I be
+plain|can |T:loose  || T:loose  || can loose  || and in ends
+plain|can |T:loose  || learned || 0 0 []
+plain|can |T:then  || T:can  || can  || you I be
+plain|can |T:then  || T:then  || can then  || the you it
+plain|can |T:then  || learned || 0 0 []
+plain|can |T:than  || T:can  || can  || you I be
+plain|can |T:than  || T:than  || can than  || the a one
+plain|can |T:than  || learned || 0 0 []
+plain|can |T:affect  || T:can  || can  || you I be
+plain|can |T:affect  || T:affect  || can affect  || the your their
+plain|can |T:affect  || learned || 0 0 []
+plain|can |T:effect  || T:can  || can  || you I be
+plain|can |T:effect  || T:effect  || can effect  || of on is
+plain|can |T:effect  || learned || 0 0 []
+plain|can |T:alot  || T:can  || can  || you I be
+plain|can |T:alot  || T:alot  || can alot  || the a of
+plain|can |T:alot  || learned || 0 0 []
+plain|can |T:Alot  || T:can  || can  || you I be
+plain|can |T:Alot  || T:Alot  || can Alot  || the a of
+plain|can |T:Alot  || learned || 0 0 []
+plain|can |T:of  || T:can  || can  || you I be
+plain|can |T:of  || T:of  || can of  || the course a
+plain|can |T:of  || learned || 0 0 []
+plain|can |T:were || T:can  || can  || you I be
+plain|can |T:were || T:were || can were || were we're weren't
+plain|can |T:were || learned || 0 0 []
+plain|can |T:wel  || T:can  || can  || you I be
+plain|can |T:wel  || T:wel  || can wel  || the a of
+plain|can |T:wel  || learned || 0 0 []
+plain|can |T:thn  || T:can  || can  || you I be
+plain|can |T:thn  || T:thn  || can thn  || the a of
+plain|can |T:thn  || learned || 0 0 []
+plain|can |T:were < || T:can  || can  || you I be
+plain|can |T:were < || T:were < || can were || were we're weren't
+plain|can |T:were < || learned || 0 0 []
+plain|can |T:alot < || T:can  || can  || you I be
+plain|can |T:alot < || T:alot < || can alot || alot lot alto
+plain|can |T:alot < || learned || 0 0 []
+plain|can |S:were,we're,wee || T:can  || can  || you I be
+plain|can |S:were,we're,wee || S:were,we're,wee || can were  || were we're wee
+plain|can |S:were,we're,wee || learned || 0 0 []
+plain|can |S:well,we'll,wel || T:can  || can  || you I be
+plain|can |S:well,we'll,wel || S:well,we'll,wel || can well  || well we'll wel
+plain|can |S:well,we'll,wel || learned || 0 0 []
+plain|can |S:ill,I'll,i'll || T:can  || can  || you I be
+plain|can |S:ill,I'll,i'll || S:ill,I'll,i'll || can ill  || ill I'll i'll
+plain|can |S:ill,I'll,i'll || learned || 0 0 []
+plain|can |S:lose,loose,love || T:can  || can  || you I be
+plain|can |S:lose,loose,love || S:lose,loose,love || can lose  || lose loose love
+plain|can |S:lose,loose,love || learned || 0 0 []
+plain|can |S:loose,lose,goose || T:can  || can  || you I be
+plain|can |S:loose,lose,goose || S:loose,lose,goose || can loose  || loose lose goose
+plain|can |S:loose,lose,goose || learned || 0 0 []
+plain|can |S:id,I'd,is || T:can  || can  || you I be
+plain|can |S:id,I'd,is || S:id,I'd,is || can id  || id I'd is
+plain|can |S:id,I'd,is || learned || 0 0 []
+plain|can |S:hell,he'll,help || T:can  || can  || you I be
+plain|can |S:hell,he'll,help || S:hell,he'll,help || can hell  || hell he'll help
+plain|can |S:hell,he'll,help || learned || 0 0 []
+plain|can |S:shell,she'll,shall || T:can  || can  || you I be
+plain|can |S:shell,she'll,shall || S:shell,she'll,shall || can shell  || shell she'll shall
+plain|can |S:shell,she'll,shall || learned || 0 0 []
+plain|can |S:then,than,them || T:can  || can  || you I be
+plain|can |S:then,than,them || S:then,than,them || can then  || then than them
+plain|can |S:then,than,them || learned || 0 0 []
+plain|lol |T:were  || T:lol  || lol  || the a of
+plain|lol |T:were  || T:were  || lol were  || you not going
+plain|lol |T:were  || learned || 0 0 []
+plain|lol |T:well  || T:lol  || lol  || the a of
+plain|lol |T:well  || T:well  || lol well  || as done known
+plain|lol |T:well  || learned || 0 0 []
+plain|lol |T:ill  || T:lol  || lol  || the a of
+plain|lol |T:ill  || T:ill  || lol ill  || and health be
+plain|lol |T:ill  || learned || 0 0 []
+plain|lol |T:hell  || T:lol  || lol  || the a of
+plain|lol |T:hell  || T:hell  || lol hell  || of is out
+plain|lol |T:hell  || learned || 0 0 []
+plain|lol |T:shell  || T:lol  || lol  || the a of
+plain|lol |T:shell  || T:shell  || lol shell  || and script of
+plain|lol |T:shell  || learned || 0 0 []
+plain|lol |T:id  || T:lol  || lol  || the a of
+plain|lol |T:id  || T:id  || lol id  || and of for
+plain|lol |T:id  || learned || 0 0 []
+plain|lol |T:lose  || T:lol  || lol  || the a of
+plain|lol |T:lose  || T:lose  || lol lose  || weight the their
+plain|lol |T:lose  || learned || 0 0 []
+plain|lol |T:loose  || T:lol  || lol  || the a of
+plain|lol |T:loose  || T:loose  || lol loose  || and in ends
+plain|lol |T:loose  || learned || 0 0 []
+plain|lol |T:then  || T:lol  || lol  || the a of
+plain|lol |T:then  || T:then  || lol then  || the you it
+plain|lol |T:then  || learned || 0 0 []
+plain|lol |T:than  || T:lol  || lol  || the a of
+plain|lol |T:than  || T:than  || lol than  || the a one
+plain|lol |T:than  || learned || 0 0 []
+plain|lol |T:affect  || T:lol  || lol  || the a of
+plain|lol |T:affect  || T:affect  || lol affect  || the your their
+plain|lol |T:affect  || learned || 0 0 []
+plain|lol |T:effect  || T:lol  || lol  || the a of
+plain|lol |T:effect  || T:effect  || lol effect  || of on is
+plain|lol |T:effect  || learned || 0 0 []
+plain|lol |T:alot  || T:lol  || lol  || the a of
+plain|lol |T:alot  || T:alot  || lol alot  || the a of
+plain|lol |T:alot  || learned || 0 0 []
+plain|lol |T:Alot  || T:lol  || lol  || the a of
+plain|lol |T:Alot  || T:Alot  || lol Alot  || the a of
+plain|lol |T:Alot  || learned || 0 0 []
+plain|lol |T:of  || T:lol  || lol  || the a of
+plain|lol |T:of  || T:of  || lol of  || the course a
+plain|lol |T:of  || learned || 0 0 []
+plain|lol |T:were || T:lol  || lol  || the a of
+plain|lol |T:were || T:were || lol were || were we're weren't
+plain|lol |T:were || learned || 0 0 []
+plain|lol |T:wel  || T:lol  || lol  || the a of
+plain|lol |T:wel  || T:wel  || lol wel  || the a of
+plain|lol |T:wel  || learned || 0 0 []
+plain|lol |T:thn  || T:lol  || lol  || the a of
+plain|lol |T:thn  || T:thn  || lol thn  || the a of
+plain|lol |T:thn  || learned || 0 0 []
+plain|lol |T:were < || T:lol  || lol  || the a of
+plain|lol |T:were < || T:were < || lol were || were we're weren't
+plain|lol |T:were < || learned || 0 0 []
+plain|lol |T:alot < || T:lol  || lol  || the a of
+plain|lol |T:alot < || T:alot < || lol alot || alot lot alto
+plain|lol |T:alot < || learned || 0 0 []
+plain|lol |S:were,we're,wee || T:lol  || lol  || the a of
+plain|lol |S:were,we're,wee || S:were,we're,wee || lol were  || were we're wee
+plain|lol |S:were,we're,wee || learned || 0 0 []
+plain|lol |S:well,we'll,wel || T:lol  || lol  || the a of
+plain|lol |S:well,we'll,wel || S:well,we'll,wel || lol well  || well we'll wel
+plain|lol |S:well,we'll,wel || learned || 0 0 []
+plain|lol |S:ill,I'll,i'll || T:lol  || lol  || the a of
+plain|lol |S:ill,I'll,i'll || S:ill,I'll,i'll || lol ill  || ill I'll i'll
+plain|lol |S:ill,I'll,i'll || learned || 0 0 []
+plain|lol |S:lose,loose,love || T:lol  || lol  || the a of
+plain|lol |S:lose,loose,love || S:lose,loose,love || lol lose  || lose loose love
+plain|lol |S:lose,loose,love || learned || 0 0 []
+plain|lol |S:loose,lose,goose || T:lol  || lol  || the a of
+plain|lol |S:loose,lose,goose || S:loose,lose,goose || lol loose  || loose lose goose
+plain|lol |S:loose,lose,goose || learned || 0 0 []
+plain|lol |S:id,I'd,is || T:lol  || lol  || the a of
+plain|lol |S:id,I'd,is || S:id,I'd,is || lol id  || id I'd is
+plain|lol |S:id,I'd,is || learned || 0 0 []
+plain|lol |S:hell,he'll,help || T:lol  || lol  || the a of
+plain|lol |S:hell,he'll,help || S:hell,he'll,help || lol hell  || hell he'll help
+plain|lol |S:hell,he'll,help || learned || 0 0 []
+plain|lol |S:shell,she'll,shall || T:lol  || lol  || the a of
+plain|lol |S:shell,she'll,shall || S:shell,she'll,shall || lol shell  || shell she'll shall
+plain|lol |S:shell,she'll,shall || learned || 0 0 []
+plain|lol |S:then,than,them || T:lol  || lol  || the a of
+plain|lol |S:then,than,them || S:then,than,them || lol then  || then than them
+plain|lol |S:then,than,them || learned || 0 0 []
+plain|Well, |T:were  || T:Well,  || Well,  || as done known
+plain|Well, |T:were  || T:were  || Well, were  || you not going
+plain|Well, |T:were  || learned || 0 0 []
+plain|Well, |T:well  || T:Well,  || Well,  || as done known
+plain|Well, |T:well  || T:well  || Well, well  || as done known
+plain|Well, |T:well  || learned || 0 0 []
+plain|Well, |T:ill  || T:Well,  || Well,  || as done known
+plain|Well, |T:ill  || T:ill  || Well, ill  || and health be
+plain|Well, |T:ill  || learned || 0 0 []
+plain|Well, |T:hell  || T:Well,  || Well,  || as done known
+plain|Well, |T:hell  || T:hell  || Well, hell  || of is out
+plain|Well, |T:hell  || learned || 0 0 []
+plain|Well, |T:shell  || T:Well,  || Well,  || as done known
+plain|Well, |T:shell  || T:shell  || Well, shell  || and script of
+plain|Well, |T:shell  || learned || 0 0 []
+plain|Well, |T:id  || T:Well,  || Well,  || as done known
+plain|Well, |T:id  || T:id  || Well, id  || and of for
+plain|Well, |T:id  || learned || 0 0 []
+plain|Well, |T:lose  || T:Well,  || Well,  || as done known
+plain|Well, |T:lose  || T:lose  || Well, lose  || weight the their
+plain|Well, |T:lose  || learned || 0 0 []
+plain|Well, |T:loose  || T:Well,  || Well,  || as done known
+plain|Well, |T:loose  || T:loose  || Well, loose  || and in ends
+plain|Well, |T:loose  || learned || 0 0 []
+plain|Well, |T:then  || T:Well,  || Well,  || as done known
+plain|Well, |T:then  || T:then  || Well, then  || the you it
+plain|Well, |T:then  || learned || 0 0 []
+plain|Well, |T:than  || T:Well,  || Well,  || as done known
+plain|Well, |T:than  || T:than  || Well, than  || the a one
+plain|Well, |T:than  || learned || 0 0 []
+plain|Well, |T:affect  || T:Well,  || Well,  || as done known
+plain|Well, |T:affect  || T:affect  || Well, affect  || the your their
+plain|Well, |T:affect  || learned || 0 0 []
+plain|Well, |T:effect  || T:Well,  || Well,  || as done known
+plain|Well, |T:effect  || T:effect  || Well, effect  || of on is
+plain|Well, |T:effect  || learned || 0 0 []
+plain|Well, |T:alot  || T:Well,  || Well,  || as done known
+plain|Well, |T:alot  || T:alot  || Well, alot  || the a of
+plain|Well, |T:alot  || learned || 0 0 []
+plain|Well, |T:Alot  || T:Well,  || Well,  || as done known
+plain|Well, |T:Alot  || T:Alot  || Well, Alot  || the a of
+plain|Well, |T:Alot  || learned || 0 0 []
+plain|Well, |T:of  || T:Well,  || Well,  || as done known
+plain|Well, |T:of  || T:of  || Well, of  || the course a
+plain|Well, |T:of  || learned || 0 0 []
+plain|Well, |T:were || T:Well,  || Well,  || as done known
+plain|Well, |T:were || T:were || Well, were || were we're weren't
+plain|Well, |T:were || learned || 0 0 []
+plain|Well, |T:wel  || T:Well,  || Well,  || as done known
+plain|Well, |T:wel  || T:wel  || Well, wel  || the a of
+plain|Well, |T:wel  || learned || 0 0 []
+plain|Well, |T:thn  || T:Well,  || Well,  || as done known
+plain|Well, |T:thn  || T:thn  || Well, thn  || the a of
+plain|Well, |T:thn  || learned || 0 0 []
+plain|Well, |T:were < || T:Well,  || Well,  || as done known
+plain|Well, |T:were < || T:were < || Well, were || were we're weren't
+plain|Well, |T:were < || learned || 0 0 []
+plain|Well, |T:alot < || T:Well,  || Well,  || as done known
+plain|Well, |T:alot < || T:alot < || Well, alot || alot lot alto
+plain|Well, |T:alot < || learned || 0 0 []
+plain|Well, |S:were,we're,wee || T:Well,  || Well,  || as done known
+plain|Well, |S:were,we're,wee || S:were,we're,wee || Well, were  || were we're wee
+plain|Well, |S:were,we're,wee || learned || 0 0 []
+plain|Well, |S:well,we'll,wel || T:Well,  || Well,  || as done known
+plain|Well, |S:well,we'll,wel || S:well,we'll,wel || Well, well  || well we'll wel
+plain|Well, |S:well,we'll,wel || learned || 0 0 []
+plain|Well, |S:ill,I'll,i'll || T:Well,  || Well,  || as done known
+plain|Well, |S:ill,I'll,i'll || S:ill,I'll,i'll || Well, ill  || ill I'll i'll
+plain|Well, |S:ill,I'll,i'll || learned || 0 0 []
+plain|Well, |S:lose,loose,love || T:Well,  || Well,  || as done known
+plain|Well, |S:lose,loose,love || S:lose,loose,love || Well, lose  || lose loose love
+plain|Well, |S:lose,loose,love || learned || 0 0 []
+plain|Well, |S:loose,lose,goose || T:Well,  || Well,  || as done known
+plain|Well, |S:loose,lose,goose || S:loose,lose,goose || Well, loose  || loose lose goose
+plain|Well, |S:loose,lose,goose || learned || 0 0 []
+plain|Well, |S:id,I'd,is || T:Well,  || Well,  || as done known
+plain|Well, |S:id,I'd,is || S:id,I'd,is || Well, id  || id I'd is
+plain|Well, |S:id,I'd,is || learned || 0 0 []
+plain|Well, |S:hell,he'll,help || T:Well,  || Well,  || as done known
+plain|Well, |S:hell,he'll,help || S:hell,he'll,help || Well, hell  || hell he'll help
+plain|Well, |S:hell,he'll,help || learned || 0 0 []
+plain|Well, |S:shell,she'll,shall || T:Well,  || Well,  || as done known
+plain|Well, |S:shell,she'll,shall || S:shell,she'll,shall || Well, shell  || shell she'll shall
+plain|Well, |S:shell,she'll,shall || learned || 0 0 []
+plain|Well, |S:then,than,them || T:Well,  || Well,  || as done known
+plain|Well, |S:then,than,them || S:then,than,them || Well, then  || then than them
+plain|Well, |S:then,than,them || learned || 0 0 []
+plain|what the |T:were  || T:what the  || what the  || best same first
+plain|what the |T:were  || T:were  || what the were  || you not going
+plain|what the |T:were  || learned || 0 0 []
+plain|what the |T:well  || T:what the  || what the  || best same first
+plain|what the |T:well  || T:well  || what the well  || as done known
+plain|what the |T:well  || learned || 0 0 []
+plain|what the |T:ill  || T:what the  || what the  || best same first
+plain|what the |T:ill  || T:ill  || what the ill  || and health be
+plain|what the |T:ill  || learned || 0 0 []
+plain|what the |T:hell  || T:what the  || what the  || best same first
+plain|what the |T:hell  || T:hell  || what the hell  || of is out
+plain|what the |T:hell  || learned || 0 0 []
+plain|what the |T:shell  || T:what the  || what the  || best same first
+plain|what the |T:shell  || T:shell  || what the shell  || and script of
+plain|what the |T:shell  || learned || 0 0 []
+plain|what the |T:id  || T:what the  || what the  || best same first
+plain|what the |T:id  || T:id  || what the id  || and of for
+plain|what the |T:id  || learned || 0 0 []
+plain|what the |T:lose  || T:what the  || what the  || best same first
+plain|what the |T:lose  || T:lose  || what the lose  || weight the their
+plain|what the |T:lose  || learned || 0 0 []
+plain|what the |T:loose  || T:what the  || what the  || best same first
+plain|what the |T:loose  || T:loose  || what the loose  || and in ends
+plain|what the |T:loose  || learned || 0 0 []
+plain|what the |T:then  || T:what the  || what the  || best same first
+plain|what the |T:then  || T:then  || what the then  || the you it
+plain|what the |T:then  || learned || 0 0 []
+plain|what the |T:than  || T:what the  || what the  || best same first
+plain|what the |T:than  || T:than  || what the than  || the a one
+plain|what the |T:than  || learned || 0 0 []
+plain|what the |T:affect  || T:what the  || what the  || best same first
+plain|what the |T:affect  || T:affect  || what the affect  || the your their
+plain|what the |T:affect  || learned || 0 0 []
+plain|what the |T:effect  || T:what the  || what the  || best same first
+plain|what the |T:effect  || T:effect  || what the effect  || of on is
+plain|what the |T:effect  || learned || 0 0 []
+plain|what the |T:alot  || T:what the  || what the  || best same first
+plain|what the |T:alot  || T:alot  || what the alot  || the a of
+plain|what the |T:alot  || learned || 0 0 []
+plain|what the |T:Alot  || T:what the  || what the  || best same first
+plain|what the |T:Alot  || T:Alot  || what the Alot  || the a of
+plain|what the |T:Alot  || learned || 0 0 []
+plain|what the |T:of  || T:what the  || what the  || best same first
+plain|what the |T:of  || T:of  || what the of  || the course a
+plain|what the |T:of  || learned || 0 0 []
+plain|what the |T:were || T:what the  || what the  || best same first
+plain|what the |T:were || T:were || what the were || were we're weren't
+plain|what the |T:were || learned || 0 0 []
+plain|what the |T:wel  || T:what the  || what the  || best same first
+plain|what the |T:wel  || T:wel  || what the wel  || the a of
+plain|what the |T:wel  || learned || 0 0 []
+plain|what the |T:thn  || T:what the  || what the  || best same first
+plain|what the |T:thn  || T:thn  || what the thn  || the a of
+plain|what the |T:thn  || learned || 0 0 []
+plain|what the |T:were < || T:what the  || what the  || best same first
+plain|what the |T:were < || T:were < || what the were || were we're weren't
+plain|what the |T:were < || learned || 0 0 []
+plain|what the |T:alot < || T:what the  || what the  || best same first
+plain|what the |T:alot < || T:alot < || what the alot || alot lot alto
+plain|what the |T:alot < || learned || 0 0 []
+plain|what the |S:were,we're,wee || T:what the  || what the  || best same first
+plain|what the |S:were,we're,wee || S:were,we're,wee || what the were  || were we're wee
+plain|what the |S:were,we're,wee || learned || 0 0 []
+plain|what the |S:well,we'll,wel || T:what the  || what the  || best same first
+plain|what the |S:well,we'll,wel || S:well,we'll,wel || what the well  || well we'll wel
+plain|what the |S:well,we'll,wel || learned || 0 0 []
+plain|what the |S:ill,I'll,i'll || T:what the  || what the  || best same first
+plain|what the |S:ill,I'll,i'll || S:ill,I'll,i'll || what the ill  || ill I'll i'll
+plain|what the |S:ill,I'll,i'll || learned || 0 0 []
+plain|what the |S:lose,loose,love || T:what the  || what the  || best same first
+plain|what the |S:lose,loose,love || S:lose,loose,love || what the lose  || lose loose love
+plain|what the |S:lose,loose,love || learned || 0 0 []
+plain|what the |S:loose,lose,goose || T:what the  || what the  || best same first
+plain|what the |S:loose,lose,goose || S:loose,lose,goose || what the loose  || loose lose goose
+plain|what the |S:loose,lose,goose || learned || 0 0 []
+plain|what the |S:id,I'd,is || T:what the  || what the  || best same first
+plain|what the |S:id,I'd,is || S:id,I'd,is || what the id  || id I'd is
+plain|what the |S:id,I'd,is || learned || 0 0 []
+plain|what the |S:hell,he'll,help || T:what the  || what the  || best same first
+plain|what the |S:hell,he'll,help || S:hell,he'll,help || what the hell  || hell he'll help
+plain|what the |S:hell,he'll,help || learned || 0 0 []
+plain|what the |S:shell,she'll,shall || T:what the  || what the  || best same first
+plain|what the |S:shell,she'll,shall || S:shell,she'll,shall || what the shell  || shell she'll shall
+plain|what the |S:shell,she'll,shall || learned || 0 0 []
+plain|what the |S:then,than,them || T:what the  || what the  || best same first
+plain|what the |S:then,than,them || S:then,than,them || what the then  || then than them
+plain|what the |S:then,than,them || learned || 0 0 []
+careful||T:were  || T:were  || were  || you not going
+careful||T:were  || learned || 0 0 []
+twinsOff||T:were  || T:were  || were  || you not going
+twinsOff||T:were  || learned || 0 0 []
+careful||T:ill  || T:ill  || ill  || and health be
+careful||T:ill  || learned || 0 0 []
+twinsOff||T:ill  || T:ill  || ill  || and health be
+twinsOff||T:ill  || learned || 0 0 []
+careful||T:lose  || T:lose  || lose  || weight the their
+careful||T:lose  || learned || 0 0 []
+twinsOff||T:lose  || T:lose  || lose  || weight the their
+twinsOff||T:lose  || learned || 0 0 []
+careful||T:than  || T:than  || than  || the a one
+careful||T:than  || learned || 0 0 []
+twinsOff||T:than  || T:than  || than  || the a one
+twinsOff||T:than  || learned || 0 0 []
+careful||T:alot  || T:alot  || alot  || the a of
+careful||T:alot  || learned || 0 0 []
+twinsOff||T:alot  || T:alot  || alot  || the a of
+twinsOff||T:alot  || learned || 0 0 []
+careful||T:of  || T:of  || of  || the course a
+careful||T:of  || learned || 0 0 []
+twinsOff||T:of  || T:of  || of  || the course a
+twinsOff||T:of  || learned || 0 0 []
+careful||S:were,we're,wee || S:were,we're,wee || were  || were we're wee
+careful||S:were,we're,wee || learned || 0 0 []
+twinsOff||S:were,we're,wee || S:were,we're,wee || were  || were we're wee
+twinsOff||S:were,we're,wee || learned || 0 0 []
+careful||S:lose,loose,love || S:lose,loose,love || lose  || lose loose love
+careful||S:lose,loose,love || learned || 0 0 []
+twinsOff||S:lose,loose,love || S:lose,loose,love || lose  || lose loose love
+twinsOff||S:lose,loose,love || learned || 0 0 []
+careful|I think |T:were  || T:I think  || I think  || that it of
+careful|I think |T:were  || T:were  || I think were  || you not going
+careful|I think |T:were  || learned || 0 0 []
+twinsOff|I think |T:were  || T:I think  || I think  || that it of
+twinsOff|I think |T:were  || T:were  || I think were  || you not going
+twinsOff|I think |T:were  || learned || 0 0 []
+careful|I think |T:ill  || T:I think  || I think  || that it of
+careful|I think |T:ill  || T:ill  || I think ill  || and health be
+careful|I think |T:ill  || learned || 0 0 []
+twinsOff|I think |T:ill  || T:I think  || I think  || that it of
+twinsOff|I think |T:ill  || T:ill  || I think ill  || and health be
+twinsOff|I think |T:ill  || learned || 0 0 []
+careful|I think |T:lose  || T:I think  || I think  || that it of
+careful|I think |T:lose  || T:lose  || I think lose  || weight the their
+careful|I think |T:lose  || learned || 0 0 []
+twinsOff|I think |T:lose  || T:I think  || I think  || that it of
+twinsOff|I think |T:lose  || T:lose  || I think lose  || weight the their
+twinsOff|I think |T:lose  || learned || 0 0 []
+careful|I think |T:than  || T:I think  || I think  || that it of
+careful|I think |T:than  || T:than  || I think than  || the a one
+careful|I think |T:than  || learned || 0 0 []
+twinsOff|I think |T:than  || T:I think  || I think  || that it of
+twinsOff|I think |T:than  || T:than  || I think than  || the a one
+twinsOff|I think |T:than  || learned || 0 0 []
+careful|I think |T:alot  || T:I think  || I think  || that it of
+careful|I think |T:alot  || T:alot  || I think alot  || the a of
+careful|I think |T:alot  || learned || 0 0 []
+twinsOff|I think |T:alot  || T:I think  || I think  || that it of
+twinsOff|I think |T:alot  || T:alot  || I think alot  || the a of
+twinsOff|I think |T:alot  || learned || 0 0 []
+careful|I think |T:of  || T:I think  || I think  || that it of
+careful|I think |T:of  || T:of  || I think of  || the course a
+careful|I think |T:of  || learned || 0 0 []
+twinsOff|I think |T:of  || T:I think  || I think  || that it of
+twinsOff|I think |T:of  || T:of  || I think of  || the course a
+twinsOff|I think |T:of  || learned || 0 0 []
+careful|I think |S:were,we're,wee || T:I think  || I think  || that it of
+careful|I think |S:were,we're,wee || S:were,we're,wee || I think were  || were we're wee
+careful|I think |S:were,we're,wee || learned || 0 0 []
+twinsOff|I think |S:were,we're,wee || T:I think  || I think  || that it of
+twinsOff|I think |S:were,we're,wee || S:were,we're,wee || I think were  || were we're wee
+twinsOff|I think |S:were,we're,wee || learned || 0 0 []
+careful|I think |S:lose,loose,love || T:I think  || I think  || that it of
+careful|I think |S:lose,loose,love || S:lose,loose,love || I think lose  || lose loose love
+careful|I think |S:lose,loose,love || learned || 0 0 []
+twinsOff|I think |S:lose,loose,love || T:I think  || I think  || that it of
+twinsOff|I think |S:lose,loose,love || S:lose,loose,love || I think lose  || lose loose love
+twinsOff|I think |S:lose,loose,love || learned || 0 0 []
+careful|you |T:were  || T:you  || you  || are can have
+careful|you |T:were  || T:were  || you were  || you not going
+careful|you |T:were  || learned || 0 0 []
+twinsOff|you |T:were  || T:you  || you  || are can have
+twinsOff|you |T:were  || T:were  || you were  || you not going
+twinsOff|you |T:were  || learned || 0 0 []
+careful|you |T:ill  || T:you  || you  || are can have
+careful|you |T:ill  || T:ill  || you ill  || and health be
+careful|you |T:ill  || learned || 0 0 []
+twinsOff|you |T:ill  || T:you  || you  || are can have
+twinsOff|you |T:ill  || T:ill  || you ill  || and health be
+twinsOff|you |T:ill  || learned || 0 0 []
+careful|you |T:lose  || T:you  || you  || are can have
+careful|you |T:lose  || T:lose  || you lose  || weight the their
+careful|you |T:lose  || learned || 0 0 []
+twinsOff|you |T:lose  || T:you  || you  || are can have
+twinsOff|you |T:lose  || T:lose  || you lose  || weight the their
+twinsOff|you |T:lose  || learned || 0 0 []
+careful|you |T:than  || T:you  || you  || are can have
+careful|you |T:than  || T:than  || you than  || the a one
+careful|you |T:than  || learned || 0 0 []
+twinsOff|you |T:than  || T:you  || you  || are can have
+twinsOff|you |T:than  || T:than  || you than  || the a one
+twinsOff|you |T:than  || learned || 0 0 []
+careful|you |T:alot  || T:you  || you  || are can have
+careful|you |T:alot  || T:alot  || you alot  || the a of
+careful|you |T:alot  || learned || 0 0 []
+twinsOff|you |T:alot  || T:you  || you  || are can have
+twinsOff|you |T:alot  || T:alot  || you alot  || the a of
+twinsOff|you |T:alot  || learned || 0 0 []
+careful|you |T:of  || T:you  || you  || are can have
+careful|you |T:of  || T:of  || you of  || the course a
+careful|you |T:of  || learned || 0 0 []
+twinsOff|you |T:of  || T:you  || you  || are can have
+twinsOff|you |T:of  || T:of  || you of  || the course a
+twinsOff|you |T:of  || learned || 0 0 []
+careful|you |S:were,we're,wee || T:you  || you  || are can have
+careful|you |S:were,we're,wee || S:were,we're,wee || you were  || were we're wee
+careful|you |S:were,we're,wee || learned || 0 0 []
+twinsOff|you |S:were,we're,wee || T:you  || you  || are can have
+twinsOff|you |S:were,we're,wee || S:were,we're,wee || you were  || were we're wee
+twinsOff|you |S:were,we're,wee || learned || 0 0 []
+careful|you |S:lose,loose,love || T:you  || you  || are can have
+careful|you |S:lose,loose,love || S:lose,loose,love || you lose  || lose loose love
+careful|you |S:lose,loose,love || learned || 0 0 []
+twinsOff|you |S:lose,loose,love || T:you  || you  || are can have
+twinsOff|you |S:lose,loose,love || S:lose,loose,love || you lose  || lose loose love
+twinsOff|you |S:lose,loose,love || learned || 0 0 []
+careful|rather |T:were  || T:rather  || rather  || than a be
+careful|rather |T:were  || T:were  || rather were  || you not going
+careful|rather |T:were  || learned || 0 0 []
+twinsOff|rather |T:were  || T:rather  || rather  || than a be
+twinsOff|rather |T:were  || T:were  || rather were  || you not going
+twinsOff|rather |T:were  || learned || 0 0 []
+careful|rather |T:ill  || T:rather  || rather  || than a be
+careful|rather |T:ill  || T:ill  || rather ill  || and health be
+careful|rather |T:ill  || learned || 0 0 []
+twinsOff|rather |T:ill  || T:rather  || rather  || than a be
+twinsOff|rather |T:ill  || T:ill  || rather ill  || and health be
+twinsOff|rather |T:ill  || learned || 0 0 []
+careful|rather |T:lose  || T:rather  || rather  || than a be
+careful|rather |T:lose  || T:lose  || rather lose  || weight the their
+careful|rather |T:lose  || learned || 0 0 []
+twinsOff|rather |T:lose  || T:rather  || rather  || than a be
+twinsOff|rather |T:lose  || T:lose  || rather lose  || weight the their
+twinsOff|rather |T:lose  || learned || 0 0 []
+careful|rather |T:than  || T:rather  || rather  || than a be
+careful|rather |T:than  || T:than  || rather than  || the a one
+careful|rather |T:than  || learned || 0 0 []
+twinsOff|rather |T:than  || T:rather  || rather  || than a be
+twinsOff|rather |T:than  || T:than  || rather than  || the a one
+twinsOff|rather |T:than  || learned || 0 0 []
+careful|rather |T:alot  || T:rather  || rather  || than a be
+careful|rather |T:alot  || T:alot  || rather alot  || the a of
+careful|rather |T:alot  || learned || 0 0 []
+twinsOff|rather |T:alot  || T:rather  || rather  || than a be
+twinsOff|rather |T:alot  || T:alot  || rather alot  || the a of
+twinsOff|rather |T:alot  || learned || 0 0 []
+careful|rather |T:of  || T:rather  || rather  || than a be
+careful|rather |T:of  || T:of  || rather of  || the course a
+careful|rather |T:of  || learned || 0 0 []
+twinsOff|rather |T:of  || T:rather  || rather  || than a be
+twinsOff|rather |T:of  || T:of  || rather of  || the course a
+twinsOff|rather |T:of  || learned || 0 0 []
+careful|rather |S:were,we're,wee || T:rather  || rather  || than a be
+careful|rather |S:were,we're,wee || S:were,we're,wee || rather were  || were we're wee
+careful|rather |S:were,we're,wee || learned || 0 0 []
+twinsOff|rather |S:were,we're,wee || T:rather  || rather  || than a be
+twinsOff|rather |S:were,we're,wee || S:were,we're,wee || rather were  || were we're wee
+twinsOff|rather |S:were,we're,wee || learned || 0 0 []
+careful|rather |S:lose,loose,love || T:rather  || rather  || than a be
+careful|rather |S:lose,loose,love || S:lose,loose,love || rather lose  || lose loose love
+careful|rather |S:lose,loose,love || learned || 0 0 []
+twinsOff|rather |S:lose,loose,love || T:rather  || rather  || than a be
+twinsOff|rather |S:lose,loose,love || S:lose,loose,love || rather lose  || lose loose love
+twinsOff|rather |S:lose,loose,love || learned || 0 0 []
+careful|you should |T:were  || T:you should  || you should  || be we I
+careful|you should |T:were  || T:were  || you should were  || you not going
+careful|you should |T:were  || learned || 0 0 []
+twinsOff|you should |T:were  || T:you should  || you should  || be we I
+twinsOff|you should |T:were  || T:were  || you should were  || you not going
+twinsOff|you should |T:were  || learned || 0 0 []
+careful|you should |T:ill  || T:you should  || you should  || be we I
+careful|you should |T:ill  || T:ill  || you should ill  || and health be
+careful|you should |T:ill  || learned || 0 0 []
+twinsOff|you should |T:ill  || T:you should  || you should  || be we I
+twinsOff|you should |T:ill  || T:ill  || you should ill  || and health be
+twinsOff|you should |T:ill  || learned || 0 0 []
+careful|you should |T:lose  || T:you should  || you should  || be we I
+careful|you should |T:lose  || T:lose  || you should lose  || weight the their
+careful|you should |T:lose  || learned || 0 0 []
+twinsOff|you should |T:lose  || T:you should  || you should  || be we I
+twinsOff|you should |T:lose  || T:lose  || you should lose  || weight the their
+twinsOff|you should |T:lose  || learned || 0 0 []
+careful|you should |T:than  || T:you should  || you should  || be we I
+careful|you should |T:than  || T:than  || you should than  || the a one
+careful|you should |T:than  || learned || 0 0 []
+twinsOff|you should |T:than  || T:you should  || you should  || be we I
+twinsOff|you should |T:than  || T:than  || you should than  || the a one
+twinsOff|you should |T:than  || learned || 0 0 []
+careful|you should |T:alot  || T:you should  || you should  || be we I
+careful|you should |T:alot  || T:alot  || you should alot  || the a of
+careful|you should |T:alot  || learned || 0 0 []
+twinsOff|you should |T:alot  || T:you should  || you should  || be we I
+twinsOff|you should |T:alot  || T:alot  || you should alot  || the a of
+twinsOff|you should |T:alot  || learned || 0 0 []
+careful|you should |T:of  || T:you should  || you should  || be we I
+careful|you should |T:of  || T:of  || you should of  || the course a
+careful|you should |T:of  || learned || 0 0 []
+twinsOff|you should |T:of  || T:you should  || you should  || be we I
+twinsOff|you should |T:of  || T:of  || you should of  || the course a
+twinsOff|you should |T:of  || learned || 0 0 []
+careful|you should |S:were,we're,wee || T:you should  || you should  || be we I
+careful|you should |S:were,we're,wee || S:were,we're,wee || you should were  || were we're wee
+careful|you should |S:were,we're,wee || learned || 0 0 []
+twinsOff|you should |S:were,we're,wee || T:you should  || you should  || be we I
+twinsOff|you should |S:were,we're,wee || S:were,we're,wee || you should were  || were we're wee
+twinsOff|you should |S:were,we're,wee || learned || 0 0 []
+careful|you should |S:lose,loose,love || T:you should  || you should  || be we I
+careful|you should |S:lose,loose,love || S:lose,loose,love || you should lose  || lose loose love
+careful|you should |S:lose,loose,love || learned || 0 0 []
+twinsOff|you should |S:lose,loose,love || T:you should  || you should  || be we I
+twinsOff|you should |S:lose,loose,love || S:lose,loose,love || you should lose  || lose loose love
+twinsOff|you should |S:lose,loose,love || learned || 0 0 []
+sentence|T:I think /T:were /T:going to /S:lose,loose,love/T:the game.  || T:I think  || I think  || that it of
+sentence|T:I think /T:were /T:going to /S:lose,loose,love/T:the game.  || T:were  || I think were  || you not going
+sentence|T:I think /T:were /T:going to /S:lose,loose,love/T:the game.  || T:going to  || I think were going to  || be the do
+sentence|T:I think /T:were /T:going to /S:lose,loose,love/T:the game.  || S:lose,loose,love || I think were going to lose  || lose loose love
+sentence|T:I think /T:were /T:going to /S:lose,loose,love/T:the game.  || T:the game.  || I think were going to lose the game.  || I The It
+sentence|T:I think /T:were /T:going to /S:lose,loose,love/T:the game.  || learned || 0 0 []
+sentence|T:you should of done it  || T:you should of done it  || you should of done it  || is was will
+sentence|T:you should of done it  || learned || 0 0 []
+sentence|T:I would of /T:said so  || T:I would of  || I would of  || the course a
+sentence|T:I would of /T:said so  || T:said so  || I would of said so  || that much good
+sentence|T:I would of /T:said so  || learned || 0 0 []
+sentence|T:there are alot of people  || T:there are alot of people  || there are alot of people  || who in to
+sentence|T:there are alot of people  || learned || 0 0 []
+sentence|T:a lot of people  || T:a lot of people  || a lot of people  || who in to
+sentence|T:a lot of people  || learned || 0 0 []
+sentence|T:alot /{0}/T: more  || T:alot  || alot  || the a of
+sentence|T:alot /{0}/T: more  || {0} || alot the  || best same first
+sentence|T:alot /{0}/T: more  || T: more  || alot the more  || than information about
+sentence|T:alot /{0}/T: more  || learned || 1 0 []
+sentence|T:it is better /T:then /T:nothing  || T:it is better  || it is better  || than to and
+sentence|T:it is better /T:then /T:nothing  || T:then  || it is better then  || the you it
+sentence|T:it is better /T:then /T:nothing  || T:nothing  || it is better then nothing  || to but more
+sentence|T:it is better /T:then /T:nothing  || learned || 0 0 []
+sentence|T:it will /S:effect,affect,effects/T:you  || T:it will  || it will  || be you do
+sentence|T:it will /S:effect,affect,effects/T:you  || S:effect,affect,effects || it will effect  || effect affect effects
+sentence|T:it will /S:effect,affect,effects/T:you  || T:you  || it will effect you  || are can have
+sentence|T:it will /S:effect,affect,effects/T:you  || learned || 0 0 []
+sentence|T:Hey, /S:well,we'll,wel/T:see  || T:Hey,  || Hey,  || there all everyone
+sentence|T:Hey, /S:well,we'll,wel/T:see  || S:well,we'll,wel || Hey, well  || well we'll wel
+sentence|T:Hey, /S:well,we'll,wel/T:see  || T:see  || Hey, well see  || you the it
+sentence|T:Hey, /S:well,we'll,wel/T:see  || learned || 0 0 []
+sentence|T:the screw is /S:lose,loose,love || T:the screw is  || the screw is  || it the a
+sentence|T:the screw is /S:lose,loose,love || S:lose,loose,love || the screw is lose  || lose loose love
+sentence|T:the screw is /S:lose,loose,love || learned || 0 0 []
+sentence|T:I could of /</</T:f  || T:I could of  || I could of  || the course a
+sentence|T:I could of /</</T:f  || < || I could of || of off often
+sentence|T:I could of /</</T:f  || < || I could o || o of on
+sentence|T:I could of /</</T:f  || T:f  || I could of  || the course a
+sentence|T:I could of /</</T:f  || learned || 0 1 []
+mix|I think |T:were  || T:I think  || I think  || that it of
+mix|I think |T:were  || T:were  || I think were  || you not going
+mix|I think |T:were  || learned || 0 0 []
+mix|I think |T:than  || T:I think  || I think  || that it of
+mix|I think |T:than  || T:than  || I think than  || the a one
+mix|I think |T:than  || learned || 0 0 []
+mix|I think |T:alot  || T:I think  || I think  || that it of
+mix|I think |T:alot  || T:alot  || I think alot  || the a of
+mix|I think |T:alot  || learned || 0 0 []
+mix|I think |T:of  || T:I think  || I think  || that it of
+mix|I think |T:of  || T:of  || I think of  || the course a
+mix|I think |T:of  || learned || 0 0 []
+mix|I think |S:lose,loose,love || T:I think  || I think  || that it of
+mix|I think |S:lose,loose,love || S:lose,loose,love || I think lose  || lose loose love
+mix|I think |S:lose,loose,love || learned || 0 0 []
+mix|rather |T:were  || T:rather  || rather  || than a be
+mix|rather |T:were  || T:were  || rather were  || you not going
+mix|rather |T:were  || learned || 0 0 []
+mix|rather |T:than  || T:rather  || rather  || than a be
+mix|rather |T:than  || T:than  || rather than  || the a one
+mix|rather |T:than  || learned || 0 0 []
+mix|rather |T:alot  || T:rather  || rather  || than a be
+mix|rather |T:alot  || T:alot  || rather alot  || the a of
+mix|rather |T:alot  || learned || 0 0 []
+mix|rather |T:of  || T:rather  || rather  || than a be
+mix|rather |T:of  || T:of  || rather of  || the course a
+mix|rather |T:of  || learned || 0 0 []
+mix|rather |S:lose,loose,love || T:rather  || rather  || than a be
+mix|rather |S:lose,loose,love || S:lose,loose,love || rather lose  || lose loose love
+mix|rather |S:lose,loose,love || learned || 0 0 []
+mix|you should |T:were  || T:you should  || you should  || be we I
+mix|you should |T:were  || T:were  || you should were  || you not going
+mix|you should |T:were  || learned || 0 0 []
+mix|you should |T:than  || T:you should  || you should  || be we I
+mix|you should |T:than  || T:than  || you should than  || the a one
+mix|you should |T:than  || learned || 0 0 []
+mix|you should |T:alot  || T:you should  || you should  || be we I
+mix|you should |T:alot  || T:alot  || you should alot  || the a of
+mix|you should |T:alot  || learned || 0 0 []
+mix|you should |T:of  || T:you should  || you should  || be we I
+mix|you should |T:of  || T:of  || you should of  || the course a
+mix|you should |T:of  || learned || 0 0 []
+mix|you should |S:lose,loose,love || T:you should  || you should  || be we I
+mix|you should |S:lose,loose,love || S:lose,loose,love || you should lose  || lose loose love
+mix|you should |S:lose,loose,love || learned || 0 0 []
+mix||T:were  || T:were  || were  || you not going
+mix||T:were  || learned || 0 0 []
+mix||T:than  || T:than  || than  || the a one
+mix||T:than  || learned || 0 0 []
+mix||T:alot  || T:alot  || alot  || the a of
+mix||T:alot  || learned || 0 0 []
+mix||T:of  || T:of  || of  || the course a
+mix||T:of  || learned || 0 0 []
+mix||S:lose,loose,love || S:lose,loose,love || lose  || lose loose love
+mix||S:lose,loose,love || learned || 0 0 []

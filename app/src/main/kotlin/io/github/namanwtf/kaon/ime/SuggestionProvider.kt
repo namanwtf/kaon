@@ -63,8 +63,14 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  * @property twinsBySentence "Pick its or it's by the sentence" is on: on an English layout, where the word before asks for
  *   "its" ("the dog changed its"), "it's" leaves the bar's middle slot for a typed "its", and a slip the bar would correct
  *   into "it's" is corrected into "its" ([io.github.namanwtf.kaon.prediction.ApostropheTwins]). False is 0.1.28
- * @property adjacentWord with [twinsBySentence]: the word right before the one typed when only spaces part them, as written;
- *   null at the start of the text, after a comma, a full stop or any other mark (unlike [previousWords], which reads past them)
+ * @property adjacentWord with [twinsBySentence], [pairsBySentence] or [lightGrammar]: the word right before the one typed when
+ *   only spaces part them, as written; null at the start of the text, after a comma, a full stop or any other mark (unlike
+ *   [previousWords], which reads past them)
+ * @property pairsBySentence "Fix it's/its-like pairs by the sentence" is on: on an English layout, where the word right before
+ *   asks for one word of a pair ("you were", "I think we're", "rather than"), the other leaves the middle slot or the one
+ *   asked for is offered there ([io.github.namanwtf.kaon.prediction.ContextPairs]). False is 0.1.30
+ * @property lightGrammar "Light grammar fixes" is on: on an English layout "alot" becomes "a lot" and "have" is offered for an
+ *   "of" after "should" ([io.github.namanwtf.kaon.prediction.LightGrammar]). False is 0.1.30
  */
 data class SuggestionRequest(
     val composing: String,
@@ -84,6 +90,8 @@ data class SuggestionRequest(
     val fixApostrophes: Boolean = false,
     val twinsBySentence: Boolean = false,
     val adjacentWord: String? = null,
+    val pairsBySentence: Boolean = false,
+    val lightGrammar: Boolean = false,
 )
 
 /**
@@ -176,6 +184,14 @@ interface SuggestionProvider {
      * file and learns nothing.
      */
     fun swipeTwins(words: List<String>, previous: String?, languageId: String): List<String> = words
+
+    /**
+     * "Fix it's/its-like pairs by the sentence" for a swiped word: [words] (best first) with the word of the best one's pair that
+     * [previous] (the word right before, only spaces between; null otherwise) asks for first, where it is among [words]
+     * ("I think we're", "was ill", "your id"; [io.github.namanwtf.kaon.prediction.ContextPairs]). English layouts only;
+     * otherwise [words] unchanged. Never reads a file or waits.
+     */
+    fun swipePairs(words: List<String>, previous: String?, languageId: String): List<String> = words
 
     /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user

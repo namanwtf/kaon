@@ -28,6 +28,23 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
 - **Never checks** links (`https://...`, `www.`, `example.com`), email addresses, @mentions, #tags, paths and code-like text,
   numbers and words with a digit (`2nd`, `mp3`), single letters, acronyms and other words in capitals (`NASA`), and words
   with a capital after a small letter (`iPhone`, `McDonald`): they are reported as neither typo nor word.
+- **Grammar marks (Android 12 and later).** In an English sentence, with *Light grammar fixes* on: "a" or "an" before the
+  wrong sound ("a apple" -> "an", "an great" -> "a"; "an hour", "a university" are right), a small word typed twice ("the the"
+  -> "the", one mark over both words), "should of" -> "have" (also could, would, must, might), a small "i" before a word, and
+  "alot" -> "a lot". With *Fix it's/its-like pairs by the sentence* on: the pairs the word before decides (were/we're,
+  well/we'll, ill/I'll, hell/he'll, shell/she'll, id/I'd, lose/loose, then/than, affect/effect: "I think were" -> "we're",
+  "better then" -> "than"), and three the word after decides: "your" before welcome (at the end), not, so, the, a, gonna,
+  kidding... -> "you're"; "their" before is, are, was, were -> "there" and before gonna, not, so, really -> "they're"; "me to" and
+  "you to" at the end of a sentence -> "too". Each is marked `RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR` with what should stand
+  there as its one, recommended, suggestion. A word that is a typo stays a typo, nothing is judged across a comma or a full
+  stop, and only words of the shipped English dictionary count (`SentenceCheck`, prediction module: no learned word, no word
+  pair, nothing of yours is read). On Android before 12, where an app cannot show a grammar mark, and with both switches off,
+  every answer is the one 0.1.30 gave (`SpellSentencesOffGoldenTest`, against outputs recorded from tag v0.1.30).
+  On the evaluation sentences of docs/AUTOCORRECT.md, the grammar marks find 22 of 22 mistakes (tune) and 24 of 24 (test)
+  and mark none of the right sentences (0 of 86) nor any of the 3479 corpus sentences; the pairs, with each pair word of the
+  hand-written sentences swapped for its other word, mark 62 of 116 (tune) and 63 of 115 (test) and none of the right
+  sentences (0 of 272, 0 of 271, corpora 0 of 3479). The misses are mostly at the start of a sentence or after a comma,
+  where nothing is judged.
 - **Sentences.** Android's sentence-level call (`onGetSentenceSuggestionsMultiple`) is answered by Kaon itself, not by Android's
   default word splitter, so the rules above see a link or an address whole, and every answer carries the word's exact place
   (offset and length) in the text and the app's cookie and sequence. The word-level calls (`onGetSuggestions`,
@@ -89,6 +106,10 @@ A spell checker is sent text from other apps, so it is held to more than the key
 
 ## Memory, battery and speed
 
+- **The grammar marks cost next to nothing.** They are rules on fixed word lists over the words already split, with one
+  dictionary look-up per article: a request of three sentences took 0.10 ms with them against 0.07 ms without, on a desktop JVM
+  once the dictionary was loaded (`SpellGrammarTest`); nothing more is held in memory.
+
 - **Nothing at rest.** No dictionary is read when an app opens a session, only on its first request.
 - **Shared with the keyboard.** A dictionary the keyboard holds (the language being typed, or one of the other switched-on
   languages it keeps next to it) is used as it is: with Kaon as the keyboard, checking the language you type in costs no extra
@@ -136,7 +157,8 @@ learned-words store gained one read-only call (`UserDictionaryStore.peek`) that 
 - A capitalised word in the middle of a sentence that no dictionary has (most names) is marked, as other spell checkers do.
 - Words are corrected, never completed: a word missing its last letters ("tomorro") gets only corrections of about its own
   length.
-- No grammar checking (`RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR` is never set), and words are judged alone apart from the word
+- Grammar is only the few rules above, in English, on Android 12 and later; anything else (agreement, tense, commas) is not
+  checked, and a word that is a typo gets no grammar mark. Apart from those rules, words are judged alone apart from the word
   before them for ranking.
 - A language picked in Android's spell checker settings that is not switched on in Kaon gets no underlines.
 
@@ -145,6 +167,8 @@ learned-words store gained one read-only call (`UserDictionaryStore.peek`) that 
 - `spell/KaonSpellCheckerService.kt`: the service and `KaonSpellSession`, Android's types in and out.
 - `spell/SpellChecker.kt`: `KaonSpellChecker` (the rules, the caps) and `SpellLexicon` (one language's words over a
   `PredictionEngine` made from the shipped dictionaries only).
+- `SentenceCheck` and `ContextPairs` (prediction module, `LightGrammar.kt`, `ContextPairs.kt`): the grammar marks, rules on
+  fixed word lists over the words of one sentence; `KaonSpellChecker.withSentenceChecks` asks them.
 - `spell/SpellText.kt`: words and their places, and what is never checked. `spell/SpellLanguages.kt`: locales and alphabets.
 - `spell/SpellResources.kt`: dictionaries shared with the keyboard or read alone, the one cap on copies, the learned-words
   question behind the setting, the idle release.

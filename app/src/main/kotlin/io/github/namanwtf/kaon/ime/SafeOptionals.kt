@@ -62,6 +62,12 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
         words
     }
 
+    override fun swipePairs(words: List<String>, previous: String?, languageId: String): List<String> = try {
+        inner.swipePairs(words, previous, languageId).ifEmpty { words }
+    } catch (_: Throwable) {
+        words
+    }
+
     override fun onLetterKeys(geometry: LetterKeyGeometry) = swallow { inner.onLetterKeys(geometry) }
 
     override fun onLoadDone() = swallow { inner.onLoadDone() }
