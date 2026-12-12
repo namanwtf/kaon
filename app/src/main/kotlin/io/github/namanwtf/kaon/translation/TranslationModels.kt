@@ -1,0 +1,75 @@
+package io.github.namanwtf.kaon.translation
+
+import android.content.Context
+import android.os.Build
+import io.github.namanwtf.kaon.directboot.AppStorage
+import io.github.namanwtf.kaon.translate.ModelStore
+import java.io.File
+
+/**
+ * Where translation's models are on the phone and which languages are there (docs/TRANSLATE.md). The folder is
+ * `no_backup/translate/` in the app's credential-encrypted storage: private to Kaon, left out of Android's backup, deleted by
+ * Settings, Translation. Nothing here goes online: the download is the settings' (`updates/TranslationModelsController`).
+ *
+ * The keyboard asks [installedLanguages] when a field starts, to know whether its translate button is offered. The answer is
+ * kept in memory: for a phone without any model (everyone who never downloaded one) it is one lookup of a folder that does
+ * not exist; with models it is a few small reads, once. A download or a deletion in this process (the settings run in the
+ * keyboard's process) calls [changed], and the next field reads again.
+ */
+object TranslationModels {
+    const val FOLDER = "translate"
+
+    fun folder(context: Context): File = File(AppStorage.noBackupFilesDir(context), FOLDER)
+
+    fun store(context: Context): ModelStore = ModelStore(folder(context))
+
+    /**
+     * Whether this phone can run the engine: Android 9 or later (Marian's file code needs what Android has from 9) in a 64-bit
+     * process on ARM or x86-64, the ABIs the engine is built for. A 32-bit phone, or the 32-bit APK, says no.
+     */
+    fun supported(): Boolean = supported(Build.VERSION.SDK_INT, android.os.Process.is64Bit(), Build.SUPPORTED_64_BIT_ABIS.toList())
+
+    internal fun supported(sdk: Int, is64Bit: Boolean, abis64: List<String>): Boolean =
+        sdk >= MIN_SDK && is64Bit && abis64.firstOrNull() in ENGINE_ABIS
+
+    /**
+     * A phone short of memory: Android's low-RAM flag (Android Go, about 1 GB) or less than [LOW_MEMORY_BYTES] in all. There
+     * the engine runs with a smaller workspace ([LOW_MEMORY_WORKSPACE_MB]) and the bar offers no "As I type": translating again
+     * at every pause could make the low-memory killer end the engine's process and the next pause load the model again, over
+     * and over.
+     */
+    fun lowMemory(context: Context): Boolean {
+        val am = context.getSystemService(android.app.ActivityManager::class.java) ?: return false
+        val info = android.app.ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        return lowMemory(am.isLowRamDevice, info.totalMem)
+    }
+
+    internal fun lowMemory(lowRamFlag: Boolean, totalBytes: Long): Boolean = lowRamFlag || (totalBytes in 1 until LOW_MEMORY_BYTES)
+
+    const val LOW_MEMORY_BYTES = 3L * 1024 * 1024 * 1024
+    const val LOW_MEMORY_WORKSPACE_MB = 32
+
+    const val MIN_SDK = 28
+    val ENGINE_ABIS = setOf("arm64-v8a", "x86_64")
+
+    @Volatile
+    private var cached: List<String>? = null
+
+    /**
+     * The languages on the phone (both directions with English, verified), in the catalog's order. Only after the first
+     * unlock: before it the caller does not ask (the models are in credential-encrypted storage).
+     */
+    fun installedLanguages(context: Context): List<String> {
+        cached?.let { return it }
+        val folder = folder(context)
+        val found = if (!folder.isDirectory) emptyList() else runCatching { ModelStore(folder).installedLanguages() }.getOrDefault(emptyList())
+        cached = found
+        return found
+    }
+
+    /** A language was downloaded or deleted in this process: the next question reads the folder again. */
+    fun changed() {
+        cached = null
+    }
+}

@@ -15,6 +15,7 @@ import io.github.namanwtf.kaon.ui.state.registry.splitSettings
 import io.github.namanwtf.kaon.ui.state.registry.statsSettings
 import io.github.namanwtf.kaon.ui.state.registry.styleSettings
 import io.github.namanwtf.kaon.ui.state.registry.themeSettings
+import io.github.namanwtf.kaon.ui.state.registry.translationSettings
 import io.github.namanwtf.kaon.ui.state.registry.typingSettings
 import io.github.namanwtf.kaon.ui.state.registry.updatesSettings
 import io.github.namanwtf.kaon.ui.state.registry.voiceSettings
@@ -68,6 +69,8 @@ object SettingsRegistry {
             comfortSettings,
             //
             shortcutsSettings,
+            //
+            translationSettings,
         ).flatten()
     }
 

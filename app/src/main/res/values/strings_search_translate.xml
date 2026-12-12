@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the translation entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_page_translate">translate, translation, translator, offline translation, other language, foreign language, hindi to english, english to hindi, hinglish</string>
+    <string name="ui_kw_translate_button">translate button, toolbar, translate key, translation bar, show translate, hide translate</string>
+    <string name="ui_kw_translate_languages">download language, language pack, translation model, delete language, storage, megabytes, offline, models</string>
+</resources>

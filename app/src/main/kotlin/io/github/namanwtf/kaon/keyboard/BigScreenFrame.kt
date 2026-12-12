@@ -75,7 +75,16 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
     var keyboard: KeyboardView? = null
 
     /**
-     * A view laid over the strip (the first child), as wide and as tall as it: the autofill chips. It is added last, so the
+     * The suggestion strip, which [overStrip] covers. Null: the first child (as before the translation bar, which the keyboard
+     * may put above the strip once it opens, so the strip is then not the first child).
+     */
+    var strip: View? = null
+
+    /** The view [overStrip] is laid over: [strip], else the first child. */
+    private fun stripChild(): View? = strip?.takeIf { it.parent === this } ?: if (childCount > 0) getChildAt(0) else null
+
+    /**
+     * A view laid over the strip ([strip], else the first child), as wide and as tall as it: the autofill chips. It is added last, so the
      * strip, the keys and the emoji panel keep their places (and their indexes), and it takes no room of its own in the
      * column: it is measured and placed here, over the strip. Null (the default): nothing, and nothing is added.
      */
@@ -165,7 +174,7 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         keyboard?.setRowBoost(plan.rowBoost)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val over = overStrip
-        val strip = if (childCount > 0) getChildAt(0) else null
+        val strip = stripChild()
         if (over != null && over.visibility != GONE && strip != null && strip !== over) {
             over.measure(MeasureSpec.makeMeasureSpec(strip.measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(strip.measuredHeight, MeasureSpec.EXACTLY))
         }
@@ -174,7 +183,7 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
         val over = overStrip
-        val strip = if (childCount > 0) getChildAt(0) else null
+        val strip = stripChild()
         if (over != null && over.visibility != GONE && strip != null && strip !== over) {
             // the strip may have just given it its room (laying the strip out tells it): measured again here, in this pass
             if (over.isLayoutRequested || over.measuredWidth != strip.width || over.measuredHeight != strip.height) {

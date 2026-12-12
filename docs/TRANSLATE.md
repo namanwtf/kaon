@@ -1,0 +1,179 @@
+# Offline translation
+
+Translation inside the keyboard: you type or paste text, pick the languages on a small bar above the strip, and the
+translation is shown there and put into the field with one tap. Everything runs on the phone. What you type is never sent
+anywhere: the only thing Kaon ever downloads for it is a model file, on your tap, from Kaon's own GitHub release.
+
+It is **off for everyone** until a language is downloaded in Settings, Translation. Without a downloaded language the keyboard
+is exactly 0.1.30 (no button, no engine, no extra process; an off-is-exact test holds it).
+
+This page is the design note (the research and the decisions) and the description of what was built.
+
+## The decision
+
+| | Bergamot (Firefox Translations) | OPUS-MT, ONNX int8 |
+|---|---|---|
+| Engine | C++ (Marian, SentencePiece, the sentence splitter), built with the NDK into `libkaontranslate.so` | ONNX Runtime 1.23.0, already in the APK for swipe; SentencePiece would have to be written in Kotlin |
+| APK growth | arm64-v8a: **7.9 MB** (stripped, stored uncompressed as AGP does for minSdk 23+; 3.1 MB if compressed). x86_64 about the same. armeabi-v7a: 0 (no engine) | about 0 (Kotlin only) |
+| Model per direction | **14 MB** download, 20 MB on the phone (tiny: Hindi, Bengali, Tamil, Telugu); 23–25 MB / 34–36 MB (base-memory: the European languages and Arabic) | en-hi: encoder 51 MB + decoder 58 MB = **109 MB** (quantised encoder_model + decoder_model_merged of `Xenova/opus-mt-en-hi`) |
+| A language (both ways) | Hindi **29 MB** download, 42 MB on the phone | Hindi about 218 MB |
+| Quality, English↔Hindi | en-hi BLEU 32.3 / COMET 79.3, hi-en BLEU 33.8 / COMET 86.7 | en-hi BLEU 12.4 / COMET 60.0, hi-en BLEU 17.4 / COMET 74.6 |
+| Pairs needed here | all 22 directions are released: hi, es, fr, de, pt, it, ru, ar, bn, ta, te, each way | no en-ta, en-te, en-bn models of OPUS-MT's main series |
+| Licence | code MPL-2.0; **models MPL-2.0** ("The model files are distributed under the MPL 2.0 license", mozilla/translations README) | code MIT; models CC-BY 4.0 |
+
+The quality numbers are Mozilla's own evaluation of the same test sets for both systems (flores, the archived
+`mozilla/firefox-translations-models` evaluation, `bleu-results.md` and `comet-results.md`, averages over the datasets of a
+pair). The current registry gives the shipped en-hi model 35.6 BLEU / 0.790 COMET-22 on flores200-plus.
+
+**Bergamot wins**: a seventh of the download for Hindi, much better English↔Hindi, every pair asked for, and models that may
+be redistributed. The cost is the native library (7.9 MB on arm64) and a C++ build in CI, which the NDK the voice engine
+already uses can do. OPUS-MT was rejected on size (a 218 MB download for one language) and on Hindi quality. Nothing else
+small and permissively licensed was close: NLLB-200 distilled 600M is CC-BY-NC (not redistributable for this) and about
+600 MB even quantised; MADLAD and M2M-100 are larger still.
+
+**Hinglish.** The Hindi models were trained on Devanagari. Hindi typed in Latin letters went through hi-en mostly untranslated
+("mujhe nahi pata ki woh kab aayega" came back as itself), while the same sentences written in Devanagari first by Kaon's own
+Latin-to-Devanagari table (the one of the "Hindi (Latin to Devanagari)" layout) came back right ("I don't know when he will
+come"): 7 of 8 test sentences good against 0 of 8. So Hindi in Latin letters is transliterated word by word before it is
+translated (`Hinglish` in `:translate`). English loanwords suffer ("wait" becomes वैट, translated as "VAT").
+
+**Speed and memory (measured on this computer, estimated for a phone).** The engine ran here on an x86_64 server core
+(Xeon 2.1 GHz, AVX-512, one thread): loading en-hi and translating one short sentence took 0.19 s; 50 sentences of 8–12
+words in one call took 0.13 s more (about 3 ms a sentence); the process peaked at 119 MB with Firefox's 128 MB workspace.
+The figures of "Performance" below come from the host library through JNI (one sentence per call, as the keyboard
+calls it) and an assumed factor for a mid-range phone; no phone or ARM emulator was available here.
+
+## Where the models come from
+
+**Not in the APK.** A language is downloaded only when you tap Download in Settings, Translation, after the size is shown
+("Hindi: 29 MB to download, 42 MB on the phone"). Both directions with English come together.
+
+**Hosting: Kaon's own GitHub release**, tag `translate-models-1`, a pre-release that is never marked latest (like
+`voice-models-1`). The app asks only `https://github.com/namanwtf/kaon/releases/download/translate-models-1/<file>`, which
+github.com redirects to its download hosts: the same hosts as the updater, no new one. The files are Mozilla's, unchanged
+(gzip compressed, as Mozilla publishes them); MPL-2.0 allows the redistribution, and the release carries Mozilla's licence
+text and a note of where each file comes from. **Creating the release is the owner's step**:
+`tools/translate/make_catalog.py --stage DIR` downloads the chosen models from Mozilla's registry, checks them against the
+registry's hashes and writes the catalog with the pins (already done: the catalog is committed).
+`tools/translate/publish_models.sh [--dest DIR]` fetches the 66 files of the catalog (458 MB) from Mozilla's bucket, checks
+each against its pin, its size and its unpacked size, adds Mozilla's licence and a note, and prints the `gh release create
+translate-models-1 --prerelease --latest=false ...` command; with `--run` it creates the release itself (refusing when it
+exists) and checks every published file against its pin again. **Until the release exists**, Download gets HTTP 404 for
+the language's first file and Settings, Translation says calmly "language downloads are not available yet" (its own state,
+`LanguageModelState.NotPublished`, not an error), with *Check again* and *Dismiss*. Nothing is retried and nothing goes online
+by itself; with no language on the phone the keyboard shows no Translate button. A 404 for a later file (a release with a
+file missing) stays an error.
+
+**Checked against pins in the app.** The catalog, `translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv`,
+is compiled into the app: for every file its name, its SHA-256 and its size. The download reuses the updater's
+`ModelDownloader` (`:updater`): HTTPS only, github.com and its two download hosts only (every redirect checked), a size
+limit per file, `<name>.part` while it downloads, kept on a failed connection and continued with a `Range` request, deleted
+on Cancel, on a wrong SHA-256 or when too big. Only after the SHA-256 matched is the file unpacked (gzip, its own CRC and a
+size limit) into its final name, with a pin note next to it; a file without a matching note, or whose size is not the
+unpacked size in the catalog (cut short or changed on the phone), counts as missing, so the next Download fetches it again.
+A file that unpacks to another size is refused. Delete, and refreshing the list, run on a thread of their own: deleting one
+language does not wait for the download of another (deleting the language being downloaded cancels it first).
+
+**Stored** in the app's private no-backup folder, `no_backup/translate/<direction>/`: other apps cannot read it and
+Android's backup leaves it out. Settings, Translation shows each language's size on the phone and deletes it.
+
+## How it works on the phone
+
+- **Its own process.** The engine runs in `TranslationService`, a bound service of the app in the process `:translate`, not
+  exported. The keyboard binds it only while the translation bar is open and unbinds a minute after the last translation;
+  the service is then destroyed, closing the models and freeing their native memory, so the 40–120 MB the engine needs is
+  given back (Android removes the empty `:translate` process when it needs the room). A native crash,
+  an out-of-memory kill or Marian's own error handlers (it installs signal handlers) stay in that process: the keyboard only
+  sees the service go away, says so on the bar and unbinds at once, so Android does not start the process again on its own (the
+  next Translate binds anew). The text goes to it over Binder, inside the app, and nothing is kept.
+- **The button.** A Translate button joins the toolbar (at its end, after the user's own buttons, in the classic toolbar too)
+  once at least one language is on the phone and the *Translate button* switch is on (it is on by default, and off is
+  exactly 0.1.30's toolbar). It is on the toolbar, so it shows where the toolbar does: with *Show toolbar button* on, in plain
+  text fields (never in password, email, web address, number or phone fields).
+- **The bar** (above the strip, made the first time it opens, so until then the keyboard's views are those of 0.1.30): the two languages (tap to change, ⇄ to swap), **Translate** (the field's text, or the
+  selection), **As I type** (translates the field's text again after each pause of 0.6 s), the translation, and **Replace**,
+  which puts the translation in place of what was translated, through the field's InputConnection, as one edit that Undo
+  takes back. Text over 2000 characters is refused, not cut.
+- **Where it is off.** In password fields, incognito fields (the app's flag or Kaon's incognito switch), fields that ask
+  for no suggestions and personal-detail fields (postal address, person's name, email, phone), the button is not shown and
+  an open bar closes. Before the first unlock after a restart it is not
+  offered (the models are in credential-encrypted storage).
+- **Nothing is learned.** The translation is written with the editing path the toolbar's tools use, which never shows text
+  to the prediction engine: no word of a translation is learned, and the text that was translated is not learned again.
+  Replace also counts the field visit as not the user's own typing, so no personal detail (an address) is learned from it.
+  The next word typed after it is learned as a word, but not as a pair with the translation's last word (`learnedPrevious`
+  in `InputLogic`, at all five places that learn a pair). The field's text is read only through its InputConnection (the
+  selection, or at most 2001 characters either side of the caret), only on Translate or, with *As I type*, after a pause.
+- **Only the newest request counts.** Each request has an id; the service skips a request when a newer one is already
+  queued and the keyboard ignores an answer that is not for the newest one. Replace checks that the field still holds the
+  text that was translated, and otherwise says "The text changed".
+- **The bar closes** when another field starts, the keyboard hides, or the field becomes one where translation is off (a
+  language deleted in Settings counts from the next field on). The connection to the service is dropped when the keyboard hides.
+- **Phones short of memory.** On a phone with Android's low-RAM flag or less than 3 GB in all, the engine runs with a 32 MB
+  workspace (not 64 MB) and the bar offers no *As I type*: translating at every pause could make the low-memory killer end
+  the engine's process and the next pause load the model again, over and over. Translate and Replace work as elsewhere.
+- **Under the strip.** The bar sits above the strip; the autofill chips (passwords, addresses from the autofill service)
+  still cover the strip, not the bar (`BigScreenFrame.strip`).
+- **Phones.** 64-bit ARM (arm64-v8a) and x86_64, Android 9 and later (Marian's file code needs `iconv` and `glob`, which
+  Android has from 9). On a 32-bit phone or Android 8 Settings, Translation says it is not available, and nothing else
+  changes. A build with no engine ABI (`-Pkaon.abis=armeabi-v7a`) builds no native engine at all.
+- **Licences.** Settings, About, Open-source licences lists the engine's parts (Bergamot, Marian, SentencePiece, ssplit,
+  PCRE2, intgemm, ruy, cpuinfo, simd_utils, Eigen) and the models, with their sources, and shows the full notice
+  (`app/src/main/assets/translate/NOTICE.txt`): every licence text the vendored sources carry, made from the submodules by
+  `tools/translate/make_notice.py` (CI checks it is current, at the submodule commits HEAD pins). The list was checked
+  against every file the compiler reads for the library on both ABIs. Eigen is built with `EIGEN_MPL2_ONLY`.
+
+## Performance
+
+Measured with the real engine through the same JNI library (built for this computer by `tools/translate/build_host_engine.sh`)
+and the real en-hi model, in the JVM test `BergamotEngineTest` (one thread, Firefox's options, a 64 MB workspace), on an
+x86_64 server core (Xeon 2.1 GHz):
+
+| | Measured here | Expected on a mid-range phone (estimate, 2–4× slower) |
+|---|---|---|
+| First translation (loading the model and one sentence) | 149–155 ms | 0.3–0.6 s |
+| One sentence, per call | median 8.3 ms, at most 13 ms | 20–50 ms |
+| A paragraph of 10 sentences, one call | 30 ms | 60–120 ms |
+| Memory of the engine with one direction open | about 92 MB (the process: 105 MB before, 197 MB after) | about the same; in the `:translate` process, never the keyboard's |
+| Peak of the test process (JVM included) | 214 MB | |
+
+The keyboard's own process does not grow: it holds only the bar and a Binder connection. The engine process is started on
+the first Translate, keeps at most two models (a pair through English needs two) and is destroyed, its native memory
+freed, a minute after the last translation. No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
+measurement.
+
+**Sizes.** The engine adds 7.9 MB to the arm64-v8a APK (stripped `libkaontranslate.so`, no network imports, 16 KB aligned)
+and about as much on x86_64; nothing on armeabi-v7a. A language is 29 MB to download for Hindi (42 MB on the phone) and
+about 47–50 MB (68–72 MB) for the base-memory languages.
+
+## Settings
+
+| Key | Default | Where | What |
+|---|---|---|---|
+| `translate_button` | on | Settings, Translation, *Translate button* | The Translate button on the toolbar once a language is on the phone. Off, or with no language: exactly the toolbar of 0.1.30 (`TranslateToolbarTest.offIsExactlyTheToolbarOf0130`) |
+
+The languages themselves are not settings: they are the files in `no_backup/translate/`, listed with their sizes in Settings,
+Translation, each with Download (after a confirmation with the sizes), Cancel while it downloads, and Delete.
+
+## Limits
+
+- The release `translate-models-1` does not exist yet: the owner creates it with `tools/translate/publish_models.sh --run`.
+  Until then Download says language downloads are not available yet, and nothing else changes.
+- The phone numbers above are estimates from a server core, not measurements on a phone.
+- Hinglish is transliterated word by word first; English words inside Hinglish are sometimes transliterated too.
+- 2000 characters per translation; longer text must be selected in parts.
+- Not on 32-bit phones or before Android 9; not before the first unlock after a restart.
+- *As I type* translates the whole field again after each pause (the field's text at most 2000 characters); it is not
+  offered on phones short of memory.
+- The native side refuses more than 8008 bytes of text (4 × 2000 + 8), whatever the caller; `Translator` says "too long"
+  before that (Hinglish written in Devanagari can be longer than the 2000 characters typed).
+
+## Code
+
+| Where | What |
+|---|---|
+| `:translate` (pure Kotlin) | `ModelCatalog` (models.tsv), `ModelStore` (files, pin notes, routes through English), `Translator` (white space, the 2000 character limit, Hinglish), `TranslationEngine`, `EngineConfig` (Firefox's decoding options) |
+| `:translateengine` (Android library, NDK) | `src/main/cpp`: the CMake build of Bergamot from `third_party/translations` (mozilla/translations, pinned) and PCRE2 (`third_party/pcre2`, 10.42, no JIT), and the JNI glue; `BergamotEngine` |
+| `:updater` | `ModelDownloader` downloads, verifies and now also unpacks (`ModelFile.unpackTo`) |
+| app, `translation/` | `TranslationService` (the `:translate` process), `TranslationClient` (the keyboard's side), the bar, the settings screen and its download controller |
+| `tools/translate/` | `checkout_engine.sh` (the sources), `make_catalog.py` (catalog and staging), `publish_models.sh` (the release, owner only), `make_notice.py` (the licence notice), `build_host_engine.sh` and `fetch_test_model.sh` (the real-model test) |

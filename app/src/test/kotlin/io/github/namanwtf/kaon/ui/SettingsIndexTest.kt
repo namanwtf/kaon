@@ -385,6 +385,18 @@ class SettingsSearchScenarioTest {
         val perSearchMs = (System.nanoTime() - start) / 200 / 1_000_000.0
         assertTrue(perSearchMs < 5.0, "a search took $perSearchMs ms")
     }
+
+    @Test
+    fun translateFindsTheTranslationScreenAndItsButton() {
+        assertTrue(index().search("hindi to english").any { it.item.id == "page.translation" }, titles("hindi to english").toString())
+        for (q in listOf("translation", "translator", "offline translation")) {
+            assertEquals("page.translation", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        // "translate" is the button's own word: the button, then its screen
+        assertEquals(listOf("translation.button", "page.translation"), index().search("translate").take(2).map { it.item.id }, titles("translate").toString())
+        assertEquals("translation.button", index().search("translate button").firstOrNull()?.item?.id, titles("translate button").toString())
+        assertTrue(index().search("download language").any { it.item.id == "translation.languages" }, titles("download language").toString())
+    }
 }
 
 

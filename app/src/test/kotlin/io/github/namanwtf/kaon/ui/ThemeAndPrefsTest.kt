@@ -166,4 +166,26 @@ class CreditsTest {
         assertEquals("CC BY-SA 4.0", byName.getValue("wordfreq").licence)
         assertEquals("GPL-3.0", Credits.APP_LICENCE)
     }
+
+    @Test
+    fun theTranslationEngineIsCreditedAndItsNoticeShipsEveryLicenceText() {
+        val byName = Credits.all.associateBy { it.name }
+        for ((n, licence) in listOf(
+            "Firefox Translations (Bergamot)" to "MPL-2.0", "Firefox Translations models" to "MPL-2.0", "Marian" to "MIT",
+            "SentencePiece" to "Apache-2.0", "PCRE2" to "BSD-3-Clause", "intgemm" to "MIT", "ruy" to "Apache-2.0",
+            "cpuinfo" to "BSD-2-Clause", "ssplit-cpp" to "Apache-2.0", "simd_utils" to "BSD-2-Clause",
+        )) {
+            assertEquals(licence, byName[n]?.licence, n)
+        }
+        assertTrue("69c16b73f5e907466799d79e14b8df2241479c41" in byName.getValue("Firefox Translations (Bergamot)").url, "the MPL source, by commit")
+        // written from the engine's sources by tools/translate/make_notice.py (CI checks it is up to date)
+        val notice = java.io.File("src/main/assets/translate/NOTICE.txt").readText()
+        for (n in listOf("Bergamot", "Marian", "SentencePiece", "PCRE2", "intgemm", "ruy", "cpuinfo", "ssplit-cpp", "simd_utils",
+            "Eigen", "Firefox Translations models")) {
+            assertTrue(n in notice, n)
+        }
+        assertTrue("Mozilla Public License Version 2.0" in notice && "Apache License" in notice && "TERMS AND CONDITIONS" in notice)
+        assertTrue("Copyright (c) 2016 Marcin Junczys-Dowmunt" in notice, "Marian's MIT notice")
+        assertTrue("PCRE2 LICENCE" in notice)
+    }
 }

@@ -53,6 +53,9 @@ jobs:
       # whisper.cpp, shallow and sparse: only CMakeLists.txt, cmake/, include/, src/ and ggml/ (see the script).
       - name: Check out whisper.cpp
         run: tools/voice/checkout_whisper.sh
+      # The translation engine (mozilla/translations and pcre2), shallow; see the script.
+      - name: Check out the translation engine
+        run: tools/translate/checkout_engine.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

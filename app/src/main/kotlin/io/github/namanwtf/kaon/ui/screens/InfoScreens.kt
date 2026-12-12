@@ -499,6 +499,23 @@ fun LicencesScreen(onOpenUrl: (String) -> Unit, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        // the translation engine's components ask for their copyright and licence texts: shown in full on a tap (64 KB)
+        SectionTitle(stringResource(R.string.ui_translate_notice_title))
+        BodyNote(stringResource(R.string.ui_translate_notice_intro))
+        var showTranslationNotice by rememberSaveable { mutableStateOf(false) }
+        if (showTranslationNotice) {
+            val translationNotice = remember { io.github.namanwtf.kaon.ui.state.TranslationNotice.load(context) }
+            SettingsGroup {
+                Text(
+                    translationNotice,
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            KaonTonalButton(stringResource(R.string.ui_translate_notice_show), { showTranslationNotice = true })
+        }
         KaonTonalButton(stringResource(R.string.ui_about_licence_text), { onOpenUrl(Credits.APP_LICENCE_URL) })
     }
 }

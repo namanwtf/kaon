@@ -491,6 +491,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val SPELL_ACCEPT_LEARNED = "spell_accept_learned"
 
+        /**
+         * Boolean (after 0.1.30). "Translate button" (Settings, Translation): the toolbar shows Translate, which opens the offline
+         * translation bar (docs/TRANSLATE.md). On by default, but it changes nothing until a language is downloaded in Settings,
+         * Translation (no model is on the phone before a tap there): without one, or with this off, the toolbar is that of 0.1.30.
+         * Never offered in password, incognito or no-suggestions fields, nor before the first unlock.
+         */
+        const val TRANSLATE_BUTTON = "translate_button"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -525,6 +533,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             FLOATING_KEYBOARD, FLOATING_PLACE,
             WORK_BEFORE_UNLOCK,
             SPELL_ACCEPT_LEARNED,
+            TRANSLATE_BUTTON,
         )
     }
 
@@ -705,6 +714,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** Off: apps using the spell checker cannot tell which words the user taught Kaon. */
         const val SPELL_ACCEPT_LEARNED = false
+        const val TRANSLATE_BUTTON = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1113,6 +1123,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var spellAcceptLearned: Boolean
         get() = prefs.getBoolean(Keys.SPELL_ACCEPT_LEARNED, Defaults.SPELL_ACCEPT_LEARNED)
         set(v) = put(Keys.SPELL_ACCEPT_LEARNED, v)
+
+    /** "Translate button" ([Keys.TRANSLATE_BUTTON]); it shows only once a language is on the phone. */
+    var translateButton: Boolean
+        get() = prefs.getBoolean(Keys.TRANSLATE_BUTTON, Defaults.TRANSLATE_BUTTON)
+        set(v) = put(Keys.TRANSLATE_BUTTON, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the

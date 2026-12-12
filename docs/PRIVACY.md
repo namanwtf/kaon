@@ -80,7 +80,7 @@ name only, like any other) and are deleted the same ways.
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
-phone can draw), the downloaded voice model and update files. The photo you chose for a keyboard theme (a resized copy,
+phone can draw), the downloaded voice model, translation models and update files. The photo you chose for a keyboard theme (a resized copy,
 `no_backup/theme/photo.jpg`, and its average colour in `photo.txt`, see [THEMES.md](THEMES.md)) is not encrypted either,
 but it is kept where no backup or device-to-device transfer copies it, and never leaves the phone. The clipboard chip and the words-typed-lately boost are kept
 in memory only, as before: nothing of them is written anywhere. So is the undo history of the editing tools (0.1.17): one
@@ -119,6 +119,22 @@ Never kept as a personal detail:
     in groups split by single spaces, starting a word, that pass the IBAN check (ISO 13616, remainder 1 modulo 97), such as
     `Acct DE89 3704 0044 0532 0130 00`; and a value that is IBAN-shaped as a whole, checked or not;
   * runs of 12 or more digits, and tokens (20 or more letters and digits in a row that mix both, such as keys and hashes).
+
+## Translation (offline)
+
+Translation ([TRANSLATE.md](TRANSLATE.md)) runs on the phone. What it translates is read from the field (through the field's
+own InputConnection, only when you tap Translate or, with *As I type*, after you pause), handed over Binder to the app's own
+`:translate` process, translated there and handed back; it is kept nowhere, logged nowhere and sent nowhere. Nothing of a
+translation is learned: the translated text is written with the toolbar's editing path, which never reaches the prediction
+engine, and the next word you type is not paired with the translation's last word. Translation is not offered in password,
+incognito (the app's flag or Kaon's switch) or no-suggestions fields, nor before the first unlock.
+
+The only network traffic is the download of a language, and only when you tap Download in Settings, Translation (after a
+confirmation that shows the sizes): `GET` requests for the language's model files from Kaon's release `translate-models-1`
+on `github.com` (redirected to `release-assets.githubusercontent.com` or `objects.githubusercontent.com`), with the same
+headers as the update check and nothing else: no text, no language list, no identifier. Each file must match the SHA-256
+compiled into the app before it is unpacked. The models are kept in `no_backup/translate/` (left out of backups and
+device-to-device transfers, not encrypted: they are Mozilla's public files) and deleted from Settings, Translation.
 
 ## Before the first unlock after a restart
 
@@ -160,7 +176,7 @@ the other settings above. It suggests and corrects from the dictionaries inside 
 from them too. Everything typed then is treated as incognito, whatever the settings say: nothing is learned or counted, no
 learned word, personal detail, own word or shortcut is offered (none can be read), there is no clipboard chip, no autofill
 chip, no recent emoji, no remembered language per app, no voice typing (the speech model is in CE storage, and the voice
-add-on is not reached), no update check, no settings button and no toolbar (the settings cannot open before the unlock).
+add-on is not reached), no translation (its models are in CE storage too), no update check, no settings button and no toolbar (the settings cannot open before the unlock).
 Swipe typing is off until the unlock, because the guard that turns its native engine off after a crash keeps its record in CE
 storage. A password field, such as the lock screen's own, is never learned from, as always. All of this happens in memory:
 the keyboard reads the one file above and writes nothing anywhere.

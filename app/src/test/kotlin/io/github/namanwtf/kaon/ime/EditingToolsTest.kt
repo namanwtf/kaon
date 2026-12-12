@@ -13,6 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -250,6 +251,59 @@ class EditingToolsTest {
         assertEquals("one |", ed.dump())
         key(EditingPanelView.KEY_REDO)
         assertEquals("one two|", ed.dump())
+    }
+
+    @Test
+    fun aTranslationReplacingTheFieldIsOneUndoStepAndUndoBringsTheTextBack() {
+        val ed = field()
+        type("hola mundo")
+        val source = assertNotNull(logic.fieldText(2000))
+        assertTrue(logic.replaceWithTranslation(source, "hello world"))
+        assertEquals("hello world|", ed.dump())
+        assertTrue(logic.canUndo())
+        key(EditingPanelView.KEY_UNDO)
+        assertEquals("hola mundo|", ed.dump(), "one Undo gives back what was typed")
+        key(EditingPanelView.KEY_REDO)
+        assertEquals("hello world|", ed.dump(), "and Redo the translation")
+    }
+
+    @Test
+    fun undoingATranslatedSelectionBringsTheSelectedWordsBack() {
+        val ed = field("say hola mundo now", cursor = 4)
+        ed.setSelection(4, 14)
+        logic.onSelectionUpdate(4, 14, -1, -1)
+        val source = assertNotNull(logic.fieldText(2000))
+        assertTrue(source.selection)
+        assertTrue(logic.replaceWithTranslation(source, "hello world"))
+        assertEquals("say hello world| now", ed.dump())
+        key(EditingPanelView.KEY_UNDO)
+        assertEquals("say hola mundo now", ed.text.toString(), "Undo puts the selected words back")
+    }
+
+    @Test
+    fun aSelectionThatMovedUnreportedIsTypedOverWhereItIsNotSelectedAgainWhereItWas() {
+        val ed = field("hola mundo hola mundo", cursor = 0)
+        ed.setSelection(0, 10)
+        logic.onSelectionUpdate(0, 10, -1, -1)
+        val source = assertNotNull(logic.fieldText(2000))
+        assertEquals(0, source.selectionStart)
+        // the app selects the same words further on and says nothing: the keyboard still counts the selection at 0
+        ed.setSelection(11, 21)
+        assertTrue(logic.replaceWithTranslation(source, "hello world"))
+        assertEquals("hola mundo hello world", ed.text.toString(), "the selection the field has is replaced, not the first words")
+    }
+
+    @Test
+    fun aSelectionReadSomewhereElseIsNotSelectedAgain() {
+        val ed = field("hola mundo hola mundo", cursor = 0)
+        ed.setSelection(0, 10)
+        logic.onSelectionUpdate(0, 10, -1, -1)
+        val source = assertNotNull(logic.fieldText(2000))
+        // the user selects the same words further on: the field says so, and the text read began elsewhere
+        ed.setSelection(11, 21)
+        logic.onSelectionUpdate(11, 21, -1, -1)
+        assertTrue(logic.replaceWithTranslation(source, "hello world"))
+        assertEquals("hola mundo hello world", ed.text.toString())
     }
 
     @Test

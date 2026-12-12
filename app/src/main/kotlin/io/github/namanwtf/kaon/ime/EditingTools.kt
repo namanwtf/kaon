@@ -32,7 +32,20 @@ class EditingTools(
 
         /** What the toolbar's buttons show may have changed (undo possible, a switch flipped). */
         fun toolbarChanged()
+
+        /** The Translate button was tapped: the translation bar opens or closes (docs/TRANSLATE.md). */
+        fun toggleTranslate() {}
     }
+
+    /**
+     * The Translate button is on the toolbar, at its end: set by the service where translation is allowed (a language on the
+     * phone, the *Translate button* switch on, not a password, incognito or no-suggestions field, after the first unlock).
+     * False (everyone without a downloaded language): the toolbar is exactly that of 0.1.30.
+     */
+    var translateOffered = false
+
+    /** The translation bar is open (the Translate button shows it checked). */
+    var translateOpen = false
 
     /** The editing keys are shown in place of the letters. */
     var panelOpen = false
@@ -146,7 +159,8 @@ class EditingTools(
     // ---- the toolbar ----
 
     /** Whether the toolbar's buttons depend on [panelOpen], undo and redo, or a switch (so they are refreshed as those change). */
-    fun toolbarIsLive(): Boolean = !prefs.toolbarClassic && prefs.toolbarItems.any { it != ToolbarChoice.EMOJI && it != ToolbarChoice.SETTINGS && it != ToolbarChoice.PASTE }
+    fun toolbarIsLive(): Boolean = translateOffered ||
+        !prefs.toolbarClassic && prefs.toolbarItems.any { it != ToolbarChoice.EMOJI && it != ToolbarChoice.SETTINGS && it != ToolbarChoice.PASTE }
 
     private var shownItems: List<ToolbarItem> = emptyList()
     private var shownChoice: List<String>? = null
@@ -167,6 +181,8 @@ class EditingTools(
         if (prefs.oneHanded) flags = flags or 16
         if (prefs.incognitoForce) flags = flags or 32
         if (prefs.floatingKeyboard) flags = flags or 64
+        if (translateOffered) flags = flags or 128
+        if (translateOpen) flags = flags or 256
         if (choice !== shownChoice || flags != shownFlags) {
             shownChoice = choice
             shownFlags = flags
@@ -176,13 +192,16 @@ class EditingTools(
     }
 
     private fun buildItems(): List<ToolbarItem> {
-        if (prefs.toolbarClassic) {
-            return listOf(
+        val items = if (prefs.toolbarClassic) {
+            listOf(
                 ToolbarItem(idOf(ToolbarChoice.EMOJI), context.getString(R.string.toolbar_emoji), R.drawable.ic_tb_emoji),
                 ToolbarItem(idOf(ToolbarChoice.SETTINGS), context.getString(R.string.toolbar_settings), R.drawable.ic_tb_settings),
             )
+        } else {
+            prefs.toolbarItems.map { item(it) }
         }
-        return prefs.toolbarItems.map { item(it) }
+        if (!translateOffered) return items
+        return items + ToolbarItem(TRANSLATE_ID, context.getString(R.string.toolbar_translate), R.drawable.ic_tb_translate, checked = translateOpen)
     }
 
     private fun item(choice: String): ToolbarItem {
@@ -206,6 +225,10 @@ class EditingTools(
      * redo, which are often tapped more than once, and the switches, whose new state is seen on them).
      */
     fun onToolbarItem(id: Int): Boolean {
+        if (id == TRANSLATE_ID) {
+            if (translateOffered) host.toggleTranslate()
+            return false
+        }
         when (ToolbarChoice.ALL.getOrNull(id - 1)) {
             ToolbarChoice.EDIT -> {
                 panelOpen = !panelOpen
@@ -363,5 +386,8 @@ class EditingTools(
 
         /** The toolbar button id (see [ToolbarItem.id]) of a [ToolbarChoice] id. */
         fun idOf(choice: String): Int = ToolbarChoice.ALL.indexOf(choice) + 1
+
+        /** The Translate button's id: not a [ToolbarChoice] (it is not one of the buttons the user arranges; see [translateOffered]). */
+        const val TRANSLATE_ID = 1000
     }
 }

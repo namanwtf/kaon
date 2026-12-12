@@ -45,6 +45,9 @@ jobs:
       # voice typing is built into the keyboard: its native code (whisper.cpp, shallow and sparse, see the script) is part of the app
       - name: Check out whisper.cpp
         run: tools/voice/checkout_whisper.sh
+      # The translation engine (mozilla/translations and pcre2), shallow; see the script.
+      - name: Check out the translation engine
+        run: tools/translate/checkout_engine.sh
 
       # Hardware acceleration: GitHub's Linux runners expose KVM, but only root can open it until this rule is added.
       - name: Enable KVM
@@ -162,6 +165,10 @@ jobs:
 
       - name: Check out whisper.cpp
         run: tools/voice/checkout_whisper.sh
+
+      # The translation engine (mozilla/translations and pcre2), shallow; see the script.
+      - name: Check out the translation engine
+        run: tools/translate/checkout_engine.sh
 
       - name: Enable KVM
         run: |

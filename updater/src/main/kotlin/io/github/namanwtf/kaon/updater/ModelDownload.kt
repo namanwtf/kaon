@@ -3,13 +3,37 @@ package io.github.namanwtf.kaon.updater
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.zip.GZIPInputStream
 
 /**
- * One file of voice typing's speech model, as this build of the app knows it: its name, the SHA-256 compiled into the app
- * (from tools/voice/models.sha256), about how big it is (for the progress bar) and the most it may be.
+ * One model file, as this build of the app knows it: its name in the release, the SHA-256 compiled into the app (voice typing's
+ * from tools/voice/models.sha256, translation's from its catalog), about how big it is (for the progress bar) and the most it
+ * may be.
+ *
+ * [unpackTo]: the file is gzip compressed; once its SHA-256 matched it is unpacked into this name (at most [maxUnpackedBytes])
+ * and the compressed download is deleted. The pin note then belongs to the unpacked file and records the compressed file's pin
+ * (the bytes that were verified). Null (voice typing's files): the file is kept as downloaded.
  */
-data class ModelFile(val name: String, val sha256: String, val approxBytes: Long, val maxBytes: Long) {
+data class ModelFile(
+    val name: String,
+    val sha256: String,
+    val approxBytes: Long,
+    val maxBytes: Long,
+    val unpackTo: String? = null,
+    val maxUnpackedBytes: Long = 0,
+    /**
+     * The finished file's exact size, when the catalog knows it (translation's models): a file of another size is not in place,
+     * even with its pin note (cut short or changed on the phone), so the next download fetches it again. 0: not checked.
+     */
+    val exactBytes: Long = 0,
+) {
     val pinned: Boolean get() = PIN.matches(sha256)
+
+    /** The name the finished file has in the folder. */
+    val localName: String get() = unpackTo ?: name
+
+    /** About the room the finished file takes. */
+    val approxLocalBytes: Long get() = if (unpackTo != null) maxOf(approxBytes, maxUnpackedBytes) else approxBytes
 
     private companion object {
         val PIN = Regex("[0-9a-f]{64}")
@@ -38,7 +62,18 @@ object VoiceModelSource {
 }
 
 /**
- * Downloads voice typing's model files into [dir], on a tap, on the caller's (background) thread.
+ * Where translation's models come from (docs/TRANSLATE.md): the assets of the fixed pre-release [TAG] of Kaon's own repository,
+ * the same way as [VoiceModelSource]. The files are Mozilla's Firefox Translations models (MPL-2.0), gzip compressed as Mozilla
+ * publishes them; the app's catalog pins each one.
+ */
+object TranslationModelSource {
+    const val TAG = "translate-models-1"
+
+    fun url(name: String): String = "${UpdateSource.DOWNLOAD_PREFIX}$TAG/$name"
+}
+
+/**
+ * Downloads model files (voice typing's, translation's) into [dir], on a tap, on the caller's (background) thread.
  *
  *  - Each file is written as `<name>.part`; only after its SHA-256 matched the pin is it renamed to its final name (an atomic
  *    rename in the same folder). So a file under its final name is always a verified one.
@@ -59,10 +94,13 @@ class ModelDownloader(
      * downloaded for another pin (an older or newer build of Kaon), or whose note is missing, counts as missing: it is
      * downloaded again and replaced.
      */
-    fun missing(): List<ModelFile> = files.filter { !isInPlace(dir, it.name, it.sha256) }
+    fun missing(): List<ModelFile> = files.filter { !isInPlace(dir, it.localName, it.sha256, it.exactBytes) }
 
     /** Bytes still to fetch, about (what partial files hold already is counted as done). */
     fun remainingBytes(): Long = missing().sumOf { (it.approxBytes - partOf(it).length().coerceAtMost(it.approxBytes)).coerceAtLeast(0) }
+
+    /** About the room still needed: what is left to download, and the unpacked files next to their downloads. */
+    private fun roomNeeded(): Long = remainingBytes() + missing().sumOf { if (it.unpackTo != null) it.maxUnpackedBytes else 0L }
 
     /**
      * Fetches every missing file. [progress] gets (bytes done, bytes in all, about) across both files.
@@ -75,7 +113,7 @@ class ModelDownloader(
         if (todo.isEmpty()) return
         todo.firstOrNull { !it.pinned }?.let { throw UpdateException(ErrorKind.NO_CHECKSUM, it.name) }
         if (!dir.isDirectory && !dir.mkdirs()) throw UpdateException(ErrorKind.STORAGE, "folder")
-        val need = remainingBytes()
+        val need = roomNeeded()
         if (freeBytes(dir) < need + MARGIN) throw UpdateException(ErrorKind.STORAGE, "space")
         val all = todo.sumOf { it.approxBytes }
         var before = 0L
@@ -90,13 +128,21 @@ class ModelDownloader(
                     part.delete()
                     throw UpdateException(ErrorKind.CHECKSUM_MISMATCH, file.name)
                 }
-                val dest = File(dir, file.name)
+                val dest = File(dir, file.localName)
                 // the note goes first, so that no moment exists where an old note vouches for a file it was not written for
-                val note = File(dir, file.name + PIN_SUFFIX)
+                val note = File(dir, file.localName + PIN_SUFFIX)
                 if (note.exists() && !note.delete()) throw UpdateException(ErrorKind.STORAGE, "note")
-                if (!part.renameTo(dest)) {
+                if (file.unpackTo != null) {
+                    unpack(part, dest, file.maxUnpackedBytes, cancel)
+                    part.delete()
+                } else if (!part.renameTo(dest)) {
                     part.delete()
                     throw UpdateException(ErrorKind.STORAGE, "rename")
+                }
+                if (file.exactBytes > 0 && dest.length() != file.exactBytes) {
+                    // verified bytes that do not unpack to the catalog's size: not the file the app expects
+                    dest.delete()
+                    throw UpdateException(ErrorKind.CHECKSUM_MISMATCH, file.localName)
                 }
                 writeNote(note, file.sha256)
             } catch (e: UpdateException) {
@@ -105,6 +151,42 @@ class ModelDownloader(
             }
             before += file.approxBytes
             progress(before.coerceAtMost(all), all)
+        }
+    }
+
+    /**
+     * Unpacks the verified gzip file [from] into [to] through a temporary file and a rename, so that [to] is whole or absent. More
+     * than [max] bytes (a file that is not what the catalog says), or a damaged stream, deletes both and fails.
+     */
+    private fun unpack(from: File, to: File, max: Long, cancel: CancelToken) {
+        val tmp = File(dir, to.name + TMP)
+        try {
+            GZIPInputStream(from.inputStream().buffered(), 64 * 1024).use { input ->
+                tmp.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        cancel.throwIfCancelled()
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > max) throw UpdateException(ErrorKind.TOO_LARGE, to.name)
+                        out.write(buf, 0, n)
+                    }
+                }
+            }
+        } catch (e: UpdateException) {
+            tmp.delete()
+            from.delete()
+            throw e
+        } catch (e: IOException) {
+            tmp.delete()
+            from.delete()
+            throw UpdateException(ErrorKind.STORAGE, "unpack", e)
+        }
+        if (!tmp.renameTo(to)) {
+            tmp.delete()
+            throw UpdateException(ErrorKind.STORAGE, "rename")
         }
     }
 
@@ -149,9 +231,15 @@ class ModelDownloader(
             null
         }
 
-        /** [name] is in [dir] and was verified against [pin] (a malformed or empty pin is never in place). */
-        fun isInPlace(dir: File, name: String, pin: String): Boolean =
-            PIN.matches(pin) && File(dir, name).isFile && recordedPin(dir, name) == pin
+        /**
+         * [name] is in [dir] and was verified against [pin] (a malformed or empty pin is never in place), and is [exactBytes]
+         * long when that is known (more than 0).
+         */
+        fun isInPlace(dir: File, name: String, pin: String, exactBytes: Long = 0): Boolean {
+            if (!PIN.matches(pin)) return false
+            val f = File(dir, name)
+            return f.isFile && (exactBytes <= 0 || f.length() == exactBytes) && recordedPin(dir, name) == pin
+        }
 
         private val PIN = Regex("[0-9a-f]{64}")
 

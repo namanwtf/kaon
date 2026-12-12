@@ -8,6 +8,7 @@ import io.github.namanwtf.kaon.personal.PersonalKind
 import io.github.namanwtf.kaon.vault.FakeSealer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Learned email addresses, phone numbers and addresses through [InputLogic], as the keyboard drives it. */
@@ -668,5 +669,34 @@ class PersonalChipsTest {
         assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), chipTexts(), "never above the established value")
         logic.finishInput()
     }
-}
 
+    @Test
+    fun aTranslationWrittenIntoTheFieldIsNeverLearnedAsTheUsersOwnAddress() {
+        // the translation bar is not offered in an address field (TranslateBar.allowedIn); were the text replaced there anyway,
+        // the visit counts as text from elsewhere
+        repeat(2) {
+            open(address)
+            type("12 MG Road")
+            val source = logic.fieldText(2000)!!
+            assertTrue(logic.replaceWithTranslation(source, "12 MG Road Bengaluru 560001"))
+            logic.finishInput()
+        }
+        assertEquals(emptyList(), learned(PersonalKind.ADDRESS))
+        // the same typed by hand, twice, is learned as before
+        repeat(2) { fill(address, "12 MG Road Bengaluru 560001") }
+        assertEquals(listOf("12 MG Road Bengaluru 560001"), learned(PersonalKind.ADDRESS))
+    }
+
+    @Test
+    fun aReplaceThatDidNotHappenLeavesTheUsersOwnTypingAsItWas() {
+        // the field no longer holds what was translated: nothing is written, and the visit is still the user's own typing
+        repeat(2) {
+            open(address)
+            type("12 MG Road Bengaluru 560001")
+            val stale = InputLogic.FieldText("12 MG Road", selection = false, before = 10, after = 0)
+            assertFalse(logic.replaceWithTranslation(stale, "something else"))
+            logic.finishInput()
+        }
+        assertEquals(listOf("12 MG Road Bengaluru 560001"), learned(PersonalKind.ADDRESS))
+    }
+}

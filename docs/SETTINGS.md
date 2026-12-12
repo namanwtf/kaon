@@ -327,3 +327,18 @@ The message says how many settings were restored and how many entries of the fil
 - New keys with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`). Tested by
   `ContextFixesTest`, `ContextFixesTypingTest`, `SpellGrammarTest`, `PairsOffGoldenTest`, `SpellSentencesOffGoldenTest`,
   `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
+
+## Translation
+
+| Setting | Screen | Key | Default | Off / 0.1.30 |
+|---|---|---|---|---|
+| Translate button | Translation, On the keyboard (`translation.button`) | `translate_button` | on | off: the toolbar of 0.1.30, no translation bar, the engine never started |
+
+- On: once a language is on the phone (downloaded in Settings, Translation, page `page.translation`, the action
+  `translation.languages`), a Translate button joins the end of the toolbar in plain text fields, never in password, email,
+  web address, incognito or no-suggestions fields, and not before the first unlock. Without a downloaded language it changes
+  nothing, so every phone without one keeps the keyboard of 0.1.30 although the default is on; `TranslateToolbarTest`
+  holds both (off, and on without a language). The bar, the download and what is sent: [TRANSLATE.md](TRANSLATE.md).
+- The downloaded languages are files, not settings: a settings file neither carries nor removes them. A new key with nothing to
+  migrate (`PreferenceCompatibilityTest`). Tested by `TranslateBarTest`, `TranslateToolbarTest`,
+  `TranslationModelsControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.

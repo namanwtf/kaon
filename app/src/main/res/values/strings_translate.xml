@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Offline translation (docs/TRANSLATE.md): the keyboard's translate button and bar, and Settings, Translation.
+     Every promise here must stay true: the text is translated on this phone and never sent anywhere; the only downloads are
+     the models of a language, on a tap, from Kaon's GitHub release (checked against the SHA-256 in the app). -->
+<resources>
+    <!-- the keyboard -->
+    <string name="toolbar_translate">Translate</string>
+    <string name="translate_bar_from">Translate from %1$s. Tap to change</string>
+    <string name="translate_bar_to">Into %1$s. Tap to change</string>
+    <string name="translate_bar_swap">Swap the languages</string>
+    <string name="translate_bar_go">Translate</string>
+    <string name="translate_bar_live">As I type</string>
+    <string name="translate_bar_replace">Replace</string>
+    <string name="translate_bar_close">Close translation</string>
+    <string name="translate_bar_hint">Translates the text of this field, or what is selected, on this phone.</string>
+    <string name="translate_bar_working">Translating…</string>
+    <string name="translate_bar_empty">Nothing to translate in this field yet.</string>
+    <string name="translate_bar_too_long">Too long to translate at once: at most %1$d characters. Select a part of it.</string>
+    <string name="translate_bar_missing">This language is no longer on the phone. Download it again in Settings, Translation.</string>
+    <string name="translate_bar_failed">The translation stopped. Try again.</string>
+    <string name="translate_bar_changed">The text changed. Translate it again.</string>
+    <string name="translate_bar_unsupported">Translation does not work on this phone.</string>
+
+    <!-- Settings, Translation -->
+    <string name="ui_nav_translate">Translation</string>
+    <string name="ui_nav_translate_summary">Off until you download a language</string>
+    <string name="ui_nav_translate_ready">%1$d languages on this phone</string>
+    <string name="ui_translate_title">Translation</string>
+    <string name="ui_translate_intro">Translate what you type into another language, on this phone. Download a language below and a Translate button joins the keyboard\'s toolbar. Your text is never sent anywhere; nothing is learned from translations.</string>
+    <string name="ui_translate_unsupported">Translation needs Android 9 or later on a 64-bit phone (ARM or x86-64). Nothing changes on this phone.</string>
+    <string name="ui_translate_section_languages">Languages, with English both ways</string>
+    <string name="ui_translate_section_keyboard">On the keyboard</string>
+    <string name="ui_translate_button">Translate button</string>
+    <string name="ui_translate_button_summary">Shows Translate on the keyboard\'s toolbar (Typing, Show toolbar button) in text fields once a language is on this phone. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.30.</string>
+    <string name="ui_translate_language_missing">%1$s: %2$d MB to download, %3$d MB on the phone</string>
+    <string name="ui_translate_language_ready">%1$s: on this phone (%2$d MB)</string>
+    <string name="ui_translate_language_downloading">%1$s: downloading, %2$d%%</string>
+    <string name="ui_translate_download">Download</string>
+    <string name="ui_translate_delete">Delete</string>
+    <string name="ui_translate_cancel">Cancel</string>
+    <string name="ui_translate_busy">Another language is downloading.</string>
+    <string name="ui_translate_confirm_title">Download %1$s?</string>
+    <string name="ui_translate_confirm_body">%1$d MB from Kaon\'s release page on GitHub (Mozilla\'s Firefox Translations models), checked against the SHA-256 in the app and kept on this phone (%2$d MB). Wi-Fi is recommended. Nothing else is sent: only the request for the files.</string>
+    <string name="ui_translate_confirm_yes">Download</string>
+    <string name="ui_translate_delete_title">Delete %1$s?</string>
+    <string name="ui_translate_delete_body">Frees %1$d MB. Translating with it stops until you download it again.</string>
+    <string name="ui_translate_delete_yes">Delete</string>
+    <string name="ui_translate_failed">%1$s: the download stopped. %2$s</string>
+    <string name="ui_translate_not_published">%1$s: language downloads are not available yet. Nothing was downloaded, and Kaon will not try again by itself.</string>
+    <string name="ui_translate_check_again">Check again</string>
+    <string name="ui_translate_notice_title">Translation engine licences</string>
+    <string name="ui_translate_notice_intro">The offline translation engine is built, unchanged, from Mozilla\'s Firefox Translations (MPL-2.0) and the libraries it includes. Each with its source, copyright and licence, in full:</string>
+    <string name="ui_translate_notice_show">Show the notices</string>
+    <string name="ui_translate_models_note">The models are Mozilla\'s Firefox Translations models, under the Mozilla Public License 2.0.</string>
+</resources>

@@ -112,6 +112,7 @@ class PrefControlsRenderTest {
                 Route.OWN_WORDS -> io.github.namanwtf.kaon.ui.screens.OwnWordsScreen(model, NoLearnedData) {}
                 Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}, {})
                 Route.ABOUT -> AboutScreen("1", {}, {}, {}) {}
+                Route.TRANSLATION -> io.github.namanwtf.kaon.ui.screens.TranslationScreen(model, io.github.namanwtf.kaon.ui.state.NoTranslation) {}
                 else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")
             }
         }
@@ -566,5 +567,30 @@ class PrefControlsRenderTest {
         val p2 = rule.onNode(pairs).fetchSemanticsNode().boundsInRoot
         assertTrue(p.top >= its.bottom - 1f && p.top - its.bottom < its.height, "under its or it's: $its, $p")
         assertTrue(g.top >= p2.bottom - 1f && g.top - p2.bottom < p2.height, "under the pairs: $p2, $g")
+    }
+
+    /** "Translate button" on Settings, Translation: on at first, a click stores it; the languages are listed with their sizes. */
+    @Test
+    fun theTranslateButtonSwitchIsOnAtFirstAndAClickStoresItAndTheLanguagesShowTheirSizes() {
+        prefs.resetAll()
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.TRANSLATE_BUTTON && it.route == Route.TRANSLATION })
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TRANSLATION, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_translate_button)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.translateButton, "the click is stored")
+        rule.onNode(row).assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.translateButton)
+        // Hindi first, with what it costs; nothing is downloaded before a tap and a prompt
+        val hi = io.github.namanwtf.kaon.translate.ModelCatalog.BUILT_IN.language("hi")!!
+        val text = context.getString(
+            io.github.namanwtf.kaon.R.string.ui_translate_language_missing, "Hindi",
+            io.github.namanwtf.kaon.ui.screens.mb(hi.downloadBytes), io.github.namanwtf.kaon.ui.screens.mb(hi.diskBytes),
+        )
+        assertTrue(rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty(), "'$text' is shown")
     }
 }
