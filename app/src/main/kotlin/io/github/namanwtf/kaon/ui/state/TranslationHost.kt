@@ -16,6 +16,12 @@ sealed interface LanguageModelState {
 
     /** The last download stopped: [error] says why (what was downloaded is kept, so Download again continues it). */
     data class Failed(val error: UpdateError) : LanguageModelState
+
+    /**
+     * The files are not published yet: the release answered "not found" (HTTP 404) for the language's first file, before any
+     * of it arrived. Nothing was downloaded and nothing is tried again by itself; Download can be tapped again later.
+     */
+    data object NotPublished : LanguageModelState
 }
 
 /** A row of Settings, Translation: the language, what it costs, and where it is. */
@@ -49,7 +55,7 @@ interface TranslationHost {
     /** Deletes [code] from the phone. */
     fun remove(code: String)
 
-    /** Clears an error. */
+    /** Clears an error (or the note that downloads are not published yet). */
     fun dismiss(code: String)
 
     /** Looks at the files again (when the screen comes back). */

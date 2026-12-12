@@ -54,12 +54,16 @@ class TranslationModelsControllerTest {
     private val store = ModelStore(File(root, "translate"), catalog)
     private val requested = ArrayList<String>()
     private var tamper: String? = null
+    /** The release is not there: every file answers 404. */
+    private var published = true
+    /** This one file answers 404 (a release with a file missing). */
+    private var absent: String? = null
 
     private val http = object : HttpClient {
         override fun get(url: String, headers: Map<String, String>): HttpResponse {
             requested += url
             val name = url.substringAfterLast('/')
-            val body = files[name]?.first?.let { if (name == tamper) it.copyOf().also { b -> b[b.size / 2] = (b[b.size / 2] + 1).toByte() } else it }
+            val body = files[name]?.takeIf { published && name != absent }?.first?.let { if (name == tamper) it.copyOf().also { b -> b[b.size / 2] = (b[b.size / 2] + 1).toByte() } else it }
             return object : HttpResponse {
                 override val status = if (body == null) 404 else 200
                 override val contentLength = body?.size?.toLong() ?: 0
@@ -93,6 +97,52 @@ class TranslationModelsControllerTest {
     @AfterTest
     fun cleanUp() {
         root.deleteRecursively()
+    }
+
+    @Test
+    fun beforeTheReleaseExistsDownloadSaysSoCalmlyOnceAndTheKeyboardOffersNoTranslate() {
+        published = false
+        val c = controller()
+        runBackground()
+        c.download("hi")
+        runBackground()
+        assertEquals(LanguageModelState.NotPublished, state(c, "hi"), "its own state, not a failure")
+        assertEquals(1, requested.size, "only the first file is asked for: $requested")
+        assertFalse(c.busy)
+        assertTrue(queue.isEmpty() && diskQueue.isEmpty(), "nothing is queued to try again")
+        // the screen coming back looks at the disk only: no request, and the note stays until dismissed
+        c.refresh()
+        runBackground()
+        assertEquals(1, requested.size, "no retry, no background request")
+        assertEquals(LanguageModelState.NotPublished, state(c, "hi"))
+        assertEquals(LanguageModelState.Missing, state(c, "es"))
+        // nothing is on the phone, so the keyboard never shows its Translate button
+        assertEquals(emptyList(), store.installedLanguages())
+        val plain = io.github.namanwtf.kaon.ime.InputProfile.from(android.text.InputType.TYPE_CLASS_TEXT, 0, null, 0)
+        assertFalse(io.github.namanwtf.kaon.ime.TranslateBar.allowedIn(plain, false, false, true, { true }, store::installedLanguages))
+        c.dismiss("hi")
+        runBackground()
+        assertEquals(LanguageModelState.Missing, state(c, "hi"))
+        // once the files are published, Download (a tap) works as always
+        published = true
+        c.download("hi")
+        runBackground()
+        assertIs<LanguageModelState.Ready>(state(c, "hi"))
+    }
+
+    @Test
+    fun aFileMissingFromAReleaseThatExistsIsAnErrorNotTheNotYetNote() {
+        absent = files.keys.elementAt(1) // the second file of en-hi: the first one was there
+        val c = controller()
+        runBackground()
+        c.download("hi")
+        runBackground()
+        val s = assertIs<LanguageModelState.Failed>(state(c, "hi"))
+        assertEquals(ErrorKind.HTTP, s.error.kind)
+        assertEquals("404", s.error.detail)
+        assertFalse(TranslationModelsController.notPublished(s.error, firstFileFirst = true, arrived = true))
+        assertTrue(TranslationModelsController.notPublished(s.error, firstFileFirst = true, arrived = false))
+        assertFalse(TranslationModelsController.notPublished(s.error, firstFileFirst = false, arrived = false))
     }
 
     @Test

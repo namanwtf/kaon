@@ -58,8 +58,11 @@ registry's hashes and writes the catalog with the pins (already done: the catalo
 `tools/translate/publish_models.sh [--dest DIR]` fetches the 66 files of the catalog (458 MB) from Mozilla's bucket, checks
 each against its pin, its size and its unpacked size, adds Mozilla's licence and a note, and prints the `gh release create
 translate-models-1 --prerelease --latest=false ...` command; with `--run` it creates the release itself (refusing when it
-exists) and checks every published file against its pin again. **Until the release exists, Download fails with HTTP 404**
-("the download stopped") and nothing else changes.
+exists) and checks every published file against its pin again. **Until the release exists**, Download gets HTTP 404 for
+the language's first file and Settings, Translation says calmly "language downloads are not available yet" (its own state,
+`LanguageModelState.NotPublished`, not an error), with *Check again* and *Dismiss*. Nothing is retried and nothing goes online
+by itself; with no language on the phone the keyboard shows no Translate button. A 404 for a later file (a release with a
+file missing) stays an error.
 
 **Checked against pins in the app.** The catalog, `translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv`,
 is compiled into the app: for every file its name, its SHA-256 and its size. The download reuses the updater's
@@ -117,7 +120,8 @@ Android's backup leaves it out. Settings, Translation shows each language's size
 - **Licences.** Settings, About, Open-source licences lists the engine's parts (Bergamot, Marian, SentencePiece, ssplit,
   PCRE2, intgemm, ruy, cpuinfo, simd_utils, Eigen) and the models, with their sources, and shows the full notice
   (`app/src/main/assets/translate/NOTICE.txt`): every licence text the vendored sources carry, made from the submodules by
-  `tools/translate/make_notice.py` (CI checks it is current). Eigen is built with `EIGEN_MPL2_ONLY`.
+  `tools/translate/make_notice.py` (CI checks it is current, at the submodule commits HEAD pins). The list was checked
+  against every file the compiler reads for the library on both ABIs. Eigen is built with `EIGEN_MPL2_ONLY`.
 
 ## Performance
 
@@ -154,14 +158,15 @@ Translation, each with Download (after a confirmation with the sizes), Cancel wh
 ## Limits
 
 - The release `translate-models-1` does not exist yet: the owner creates it with `tools/translate/publish_models.sh --run`.
-  Until then Download fails with HTTP 404 and nothing else changes.
+  Until then Download says language downloads are not available yet, and nothing else changes.
 - The phone numbers above are estimates from a server core, not measurements on a phone.
 - Hinglish is transliterated word by word first; English words inside Hinglish are sometimes transliterated too.
 - 2000 characters per translation; longer text must be selected in parts.
 - Not on 32-bit phones or before Android 9; not before the first unlock after a restart.
 - *As I type* translates the whole field again after each pause (the field's text at most 2000 characters); it is not
   offered on phones short of memory.
-- The native side refuses more than 8008 bytes of text (4 × 2000 + 8), whatever the caller.
+- The native side refuses more than 8008 bytes of text (4 × 2000 + 8), whatever the caller; `Translator` says "too long"
+  before that (Hinglish written in Devanagari can be longer than the 2000 characters typed).
 
 ## Code
 

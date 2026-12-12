@@ -81,6 +81,12 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
                     AddonCard(stringResource(R.string.ui_translate_language_ready, name, mb(s.bytes)), Glyph.CHECK, good, Modifier) {
                         KaonTonalButton(stringResource(R.string.ui_translate_delete), { confirmDelete = lang.code })
                     }
+                // the release is not published yet: said calmly, as a fact, not as a fault; checked again only on a tap
+                LanguageModelState.NotPublished ->
+                    AddonCard(stringResource(R.string.ui_translate_not_published, name), Glyph.INFO, calm, live) {
+                        if (!busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(lang.code) })
+                        KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(lang.code) })
+                    }
                 is LanguageModelState.Failed ->
                     AddonCard(stringResource(R.string.ui_translate_failed, name, errorText(s.error)), Glyph.INFO, bad, live) {
                         if (!busy) KaonButton(stringResource(R.string.ui_upd_try_again), { host.download(lang.code) })

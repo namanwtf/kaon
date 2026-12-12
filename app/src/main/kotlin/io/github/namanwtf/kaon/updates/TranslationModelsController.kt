@@ -74,7 +74,7 @@ class TranslationModelsController(
     private fun take(read: Map<String, LanguageModelState>) {
         for ((code, s) in read) {
             val now = states[code]
-            if (now is LanguageModelState.Downloading || now is LanguageModelState.Failed) continue
+            if (now is LanguageModelState.Downloading || now is LanguageModelState.Failed || now is LanguageModelState.NotPublished) continue
             states[code] = s
         }
         publish()
@@ -99,11 +99,17 @@ class TranslationModelsController(
         publish()
         background.execute {
             var shown = -1L
+            var arrived = false
+            // the language's very first file is the first one asked for: a 404 for it means the release is not there yet
+            val first = lang.directions.first()
+            val fromTheStart = downloader(store.dir(first.direction), first.files.map(::modelFile)).missing().firstOrNull()?.name ==
+                first.files.first().name
             val result: LanguageModelState = try {
                 var before = 0L
                 for (m in lang.directions) {
                     val files = m.files.map(::modelFile)
                     downloader(store.dir(m.direction), files).download(t) { done, _ ->
+                        if (done > 0) arrived = true
                         val all = (before + done).coerceAtMost(total)
                         val permille = if (total > 0) all * 1000 / total else 0
                         if (permille != shown) {
@@ -116,7 +122,11 @@ class TranslationModelsController(
                 if (store.languageInstalled(code)) LanguageModelState.Ready(store.bytesOnDisk(code))
                 else LanguageModelState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
             } catch (e: UpdateException) {
-                if (e.error.kind == ErrorKind.CANCELLED) LanguageModelState.Missing else LanguageModelState.Failed(e.error)
+                when {
+                    e.error.kind == ErrorKind.CANCELLED -> LanguageModelState.Missing
+                    notPublished(e.error, fromTheStart, arrived) -> LanguageModelState.NotPublished
+                    else -> LanguageModelState.Failed(e.error)
+                }
             } catch (e: Throwable) {
                 LanguageModelState.Failed(UpdateError(if (t.isCancelled) ErrorKind.CANCELLED else ErrorKind.STORAGE, e.javaClass.simpleName))
             }
@@ -160,7 +170,7 @@ class TranslationModelsController(
     }
 
     override fun dismiss(code: String) {
-        if (states[code] is LanguageModelState.Failed) {
+        if (states[code] is LanguageModelState.Failed || states[code] is LanguageModelState.NotPublished) {
             states[code] = LanguageModelState.Missing
             publish()
             refresh()
@@ -168,6 +178,13 @@ class TranslationModelsController(
     }
 
     companion object {
+        /**
+         * The release has no files yet (it is not published): HTTP 404 for the language's first file, asked for first, before
+         * a byte of it arrived. A 404 later on (one file missing from a release that exists) stays an error.
+         */
+        internal fun notPublished(error: UpdateError, firstFileFirst: Boolean, arrived: Boolean): Boolean =
+            error.kind == ErrorKind.HTTP && error.detail == "404" && firstFileFirst && !arrived
+
         /** Room for a file that grew a little at its source; a bigger one is refused (and could not match its pin anyway). */
         private const val SLACK = 1L shl 20
 
