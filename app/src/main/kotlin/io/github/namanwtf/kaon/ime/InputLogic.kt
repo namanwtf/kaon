@@ -1866,8 +1866,11 @@ class InputLogic(
 
     // ---- the translation bar (docs/TRANSLATE.md) ----
 
-    /** What the translation bar translates: the selection, or the field's whole text around the caret ([before], [after] chars). */
-    class FieldText(val text: String, val selection: Boolean, val before: Int, val after: Int)
+    /**
+     * What the translation bar translates: the selection, or the field's whole text around the caret ([before], [after] chars).
+     * [selectionStart] is where the selection began when it was read, when the keyboard knew that (else -1).
+     */
+    class FieldText(val text: String, val selection: Boolean, val before: Int, val after: Int, val selectionStart: Int = -1)
 
     /**
      * The field's text for the translation bar, read through the field's connection and nothing else, changing nothing (the
@@ -1877,7 +1880,11 @@ class InputLogic(
     fun fieldText(max: Int): FieldText? {
         val ed = editor ?: return null
         val sel = ed.selectedText()?.toString()
-        if (sel != null) return FieldText(sel, selection = true, before = 0, after = 0)
+        if (sel != null) {
+            val at = IntArray(4)
+            val start = if (ed.expectedSelection(at) && at[2] < 0 && at[1] - at[0] == sel.length) at[0] else -1
+            return FieldText(sel, selection = true, before = 0, after = 0, selectionStart = start)
+        }
         val before = ed.textBefore(max + 1).toString()
         val after = ed.textAfter(max + 1).toString()
         return FieldText(before + after, selection = false, before = before.length, after = after.length)
@@ -1891,17 +1898,24 @@ class InputLogic(
      */
     fun replaceWithTranslation(source: FieldText, translation: String): Boolean {
         var replaced = false
-        // the translation is not the user's typing: no personal detail (an address) is learned from this field visit
-        personal?.pasted()
         edit { ed ->
             replaced = if (source.selection) {
                 if (ed.selectedText()?.toString() == source.text) {
                     // the selection was made in the app, and the history writes down nothing of what is typed over such a
-                    // selection: selecting the same text again through it makes it the keyboard's own, so Undo puts it back
+                    // selection: selecting the same text again through it makes it the keyboard's own, so Undo puts it back.
+                    // Only where it was read (the same start and length), and where the field confirms it begins (as many
+                    // characters before it as the keyboard counts); otherwise the selection is typed over as it is
                     val at = IntArray(4)
-                    if (ed.expectedSelection(at) && at[2] < 0 && at[1] - at[0] == source.text.length) ed.setSelection(at[0], at[1])
-                    ed.commitText(translation)
-                    true
+                    val same = source.selectionStart >= 0 && ed.expectedSelection(at) && at[2] < 0 &&
+                        at[0] == source.selectionStart && at[1] - at[0] == source.text.length &&
+                        at[0] <= SELECTION_START_LOOK && ed.textBefore(at[0] + 1).length == at[0]
+                    if (same) ed.setSelection(at[0], at[1])
+                    if (!same || ed.selectedText()?.toString() == source.text) {
+                        ed.commitText(translation)
+                        true
+                    } else {
+                        false
+                    }
                 } else {
                     false
                 }
@@ -1918,7 +1932,11 @@ class InputLogic(
             }
             replaced
         }
-        if (replaced) translationEnd = translation.trimEnd().takeLast(TRANSLATION_TAIL).ifEmpty { null }
+        if (replaced) {
+            translationEnd = translation.trimEnd().takeLast(TRANSLATION_TAIL).ifEmpty { null }
+            // the translation is not the user's typing: no personal detail (an address) is learned from this field visit
+            personal?.pasted()
+        }
         return replaced
     }
 
@@ -2352,6 +2370,9 @@ class InputLogic(
 
         /** A longer selection replaced by dictation is not remembered for the undo (it is held in memory until the next edit). */
         private const val MAX_RESTORABLE_SELECTION = 4_000
+
+        /** Replace confirms where a selection begins only this far into the field ([replaceWithTranslation]). */
+        private const val SELECTION_START_LOOK = 10_000
 
         /** Characters either side of the caret looked at for the direction of the text there ([rtlAtCaret]). */
         private const val DIRECTION_LOOK = 32

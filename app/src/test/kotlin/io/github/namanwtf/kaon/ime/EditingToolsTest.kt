@@ -281,6 +281,32 @@ class EditingToolsTest {
     }
 
     @Test
+    fun aSelectionThatMovedUnreportedIsTypedOverWhereItIsNotSelectedAgainWhereItWas() {
+        val ed = field("hola mundo hola mundo", cursor = 0)
+        ed.setSelection(0, 10)
+        logic.onSelectionUpdate(0, 10, -1, -1)
+        val source = assertNotNull(logic.fieldText(2000))
+        assertEquals(0, source.selectionStart)
+        // the app selects the same words further on and says nothing: the keyboard still counts the selection at 0
+        ed.setSelection(11, 21)
+        assertTrue(logic.replaceWithTranslation(source, "hello world"))
+        assertEquals("hola mundo hello world", ed.text.toString(), "the selection the field has is replaced, not the first words")
+    }
+
+    @Test
+    fun aSelectionReadSomewhereElseIsNotSelectedAgain() {
+        val ed = field("hola mundo hola mundo", cursor = 0)
+        ed.setSelection(0, 10)
+        logic.onSelectionUpdate(0, 10, -1, -1)
+        val source = assertNotNull(logic.fieldText(2000))
+        // the user selects the same words further on: the field says so, and the text read began elsewhere
+        ed.setSelection(11, 21)
+        logic.onSelectionUpdate(11, 21, -1, -1)
+        assertTrue(logic.replaceWithTranslation(source, "hello world"))
+        assertEquals("hola mundo hello world", ed.text.toString())
+    }
+
+    @Test
     fun deleteDeletesAndEndsSelecting() {
         val ed = field("abc")
         key(EditingPanelView.KEY_SELECT)
