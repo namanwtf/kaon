@@ -2,7 +2,7 @@
 
 ## 0.1.32
 
-Twenty more languages. Everything that worked in 0.1.31 still works: every language you already use behaves exactly as
+Twenty-one more languages. Everything that worked in 0.1.31 still works: every language you already use behaves exactly as
 before, and the new ones stay off until you add them in Settings › Languages. None of the new layouts has been checked
 by a native speaker yet, so each is marked experimental. As before, nothing here has been tried on a real phone yet; it
 is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
