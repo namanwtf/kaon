@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.1.32
+
+Twenty more languages. Everything that worked in 0.1.31 still works: every language you already use behaves exactly as
+before, and the new ones stay off until you add them in Settings › Languages. None of the new layouts has been checked
+by a native speaker yet, so each is marked experimental. As before, nothing here has been tried on a real phone yet; it
+is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
+
+### New
+
+- **Indian languages.**
+  - Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam and Punjabi, each in its own script on an InScript
+    layout like Hindi's. A long press of the virama gives the joiners (ZWNJ, ZWJ) some words need.
+  - Urdu, on a right-to-left phonetic layout with Urdu digits and punctuation. The vowel marks are on a long press of ء.
+- **Type in Latin letters, write the script** for Bengali, Marathi, Tamil, Telugu, Gujarati and Kannada, as with Hindi.
+  On held-out sentences, space writes the right word 62 to 75 % of the time, depending on the language. This is newer
+  and less polished than Hindi.
+- **More languages:** Vietnamese, Croatian, Bosnian, Serbian (Latin and Cyrillic), Azerbaijani, Uzbek, Swahili, Basque,
+  Galician, Welsh, Georgian and Armenian.
+  - Swiping finds the right word first 89 to 96 % of the time in most of them.
+  - Vietnamese tones can't be told apart by a swipe (about 36 %). Accented letters are on long press.
+  - In Georgian and Armenian, words with a letter that is only on shift or long press have to be tapped.
+- **The spell checker** knows the new languages once you add them. For a language you haven't added it answers exactly
+  as in 0.1.31.
+- None of the new languages has next-word suggestions yet.
+- The app is about 10 MB bigger: word lists and the tables for Latin letters. A table is loaded only while its layout is
+  in use.
+
+### Changed
+
+- Settings › Languages: the group *Hindi (Latin → देवनागरी)* is now *Latin letters → Indian scripts*. Its two switches
+  ("Space writes the word in the script", "Swipes write the script") work for every such layout, as before for Hindi.
+
 ## 0.1.31
 
 Kaon now picks between words like "were" and "we're" by the sentence, fixes a few common grammar slips, and can translate
