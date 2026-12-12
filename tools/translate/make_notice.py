@@ -5,6 +5,9 @@ The engine (libkaontranslate.so, docs/TRANSLATE.md) is compiled from the submodu
 (mozilla/translations: Bergamot, Marian and what they bundle) and third_party/pcre2. Every component whose code is compiled
 into the library on one of the two ABIs (arm64-v8a, x86_64) is listed here with its licence text, taken from the checked-out
 sources, so the notice cannot drift from what is built. The settings show the file (Open-source licences, Translation engine).
+The list was checked against every file the compiler reads for the library on both ABIs (its -M dependency output, the
+library's own sources and every header they include). The submodule commits are the ones HEAD pins (git ls-tree), and the
+checked-out sources must be at them.
 
 Usage:
   tools/translate/checkout_engine.sh            # the sources
@@ -14,6 +17,7 @@ Usage:
 import argparse
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,8 +25,32 @@ OUT = os.path.join(ROOT, "app/src/main/assets/translate/NOTICE.txt")
 T = "third_party/translations"
 INF = T + "/inference"
 M3 = INF + "/marian-fork/src/3rd_party"
-TRANSLATIONS_COMMIT = "69c16b73f5e907466799d79e14b8df2241479c41"
-PCRE2_COMMIT = "52c08847921a324c804cabf2814549f50bce1265"
+
+
+def pinned_commits():
+    """The submodule commits this checkout of Kaon pins (git ls-tree HEAD), so a bump makes --check fail until rewritten."""
+    out = subprocess.run(["git", "-C", ROOT, "ls-tree", "HEAD", "third_party/translations", "third_party/pcre2"],
+                         capture_output=True, text=True, check=True).stdout
+    pins = {}
+    for line in out.splitlines():
+        meta, path = line.split("\t", 1)
+        mode, kind, sha = meta.split()
+        if kind == "commit":
+            pins[path] = sha
+    if set(pins) != {"third_party/translations", "third_party/pcre2"}:
+        sys.exit("error: third_party/translations and third_party/pcre2 must be submodules of HEAD")
+    return pins
+
+
+def checked_out(path):
+    """The commit the submodule's sources are at (the licence texts are read from them)."""
+    return subprocess.run(["git", "-C", os.path.join(ROOT, path), "rev-parse", "HEAD"],
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+PINS = pinned_commits()
+TRANSLATIONS_COMMIT = PINS["third_party/translations"]
+PCRE2_COMMIT = PINS["third_party/pcre2"]
 
 APACHE = "Apache-2.0"
 MPL = "MPL-2.0"
@@ -44,6 +72,8 @@ COMPONENTS = [
      "String and flag helpers of SentencePiece.", None),
     ("darts-clone (bundled with SentencePiece)", "BSD-2-Clause", "https://github.com/s-yata/darts-clone",
      "SentencePiece's dictionary lookups.", M3 + "/sentencepiece/third_party/darts_clone/LICENSE"),
+    ("esaxx (bundled with SentencePiece)", "MIT", "https://github.com/hillbig/esaxx",
+     "Suffix arrays (headers SentencePiece includes).", M3 + "/sentencepiece/third_party/esaxx/LICENSE"),
     ("ssplit-cpp", APACHE, "https://github.com/browsermt/ssplit-cpp",
      "Splits text into sentences (its code only; its LGPL prefix lists are not shipped).",
      INF + "/3rd_party/ssplit-cpp/LICENSE.md"),
@@ -68,13 +98,19 @@ COMPONENTS = [
      M3 + "/spdlog/LICENSE"),
     ("fmt (C++ Format, bundled with spdlog)", "BSD-2-Clause", "https://github.com/fmtlib/fmt", "spdlog's formatting.",
      (M3 + "/spdlog/details/format.h", r"^Formatting library for C\+\+", r"SOFTWARE, EVEN IF ADVISED")),
+    ("cnpy", "MIT", "https://github.com/rogersce/cnpy", "Reads NumPy arrays in Marian's model loader.", M3 + "/cnpy/LICENSE"),
+    ("mio", "MIT", "https://github.com/mandreyel/mio", "Memory-mapped files in Marian.", M3 + "/mio/LICENSE"),
+    ("ThreadPool", "Zlib", "https://github.com/progschj/ThreadPool (as modified in Marian)", "Marian's thread pool.",
+     (M3 + "/threadpool.h", r"^Copyright \(c\) 2012 Jakob Progsch", r"^This source code has been modified")),
+    ("ExceptionWithCallStack (from Microsoft's CNTK)", "MIT", "https://github.com/microsoft/CNTK",
+     "Marian's error messages. Its licence is Marian's MIT licence above (the file says: \"Licensed under the MIT "
+     "license. See LICENSE.md file in the project root\").",
+     (M3 + "/ExceptionWithCallStack.h", r"^// Copyright \(c\) Microsoft", r"^// Licensed under the MIT license")),
     ("PHF", "MIT", "https://github.com/wahern/phf", "Perfect hashing in Marian.", M3 + "/phf/LICENSE"),
     ("half_float", "BSD-3-Clause", "https://github.com/acgessler/half_float", "16-bit floats in Marian.",
      (M3 + "/half_float/umHalf.h", r"^Copyright \(c\) 2006-2008", r"OF THIS SOFTWARE, EVEN IF ADVISED")),
     ("sse_mathfun", "Zlib", "http://gruntthepeon.free.fr/ssemath/", "Vector maths in Marian on x86_64.",
      (M3 + "/sse_mathfun.h", r"^/\* Copyright \(C\) 2007", r"\(this is the zlib license\)")),
-    ("avx_mathfun", "Zlib", "Marian's sources (based on sse_mathfun)", "Vector maths in Marian on x86_64.",
-     (M3 + "/avx_mathfun.h", r"Copyright \(C\) 2012 Giovanni Garberoglio", r"\(this is the zlib license\)")),
     ("The Firefox Translations models", MPL,
      "https://github.com/mozilla/translations (models: Mozilla's registry; Kaon's release translate-models-1)",
      "Downloaded only when you tap Download in Settings, Translation, unchanged.", None),
@@ -146,6 +182,9 @@ def main():
     a = ap.parse_args()
     if not os.path.isfile(os.path.join(ROOT, M3, "sentencepiece/LICENSE")):
         sys.exit("error: the engine's sources are not checked out: run tools/translate/checkout_engine.sh")
+    for path, sha in PINS.items():
+        if checked_out(path) != sha:
+            sys.exit(f"error: {path} is not checked out at the pinned {sha[:12]}: run tools/translate/checkout_engine.sh")
     text = build()
     if a.check:
         with open(OUT, encoding="utf-8") as f:
