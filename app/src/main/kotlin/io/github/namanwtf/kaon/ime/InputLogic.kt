@@ -1864,10 +1864,6 @@ class InputLogic(
         afterEdit()
     }
 
-    /**
-     * Whether the text at the caret runs right to left (the nearest letter with a direction, before the caret, else after it;
-     * the language's direction when there is none): the editing keys' arrows then move the caret the way they point.
-     */
     // ---- the translation bar (docs/TRANSLATE.md) ----
 
     /** What the translation bar translates: the selection, or the field's whole text around the caret ([before], [after] chars). */
@@ -1895,9 +1891,15 @@ class InputLogic(
      */
     fun replaceWithTranslation(source: FieldText, translation: String): Boolean {
         var replaced = false
+        // the translation is not the user's typing: no personal detail (an address) is learned from this field visit
+        personal?.pasted()
         edit { ed ->
             replaced = if (source.selection) {
                 if (ed.selectedText()?.toString() == source.text) {
+                    // the selection was made in the app, and the history writes down nothing of what is typed over such a
+                    // selection: selecting the same text again through it makes it the keyboard's own, so Undo puts it back
+                    val at = IntArray(4)
+                    if (ed.expectedSelection(at) && at[2] < 0 && at[1] - at[0] == source.text.length) ed.setSelection(at[0], at[1])
                     ed.commitText(translation)
                     true
                 } else {
@@ -1935,6 +1937,10 @@ class InputLogic(
         return if (before.subSequence(0, upTo).toString().trimEnd().endsWith(end)) null else word
     }
 
+    /**
+     * Whether the text at the caret runs right to left (the nearest letter with a direction, before the caret, else after it;
+     * the language's direction when there is none): the editing keys' arrows then move the caret the way they point.
+     */
     fun rtlAtCaret(): Boolean {
         val ed = editor ?: return rtl
         strongRtl(ed.textBefore(DIRECTION_LOOK), fromEnd = true)?.let { return it }

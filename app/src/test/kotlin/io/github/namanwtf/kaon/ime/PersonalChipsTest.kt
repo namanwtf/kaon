@@ -668,5 +668,21 @@ class PersonalChipsTest {
         assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), chipTexts(), "never above the established value")
         logic.finishInput()
     }
-}
 
+    @Test
+    fun aTranslationWrittenIntoTheFieldIsNeverLearnedAsTheUsersOwnAddress() {
+        // the translation bar is not offered in an address field (TranslateBar.allowedIn); were the text replaced there anyway,
+        // the visit counts as text from elsewhere
+        repeat(2) {
+            open(address)
+            type("12 MG Road")
+            val source = logic.fieldText(2000)!!
+            assertTrue(logic.replaceWithTranslation(source, "12 MG Road Bengaluru 560001"))
+            logic.finishInput()
+        }
+        assertEquals(emptyList(), learned(PersonalKind.ADDRESS))
+        // the same typed by hand, twice, is learned as before
+        repeat(2) { fill(address, "12 MG Road Bengaluru 560001") }
+        assertEquals(listOf("12 MG Road Bengaluru 560001"), learned(PersonalKind.ADDRESS))
+    }
+}
