@@ -140,4 +140,34 @@ class UnpackingDownloadTest {
         downloader().download(CancelToken())
         assertTrue(File(dir, local).readBytes().contentEquals(raw))
     }
+
+    @Test
+    fun aDamagedFileWithItsNoteIntactIsFetchedAgainByTheNextDownload() {
+        val exact = file().copy(exactBytes = raw.size.toLong())
+        downloader(exact).download(CancelToken())
+        assertTrue(downloader(exact).missing().isEmpty())
+        // cut short on the phone (a full disk, a crash while copying), the note still there
+        val f = File(dir, local)
+        f.writeBytes(raw.copyOf(raw.size - 1))
+        assertTrue(File(dir, local + ModelDownloader.PIN_SUFFIX).isFile)
+        assertEquals(listOf(local), downloader(exact).missing().map { it.localName }, "not in place: Try again repairs it")
+        assertFalse(ModelDownloader.isInPlace(dir, local, hex(gz), raw.size.toLong()))
+        assertTrue(ModelDownloader.isInPlace(dir, local, hex(gz)), "without a known size only the note is asked (voice typing's files)")
+        val before = http.requests.size
+        downloader(exact).download(CancelToken())
+        assertTrue(http.requests.size > before, "fetched again")
+        assertTrue(f.readBytes().contentEquals(raw), "and whole")
+        assertTrue(downloader(exact).missing().isEmpty())
+        // grown, too
+        f.appendBytes(byteArrayOf(1))
+        assertEquals(1, downloader(exact).missing().size)
+    }
+
+    @Test
+    fun verifiedBytesThatUnpackToAnotherSizeAreRefused() {
+        val wrong = file().copy(exactBytes = raw.size + 10L, maxUnpackedBytes = raw.size + 10L)
+        assertEquals(ErrorKind.CHECKSUM_MISMATCH, kind { downloader(wrong).download(CancelToken()) })
+        assertFalse(File(dir, local).exists(), "nothing of it stays")
+        assertFalse(File(dir, local + ModelDownloader.PIN_SUFFIX).exists())
+    }
 }

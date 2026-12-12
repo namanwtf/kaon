@@ -71,7 +71,10 @@ class TranslationModelsControllerTest {
     }
 
     private val queue = ArrayList<Runnable>()
-    private fun runBackground() { while (queue.isNotEmpty()) queue.removeAt(0).run() }
+    private val diskQueue = ArrayList<Runnable>()
+    private var separateDisk = false
+    private fun runBackground() { while (queue.isNotEmpty() || diskQueue.isNotEmpty()) (if (diskQueue.isNotEmpty()) diskQueue else queue).removeAt(0).run() }
+    private fun runDisk() { while (diskQueue.isNotEmpty()) diskQueue.removeAt(0).run() }
     private var changes = 0
 
     private fun controller(supported: Boolean = true) = TranslationModelsController(
@@ -82,6 +85,7 @@ class TranslationModelsControllerTest {
         onMain = { it() },
         supported = supported,
         onChanged = { changes++ },
+        disk = if (separateDisk) Executor { diskQueue += it } else Executor { queue += it },
     )
 
     private fun state(c: TranslationModelsController, code: String) = c.languages.single { it.code == code }.state
@@ -197,5 +201,42 @@ class TranslationModelsControllerTest {
             val mf = TranslationModelsController.modelFile(f)
             assertTrue(mf.pinned && mf.maxBytes >= f.bytes && mf.maxUnpackedBytes == f.unpackedBytes && mf.localName == f.localName, "$f")
         }
+    }
+
+    @Test
+    fun deletingALanguageDoesNotWaitBehindTheDownloadOfAnother() {
+        separateDisk = true
+        val c = controller()
+        runBackground()
+        c.download("hi")
+        runBackground()
+        assertIs<LanguageModelState.Ready>(state(c, "hi"))
+        c.download("es")
+        assertIs<LanguageModelState.Downloading>(state(c, "es"))
+        // Spanish's download has not run yet (it would hold the download thread); Delete of Hindi answers meanwhile
+        c.remove("hi")
+        runDisk()
+        assertEquals(LanguageModelState.Missing, state(c, "hi"), "deleted while Spanish still downloads")
+        assertFalse(store.languageInstalled("hi"))
+        assertIs<LanguageModelState.Downloading>(state(c, "es"))
+        c.refresh()
+        runDisk()
+        assertIs<LanguageModelState.Downloading>(state(c, "es"), "a refresh does not disturb the download either")
+        runBackground()
+        assertIs<LanguageModelState.Ready>(state(c, "es"))
+    }
+
+    @Test
+    fun deletingTheLanguageBeingDownloadedWaitsForItsDownloadToStop() {
+        separateDisk = true
+        val c = controller()
+        runBackground()
+        c.download("hi")
+        c.remove("hi")
+        assertTrue(diskQueue.isEmpty(), "queued after the download, not beside it")
+        runBackground()
+        assertEquals(LanguageModelState.Missing, state(c, "hi"))
+        assertFalse(store.languageInstalled("hi"))
+        assertFalse(store.dir(Direction("en", "hi")).exists(), "nothing of it stays")
     }
 }

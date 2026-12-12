@@ -21,6 +21,11 @@ data class ModelFile(
     val maxBytes: Long,
     val unpackTo: String? = null,
     val maxUnpackedBytes: Long = 0,
+    /**
+     * The finished file's exact size, when the catalog knows it (translation's models): a file of another size is not in place,
+     * even with its pin note (cut short or changed on the phone), so the next download fetches it again. 0: not checked.
+     */
+    val exactBytes: Long = 0,
 ) {
     val pinned: Boolean get() = PIN.matches(sha256)
 
@@ -89,7 +94,7 @@ class ModelDownloader(
      * downloaded for another pin (an older or newer build of Kaon), or whose note is missing, counts as missing: it is
      * downloaded again and replaced.
      */
-    fun missing(): List<ModelFile> = files.filter { !isInPlace(dir, it.localName, it.sha256) }
+    fun missing(): List<ModelFile> = files.filter { !isInPlace(dir, it.localName, it.sha256, it.exactBytes) }
 
     /** Bytes still to fetch, about (what partial files hold already is counted as done). */
     fun remainingBytes(): Long = missing().sumOf { (it.approxBytes - partOf(it).length().coerceAtMost(it.approxBytes)).coerceAtLeast(0) }
@@ -133,6 +138,11 @@ class ModelDownloader(
                 } else if (!part.renameTo(dest)) {
                     part.delete()
                     throw UpdateException(ErrorKind.STORAGE, "rename")
+                }
+                if (file.exactBytes > 0 && dest.length() != file.exactBytes) {
+                    // verified bytes that do not unpack to the catalog's size: not the file the app expects
+                    dest.delete()
+                    throw UpdateException(ErrorKind.CHECKSUM_MISMATCH, file.localName)
                 }
                 writeNote(note, file.sha256)
             } catch (e: UpdateException) {
@@ -221,9 +231,15 @@ class ModelDownloader(
             null
         }
 
-        /** [name] is in [dir] and was verified against [pin] (a malformed or empty pin is never in place). */
-        fun isInPlace(dir: File, name: String, pin: String): Boolean =
-            PIN.matches(pin) && File(dir, name).isFile && recordedPin(dir, name) == pin
+        /**
+         * [name] is in [dir] and was verified against [pin] (a malformed or empty pin is never in place), and is [exactBytes]
+         * long when that is known (more than 0).
+         */
+        fun isInPlace(dir: File, name: String, pin: String, exactBytes: Long = 0): Boolean {
+            if (!PIN.matches(pin)) return false
+            val f = File(dir, name)
+            return f.isFile && (exactBytes <= 0 || f.length() == exactBytes) && recordedPin(dir, name) == pin
+        }
 
         private val PIN = Regex("[0-9a-f]{64}")
 

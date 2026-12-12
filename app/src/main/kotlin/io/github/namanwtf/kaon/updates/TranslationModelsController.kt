@@ -39,11 +39,17 @@ class TranslationModelsController(
     private val store: ModelStore,
     private val catalog: ModelCatalog,
     private val downloader: (dir: File, files: List<ModelFile>) -> ModelDownloader,
+    /** The downloads, one after the other. */
     private val background: Executor,
     private val onMain: (() -> Unit) -> Unit,
     override val supported: Boolean,
     /** A language arrived or went: the keyboard looks again at its next field. */
     private val onChanged: () -> Unit = {},
+    /**
+     * Reading the disk and deleting a language: never queued behind a running download (of another language), so Delete and
+     * the sizes answer at once.
+     */
+    private val disk: Executor = background,
 ) : TranslationHost {
 
     private val states = HashMap<String, LanguageModelState>()
@@ -57,7 +63,7 @@ class TranslationModelsController(
     init {
         for (l in catalog.languages) states[l.code] = LanguageModelState.Missing
         publish()
-        background.execute { val read = readAll(); onMain { take(read) } }
+        disk.execute { val read = readAll(); onMain { take(read) } }
     }
 
     private fun readAll(): Map<String, LanguageModelState> = catalog.languages.associate { l ->
@@ -79,7 +85,7 @@ class TranslationModelsController(
     }
 
     override fun refresh() {
-        background.execute { val read = readAll(); onMain { take(read) } }
+        disk.execute { val read = readAll(); onMain { take(read) } }
     }
 
     override fun download(code: String) {
@@ -142,8 +148,10 @@ class TranslationModelsController(
     }
 
     override fun remove(code: String) {
+        // the language being downloaded is deleted after its (cancelled) download has stopped writing; any other at once
+        val after = if (downloading == code) background else disk
         if (downloading == code) cancel()
-        background.execute {
+        after.execute {
             runCatching { store.remove(code) }
             runCatching(onChanged)
             val read = readAll()
@@ -171,6 +179,7 @@ class TranslationModelsController(
             maxBytes = f.bytes + SLACK,
             unpackTo = f.localName,
             maxUnpackedBytes = f.unpackedBytes,
+            exactBytes = f.unpackedBytes, // a file cut short or changed on the phone is fetched again (as ModelStore checks)
         )
 
         @Volatile
@@ -187,6 +196,7 @@ class TranslationModelsController(
                 catalog = ModelCatalog.BUILT_IN,
                 downloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, TranslationModelSource::url) },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-translate-models").apply { isDaemon = true } },
+                disk = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-translate-files").apply { isDaemon = true } },
                 onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
                 supported = TranslationModels.supported(),
                 onChanged = TranslationModels::changed,
