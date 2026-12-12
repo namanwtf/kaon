@@ -81,6 +81,12 @@ class TranslateBar(
         render()
     }
 
+    /** The input view that held the bar's view is gone; a new one gets a view when the bar opens there ([attach]). */
+    fun detach() {
+        view?.listener = null
+        view = null
+    }
+
     /** Opens the bar with the languages on the phone ([installed]), or closes it when it is open. */
     fun toggle(installed: List<String>) {
         if (open) {

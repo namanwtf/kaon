@@ -189,6 +189,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /** The translation bar (docs/TRANSLATE.md): closed, and nothing of it made but this object, until its toolbar button is tapped. */
     private lateinit var translateBar: TranslateBar
+    private var translateColumn: ViewGroup? = null
+    private var translateView: TranslateBarView? = null
 
     private var profile: InputProfile = InputProfile.NONE
     internal var theme: KeyboardTheme? = null
@@ -546,15 +548,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         ep.listener = EditingPanelView.Listener { key, repeat -> dictation.onUserTyped(); editing.onEditKey(key, repeat); refreshUndo() }
         ep.feedback = { kv.feedback.keyDown(ep, KeyType.TEXT) }
         ep.visibility = View.GONE
-        // the translation bar above the strip, hidden until the toolbar's Translate button opens it
-        val tb = TranslateBarView(this)
-        tb.visibility = View.GONE
-        translateBar.attach(tb)
         kv.themeObserver = { t ->
             sv.setTheme(t)
             pv.setTheme(t)
             ep.setTheme(t)
-            tb.setTheme(t)
+            translateView?.setTheme(t)
             applyBackdrop(t)
         }
 
@@ -565,7 +563,6 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             // previews and popups of the top row rise into the strip
             clipChildren = false
             clipToPadding = false
-            addView(tb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(sv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(kv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // the emoji panel takes the keys' place while it is open (see renderEmoji)
@@ -591,6 +588,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             insets
         }
         container = root
+        // the translation bar is made the first time it opens (translateBarView): until then the column is that of 0.1.30
+        translateColumn = root
+        translateView = null
+        translateBar.detach()
+        if (translateBar.open) translateBarView()
         keyboardView = kv
         strip = sv
         if (chipsDeclared) autofill.attach(root, sv)
@@ -1853,6 +1855,19 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         installed = { io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(this) },
     )
 
+    /** The translation bar's view, put above the strip the first time it is needed in this input view. */
+    private fun translateBarView(): TranslateBarView? {
+        translateView?.let { return it }
+        val column = translateColumn ?: return null
+        val v = TranslateBarView(this)
+        v.visibility = View.GONE
+        theme?.let(v::setTheme)
+        column.addView(v, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        translateView = v
+        translateBar.attach(v)
+        return v
+    }
+
     private inner class TranslateHost : TranslateBar.Host {
         override fun keyboardLanguage(): String? = io.github.namanwtf.kaon.translate.LanguagePairs.languageOf(KdicDictionaries.languageOf(session.languageId))
         override fun barChanged() {
@@ -1903,6 +1918,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         override fun toggleTranslate() {
             if (!translationAllowed()) return
+            if (!translateBar.open) translateBarView()
             translateBar.toggle(io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(this@KaonInputMethodService))
         }
     }

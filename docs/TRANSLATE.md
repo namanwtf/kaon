@@ -82,7 +82,7 @@ Android's backup leaves it out. Settings, Translation shows each language's size
   once at least one language is on the phone and the *Translate button* switch is on (it is on by default, and off is
   exactly 0.1.30's toolbar). It is on the toolbar, so it shows where the toolbar does: with *Show toolbar button* on, in plain
   text fields (never in password, email, web address, number or phone fields).
-- **The bar** (above the strip): the two languages (tap to change, ⇄ to swap), **Translate** (the field's text, or the
+- **The bar** (above the strip, made the first time it opens, so until then the keyboard's views are those of 0.1.30): the two languages (tap to change, ⇄ to swap), **Translate** (the field's text, or the
   selection), **As I type** (translates the field's text again after each pause of 0.6 s), the translation, and **Replace**,
   which puts the translation in place of what was translated, through the field's InputConnection, as one edit that Undo
   takes back. Text over 2000 characters is refused, not cut.
