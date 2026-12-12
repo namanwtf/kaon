@@ -79,8 +79,11 @@ class ModelCatalog(val languages: List<CatalogLanguage>) {
         const val ENGLISH = "en"
 
         /** The catalog compiled into this build. */
+        /** Where the catalog is among the app's Java resources: an absolute path, so that a minified build finds it too. */
+        const val RESOURCE = "/io/github/namanwtf/kaon/translate/models.tsv"
+
         val BUILT_IN: ModelCatalog by lazy {
-            val stream = ModelCatalog::class.java.getResourceAsStream("models.tsv") ?: error("models.tsv is missing from the build")
+            val stream = ModelCatalog::class.java.getResourceAsStream(RESOURCE) ?: error("models.tsv is missing from the build")
             stream.use { parse(it) }
         }
 
