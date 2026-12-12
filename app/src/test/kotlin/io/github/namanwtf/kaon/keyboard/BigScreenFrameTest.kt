@@ -118,4 +118,21 @@ class BigScreenFrameTest {
         val ratio = key.width().toFloat() / key.height()
         assertTrue(ratio in 0.8f..1.25f, "key aspect ratio $ratio")
     }
+
+    @Test fun theAutofillChipsCoverTheStripEvenWithTheTranslationBarAboveIt() {
+        val r = rig(BigScreenWidth.COMFORTABLE, smallest = 411)
+        r.frame.strip = r.strip
+        val chips = View(r.frame.context)
+        r.frame.overStrip = chips
+        r.measure(411f)
+        assertEquals(r.strip.top, chips.top, "without the bar: over the strip")
+        // the translation bar opens: it is put above the strip, which is then the second child
+        val bar = View(r.frame.context)
+        r.frame.addView(bar, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (48 * density).toInt()))
+        r.measure(411f)
+        assertTrue(r.strip.top > bar.top, "the strip is below the bar")
+        assertEquals(r.strip.top, chips.top, "the chips still cover the strip, not the bar")
+        assertEquals(r.strip.height, chips.height)
+        assertEquals(r.strip.left, chips.left)
+    }
 }

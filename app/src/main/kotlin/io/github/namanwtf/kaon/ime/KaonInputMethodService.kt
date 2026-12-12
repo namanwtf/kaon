@@ -560,6 +560,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val root = BigScreenFrame(this).apply {
             orientation = LinearLayout.VERTICAL
             keyboard = kv
+            this.strip = sv // the autofill chips cover it, wherever the translation bar puts it
             // previews and popups of the top row rise into the strip
             clipChildren = false
             clipToPadding = false
