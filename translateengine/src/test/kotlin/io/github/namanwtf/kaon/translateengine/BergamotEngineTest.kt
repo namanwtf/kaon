@@ -76,8 +76,15 @@ class BergamotEngineTest {
         // white space around the text is kept, nothing else is added
         val spaced = assertIs<Translator.Result.Done>(translator.translate("  Good morning\n", "en", "hi"))
         assertTrue(spaced.text.startsWith("  ") && spaced.text.endsWith("\n"))
+        // the native side refuses more than 4 x 2000 + 8 bytes itself, whoever calls it (the Kotlin side refuses first)
+        assertFailsWith<io.github.namanwtf.kaon.translate.TranslationException> { engine.translate("é".repeat(4005), route) }
         engine.close()
         assertEquals(emptySet(), engine.openDirections())
+        // a phone short of memory runs the engine with a 32 MB workspace (TranslationModels.lowMemory): the paragraph still works
+        val small = BergamotEngine(store, libraryPath = lib.absolutePath, workspaceMb = 32)
+        val smallDone = assertIs<Translator.Result.Done>(Translator(small, store).translate(paragraph, "en", "hi"))
+        assertTrue(smallDone.text.any { it in 'ऀ'..'ॿ' })
+        small.close()
         // closed models open again on the next call
         assertTrue(engine.translate("Thank you", route).isNotBlank())
         engine.close()

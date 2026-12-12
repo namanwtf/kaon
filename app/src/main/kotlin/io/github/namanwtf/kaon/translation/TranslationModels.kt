@@ -32,6 +32,24 @@ object TranslationModels {
     internal fun supported(sdk: Int, is64Bit: Boolean, abis64: List<String>): Boolean =
         sdk >= MIN_SDK && is64Bit && abis64.firstOrNull() in ENGINE_ABIS
 
+    /**
+     * A phone short of memory: Android's low-RAM flag (Android Go, about 1 GB) or less than [LOW_MEMORY_BYTES] in all. There
+     * the engine runs with a smaller workspace ([LOW_MEMORY_WORKSPACE_MB]) and the bar offers no "As I type": translating again
+     * at every pause could make the low-memory killer end the engine's process and the next pause load the model again, over
+     * and over.
+     */
+    fun lowMemory(context: Context): Boolean {
+        val am = context.getSystemService(android.app.ActivityManager::class.java) ?: return false
+        val info = android.app.ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        return lowMemory(am.isLowRamDevice, info.totalMem)
+    }
+
+    internal fun lowMemory(lowRamFlag: Boolean, totalBytes: Long): Boolean = lowRamFlag || (totalBytes in 1 until LOW_MEMORY_BYTES)
+
+    const val LOW_MEMORY_BYTES = 3L * 1024 * 1024 * 1024
+    const val LOW_MEMORY_WORKSPACE_MB = 32
+
     const val MIN_SDK = 28
     val ENGINE_ABIS = setOf("arm64-v8a", "x86_64")
 

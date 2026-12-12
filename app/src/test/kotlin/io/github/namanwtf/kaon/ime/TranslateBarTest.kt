@@ -63,6 +63,8 @@ class TranslateBarTest {
         override fun keyboardLanguage(): String? = language
         override fun barChanged() { changed++ }
         override fun textReplaced() { replaced++ }
+        var low = false
+        override fun lowMemory() = low
     }
 
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -111,7 +113,9 @@ class TranslateBarTest {
         val url = InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI, 0, null, 0)
         val number = InputProfile.from(InputType.TYPE_CLASS_NUMBER, 0, null, 0)
         val phone = InputProfile.from(InputType.TYPE_CLASS_PHONE, 0, null, 0)
-        for (p in listOf(password, webPassword, numberPassword, incognitoField, noSuggestions, email, url, number, phone)) {
+        val postal = InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS, 0, null, 0)
+        val name = InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME, 0, null, 0)
+        for (p in listOf(password, webPassword, numberPassword, incognitoField, noSuggestions, email, url, number, phone, postal, name)) {
             assertFalse(allowed(p), "$p")
         }
         assertFalse(allowed(plain, incognito = true), "Kaon's incognito switch")
@@ -270,5 +274,25 @@ class TranslateBarTest {
         bar.toggle(emptyList())
         assertFalse(bar.open)
         assertNull(answer, "and the service is never asked for")
+    }
+
+    @Test
+    fun aPhoneShortOfMemoryOffersNoAsIType() {
+        host.low = true
+        bar.toggle(listOf("hi"))
+        val live = view.findTextView(context.getString(io.github.namanwtf.kaon.R.string.translate_bar_live))
+        assertEquals(View.GONE, live.visibility, "the button is not shown")
+        field("hello")
+        tapLive()
+        bar.fieldChanged()
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(TranslateBar.PAUSE_MS * 3))
+        assertTrue(requests.sent.isEmpty(), "and nothing translates at a pause: only on Translate")
+        tapTranslate()
+        assertEquals(1, requests.sent.size)
+        // with memory to spare it is there
+        host.low = false
+        bar.close()
+        bar.toggle(listOf("hi"))
+        assertEquals(View.VISIBLE, live.visibility)
     }
 }

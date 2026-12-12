@@ -28,6 +28,8 @@ class TranslateBarView(context: Context) : LinearLayout(context) {
         val result: String?,
         val isMessage: Boolean,
         val canReplace: Boolean,
+        /** "As I type" is offered (not on a phone short of memory). */
+        val liveOffered: Boolean = true,
     )
 
     interface Listener {
@@ -128,6 +130,7 @@ class TranslateBarView(context: Context) : LinearLayout(context) {
         from.contentDescription = context.getString(R.string.translate_bar_from, s.fromName)
         to.text = s.toName
         to.contentDescription = context.getString(R.string.translate_bar_to, s.toName)
+        live.visibility = if (s.liveOffered) VISIBLE else GONE
         live.isSelected = s.live
         live.setTypeface(null, if (s.live) Typeface.BOLD else Typeface.NORMAL)
         go.isEnabled = !s.working

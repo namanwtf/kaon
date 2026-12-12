@@ -38,6 +38,9 @@ class TranslateBar(
 
         /** A translation was written into the field: the strip, the capitals and the toolbar follow. */
         fun textReplaced()
+
+        /** The phone is short of memory: no "As I type" (see TranslationModels.lowMemory). */
+        fun lowMemory(): Boolean = false
     }
 
     /** Where the text goes: the service, or a test's stand-in. */
@@ -200,6 +203,7 @@ class TranslateBar(
                 result = if (working) context.getString(R.string.translate_bar_working) else result ?: message,
                 isMessage = working || result == null,
                 canReplace = !working && result != null && source != null,
+                liveOffered = !host.lowMemory(),
             ),
         )
     }
@@ -231,6 +235,7 @@ class TranslateBar(
         override fun onTranslate() = translateNow()
 
         override fun onLiveToggle() {
+            if (!live && host.lowMemory()) return
             live = !live
             main.removeCallbacks(pause)
             if (live) translateNow() else render()
@@ -245,7 +250,8 @@ class TranslateBar(
         /**
          * Whether a field with [profile] offers translation: the *Translate button* switch ([button]) on, after the first unlock,
          * only in a plain text field (the letters, not an email, web address, number or phone field: the fields dictation
-         * writes in), never in a password field, nor where nothing may be learned (an incognito field, Kaon's incognito switch, a field that
+         * writes in), never in a password field or a field for a personal detail ([personalDetail]: a postal address or a name,
+         * whose value could be learned from a translation), nor where nothing may be learned (an incognito field, Kaon's incognito switch, a field that
          * asks for no suggestions); then the phone must be able to run the engine and have a language. The last two are asked
          * only when everything before says yes (so with the switch off, or in those fields, nothing is read from the disk).
          */
@@ -256,8 +262,16 @@ class TranslateBar(
             button: Boolean,
             supported: () -> Boolean,
             installed: () -> List<String>,
-        ): Boolean = button && !beforeUnlock && profile.allowsDictation && InputLogic.learnsIn(profile, incognitoForce) &&
+        ): Boolean = button && !beforeUnlock && profile.allowsDictation &&
+            !personalDetail(profile.inputType) &&
+            InputLogic.learnsIn(profile, incognitoForce) &&
             supported() && installed().isNotEmpty()
+
+        /** A field for a personal detail: a postal address, email or phone (`PersonalField` has a kind), or a person's name. */
+        internal fun personalDetail(inputType: Int): Boolean =
+            io.github.namanwtf.kaon.personal.PersonalField.of(inputType).kind != null ||
+                (inputType and android.text.InputType.TYPE_MASK_CLASS) == android.text.InputType.TYPE_CLASS_TEXT &&
+                (inputType and android.text.InputType.TYPE_MASK_VARIATION) == android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME
 
         /** "As I type" waits this long after the last change. */
         const val PAUSE_MS = 600L

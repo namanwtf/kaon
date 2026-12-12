@@ -115,6 +115,11 @@ Java_io_github_namanwtf_kaon_translateengine_BergamotNative_nativeOpen(JNIEnv *e
     return 0;
 }
 
+// The longest text accepted, in UTF-8 bytes: Translator.MAX_CHARS (2000) UTF-16 units take at most 4 bytes each (a surrogate
+// pair, two units, is 4 bytes; any other unit at most 3), and a little room. The Kotlin side refuses longer text first; this
+// keeps the engine safe from any other caller.
+static constexpr jsize kMaxTextBytes = 4 * 2000 + 8;
+
 // Translates [text] with [first], then (when [second] is not 0) the result with [second] (a pivot through English).
 // Returns the UTF-8 translation, or null on an error.
 JNIEXPORT jbyteArray JNICALL
@@ -122,7 +127,11 @@ Java_io_github_namanwtf_kaon_translateengine_BergamotNative_nativeTranslate(JNIE
                                                                             jbyteArray text) {
     Engine *a = engineOf(first);
     Engine *b = engineOf(second);
-    if (a == nullptr) return nullptr;
+    if (a == nullptr || text == nullptr) return nullptr;
+    if (env->GetArrayLength(text) > kMaxTextBytes) {
+        LOGE("translate: text too long\n");
+        return nullptr;
+    }
     HandlerGuard guard;
     try {
         std::vector<std::string> sources;

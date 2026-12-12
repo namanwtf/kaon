@@ -12,6 +12,7 @@ import android.util.Log
 import io.github.namanwtf.kaon.ime.Transliteration
 import io.github.namanwtf.kaon.prediction.translit.TranslitTable
 import io.github.namanwtf.kaon.prediction.translit.Transliterator
+import io.github.namanwtf.kaon.translate.EngineConfig
 import io.github.namanwtf.kaon.translate.Translator
 import io.github.namanwtf.kaon.translateengine.BergamotEngine
 
@@ -93,7 +94,9 @@ class TranslationService : Service() {
     private fun translator(): Translator {
         translator?.let { return it }
         val store = TranslationModels.store(this)
-        val e = BergamotEngine(store)
+        // a phone short of memory: a smaller workspace for Marian (TranslationModels.lowMemory)
+        val workspace = if (TranslationModels.lowMemory(this)) TranslationModels.LOW_MEMORY_WORKSPACE_MB else EngineConfig.DEFAULT_WORKSPACE_MB
+        val e = BergamotEngine(store, workspaceMb = workspace)
         engine = e
         return Translator(e, store, hinglish()).also { translator = it }
     }

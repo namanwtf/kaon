@@ -1879,6 +1879,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             refreshUndo()
             refreshToolbar()
         }
+        private val lowMemory by lazy { io.github.namanwtf.kaon.translation.TranslationModels.lowMemory(this@KaonInputMethodService) }
+        override fun lowMemory(): Boolean = lowMemory
     }
 
     private fun onToolbarItem(id: Int) {
