@@ -25,6 +25,8 @@ class DictationControllerTest {
         var timeoutMs = 0L
         var noAnswer = DictationProblem.FAILED
         var readsTextLanguage = true
+        var finishMs = DictationController.ENGINE_FINISH_MS
+        override fun finishTimeoutMs() = finishMs
 
         override fun availability() = availability
         override fun setupNeeded() = setup
@@ -55,6 +57,8 @@ class DictationControllerTest {
         override fun insert(text: String, language: String?): Boolean { inserted += text to language; return insertResult }
         val interrupted = ArrayList<Pair<String, String?>>()
         override fun insertInterrupted(text: String, language: String?): Boolean { interrupted += text to language; return true }
+        var backgroundChanges = 0
+        override fun onBackgroundChanged() { backgroundChanges++ }
         override fun onChanged(ui: DictationUi) { changes += ui }
         override fun onLevel(level: Float) { levels += level }
         val setups = ArrayList<DictationProblem>()
@@ -638,7 +642,7 @@ class DictationControllerTest {
         cb.onEnded(EndReason.DONE)
         assertFalse(controller.finishingInBackground)
         assertEquals(DictationPhase.IDLE, phase)
-        assertTrue(DictationController.BACKGROUND_MAX_MS !in timer.pending.values, "its time limit is gone with it")
+        assertTrue(controller.backgroundMaxMs() !in timer.pending.values, "its time limit is gone with it")
     }
 
     @Test
@@ -714,7 +718,9 @@ class DictationControllerTest {
     fun anInterruptedDictationThatNeverEndsIsGivenUp() {
         listening()
         controller.interrupt()
-        assertEquals(DictationController.BACKGROUND_MAX_MS, timer.pending.values.single())
+        assertEquals(controller.backgroundMaxMs(), timer.pending.values.single())
+        assertTrue(controller.backgroundMaxMs() > DictationController.ENGINE_FINISH_MS, "never shorter than the engine's own limit")
+        assertEquals(120_000L, DictationController.ENGINE_FINISH_MS)
         val releases = engine.releases
         timer.fire()
         assertFalse(controller.finishingInBackground)
@@ -738,6 +744,43 @@ class DictationControllerTest {
         cb.onFinal("gone too", null, 1)
         assertTrue(host.interrupted.isEmpty())
         assertTrue(timer.pending.isEmpty())
+    }
+
+    @Test
+    fun theTimeLimitOutOfSightFollowsTheEnginesOwnLimit() {
+        engine.finishMs = 200_000L
+        listening()
+        controller.interrupt()
+        assertEquals(200_000L + DictationController.BACKGROUND_GRACE_MS, timer.pending.values.single())
+        timer.fire()
+        assertFalse(controller.finishingInBackground)
+    }
+
+    @Test
+    fun theHostIsToldWhenTheDictationStartsAndStopsFinishingOutOfSight() {
+        listening()
+        assertEquals(0, host.backgroundChanges)
+        controller.interrupt()
+        assertEquals(1, host.backgroundChanges, "it starts finishing out of sight")
+        cb.onFinal("x", null, 1)
+        assertEquals(1, host.backgroundChanges)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(2, host.backgroundChanges, "and it is done")
+        cb.onEnded(EndReason.DONE)
+        assertEquals(2, host.backgroundChanges, "once")
+        listening()
+        controller.interrupt()
+        controller.dropBackground()
+        assertEquals(4, host.backgroundChanges, "dropped")
+        listening()
+        controller.interrupt()
+        controller.cancel()
+        assertEquals(6, host.backgroundChanges, "cancelled")
+        listening()
+        controller.onMicTapped()
+        cb.onFinal("plain", null, 1)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(6, host.backgroundChanges, "never without an interruption")
     }
 
     @Test

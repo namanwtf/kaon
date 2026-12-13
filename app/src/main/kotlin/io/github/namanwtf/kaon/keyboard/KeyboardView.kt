@@ -621,8 +621,10 @@ class KeyboardView(context: Context) : View(context) {
 
     /** The voice level (0..1) while listening; the halo of the mic key follows it. */
     fun setDictationLevel(level: Float) {
-        micLevelTarget = level.coerceIn(0f, 1f)
-        if (micPhase == DictationPhase.LISTENING) startAnimation()
+        val l = level.coerceIn(0f, 1f)
+        micLevelTarget = l
+        // through silence the halo is at rest and no frame is drawn: only a level that moves it starts them again
+        if (micPhase == DictationPhase.LISTENING && (l > MIC_REST || micLevelShown > MIC_REST)) startAnimation()
     }
 
     /** The page being shown, for plug-ins that map touches to keys. */
@@ -2383,6 +2385,12 @@ class KeyboardView(context: Context) : View(context) {
             lastMicFrameMs = now
             micLevelShown += (micLevelTarget - micLevelShown) * (dt / 90f).coerceAtMost(1f)
             micLevelTarget *= (1f - dt / 400f).coerceAtLeast(0f)
+            // the halo is at rest (silence): this last frame, then none until the voice moves it again (setDictationLevel)
+            if (micLevelTarget < MIC_REST && micLevelShown < MIC_REST) {
+                invalidateKey(k)
+                micFrames++
+                return false
+            }
         }
         invalidateKey(k)
         micFrames++
@@ -2765,6 +2773,9 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Frame spacing of the mic key's halo and spinner, and the spinner's turn time. */
         private const val MIC_FRAME_MS = 33L
+
+        /** A voice level this close to nothing is silence: the halo is at rest and its frames stop. */
+        private const val MIC_REST = 0.01f
         private const val SPIN_PERIOD_MS = 900L
 
         /** The stop square: its half side relative to the microphone icon's half size, and its corner relative to its half side. */

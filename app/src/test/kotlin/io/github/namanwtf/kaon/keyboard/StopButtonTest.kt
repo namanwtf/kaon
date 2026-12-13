@@ -226,11 +226,38 @@ class StopButtonTest {
     }
 
     @Test
+    fun throughSilenceTheRingRestsAndNoFrameIsDrawn() {
+        val s = strip()
+        s.stopButton = true
+        s.micActive = true
+        s.micPhase = DictationPhase.LISTENING
+        s.setMicLevel(0.6f)
+        looper.idleFor(Duration.ofMillis(300))
+        assertTrue(s.micFrames > 0, "the voice moves the ring")
+        looper.idleFor(Duration.ofMillis(3000)) // the level fades with no new report: silence
+        val rest = s.micFrames
+        looper.idleFor(Duration.ofMillis(2000))
+        assertEquals(rest, s.micFrames, "at rest: no frame")
+        repeat(20) { s.setMicLevel(0.002f) } // the engine keeps reporting silence
+        looper.idleFor(Duration.ofMillis(1000))
+        assertEquals(rest, s.micFrames, "silence reported does not wake it")
+        s.setMicLevel(0.7f)
+        looper.idleFor(Duration.ofMillis(200))
+        assertTrue(s.micFrames > rest, "the voice starts it again")
+        // the spinner while working is not a ring at rest: it turns
+        s.micPhase = DictationPhase.WORKING
+        val working = s.micFrames
+        looper.idleFor(Duration.ofMillis(3000))
+        assertTrue(s.micFrames > working + 30)
+    }
+
+    @Test
     fun aHiddenStripDoesNotAnimate() {
         val s = strip()
         s.stopButton = true
         s.micActive = true
         s.micPhase = DictationPhase.LISTENING
+        s.setMicLevel(1f)
         looper.idleFor(Duration.ofMillis(300))
         assertTrue(s.micFrames > 0)
         s.visibility = View.INVISIBLE
@@ -239,6 +266,7 @@ class StopButtonTest {
         looper.idleFor(Duration.ofMillis(1000))
         assertEquals(hidden, s.micFrames, "no frame while not shown")
         s.visibility = View.VISIBLE
+        s.setMicLevel(1f)
         looper.idleFor(Duration.ofMillis(300))
         assertTrue(s.micFrames > hidden, "it goes on when shown again")
         (s.parent as android.view.ViewGroup).removeView(s)
@@ -295,7 +323,48 @@ class StopButtonTest {
         }
     }
 
+    // ---- the close button of the voice status (the offer of an interrupted dictation's words) ----
+
+    @Test
+    fun theVoiceStatusCloseButtonIsDrawnTappedAndReadOnlyWhenAsked() {
+        for (rtl in listOf(false, true)) {
+            val s = strip(rtl = rtl)
+            s.setVoiceStatus(VoiceStripStatus("\u201cwords\u201d", transcript = true, actionLabel = "Insert what you said"))
+            val without = picture(s)
+            val provider = ViewCompat.getAccessibilityDelegate(s)!!.getAccessibilityNodeProvider(s)!!
+            assertEquals(null, provider.createAccessibilityNodeInfo(ID_VOICE_CLOSE)?.contentDescription?.takeIf { it.isNotEmpty() }, "rtl=$rtl: none asked for")
+            s.setVoiceStatus(VoiceStripStatus("\u201cwords\u201d", transcript = true, actionLabel = "Insert what you said", closeLabel = "Drop what you said"))
+            val with = picture(s)
+            assertFalse(same(without, with), "rtl=$rtl: an x is drawn")
+            val node = provider.createAccessibilityNodeInfo(ID_VOICE_CLOSE)!!
+            assertEquals("Drop what you said", node.contentDescription.toString())
+            val r = Rect()
+            node.getBoundsInParent(r)
+            assertTrue(r.width() > 0 && !r.intersect(micBounds(s)), "rtl=$rtl: its own place, not over the mic")
+            var closed = 0
+            var acted = 0
+            s.onVoiceClose = { closed++ }
+            s.onVoiceAction = { acted++ }
+            fun tap(x: Float, y: Float) {
+                val t = android.os.SystemClock.uptimeMillis()
+                s.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, x, y, 0))
+                s.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t + 50, android.view.MotionEvent.ACTION_UP, x, y, 0))
+            }
+            node.getBoundsInParent(r)
+            tap(r.exactCenterX(), r.exactCenterY())
+            assertEquals(1, closed, "rtl=$rtl")
+            assertEquals(0, acted)
+            val pill = Rect()
+            provider.createAccessibilityNodeInfo(0)!!.getBoundsInParent(pill)
+            tap(pill.exactCenterX(), pill.exactCenterY())
+            assertEquals(1, acted, "rtl=$rtl: the pill still inserts")
+            assertTrue(provider.performAction(ID_VOICE_CLOSE, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null))
+            assertEquals(2, closed)
+        }
+    }
+
     private companion object {
         const val ID_MIC = 23
+        const val ID_VOICE_CLOSE = 25
     }
 }

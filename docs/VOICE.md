@@ -710,7 +710,8 @@ a tap while it listens stops it and transcribes what was said, a tap while it tr
 connecting or listening cancels it; while it is already transcribing, typing does not, so the result still arrives and
 lands where the cursor is by then. Moving to another field (a restart of the same field does not count; a changed field
 type or id does), hiding the keyboard or closing the input cancels it in every state, unless *Keep what I said if dictation
-is interrupted* is on (the default after 0.1.32; see "While dictating" below): then what was heard is kept for its field.
+is interrupted* is on (the default after 0.1.32; see "While dictating" below): then what was heard is kept, and written or
+offered as that section says.
 
 ### While dictating (after 0.1.32)
 
@@ -722,14 +723,17 @@ the screen could turn off mid-sentence, after which everything said was gone. Th
 |---|---|---|---|---|
 | Show a stop button while dictating | `voice_stop_button` | on | starting and recording: the strip's mic is a stop button (a rounded square on the accent circle) with a soft disc and a thin ring around it that grow with the voice level; writing the text: a turning ring, a tap cancels; the mic key shows a stop square instead of the microphone (its halo unchanged) | the strip's mic is only drawn filled, the key shows the microphone |
 | Keep the screen on while dictating | `voice_keep_screen_on` | on | `FLAG_KEEP_SCREEN_ON` on the keyboard's window while the phase is `CONNECTING`, `LISTENING` or `WORKING` and the keyboard is on screen | the screen turns off when the phone's timeout says |
-| Keep what I said if dictation is interrupted | `voice_keep_interrupted` | on | the words heard before the screen went off, the keyboard hid or the field was left are still written, into their own field | everything heard is thrown away |
+| Keep what I said if dictation is interrupted | `voice_keep_interrupted` | on | the words heard before the screen went off, the keyboard hid or the field was left still become text: written by themselves only into the very same, untouched field, otherwise offered on the strip ("Insert what you said") in the same app for 5 minutes | everything heard is thrown away |
 
 **The stop button.** Drawn in code (`SuggestionStripView.drawStopButton`, `KeyboardView.drawStopGlyph`): no new image, font or
 library, so the APK does not grow. Screen readers say "Stop dictating" while it starts or records and "Cancel dictation" while
 the text is written (`key_mic_stop`, `key_mic_cancel`, as the key already did). The ring follows the same level the key's halo
 gets (`DictationHost.onLevel` goes to both). It animates only with the switch on, while recording or writing, while the strip
 is on screen in a visible window, and when animations are allowed: about 30 frames a second (`postOnAnimationDelayed`, 33 ms),
-nothing at all otherwise. With Android's "Remove animations" (`ValueAnimator.areAnimatorsEnabled()` false) or the lighter
+nothing at all otherwise. Through silence the ring is at rest: once the level and the ring are both under 0.01 the frames
+stop, and only a level above that starts them again (the reports of silence the engine keeps sending do not); the mic key's
+halo does the same (its picture is unchanged, it only stops redrawing a halo that does not move). The turning ring while the
+text is written keeps turning. With Android's "Remove animations" (`ValueAnimator.areAnimatorsEnabled()` false) or the lighter
 keyboard it is a still stop button, and a still ring with a small microphone while the text is written. It is mirrored with
 the row in right-to-left languages and uses the theme's accent colours, so every theme, light or dark, draws it.
 `StopButtonTest` holds all of this, and that with the switch off the strip and the key are pixel for pixel the 0.1.32 pictures.
@@ -740,7 +744,8 @@ Set only while a dictation starts, records or turns the speech into text and the
 the phase leaves those states, when the input view finishes or hides, and when the keyboard ends (`onDestroy`). A dictation is
 bounded anyway (at most 60 s of recording, a "did not answer" limit of 5 s built in or 8 s for the add-on while starting, the
 engine's own 2 minute limit for the last transcription), and the flag has its own cap of 3 minutes per dictation
-(`KaonInputMethodService.KEEP_SCREEN_MAX_MS`), so a stuck engine cannot hold the screen on. The settings' "What Kaon does in the
+(`KaonInputMethodService.KEEP_SCREEN_MAX_MS`), counted from the tap: a keyboard hidden and shown again, or a field restarted
+in place, does not start the count again. So a stuck engine cannot hold the screen on. The settings' "What Kaon does in the
 background" page says so next to "No wake locks".
 
 **An interruption: what 0.1.32 did.** The screen going off (`BigScreenFrame.onScreenOff`, confirmed 300 ms later), the
@@ -754,27 +759,44 @@ and the partial text on the strip went with it. Nothing heard was ever written. 
 * recording: the microphone stops at once, as on a tap (`engine.stop()`: the built-in session finishes the utterance and
   releases the microphone within one audio chunk; the add-on is sent `MSG_STOP`), and the speech heard so far is turned into
   text out of sight (`DictationController.interrupt()`, `finishingInBackground`); writing the text already: it goes on, out of
-  sight. Nothing is shown any more (the keyboard is idle), and a tap on the mic in the meantime says "still finishing" instead
-  of throwing the words away;
-* the final text goes to `DictationHost.insertInterrupted`. The keyboard writes it into the field at once if it is still in the
-  field the dictation started in (the screen went off with the keyboard up, or the field came back before the text was
-  ready), otherwise it keeps it in memory (never on disk) for that field and writes it when that field starts again: the same
-  connection (the system hands back the same `EditorInfo` when the keyboard is shown again in the field), or a new connection
-  to a field with the same kind, id, app, options, hint and label and the selection it had when it was left (the check the held
-  keys use; unsure is no). It is written with `InputLogic.insertDictation`, the same as any dictation: never into a password
-  field or one that takes no dictation, learned only where that field learns typed words, one backspace removes it;
-* never into another field: another field that starts gets nothing; the words wait (at most 5 minutes,
-  `HELD_KEEP_MS`) for their own. One interrupted dictation is kept at a time; an engine that never ends is given up after
-  `DictationController.BACKGROUND_MAX_MS` (60 s).
+  sight. Where it happened is noted (`HeldDictation`, memory only): the input connection, the number of edits the keyboard
+  had made (`InputLogic.edits`), the selection, the app's package and, where Android says, its user id
+  (`getCurrentInputBinding().uid`, so a work-profile copy of the app is another app);
+* while it finishes, a keyboard on screen says so on the strip: "Finishing what you said…". A tap on the mic then does not
+  throw the words away: the strip asks, "Still finishing what you said.", with "Drop it, start again" (drops them and starts a
+  new dictation) and an x, "Wait for it" (back to waiting);
+* the final text goes to `DictationHost.insertInterrupted`, and is **written by itself only** when all of this holds
+  (`heldUntouched`): the keyboard is on screen on the very same input connection the dictation was interrupted on (that input
+  has not finished since: `onFinishInput` or `onFinishInputView(finishingInput = true)` ends it), the keyboard has made no
+  edit since, and the selection is where it was. That covers the screen going off and on with the keyboard up, the keyboard
+  hidden and shown again in the field it was in, and the text arriving while the keyboard is still there. Typing in the field
+  meanwhile, or a selection moved, means it is not written over;
+* **every other case** (another input connection, even one that looks the same in every way, such as another chat's empty
+  message box of the same app): never written unasked. The strip offers it instead: the start of the words in quotes, a pill
+  "Insert what you said" (a tap writes them where the cursor is, with `InputLogic.insertDictation`, as any dictation) and an x,
+  "Drop what you said". The offer is shown only in a field of the same app (and the same user, where Android says), that
+  dictation may write in and that learns: never a password, incognito (the app's flag or Kaon's switch) or no-suggestions
+  field, never before the first unlock, and never over the lock screen (`KeyguardManager.isKeyguardLocked` or
+  `isDeviceLocked`); it appears when the keyboard is shown again once the phone is unlocked. Typing puts the offer away until
+  a field starts again. TalkBack is told when the offer appears ("What you said is ready: ...") and when words are written by
+  themselves ("Inserted what you said.");
+* the words wait at most 5 minutes (`HELD_KEEP_MS`). Then they are dropped and the strip says so for 4 seconds, "What you said
+  was dropped after 5 minutes." (at once if the keyboard is up, otherwise the next time it is shown): never silently. One
+  interrupted dictation is kept at a time. An engine that never ends is given up after the engine's own limit for the last
+  transcription (`DictationEngine.finishTimeoutMs`, the voice session's `finishTimeoutMs`, 120 s) and 10 s more
+  (`DictationController.backgroundMaxMs()`), so it is never cut short before the engine itself would give up.
 
 `VoiceWhileDictatingServiceTest` (the service with a fake add-on) and `DictationControllerTest` cover the screen flag set and
-cleared, the hide, the screen going off, another field, a password field, a field that changed meanwhile, the five minutes,
+cleared and its count per dictation, the hide, the screen going off, another field, two empty look-alike fields of one app,
+typing before a late final, a moved selection, another app, a password, incognito and no-suggestions field, the lock screen,
+`becomeUnlocked` with words waiting, the offer's pill and x, the question while finishing, the five minutes and their notice,
 learning, and each switch off being 0.1.32.
 
 **Only a real phone can confirm:** that Android honours `FLAG_KEEP_SCREEN_ON` on the input method's window on every vendor
 build (it is an ordinary window flag, and the IME window is a visible window, but a ROM could ignore it); what a given phone
 does on the power button (whether the keyboard is first told the screen is off, hidden, or the input finished, and whether
-the app gives the field back with the same selection after unlocking, which is what lets the words come back); that the
+Android gives the keyboard the same input connection back after unlocking, which decides between the words written by
+themselves and the offer); that the
 microphone is not silenced by Android before the stop arrives once the screen is off; how the ring looks and feels at 30 frames
 a second and what it costs.
 

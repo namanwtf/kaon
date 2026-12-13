@@ -238,6 +238,27 @@ class VoiceKeyTest {
     }
 
     @Test
+    fun throughSilenceTheHaloRestsAndNoFrameIsDrawn() {
+        val view = attached()
+        val looper = shadowOf(Looper.getMainLooper())
+        looper.idle()
+        view.setDictation(DictationPhase.LISTENING, null)
+        view.setDictationLevel(0.6f)
+        looper.idleFor(Duration.ofMillis(300))
+        assertTrue(view.micFrames > 0)
+        looper.idleFor(Duration.ofMillis(3000)) // no new report: the level fades to silence
+        val rest = view.micFrames
+        looper.idleFor(Duration.ofMillis(2000))
+        assertEquals(rest, view.micFrames, "at rest: no frame (after 0.1.32; the halo looks the same)")
+        repeat(20) { view.setDictationLevel(0.002f) }
+        looper.idleFor(Duration.ofMillis(1000))
+        assertEquals(rest, view.micFrames, "silence reported does not wake it")
+        view.setDictationLevel(0.7f)
+        looper.idleFor(Duration.ofMillis(200))
+        assertTrue(view.micFrames > rest, "the voice starts it again")
+    }
+
+    @Test
     fun theLighterKeyboardDrawsAStillMicrophoneWhileWorking() {
         val view = attached()
         val looper = shadowOf(Looper.getMainLooper())

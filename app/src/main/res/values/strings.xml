@@ -61,6 +61,17 @@
     <string name="voice_problem_still_finishing">Still finishing the last dictation. Tap the mic again in a moment.</string>
     <string name="voice_problem_not_here">Voice typing does not work in this field.</string>
     <string name="voice_action_kaon_setup">Set up</string>
+    <!-- An interrupted dictation ("Keep what I said if dictation is interrupted", after 0.1.32) -->
+    <string name="voice_held_finishing">Finishing what you said…</string>
+    <string name="voice_held_ask">Still finishing what you said.</string>
+    <string name="voice_held_drop_and_start">Drop it, start again</string>
+    <string name="voice_held_wait">Wait for it</string>
+    <string name="voice_held_insert">Insert what you said</string>
+    <string name="voice_held_dismiss">Drop what you said</string>
+    <string name="voice_held_preview">“%1$s”</string>
+    <string name="voice_held_ready">What you said is ready: %1$s. Insert what you said, or drop it.</string>
+    <string name="voice_held_inserted">Inserted what you said.</string>
+    <string name="voice_held_expired">What you said was dropped after 5 minutes.</string>
     <string name="subtype_en_us">English (US)</string>
     <string name="subtype_en_dvorak">English (Dvorak)</string>
     <string name="subtype_de">Deutsch</string>

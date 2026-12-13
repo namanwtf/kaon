@@ -143,15 +143,26 @@ class VoiceWhileDictatingServiceTest {
         error("no mInputConnection field to set")
     }
 
-    /** A field starts (a fresh EditorInfo, as when the app's field gets the focus): its own box, its selection as the box has it. */
-    private fun open(fieldId: Int = 1, inputType: Int = InputType.TYPE_CLASS_TEXT): EditorInfo {
+    /**
+     * A field starts (a fresh EditorInfo, as when the app's field gets the focus): its own box, its selection as the box has it.
+     * [fresh]: a new box (a new input connection) under the same id, as another chat's empty message box of the same app.
+     */
+    private fun open(
+        fieldId: Int = 1,
+        inputType: Int = InputType.TYPE_CLASS_TEXT,
+        pkg: String = "some.app",
+        fresh: Boolean = false,
+        imeOptions: Int = 0,
+    ): EditorInfo {
+        if (fresh) boxes.remove(fieldId)
         val box = boxes.getOrPut(fieldId) { BaseInputConnection(root, true) }
         connect(box)
         val e = box.editable!!
         val info = EditorInfo().apply {
             this.inputType = inputType
             this.fieldId = fieldId
-            packageName = "some.app"
+            this.imeOptions = imeOptions
+            packageName = pkg
             initialSelStart = Selection.getSelectionStart(e)
             initialSelEnd = Selection.getSelectionEnd(e)
         }
@@ -161,6 +172,10 @@ class VoiceWhileDictatingServiceTest {
     }
 
     private fun text(fieldId: Int = 1) = boxes[fieldId]!!.editable.toString()
+
+    private fun letter(c: String) = io.github.namanwtf.kaon.keyboard.KeyDef(
+        io.github.namanwtf.kaon.keyboard.KeyType.LETTER, c, c, c.uppercase(), c.uppercase(), emptyList(), emptyList(), 1f,
+    )
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
     private fun idleFor(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
@@ -251,6 +266,22 @@ class VoiceWhileDictatingServiceTest {
         assertTrue(screenFlag())
         idleFor(2000)
         assertFalse(screenFlag(), "a safety net, should an engine never end")
+    }
+
+    @Test
+    fun theThreeMinutesCountOncePerDictationNotPerShow() {
+        startService()
+        val info = open()
+        listen()
+        idleFor(KaonInputMethodService.KEEP_SCREEN_MAX_MS - 60_000)
+        // the field restarts in place (the window rebuilt): the flag is let go and set again, the count goes on
+        service.onFinishInputView(false)
+        assertFalse(screenFlag())
+        service.onStartInputView(info, true)
+        idle()
+        assertTrue(screenFlag())
+        idleFor(61_000)
+        assertFalse(screenFlag(), "three minutes from the tap, not from the last show")
     }
 
     @Test
@@ -345,44 +376,217 @@ class VoiceWhileDictatingServiceTest {
         idleFor(BigScreenFrame.SCREEN_OFF_CONFIRM_MS)
         assertTrue(VoiceProtocol.MSG_STOP in addon.received)
         assertFalse(VoiceProtocol.MSG_CANCEL in addon.received)
-        assertNull(strip.voice)
+        assertEquals(app.getString(io.github.namanwtf.kaon.R.string.voice_held_finishing), strip.voice?.text, "it says it is finishing")
         assertFalse(screenFlag())
         final("Before the screen went off.")
-        assertEquals("Before the screen went off. ", text())
+        assertEquals("Before the screen went off. ", text(), "the same connection, nothing typed or moved: written by itself")
+        assertNull(strip.voice)
+    }
+
+    /** The offer on the strip ("Insert what you said"), or null. */
+    private fun offer(): io.github.namanwtf.kaon.keyboard.VoiceStripStatus? =
+        strip.voice?.takeIf { it.actionLabel == app.getString(io.github.namanwtf.kaon.R.string.voice_held_insert) }
+
+    /** Taps the strip's pill (as TalkBack or a finger would): [SuggestionStripView.onVoiceAction]. */
+    private fun tapPill() {
+        strip.onVoiceAction!!.invoke()
+        idle()
+    }
+
+    private fun tapClose() {
+        strip.onVoiceClose!!.invoke()
+        idle()
     }
 
     @Test
-    fun theWordsNeverGoIntoAnotherFieldButWaitForTheirOwn() {
+    fun theWordsNeverGoIntoAnotherFieldByThemselvesButAreOfferedInTheSameApp() {
         startService()
         open(fieldId = 1)
         listen()
         service.onFinishInputView(true) // the user tapped another field
         open(fieldId = 2)
         final("For the first box.")
-        assertEquals("", text(2), "never into another field")
-        assertNull(strip.voice)
+        assertEquals("", text(2), "never into another field by itself")
+        assertEquals("\u201cFor the first box.\u201d", offer()?.text, "offered, so the user chooses")
+        assertEquals("", text(1))
         service.onFinishInputView(true)
         open(fieldId = 3, inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         assertEquals("", text(3), "nor a password field")
+        assertNull(strip.voice, "and nothing is offered there")
         service.onFinishInputView(true)
-        open(fieldId = 1) // back in the first one, as it was left
-        assertEquals("For the first box. ", text(1))
+        open(fieldId = 1) // back in the first one: a new input, so it is offered there too, not written
+        assertEquals("", text(1))
+        assertTrue(offer() != null)
+        tapPill()
+        assertEquals("For the first box. ", text(1), "a tap writes it where the user is")
+        assertNull(strip.voice)
         assertEquals("", text(2))
     }
 
     @Test
-    fun aFieldThatChangedMeanwhileIsNotTakenForTheSameOne() {
+    fun twoEmptyLookAlikeFieldsOfTheSameAppGetTheOfferNotTheWords() {
+        // WhatsApp: speak in chat A, press Back, open chat B and tap its box (the same kind, id, app, options, an empty box)
+        startService()
+        open(fieldId = 1)
+        listen()
+        hide()
+        service.onFinishInput() // chat A's box loses the input
+        open(fieldId = 1, fresh = true) // chat B's box: a new connection that looks the same in every way
+        final("For chat A.")
+        assertEquals("", text(1), "never written into a look-alike")
+        assertTrue(offer() != null)
+        tapClose()
+        assertNull(strip.voice, "dropped")
+        service.onFinishInputView(true)
+        open(fieldId = 1)
+        assertNull(strip.voice, "and gone")
+        assertEquals("", text(1))
+    }
+
+    @Test
+    fun wordsArrivingAfterTheFieldWasTypedInAreOfferedNotWritten() {
+        startService()
+        val info = open()
+        listen()
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(false)
+        (root as BigScreenFrame).onScreenStateChanged(View.SCREEN_STATE_OFF)
+        idleFor(BigScreenFrame.SCREEN_OFF_CONFIRM_MS)
+        assertEquals(app.getString(io.github.namanwtf.kaon.R.string.voice_held_finishing), strip.voice?.text, "it says it is finishing")
+        service.onText("x", letter("x"), false)
+        idle()
+        final("Late words.")
+        assertEquals("x", text(), "not written over what the user typed meanwhile")
+        assertTrue(offer() != null)
+        service.onText("y", letter("y"), false)
+        idle()
+        assertNull(offer(), "typing puts the offer away")
+        service.onStartInputView(info, true)
+        idle()
+        assertTrue(offer() != null, "and the field starting again brings it back")
+        assertEquals("xy", text())
+    }
+
+    @Test
+    fun aSelectionMovedMeanwhileGetsTheOfferNotTheWords() {
+        startService()
+        val info = open()
+        ic.commitText("Hello", 1)
+        service.onUpdateSelection(0, 0, 5, 5, -1, -1)
+        listen()
+        hide()
+        Selection.setSelection(ic.editable!!, 0, 5) // the user selected the text (the app reports it)
+        service.onStartInputView(info, false)
+        service.onUpdateSelection(5, 5, 0, 5, -1, -1)
+        idle()
+        final("Replace me not.")
+        assertEquals("Hello", text(), "the selection is not replaced by words the user did not ask for here")
+        assertTrue(offer() != null)
+        tapPill()
+        assertEquals("Replace me not. ", text(), "a tap: as any dictation, over the selection")
+    }
+
+    @Test
+    fun anotherAppGetsNoOffer() {
+        startService()
+        open(fieldId = 1, pkg = "some.app")
+        listen()
+        service.onFinishInputView(true)
+        open(fieldId = 1, pkg = "other.app", fresh = true)
+        final("Private.")
+        assertEquals("", text(1))
+        assertNull(strip.voice, "no offer in another app")
+        service.onFinishInputView(true)
+        open(fieldId = 2, pkg = "some.app")
+        assertTrue(offer() != null, "back in the app it came from")
+    }
+
+    @Test
+    fun noOfferInAnIncognitoOrNoSuggestionsFieldNorOverTheLockScreen() {
+        startService()
+        open(fieldId = 1)
+        listen()
+        service.onFinishInputView(true)
+        open(fieldId = 2, imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        final("Words.")
+        assertNull(strip.voice, "incognito field")
+        service.onFinishInputView(true)
+        open(fieldId = 3, inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        assertNull(strip.voice, "no-suggestions field")
+        service.onFinishInputView(true)
+        val keyguard = shadowOf(app.getSystemService(android.app.KeyguardManager::class.java))
+        keyguard.setIsDeviceLocked(true)
+        keyguard.setKeyguardLocked(true)
+        open(fieldId = 4)
+        assertNull(strip.voice, "never before the phone is unlocked")
+        keyguard.setIsDeviceLocked(false)
+        keyguard.setKeyguardLocked(false)
+        service.onWindowShown()
+        idle()
+        assertTrue(offer() != null, "offered once it is unlocked")
+        assertEquals("", text(4))
+    }
+
+    @Test
+    fun becomingUnlockedKeepsTheWordsAndTheRules() {
         startService()
         open(fieldId = 1)
         listen()
         service.onFinishInputView(true)
         open(fieldId = 2)
-        final("Unsure.")
-        service.onFinishInputView(true)
-        // the same kind, id and app, but the app changed its text meanwhile (another row of a list): unsure is no
-        boxes[1]!!.commitText("other", 1)
+        final("Held.")
+        assertTrue(offer() != null)
+        service.becomeUnlocked() // the keyboard was built after the first unlock: nothing to rebuild, nothing lost
+        idle()
+        assertTrue(offer() != null)
+        assertEquals("", text(2))
+        tapPill()
+        assertEquals("Held. ", text(2))
+    }
+
+    @Test
+    fun theOfferEndsAfterFiveMinutesAndSaysSo() {
+        startService()
         open(fieldId = 1)
-        assertEquals("other", text(1))
+        listen()
+        service.onFinishInputView(true)
+        open(fieldId = 2)
+        final("Old.")
+        assertTrue(offer() != null)
+        idleFor(KaonInputMethodService.HELD_KEEP_MS + 1000)
+        assertEquals(app.getString(io.github.namanwtf.kaon.R.string.voice_held_expired), strip.voice?.text, "not silent")
+        idleFor(KaonInputMethodService.HELD_EXPIRED_SHOWN_MS + 100)
+        assertNull(strip.voice)
+        assertEquals("", text(2))
+    }
+
+    @Test
+    fun aTapOnTheMicWhileFinishingAsksToDropOrWait() {
+        startService()
+        open()
+        listen()
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(false)
+        (root as BigScreenFrame).onScreenStateChanged(View.SCREEN_STATE_OFF)
+        idleFor(BigScreenFrame.SCREEN_OFF_CONFIRM_MS)
+        val starts = addon.received.count { it == VoiceProtocol.MSG_START }
+        service.onMic()
+        idle()
+        assertEquals(app.getString(io.github.namanwtf.kaon.R.string.voice_held_ask), strip.voice?.text)
+        assertEquals(app.getString(io.github.namanwtf.kaon.R.string.voice_held_drop_and_start), strip.voice?.actionLabel)
+        assertEquals(starts, addon.received.count { it == VoiceProtocol.MSG_START }, "nothing started, nothing dropped")
+        tapClose() // wait
+        assertEquals(app.getString(io.github.namanwtf.kaon.R.string.voice_held_finishing), strip.voice?.text)
+        final("Kept.")
+        assertEquals("Kept. ", text(), "waiting kept the words")
+
+        listen()
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(false)
+        (root as BigScreenFrame).onScreenStateChanged(View.SCREEN_STATE_OFF)
+        idleFor(BigScreenFrame.SCREEN_OFF_CONFIRM_MS)
+        service.onMic()
+        idle()
+        tapPill() // drop it and start again
+        assertTrue(VoiceProtocol.MSG_CANCEL in addon.received, "the old one is let go")
+        assertEquals(io.github.namanwtf.kaon.dictation.DictationPhase.CONNECTING, strip.micPhase, "and a new one starts")
     }
 
     @Test

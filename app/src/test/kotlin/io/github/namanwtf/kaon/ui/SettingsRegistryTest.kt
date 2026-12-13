@@ -370,7 +370,9 @@ class SettingsRegistryTest {
             assertTrue("0.1.32" in summary, "the description says what off does: $summary")
         }
         assertTrue("wake lock" in context.getString(SettingsRegistry.byId("voice.keep_screen_on")!!.summary!!))
-        assertTrue("password" in context.getString(SettingsRegistry.byId("voice.keep_interrupted")!!.summary!!))
+        val kept = context.getString(SettingsRegistry.byId("voice.keep_interrupted")!!.summary!!)
+        assertTrue("password" in kept)
+        assertTrue("Insert what you said" in kept && "same app" in kept, "it promises the offer, not a write into look-alikes: $kept")
         // in this order, right after "Detect the language"
         assertEquals(voice.indexOf("voice.auto_language") + 1, voice.indexOf("voice.stop_button"), "$voice")
         assertEquals(voice.indexOf("voice.stop_button") + 1, voice.indexOf("voice.keep_screen_on"), "$voice")

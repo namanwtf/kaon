@@ -162,6 +162,13 @@ interface DictationEngine {
 
     /** Throw the dictation away at once and free the binding (no callbacks follow). */
     fun release()
+
+    /**
+     * The longest the engine waits for its model to turn the last words into text after [stop] (the session's own limit,
+     * SessionConfig.finishTimeoutMs, for the built-in engine and the add-on alike); an interrupted dictation finishing out of
+     * sight is given up a little after that ([DictationController.backgroundMaxMs]).
+     */
+    fun finishTimeoutMs(): Long = DictationController.ENGINE_FINISH_MS
 }
 
 /** [DictationEngine] backed by the real client. */
@@ -204,10 +211,17 @@ interface DictationHost {
     /**
      * The final text of a dictation that was interrupted ([DictationController.interrupt]: the screen went off, the keyboard
      * was hidden, the field was left) while the microphone was open or the speech was being turned into text. The host writes
-     * it into the field the dictation started in if that field is still (or again) the current one, or keeps it in memory for
-     * that field, and never writes it anywhere else. Returns false if it was dropped.
+     * it by itself only into the very same, untouched field (the same input connection, no edit, the same selection), and
+     * otherwise keeps it in memory and offers it to the user ("Insert what you said"); never written unasked anywhere else.
+     * Returns false if it was dropped.
      */
     fun insertInterrupted(text: String, language: String?): Boolean = false
+
+    /**
+     * An interrupted dictation started or stopped finishing out of sight ([DictationController.finishingInBackground] changed):
+     * the host may say so on the strip ("Finishing what you said...").
+     */
+    fun onBackgroundChanged() {}
 
     /** The phase, the problem or the transcript changed. */
     fun onChanged(ui: DictationUi)
@@ -257,7 +271,7 @@ class DictationController(
     /** An interrupted dictation is still turning its last words into text (out of sight, the microphone already closed). */
     val finishingInBackground: Boolean get() = background != 0 && background == current
 
-    /** An interrupted dictation that never ends (an add-on that stopped answering) is given up after [BACKGROUND_MAX_MS]. */
+    /** An interrupted dictation that never ends (an add-on that stopped answering) is given up after [backgroundMaxMs]. */
     private val backgroundTooLong = Runnable { dropBackground() }
 
     /** The engine did not say it records in time: the dictation is given up with a message (never a key that seems dead). */
@@ -319,9 +333,16 @@ class DictationController(
         timer.cancel(clearError)
         timer.cancel(noAnswer)
         timer.cancel(backgroundTooLong)
-        timer.postDelayed(BACKGROUND_MAX_MS, backgroundTooLong)
+        timer.postDelayed(backgroundMaxMs(), backgroundTooLong)
         set(DictationUi.IDLE)
+        host.onBackgroundChanged()
     }
+
+    /**
+     * How long an interrupted dictation may finish out of sight: the engine's own limit for its last transcription
+     * ([DictationEngine.finishTimeoutMs]) and [BACKGROUND_GRACE_MS] for its last events, so it is never cut short of it.
+     */
+    fun backgroundMaxMs(): Long = engine.finishTimeoutMs() + BACKGROUND_GRACE_MS
 
     /** Gives up an interrupted dictation that is finishing out of sight (its words are not wanted any more). Shows nothing. */
     fun dropBackground() {
@@ -330,10 +351,12 @@ class DictationController(
         timer.cancel(backgroundTooLong)
         current++
         engine.release()
+        host.onBackgroundChanged()
     }
 
     /** Throws away whatever is running or shown, at once, and goes back to idle. Safe to call at any time. */
     fun cancel() {
+        val wasBackground = finishingInBackground
         current++
         background = 0
         timer.cancel(backgroundTooLong)
@@ -341,6 +364,7 @@ class DictationController(
         timer.cancel(noAnswer)
         engine.release() // idempotent; also drops a client still shutting down after its last event
         set(DictationUi.IDLE)
+        if (wasBackground) host.onBackgroundChanged()
     }
 
     /** Hides a shown problem. */
@@ -421,8 +445,10 @@ class DictationController(
 
         /** It has ended (or failed): nothing of it is waited for any more. */
         private fun endHidden() {
+            if (background == 0) return
             background = 0
             timer.cancel(backgroundTooLong)
+            host.onBackgroundChanged()
         }
 
         /** One dictation inserts one transcript: a repeated final event of this session is ignored. */
@@ -511,8 +537,11 @@ class DictationController(
         /** Hard cap of one dictation, in seconds (the add-on clamps it to 5..300). */
         const val MAX_SECONDS = 60
 
-        /** How long an interrupted dictation may take to turn its last words into text out of sight before it is given up. */
-        const val BACKGROUND_MAX_MS = 60_000L
+        /** The engine's own limit for the last transcription (the voice session's default), see [DictationEngine.finishTimeoutMs]. */
+        val ENGINE_FINISH_MS: Long = io.github.namanwtf.kaon.voice.session.SessionConfig().finishTimeoutMs
+
+        /** Beyond the engine's limit, the time an interrupted dictation's last events may take before it is given up. */
+        const val BACKGROUND_GRACE_MS = 10_000L
 
         /** How long a transient problem stays on the strip. */
         const val ERROR_SHOWN_MS = 4_000L
