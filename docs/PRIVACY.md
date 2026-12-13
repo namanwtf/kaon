@@ -137,7 +137,8 @@ Kaon's release `translate-models-1` and, whenever it is not on the phone (with t
 deleted or after an update of Kaon pinned another engine), for the translation engine (`libkaontranslate-<abi>.so`) from
 Kaon's release `translate-engine-1`, on `github.com` (redirected to
 `release-assets.githubusercontent.com` or `objects.githubusercontent.com`), with the same headers as the update check and
-nothing else: no text, no language list, no identifier. Each file must match the SHA-256 compiled into the app before it is
+nothing else: no text, no language list, no identifier. When the engine is to come, the same tap first asks for its first
+byte only (`Range: bytes=0-0`), so that an engine not published yet is known before the models are downloaded. Each file must match the SHA-256 compiled into the app before it is
 unpacked or kept, and the engine is checked again in full before every load. The models and the engine are kept in
 `no_backup/translate/` (left out of backups and device-to-device transfers, not encrypted: they are public files) and
 deleted from Settings, Translation.

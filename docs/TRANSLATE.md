@@ -155,7 +155,9 @@ The same sources built in two different checkout folders and with the NDK at two
 The release also carries the licence notice (the same as Settings, About shows) and a note of the build. It is made by
 `tools/translate/publish_engine.sh` (it rebuilds, checks the pins, stages; `--run` publishes and checks every file back), or by
 the owner's *Publish downloads* workflow (docs/UPDATES.md). Until it exists, Download says downloads are not available yet,
-as for the models.
+as for the models: the engine's release is asked for one byte (a range request for its file) before the models are
+downloaded, so an engine not published yet stops the tap with nothing downloaded; models already on the phone say they wait
+for it.
 
 **Off stays off.** Without a language nothing of this happens: no file, no request, no process. The keyboard asks only
 whether a language is on the phone, which now also needs the engine to be there.

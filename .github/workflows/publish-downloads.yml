@@ -13,9 +13,11 @@ name: Publish downloads
 # Two jobs, so that no code but this repository's own small checker ever runs with a token that can write:
 #   build    read-only token, not even kept in git's config: prepares the files (downloads, compilers, the NDK), checks them
 #            against the pins and hands them on as an artifact
-#   publish  the only job that can write: runs nothing it built, only downloads.py (the standard library only) from the
-#            checked-out main, which checks every file of the artifact again against the pins of the catalog, then creates the
-#            release and downloads every file back from github.com to check it once more
+#   publish  the only job that can write: runs nothing it built. From the artifact it takes only the pinned files, which
+#            downloads.py (the standard library only, from the checked-out main) checks again against the pins of the
+#            catalog; the notes and licences are written again from the checkout (the scripts' --extras-only). Then it creates
+#            the release and downloads every file back from github.com to check it once more. Nothing the build job made
+#            reaches a script of this job as code: its outputs come in through environment variables only
 on:
   workflow_dispatch:
     inputs:
@@ -44,6 +46,8 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+    env:
+      KIND: ${{ inputs.kind }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +56,7 @@ jobs:
 
       - name: Release tag
         id: tag
-        run: echo "tag=$(python3 -I tools/downloads/downloads.py tag '${{ inputs.kind }}')" >> "$GITHUB_OUTPUT"
+        run: echo "tag=$(python3 -I tools/downloads/downloads.py tag "$KIND")" >> "$GITHUB_OUTPUT"
 
       # the engine's sources, and the licence text of Mozilla's models: the submodule commits main pins (shallow, see the script)
       - name: Check out the translation engine's sources
@@ -79,7 +83,7 @@ jobs:
         run: tools/translate/publish_engine.sh --dest "$RUNNER_TEMP/out"
 
       - name: Check the files against the pins
-        run: python3 -I tools/downloads/downloads.py verify '${{ inputs.kind }}' "$RUNNER_TEMP/out"
+        run: python3 -I tools/downloads/downloads.py verify "$KIND" "$RUNNER_TEMP/out"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -89,7 +93,7 @@ jobs:
           retention-days: 3
 
   publish:
-    name: Create ${{ needs.build.outputs.tag }}
+    name: Publish the release
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -98,6 +102,8 @@ jobs:
     env:
       KAON_REPO: ${{ github.repository }}
       KIND: ${{ inputs.kind }}
+      # an output of the build job (which ran downloaded code): data in a variable, never written into a script
+      BUILD_TAG: ${{ needs.build.outputs.tag }}
     steps:
       # only the catalogs, the manifests and downloads.py are used from it
       - uses: actions/checkout@v4
@@ -110,15 +116,27 @@ jobs:
           name: downloads-${{ inputs.kind }}
           path: ${{ runner.temp }}/out
 
-      # every file again, against the pins of the catalog checked out here (not anything the build job says), and the pins
-      # against their tag's manifest
+      # the notes and licences of the artifact are dropped and written again from this checkout; then every file is checked
+      # against the pins of the catalog checked out here (not anything the build job says), and the pins against their tag's
+      # manifest
+      - name: The release notes and licences from the checkout
+        run: |
+          set -euo pipefail
+          while IFS= read -r f; do rm -f -- "$RUNNER_TEMP/out/$f"; done < <(python3 -I tools/downloads/downloads.py extras "$KIND")
+          case "$KIND" in
+            models) tools/translate/publish_models.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            packs) tools/dicts/publish_language_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            engine) tools/translate/publish_engine.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            *) echo "::error::unknown kind"; exit 1 ;;
+          esac
+
       - name: Check the files against the pins
         run: |
           set -euo pipefail
           python3 -I tools/downloads/downloads.py check
           python3 -I tools/downloads/downloads.py verify "$KIND" "$RUNNER_TEMP/out"
           tag="$(python3 -I tools/downloads/downloads.py tag "$KIND")"
-          [ "$tag" = '${{ needs.build.outputs.tag }}' ] || { echo "::error::the build job prepared another release"; exit 1; }
+          [ "$tag" = "$BUILD_TAG" ] || { echo "::error::the build job prepared another release"; exit 1; }
 
       - name: Create the release
         env:

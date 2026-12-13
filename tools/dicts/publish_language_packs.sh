@@ -12,7 +12,8 @@
 # translate-models-N. It refuses when the release exists already. Afterwards it downloads every file back from github.com the
 # way the phone does and checks it against the pins.
 #
-# Usage: tools/dicts/publish_language_packs.sh [--dest DIR] [--run]
+# Usage: tools/dicts/publish_language_packs.sh [--dest DIR] [--run | --extras-only]
+#   --extras-only writes only the release notes and the notices into DIR, from this checkout.
 #   DIR defaults to build/language-packs-release (about 5 MB).
 #
 # The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
@@ -25,15 +26,22 @@ repo="${KAON_REPO:-namanwtf/kaon}"
 tag="$(python3 -I "$root/tools/downloads/downloads.py" tag packs)"
 dest="$root/build/language-packs-release"
 run=0
+extras_only=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dest) dest="$2"; shift 2 ;;
     --run) run=1; shift ;;
+    --extras-only) extras_only=1; shift ;;
     -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 mkdir -p "$dest" && dest="$(cd "$dest" && pwd)"  # absolute: the upload runs from inside it
+if [ "$extras_only" = 1 ]; then
+  python3 -I "$root/tools/dicts/language_packs.py" --extras "$dest"
+  echo "Wrote notes.md, NOTICE-dictionaries.txt and NOTICE-emoji.txt in $dest"
+  exit 0
+fi
 
 python3 -I "$root/tools/dicts/language_packs.py" --check
 python3 -I "$root/tools/dicts/language_packs.py" --stage "$dest"

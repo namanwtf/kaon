@@ -38,8 +38,9 @@ class DownloadsList(
             val withModels = translation.languages.filter { it.state is LanguageModelState.Ready || (it.modelsOnPhone && it.state !is LanguageModelState.Downloading) }
             for (l in withModels) {
                 val ready = l.state as? LanguageModelState.Ready
-                // the last language goes with the engine (TranslationModelsController.remove): the dialog says so
-                val last = withModels.size == 1 && engine != null
+                // the last language goes with the engine (TranslationModelsController.remove): the dialog says so; not while
+                // another translation download runs (the controller then keeps the engine)
+                val last = withModels.size == 1 && engine != null && !translation.busy
                 out += DownloadItem.Translation(
                     l.code, l.files, ready?.bytes ?: l.modelsBytes, translation.release,
                     needsEngine = ready == null, engineGoesToo = if (last) engine!!.diskBytes else 0L,

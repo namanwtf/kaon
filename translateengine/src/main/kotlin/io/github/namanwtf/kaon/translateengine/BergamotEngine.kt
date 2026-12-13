@@ -15,21 +15,21 @@ import io.github.namanwtf.kaon.translate.TranslationException
  *
  * [libraryPath]: the library to load. On a phone the engine file the app downloaded, opened once and its SHA-256 checked
  * through that open file just before (`/proc/self/fd/N`; the app's VerifiedEngine); in the JVM tests a host build. Null:
- * there is no engine, nothing translates. [fallbackPath]: tried when [libraryPath] does not load (the caller passes the
- * file's own path only when it is still the file that was checked).
+ * there is no engine, nothing translates. [fallbackPath]: asked only when [libraryPath] does not load, right before the
+ * path it gives is loaded (the caller gives the file's own path only while it is still the file that was checked).
  */
 class BergamotEngine(
     private val store: ModelStore,
     private val catalog: ModelCatalog = ModelCatalog.BUILT_IN,
     private val libraryPath: String?,
     private val workspaceMb: Int = EngineConfig.DEFAULT_WORKSPACE_MB,
-    private val fallbackPath: String? = null,
+    private val fallbackPath: () -> String? = { null },
 ) : TranslationEngine {
 
     private val open = LinkedHashMap<Direction, Long>(4, 0.75f, true)
 
     /** Whether the native library is there and loads (see [BergamotNative.load]). */
-    fun available(): Boolean = BergamotNative.load(libraryPath, fallbackPath)
+    fun available(): Boolean = BergamotNative.load(libraryPath) || fallbackPath()?.let { BergamotNative.load(it) } == true
 
     /** Where the library was loaded from, once it is (for the log and the device test). */
     fun loadedFrom(): String? = BergamotNative.loadedFrom

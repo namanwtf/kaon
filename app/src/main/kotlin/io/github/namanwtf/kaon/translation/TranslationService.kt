@@ -100,7 +100,7 @@ class TranslationService : Service() {
         // what is loaded (VerifiedEngine; null: none, or not the pinned file: nothing is loaded and nothing translates)
         val verified = VerifiedEngine.open(TranslationModels.engine(this))
         if (verified == null) Log.w(TAG, "no verified translation engine on the phone")
-        val checked = BergamotEngine(store, libraryPath = verified?.fdPath, workspaceMb = workspace, fallbackPath = verified?.samePath())
+        val checked = BergamotEngine(store, libraryPath = verified?.fdPath, workspaceMb = workspace, fallbackPath = { verified?.samePath() })
         // loaded now, while the checked file is still open, then let go of; an engine that did not load is never tried again
         // with these paths (the descriptor's number may name another file once closed): nothing translates, as without one
         var ok = false

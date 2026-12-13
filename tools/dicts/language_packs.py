@@ -21,6 +21,7 @@ Usage:
                                                  # tools/downloads/downloads.py)
   tools/dicts/language_packs.py --check          # fails unless the catalog matches the files (CI, the dictionaries job)
   tools/dicts/language_packs.py --stage DIR      # the release files, compressed, with the notices and notes (no upload)
+  tools/dicts/language_packs.py --extras DIR     # only the notices and notes
 
 Nothing here uploads anything: creating the release is the owner's step (tools/dicts/publish_language_packs.sh).
 """
@@ -179,6 +180,20 @@ def stage(dest):
                 f.write(packed)
             os.replace(out + ".part", out)
         total += len(packed)
+    extras(dest, rows)
+    names = sorted(seen)
+    print("Ready in %s: %d files, %.1f MB, plus NOTICE-dictionaries.txt, NOTICE-emoji.txt and notes.md." %
+          (dest, len(names), total / 1048576.0))
+    return names
+
+
+def extras(dest, rows=None):
+    """The release's notices and notes, written from this checkout only (the publish job never takes them from the files it
+    was handed)."""
+    os.makedirs(dest, exist_ok=True)
+    if rows is None:
+        with open(CATALOG, encoding="utf-8") as f:
+            rows = parse(f.read())
     for src, name in [("dicts/NOTICE.txt", "NOTICE-dictionaries.txt"), ("emoji/NOTICE.txt", "NOTICE-emoji.txt")]:
         with open(os.path.join(ASSETS, src), "rb") as f, open(os.path.join(dest, name), "wb") as o:
             o.write(f.read())
@@ -192,10 +207,6 @@ def stage(dest):
         n.write("| Pack | File | What | SHA-256 | Bytes |\n| --- | --- | --- | --- | --- |\n")
         for code, layouts, kind, name, sha, size, *_ in rows:
             n.write("| %s | `%s` | %s | `%s` | %s |\n" % (code, name, kind, sha, size))
-    names = sorted(seen)
-    print("Ready in %s: %d files, %.1f MB, plus NOTICE-dictionaries.txt, NOTICE-emoji.txt and notes.md." %
-          (dest, len(names), total / 1048576.0))
-    return names
 
 
 def main():
@@ -204,6 +215,7 @@ def main():
     g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
     g.add_argument("--stage", metavar="DIR")
+    g.add_argument("--extras", metavar="DIR", help="write only the release's notices and notes into DIR")
     g.add_argument("--names", action="store_true", help="print the release's file names, one per line")
     ap.add_argument("--release", metavar="TAG", help="with --write: the release tag to write (default: the catalog's)")
     args = ap.parse_args()
@@ -221,6 +233,9 @@ def main():
         with open(CATALOG, encoding="utf-8") as f:
             for r in parse(f.read()):
                 print(r[3])
+        return 0
+    if args.extras:
+        extras(args.extras)
         return 0
     stage(args.stage)
     return 0

@@ -14,7 +14,8 @@
 # release exists already. Afterwards it downloads every file back from github.com the way the phone does and checks it
 # against the pins.
 #
-# Usage: tools/translate/publish_engine.sh [--dest DIR] [--run] [-j N]
+# Usage: tools/translate/publish_engine.sh [--dest DIR] [--run | --extras-only] [-j N]
+#   --extras-only writes only the release notes and the licence notice into DIR, from this checkout (nothing is built).
 #   DIR defaults to build/translate-engine-release (about 16 MB).
 #
 # The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
@@ -27,17 +28,48 @@ repo="${KAON_REPO:-namanwtf/kaon}"
 tag="$(python3 -I "$root/tools/downloads/downloads.py" tag engine)"
 dest="$root/build/translate-engine-release"
 run=0
+extras_only=0
 jobs=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --dest) dest="$2"; shift 2 ;;
     --run) run=1; shift ;;
+    --extras-only) extras_only=1; shift ;;
     -j) jobs=(-j "$2"); shift 2 ;;
     -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 mkdir -p "$dest" && dest="$(cd "$dest" && pwd)"  # absolute: the upload runs from inside it
+
+# the licence notice and the release notes: written from this checkout only (the notice in the app, the pins, the commits)
+extras() {
+  cp "$root/app/src/main/assets/translate/NOTICE.txt" "$dest/NOTICE-engine.txt"
+  translations="$(git -C "$root" ls-tree HEAD third_party/translations | awk '{print $3}')"
+  pcre2="$(git -C "$root" ls-tree HEAD third_party/pcre2 | awk '{print $3}')"
+  {
+    echo "The offline translation engine of Kaon's keyboard: libkaontranslate.so per ABI. Not an app release: the keyboard downloads"
+    echo "the file of its ABI only when the user downloads a first translation language in Settings, Translation (after a"
+    echo "confirmation that names it), keeps it only if its SHA-256 is the one compiled into the app"
+    echo "(translate/src/main/resources/io/github/namanwtf/kaon/translate/engine.tsv), and checks that again before loading it."
+    echo
+    echo "Built by Kaon from Mozilla's Bergamot translator (mozilla/translations, MPL-2.0) and PCRE2, unchanged, with"
+    echo "tools/translate/build_engine.sh: NDK 28.0.13004108, CMake 3.22.1, Android API 28, -O3, static C++ runtime, 16 KB pages,"
+    echo "stripped. mozilla/translations at $translations, PCRE2 at $pcre2 (the submodule commits of Kaon's"
+    echo "commit $(git -C "$root" rev-parse HEAD)). The build is reproducible: CI rebuilds it and compares it with the pins."
+    echo "Licences: NOTICE-engine.txt."
+    echo
+    echo "| ABI | File | SHA-256 | Bytes |"
+    echo "| --- | --- | --- | --- |"
+    awk -F'\t' '!/^#/ && NF == 4 { printf "| %s | `%s` | `%s` | %s |\n", $1, $2, $3, $4 }' "$pins"
+  } > "$dest/notes.md"
+}
+
+if [ "$extras_only" = 1 ]; then
+  extras
+  echo "Wrote notes.md and NOTICE-engine.txt in $dest"
+  exit 0
+fi
 
 mapfile -t abis < <(awk -F'\t' '!/^#/ && NF == 4 { print $1 }' "$pins")
 [ ${#abis[@]} -gt 0 ] || { echo "error: no engine pinned in $pins" >&2; exit 1; }
@@ -52,25 +84,7 @@ while IFS=$'\t' read -r abi name sha bytes; do
     echo "error: $name is not the pinned file" >&2; exit 1; }
   names+=("$name")
 done < "$pins"
-cp "$root/app/src/main/assets/translate/NOTICE.txt" "$dest/NOTICE-engine.txt"
-translations="$(git -C "$root" ls-tree HEAD third_party/translations | awk '{print $3}')"
-pcre2="$(git -C "$root" ls-tree HEAD third_party/pcre2 | awk '{print $3}')"
-{
-  echo "The offline translation engine of Kaon's keyboard: libkaontranslate.so per ABI. Not an app release: the keyboard downloads"
-  echo "the file of its ABI only when the user downloads a first translation language in Settings, Translation (after a"
-  echo "confirmation that names it), keeps it only if its SHA-256 is the one compiled into the app"
-  echo "(translate/src/main/resources/io/github/namanwtf/kaon/translate/engine.tsv), and checks that again before loading it."
-  echo
-  echo "Built by Kaon from Mozilla's Bergamot translator (mozilla/translations, MPL-2.0) and PCRE2, unchanged, with"
-  echo "tools/translate/build_engine.sh: NDK 28.0.13004108, CMake 3.22.1, Android API 28, -O3, static C++ runtime, 16 KB pages,"
-  echo "stripped. mozilla/translations at $translations, PCRE2 at $pcre2 (the submodule commits of Kaon's"
-  echo "commit $(git -C "$root" rev-parse HEAD)). The build is reproducible: CI rebuilds it and compares it with the pins."
-  echo "Licences: NOTICE-engine.txt."
-  echo
-  echo "| ABI | File | SHA-256 | Bytes |"
-  echo "| --- | --- | --- | --- |"
-  awk -F'\t' '!/^#/ && NF == 4 { printf "| %s | `%s` | `%s` | %s |\n", $1, $2, $3, $4 }' "$pins"
-} > "$dest/notes.md"
+extras
 
 echo
 echo "Ready in $dest: ${names[*]}, plus NOTICE-engine.txt and notes.md."

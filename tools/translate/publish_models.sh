@@ -12,7 +12,9 @@
 # update check (GitHub's /releases/latest) never sees it, the same as voice-models-1. It refuses when the release exists
 # already. Afterwards it downloads every file back from github.com the way the phone does and checks it against the pins.
 #
-# Usage: tools/translate/publish_models.sh [--dest DIR] [--run]
+# Usage: tools/translate/publish_models.sh [--dest DIR] [--run | --extras-only]
+#   --extras-only writes only the release notes and Mozilla's licence into DIR, from this checkout (the publish job's way of
+#   never taking them from the prepared files).
 #   DIR defaults to build/translate-release (about 460 MB).
 #
 # The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
@@ -29,10 +31,15 @@ repo="namanwtf/kaon"
 tag="$(python3 -I "$root/tools/downloads/downloads.py" tag models)"
 dest="$root/build/translate-release"
 run=0
+extras_only=0
+# Mozilla's licence at the commit this repository pins, and its SHA-256 (the release carries exactly this text)
+translations="$(git -C "$root" ls-tree HEAD third_party/translations | awk '{print $3}')"
+license_sha=1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5
 while [ $# -gt 0 ]; do
   case "$1" in
     --dest) dest="$2"; shift 2 ;;
     --run) run=1; shift ;;
+    --extras-only) extras_only=1; shift ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
@@ -45,6 +52,35 @@ fetch() { # url output
   curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --retry 2 --max-time 600 \
     --max-filesize 67108864 --output "$2" "$1"
 }
+
+# the release notes and Mozilla's licence: written from this checkout only (the catalog and the pinned licence text)
+extras() {
+  if [ -f "$root/third_party/translations/LICENSE" ]; then
+    cp "$root/third_party/translations/LICENSE" "$dest/LICENSE-models.txt"
+  else
+    fetch "https://raw.githubusercontent.com/mozilla/translations/$translations/LICENSE" "$dest/LICENSE-models.txt"
+  fi
+  [ "$(sha256sum "$dest/LICENSE-models.txt" | cut -d' ' -f1)" = "$license_sha" ] || {
+    rm -f "$dest/LICENSE-models.txt"; echo "error: Mozilla's licence is not the pinned text" >&2; exit 1; }
+  {
+    echo "Translation models for Kaon's offline translation. Not an app release: the keyboard downloads the files of one language"
+    echo "only when the user taps Download for it in Settings, Translation, and keeps a file only if its SHA-256 is the one compiled"
+    echo "into the app (translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv)."
+    echo
+    echo "The files are Mozilla's Firefox Translations models, unchanged, from Mozilla's model registry"
+    echo "($mozilla/db/models.json), under the Mozilla Public License 2.0 (LICENSE-models.txt)."
+    echo
+    echo "| Direction | Model | File | SHA-256 | Source |"
+    echo "| --- | --- | --- | --- | --- |"
+    awk -F'\t' '!/^#/ && NF == 8 { printf "| %s | %s | `%s` | `%s` | `%s` |\n", $1, $2, $4, $5, $8 }' "$catalog"
+  } > "$dest/notes.md"
+}
+
+if [ "$extras_only" = 1 ]; then
+  extras
+  echo "Wrote notes.md and LICENSE-models.txt in $dest"
+  exit 0
+fi
 
 names=()
 total=0
@@ -73,22 +109,7 @@ while IFS=$'\t' read -r direction arch kind name sha bytes unpacked source; do
   mv "$f.part" "$f"
 done < "$catalog"
 
-cp "$root/third_party/translations/LICENSE" "$dest/LICENSE-models.txt" 2>/dev/null || \
-  fetch "https://raw.githubusercontent.com/mozilla/translations/main/LICENSE" "$dest/LICENSE-models.txt"
-grep -q "Mozilla Public License Version 2.0" "$dest/LICENSE-models.txt"
-
-{
-  echo "Translation models for Kaon's offline translation. Not an app release: the keyboard downloads the files of one language"
-  echo "only when the user taps Download for it in Settings, Translation, and keeps a file only if its SHA-256 is the one compiled"
-  echo "into the app (translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv)."
-  echo
-  echo "The files are Mozilla's Firefox Translations models, unchanged, from Mozilla's model registry"
-  echo "($mozilla/db/models.json), under the Mozilla Public License 2.0 (LICENSE-models.txt)."
-  echo
-  echo "| Direction | Model | File | SHA-256 | Source |"
-  echo "| --- | --- | --- | --- | --- |"
-  awk -F'\t' '!/^#/ && NF == 8 { printf "| %s | %s | `%s` | `%s` | `%s` |\n", $1, $2, $4, $5, $8 }' "$catalog"
-} > "$dest/notes.md"
+extras
 
 echo
 echo "Ready in $dest: ${#names[@]} model files, $((total / 1048576)) MB, plus LICENSE-models.txt and notes.md."
