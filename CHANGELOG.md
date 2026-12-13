@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.1.33
+
+A stop button while you dictate, the screen kept on while you speak, and a smaller app: the app is back to the size of
+0.1.30. Everything that worked in 0.1.32 still works. Each new behaviour has a switch that brings back 0.1.32 exactly. As
+before, nothing here has been tried on a real phone yet; it is checked by unit tests, by the emulators in CI, and by
+typing tests on a computer.
+
+### New
+
+- **While dictating** (Settings › Voice typing, each on by default, each with a switch):
+  - **A stop button.** The mic on the bar and the mic key turn into a stop button while Kaon listens, with a ring that
+    moves with your voice. Tap it to stop.
+  - **The screen stays on** while you speak, for at most 3 minutes per dictation. It uses a window setting, never a wake
+    lock, and ends as soon as you stop or the keyboard closes.
+  - **Keep what I said if dictation is interrupted.** If the screen goes off, the keyboard hides or the app changes the
+    field, what was heard is kept for 5 minutes. It is written in by itself only into the very same field, untouched.
+    Otherwise the bar offers "Insert what you said" in the same app. Never in password, incognito or no-suggestions
+    fields, and never over the lock screen. Words heard in such a private field are never offered again.
+- **What's downloaded** (Settings › Updates): every file Kaon has downloaded, its size and what it is for, with a Delete
+  button. Before anything downloads, Kaon says exactly what it will fetch and how big it is. Nothing downloads without a
+  tap.
+
+### Changed
+
+- **The app is smaller again**, about the size of 0.1.30 (41.3 MB for most phones instead of 57.8 MB). Two things moved
+  out of the app into downloads you choose in Settings:
+  - **The word lists of the 21 languages added in 0.1.32**, from 0.1 to 0.7 MB each. A language you added in 0.1.31 or
+    0.1.32 stays on. Until its download is on the phone, it types without suggestions or its script, and the bar says so
+    once, with a Download button. The languages of 0.1.30 are still inside the app and work exactly as before.
+  - **The translation engine** (7.6 MB), fetched together with your first translation language. Every download is
+    checked against a fingerprint built into the app before it is used, and the engine is checked again every time it
+    loads.
+- These downloads come from Kaon's own GitHub releases. Until they are published, Settings says "not available yet" and
+  the keyboard works without them.
+
 ## 0.1.32
 
 Twenty-one more languages. Everything that worked in 0.1.31 still works: every language you already use behaves exactly as
