@@ -757,9 +757,10 @@ class InputLogic(
      *
      * Not done (returns false) in password fields and everywhere [InputProfile.allowsDictation] is false. In an incognito
      * field, and in a field that asks for no suggestions, nothing is shown to the provider for learning; elsewhere the words are, like typed ones. One backspace
-     * right after removes the whole insertion again ([undoDictation]).
+     * right after removes the whole insertion again ([undoDictation]). [learn] false: nothing is shown to the provider for
+     * learning here either (the words of an interrupted dictation from a private field, see the service's HeldDictation).
      */
-    fun insertDictation(raw: String, language: String? = null): Boolean {
+    fun insertDictation(raw: String, language: String? = null, learn: Boolean = true): Boolean {
         val ed = editor ?: return false
         if (!profile.allowsDictation) return false
         val text = DictationText.prepare(raw, language, profile.multiLine)
@@ -795,7 +796,7 @@ class InputLogic(
             spaceAutoInserted = spaceWanted
             pendingSpaceAfter = null
             lastSpaceAt = NEVER
-            if (learns) learnFrom(text, learnedPrevious(before, 0))
+            if (learns && learn) learnFrom(text, learnedPrevious(before, 0))
         }
         afterEdit()
         lastDictation = DictationCommit(inserted, replaced) // after afterEdit(), which does not touch it

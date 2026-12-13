@@ -8,4 +8,7 @@
     <string name="ui_kw_voice_auto_language">detect language, spoken language, speech language, automatic language</string>
     <string name="ui_kw_voice_strip_mic">microphone in suggestion bar, mic on the right, voice button, emoji key, bottom row</string>
     <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanagari, latin letters, english letters, roman, romanised, script, transliterate</string>
+    <string name="ui_kw_voice_stop_button">stop button, stop dictating, recording, recording indicator, animation, pulse, listening, mic animation, cancel</string>
+    <string name="ui_kw_voice_keep_screen_on">screen on, screen off, screen timeout, display, awake, sleep, screen turns off, dictation stops</string>
+    <string name="ui_kw_voice_keep_interrupted">interrupted, lost words, text lost, everything goes away, power button, screen off, keyboard closed, app switch, keep text</string>
 </resources>

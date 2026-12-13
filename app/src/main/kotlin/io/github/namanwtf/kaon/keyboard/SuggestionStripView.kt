@@ -1,5 +1,6 @@
 package io.github.namanwtf.kaon.keyboard
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -9,6 +10,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.TextUtils
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -19,6 +21,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.dictation.DictationPhase
 import io.github.namanwtf.kaon.ime.Candidate
 import io.github.namanwtf.kaon.ime.CandidateKind
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
@@ -28,7 +31,16 @@ import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
  * What the strip shows while a dictation is going on or has failed: a line of [text] (a running transcript when
  * [transcript] is true, so the end of it matters) and, when there is something to do about a problem, a pill button.
  */
-class VoiceStripStatus(val text: String, val transcript: Boolean, val actionLabel: String? = null)
+class VoiceStripStatus(
+    val text: String,
+    val transcript: Boolean,
+    val actionLabel: String? = null,
+    /**
+     * A small close button (an x) after the pill, and what a screen reader says for it; null: none (as in 0.1.32). Used by the
+     * words of an interrupted dictation offered for this field, and by the question asked while they are still finishing.
+     */
+    val closeLabel: String? = null,
+)
 
 /**
  * One button of the toolbar: an [id] its owner understands, the [label] of its pill and its [iconRes] (a vector drawable, tinted).
@@ -79,6 +91,9 @@ class SuggestionStripView(context: Context) : View(context) {
 
     /** The pill button of the voice status was tapped. */
     var onVoiceAction: (() -> Unit)? = null
+
+    /** The close button of the voice status ([VoiceStripStatus.closeLabel]) was tapped. */
+    var onVoiceClose: (() -> Unit)? = null
 
     /** A toolbar button was tapped (its [ToolbarItem.id]). */
     var onToolbarItem: ((Int) -> Unit)? = null
@@ -163,8 +178,64 @@ class SuggestionStripView(context: Context) : View(context) {
                 field = value
                 a11y.invalidateRoot()
                 invalidate()
+                startMicAnimation()
             }
         }
+
+    /**
+     * "Show a stop button while dictating" (Settings, Voice typing). On: while [micActive], the microphone becomes a stop button
+     * (a rounded square on the accent fill) whose ring follows the voice level ([setMicLevel]) while it records, and a turning
+     * ring while the speech is turned into text ([micPhase]), where a tap cancels. Off: the microphone is only drawn filled,
+     * exactly as in 0.1.32, and [micPhase] and the level change nothing.
+     */
+    var stopButton = false
+        set(value) {
+            if (field != value) {
+                field = value
+                a11y.invalidateRoot()
+                invalidate()
+                startMicAnimation()
+            }
+        }
+
+    /** Where the dictation is (the service sets it with [micActive]); only drawn with [stopButton]. */
+    var micPhase: DictationPhase = DictationPhase.IDLE
+        set(value) {
+            if (field != value) {
+                field = value
+                if (value != DictationPhase.LISTENING) {
+                    micLevelTarget = 0f
+                    micLevelShown = 0f
+                }
+                lastMicFrameMs = SystemClock.uptimeMillis()
+                if (stopButton) {
+                    a11y.invalidateRoot()
+                    invalidate()
+                }
+                startMicAnimation()
+            }
+        }
+
+    /**
+     * The lighter keyboard ([io.github.namanwtf.kaon.ime.LightMode]): the stop button is drawn still (no ring that moves, no
+     * turning ring), as the mic key is.
+     */
+    var lightMode = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+                startMicAnimation()
+            }
+        }
+
+    /** The voice level (0..1) while recording, the same as the mic key gets; with [stopButton] the stop button's ring follows it. */
+    fun setMicLevel(level: Float) {
+        val l = level.coerceIn(0f, 1f)
+        micLevelTarget = l
+        // through silence the ring is at rest and nothing is drawn: only a level that moves it starts the frames again
+        if (stopButton && micPhase == DictationPhase.LISTENING && (l > MIC_REST || micLevelShown > MIC_REST)) startMicAnimation()
+    }
 
     /** The text of the copied-text chip while it is shown, null otherwise. */
     var clipLabel: String? = null
@@ -237,6 +308,8 @@ class SuggestionStripView(context: Context) : View(context) {
     }
     private val pill = RectF()
     private var voicePillPressed = false
+    private val voiceClose = RectF()
+    private var voiceClosePressed = false
     private var voiceShown: CharSequence = ""
     private val textPx = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, TEXT_SP, resources.displayMetrics)
     private val smallPx = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
@@ -262,6 +335,25 @@ class SuggestionStripView(context: Context) : View(context) {
     private val micRect = RectF()
     private val micHit = RectF()
     private var voiceMicPressed = false
+    private var micLevelTarget = 0f
+    private var micLevelShown = 0f
+    private var lastMicFrameMs = 0L
+    private var micAnimating = false
+    private val micArc = RectF()
+
+    /** Frames the stop button's animation has drawn so far; tests check that it runs while dictating and stops after. */
+    internal var micFrames = 0
+        private set
+
+    private val micFrame: Runnable = object : Runnable {
+        override fun run() {
+            micAnimating = false
+            if (stepMic()) {
+                micAnimating = true
+                postOnAnimationDelayed(this, MIC_FRAME_MS) // 30 frames a second are plenty for a ring
+            }
+        }
+    }
     private val clipRect = RectF()
 
     /** For cutting the chip's text to fit (relayout only). */
@@ -317,7 +409,14 @@ class SuggestionStripView(context: Context) : View(context) {
     /** Each suggestion, button and result is a virtual view, so TalkBack can read and activate it. */
     private inner class SlotAccessibility : ExploreByTouchHelper(this@SuggestionStripView) {
         override fun getVirtualViewAt(x: Float, y: Float): Int {
-            if (voice != null) return if (micShown && micHit.contains(x, y)) ID_MIC else if (pill.contains(x, y)) 0 else INVALID_ID
+            if (voice != null) {
+                return when {
+                    micShown && micHit.contains(x, y) -> ID_MIC
+                    !voiceClose.isEmpty && voiceClose.contains(x, y) -> ID_VOICE_CLOSE
+                    pill.contains(x, y) -> 0
+                    else -> INVALID_ID
+                }
+            }
             if (search != null) return searchIdAt(x, y)
             return when (val t = targetAt(x, y)) {
                 TARGET_NONE -> INVALID_ID
@@ -334,6 +433,7 @@ class SuggestionStripView(context: Context) : View(context) {
             val v = voice
             if (v != null) {
                 if (v.actionLabel != null) virtualViewIds.add(0)
+                if (v.closeLabel != null) virtualViewIds.add(ID_VOICE_CLOSE)
                 if (micShown) virtualViewIds.add(ID_MIC)
                 return
             }
@@ -357,7 +457,13 @@ class SuggestionStripView(context: Context) : View(context) {
 
         override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
             if (id == ID_MIC) {
-                node.contentDescription = context.getString(if (micActive) R.string.key_mic_stop else R.string.strip_mic)
+                node.contentDescription = context.getString(
+                    when {
+                        !micActive -> R.string.strip_mic
+                        stopButton && micPhase == DictationPhase.WORKING -> R.string.key_mic_cancel
+                        else -> R.string.key_mic_stop
+                    },
+                )
                 node.className = "android.widget.Button"
                 node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
                 node.isClickable = true
@@ -365,6 +471,14 @@ class SuggestionStripView(context: Context) : View(context) {
                 return
             }
             val v = voice
+            if (v != null && id == ID_VOICE_CLOSE) {
+                node.contentDescription = v.closeLabel ?: ""
+                node.className = "android.widget.Button"
+                node.setBoundsInParent(Rect(voiceClose.left.toInt(), voiceClose.top.toInt(), voiceClose.right.toInt(), voiceClose.bottom.toInt()))
+                node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+                node.isClickable = true
+                return
+            }
             if (v != null) {
                 node.contentDescription = v.actionLabel ?: ""
                 node.className = "android.widget.Button"
@@ -450,7 +564,7 @@ class SuggestionStripView(context: Context) : View(context) {
                 return true
             }
             if (voice != null) {
-                onVoiceAction?.invoke()
+                if (id == ID_VOICE_CLOSE) onVoiceClose?.invoke() else onVoiceAction?.invoke()
                 return true
             }
             val s = search
@@ -497,9 +611,10 @@ class SuggestionStripView(context: Context) : View(context) {
 
     /** Shows (or, with null, hides) the dictation status. A change is announced to screen readers. */
     fun setVoiceStatus(status: VoiceStripStatus?) {
-        val changed = status?.text != voice?.text || status?.actionLabel != voice?.actionLabel
+        val changed = status?.text != voice?.text || status?.actionLabel != voice?.actionLabel || status?.closeLabel != voice?.closeLabel
         voice = status
         voicePillPressed = false
+        voiceClosePressed = false
         relayoutVoice()
         reportAutofill()
         a11y.invalidateRoot()
@@ -573,6 +688,11 @@ class SuggestionStripView(context: Context) : View(context) {
         voiceLeft = pad + if (rtl) micW else 0f
         val end = width - if (rtl) 0f else micW
         var right = end - (if (micShown && !rtl) 4f * density else pad)
+        if (v.closeLabel != null) {
+            val cs = CLOSE_DP * density
+            voiceClose.set(right - cs, (height - cs) / 2f, right, (height + cs) / 2f)
+            right = voiceClose.left - 4f * density
+        } else voiceClose.setEmpty()
         if (v.actionLabel != null) {
             val pw = paint.measureText(v.actionLabel) + 28f * density
             val ph = 30f * density
@@ -942,6 +1062,10 @@ class SuggestionStripView(context: Context) : View(context) {
     private fun drawMicButton(canvas: Canvas) {
         val pressed = pressedTarget == TARGET_MIC || voiceMicPressed
         val r = micRect.height() / 2f
+        if (micActive && stopButton) {
+            drawStopButton(canvas, pressed, r)
+            return
+        }
         if (micActive) {
             paint.color = if (pressed) theme.accentKeyFillPressed else theme.accentKeyFill
             canvas.drawRoundRect(micRect, r, r, paint)
@@ -953,6 +1077,121 @@ class SuggestionStripView(context: Context) : View(context) {
         val half = 11f * density
         d.setBounds((micRect.centerX() - half).toInt(), (micRect.centerY() - half).toInt(), (micRect.centerX() + half).toInt(), (micRect.centerY() + half).toInt())
         d.draw(canvas)
+    }
+
+    /** The mic key's animations may run: the system allows animations and the lighter keyboard is off. */
+    private fun animationsAllowed() = !lightMode && ValueAnimator.areAnimatorsEnabled()
+
+    /**
+     * [stopButton] while a dictation runs. Starting and recording: the accent circle with a stop square, a soft disc behind the
+     * square and a thin ring around the button that both grow with the voice level (drawn at rest when animations are off).
+     * Turning speech into text: a turning arc (a still ring and a small microphone when animations are off), a tap cancels.
+     */
+    private fun drawStopButton(canvas: Canvas, pressed: Boolean, r: Float) {
+        val cx = micRect.centerX()
+        val cy = micRect.centerY()
+        val animated = animationsAllowed()
+        val level = if (animated) micLevelShown.coerceIn(0f, 1f) else 0f
+        if (micPhase == DictationPhase.LISTENING && level > 0f) {
+            // the ring around the button, in the room the tap area leaves (a 48 dp square at most)
+            val room = minOf(micHit.width(), micHit.height()) / 2f - density
+            if (room > r) {
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 2f * density
+                paint.color = withAlpha(theme.accentKeyFill, 0.25f + 0.55f * level)
+                canvas.drawCircle(cx, cy, r + (room - r) * (0.35f + 0.65f * level) - density, paint)
+                paint.style = Paint.Style.FILL
+                paint.strokeWidth = 0f
+            }
+        }
+        paint.color = if (pressed) theme.accentKeyFillPressed else theme.accentKeyFill
+        canvas.drawCircle(cx, cy, r, paint)
+        val ink = theme.accentKeyText
+        if (micPhase == DictationPhase.WORKING) {
+            val ringR = r * 0.55f
+            micArc.set(cx - ringR, cy - ringR, cx + ringR, cy + ringR)
+            paint.style = Paint.Style.STROKE
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.strokeWidth = maxOf(2f * density, r * 0.12f)
+            paint.color = withAlpha(ink, 0.3f)
+            canvas.drawArc(micArc, 0f, 360f, false, paint)
+            if (animated) {
+                val start = (SystemClock.uptimeMillis() % SPIN_PERIOD_MS) * 360f / SPIN_PERIOD_MS
+                paint.color = ink
+                canvas.drawArc(micArc, start, 110f, false, paint)
+            }
+            paint.style = Paint.Style.FILL
+            paint.strokeWidth = 0f
+            paint.strokeCap = Paint.Cap.BUTT
+            if (!animated) {
+                val half = r * 0.32f
+                micIconActive.setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
+                micIconActive.draw(canvas)
+            }
+            return
+        }
+        val glyph = r * STOP_HALF
+        if (micPhase == DictationPhase.LISTENING) {
+            paint.color = withAlpha(ink, 0.22f)
+            canvas.drawCircle(cx, cy, glyph * 1.45f + (r * 0.94f - glyph * 1.45f) * level, paint)
+        }
+        paint.color = ink
+        canvas.drawRoundRect(cx - glyph, cy - glyph, cx + glyph, cy + glyph, glyph * 0.3f, glyph * 0.3f, paint)
+    }
+
+    private fun withAlpha(color: Int, a: Float): Int = ((a.coerceIn(0f, 1f) * android.graphics.Color.alpha(color)).toInt() shl 24) or (color and 0xFFFFFF)
+
+    /** Starts the stop button's animation if it needs one and is not running yet. */
+    private fun startMicAnimation() {
+        if (micAnimating || !micNeedsFrames()) return
+        micAnimating = true
+        lastMicFrameMs = SystemClock.uptimeMillis()
+        postOnAnimation(micFrame)
+    }
+
+    /** Only with [stopButton], while recording or turning speech into text, on screen, and when animations are allowed. */
+    private fun micNeedsFrames(): Boolean =
+        stopButton && micActive && micShown && (micPhase == DictationPhase.LISTENING || micPhase == DictationPhase.WORKING) &&
+            animationsAllowed() && isAttachedToWindow && isShown && windowVisibility == VISIBLE
+
+    /** One frame of the stop button: eases the ring towards the latest level. False once nothing needs to move. */
+    private fun stepMic(): Boolean {
+        if (!micNeedsFrames()) return false
+        val now = SystemClock.uptimeMillis()
+        if (micPhase == DictationPhase.LISTENING) {
+            // the same easing as the mic key's halo: towards the latest level, which fades between the engine's reports
+            val dt = (now - lastMicFrameMs).coerceIn(1L, 100L)
+            micLevelShown += (micLevelTarget - micLevelShown) * (dt / 90f).coerceAtMost(1f)
+            micLevelTarget *= (1f - dt / 400f).coerceAtLeast(0f)
+            if (micLevelTarget < MIC_REST && micLevelShown < MIC_REST) {
+                // the ring is at rest (silence): one last frame without it, then no more until the voice moves it ([setMicLevel])
+                micLevelTarget = 0f
+                micLevelShown = 0f
+                lastMicFrameMs = now
+                invalidate()
+                micFrames++
+                return false
+            }
+        }
+        lastMicFrameMs = now
+        invalidate()
+        micFrames++
+        return true
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        startMicAnimation()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility == VISIBLE) startMicAnimation()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == VISIBLE) startMicAnimation()
     }
 
     /** The copied-text chip: a quiet pill with a clipboard and the start of the text. */
@@ -1134,6 +1373,15 @@ class SuggestionStripView(context: Context) : View(context) {
             paint.textAlign = Paint.Align.CENTER
             canvas.drawText(v.actionLabel, pill.centerX(), baseline, paint)
         }
+        if (v.closeLabel != null && !voiceClose.isEmpty) {
+            if (voiceClosePressed) {
+                paint.color = theme.specialKeyFill
+                canvas.drawCircle(voiceClose.centerX(), voiceClose.centerY(), voiceClose.width() / 2f, paint)
+            }
+            val half = (9f * density).toInt()
+            closeIcon.setBounds(voiceClose.centerX().toInt() - half, voiceClose.centerY().toInt() - half, voiceClose.centerX().toInt() + half, voiceClose.centerY().toInt() + half)
+            closeIcon.draw(canvas)
+        }
         paint.textAlign = Paint.Align.CENTER
     }
 
@@ -1295,6 +1543,8 @@ class SuggestionStripView(context: Context) : View(context) {
     override fun onDetachedFromWindow() {
         removeCallbacks(longPress)
         removeCallbacks(clipLongPress)
+        removeCallbacks(micFrame)
+        micAnimating = false
         super.onDetachedFromWindow()
     }
 
@@ -1302,22 +1552,29 @@ class SuggestionStripView(context: Context) : View(context) {
     private fun onVoiceTouch(e: MotionEvent): Boolean {
         val on = voice?.actionLabel != null && pill.contains(e.x, e.y)
         val onMic = micShown && micHit.contains(e.x, e.y)
+        val onClose = voice?.closeLabel != null && !voiceClose.isEmpty && voiceClose.contains(e.x, e.y)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                if (on != voicePillPressed || onMic != voiceMicPressed) {
+                if (on != voicePillPressed || onMic != voiceMicPressed || onClose != voiceClosePressed) {
                     voicePillPressed = on
                     voiceMicPressed = onMic
+                    voiceClosePressed = onClose
                     invalidate()
                 }
             }
             MotionEvent.ACTION_UP -> {
                 val hit = voicePillPressed && on
                 val micHitNow = voiceMicPressed && onMic
+                val closeHit = voiceClosePressed && onClose
                 voicePillPressed = false
                 voiceMicPressed = false
+                voiceClosePressed = false
                 invalidate()
                 if (hit) {
                     onVoiceAction?.invoke()
+                    performClick()
+                } else if (closeHit) {
+                    onVoiceClose?.invoke()
                     performClick()
                 } else if (micHitNow) {
                     this.onMic?.invoke()
@@ -1327,6 +1584,7 @@ class SuggestionStripView(context: Context) : View(context) {
             MotionEvent.ACTION_CANCEL -> {
                 voicePillPressed = false
                 voiceMicPressed = false
+                voiceClosePressed = false
                 invalidate()
             }
         }
@@ -1354,6 +1612,16 @@ class SuggestionStripView(context: Context) : View(context) {
         /** The width (dp) the microphone takes at the end of the row: a 48 dp tap area. */
         private const val MIC_DP = 48f
 
+        /** The stop button's frames (about 30 a second, as the mic key's halo) and its turning ring's period. */
+        private const val MIC_FRAME_MS = 33L
+        private const val SPIN_PERIOD_MS = 900L
+
+        /** Half the stop square's side, relative to the button's radius. */
+        private const val STOP_HALF = 0.3f
+
+        /** A voice level this close to nothing is silence: the ring is at rest and the frames stop. */
+        private const val MIC_REST = 0.01f
+
         /** Narrower slots than this (dp) beside the copied-text chip: two slots instead of three. */
         private const val MIN_SLOT_DP = 84f
         private const val TARGET_SLOT = 10
@@ -1373,6 +1641,10 @@ class SuggestionStripView(context: Context) : View(context) {
         private const val ID_BACK = 22
         private const val ID_MIC = 23
         private const val ID_CLIP = 24
+        private const val ID_VOICE_CLOSE = 25
+
+        /** The close button of the voice status ([VoiceStripStatus.closeLabel]): a 40 dp square. */
+        private const val CLOSE_DP = 40f
 
         /** Custom accessibility action of the copied-text chip: dismiss it (what holding it does). */
         const val ACTION_DISMISS_CLIP = 0x4B_0020

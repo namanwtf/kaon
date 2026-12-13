@@ -109,6 +109,19 @@ class KeyboardView(context: Context) : View(context) {
     /** "Faster held backspace": a gentler start that speeds up over about two seconds. Off: the pacing the key has always had. */
     var fasterBackspace = false
 
+    /**
+     * "Show a stop button while dictating" (Settings, Voice typing): while the microphone is starting or recording, the mic key
+     * shows a stop square instead of the microphone (the halo still follows the voice). Off: the key of 0.1.32.
+     */
+    var micStopGlyph = false
+        set(v) {
+            if (field != v) {
+                field = v
+                if (micKeyIndex >= 0) invalidateKey(micKeyIndex)
+                if (micPhase == DictationPhase.LISTENING) startAnimation() // a halo at rest moves again as in 0.1.32 once off
+            }
+        }
+
     var heightPercent = 100
         set(value) {
             if (field != value) {
@@ -609,8 +622,11 @@ class KeyboardView(context: Context) : View(context) {
 
     /** The voice level (0..1) while listening; the halo of the mic key follows it. */
     fun setDictationLevel(level: Float) {
-        micLevelTarget = level.coerceIn(0f, 1f)
-        if (micPhase == DictationPhase.LISTENING) startAnimation()
+        val l = level.coerceIn(0f, 1f)
+        micLevelTarget = l
+        // with the stop button (micStopGlyph), through silence the halo is at rest and no frame is drawn: only a level that
+        // moves it starts them again. Without it, every report starts the frames, as in 0.1.32.
+        if (micPhase == DictationPhase.LISTENING && (!micStopGlyph || l > MIC_REST || micLevelShown > MIC_REST)) startAnimation()
     }
 
     /** The page being shown, for plug-ins that map touches to keys. */
@@ -1319,9 +1335,10 @@ class KeyboardView(context: Context) : View(context) {
                 val r = half * 1.25f + (maxR - half * 1.25f) * level.coerceIn(0f, 1f)
                 keyPaint.color = withAlpha(theme.accentKeyText, 0.22f)
                 c.drawCircle(cx, cy, r, keyPaint)
-                drawMicIcon(c, cx, cy, half, theme.accentKeyText)
+                if (micStopGlyph) drawStopGlyph(c, cx, cy, half, theme.accentKeyText) else drawMicIcon(c, cx, cy, half, theme.accentKeyText)
             }
-            DictationPhase.CONNECTING -> drawMicIcon(c, cx, cy, half, theme.accentKeyText)
+            DictationPhase.CONNECTING ->
+                if (micStopGlyph) drawStopGlyph(c, cx, cy, half, theme.accentKeyText) else drawMicIcon(c, cx, cy, half, theme.accentKeyText)
             // the lighter keyboard: a still microphone in a still ring, not a spinner stopped mid-turn
             DictationPhase.WORKING -> if (lightMode) {
                 micArc.set(cx - half * 0.85f, cy - half * 0.85f, cx + half * 0.85f, cy + half * 0.85f)
@@ -1362,6 +1379,13 @@ class KeyboardView(context: Context) : View(context) {
             }
             DictationPhase.IDLE -> drawMicIcon(c, cx, cy, half, theme.accentKeyFill)
         }
+    }
+
+    /** The stop square of [micStopGlyph]: a rounded square about the size of the microphone's capsule, in [tint]. */
+    private fun drawStopGlyph(c: Canvas, cx: Float, cy: Float, half: Float, tint: Int) {
+        val h = half * STOP_GLYPH_HALF
+        keyPaint.color = tint
+        c.drawRoundRect(cx - h, cy - h, cx + h, cy + h, h * STOP_GLYPH_CORNER, h * STOP_GLYPH_CORNER, keyPaint)
     }
 
     private fun drawMicIcon(c: Canvas, cx: Float, cy: Float, half: Float, tint: Int) {
@@ -2363,6 +2387,13 @@ class KeyboardView(context: Context) : View(context) {
             lastMicFrameMs = now
             micLevelShown += (micLevelTarget - micLevelShown) * (dt / 90f).coerceAtMost(1f)
             micLevelTarget *= (1f - dt / 400f).coerceAtLeast(0f)
+            // with the stop button, the halo is at rest (silence): this last frame, then none until the voice moves it again
+            // (setDictationLevel); without it, the frames of 0.1.32
+            if (micStopGlyph && micLevelTarget < MIC_REST && micLevelShown < MIC_REST) {
+                invalidateKey(k)
+                micFrames++
+                return false
+            }
         }
         invalidateKey(k)
         micFrames++
@@ -2745,7 +2776,14 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Frame spacing of the mic key's halo and spinner, and the spinner's turn time. */
         private const val MIC_FRAME_MS = 33L
+
+        /** A voice level this close to nothing is silence: the halo is at rest and its frames stop. */
+        private const val MIC_REST = 0.01f
         private const val SPIN_PERIOD_MS = 900L
+
+        /** The stop square: its half side relative to the microphone icon's half size, and its corner relative to its half side. */
+        internal const val STOP_GLYPH_HALF = 0.5f
+        internal const val STOP_GLYPH_CORNER = 0.3f
 
         /** The mic key's colour for a problem, on a dark and on a light key. */
 

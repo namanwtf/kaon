@@ -388,6 +388,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         ownReady = null
         mainHandler.removeCallbacks(applyRunnable)
         dictation.release()
+        forgetHeld()
+        heldAsking = false
+        heldNoticePending = 0
+        heldNoticeShown = 0
+        mainHandler.removeCallbacks(heldNoticeOver)
+        updateKeepScreenOn()
         translateBar.release()
         swipe.release()
         provider.release()
@@ -403,7 +409,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onDestroy() {
         destroyed = true
         io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = false)
-        teardown()
+        teardown() // also lets go of the screen kept on while dictating
         super.onDestroy()
     }
 
@@ -522,6 +528,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             forgotten != null
         }
         sv.onVoiceAction = ::onVoiceAction
+        sv.onVoiceClose = ::onHeldClose
         sv.onToolbarItem = ::onToolbarItem
         sv.onToolbarToggle = {
             toolbarOpen = !toolbarOpen
@@ -570,8 +577,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             addView(pv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // and so do the editing keys (see renderEditing)
             addView(ep, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            // the microphone stops with the screen, and nothing is written while nobody looks
-            onScreenOff = { dictation.cancel() }
+            // the microphone stops with the screen, and nothing is written while nobody looks (with "Keep what I said if
+            // dictation is interrupted", what was heard still becomes text: written into the very same untouched field, or
+            // offered, see interruptDictation)
+            onScreenOff = { dictationScreenOff() }
         }
         // From Android 15 (the keyboard window is edge to edge for apps targeting 35+) keep the keys clear of the navigation
         // bar, the rounded corners and any display cutout, on every side (landscape puts the bar at the side). Before that
@@ -656,6 +665,18 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         updateSpellCheckGate()
     }
 
+    override fun onFinishInput() {
+        // the input the dictation was interrupted on is over: its words are never written by themselves into the next one
+        heldInputEnded()
+        super.onFinishInput()
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        // shown again (the phone unlocked, say) with words waiting: the strip offers them where it may
+        if (held != null || heldNoticePending != 0) commitHeld()
+    }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
@@ -666,6 +687,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         mainHandler.removeCallbacks(releaseEmoji)
         val freshInfo = info == null || info !== lastEditorInfo
         lastEditorInfo = info
+        // the user id of this field's app, read now with its editor info (a later read could be of another app bound meanwhile)
+        lastBindingUid = orElse(null) { currentInputBinding?.uid }
         profile = InputProfile.from(info)
         // A rotation, fold or unfold makes the system rebuild the keyboard window and start the input view again with
         // restarting = false, although nothing about the field changed: that is a restart, not a new field.
@@ -744,7 +767,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         )
         // a new field is a new place to write: a dictation of the old one must not land here. A restart in the same field
         // (the app re-reading its state) keeps it; a restart that changed the field's kind or id is a different field.
-        if (!restart || field != lastField) dictation.cancel()
+        // An interrupted dictation still finishing out of sight is not cancelled: its words wait for their own field (held).
+        if (!restart || field != lastField) {
+            if (dictation.finishingInBackground) dictation.dismissProblem() else dictation.cancel()
+        }
         lastField = field
         val shiftToKeep = carriedShift
         carriedShift = null
@@ -769,6 +795,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             clipOffer != null -> clipEdits = logic.edits
         }
         showClip()
+        commitHeld()
+        updateKeepScreenOn()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -777,9 +805,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         inputViewStarted = false
         InputViewEvents.note("finish finishingInput=$finishingInput", started = false)
         if (finishingInput) {
-            dictation.cancel()
+            interruptDictation()
+            heldInputEnded() // this input is over: its words are never written by themselves elsewhere
             translateBar.close()
         }
+        updateKeepScreenOn() // the screen is not kept on for a keyboard that is not on screen
         // a key still held is abandoned once this message is done, unless the same field starts again in it: an app that
         // gives its field a new connection (the system finishes the input and starts it again in one go, the keyboard staying
         // on screen) must not swallow the key the user is holding, such as a comma held for its popup
@@ -911,7 +941,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // the keyboard is gone: the swipe model and lexicon are freed after a short grace period (one timer, no polling), what
         // was learned is saved and the dictionary freed
         keyboardView?.cancelTouches()
-        dictation.cancel() // never record while the keyboard is not on screen
+        // never record while the keyboard is not on screen (what was heard may still be written, see interruptDictation)
+        interruptDictation()
+        updateKeepScreenOn()
         translateBar.release() // nor any text in the translation bar; the translation service is let go
         hideClip() // the copied text is not kept while the keyboard is hidden
         editing.hidden() // nor the undo history
@@ -985,6 +1017,23 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val light = Comfort.lightNow(prefs, kv.feedback) { mainHandler.post(applyRunnable) }
         kv.keyPreviewEnabled = prefs.keyPreview && !profile.isPassword && !light
         kv.lightMode = light
+        // "Show a stop button while dictating" (off: the mic key and the strip's mic of 0.1.32)
+        val stopButton = prefs.voiceStopButton
+        kv.micStopGlyph = stopButton
+        strip?.let {
+            it.stopButton = stopButton
+            it.lightMode = light
+        }
+        // "Keep what I said if dictation is interrupted" switched off meanwhile: nothing heard is kept any more
+        if ((held != null || heldNoticePending != 0 || heldNoticeShown != 0) && !prefs.voiceKeepInterrupted) {
+            forgetHeld()
+            heldNoticePending = 0
+            heldNoticeShown = 0
+            mainHandler.removeCallbacks(heldNoticeOver)
+            dictation.dropBackground()
+            renderDictation(dictation.ui)
+        }
+        updateKeepScreenOn()
         kv.labelSizePercent = prefs.keyLabelSize
         panel?.labelSizePercent = prefs.keyLabelSize
         kv.longPressDelayMs = prefs.longPressDelayMs.toLong()
@@ -1492,10 +1541,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /** Shows the dictation on the mic key and on the strip. */
     private fun renderDictation(ui: DictationUi) {
+        if (ui.phase == DictationPhase.CONNECTING) dictationPrivate = fieldPrivateForDictation()
         keyboardView?.setDictation(ui.phase, ui.problem)
+        strip?.micPhase = ui.phase // drawn only with "Show a stop button while dictating"
         strip?.micActive = ui.phase == DictationPhase.CONNECTING || ui.phase == DictationPhase.LISTENING || ui.phase == DictationPhase.WORKING
+        updateKeepScreenOn()
         val status = when (ui.phase) {
-            DictationPhase.IDLE -> null
+            DictationPhase.IDLE -> heldStatus() // nothing of 0.1.32: only with "Keep what I said if dictation is interrupted"
             DictationPhase.CONNECTING -> VoiceStripStatus(getString(R.string.voice_status_starting), transcript = false)
             DictationPhase.LISTENING ->
                 if (ui.partial.isNotEmpty()) VoiceStripStatus(ui.partial, transcript = true)
@@ -1518,6 +1570,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /** The pill on the strip: Kaon's own voice setup, the page the add-on is downloaded from, or the add-on's own setup screen. */
     private fun onVoiceAction() {
+        if (dictation.ui.phase == DictationPhase.IDLE) return onHeldAction()
         val problem = dictation.ui.problem ?: return
         val intent = when (problem.action) {
             DictationAction.KAON_SETUP -> {
@@ -1543,15 +1596,362 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override fun language(): String = dictationLanguage(session.language().locale, prefs.voiceAutoLanguage)
         override fun livePartials(): Boolean = prefs.voiceLiveText
         override fun insert(text: String, language: String?): Boolean = logic.insertDictation(text, language)
+        override fun insertInterrupted(text: String, language: String?): Boolean = heldFinal(text, language)
+        override fun onBackgroundChanged() = heldBackgroundChanged()
         override fun onChanged(ui: DictationUi) = renderDictation(ui)
         override fun onLevel(level: Float) {
             keyboardView?.setDictationLevel(level)
+            strip?.setMicLevel(level) // its ring follows the voice only with "Show a stop button while dictating"
         }
         override fun openVoiceSetup(problem: DictationProblem): Boolean = VoiceSetupLauncher.open(this@KaonInputMethodService, problem)
         // "Hindi (Latin to Devanagari)" writes Devanagari: its voice typing is the Devanagari Hindi of hi-IN, not Hinglish's
         override fun style(): DictationStyle = session.language().let {
             hinglishVoice.style(it.locale, Transliteration.voiceScript(it.id, it.script), prefs.voiceHindiLatin, prefs.voiceAutoLanguage)
         }
+    }
+
+    // ---- dictating: the screen kept on, and what was heard kept when the dictation is interrupted ----
+
+    /** The keyboard's window that has FLAG_KEEP_SCREEN_ON from us (see [updateKeepScreenOn]), or null. */
+    private var screenKeptOnBy: Window? = null
+
+    /** A dictation is busy and its [KEEP_SCREEN_MAX_MS] are counting (from its tap, once per dictation). */
+    private var screenOnCounting = false
+
+    /** The screen has been kept on for [KEEP_SCREEN_MAX_MS] in this dictation: not any longer. */
+    private var screenOnCapped = false
+    private val screenOnTooLong = Runnable {
+        screenOnCapped = true
+        updateKeepScreenOn()
+    }
+
+    /**
+     * "Keep the screen on while dictating" (on by default): while a dictation starts, records or turns the speech into text, and
+     * the keyboard is on screen, the keyboard's window has FLAG_KEEP_SCREEN_ON (a window flag, not a wake lock: Android drops it
+     * with the window, and it keeps nothing awake once the screen is off), for [KEEP_SCREEN_MAX_MS] at most per dictation (a
+     * keyboard hidden and shown again does not start the count again). Cleared at once when the dictation leaves those states,
+     * the input view finishes or hides, and when the keyboard ends. Off: the flag is never touched, as in 0.1.32. Called on
+     * every change of the dictation, the input view or the settings; cheap.
+     */
+    private fun updateKeepScreenOn() {
+        val busy = !destroyed && dictation.ui.busy
+        // the count runs only with the switch on: off, nothing at all is posted (the keyboard of 0.1.32)
+        val counting = busy && prefs.voiceKeepScreenOn
+        if (counting != screenOnCounting) {
+            screenOnCounting = counting
+            screenOnCapped = false
+            mainHandler.removeCallbacks(screenOnTooLong)
+            if (counting) mainHandler.postDelayed(screenOnTooLong, KEEP_SCREEN_MAX_MS)
+        }
+        val want = busy && inputViewStarted && !screenOnCapped && prefs.voiceKeepScreenOn
+        val win = if (want) window?.window else null
+        val was = screenKeptOnBy
+        if (win === was) return
+        was?.let { swallow { it.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } }
+        win?.let { swallow { it.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } }
+        screenKeptOnBy = win
+    }
+
+    /** The three minutes of [KEEP_SCREEN_MAX_MS] are counting (tests: never with the switch off). */
+    internal val countingScreenOn: Boolean get() = screenOnCounting
+
+    /** The screen is kept on for this dictation now (tests). */
+    internal val keepingScreenOn: Boolean get() = screenKeptOnBy != null
+
+    /**
+     * A dictation that was interrupted ("Keep what I said if dictation is interrupted") and where it was: the input connection
+     * it was on ([connection]; let go of, and [connectionGone], once that input finished or the keyboard has edited since, when
+     * it can no longer be written into by itself), the edits the keyboard had made by then ([edits], [InputLogic.edits]), the
+     * selection ([selStart], [selEnd]), the app ([pkg]) and its user id ([uid], as Android gave it when that field started), and
+     * whether its field was private ([sourcePrivate]: incognito by the app's flag or Kaon's switch, no suggestions, or one that
+     * takes no dictation). [text]: its words, once they are text and were not written yet. Memory only.
+     */
+    private class HeldDictation(
+        var connection: android.view.inputmethod.InputConnection?,
+        val edits: Long,
+        val selStart: Int,
+        val selEnd: Int,
+        val pkg: String?,
+        val uid: Int?,
+        val sourcePrivate: Boolean,
+    ) {
+        var connectionGone = false
+        var text: String? = null
+        var language: String? = null
+    }
+
+    private var held: HeldDictation? = null
+
+    /** The field the running dictation started in was private ([fieldPrivateForDictation]), noted when it started. */
+    private var dictationPrivate = false
+
+    /** Incognito (the app's flag or Kaon's switch), no suggestions, or a field that takes no dictation. */
+    private fun fieldPrivateForDictation(): Boolean = !profile.allowsDictation || !InputLogic.learnsIn(profile, prefs.incognitoForce)
+
+    /** The user id of the app whose field the keyboard is in, read when that field's input view started; null: unknown. */
+    private var lastBindingUid: Int? = null
+
+    /** The offer on the strip was put away (by typing, or the screen going off); it comes back when a field starts. */
+    private var heldOfferPutAway = false
+
+    /** The edits when the offer was last shown: typing since puts it away. */
+    private var heldOfferEdits = -1L
+
+    /** The words shown in the offer now (they are announced once). */
+    private var heldOfferShown: String? = null
+
+    /** The mic was tapped while an interrupted dictation is still finishing: the strip asks whether to drop it or wait. */
+    private var heldAsking = false
+
+    /**
+     * Words were dropped (after [HELD_KEEP_MS], or from a private field they could not go back into): the strip says so, with
+     * [heldNoticeShown] (a string resource), the next time it is on screen. 0: nothing to say.
+     */
+    private var heldNoticePending = 0
+    private var heldNoticeShown = 0
+    private val heldNoticeOver = Runnable {
+        heldNoticeShown = 0
+        renderDictation(dictation.ui)
+    }
+
+    /** What was heard is not kept longer than [HELD_KEEP_MS]; words that were never written are said to be dropped. */
+    private val heldTooLong = Runnable {
+        val hadWords = held?.text != null
+        forgetHeld()
+        dictation.dropBackground()
+        if (hadWords) noteHeldDropped(R.string.voice_held_expired)
+        renderDictation(dictation.ui)
+    }
+
+    /**
+     * The screen went off, the keyboard is hidden or the field is finishing while a dictation may be running. Off ("Keep what
+     * I said if dictation is interrupted"): the dictation is cancelled, everything heard thrown away, as in 0.1.32. On: while it
+     * records or turns speech into text, the microphone stops and the words heard go on to be text, out of sight, and where it
+     * happened is noted ([HeldDictation]); see [heldFinal] for where they may go. Starting (nothing heard yet), or a problem
+     * shown: cancelled, as before.
+     */
+    private fun interruptDictation() {
+        if (!prefs.voiceKeepInterrupted) {
+            dictation.cancel()
+            return
+        }
+        val phase = dictation.ui.phase
+        if (phase == DictationPhase.LISTENING || phase == DictationPhase.WORKING) {
+            // one dictation is kept at a time: a newer one takes the place of words still waiting
+            forgetHeld()
+            heldAsking = false
+            held = HeldDictation(
+                currentInputConnection, logic.edits, lastSelStart, lastSelEnd, lastEditorInfo?.packageName, lastBindingUid,
+                // private when it started or now (the input view may already be finishing: the field's profile, not the editor)
+                sourcePrivate = dictationPrivate || fieldPrivateForDictation(),
+            )
+            mainHandler.postDelayed(heldTooLong, HELD_KEEP_MS)
+        }
+        dictation.interrupt()
+    }
+
+    /** The screen went off: the dictation is interrupted, and no offer stays drawn over the lock screen. */
+    private fun dictationScreenOff() {
+        interruptDictation()
+        if (held != null && heldOfferShown != null) {
+            heldOfferPutAway = true // back when a field starts or the keyboard is shown again, once the phone is unlocked
+            renderDictation(dictation.ui)
+        }
+    }
+
+    /**
+     * The words may be written without asking: the keyboard is on screen on the very input connection the dictation was
+     * interrupted on (that input has not finished since), the keyboard has made no edit there since, and the selection is where
+     * it was. Screen off and on with the keyboard up, or the keyboard hidden and shown again in the same field, are such cases;
+     * a field that only looks the same (another chat's empty box of the same app) is not.
+     */
+    private fun heldUntouched(h: HeldDictation): Boolean =
+        inputViewStarted && !h.connectionGone && h.connection != null && currentInputConnection === h.connection &&
+            logic.edits == h.edits && lastSelStart == h.selStart && lastSelEnd == h.selEnd && logic.dictationAllowed
+
+    /**
+     * [h] can no longer be written by itself ([heldUntouched] can never hold again: its input finished, or the keyboard edited
+     * since): its connection is let go of, and words from a private field are dropped (they are never offered elsewhere), with
+     * a notice. True if it was dropped.
+     */
+    private fun heldStale(h: HeldDictation): Boolean {
+        if (!h.connectionGone && logic.edits == h.edits) return false
+        h.connectionGone = true
+        h.connection = null
+        if (!h.sourcePrivate) return false
+        // still being turned into text: dropped when it arrives (heldFinal)
+        if (h.text == null) return false
+        forgetHeld()
+        noteHeldDropped(R.string.voice_held_private_dropped)
+        renderDictation(dictation.ui)
+        return true
+    }
+
+    /**
+     * The words may be offered here ("Insert what you said" on the strip, a tap writes them): words from a field that was not
+     * private, offered in a field of the same app and the same user (both user ids known, and equal) that dictation may write in
+     * and that learns (never a password, incognito or no-suggestions field), the phone unlocked, and the offer not put away.
+     */
+    private fun heldOfferHere(h: HeldDictation): Boolean {
+        if (h.text == null || h.sourcePrivate || !inputViewStarted || searching || beforeUnlock || heldOfferPutAway) return false
+        if (h.pkg == null || lastEditorInfo?.packageName != h.pkg) return false
+        val uid = lastBindingUid
+        if (h.uid == null || uid == null || uid != h.uid) return false
+        if (!logic.dictationAllowed || !InputLogic.learnsIn(profile, prefs.incognitoForce)) return false
+        return !screenLocked()
+    }
+
+    private fun screenLocked(): Boolean {
+        val k = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager ?: return false
+        return orElse(true) { k.isKeyguardLocked || k.isDeviceLocked }
+    }
+
+    /** The words of an interrupted dictation are text now: written if [heldUntouched], otherwise kept to be offered. */
+    private fun heldFinal(text: String, language: String?): Boolean {
+        val h = held ?: return false
+        h.text = text
+        h.language = language
+        when {
+            heldUntouched(h) -> writeHeld(h)
+            heldStale(h) -> {}
+            else -> renderDictation(dictation.ui)
+        }
+        return true
+    }
+
+    /**
+     * Writes [h]'s words into the current field (the same checks as any dictation: never a password field), learned only where
+     * both the field they came from and this one learn.
+     */
+    private fun writeHeld(h: HeldDictation) {
+        val text = h.text ?: return
+        forgetHeld()
+        val written = logic.dictationAllowed && logic.insertDictation(text, h.language, learn = !h.sourcePrivate)
+        renderDictation(dictation.ui)
+        refreshUndo()
+        if (written) strip?.announceForAccessibility(getString(R.string.voice_held_inserted))
+    }
+
+    /** A field started: the waiting words go in if [heldUntouched], or are offered, or a dropped one is said to be. */
+    private fun commitHeld() {
+        heldOfferPutAway = false
+        val noticed = heldNoticePending != 0 && inputViewStarted
+        showHeldNotice()
+        val h = held
+        if (h == null) {
+            if (noticed) renderDictation(dictation.ui)
+            return
+        }
+        if (h.text == null && !dictation.finishingInBackground) {
+            forgetHeld() // it ended without words
+        } else if (h.text != null && heldUntouched(h)) {
+            return writeHeld(h)
+        } else if (inputViewStarted && currentInputConnection !== h.connection) {
+            h.connectionGone = true // another connection is the current one: the old one is over
+        }
+        if (heldStale(h)) return
+        renderDictation(dictation.ui)
+    }
+
+    /** The input [held] was interrupted on is over. */
+    private fun heldInputEnded() {
+        val h = held ?: return
+        h.connectionGone = true
+        heldStale(h)
+    }
+
+    /** The interrupted dictation started or stopped finishing out of sight. */
+    private fun heldBackgroundChanged() {
+        if (!dictation.finishingInBackground) {
+            heldAsking = false
+            if (held?.text == null) forgetHeld() // it ended without words (or was dropped)
+        }
+        renderDictation(dictation.ui)
+    }
+
+    /** Words were dropped: the strip says [message] now, or the next time the keyboard is on screen. */
+    private fun noteHeldDropped(message: Int) {
+        heldNoticePending = message
+        showHeldNotice()
+    }
+
+    private fun showHeldNotice() {
+        if (!inputViewStarted || heldNoticePending == 0) return // said when the keyboard is next on screen
+        heldNoticeShown = heldNoticePending
+        heldNoticePending = 0
+        mainHandler.removeCallbacks(heldNoticeOver)
+        mainHandler.postDelayed(heldNoticeOver, HELD_EXPIRED_SHOWN_MS)
+    }
+
+    /**
+     * What the strip says while no dictation is shown, with "Keep what I said if dictation is interrupted": that waiting words
+     * were dropped, that an interrupted dictation is still finishing (and, after a tap on the mic, whether to drop it or wait),
+     * or the offer to insert its words here. Null otherwise, and always with the switch off (the strip of 0.1.32).
+     */
+    private fun heldStatus(): VoiceStripStatus? {
+        val h = held
+        val offer = if (h != null && heldNoticeShown == 0 && !dictation.finishingInBackground && heldOfferHere(h)) h.text else null
+        if (offer == null) heldOfferShown = null
+        return when {
+            !inputViewStarted -> null
+            heldNoticeShown != 0 -> VoiceStripStatus(getString(heldNoticeShown), transcript = false)
+            dictation.finishingInBackground && h != null && heldAsking -> VoiceStripStatus(
+                getString(R.string.voice_held_ask), transcript = false,
+                actionLabel = getString(R.string.voice_held_drop_and_start), closeLabel = getString(R.string.voice_held_wait),
+            )
+            dictation.finishingInBackground && h != null -> VoiceStripStatus(getString(R.string.voice_held_finishing), transcript = false)
+            offer != null -> {
+                val preview = if (offer.length > HELD_PREVIEW_CHARS) offer.take(HELD_PREVIEW_CHARS).trimEnd() + "…" else offer
+                if (heldOfferShown != offer) {
+                    heldOfferShown = offer
+                    heldOfferEdits = logic.edits
+                    strip?.announceForAccessibility(getString(R.string.voice_held_ready, preview))
+                }
+                // shown as a transcript: the words are not read out by the strip again (the line above said them once)
+                VoiceStripStatus(
+                    getString(R.string.voice_held_preview, preview), transcript = true,
+                    actionLabel = getString(R.string.voice_held_insert), closeLabel = getString(R.string.voice_held_dismiss),
+                )
+            }
+            else -> null
+        }
+    }
+
+    /** The pill of [heldStatus]: drop the dictation still finishing and start a new one, or insert the offered words here. */
+    private fun onHeldAction() {
+        val h = held ?: return
+        if (dictation.finishingInBackground && heldAsking) {
+            heldAsking = false
+            forgetHeld()
+            dictation.dropBackground()
+            dictation.onMicTapped()
+            return
+        }
+        if (h.text != null && heldOfferHere(h)) writeHeld(h)
+    }
+
+    /** The close button of [heldStatus]: keep waiting for the dictation still finishing, or drop the offered words. */
+    private fun onHeldClose() {
+        if (dictation.finishingInBackground && heldAsking) heldAsking = false else forgetHeld()
+        renderDictation(dictation.ui)
+    }
+
+    /**
+     * After every edit: words that can no longer be written by themselves let go of their connection (and from a private field
+     * are dropped), and typing while the words are offered puts the offer away (until a field starts again).
+     */
+    private fun heldTyped() {
+        val h = held ?: return
+        if (heldStale(h)) return
+        if (heldOfferShown == null || logic.edits == heldOfferEdits) return
+        heldOfferPutAway = true
+        renderDictation(dictation.ui)
+    }
+
+    private fun forgetHeld() {
+        held = null
+        heldOfferShown = null
+        mainHandler.removeCallbacks(heldTooLong)
     }
 
     /** Voice typing on the Hinglish layout in Latin letters (its word table is read only at its first such dictation). */
@@ -1570,6 +1970,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onMic() {
         if (beforeUnlock) return // no voice typing before the first unlock (no mic is shown then either)
         if (searching) return // the keys write the emoji search while it is open, and a transcript must not land in the field
+        if (dictation.finishingInBackground && held != null) {
+            // an interrupted dictation is still finishing: a new one would throw its words away, so the strip asks first
+            heldAsking = true
+            renderDictation(dictation.ui)
+            return
+        }
         dictation.onMicTapped()
     }
 
@@ -1985,6 +2391,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** Looks at what can be undone and shows, moves or removes the chip; one timer for the next change, and none while nothing is offered. */
     private fun refreshUndo() {
         if (clipOffer != null && logic.edits != clipEdits) hideClip() // something was typed: the offer is over
+        heldTyped() // and the words of an interrupted dictation are put away for now
         refreshToolbar()
         if (editing.panelOpen) renderEditing()
         val sv = strip ?: return
@@ -2189,6 +2596,22 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         /** How long the emoji data stays in memory after the keyboard hides (as for the swipe model). */
         const val EMOJI_GRACE_MS = 45_000L
+
+        /**
+         * The most the screen is kept on for one dictation ("Keep the screen on while dictating"), counted from its tap however
+         * often the keyboard hides and comes back: a dictation records 60 s at most and its text takes seconds, so this is only
+         * a safety net against an engine that stops answering.
+         */
+        const val KEEP_SCREEN_MAX_MS = 180_000L
+
+        /** How long the words of an interrupted dictation wait in memory to be written or offered ("Insert what you said"). */
+        const val HELD_KEEP_MS = 5 * 60_000L
+
+        /** How long the strip says that the words of an interrupted dictation were dropped after [HELD_KEEP_MS]. */
+        const val HELD_EXPIRED_SHOWN_MS = 4_000L
+
+        /** The most characters of the offered words shown on the strip ("Insert what you said"). */
+        const val HELD_PREVIEW_CHARS = 40
 
         /** How long after announcing a language to the system its answers are not read as a choice made in the picker. */
         private const val ANNOUNCE_WINDOW_MS = 1500L

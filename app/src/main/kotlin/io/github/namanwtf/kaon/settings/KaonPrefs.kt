@@ -499,6 +499,29 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val TRANSLATE_BUTTON = "translate_button"
 
+        /**
+         * Boolean (after 0.1.32). "Keep the screen on while dictating" (Settings, Voice typing): from the tap until the text is
+         * written (starting, recording, turning the speech into text), the keyboard's window asks Android to keep the screen on
+         * (`FLAG_KEEP_SCREEN_ON`, never a wake lock), for 3 minutes at most. Off: the screen turns off when the phone's timeout
+         * says, as in 0.1.32.
+         */
+        const val VOICE_KEEP_SCREEN_ON = "voice_keep_screen_on"
+
+        /**
+         * Boolean (after 0.1.32). "Show a stop button while dictating": while the microphone starts and records, the strip's mic
+         * and the mic key show a stop square (the strip's with a ring that follows the voice), and a turning ring while the
+         * speech becomes text. Off: the strip's mic is only drawn filled and the key shows the microphone, as in 0.1.32.
+         */
+        const val VOICE_STOP_BUTTON = "voice_stop_button"
+
+        /**
+         * Boolean (after 0.1.32). "Keep what I said if dictation is interrupted": when the screen goes off, the keyboard is
+         * hidden or the field is left while the microphone records, it stops and what was heard is still turned into text and
+         * written into the field the dictation started in, then or when that field comes back (within 5 minutes; kept in memory
+         * only). Off: everything heard is thrown away, as in 0.1.32.
+         */
+        const val VOICE_KEEP_INTERRUPTED = "voice_keep_interrupted"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -534,6 +557,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             WORK_BEFORE_UNLOCK,
             SPELL_ACCEPT_LEARNED,
             TRANSLATE_BUTTON,
+            VOICE_KEEP_SCREEN_ON, VOICE_STOP_BUTTON, VOICE_KEEP_INTERRUPTED,
         )
     }
 
@@ -715,6 +739,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Off: apps using the spell checker cannot tell which words the user taught Kaon. */
         const val SPELL_ACCEPT_LEARNED = false
         const val TRANSLATE_BUTTON = true
+
+        const val VOICE_KEEP_SCREEN_ON = true
+        const val VOICE_STOP_BUTTON = true
+        const val VOICE_KEEP_INTERRUPTED = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1128,6 +1156,21 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var translateButton: Boolean
         get() = prefs.getBoolean(Keys.TRANSLATE_BUTTON, Defaults.TRANSLATE_BUTTON)
         set(v) = put(Keys.TRANSLATE_BUTTON, v)
+
+    /** "Keep the screen on while dictating" ([Keys.VOICE_KEEP_SCREEN_ON]). */
+    var voiceKeepScreenOn: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_KEEP_SCREEN_ON, Defaults.VOICE_KEEP_SCREEN_ON)
+        set(v) = put(Keys.VOICE_KEEP_SCREEN_ON, v)
+
+    /** "Show a stop button while dictating" ([Keys.VOICE_STOP_BUTTON]). */
+    var voiceStopButton: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_STOP_BUTTON, Defaults.VOICE_STOP_BUTTON)
+        set(v) = put(Keys.VOICE_STOP_BUTTON, v)
+
+    /** "Keep what I said if dictation is interrupted" ([Keys.VOICE_KEEP_INTERRUPTED]). */
+    var voiceKeepInterrupted: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_KEEP_INTERRUPTED, Defaults.VOICE_KEEP_INTERRUPTED)
+        set(v) = put(Keys.VOICE_KEEP_INTERRUPTED, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the
