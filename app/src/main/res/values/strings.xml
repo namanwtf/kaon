@@ -72,6 +72,7 @@
     <string name="voice_held_ready">What you said is ready: %1$s. Insert what you said, or drop it.</string>
     <string name="voice_held_inserted">Inserted what you said.</string>
     <string name="voice_held_expired">What you said was dropped after 5 minutes.</string>
+    <string name="voice_held_private_dropped">What you said in a private field was dropped: it goes back only into that field.</string>
     <string name="subtype_en_us">English (US)</string>
     <string name="subtype_en_dvorak">English (Dvorak)</string>
     <string name="subtype_de">Deutsch</string>

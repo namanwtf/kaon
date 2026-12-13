@@ -153,10 +153,12 @@ class VoiceWhileDictatingServiceTest {
         pkg: String = "some.app",
         fresh: Boolean = false,
         imeOptions: Int = 0,
+        uid: Int? = APP_UID,
     ): EditorInfo {
         if (fresh) boxes.remove(fieldId)
         val box = boxes.getOrPut(fieldId) { BaseInputConnection(root, true) }
         connect(box)
+        bind(uid)
         val e = box.editable!!
         val info = EditorInfo().apply {
             this.inputType = inputType
@@ -172,6 +174,23 @@ class VoiceWhileDictatingServiceTest {
     }
 
     private fun text(fieldId: Int = 1) = boxes[fieldId]!!.editable.toString()
+
+    /** The app the keyboard is bound to (InputMethodService.getCurrentInputBinding), with its user id; null: none known. */
+    private fun bind(uid: Int?) {
+        val binding = uid?.let { android.view.inputmethod.InputBinding(null, null, it, 1234) }
+        var c: Class<*>? = service.javaClass
+        while (c != null) {
+            for (f in c.declaredFields) {
+                if (f.name == "mInputBinding" && f.type == android.view.inputmethod.InputBinding::class.java) {
+                    f.isAccessible = true
+                    f.set(service, binding)
+                    return
+                }
+            }
+            c = c.superclass
+        }
+        error("no mInputBinding field to set")
+    }
 
     private fun letter(c: String) = io.github.namanwtf.kaon.keyboard.KeyDef(
         io.github.namanwtf.kaon.keyboard.KeyType.LETTER, c, c, c.uppercase(), c.uppercase(), emptyList(), emptyList(), 1f,
@@ -292,6 +311,7 @@ class VoiceWhileDictatingServiceTest {
         service.onMic()
         idle()
         assertFalse(screenFlag())
+        assertFalse(service.countingScreenOn, "not even the three-minute timer is posted")
         addon.send(VoiceProtocol.EVT_READY)
         idle()
         assertFalse(screenFlag())
@@ -526,6 +546,149 @@ class VoiceWhileDictatingServiceTest {
         assertEquals("", text(4))
     }
 
+    /** What was learned from dictations and typing (the provider's commits). */
+    private val learned = ArrayList<String>()
+
+    private fun learning() {
+        SuggestionProviders.factory = {
+            object : SuggestionProvider by StubSuggestionProvider() {
+                override fun onWordCommitted(word: String, previousWord: String?, languageId: String) { learned += word }
+            }
+        }
+    }
+
+    private val privateDropped get() = app.getString(io.github.namanwtf.kaon.R.string.voice_held_private_dropped)
+
+    @Test
+    fun wordsFromAnIncognitoFieldAreNeverOfferedInANormalOneAndAreDroppedWithANotice() {
+        // Chrome: an incognito tab (no personalised learning), then a normal tab of the same app
+        learning()
+        startService()
+        open(fieldId = 1, imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        listen()
+        service.onFinishInputView(true)
+        open(fieldId = 2, fresh = true)
+        final("Incognito words.")
+        assertEquals("", text(2))
+        assertEquals(privateDropped, strip.voice?.text, "not offered: dropped, and said so")
+        assertNull(offer())
+        idleFor(KaonInputMethodService.HELD_EXPIRED_SHOWN_MS + 100)
+        assertNull(strip.voice)
+        service.onFinishInputView(true)
+        open(fieldId = 1, imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        assertEquals("", text(1), "gone: not written into a new connection of its own field either")
+        assertTrue(learned.none { it.lowercase() in setOf("incognito", "words") }, "never learned: $learned")
+    }
+
+    @Test
+    fun wordsFromAPrivateFieldStillGoBackIntoTheirOwnUntouchedFieldUnlearned() {
+        learning()
+        startService()
+        val info = open(imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        listen()
+        hide()
+        final("Secret plan.")
+        service.onStartInputView(info, false)
+        idle()
+        assertEquals("Secret plan. ", text(), "the very same connection, untouched: written")
+        assertTrue(learned.isEmpty(), "and never learned: $learned")
+    }
+
+    @Test
+    fun wordsFromANoSuggestionsFieldAreNeverOffered() {
+        startService()
+        open(fieldId = 1, inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        listen()
+        hide()
+        service.onFinishInput() // the field loses the input while the keyboard is away
+        final("Code 1234.")
+        open(fieldId = 2)
+        assertEquals("", text(2))
+        assertEquals(privateDropped, strip.voice?.text, "said once the keyboard is back")
+        assertNull(offer())
+    }
+
+    @Test
+    fun wordsSpokenWithKaonsIncognitoSwitchOnStayPrivateAfterItIsSwitchedOff() {
+        learning()
+        KaonPrefs.from(app).incognitoForce = true
+        startService()
+        open(fieldId = 1)
+        listen()
+        hide()
+        final("Switch was on.")
+        KaonPrefs.from(app).incognitoForce = false
+        idle()
+        // another field of the same app, now a learning one: nothing offered
+        service.onFinishInput()
+        open(fieldId = 2)
+        assertEquals("", text(2))
+        assertNull(offer())
+        assertEquals(privateDropped, strip.voice?.text)
+        assertTrue(learned.none { it.lowercase() in setOf("switch", "was", "on") }, "$learned")
+
+        // and in its own untouched field it goes back, still not learned although the switch is off now
+        KaonPrefs.from(app).incognitoForce = true
+        idle()
+        service.onFinishInputView(true)
+        val again = open(fieldId = 3)
+        listen()
+        hide()
+        final("Still private.")
+        KaonPrefs.from(app).incognitoForce = false
+        idle()
+        service.onStartInputView(again, false)
+        idle()
+        assertEquals("Still private. ", text(3))
+        assertTrue(learned.none { it.lowercase() in setOf("still", "private") }, "$learned")
+    }
+
+    @Test
+    fun anUnknownOrDifferentUserIdGetsNoOffer() {
+        startService()
+        open(fieldId = 1, uid = APP_UID)
+        listen()
+        service.onFinishInputView(true)
+        open(fieldId = 2, uid = WORK_UID) // the work profile's copy of the same app
+        final("Personal words.")
+        assertNull(offer(), "another user")
+        service.onFinishInputView(true)
+        open(fieldId = 3, uid = null)
+        assertNull(offer(), "an unknown user is not the same user")
+        service.onFinishInputView(true)
+        open(fieldId = 4, uid = APP_UID)
+        assertTrue(offer() != null, "the same user again")
+
+        // the uid is the one read when the field started, not whoever is bound at the interruption
+        service.onFinishInputView(true)
+        tapClose()
+        open(fieldId = 5, uid = null)
+        listen()
+        bind(APP_UID) // another client bound meanwhile (split screen)
+        service.onFinishInputView(true)
+        open(fieldId = 6, uid = APP_UID)
+        final("Unknown source.")
+        assertNull(offer(), "the source's own user id was unknown")
+    }
+
+    @Test
+    fun theScreenGoingOffTakesTheOfferOffTheStrip() {
+        startService()
+        open(fieldId = 1)
+        listen()
+        service.onFinishInputView(true)
+        val info = open(fieldId = 2)
+        final("Not over the lock screen.")
+        assertTrue(offer() != null)
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(false)
+        (root as BigScreenFrame).onScreenStateChanged(View.SCREEN_STATE_OFF)
+        idleFor(BigScreenFrame.SCREEN_OFF_CONFIRM_MS)
+        assertNull(strip.voice, "no preview stays drawn while the screen is off")
+        service.onStartInputView(info, true) // unlocked, the field back
+        idle()
+        assertTrue(offer() != null)
+    }
+
     @Test
     fun becomingUnlockedKeepsTheWordsAndTheRules() {
         startService()
@@ -669,5 +832,11 @@ class VoiceWhileDictatingServiceTest {
         service.onStartInputView(info, false)
         idle()
         assertTrue(learned.containsAll(listOf("plain", "words")), "the same as a dictation that was not interrupted: $learned")
+    }
+
+    private companion object {
+        /** The user id of the app's fields (user 0), and of its work-profile copy (user 10). */
+        const val APP_UID = 10_123
+        const val WORK_UID = 1_010_123
     }
 }

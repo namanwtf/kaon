@@ -118,6 +118,7 @@ class KeyboardView(context: Context) : View(context) {
             if (field != v) {
                 field = v
                 if (micKeyIndex >= 0) invalidateKey(micKeyIndex)
+                if (micPhase == DictationPhase.LISTENING) startAnimation() // a halo at rest moves again as in 0.1.32 once off
             }
         }
 
@@ -623,8 +624,9 @@ class KeyboardView(context: Context) : View(context) {
     fun setDictationLevel(level: Float) {
         val l = level.coerceIn(0f, 1f)
         micLevelTarget = l
-        // through silence the halo is at rest and no frame is drawn: only a level that moves it starts them again
-        if (micPhase == DictationPhase.LISTENING && (l > MIC_REST || micLevelShown > MIC_REST)) startAnimation()
+        // with the stop button (micStopGlyph), through silence the halo is at rest and no frame is drawn: only a level that
+        // moves it starts them again. Without it, every report starts the frames, as in 0.1.32.
+        if (micPhase == DictationPhase.LISTENING && (!micStopGlyph || l > MIC_REST || micLevelShown > MIC_REST)) startAnimation()
     }
 
     /** The page being shown, for plug-ins that map touches to keys. */
@@ -2385,8 +2387,9 @@ class KeyboardView(context: Context) : View(context) {
             lastMicFrameMs = now
             micLevelShown += (micLevelTarget - micLevelShown) * (dt / 90f).coerceAtMost(1f)
             micLevelTarget *= (1f - dt / 400f).coerceAtLeast(0f)
-            // the halo is at rest (silence): this last frame, then none until the voice moves it again (setDictationLevel)
-            if (micLevelTarget < MIC_REST && micLevelShown < MIC_REST) {
+            // with the stop button, the halo is at rest (silence): this last frame, then none until the voice moves it again
+            // (setDictationLevel); without it, the frames of 0.1.32
+            if (micStopGlyph && micLevelTarget < MIC_REST && micLevelShown < MIC_REST) {
                 invalidateKey(k)
                 micFrames++
                 return false

@@ -238,10 +238,25 @@ class VoiceKeyTest {
     }
 
     @Test
+    fun withTheStopButtonOffTheHaloKeepsTheFramesOf0132ThroughSilence() {
+        val view = attached()
+        val looper = shadowOf(Looper.getMainLooper())
+        looper.idle()
+        assertFalse(view.micStopGlyph)
+        view.setDictation(DictationPhase.LISTENING, null)
+        view.setDictationLevel(0.6f)
+        looper.idleFor(Duration.ofMillis(3300))
+        val quiet = view.micFrames
+        looper.idleFor(Duration.ofMillis(1000))
+        assertTrue(view.micFrames - quiet in 20..40, "about 30 frames a second all along, as in 0.1.32: ${view.micFrames - quiet}")
+    }
+
+    @Test
     fun throughSilenceTheHaloRestsAndNoFrameIsDrawn() {
         val view = attached()
         val looper = shadowOf(Looper.getMainLooper())
         looper.idle()
+        view.micStopGlyph = true // "Show a stop button while dictating"
         view.setDictation(DictationPhase.LISTENING, null)
         view.setDictationLevel(0.6f)
         looper.idleFor(Duration.ofMillis(300))
@@ -249,7 +264,7 @@ class VoiceKeyTest {
         looper.idleFor(Duration.ofMillis(3000)) // no new report: the level fades to silence
         val rest = view.micFrames
         looper.idleFor(Duration.ofMillis(2000))
-        assertEquals(rest, view.micFrames, "at rest: no frame (after 0.1.32; the halo looks the same)")
+        assertEquals(rest, view.micFrames, "at rest: no frame (with the stop button; the halo looks the same)")
         repeat(20) { view.setDictationLevel(0.002f) }
         looper.idleFor(Duration.ofMillis(1000))
         assertEquals(rest, view.micFrames, "silence reported does not wake it")

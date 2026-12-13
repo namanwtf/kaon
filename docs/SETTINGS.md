@@ -354,8 +354,9 @@ The message says how many settings were restored and how many entries of the fil
 | Keep what I said if dictation is interrupted | Voice typing, after Keep the screen on (`voice.keep_interrupted`) | `voice_keep_interrupted` | on | off: the screen going off, the keyboard hiding or the field finishing cancels the dictation and throws away what was heard, as in 0.1.32 |
 
 - What each does, the limits (3 minutes of screen at most per dictation; words kept in memory 5 minutes, written by
-  themselves only into the very same untouched field, otherwise offered as "Insert what you said" in the same app, never in
-  password, incognito or no-suggestions fields nor over the lock screen) and what only a phone can confirm:
+  themselves only into the very same untouched field, otherwise offered as "Insert what you said" in the same app and user,
+  never in password, incognito or no-suggestions fields nor over the lock screen; words from such a private field are never
+  offered and never learned) and what only a phone can confirm:
   [VOICE.md](VOICE.md), "While dictating". The screen is kept on with a window flag,
   never a wake lock; the background page's "No wake locks" sentence says so (`ui_bg_never_wake_lock`).
 - Shown only where voice typing is offered (`Available.VOICE_ADDON`, like the other voice rows). New keys with nothing to
