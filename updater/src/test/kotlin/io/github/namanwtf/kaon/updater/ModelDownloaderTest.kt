@@ -48,10 +48,12 @@ class ModelDownloaderTest {
             val bytes = files[name] ?: return reply(404, ByteArray(0))
             val range = headers["Range"]
             if (range != null && !ignoreRange) {
-                val from = range.removePrefix("bytes=").removeSuffix("-").toInt()
+                val spec = range.removePrefix("bytes=")
+                val from = spec.substringBefore('-').toInt()
+                val to = spec.substringAfter('-').toIntOrNull()?.coerceAtMost(bytes.size - 1) ?: (bytes.size - 1)
                 if (from >= bytes.size) return reply(416, ByteArray(0))
                 val said = from + rangeStartOffset
-                return reply(206, bytes.copyOfRange(from, bytes.size), mapOf("Content-Range" to "bytes $said-${bytes.size - 1}/${if (noLength) "*" else bytes.size}"))
+                return reply(206, bytes.copyOfRange(from, to + 1), mapOf("Content-Range" to "bytes $said-$to/${if (noLength) "*" else bytes.size}"))
             }
             return reply(200, bytes)
         }
@@ -263,6 +265,32 @@ class ModelDownloaderTest {
         assertEquals(emptyList(), names(), "neither the foreign part nor a final file stays")
         downloader().download(CancelToken())
         assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech))
+    }
+
+    @Test
+    fun aProbeAsksForOneByteOfTheFirstMissingFileAndWritesNothing() {
+        downloader().probe(CancelToken())
+        assertEquals(VoiceModelSource.url(VoiceModelSource.SPEECH), http.requests.first().first)
+        assertEquals("bytes=0-0", http.requests.last().second["Range"], "only the first byte is asked for, through the redirect")
+        assertTrue(http.requests.last().first.startsWith(cdn))
+        assertEquals(emptyList(), names(), "nothing is written")
+    }
+
+    @Test
+    fun aProbeOfAFileThatIsNotThereFailsAsADownloadWould() {
+        http.files.remove(VoiceModelSource.SPEECH)
+        val e = assertFailsWith<UpdateException> { downloader().probe(CancelToken()) }
+        assertEquals(ErrorKind.HTTP, e.error.kind)
+        assertEquals("404", e.error.detail)
+        assertEquals(emptyList(), names())
+    }
+
+    @Test
+    fun aProbeWithNothingMissingMakesNoRequest() {
+        downloader().download(CancelToken())
+        http.requests.clear()
+        downloader().probe(CancelToken())
+        assertTrue(http.requests.isEmpty())
     }
 
     @Test

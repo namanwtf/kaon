@@ -82,15 +82,17 @@ workflow (`.github/workflows/publish-downloads.yml`):
 
 The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
 
-* **build** (`contents: read`, and the token is not even kept in git's config) checks out `main` and runs the prepare script
+* **build** (`contents: read`, and the token is not even kept in git's config; its output, the tag, reaches the next job's
+  scripts only through an environment variable) checks out `main` and runs the prepare script
   without `--run`: `tools/translate/publish_models.sh` (the 66 model files, fetched from Mozilla's bucket on
   storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository)
   or `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK). Each checks every file against the pins
   compiled into the app; `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
   the release's notes and licences, and the folder is handed on as an artifact.
-* **publish** (`contents: write`) runs nothing the build made: it checks out `main` again, downloads the artifact, checks every
-  file once more against the pins of the catalog it checked out (`downloads.py check` and `verify`), stops if the release
-  exists, creates it with `gh release create --prerelease --latest=false` (a pre-release, never "latest", so the update check
+* **publish** (`contents: write`) runs nothing the build made: it checks out `main` again and downloads the artifact, drops
+  its notes and licences and writes them again from the checkout (each script's `--extras-only`; Mozilla's licence text is
+  pinned by its SHA-256), checks every file once more against the pins of the catalog it checked out (`downloads.py check`
+  and `verify`), stops if the release exists, creates it with `gh release create --prerelease --latest=false` (a pre-release, never "latest", so the update check
   never sees it), then downloads every file back from github.com and checks it against the pins (`downloads.py
   verify-release`).
 
@@ -115,9 +117,11 @@ never changed, because phones of every build that names it download from it. So 
 
 ### An app release before its downloads
 
-Nothing stops an app release whose downloads are not published yet; the app copes: every download of a release that does
-not exist yet says calmly that it is not available yet (Settings, Languages and Translation, and the keyboard's pack notice,
-which then offers no Download), and nothing else changes. The app release workflow (`release.yml`) adds a line to the
+Nothing stops an app release whose downloads are not published yet; the app copes: Download offers them as usual, and a
+tap on a release that does not exist yet says calmly that it is not available yet and downloads nothing (Settings,
+Languages and Translation; for translation the engine's release is asked for one byte first, so a missing engine stops the
+tap before the models come). After such a tap the keyboard's pack notice says "not available yet" without a button, for a
+week at most and only in the same version of Kaon, then offers Download again. Nothing else changes. The app release workflow (`release.yml`) adds a line to the
 release notes naming any download release the build asks for that does not exist yet (`downloads.py unpublished`); it never
 fails the release for it.
 

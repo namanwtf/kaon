@@ -1,6 +1,10 @@
 package io.github.namanwtf.kaon.ui
 
 import android.content.Context
+import android.content.Intent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -16,9 +20,14 @@ import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
 import io.github.namanwtf.kaon.ui.screens.packName
+import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
+import io.github.namanwtf.kaon.ui.state.NoLearnedData
 import io.github.namanwtf.kaon.ui.state.PackRow
 import io.github.namanwtf.kaon.ui.state.PackState
+import io.github.namanwtf.kaon.ui.state.UiPrefs
+import io.github.namanwtf.kaon.ui.state.VoiceAddonState
+import io.github.namanwtf.kaon.ui.state.VoiceAddonStatus
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 import org.junit.Rule
@@ -82,6 +91,41 @@ class PackRequestTest {
     fun aPackAlreadyThereOpensNoDialog() {
         val packs = Packs(PackState.Ready(2_000_000))
         show(packs, "bn_translit_qwerty")
+        rule.onAllNodesWithText(context.getString(R.string.ui_pack_get_title, packName("bn"))).assertCountEquals(0)
+        assertEquals(emptyList(), packs.downloads)
+    }
+
+    @Test
+    fun aRequestDuringTheOnboardingIsDroppedNotKeptForLater() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences(UiPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        var request by mutableStateOf<String?>("bn_translit_qwerty")
+        var shown = 0
+        val packs = Packs(PackState.Missing)
+        rule.setContent {
+            SettingsApp(
+                prefs = KaonPrefs.from(context),
+                uiPrefs = UiPrefs.from(context),
+                imeStatus = ImeStatus(enabled = true, selected = true),
+                voiceState = VoiceAddonState.NOT_INSTALLED,
+                voice = object : VoiceAddonStatus { override fun state() = VoiceAddonState.NOT_INSTALLED },
+                learned = NoLearnedData,
+                versionName = "test",
+                platform = object : PlatformActions {
+                    override fun openImeSettings() {}
+                    override fun showImePicker() {}
+                    override fun openUrl(url: String) {}
+                    override fun startIntent(intent: Intent) {}
+                },
+                languagePacks = { packs },
+                packRequest = request,
+                onPackRequestShown = { shown++; request = null },
+            )
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("Try it out").assertExists() // the first-run setup stays where it is
+        assertEquals(1, shown, "the request is cleared at once")
+        assertEquals(null, request)
         rule.onAllNodesWithText(context.getString(R.string.ui_pack_get_title, packName("bn"))).assertCountEquals(0)
         assertEquals(emptyList(), packs.downloads)
     }

@@ -658,10 +658,12 @@ this (`LanguagePackKeyboardTest`).
 layout is in use (after the first unlock, not in a password field, letters showing, no dictation), the suggestion strip shows
 one line, "Bengali needs a 0.7 MB download to write in its script" (a Latin-letters layout) or "... for its suggestions"
 (the others), with *Download*. Download opens Settings, Languages at that pack's confirmation; nothing is fetched before its
-own Download is tapped there. Typing, another field or the microphone takes the line away. It is kept quiet: once per layout
+own Download is tapped there. Typing, another field (also a restart of the field that turns it into a password or number field) or the microphone takes
+the line away. It is kept quiet: once per layout
 per version of Kaon, and again only if that layout is still used without its pack 30 days later (`ime/PackNotice`, its
-times in `kaon_pack_notice`, see PRIVACY.md). While the packs' release is not published yet (the last download said so), the
-line says "Bengali's download is not available yet: it types without it for now", with no button. The layouts of 0.1.30 never
+times in `kaon_pack_notice`, see PRIVACY.md). While the packs' release is not published yet (a download in this version of Kaon said so,
+less than a week ago), the line says "Bengali's download is not available yet: it types without it for now", with no button;
+after a week, or an update of Kaon, it offers Download again. The layouts of 0.1.30 never
 show it and cost one set lookup. Tests: `PackNoticeTest` (the keyboard), `PackRequestTest` (the confirmation it opens).
 
 **Old languages are untouched.** No file of a pack is one a language of 0.1.30 reads (`LanguagePackCatalogTest`), and the

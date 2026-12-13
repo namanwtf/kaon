@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ime
 
 import android.app.Application
 import android.content.Context
+import android.os.UserManager
 import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +12,8 @@ import android.view.inputmethod.InputConnection
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.BuildConfig
 import io.github.namanwtf.kaon.directboot.AppStorage
+import io.github.namanwtf.kaon.directboot.BeforeUnlock
+import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
 import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -67,6 +70,9 @@ class PackNoticeTest {
 
     @After
     fun tearDown() {
+        shadowOf(app.getSystemService(UserManager::class.java)).setUserUnlocked(true)
+        AppStorage.resetForTests()
+        BeforeUnlock.resetForTests()
         SuggestionProviders.factory = { KaonPrediction.suggestionProvider(it) }
     }
 
@@ -101,11 +107,37 @@ class PackNoticeTest {
         val name = io.github.namanwtf.kaon.ui.screens.packName("bn")
         assertEquals("$name needs a ${io.github.namanwtf.kaon.ui.screens.mbText(bn.downloadBytes)} download to write in its script", text)
         assertTrue(n.text(app, "bn_inscript", bn, catalog.release).endsWith(" download for its suggestions"))
-        n.markUnpublished(catalog.release)
-        assertEquals("$name's download is not available yet: it types without it for now", n.text(app, "bn_translit_qwerty", bn, catalog.release))
-        assertFalse(n.unpublished("language-packs-2"), "a newer release is asked again")
+        n.markUnpublished(catalog.release, now = 1_000)
+        assertEquals("$name's download is not available yet: it types without it for now", n.text(app, "bn_translit_qwerty", bn, catalog.release, now = 2_000))
+        assertFalse(n.unpublished("language-packs-2", now = 2_000), "a newer release is asked again")
         n.markUnpublished(null)
-        assertFalse(n.unpublished(catalog.release))
+        assertFalse(n.unpublished(catalog.release, now = 2_000))
+    }
+
+    @Test
+    fun notAvailableYetGoesStaleAfterAWeekOrAnUpdateOfTheApp() {
+        val m = Memory()
+        val n = PackNotice(m, version = 40)
+        n.markUnpublished("language-packs-1", now = 1_000)
+        assertTrue(n.unpublished("language-packs-1", now = 1_000))
+        assertTrue(n.unpublished("language-packs-1", now = 1_000 + PackNotice.UNPUBLISHED_MS - 1))
+        assertFalse(n.unpublished("language-packs-1", now = 1_000 + PackNotice.UNPUBLISHED_MS), "a week on, Download is offered again")
+        assertFalse(n.unpublished("language-packs-1", now = 500), "a clock set back does not keep it for good")
+        assertFalse(PackNotice(m, version = 41).unpublished("language-packs-1", now = 2_000), "an update of the app offers Download again")
+        // what an older version stored (the release alone) is not trusted either
+        m.notPublished = "language-packs-1"
+        assertFalse(n.unpublished("language-packs-1", now = 2_000))
+        m.notPublished = "language-packs-1:40:junk"
+        assertFalse(n.unpublished("language-packs-1", now = 2_000))
+    }
+
+    @Test
+    fun aStaleNotAvailableYetOffersDownloadAgain() {
+        PackNotice.from(app, BuildConfig.VERSION_CODE).markUnpublished(LanguagePacks.catalog(app).release, now = System.currentTimeMillis() - PackNotice.UNPUBLISHED_MS - 1)
+        startService()
+        field()
+        val v = assertNotNull(strip.voice)
+        assertEquals("Download", v.actionLabel, v.text)
     }
 
     @Test
@@ -155,13 +187,58 @@ class PackNoticeTest {
         assertTrue(AppStorage.prefs(app, PackNotice.FILE).all.isEmpty())
     }
 
+    @Test
+    fun aRestartIntoAPasswordFieldTakesTheNoticeAway() {
+        startService()
+        field()
+        assertNotNull(strip.voice)
+        // the same box turned into a password box (a password manager's fill), restarted in place
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, restarting = true)
+        assertNull(strip.voice, "never over a password field")
+    }
+
+    @Test
+    fun aRestartOfAnotherFieldTakesTheNoticeAwayAndOneOfTheSameFieldKeepsIt() {
+        startService()
+        field()
+        assertNotNull(strip.voice)
+        field(restarting = true)
+        assertNotNull(strip.voice, "the same field restarted (its text set by the app): the notice stays")
+        field(fieldId = 2, restarting = true)
+        assertNull(strip.voice, "where it could not have come")
+    }
+
+    @Test
+    fun aRestartIntoANumberFieldTakesTheNoticeAway() {
+        startService()
+        field()
+        assertNotNull(strip.voice)
+        field(InputType.TYPE_CLASS_NUMBER, restarting = true)
+        assertNull(strip.voice)
+    }
+
+    @Test
+    fun neverBeforeTheFirstUnlock() {
+        shadowOf(app.getSystemService(UserManager::class.java)).setUserUnlocked(false)
+        AppStorage.resetForTests()
+        BeforeUnlock.resetForTests()
+        startService()
+        field()
+        assertTrue(service.beforeUnlock)
+        assertEquals("bn_translit_qwerty", findView(root, KeyboardView::class.java).currentLayout!!.id, "the layout that would need its pack")
+        assertNull(strip.voice, "nothing to download from before the unlock")
+        shadowOf(app.getSystemService(UserManager::class.java)).setUserUnlocked(true)
+        AppStorage.resetForTests()
+        assertTrue(AppStorage.prefs(app, PackNotice.FILE).all.isEmpty(), "and not counted as shown")
+    }
+
     private fun startService() {
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         root = service.onCreateInputView() as ViewGroup
         strip = findView(root, SuggestionStripView::class.java)
     }
 
-    private fun field(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 1) {
+    private fun field(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 1, restarting: Boolean = false) {
         val info = EditorInfo().apply {
             this.inputType = inputType
             this.fieldId = fieldId
@@ -178,8 +255,8 @@ class PackNoticeTest {
             }
             c = c.superclass
         }
-        service.onStartInput(info, false)
-        service.onStartInputView(info, false)
+        service.onStartInput(info, restarting)
+        service.onStartInputView(info, restarting)
         shadowOf(android.os.Looper.getMainLooper()).idle()
     }
 

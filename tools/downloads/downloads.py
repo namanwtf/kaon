@@ -15,6 +15,8 @@ bytes); `check` fails when a catalog's pins are not its tag's manifest, so a cha
 Usage:
   downloads.py tag KIND                  the catalog's release tag
   downloads.py pins KIND                 its pinned files: name<TAB>sha256<TAB>bytes, each once
+  downloads.py extras KIND               the release's other files (notes, licences), one per line: never taken from the
+                                         prepared files by the publish job, written again there from the checkout
   downloads.py verify KIND DIR           DIR holds every pinned file, exactly, and nothing else but the release's notes and
                                          licences (what the publish workflow uploads)
   downloads.py verify-release KIND       downloads every pinned file back from github.com and checks it (after publishing)
@@ -257,7 +259,7 @@ def cmd_unpublished():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("tag", "pins", "verify-release", "write-manifest"):
+    for c in ("tag", "pins", "extras", "verify-release", "write-manifest"):
         sub.add_parser(c).add_argument("kind", choices=sorted(KINDS))
     v = sub.add_parser("verify")
     v.add_argument("kind", choices=sorted(KINDS))
@@ -269,6 +271,9 @@ def main():
     a = ap.parse_args()
     if a.cmd == "tag":
         print(read_catalog(a.kind)[0])
+    elif a.cmd == "extras":
+        for name in sorted(KINDS[a.kind][3]):
+            print(name)
     elif a.cmd == "pins":
         for p in read_catalog(a.kind)[1]:
             print("%s\t%s\t%d" % p)

@@ -679,8 +679,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         packNoticeFor = layout
         packNoticeEdits = logic.edits
         // not published yet: said calmly, with no button (a download could not work); typing takes it away
-        val label = if (packNotices.unpublished(catalog.release)) null else getString(R.string.pack_notice_download)
-        packNoticeStatus = VoiceStripStatus(packNotices.text(this, layout, pack, catalog.release), transcript = false, actionLabel = label)
+        val label = if (packNotices.unpublished(catalog.release, now)) null else getString(R.string.pack_notice_download)
+        packNoticeStatus = VoiceStripStatus(packNotices.text(this, layout, pack, catalog.release, now), transcript = false, actionLabel = label)
         strip?.setVoiceStatus(packNoticeStatus)
         updateStrip()
     }
@@ -813,6 +813,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // a new field is a new place to write: a dictation of the old one must not land here. A restart in the same field
         // (the app re-reading its state) keeps it; a restart that changed the field's kind or id is a different field.
         if (!restart || field != lastField) dictation.cancel()
+        val packNoticeSameField = field == lastField
         lastField = field
         val shiftToKeep = carriedShift
         carriedShift = null
@@ -838,6 +839,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         showClip()
         if (!restart) offerPackNotice()
+        // a restart that changed the field (a password manager's fill, then its password box; a number field): the notice only
+        // where it could have come
+        else if (packNoticeFor != null && (!packNoticeSameField || profile.isPassword || profile.layer != LayerKind.LETTERS)) hidePackNotice()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {

@@ -88,6 +88,14 @@ class Fetcher(
     }
 
     /**
+     * Whether [url] is there, without downloading it: a request for its first byte only (`Range: bytes=0-0`, through the same
+     * allowed redirects), whose answer is closed unread. Throws as a download would (HTTP 404 for a file that is not there).
+     */
+    fun probe(url: String, cancel: CancelToken = CancelToken()) {
+        open(url, "application/octet-stream", cancel, extra = mapOf("Range" to "bytes=0-0"), ok = OK_PARTIAL) { }
+    }
+
+    /**
      * Writes [url] to [dest] (through a `.part` file, renamed only when complete) and returns its length. Refuses more than
      * [maxBytes], and a size that disagrees with [expectedSize] (when that is known, >= 0). [progress] gets (bytes so far,
      * total or -1). On any failure nothing is left behind.

@@ -439,6 +439,28 @@ class VoiceWiringServiceTest {
         assertTrue(strip.voice!!.transcript)
     }
 
+    @Test
+    fun aLanguageWhosePackIsMissingChosenDuringADictationDoesNotCoverIt() {
+        io.github.namanwtf.kaon.directboot.AppStorage.prefs(app, PackNotice.FILE).edit().clear().commit()
+        io.github.namanwtf.kaon.langpacks.LanguagePacks.changed()
+        val prefs = KaonPrefs.from(app)
+        prefs.enabledLayouts = listOf("en_qwerty", "bn_translit_qwerty")
+        prefs.currentLayout = "en_qwerty"
+        val addon = withFakeAddon()
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        addon.send(VoiceProtocol.EVT_READY)
+        idle()
+        assertEquals("Listening\u2026", strip.voice?.text)
+        // the settings app (or the globe key) switches to the layout whose pack is not on the phone
+        prefs.currentLayout = "bn_translit_qwerty"
+        idle()
+        assertEquals("bn_translit_qwerty", keyboard.currentLayout!!.id)
+        assertEquals("Listening\u2026", strip.voice?.text, "the dictation's status stays; no notice over it")
+        assertTrue(io.github.namanwtf.kaon.directboot.AppStorage.prefs(app, PackNotice.FILE).all.isEmpty(), "and not counted as shown")
+    }
+
     // ---- the Hinglish layout: the service hands the dictation its style (HinglishVoice) ----
 
     private fun hinglish(latin: Boolean = true) {

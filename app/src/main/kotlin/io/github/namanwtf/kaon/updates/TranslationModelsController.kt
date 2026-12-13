@@ -183,7 +183,8 @@ class TranslationModelsController(
      * The download itself, on [background]: the models of both directions first, then the engine when it is not on the phone.
      * The models come first so that a release that is not there yet (HTTP 404 for the language's first file) leaves nothing
      * behind, not an engine without a language; an engine that does not come leaves the models, which say so and can be
-     * deleted ([TranslationLanguage.modelsOnPhone]).
+     * deleted ([TranslationLanguage.modelsOnPhone]). Before the models, the engine's release is asked for one byte of the engine
+     * when it is missing ([ModelDownloader.probe]), so that an engine not published yet stops the tap before the models come.
      */
     private fun fetch(
         code: String,
@@ -222,6 +223,13 @@ class TranslationModelsController(
         }
         var inEngine = false
         return try {
+            if (withEngine) {
+                // the engine's release asked first, for one byte (the same tap): an engine not published yet is found before
+                // tens of MB of models are downloaded for nothing. The downloads themselves stay models first, engine last.
+                inEngine = true
+                engineDownloader(engineFiles.dir, listOf(engineFile)).probe(t)
+                inEngine = false
+            }
             for (m in lang.directions) {
                 val files = m.files.map(::modelFile)
                 downloader(store.dir(m.direction), files).download(t, ::starts) { done, _ -> report(done) }
@@ -240,8 +248,10 @@ class TranslationModelsController(
         } catch (e: UpdateException) {
             when {
                 e.error.kind == ErrorKind.CANCELLED -> LanguageModelState.Missing
-                // the engine's release (one file) is not published: the models are on the phone, the engine is not
-                inEngine && notPublished(e.error, true, arrived) -> LanguageModelState.EngineNotPublished
+                // the engine's release (one file) is not published: the models stay if they are on the phone (then they say
+                // so); asked before the models, nothing was downloaded
+                inEngine && notPublished(e.error, true, arrived) ->
+                    if (store.languageInstalled(code)) LanguageModelState.EngineNotPublished else LanguageModelState.NotPublished
                 // the models' release is not published (their first file asked first): nothing was downloaded
                 !inEngine && notPublished(e.error, fromTheStart, arrived) -> LanguageModelState.NotPublished
                 else -> LanguageModelState.Failed(e.error)

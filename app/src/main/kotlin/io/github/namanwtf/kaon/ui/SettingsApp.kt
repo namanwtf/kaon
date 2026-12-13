@@ -171,9 +171,14 @@ fun SettingsApp(
         Surface(color = background) {
             var nav by rememberSaveable(stateSaver = NavSaver) { mutableStateOf(NavState.initial(uiPrefs.onboardingDone)) }
             var searchQuery by rememberSaveable { mutableStateOf("") }
-            // the keyboard's "download this language" button: straight to Languages (after the onboarding, never during it)
+            // the keyboard's "download this language" button: straight to Languages, which shows the confirmation and clears
+            // the request. During the onboarding it is dropped at once (it would otherwise pop up the next time Languages opens)
             LaunchedEffect(packRequest) {
-                if (packRequest != null && Route.ONBOARDING !in nav.stack && nav.stack.lastOrNull() != Route.LANGUAGES) nav = nav.push(Route.LANGUAGES)
+                when {
+                    packRequest == null -> {}
+                    Route.ONBOARDING in nav.stack -> onPackRequestShown()
+                    nav.stack.lastOrNull() != Route.LANGUAGES -> nav = nav.push(Route.LANGUAGES)
+                }
             }
             // The words typed in search are kept while a result is looked at (Back returns to the same results) and across a
             // fold or rotation, but not once Search itself has been left: the next visit starts empty.

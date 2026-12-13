@@ -140,6 +140,17 @@ class ModelDownloader(
     private fun roomNeeded(): Long = remainingBytes() + missing().sumOf { if (it.unpackTo != null) it.maxUnpackedBytes else 0L }
 
     /**
+     * Asks for the first byte of the first missing file only, to learn whether its release is there before anything else is
+     * downloaded (nothing is written). Nothing missing: nothing is asked.
+     *
+     * @throws UpdateException as [download] would for that file (HTTP 404 when it is not published).
+     */
+    fun probe(cancel: CancelToken) {
+        val first = missing().firstOrNull() ?: return
+        fetcher.probe(url(first.name), cancel)
+    }
+
+    /**
      * Fetches every missing file. [onFile] is told which file starts (to name it on the screen); [progress] gets (bytes done,
      * bytes in all, about) across all files.
      *
