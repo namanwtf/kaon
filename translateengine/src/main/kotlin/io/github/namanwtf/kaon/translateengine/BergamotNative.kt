@@ -8,22 +8,38 @@ internal object BergamotNative {
     @Volatile
     private var loaded = false
 
+    /** The path the library was loaded from (the first of [load]'s paths that loaded), or null. */
+    @Volatile
+    var loadedFrom: String? = null
+        private set
+
     /**
-     * Loads the library: by name on a phone, or from [path] (a host build, for the JVM tests). False when it cannot be loaded
-     * (no engine for this ABI, Android before 9, or a broken install): translation is then unavailable, nothing else changes.
+     * Loads the library from the first of [paths] that loads: on a phone the engine file the app downloaded, opened once and
+     * verified against its pin through that open file (`/proc/self/fd/N`, the very bytes that were checked), then the file's
+     * path as a fallback the caller allows only for the same file; in the JVM tests a host build. False when none is given or
+     * none can be loaded (no engine for this ABI, Android before 9, a broken file): translation is then unavailable, nothing
+     * else changes.
      */
     @Synchronized
-    fun load(path: String? = null): Boolean {
+    fun load(vararg paths: String?): Boolean {
         if (loaded) return true
-        loaded = try {
-            if (path != null) System.load(path) else System.loadLibrary("kaontranslate")
-            true
-        } catch (_: UnsatisfiedLinkError) {
-            false
-        } catch (_: SecurityException) {
-            false
+        for (path in paths) {
+            if (path == null) continue
+            val ok = try {
+                System.load(path)
+                true
+            } catch (_: UnsatisfiedLinkError) {
+                false
+            } catch (_: SecurityException) {
+                false
+            }
+            if (ok) {
+                loaded = true
+                loadedFrom = path
+                return true
+            }
         }
-        return loaded
+        return false
     }
 
     /** Opens one direction's model from the YAML configuration (see EngineConfig); 0 when it cannot be opened. */

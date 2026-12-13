@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Offline translation (docs/TRANSLATE.md): the keyboard's translate button and bar, and Settings, Translation.
      Every promise here must stay true: the text is translated on this phone and never sent anywhere; the only downloads are
-     the models of a language, on a tap, from Kaon's GitHub release (checked against the SHA-256 in the app). -->
+     the models of a language and, with the first one, the engine, on a tap, from Kaon's GitHub releases (checked against the
+     SHA-256 in the app). -->
 <resources>
     <!-- the keyboard -->
     <string name="toolbar_translate">Translate</string>
@@ -33,15 +34,23 @@
     <string name="ui_translate_button">Translate button</string>
     <string name="ui_translate_button_summary">Shows Translate on the keyboard\'s toolbar (Typing, Show toolbar button) in text fields once a language is on this phone. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.30.</string>
     <string name="ui_translate_language_missing">%1$s: %2$d MB to download, %3$d MB on the phone</string>
-    <string name="ui_translate_language_ready">%1$s: on this phone (%2$d MB)</string>
-    <string name="ui_translate_language_downloading">%1$s: downloading, %2$d%%</string>
     <string name="ui_translate_download">Download</string>
     <string name="ui_translate_delete">Delete</string>
     <string name="ui_translate_cancel">Cancel</string>
     <string name="ui_translate_busy">Another language is downloading.</string>
     <string name="ui_translate_confirm_title">Download %1$s?</string>
-    <string name="ui_translate_confirm_body">%1$d MB from Kaon\'s release page on GitHub (Mozilla\'s Firefox Translations models), checked against the SHA-256 in the app and kept on this phone (%2$d MB). Wi-Fi is recommended. Nothing else is sent: only the request for the files.</string>
+    <string name="ui_translate_part_models">%1$s ↔ English translation: %2$d files (models, vocabularies, word lists), %3$s, from github.com/namanwtf/kaon (Mozilla\'s translation models)</string>
+    <string name="ui_translate_part_engine">Translation engine (%1$s), %2$s, from github.com/namanwtf/kaon (built by Kaon from Mozilla\'s Bergamot sources)</string>
+    <string name="ui_translate_confirm_total">In all %1$s to download, %2$s on this phone, in Kaon\'s private storage. Each file is checked against the SHA-256 in the app. Wi-Fi is recommended. Nothing else is sent: only the request for the files.</string>
     <string name="ui_translate_confirm_yes">Download</string>
+    <string name="ui_translate_language_stored">%1$s ↔ English: on this phone, %2$d files, %3$s</string>
+    <string name="ui_translate_language_needs_engine">%1$s ↔ English: on this phone (%2$s), but it needs the translation engine (%3$s to download) to translate.</string>
+    <string name="ui_translate_download_engine">Download engine</string>
+    <string name="ui_translate_engine_not_published">%1$s: the models are on this phone, but the translation engine is not available yet. Kaon will not try again by itself; you can delete the models or check again later.</string>
+    <string name="ui_translate_engine_stored">Translation engine (%1$s): on this phone, %2$s</string>
+    <string name="ui_translate_engine_delete_title">Delete the translation engine?</string>
+    <string name="ui_translate_engine_delete_body">Frees %1$s. Your languages stay on the phone, but nothing translates until the engine is downloaded again (Download on a language).</string>
+    <string name="ui_translate_delete_body_last">Frees %1$s, and %2$s of the translation engine, which only translation uses. Translating stops until you download a language again.</string>
     <string name="ui_translate_delete_title">Delete %1$s?</string>
     <string name="ui_translate_delete_body">Frees %1$d MB. Translating with it stops until you download it again.</string>
     <string name="ui_translate_delete_yes">Delete</string>

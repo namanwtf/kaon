@@ -177,6 +177,20 @@ class ModelDownloaderTest {
     }
 
     @Test
+    fun theDownloadSourcesTakeTheReleaseTheCatalogNamesAndNothingElse() {
+        val base = "https://github.com/namanwtf/kaon/releases/download/"
+        assertEquals(base + "translate-models-2/m.gz", TranslationModelSource.url("translate-models-2", "m.gz"))
+        assertEquals(base + "translate-engine-1/e.so", TranslationEngineSource.url("translate-engine-1", "e.so"))
+        assertEquals(base + "language-packs-3/p.gz", LanguagePackSource.url("language-packs-3", "p.gz"))
+        for (bad in listOf("translate-engine-1", "translate-models-0", "translate-models-1/../v1", "", "language-packs-1?x")) {
+            assertFailsWith<IllegalArgumentException>(bad) { TranslationModelSource.url(bad, "m.gz") }
+        }
+        assertFailsWith<IllegalArgumentException> { TranslationEngineSource.url("translate-models-1", "e.so") }
+        assertFailsWith<IllegalArgumentException> { LanguagePackSource.url("voice-models-1", "p.gz") }
+        assertTrue(HostPolicy.GITHUB.allows(LanguagePackSource.url("language-packs-1", "p.gz")))
+    }
+
+    @Test
     fun aFileBiggerThanItsCapIsRefusedAndDeleted() {
         val small = VoiceModelSource.files(hex(speech), hex(vad)).map { it.copy(maxBytes = 1_000, approxBytes = 500) }
         assertEquals(ErrorKind.TOO_LARGE, kind { downloader(files = small).download(CancelToken()) })

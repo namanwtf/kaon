@@ -70,11 +70,19 @@ class TranslationClientTest {
 
     @Test
     fun whichPhonesRunTheEngineAndWhichAreShortOfMemory() {
-        assertTrue(TranslationModels.supported(28, true, listOf("arm64-v8a")))
-        assertTrue(TranslationModels.supported(34, true, listOf("x86_64", "arm64-v8a")))
-        assertTrue(!TranslationModels.supported(27, true, listOf("arm64-v8a")), "Android 8")
-        assertTrue(!TranslationModels.supported(34, false, listOf("arm64-v8a")), "the 32-bit APK")
-        assertTrue(!TranslationModels.supported(34, true, emptyList()), "a 32-bit phone")
+        assertTrue(TranslationModels.supported(28, true, "arm64-v8a"))
+        assertTrue(TranslationModels.supported(34, true, "x86_64"))
+        assertTrue(!TranslationModels.supported(27, true, "arm64-v8a"), "Android 8")
+        assertTrue(!TranslationModels.supported(34, false, "arm64-v8a"), "the 32-bit APK")
+        assertTrue(!TranslationModels.supported(34, true, null), "a 32-bit phone")
+        assertTrue(!TranslationModels.supported(34, true, "armeabi-v7a"), "installed as 32-bit ARM")
+        // the ABI is the app's own (where Android put its native code), not the phone's first: an x86-64 machine running ARM
+        // apps through a translation layer, with Kaon installed as arm64-v8a, loads the arm64-v8a engine
+        assertEquals("arm64-v8a", TranslationModels.processAbi("/data/app/~~x/io.github.namanwtf.kaon-y/lib/arm64", listOf("x86_64", "arm64-v8a")))
+        assertEquals("x86_64", TranslationModels.processAbi("/data/app/~~x/io.github.namanwtf.kaon-y/lib/x86_64", listOf("x86_64")))
+        assertEquals("armeabi-v7a", TranslationModels.processAbi("/data/app/k/lib/arm", listOf("arm64-v8a")))
+        assertEquals(null, TranslationModels.processAbi("/data/app/k/lib/mips64", listOf("arm64-v8a")))
+        assertEquals("x86_64", TranslationModels.processAbi(null, listOf("x86_64", "arm64-v8a")), "no installed app (a test): the phone's")
         val gb = 1024L * 1024 * 1024
         assertTrue(TranslationModels.lowMemory(true, 8 * gb), "Android's low-RAM flag")
         assertTrue(TranslationModels.lowMemory(false, 2 * gb), "2 GB in all")

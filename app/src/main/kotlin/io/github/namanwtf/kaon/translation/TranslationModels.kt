@@ -3,6 +3,8 @@ package io.github.namanwtf.kaon.translation
 import android.content.Context
 import android.os.Build
 import io.github.namanwtf.kaon.directboot.AppStorage
+import io.github.namanwtf.kaon.translate.EngineCatalog
+import io.github.namanwtf.kaon.translate.EngineStore
 import io.github.namanwtf.kaon.translate.ModelStore
 import java.io.File
 
@@ -24,13 +26,47 @@ object TranslationModels {
     fun store(context: Context): ModelStore = ModelStore(folder(context))
 
     /**
-     * Whether this phone can run the engine: Android 9 or later (Marian's file code needs what Android has from 9) in a 64-bit
-     * process on ARM or x86-64, the ABIs the engine is built for. A 32-bit phone, or the 32-bit APK, says no.
+     * The engine of this phone's ABI (docs/TRANSLATE.md, "The engine is a download"): downloaded with the first language into
+     * `no_backup/translate/engine/`, next to the models. Its pin is null where translation is not [supported].
      */
-    fun supported(): Boolean = supported(Build.VERSION.SDK_INT, android.os.Process.is64Bit(), Build.SUPPORTED_64_BIT_ABIS.toList())
+    fun engine(context: Context): EngineStore = EngineStore(folder(context), EngineCatalog.BUILT_IN.pin(engineAbi(context)))
 
-    internal fun supported(sdk: Int, is64Bit: Boolean, abis64: List<String>): Boolean =
-        sdk >= MIN_SDK && is64Bit && abis64.firstOrNull() in ENGINE_ABIS
+    /**
+     * The ABI whose engine this app loads: the ABI its own native code was installed for, when there is an engine for it; null
+     * when not [supported]. Not the phone's first 64-bit ABI: on a phone that runs ARM apps through a translation layer (an
+     * x86-64 Chromebook or emulator with ARM support), an app installed as arm64-v8a loads only arm64-v8a code, whatever the
+     * processor is, and an x86-64 engine would never load there.
+     */
+    fun engineAbi(context: Context): String? =
+        processAbi(context.applicationInfo?.nativeLibraryDir, Build.SUPPORTED_64_BIT_ABIS.toList()).takeIf { supported(context) }
+
+    /**
+     * The ABI of this app's native code, from the folder Android installed it into (`.../lib/arm64`, `.../lib/x86_64`: named
+     * after the instruction set Android chose for the app). [abis64] (the phone's 64-bit ABIs) only when that folder is not
+     * known (a test without an installed app).
+     */
+    internal fun processAbi(nativeLibraryDir: String?, abis64: List<String>): String? {
+        if (nativeLibraryDir.isNullOrEmpty()) return abis64.firstOrNull()
+        return when (File(nativeLibraryDir).name) {
+            "arm64" -> "arm64-v8a"
+            "x86_64" -> "x86_64"
+            "arm" -> "armeabi-v7a"
+            "x86" -> "x86"
+            else -> null
+        }
+    }
+
+    /**
+     * Whether this phone can run the engine: Android 9 or later (Marian's file code needs what Android has from 9) in a 64-bit
+     * process whose native code is ARM or x86-64, the ABIs the engine is built for. A 32-bit phone, or the 32-bit APK, says no.
+     */
+    fun supported(context: Context): Boolean = supported(
+        Build.VERSION.SDK_INT,
+        android.os.Process.is64Bit(),
+        processAbi(context.applicationInfo?.nativeLibraryDir, Build.SUPPORTED_64_BIT_ABIS.toList()),
+    )
+
+    internal fun supported(sdk: Int, is64Bit: Boolean, abi: String?): Boolean = sdk >= MIN_SDK && is64Bit && abi in ENGINE_ABIS
 
     /**
      * A phone short of memory: Android's low-RAM flag (Android Go, about 1 GB) or less than [LOW_MEMORY_BYTES] in all. There
@@ -57,13 +93,18 @@ object TranslationModels {
     private var cached: List<String>? = null
 
     /**
-     * The languages on the phone (both directions with English, verified), in the catalog's order. Only after the first
-     * unlock: before it the caller does not ask (the models are in credential-encrypted storage).
+     * The languages that can be translated on the phone: both directions with English verified, and the engine (without it no
+     * language translates), in the catalog's order. Only after the first unlock: before it the caller does not ask (the models
+     * are in credential-encrypted storage).
      */
     fun installedLanguages(context: Context): List<String> {
         cached?.let { return it }
         val folder = folder(context)
-        val found = if (!folder.isDirectory) emptyList() else runCatching { ModelStore(folder).installedLanguages() }.getOrDefault(emptyList())
+        val found = if (!folder.isDirectory) {
+            emptyList()
+        } else {
+            runCatching { if (engine(context).installed()) ModelStore(folder).installedLanguages() else emptyList() }.getOrDefault(emptyList())
+        }
         cached = found
         return found
     }

@@ -28,7 +28,7 @@ object FakeModels {
     /** A catalog of the four fake directions, in the format of models.tsv. */
     val CATALOG: ModelCatalog by lazy {
         val tsv = buildString {
-            append("# fake catalog\n")
+            append("# fake catalog\nrelease\ttranslate-models-1\n")
             for (d in WORDS.keys) {
                 val c = d.replace("-", "")
                 fun row(kind: String, name: String, bytes: ByteArray) =

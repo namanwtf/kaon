@@ -64,7 +64,14 @@ data class CatalogLanguage(val code: String, val toLanguage: DirectionModel, val
  * The models this build of Kaon knows: read from `models.tsv` (written by tools/translate/make_catalog.py), compiled into the
  * app. Every file has a SHA-256 pin; a file of the release whose bytes are not exactly these is never kept.
  */
-class ModelCatalog(val languages: List<CatalogLanguage>) {
+class ModelCatalog(
+    val languages: List<CatalogLanguage>,
+    /**
+     * The release that carries these files (`translate-models-N`, the catalog's `release` line): a release is never changed
+     * once published, so new pins come with a new tag (CI compares them with tools/downloads/manifests/<tag>.tsv).
+     */
+    val release: String = FIRST_RELEASE,
+) {
     private val byDirection: Map<Direction, DirectionModel> =
         languages.flatMap { it.directions }.associateBy { it.direction }
 
@@ -77,6 +84,9 @@ class ModelCatalog(val languages: List<CatalogLanguage>) {
 
     companion object {
         const val ENGLISH = "en"
+
+        const val FIRST_RELEASE = "translate-models-1"
+        private val RELEASE = Regex("translate-models-[1-9][0-9]{0,3}")
 
         /** The catalog compiled into this build. */
         /** Where the catalog is among the app's Java resources: an absolute path, so that a minified build finds it too. */
@@ -92,15 +102,22 @@ class ModelCatalog(val languages: List<CatalogLanguage>) {
 
         /**
          * Reads the catalog's lines (`direction architecture kind name sha256 bytes unpacked_bytes source`, tab separated; `#`
-         * starts a comment). A malformed line is an error: the file is part of the build, and a test reads it.
+         * starts a comment), and its one `release<TAB>translate-models-N` line. A malformed line is an error: the file is part
+         * of the build, and a test reads it.
          */
         fun parse(input: InputStream): ModelCatalog {
             val files = LinkedHashMap<Direction, MutableList<CatalogFile>>()
             val architectures = HashMap<Direction, String>()
+            val releases = ArrayList<String>()
             input.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
                 val line = raw.trimEnd('\r')
                 if (line.isBlank() || line.startsWith("#")) return@forEachLine
                 val f = line.split('\t')
+                if (f[0] == "release") {
+                    require(f.size == 2 && RELEASE.matches(f[1])) { "bad release line: $line" }
+                    releases += f[1]
+                    return@forEachLine
+                }
                 require(f.size == 8) { "catalog line has ${f.size} fields: $line" }
                 val direction = requireNotNull(Direction.parse(f[0])) { "bad direction: ${f[0]}" }
                 require(ENGLISH == direction.from || ENGLISH == direction.to) { "not to or from English: $direction" }
@@ -131,7 +148,8 @@ class ModelCatalog(val languages: List<CatalogLanguage>) {
                 val back = models[Direction(code, ENGLISH)]
                 if (to != null && back != null) CatalogLanguage(code, to, back) else null
             }
-            return ModelCatalog(languages)
+            require(releases.size == 1) { "the catalog needs one release line, has ${releases.size}" }
+            return ModelCatalog(languages, releases[0])
         }
     }
 }

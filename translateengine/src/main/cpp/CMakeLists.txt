@@ -26,6 +26,17 @@ if(NOT IS_DIRECTORY "${TRANSLATIONS_GIT}")
     endif()
 endif()
 
+# No path of the build machine in the library: every file name the compiler records (Marian's messages name their source file)
+# is written relative to the checkout, so that tools/translate/build_engine.sh gives the same bytes on any machine. Set as a
+# directory option, before the subprojects are added: some of them replace CMAKE_CXX_FLAGS with their own.
+add_compile_options("-ffile-prefix-map=${KAON_ROOT}/=./")
+# The NDK's own place too (/opt/android-sdk here, /usr/local/lib/android/sdk on CI runners): the toolchain compiles with -g,
+# the debug information names the NDK's headers, and the linker's build id is a hash of the whole file before it is stripped,
+# so the NDK's path would change the build id of the stripped library.
+if(ANDROID_NDK)
+    add_compile_options("-ffile-prefix-map=${ANDROID_NDK}/=/android-ndk/")
+endif()
+
 # ---- PCRE2 (the sentence splitter's regular expressions): static, 8-bit only, no JIT (no executable memory) ----
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(BUILD_STATIC_LIBS ON CACHE BOOL "" FORCE)
@@ -79,6 +90,14 @@ else()
 endif()
 add_subdirectory("${INFERENCE_DIR}" bergamot EXCLUDE_FROM_ALL)
 add_dependencies(ssplit pcre2-8-static)
+# Marian compiles the CMake cache (the build machine's paths: the NDK, the checkout) into the text of its --build-info option,
+# which nothing here uses. It is written empty, so that the library is the same file on any machine
+# (tools/translate/build_engine.sh, the reproducible build of the engine the app downloads).
+get_directory_property(MARIAN_BINARY_DIR DIRECTORY "${INFERENCE_DIR}/marian-fork" BINARY_DIR)
+file(WRITE "${MARIAN_BINARY_DIR}/src/common/build_info.cpp"
+    "#include \"common/build_info.h\"\n"
+    "std::string marian::cmakeBuildOptions() { return \"\"; }\n"
+    "std::string marian::cmakeBuildOptionsAdvanced() { return \"\"; }\n")
 
 add_library(kaontranslate SHARED kaon_translate_jni.cpp)
 target_compile_features(kaontranslate PRIVATE cxx_std_17)

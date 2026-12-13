@@ -48,7 +48,8 @@ class ModelCatalogTest {
 
     @Test
     fun aMalformedCatalogIsRefused() {
-        fun parse(s: String) = ModelCatalog.parse(ByteArrayInputStream(s.toByteArray()))
+        fun parse(s: String, release: String = "release\ttranslate-models-1\n") =
+            ModelCatalog.parse(ByteArrayInputStream((release + s).toByteArray()))
         val pin = "a".repeat(64)
         assertFailsWith<IllegalArgumentException> { parse("en-hi\ttiny\tmodel\tm.gz\tnot-a-pin\t1\t1\tmodels/en-hi/m.gz\n") }
         assertFailsWith<IllegalArgumentException> { parse("hi-es\ttiny\tmodel\tm.gz\t$pin\t1\t1\tx\n") }
@@ -59,6 +60,17 @@ class ModelCatalogTest {
             "en-hi\ttiny\tmodel\tm.gz\t$pin\t1\t1\tx\nen-hi\ttiny\tvocab\tv.gz\t$pin\t1\t1\tx\nen-hi\ttiny\tlex\tl.gz\t$pin\t1\t1\tx\n",
         )
         assertTrue(one.languages.isEmpty())
+        // the release the files are on: exactly one line, a tag of the models' kind
+        assertEquals("translate-models-7", parse("", "release\ttranslate-models-7\n").release)
+        assertFailsWith<IllegalArgumentException> { parse("", "") }
+        assertFailsWith<IllegalArgumentException> { parse("", "release\ttranslate-models-1\nrelease\ttranslate-models-2\n") }
+        assertFailsWith<IllegalArgumentException> { parse("", "release\tlanguage-packs-1\n") }
+        assertFailsWith<IllegalArgumentException> { parse("", "release\ttranslate-models-1/../x\n") }
+    }
+
+    @Test
+    fun theBuiltInCatalogNamesItsRelease() {
+        assertEquals(ModelCatalog.FIRST_RELEASE, catalog.release)
     }
 
     @Test

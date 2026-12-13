@@ -66,7 +66,7 @@ class TranslationService : Service() {
         val answer = when {
             // the keyboard waits for the newest request only
             worker.hasMessages(TranslationProtocol.MSG_TRANSLATE) -> TranslationProtocol.Answer(id, TranslationProtocol.Kind.SKIPPED)
-            !TranslationModels.supported() -> TranslationProtocol.Answer(id, TranslationProtocol.Kind.UNSUPPORTED)
+            !TranslationModels.supported(this) -> TranslationProtocol.Answer(id, TranslationProtocol.Kind.UNSUPPORTED)
             else -> {
                 val text = data.getString(TranslationProtocol.KEY_TEXT).orEmpty()
                 val from = data.getString(TranslationProtocol.KEY_FROM).orEmpty()
@@ -96,7 +96,20 @@ class TranslationService : Service() {
         val store = TranslationModels.store(this)
         // a phone short of memory: a smaller workspace for Marian (TranslationModels.lowMemory)
         val workspace = if (TranslationModels.lowMemory(this)) TranslationModels.LOW_MEMORY_WORKSPACE_MB else EngineConfig.DEFAULT_WORKSPACE_MB
-        val e = BergamotEngine(store, workspaceMb = workspace)
+        // the engine the settings downloaded, opened once and its SHA-256 checked in full through that open file, which is
+        // what is loaded (VerifiedEngine; null: none, or not the pinned file: nothing is loaded and nothing translates)
+        val verified = VerifiedEngine.open(TranslationModels.engine(this))
+        if (verified == null) Log.w(TAG, "no verified translation engine on the phone")
+        val checked = BergamotEngine(store, libraryPath = verified?.fdPath, workspaceMb = workspace, fallbackPath = verified?.samePath())
+        // loaded now, while the checked file is still open, then let go of; an engine that did not load is never tried again
+        // with these paths (the descriptor's number may name another file once closed): nothing translates, as without one
+        var ok = false
+        if (verified != null) {
+            ok = checked.available()
+            Log.i(TAG, if (ok) "engine loaded from ${if (checked.loadedFrom() == verified.fdPath) "the checked open file" else "its path"}" else "the engine did not load")
+            verified.close()
+        }
+        val e = if (ok) checked else BergamotEngine(store, libraryPath = null, workspaceMb = workspace)
         engine = e
         return Translator(e, store, hinglish()).also { translator = it }
     }

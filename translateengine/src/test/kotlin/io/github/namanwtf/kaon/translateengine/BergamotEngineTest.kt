@@ -1,6 +1,8 @@
 package io.github.namanwtf.kaon.translateengine
 
 import io.github.namanwtf.kaon.translate.Direction
+import io.github.namanwtf.kaon.translate.EnginePin
+import io.github.namanwtf.kaon.translate.EngineStore
 import io.github.namanwtf.kaon.translate.ModelStore
 import io.github.namanwtf.kaon.translate.Translator
 import java.io.File
@@ -8,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -17,18 +20,48 @@ import org.junit.Test
  * to Hindi (tools/translate/fetch_test_model.sh), laid out as the app keeps them. Skipped when either is missing (no native
  * toolchain, or the network blocked the model), unless -Pkaon.translateRequireReal=true (CI's translate job) makes that a
  * failure. Prints the first-translation and per-sentence latencies and the process's peak memory.
+ *
+ * The library is loaded the way the app loads its downloaded engine: copied into an [EngineStore] (`engine/` with its pin note),
+ * then taken from [EngineStore.verifiedFile], which hashes it against the pin before [BergamotEngine] may load it. A changed byte
+ * is refused there and never reaches System.load.
  */
 class BergamotEngineTest {
-    private val lib = File(System.getProperty("kaon.translateHostLib", ""))
+    private val hostLib = File(System.getProperty("kaon.translateHostLib", ""))
     private val models = File(System.getProperty("kaon.translateTestModels", ""))
     private val required = System.getProperty("kaon.translateRequireReal") == "true"
     private val store = ModelStore(models)
 
     private fun ready(): Boolean {
-        val ok = lib.isFile && store.installed(Direction("en", "hi"))
-        if (required) assertTrue(ok, "the real-model test is required here: host library $lib, models in $models")
+        val ok = hostLib.isFile && store.installed(Direction("en", "hi"))
+        if (required) assertTrue(ok, "the real-model test is required here: host library $hostLib, models in $models")
         assumeTrue("no host engine or no test model (see tools/translate/)", ok)
         return ok
+    }
+
+    /** The host library installed as the app installs the engine, with a pin of its own bytes (the phone's pins are per ABI). */
+    private fun installedEngine(root: File): EngineStore {
+        val sha = EngineStore.sha256(hostLib)!!
+        val engineStore = EngineStore(root, EnginePin("x86_64", "libkaontranslate-x86_64.so", sha, hostLib.length()))
+        engineStore.dir.mkdirs()
+        hostLib.copyTo(engineStore.file!!, overwrite = true)
+        File(engineStore.dir, engineStore.pin!!.name + ModelStore.NOTE_SUFFIX).writeText(sha)
+        engineStore.file!!.setReadOnly()
+        return engineStore
+    }
+
+    private val lib: File by lazy {
+        val root = File(models.parentFile, "translate-test-engine").apply { deleteRecursively() }
+        val engineStore = installedEngine(root)
+        // a copy with one byte changed, under the same pin, is refused before anything loads it
+        val tampered = installedEngine(File(models.parentFile, "translate-test-engine-tampered").apply { deleteRecursively() })
+        tampered.file!!.setWritable(true)
+        val bytes = tampered.file!!.readBytes()
+        bytes[bytes.size / 2] = (bytes[bytes.size / 2].toInt() xor 1).toByte()
+        tampered.file!!.writeBytes(bytes)
+        assertTrue(tampered.installed(), "the cheap check (note and size) cannot see a changed byte")
+        assertEquals(null, tampered.verifiedFile(), "a changed byte must be refused before loading")
+        tampered.root.deleteRecursively()
+        assertNotNull(engineStore.verifiedFile(), "the installed engine verifies against its pin")
     }
 
     @Test

@@ -3,7 +3,7 @@
 # build/translate-test-models/, laid out as the app keeps it: unpacked, each file with its pin note. Every file is checked
 # against the SHA-256 of the catalog compiled into the app (translate/src/main/resources/.../models.tsv).
 #
-# Source: Kaon's own release translate-models-1 on github.com when it exists, else Mozilla's model registry on
+# Source: Kaon's own release the catalog names (translate-models-N) on github.com when it exists, else Mozilla's model registry on
 # storage.googleapis.com (the same bytes: the catalog's pins decide). Exits 0 with a message and without files when neither
 # can be reached, so that the test is skipped rather than failed where the network is blocked.
 #
@@ -13,7 +13,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 catalog="$root/translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv"
 out="$root/build/translate-test-models"
-release="https://github.com/namanwtf/kaon/releases/download/translate-models-1"
+release="https://github.com/namanwtf/kaon/releases/download/$(awk -F'\t' '$1 == "release" { print $2 }' "$catalog")"
 mozilla="https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data"
 directions=("$@")
 [ ${#directions[@]} -eq 0 ] && directions=(en-hi)

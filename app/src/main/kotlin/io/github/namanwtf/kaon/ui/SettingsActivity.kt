@@ -26,6 +26,8 @@ import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.KaonUiHooks
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
+import io.github.namanwtf.kaon.updates.DownloadsList
+import io.github.namanwtf.kaon.updates.LanguagePacksController
 import io.github.namanwtf.kaon.updates.SpeechModelController
 import io.github.namanwtf.kaon.updates.TranslationModelsController
 import io.github.namanwtf.kaon.updates.UpdateController
@@ -61,6 +63,9 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     private var micGranted by mutableStateOf(false)
     private var voiceEngineOff by mutableStateOf(false)
 
+    /** The keyboard's notice asked to download the pack of this layout (ime/PackNotice); shown once by Settings, Languages. */
+    private var packRequest by mutableStateOf<String?>(null)
+
     private var imeStatus by mutableStateOf(ImeStatus.NONE)
     private var voiceState by mutableStateOf(VoiceAddonState.NOT_INSTALLED)
 
@@ -69,6 +74,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         prefs.migrate() // settings stored by an older version, brought up to date once (before anything shows them)
         enableEdgeToEdge()
         refreshState()
+        if (savedInstanceState == null) packRequest = packRequestOf(intent)
         setContent {
             SettingsApp(
                 prefs = prefs,
@@ -94,6 +100,10 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                     },
                 ),
                 translation = { TranslationModelsController.get(this) },
+                languagePacks = { LanguagePacksController.get(this) },
+                downloads = { DownloadsList(this, speech) },
+                packRequest = packRequest,
+                onPackRequestShown = { packRequest = null },
             )
         }
         // when Android reports that the add-on is installed, read its state again at once (it asks the add-on about its microphone
@@ -108,6 +118,18 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         // exported, so any app can still start it with a MAIN intent: that triggers at most one check, with the switch on.
         updates.cleanLeftovers()
         updates.checkOnOpenIfEnabled(intent?.action, restored = savedInstanceState != null)
+    }
+
+    // the settings already open: the keyboard's notice brings them to the front with its request
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        packRequestOf(intent)?.let { packRequest = it }
+    }
+
+    /** A layout that needs a language pack, named by the keyboard's notice; anything else (any app can start this) is ignored. */
+    private fun packRequestOf(intent: Intent?): String? {
+        val layout = intent?.getStringExtra(EXTRA_PACK_FOR_LAYOUT) ?: return null
+        return layout.takeIf { runCatching { io.github.namanwtf.kaon.langpacks.LanguagePacks.catalog(this).packOf(it) != null }.getOrDefault(false) }
     }
 
     // The state can only change while the user is in the system settings or the picker, i.e. while this screen is
@@ -173,5 +195,10 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, R.string.ui_error_no_app, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    companion object {
+        /** The layout whose language pack the keyboard's notice offers (a layout id of the packs' catalog; anything else is ignored). */
+        const val EXTRA_PACK_FOR_LAYOUT = io.github.namanwtf.kaon.ime.PackNotice.EXTRA_LAYOUT
     }
 }

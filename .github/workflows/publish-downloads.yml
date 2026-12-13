@@ -1,0 +1,148 @@
+name: Publish downloads
+
+# Creates one of the releases the app downloads files from, on the owner's request only (Actions, Publish downloads, Run
+# workflow; docs/UPDATES.md, "Publishing the downloads"). Each is a pre-release that is never "latest" (the update check, which
+# asks for /releases/latest, never sees it), made once: it stops when the release exists. Its tag is the one the catalog on main
+# names on its `release` line (tools/downloads/downloads.py tag KIND), so it is always the release this build of the app asks.
+#
+#   models   translate-models-N   Mozilla's translation models, fetched from Mozilla's bucket (tools/translate/publish_models.sh)
+#   packs    language-packs-N     the language packs, compressed from the files in this repository
+#                                 (tools/dicts/publish_language_packs.sh)
+#   engine   translate-engine-N   the translation engine, built from the pinned submodules (tools/translate/publish_engine.sh)
+#
+# Two jobs, so that no code but this repository's own small checker ever runs with a token that can write:
+#   build    read-only token, not even kept in git's config: prepares the files (downloads, compilers, the NDK), checks them
+#            against the pins and hands them on as an artifact
+#   publish  the only job that can write: runs nothing it built, only downloads.py (the standard library only) from the
+#            checked-out main, which checks every file of the artifact again against the pins of the catalog, then creates the
+#            release and downloads every file back from github.com to check it once more
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: The downloads to publish (the release tag is the one the catalog on main names)
+        type: choice
+        required: true
+        options:
+          - models
+          - packs
+          - engine
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-downloads
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Prepare the ${{ inputs.kind }} files
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Release tag
+        id: tag
+        run: echo "tag=$(python3 -I tools/downloads/downloads.py tag '${{ inputs.kind }}')" >> "$GITHUB_OUTPUT"
+
+      # the engine's sources, and the licence text of Mozilla's models: the submodule commits main pins (shallow, see the script)
+      - name: Check out the translation engine's sources
+        if: inputs.kind == 'models' || inputs.kind == 'engine'
+        run: tools/translate/checkout_engine.sh
+
+      - name: NDK and CMake
+        if: inputs.kind == 'engine'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" "cmake;3.22.1"
+
+      # without --run the scripts only prepare and check: nothing is uploaded from this job
+      - name: Translation models
+        if: inputs.kind == 'models'
+        run: tools/translate/publish_models.sh --dest "$RUNNER_TEMP/out"
+
+      - name: Language packs
+        if: inputs.kind == 'packs'
+        run: tools/dicts/publish_language_packs.sh --dest "$RUNNER_TEMP/out"
+
+      - name: Translation engine
+        if: inputs.kind == 'engine'
+        run: tools/translate/publish_engine.sh --dest "$RUNNER_TEMP/out"
+
+      - name: Check the files against the pins
+        run: python3 -I tools/downloads/downloads.py verify '${{ inputs.kind }}' "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: downloads-${{ inputs.kind }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Create ${{ needs.build.outputs.tag }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      KAON_REPO: ${{ github.repository }}
+      KIND: ${{ inputs.kind }}
+    steps:
+      # only the catalogs, the manifests and downloads.py are used from it
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: downloads-${{ inputs.kind }}
+          path: ${{ runner.temp }}/out
+
+      # every file again, against the pins of the catalog checked out here (not anything the build job says), and the pins
+      # against their tag's manifest
+      - name: Check the files against the pins
+        run: |
+          set -euo pipefail
+          python3 -I tools/downloads/downloads.py check
+          python3 -I tools/downloads/downloads.py verify "$KIND" "$RUNNER_TEMP/out"
+          tag="$(python3 -I tools/downloads/downloads.py tag "$KIND")"
+          [ "$tag" = '${{ needs.build.outputs.tag }}' ] || { echo "::error::the build job prepared another release"; exit 1; }
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(python3 -I tools/downloads/downloads.py tag "$KIND")"
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > /dev/null 2> "$RUNNER_TEMP/gh.err"; then
+            echo "::error::release $tag already exists; a published release is never changed (a new pin needs a new tag)"
+            exit 1
+          elif ! grep -q "HTTP 404" "$RUNNER_TEMP/gh.err"; then
+            echo "::error::could not check for release $tag"; cat "$RUNNER_TEMP/gh.err"; exit 1
+          fi
+          case "$KIND" in
+            models) title="Translation models" ;;
+            packs) title="Language packs" ;;
+            engine) title="Translation engine" ;;
+          esac
+          cd "$RUNNER_TEMP/out"
+          files=()
+          for f in *; do [ "$f" = notes.md ] || files+=("$f"); done
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" \
+            --prerelease --latest=false --title "$title" --notes-file notes.md "${files[@]}"
+          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag (${#files[@]} files)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download every file back and check it
+        run: python3 -I tools/downloads/downloads.py verify-release "$KIND"

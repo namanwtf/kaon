@@ -68,7 +68,7 @@ class UnpackingDownloadTest {
     private fun file(pin: String = hex(gz), maxUnpacked: Long = raw.size.toLong()) =
         ModelFile(name, pin, approxBytes = gz.size.toLong(), maxBytes = 1L shl 20, unpackTo = local, maxUnpackedBytes = maxUnpacked)
     private fun downloader(f: ModelFile = file()) =
-        ModelDownloader(Fetcher(http, HostPolicy.GITHUB), dir, listOf(f), url = TranslationModelSource::url, freeBytes = { Long.MAX_VALUE })
+        ModelDownloader(Fetcher(http, HostPolicy.GITHUB), dir, listOf(f), url = { TranslationModelSource.url("translate-models-1", it) }, freeBytes = { Long.MAX_VALUE })
     private fun kind(block: () -> Unit) = assertFailsWith<UpdateException> { block() }.error.kind
     private fun names() = dir.listFiles().orEmpty().map { it.name }.sorted()
 

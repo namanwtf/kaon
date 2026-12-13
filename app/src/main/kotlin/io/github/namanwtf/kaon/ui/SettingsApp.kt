@@ -1,5 +1,9 @@
 package io.github.namanwtf.kaon.ui
 
+import io.github.namanwtf.kaon.ui.state.DownloadsHost
+import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
+import io.github.namanwtf.kaon.ui.state.NoDownloads
+import io.github.namanwtf.kaon.ui.state.NoLanguagePacks
 import io.github.namanwtf.kaon.ui.state.NoTranslation
 import io.github.namanwtf.kaon.ui.state.TranslationHost
 import io.github.namanwtf.kaon.ui.screens.TranslationScreen
@@ -119,6 +123,16 @@ fun SettingsApp(
     builtInVoice: BuiltInVoice? = null,
     /** Settings, Translation's downloads, made when that screen first opens (the app passes the real one). */
     translation: () -> TranslationHost = { NoTranslation },
+    /** Settings, Languages' language packs, made when that screen first opens (the app passes the real one). */
+    languagePacks: () -> LanguagePacksHost = { NoLanguagePacks },
+    /** Settings, Updates' list of what was downloaded, made when that screen first opens (the app passes the real one). */
+    downloads: () -> DownloadsHost = { NoDownloads },
+    /**
+     * A layout whose language pack the keyboard asked to download (its notice's button, see ime/PackNotice): Settings,
+     * Languages opens with that pack's confirmation. [onPackRequestShown] clears it once shown. Null: the settings as before.
+     */
+    packRequest: String? = null,
+    onPackRequestShown: () -> Unit = {},
 ) {
     val model = rememberPrefsModel(prefs)
     val resetScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -157,6 +171,10 @@ fun SettingsApp(
         Surface(color = background) {
             var nav by rememberSaveable(stateSaver = NavSaver) { mutableStateOf(NavState.initial(uiPrefs.onboardingDone)) }
             var searchQuery by rememberSaveable { mutableStateOf("") }
+            // the keyboard's "download this language" button: straight to Languages (after the onboarding, never during it)
+            LaunchedEffect(packRequest) {
+                if (packRequest != null && Route.ONBOARDING !in nav.stack && nav.stack.lastOrNull() != Route.LANGUAGES) nav = nav.push(Route.LANGUAGES)
+            }
             // The words typed in search are kept while a result is looked at (Back returns to the same results) and across a
             // fold or rotation, but not once Search itself has been left: the next visit starts empty.
             val searchOpen = Route.SEARCH in nav.stack
@@ -229,7 +247,9 @@ fun SettingsApp(
                     Route.GESTURES -> GesturesScreen(model) { nav = nav.pop() }
                     Route.APPEARANCE -> AppearanceScreen(model, onOpenThemes = { nav = nav.push(Route.THEMES) }) { nav = nav.pop() }
                     Route.THEMES -> ThemesScreen(model) { nav = nav.pop() }
-                    Route.LANGUAGES -> LanguagesScreen(model) { nav = nav.pop() }
+                    Route.LANGUAGES -> LanguagesScreen(
+                        model, remember(languagePacks) { languagePacks() }, packRequest = packRequest, onPackRequestShown = onPackRequestShown,
+                    ) { nav = nav.pop() }
                     Route.VOICE -> VoiceScreen(
                         model = model,
                         state = voiceState,
@@ -247,7 +267,10 @@ fun SettingsApp(
                     Route.BACKGROUND -> BackgroundScreen { nav = nav.pop() }
                     Route.SEARCH -> SearchScreen(searchQuery, { searchQuery = it }, searchSource, ::openResult) { nav = nav.pop() }
                     Route.STATS -> StatsScreen(stats, learned) { nav = nav.pop() }
-                    Route.UPDATES -> UpdatesScreen(updates, versionName, platform::openUrl, { nav = nav.pop() }, onOpenVoice = { nav = nav.push(Route.VOICE) })
+                    Route.UPDATES -> UpdatesScreen(
+                        updates, versionName, platform::openUrl, { nav = nav.pop() }, onOpenVoice = { nav = nav.push(Route.VOICE) },
+                        downloads = remember(downloads) { downloads() },
+                    )
                     Route.ABOUT -> AboutScreen(
                         versionName = versionName,
                         onOpenLicences = { nav = nav.push(Route.LICENCES) },

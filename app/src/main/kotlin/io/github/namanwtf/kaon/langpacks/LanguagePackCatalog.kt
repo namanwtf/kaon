@@ -1,0 +1,193 @@
+package io.github.namanwtf.kaon.langpacks
+
+import io.github.namanwtf.kaon.translate.ModelStore
+import java.io.File
+import java.io.InputStream
+
+/** What a file of a language pack is for. */
+enum class PackFileKind(val id: String) {
+    /** The language's `.kdic` dictionary: suggestions, corrections, swipe words, the spell checker. */
+    DICTIONARY("dictionary"),
+
+    /** The Latin-letters table of a transliterating layout (`translit/<lang>.tsv`). */
+    TRANSLIT("translit"),
+
+    /** The rules a transliterating layout uses for a word the table lacks (`translit/<lang>.rules`). */
+    RULES("rules"),
+
+    /** The emoji names and search keywords in the language (`emoji/names_<lang>.txt`). */
+    EMOJI("emoji"),
+}
+
+/**
+ * One file of a pack, as the release `language-packs-1` carries it: [name] (gzip compressed, `.gz`), the SHA-256 [sha256] and
+ * size [bytes] of that compressed file (what the phone downloads and checks), and the SHA-256 and size of the file once unpacked.
+ * [path] is where it is built in Kaon's repository (`app/src/main/assets/...`, left out of the APK).
+ */
+data class PackFile(
+    val pack: String,
+    val kind: PackFileKind,
+    val name: String,
+    val sha256: String,
+    val bytes: Long,
+    val unpackedSha256: String,
+    val unpackedBytes: Long,
+    val path: String,
+) {
+    /** The name on the phone: unpacked, without `.gz` (`bn.kdic`, `names_bn.txt`). */
+    val localName: String get() = name.removeSuffix(".gz")
+}
+
+/**
+ * A language added after 0.1.30, as the user adds it: [id] (`bn`, `hr`, `sr-latn`), the [layouts] it serves and its [files].
+ * Croatian, Bosnian and Serbian in Latin letters share one dictionary file (`sh.kdic`), each with its own emoji names.
+ */
+data class LanguagePack(val id: String, val layouts: List<String>, val files: List<PackFile>) {
+    val downloadBytes: Long get() = files.sumOf { it.bytes }
+    val diskBytes: Long get() = files.sumOf { it.unpackedBytes }
+    val kinds: List<PackFileKind> get() = files.map { it.kind }.distinct()
+}
+
+/**
+ * The packs this build knows: `assets/langpacks.tsv` (written by tools/dicts/language_packs.py from the files it pins), read
+ * from the APK. Every file has a SHA-256 pin; a downloaded file whose bytes are not exactly these is never kept.
+ */
+class LanguagePackCatalog(
+    val packs: List<LanguagePack>,
+    /** The release that carries the files (`language-packs-N`, the catalog's `release` line): new pins need a new tag. */
+    val release: String = FIRST_RELEASE,
+) {
+    private val byLayout: Map<String, LanguagePack> = packs.flatMap { p -> p.layouts.map { it to p } }.toMap()
+    private val byLocalName: Map<String, PackFile> = packs.flatMap { it.files }.associateBy { it.localName }
+
+    fun pack(id: String): LanguagePack? = packs.firstOrNull { it.id == id }
+
+    /** The pack the layout [layoutId] needs, or null: every layout of 0.1.30 needs none (its data is in the APK). */
+    fun packOf(layoutId: String): LanguagePack? = byLayout[layoutId]
+
+    /** Every layout that needs a pack. */
+    val layouts: Set<String> get() = byLayout.keys
+
+    /** The file a pack puts on the phone under [localName] (`bn.kdic`), or null for a file of the APK. */
+    fun file(localName: String): PackFile? = byLocalName[localName]
+
+    companion object {
+        /** The catalog in the app's assets. */
+        const val ASSET = "langpacks.tsv"
+
+        const val FIRST_RELEASE = "language-packs-1"
+        private val RELEASE = Regex("language-packs-[1-9][0-9]{0,3}")
+
+        private val PIN = Regex("[0-9a-f]{64}")
+        private val NAME = Regex("[A-Za-z0-9._-]+\\.gz")
+        private val ID = Regex("[a-z]{2}(-latn)?")
+        private val PATH = Regex("app/src/main/assets/(dicts|translit|emoji)/[A-Za-z0-9._-]+")
+
+        /**
+         * Reads the catalog's lines (`pack layouts kind name sha256 bytes unpacked_sha256 unpacked_bytes path`, tab separated;
+         * `#` starts a comment), and its one `release<TAB>language-packs-N` line. A malformed line is an error: the file is part
+         * of the build, and a test reads it.
+         */
+        fun parse(input: InputStream): LanguagePackCatalog {
+            val files = LinkedHashMap<String, MutableList<PackFile>>()
+            val layouts = HashMap<String, List<String>>()
+            val releases = ArrayList<String>()
+            input.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
+                val line = raw.trimEnd('\r')
+                if (line.isBlank() || line.startsWith("#")) return@forEachLine
+                val f = line.split('\t')
+                if (f[0] == "release") {
+                    require(f.size == 2 && RELEASE.matches(f[1])) { "bad release line: $line" }
+                    releases += f[1]
+                    return@forEachLine
+                }
+                require(f.size == 9) { "pack line has ${f.size} fields: $line" }
+                require(ID.matches(f[0])) { "bad pack: ${f[0]}" }
+                val kind = PackFileKind.entries.firstOrNull { it.id == f[2] } ?: throw IllegalArgumentException("bad kind: ${f[2]}")
+                require(NAME.matches(f[3])) { "bad file name: ${f[3]}" }
+                require(PIN.matches(f[4]) && PIN.matches(f[6])) { "bad SHA-256 for ${f[3]}" }
+                val bytes = f[5].toLong()
+                val unpacked = f[7].toLong()
+                require(bytes > 0 && unpacked > 0) { "bad size for ${f[3]}" }
+                require(PATH.matches(f[8]) && f[8].substringAfterLast('/') + ".gz" == f[3]) { "bad path for ${f[3]}: ${f[8]}" }
+                val l = f[1].split(',')
+                require(l.isNotEmpty() && l.all { it.isNotBlank() }) { "bad layouts: ${f[1]}" }
+                require(layouts[f[0]]?.let { it == l } ?: true) { "${f[0]} lists other layouts on another line" }
+                layouts[f[0]] = l
+                files.getOrPut(f[0]) { mutableListOf() } += PackFile(f[0], kind, f[3], f[4], bytes, f[6], unpacked, f[8])
+            }
+            val packs = files.map { (id, list) -> LanguagePack(id, layouts.getValue(id), list) }
+            // a file shared by packs (sh.kdic) is one file: the same pin wherever it is listed
+            packs.flatMap { it.files }.groupBy { it.localName }.forEach { (name, same) ->
+                require(same.map { Triple(it.sha256, it.bytes, it.unpackedBytes) }.toSet().size == 1) { "$name is pinned twice differently" }
+            }
+            require(packs.flatMap { it.layouts }.let { it.size == it.toSet().size }) { "a layout is in two packs" }
+            require(releases.size == 1) { "the catalog needs one release line, has ${releases.size}" }
+            return LanguagePackCatalog(packs, releases[0])
+        }
+    }
+}
+
+/**
+ * Where the packs live on the phone: `<root>/<file>`, unpacked, each with a pin note (`<file>.sha256`) holding the SHA-256 the
+ * download was verified against, as the translation models ([ModelStore]). [root] is in the app's private no-backup folder.
+ *
+ * A file is in place only when its note equals this build's pin and its size is the catalog's unpacked size: a file without a
+ * note, verified for another pin (an older or newer Kaon), or cut short, counts as missing. Checking is a few file lookups
+ * and a 64-byte read, never a hash of the whole file. Nothing here touches the network.
+ */
+class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
+
+    /** [file] is on the phone, verified. */
+    fun inPlace(file: PackFile): Boolean = ModelStore.verified(root, file.localName, file.sha256, file.unpackedBytes)
+
+    /** Every file of the pack [id] is on the phone, verified. */
+    fun installed(id: String): Boolean = catalog.pack(id)?.files?.all(::inPlace) == true
+
+    /** The packs on the phone, in the catalog's order. */
+    fun installedPacks(): List<String> = catalog.packs.filter { installed(it.id) }.map { it.id }
+
+    /**
+     * The files on the phone that a pack put there, verified, by their local name (`bn.kdic` to its file): what the keyboard
+     * reads instead of an asset. Empty, after one lookup of a folder that does not exist, for whoever never added a language.
+     */
+    fun verifiedFiles(): Map<String, File> {
+        if (!root.isDirectory) return emptyMap()
+        val out = HashMap<String, File>()
+        for (f in catalog.packs.flatMap { it.files }.distinctBy { it.localName }) {
+            if (inPlace(f)) out[f.localName] = File(root, f.localName)
+        }
+        return out
+    }
+
+    /** Bytes the files of [id] take on the phone (the files and their notes; a shared file counts for each pack). */
+    fun bytesOnDisk(id: String): Long {
+        val pack = catalog.pack(id) ?: return 0
+        return pack.files.sumOf { f ->
+            listOf(File(root, f.localName), File(root, f.localName + ModelStore.NOTE_SUFFIX)).filter { it.isFile }.sumOf { it.length() }
+        }
+    }
+
+    /**
+     * Deletes the files of [id], with their notes and partial downloads, except a file another pack on the phone still uses
+     * (Croatian's dictionary while Bosnian stays), or one of the packs in [keep] needs (one being downloaded).
+     */
+    fun remove(id: String, keep: Set<String> = emptySet()): Boolean {
+        val pack = catalog.pack(id) ?: return true
+        val kept = catalog.packs.filter { it.id != id && (installed(it.id) || it.id in keep) }.flatMap { it.files }.map { it.localName }.toSet()
+        var ok = true
+        for (f in pack.files) {
+            if (f.localName in kept) continue
+            for (name in listOf(f.localName, f.localName + ModelStore.NOTE_SUFFIX, f.name + PART, f.localName + TMP)) {
+                val file = File(root, name)
+                if (file.exists() && !file.delete()) ok = false
+            }
+        }
+        return ok
+    }
+
+    private companion object {
+        const val PART = ".part"
+        const val TMP = ".tmp"
+    }
+}

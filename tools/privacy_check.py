@@ -19,7 +19,8 @@ Checks, per APK:
     view, gestures, dictation, settings prefs) may reach the updater, the update glue or the Updates screen, directly or through
     any chain of helper classes (the transitive closure of the class reference graph), and the string URLs in the updater's
     classes must be https URLs to the allowed GitHub hosts;
-  * no native library (.so) imports socket, connect, getaddrinfo and the like (readelf --dyn-syms; every APK, voice included);
+  * no native library (.so) imports socket, connect, getaddrinfo and the like (readelf --dyn-syms; every APK, voice included,
+    and with --native the loose libraries the app downloads: the translation engine, docs/TRANSLATE.md);
   * RECORD_AUDIO is allowed for the keyboard (voice typing is built in since the owner's decision of 2026-12-06,
     docs/DECISIONS.md: the microphone is opened only while the user dictates with the keyboard on screen) and for the
     Kaon Voice add-on (--voice, which may then declare RECORD_AUDIO and nothing else); --allow cannot grant it. What would
@@ -411,6 +412,17 @@ def native_problems(apk, readelf=None):
     return problems
 
 
+def loose_native_problems(path, readelf=None):
+    """The same check for a library that is not in an APK (the translation engine, downloaded with the first language)."""
+    readelf = readelf or shutil.which("readelf") or shutil.which("llvm-readelf")
+    if not readelf:
+        return ["readelf (binutils) was not found: the native libraries cannot be checked for networking imports"]
+    out = subprocess.run([readelf, "--dyn-syms", "-W", path], capture_output=True, text=True)
+    if out.returncode != 0 or "Symbol table" not in out.stdout:
+        return [f"could not read the symbols of {path} with readelf: {out.stderr.strip()[:120]}"]
+    return native_symbol_problems(os.path.basename(path), out.stdout)
+
+
 def find_dexdump(aapt2):
     path = os.path.join(os.path.dirname(aapt2), "dexdump")
     if not os.path.exists(path):
@@ -631,12 +643,27 @@ def main():
                          "with the network checks (cleartext off, network classes only in the updater package)")
     ap.add_argument("--debug", action="store_true", help="this is the debug keyboard: its test and tooling activities are expected")
     ap.add_argument("--allow", action="append", default=[], help="extra permission to allow (never INTERNET or RECORD_AUDIO)")
-    ap.add_argument("apks", nargs="+")
+    ap.add_argument("--native", action="append", default=[],
+                    help="a native library outside any APK (the downloaded translation engine): checked for networking imports")
+    ap.add_argument("apks", nargs="*")
     args = ap.parse_args()
     if args.voice and args.updater:
         ap.error("--voice and --updater cannot be combined")
-    aapt2 = find_aapt2(args.aapt2)
+    if not args.apks and not args.native:
+        ap.error("nothing to check: give APKs or --native libraries")
     failed = False
+    for lib in args.native:
+        problems = loose_native_problems(lib)
+        if problems:
+            failed = True
+            print(f"FAIL {lib}")
+            for p in problems:
+                print("  -", p)
+        else:
+            print(f"ok   {lib}: imports no networking function")
+    if not args.apks:
+        sys.exit(1 if failed else 0)
+    aapt2 = find_aapt2(args.aapt2)
     for apk in args.apks:
         problems = permission_problems(permissions(aapt2, apk), voice=args.voice, extra=args.allow, updater=args.updater)
         manifest = manifest_text(aapt2, apk)

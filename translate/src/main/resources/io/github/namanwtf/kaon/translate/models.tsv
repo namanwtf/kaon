@@ -1,6 +1,8 @@
 # Kaon's translation models: Mozilla's Firefox Translations models (MPL-2.0), from Mozilla's model registry.
-# Written by tools/translate/make_catalog.py; the files are attached to Kaon's release translate-models-1.
-# The app downloads a file only from that release and keeps it only if its SHA-256 is the one here.
+# Written by tools/translate/make_catalog.py; the files are attached to Kaon's release named on the release line.
+# The app downloads a file only from that release and keeps it only if its SHA-256 is the one here. Files that
+# change need a new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).
+release	translate-models-1
 # direction	architecture	kind	name	sha256	bytes	unpacked_bytes	source
 en-hi	tiny	model	model.enhi.intgemm.alphas.bin.gz	751032330fe04b9dd4e1245c4dcf8f58dd6836daa7ed3f3b93be52eb1fca9ba4	12736263	17141051	models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported/model.enhi.intgemm.alphas.bin.gz
 en-hi	tiny	vocab	vocab.enhi.spm.gz	bb3bf8252b14fa57100beb371824cf51a7281e833a3becec135721fe679ce076	430026	925360	models/en-hi/h1-2025_KoJuCNf_Q42R2Bz6j2jlOQ/exported/vocab.enhi.spm.gz

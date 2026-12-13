@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Kaon downloads, and only on a tap (docs/UPDATES.md, "What's downloaded"): the language packs of Settings, Languages
+     (docs/MULTILANGUAGE.md, "Language packs"), and the list of everything downloaded on Settings, Updates. Every promise here
+     must stay true: each file comes from Kaon's own GitHub releases, is checked against the SHA-256 in the app, and is kept in
+     Kaon's private storage; nothing else is sent. -->
+<resources>
+    <!-- progress, shared by every download row: the file being fetched now and how far the download is -->
+    <string name="ui_download_progress_file">%1$s: downloading %2$s, %3$s of %4$s</string>
+    <string name="ui_download_progress">%1$s: downloading, %2$s of %3$s</string>
+
+    <!-- the parts of a language pack -->
+    <string name="ui_pack_part_dictionary">dictionary</string>
+    <string name="ui_pack_part_translit">Latin-letters table</string>
+    <string name="ui_pack_part_rules">Latin-letters rules</string>
+    <string name="ui_pack_part_emoji">emoji names</string>
+    <string name="ui_pack_and">and</string>
+
+    <!-- Settings, Languages: adding a language added after 0.1.30 downloads its pack first -->
+    <string name="ui_pack_add_title">Add %1$s?</string>
+    <string name="ui_pack_add_part">%1$s: %2$s, %3$s to download (%4$s on this phone), from github.com/namanwtf/kaon (Kaon\'s language packs)</string>
+    <string name="ui_pack_add_body">Each file is checked against the SHA-256 in the app and kept in Kaon\'s private storage. The layout is added once the download is complete; if it does not finish, nothing is added. Nothing else is sent: only the request for the files.</string>
+    <string name="ui_pack_add_yes">Download and add</string>
+    <string name="ui_pack_get_title">Download %1$s?</string>
+    <string name="ui_pack_get_yes">Download</string>
+    <string name="ui_pack_cancel">Cancel</string>
+    <string name="ui_pack_needs_download">Download: %1$s</string>
+    <string name="ui_pack_missing_in_use">Not downloaded: this layout types without suggestions. %1$s</string>
+    <string name="ui_pack_stored">%1$s on this phone: %2$s</string>
+    <string name="ui_pack_failed">%1$s: the download stopped, nothing was added. %2$s</string>
+    <string name="ui_pack_not_published">%1$s: language packs are not available yet. Nothing was downloaded or added, and Kaon will not try again by itself.</string>
+    <string name="ui_pack_download">Download</string>
+    <string name="ui_pack_delete">Delete</string>
+    <string name="ui_pack_section">Downloaded languages</string>
+    <string name="ui_pack_delete_title">Delete %1$s?</string>
+    <string name="ui_pack_delete_body">Frees %1$s. Its layouts stay, and type without suggestions until you download it again.</string>
+
+    <!-- the keyboard's strip, at the start of a field, when the language in use needs a pack that is not on the phone (an update
+         from a version that carried it in the app); its button opens Settings, Languages with the pack's confirmation -->
+    <string name="pack_notice_script">%1$s needs a %2$s download to write in its script</string>
+    <string name="pack_notice_words">%1$s needs a %2$s download for its suggestions</string>
+    <string name="pack_notice_unpublished">%1$s\'s download is not available yet: it types without it for now</string>
+    <string name="pack_notice_download">Download</string>
+    <!-- Settings, Updates: everything Kaon downloaded -->
+    <string name="ui_downloads_title">What\'s downloaded</string>
+    <string name="ui_downloads_intro">Everything Kaon downloaded when you tapped Download, with the room it takes and where it came from. Each file was checked against the SHA-256 in the app.</string>
+    <string name="ui_downloads_none">Nothing yet. Kaon downloads nothing by itself.</string>
+    <string name="ui_downloads_item">%1$s: %2$s</string>
+    <string name="ui_downloads_pack">%1$s language pack (%2$s)</string>
+    <string name="ui_downloads_translation">%1$s ↔ English translation (%2$d files)</string>
+    <string name="ui_downloads_translation_waiting">%1$s ↔ English translation (%2$d files, waiting for the translation engine)</string>
+    <string name="ui_downloads_engine">Translation engine (%1$s)</string>
+    <string name="ui_downloads_speech">Voice typing\'s speech model</string>
+    <string name="ui_downloads_from_packs">From github.com/namanwtf/kaon, release %1$s (built by Kaon from open word lists and Unicode CLDR)</string>
+    <string name="ui_downloads_from_models">From github.com/namanwtf/kaon, release %1$s (Mozilla\'s translation models)</string>
+    <string name="ui_downloads_from_engine">From github.com/namanwtf/kaon, release %1$s (built by Kaon from Mozilla\'s Bergamot sources)</string>
+    <string name="ui_downloads_from_speech">From github.com/namanwtf/kaon, release %1$s (whisper.cpp\'s models)</string>
+    <string name="ui_downloads_delete_title">Delete %1$s?</string>
+    <string name="ui_downloads_delete_body">Frees %1$s. It can be downloaded again at any time.</string>
+</resources>

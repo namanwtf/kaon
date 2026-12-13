@@ -1,0 +1,4 @@
+# The files of Kaon's release translate-engine-1, as the app pins them: name, SHA-256, bytes. Written once by
+# tools/downloads/downloads.py write-manifest and never changed: a pin that changes needs a new release tag.
+libkaontranslate-arm64-v8a.so	f06f73f9dc162551b53f7534982eb752f66307b69c71768136e795c77e2e6db6	7884792
+libkaontranslate-x86_64.so	cca572df45f3e0f1b3dbfdce8f451bb339be3ff273a3f2b94bb65ae3d757913a	8092480

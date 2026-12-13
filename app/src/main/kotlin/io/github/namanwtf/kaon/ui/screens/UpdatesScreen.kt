@@ -4,12 +4,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -17,15 +26,22 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.ime.TranslateBar
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.Callout
 import io.github.namanwtf.kaon.ui.components.Glyph
 import io.github.namanwtf.kaon.ui.components.KaonButton
+import io.github.namanwtf.kaon.ui.components.KaonTextButton
 import io.github.namanwtf.kaon.ui.components.KaonTonalButton
+import io.github.namanwtf.kaon.ui.components.RowDivider
 import io.github.namanwtf.kaon.ui.components.SectionTitle
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.components.SwitchRow
+import io.github.namanwtf.kaon.ui.components.settingAnchor
+import io.github.namanwtf.kaon.ui.state.DownloadItem
+import io.github.namanwtf.kaon.ui.state.DownloadsHost
+import io.github.namanwtf.kaon.ui.state.NoDownloads
 import io.github.namanwtf.kaon.ui.state.UpdatesHost
 import io.github.namanwtf.kaon.updater.ErrorKind
 import io.github.namanwtf.kaon.updater.UpdateError
@@ -44,6 +60,8 @@ fun UpdatesScreen(
     onBack: () -> Unit,
     /** Takes the user to Settings, Voice typing, where the add-on is installed and updated; when null the release page is offered instead. */
     onOpenVoice: (() -> Unit)? = null,
+    /** What Kaon downloaded on a tap and keeps (language packs, translation, speech model): the list at the end, with Delete. */
+    downloads: DownloadsHost = NoDownloads,
 ) {
     val state = host.state
     SettingsScaffold(stringResource(R.string.ui_upd_title), onBack) {
@@ -89,8 +107,96 @@ fun UpdatesScreen(
         }
         SectionTitle(stringResource(R.string.ui_upd_section_sent))
         BodyNote(stringResource(R.string.ui_upd_sent_body))
+
+        DownloadsSection(downloads)
     }
 }
+
+/**
+ * "What's downloaded" (docs/UPDATES.md): each thing Kaon downloaded on a tap, the room it takes, where it came from, and Delete
+ * (after a confirmation). Reading the list never goes online.
+ */
+@Composable
+internal fun DownloadsSection(host: DownloadsHost) {
+    DisposableEffect(host) {
+        host.refresh()
+        onDispose {}
+    }
+    var confirm by remember { mutableStateOf<DownloadItem?>(null) }
+    val title = stringResource(R.string.ui_downloads_title)
+    SectionTitle(title, Modifier.settingAnchor(title))
+    BodyNote(stringResource(R.string.ui_downloads_intro))
+    val items = host.items
+    SettingsGroup {
+        if (items.isEmpty()) {
+            Text(
+                stringResource(R.string.ui_downloads_none),
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        items.forEachIndexed { index, item ->
+            if (index > 0) RowDivider()
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(
+                        stringResource(R.string.ui_downloads_item, downloadName(item), mbText(item.bytes)),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(downloadSource(item), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                KaonTextButton(stringResource(R.string.ui_translate_delete), { confirm = item })
+            }
+        }
+    }
+    confirm?.let { item ->
+        // the last translation language takes the engine with it (TranslationModelsController.remove): said here too
+        val engineToo = (item as? DownloadItem.Translation)?.engineGoesToo ?: 0L
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(R.string.ui_downloads_delete_title, downloadName(item))) },
+            text = {
+                Text(
+                    if (engineToo > 0) stringResource(R.string.ui_translate_delete_body_last, mbText(item.bytes), mbText(engineToo))
+                    else stringResource(R.string.ui_downloads_delete_body, mbText(item.bytes)),
+                )
+            },
+            confirmButton = {
+                KaonTextButton(stringResource(R.string.ui_translate_delete_yes), {
+                    confirm = null
+                    host.remove(item)
+                })
+            },
+            dismissButton = { KaonTextButton(stringResource(R.string.ui_translate_cancel), { confirm = null }) },
+        )
+    }
+}
+
+@Composable
+private fun downloadName(item: DownloadItem): String = when (item) {
+    is DownloadItem.Pack -> stringResource(R.string.ui_downloads_pack, packName(item.id), packParts(item.kinds))
+    is DownloadItem.Translation -> stringResource(
+        if (item.needsEngine) R.string.ui_downloads_translation_waiting else R.string.ui_downloads_translation, TranslateBar.nameOf(item.code), item.files,
+    )
+    is DownloadItem.Engine -> stringResource(R.string.ui_downloads_engine, item.abi)
+    is DownloadItem.Speech -> stringResource(R.string.ui_downloads_speech)
+}
+
+@Composable
+private fun downloadSource(item: DownloadItem): String = stringResource(
+    when (item) {
+        is DownloadItem.Pack -> R.string.ui_downloads_from_packs
+        is DownloadItem.Translation -> R.string.ui_downloads_from_models
+        is DownloadItem.Engine -> R.string.ui_downloads_from_engine
+        is DownloadItem.Speech -> R.string.ui_downloads_from_speech
+    },
+    item.release,
+)
 
 private fun offerOf(state: UpdateState): UpdateOffer? = when (state) {
     is UpdateState.Available -> state.offer
