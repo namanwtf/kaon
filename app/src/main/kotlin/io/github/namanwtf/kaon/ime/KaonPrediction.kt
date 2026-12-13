@@ -8,8 +8,9 @@ import io.github.namanwtf.kaon.ime.swipe.LearnedSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.TranslitSwipeWordSource
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
-import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.personal.PersonalDetailsStore
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.shortcuts.OwnWordsStore
 import io.github.namanwtf.kaon.vault.Vault
 import java.io.File
@@ -53,11 +54,35 @@ object KaonPrediction {
     /** The tables of "Hindi (Latin to Devanagari)" and the other transliterating layouts ([Transliteration]), shared by the suggestions and the swipe words. */
     @Synchronized
     fun translitTables(context: Context): TranslitTables =
-        translitTables ?: TranslitTables.fromAssets(context.applicationContext.assets).also { translitTables = it }
+        translitTables ?: TranslitTables.fromAssetsAndPacks(context.applicationContext).also {
+            translitTables = it
+            watchPacks()
+        }
 
+    /** The dictionaries of the APK and of the language packs on the phone (docs/MULTILANGUAGE.md, "Language packs"). */
     @Synchronized
     fun dictionaries(context: Context): KdicDictionaries =
-        dictionaries ?: KdicDictionaries(AssetDictionarySource(context.applicationContext.assets)).also { dictionaries = it }
+        dictionaries ?: KdicDictionaries(LanguagePacks.dictionarySource(context)).also {
+            dictionaries = it
+            watchPacks()
+        }
+
+    private var watchingPacks = false
+
+    /**
+     * A language pack came or went (Settings, Languages): the dictionaries and tables held are let go, so that the next use
+     * reads the pack's file (or finds it gone). Never waits for a read in progress.
+     */
+    private fun watchPacks() {
+        if (watchingPacks) return
+        watchingPacks = true
+        LanguagePacks.addListener {
+            synchronized(this) {
+                dictionaries?.release()
+                translitTables?.release()
+            }
+        }
+    }
 
     /**
      * Learned words live in the app's private `files/learned` folder, sealed (see `Vault` and docs/PRIVACY.md). Clearing

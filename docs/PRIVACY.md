@@ -22,6 +22,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 | The language of each app (*Remember the language for each app*, off by default): an app's package name and a layout id, at most 200 apps | `shared_prefs/kaon_app_languages.xml` | plain, holds no typed text (below) |
 | The language you chose last and the one the keyboard opened by itself for an app: two layout ids, so that the copy below keeps your own choice | `shared_prefs/kaon_layout_chosen.xml` | plain, holds no typed text, written only after an unlock |
 | A copy of the look, layout and key feel settings only, for the keyboard before the first unlock after a restart (*Work before first unlock after a restart*, on by default) | device-protected storage: `/data/user_de/<user>/<package>/shared_prefs/kaon_before_unlock.xml` | plain, holds no typed text (see [Before the first unlock after a restart](#before-the-first-unlock-after-a-restart)) |
+| Downloaded on your tap, public files: language packs (dictionary, Latin-letters table, emoji names of a language added after 0.1.30), translation models, the translation engine, voice typing's speech model | `no_backup/langpacks/`, `no_backup/translate/` (the engine in `no_backup/translate/engine/`), voice's model folder | plain (public files, each checked against the SHA-256 in the app), never backed up; listed with Delete in Settings, Updates, *What's downloaded* |
 
 **How you type** (*Learn how you type*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) is, per keyboard (layout, key arrangement
 and screen width), for each letter key: the average offset of your taps from the key's centre, their spread, and how many
@@ -130,11 +131,31 @@ engine, and the next word you type is not paired with the translation's last wor
 incognito (the app's flag or Kaon's switch) or no-suggestions fields, nor before the first unlock.
 
 The only network traffic is the download of a language, and only when you tap Download in Settings, Translation (after a
-confirmation that shows the sizes): `GET` requests for the language's model files from Kaon's release `translate-models-1`
-on `github.com` (redirected to `release-assets.githubusercontent.com` or `objects.githubusercontent.com`), with the same
-headers as the update check and nothing else: no text, no language list, no identifier. Each file must match the SHA-256
-compiled into the app before it is unpacked. The models are kept in `no_backup/translate/` (left out of backups and
-device-to-device transfers, not encrypted: they are Mozilla's public files) and deleted from Settings, Translation.
+confirmation that names every file group, its size and its source): `GET` requests for the language's model files from
+Kaon's release `translate-models-1` and, with the first language only, for the translation engine
+(`libkaontranslate-<abi>.so`) from Kaon's release `translate-engine-1`, on `github.com` (redirected to
+`release-assets.githubusercontent.com` or `objects.githubusercontent.com`), with the same headers as the update check and
+nothing else: no text, no language list, no identifier. Each file must match the SHA-256 compiled into the app before it is
+unpacked or kept, and the engine is checked again in full before every load. The models and the engine are kept in
+`no_backup/translate/` (left out of backups and device-to-device transfers, not encrypted: they are public files) and
+deleted from Settings, Translation.
+
+## What Kaon downloads, and from where
+
+Nothing is downloaded without a tap, and each download is named before it starts. Every request goes to `github.com` (which
+redirects to `release-assets.githubusercontent.com` or `objects.githubusercontent.com`), HTTPS only, with the update check's
+headers (`User-Agent: Kaon-Updater`, no identifier):
+
+| On a tap in | What | From (release on github.com/namanwtf/kaon) | Checked against |
+|---|---|---|---|
+| Settings, Updates, *Check for updates* | the release list, then `SHA256SUMS.txt` and the APK | `api.github.com`, the latest release | the release's SHA-256 list and Kaon's signing certificate |
+| Settings, Voice typing | voice typing's speech model (2 files) | `voice-models-1` | pins compiled from `tools/voice/models.sha256` |
+| Settings, Translation, *Download* | a language's model files (6) | `translate-models-1` | `models.tsv` in the app |
+| the same tap, first language only | the translation engine (1 file per ABI) | `translate-engine-1` | `engine.tsv` in the app, and again in full before loading |
+| Settings, Languages, adding a language of after 0.1.30 | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |
+
+Nothing in a request says what you type, which languages you use or who you are; what GitHub sees is the file asked for.
+Settings, Updates, *What's downloaded* lists every downloaded part with its size, its source and Delete.
 
 ## Before the first unlock after a restart
 

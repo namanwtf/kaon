@@ -17,7 +17,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,6 +36,7 @@ import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.AnchoredSection
 import io.github.namanwtf.kaon.ui.components.BodyNote
+import io.github.namanwtf.kaon.ui.components.KaonTextButton
 import io.github.namanwtf.kaon.ui.components.MinTarget
 import io.github.namanwtf.kaon.ui.components.PrefSwitchRow
 import io.github.namanwtf.kaon.ui.components.PrefsModel
@@ -40,7 +46,10 @@ import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.components.SwitchRow
 import io.github.namanwtf.kaon.ui.components.settingAnchor
+import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
 import io.github.namanwtf.kaon.ui.state.LayoutSelection
+import io.github.namanwtf.kaon.ui.state.NoLanguagePacks
+import io.github.namanwtf.kaon.ui.state.PackState
 
 /** The shipped language layouts as (id, display name), read from the layout assets. */
 @Composable
@@ -52,8 +61,20 @@ fun rememberLanguageLayouts(): List<Pair<String, String>> {
 /** True if the switches of "Hindi (Latin → देवनागरी)" are shown: one of the [enabled] layouts is that layout. */
 internal fun showsTranslitSwitches(enabled: List<String>): Boolean = enabled.any { Transliteration.isLayout(it) }
 
+/**
+ * Settings, Languages. [packs]: the language packs (docs/MULTILANGUAGE.md, "Language packs"): a layout added after 0.1.30 is
+ * switched on only once its pack is downloaded, after a confirmation that names what comes; with [NoLanguagePacks] (previews,
+ * tests) every layout switches on as before.
+ */
 @Composable
-fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
+fun LanguagesScreen(model: PrefsModel, packs: LanguagePacksHost = NoLanguagePacks, onBack: () -> Unit) {
+    DisposableEffect(packs) {
+        packs.refresh()
+        onDispose {}
+    }
+    var confirmAdd by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmGet by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf<String?>(null) }
     val languages = rememberLanguageLayouts()
     val names = remember(languages) { languages.toMap() }
     val known = remember(languages) { languages.map { it.first } }
@@ -74,8 +95,21 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
             selection.enabled.forEachIndexed { index, id ->
                 if (index > 0) RowDivider()
                 val name = names[id] ?: id
+                val pack = packs.packOf(id)
                 EnabledLayoutRow(
                     name = name,
+                    // a layout of a language added after 0.1.30: what its pack takes, or that it types without it
+                    note = when (val s = pack?.state) {
+                        null -> null
+                        is PackState.Ready -> stringResource(R.string.ui_pack_stored, packParts(pack.kinds).replaceFirstChar { it.uppercase() }, mbText(s.bytes))
+                        is PackState.Downloading -> downloadingText(packName(pack.id), s.file, s.done, s.total)
+                        else -> stringResource(R.string.ui_pack_missing_in_use, packPartText(pack))
+                    },
+                    onDownload = if (pack != null && pack.state !is PackState.Ready && pack.state !is PackState.Downloading && !packs.busy) {
+                        { confirmGet = id }
+                    } else {
+                        null
+                    },
                     lastUsed = id == selection.startLayout(current),
                     canMoveUp = selection.canMoveUp(id),
                     canMoveDown = selection.canMoveDown(id),
@@ -112,13 +146,79 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
                 more.forEachIndexed { index, id ->
                     if (index > 0) RowDivider()
                     val name = names[id] ?: id
-                    SwitchRow(
-                        title = name,
-                        checked = false,
-                        onCheckedChange = { commit(selection.toggle(id)) },
-                    )
+                    val pack = packs.packOf(id)
+                    if (pack == null || pack.state is PackState.Ready) {
+                        SwitchRow(
+                            title = name,
+                            checked = false,
+                            onCheckedChange = { commit(selection.toggle(id)) },
+                        )
+                    } else {
+                        // its language pack first: the layout is added once the download is complete
+                        PackLayoutCard(name, id, pack, packs) { confirmAdd = id }
+                    }
                 }
             }
+        }
+
+        // the packs on the phone, with Delete: shown only once one was downloaded (the screen is as before for everyone else)
+        val stored = packs.packs.filter { it.state is PackState.Ready }
+        if (stored.isNotEmpty()) {
+            SectionTitle(stringResource(R.string.ui_pack_section))
+            SettingsGroup {
+                stored.forEachIndexed { index, pack ->
+                    if (index > 0) RowDivider()
+                    val bytes = (pack.state as PackState.Ready).bytes
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text(packName(pack.id), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                stringResource(R.string.ui_pack_stored, packParts(pack.kinds).replaceFirstChar { it.uppercase() }, mbText(bytes)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        KaonTextButton(stringResource(R.string.ui_pack_delete), { confirmDelete = pack.id })
+                    }
+                }
+            }
+        }
+    }
+
+    confirmAdd?.let { id ->
+        val pack = packs.packOf(id)
+        if (pack == null) {
+            confirmAdd = null
+        } else {
+            PackConfirmDialog(names[id] ?: id, pack, adding = true, onYes = {
+                confirmAdd = null
+                packs.download(pack.id, id)
+            }, onNo = { confirmAdd = null })
+        }
+    }
+    confirmGet?.let { id ->
+        val pack = packs.packOf(id)
+        if (pack == null) {
+            confirmGet = null
+        } else {
+            PackConfirmDialog(packName(pack.id), pack, adding = false, onYes = {
+                confirmGet = null
+                packs.download(pack.id, null)
+            }, onNo = { confirmGet = null })
+        }
+    }
+    confirmDelete?.let { id ->
+        val pack = packs.packs.firstOrNull { it.id == id }
+        if (pack == null) {
+            confirmDelete = null
+        } else {
+            PackDeleteDialog(pack, onYes = {
+                confirmDelete = null
+                packs.remove(id)
+            }, onNo = { confirmDelete = null })
         }
     }
 }
@@ -126,6 +226,8 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
 @Composable
 private fun EnabledLayoutRow(
     name: String,
+    note: String? = null,
+    onDownload: (() -> Unit)? = null,
     lastUsed: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
@@ -152,6 +254,10 @@ private fun EnabledLayoutRow(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
+            if (note != null) {
+                Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (onDownload != null) KaonTextButton(stringResource(R.string.ui_pack_download), onDownload)
         }
         RowIconButton(Icons.Filled.KeyboardArrowUp, canMoveUp, onUp, stringResource(R.string.ui_lang_move_up, name))
         RowIconButton(Icons.Filled.KeyboardArrowDown, canMoveDown, onDown, stringResource(R.string.ui_lang_move_down, name))

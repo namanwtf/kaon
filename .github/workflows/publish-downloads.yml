@@ -1,0 +1,69 @@
+name: Publish downloads
+
+# Creates one of the releases the app downloads files from, on the owner's request only (Actions, Publish downloads, Run
+# workflow; docs/UPDATES.md, "Publishing the downloads"). Each is a pre-release that is never "latest" (the update check, which
+# asks for /releases/latest, never sees it), made once: the script refuses when the release exists, then downloads every file
+# back from github.com and checks it against the pins compiled into the app.
+#
+#   translate-models-1   Mozilla's translation models, fetched from Mozilla's bucket and checked against the catalog's pins
+#                        (tools/translate/publish_models.sh)
+#   language-packs-1     the language packs, compressed from the files in this repository and checked against their pins
+#                        (tools/dicts/publish_language_packs.sh)
+#   translate-engine-1   the translation engine, built from the pinned submodules and checked byte for byte against its pins
+#                        (tools/translate/publish_engine.sh)
+#
+# Nothing else is fetched: the sources are this repository at main and its pinned submodules, the models Mozilla's files.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: The release to create
+        type: choice
+        required: true
+        options:
+          - translate-models-1
+          - language-packs-1
+          - translate-engine-1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-downloads
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Create ${{ inputs.release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KAON_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # the engine's sources, and the licence text of Mozilla's models: the submodule commits main pins (shallow, see the script)
+      - name: Check out the translation engine's sources
+        if: inputs.release == 'translate-models-1' || inputs.release == 'translate-engine-1'
+        run: tools/translate/checkout_engine.sh
+
+      - name: NDK and CMake
+        if: inputs.release == 'translate-engine-1'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" "cmake;3.22.1"
+
+      - name: Translation models
+        if: inputs.release == 'translate-models-1'
+        run: tools/translate/publish_models.sh --run
+
+      - name: Language packs
+        if: inputs.release == 'language-packs-1'
+        run: tools/dicts/publish_language_packs.sh --run
+
+      - name: Translation engine
+        if: inputs.release == 'translate-engine-1'
+        run: tools/translate/publish_engine.sh --run

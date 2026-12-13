@@ -9,14 +9,16 @@ internal object BergamotNative {
     private var loaded = false
 
     /**
-     * Loads the library: by name on a phone, or from [path] (a host build, for the JVM tests). False when it cannot be loaded
-     * (no engine for this ABI, Android before 9, or a broken install): translation is then unavailable, nothing else changes.
+     * Loads the library from [path]: on a phone the engine file the app downloaded and verified against its pin (the APK has
+     * none; `EngineStore.verifiedFile`), in the JVM tests a host build. False when there is none or it cannot be loaded (no
+     * engine for this ABI, Android before 9, a broken file): translation is then unavailable, nothing else changes.
      */
     @Synchronized
-    fun load(path: String? = null): Boolean {
+    fun load(path: String?): Boolean {
         if (loaded) return true
+        if (path == null) return false
         loaded = try {
-            if (path != null) System.load(path) else System.loadLibrary("kaontranslate")
+            System.load(path)
             true
         } catch (_: UnsatisfiedLinkError) {
             false

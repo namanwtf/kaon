@@ -3,6 +3,8 @@ package io.github.namanwtf.kaon.translation
 import android.content.Context
 import android.os.Build
 import io.github.namanwtf.kaon.directboot.AppStorage
+import io.github.namanwtf.kaon.translate.EngineCatalog
+import io.github.namanwtf.kaon.translate.EngineStore
 import io.github.namanwtf.kaon.translate.ModelStore
 import java.io.File
 
@@ -22,6 +24,15 @@ object TranslationModels {
     fun folder(context: Context): File = File(AppStorage.noBackupFilesDir(context), FOLDER)
 
     fun store(context: Context): ModelStore = ModelStore(folder(context))
+
+    /**
+     * The engine of this phone's ABI (docs/TRANSLATE.md, "The engine is a download"): downloaded with the first language into
+     * `no_backup/translate/engine/`, next to the models. Its pin is null where translation is not [supported].
+     */
+    fun engine(context: Context): EngineStore = EngineStore(folder(context), EngineCatalog.BUILT_IN.pin(engineAbi()))
+
+    /** The ABI whose engine this phone downloads: the first 64-bit one, when it has an engine; null when not [supported]. */
+    fun engineAbi(): String? = if (supported()) Build.SUPPORTED_64_BIT_ABIS.firstOrNull() else null
 
     /**
      * Whether this phone can run the engine: Android 9 or later (Marian's file code needs what Android has from 9) in a 64-bit
@@ -57,13 +68,18 @@ object TranslationModels {
     private var cached: List<String>? = null
 
     /**
-     * The languages on the phone (both directions with English, verified), in the catalog's order. Only after the first
-     * unlock: before it the caller does not ask (the models are in credential-encrypted storage).
+     * The languages that can be translated on the phone: both directions with English verified, and the engine (without it no
+     * language translates), in the catalog's order. Only after the first unlock: before it the caller does not ask (the models
+     * are in credential-encrypted storage).
      */
     fun installedLanguages(context: Context): List<String> {
         cached?.let { return it }
         val folder = folder(context)
-        val found = if (!folder.isDirectory) emptyList() else runCatching { ModelStore(folder).installedLanguages() }.getOrDefault(emptyList())
+        val found = if (!folder.isDirectory) {
+            emptyList()
+        } else {
+            runCatching { if (engine(context).installed()) ModelStore(folder).installedLanguages() else emptyList() }.getOrDefault(emptyList())
+        }
         cached = found
         return found
     }

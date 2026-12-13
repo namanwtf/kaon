@@ -1,6 +1,8 @@
 package io.github.namanwtf.kaon.ime
 
+import android.content.Context
 import android.content.res.AssetManager
+import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.prediction.translit.IndicRules
 import io.github.namanwtf.kaon.prediction.translit.LatinToDevanagari
 import io.github.namanwtf.kaon.prediction.translit.TranslitTable
@@ -189,9 +191,15 @@ class TranslitTables(
             null
         } catch (e: IllegalArgumentException) {
             null
-        } ?: { _ -> emptyList() }
+        } ?: run {
+            rulesMissing += language
+            { _ -> emptyList() }
+        }
         return rules.putIfAbsent(language, r) ?: r
     }
+
+    /** The languages whose rules file was not there: looked for again after [release] (a language pack may have come). */
+    private val rulesMissing: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     /** Frees the table (another layout, the keyboard is gone, or memory is short); the next [get] reads it again. Never waits. */
     fun release() {
@@ -199,9 +207,22 @@ class TranslitTables(
         inUse = null
         held = null
         failed.clear()
+        // a file found missing is looked for again (its language pack may have been downloaded); what was found stays known
+        present.values.removeIf { !it }
+        for (language in rulesMissing) rules.remove(language)
+        rulesMissing.clear()
     }
 
     companion object {
+        /**
+         * The tables and rules of the APK (Hindi's), then of the language packs on the phone (the other Indian languages',
+         * downloaded with their language: docs/MULTILANGUAGE.md, "Language packs").
+         */
+        fun fromAssetsAndPacks(context: Context): TranslitTables = TranslitTables(
+            open = { language -> LanguagePacks.openTranslit(context, context.assets, Transliteration.tableAsset(language)) },
+            openRules = { language -> LanguagePacks.openTranslit(context, context.assets, Transliteration.rulesAsset(language)) },
+        )
+
         fun fromAssets(assets: AssetManager): TranslitTables = TranslitTables(
             open = { language -> openAsset(assets, Transliteration.tableAsset(language)) },
             openRules = { language -> openAsset(assets, Transliteration.rulesAsset(language)) },

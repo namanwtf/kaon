@@ -2,7 +2,8 @@
 
 Translation inside the keyboard: you type or paste text, pick the languages on a small bar above the strip, and the
 translation is shown there and put into the field with one tap. Everything runs on the phone. What you type is never sent
-anywhere: the only thing Kaon ever downloads for it is a model file, on your tap, from Kaon's own GitHub release.
+anywhere: the only things Kaon ever downloads for it are the model files and the engine, on your tap, from Kaon's own GitHub
+releases.
 
 It is **off for everyone** until a language is downloaded in Settings, Translation. Without a downloaded language the keyboard
 is exactly 0.1.30 (no button, no engine, no extra process; an off-is-exact test holds it).
@@ -14,7 +15,7 @@ This page is the design note (the research and the decisions) and the descriptio
 | | Bergamot (Firefox Translations) | OPUS-MT, ONNX int8 |
 |---|---|---|
 | Engine | C++ (Marian, SentencePiece, the sentence splitter), built with the NDK into `libkaontranslate.so` | ONNX Runtime 1.23.0, already in the APK for swipe; SentencePiece would have to be written in Kotlin |
-| APK growth | arm64-v8a: **7.9 MB** (stripped, stored uncompressed as AGP does for minSdk 23+; 3.1 MB if compressed). x86_64 about the same. armeabi-v7a: 0 (no engine) | about 0 (Kotlin only) |
+| APK growth | none since the engine became a download (below); the library itself is **7.9 MB** on arm64-v8a (stripped), 8.1 MB on x86_64; no engine on armeabi-v7a | about 0 (Kotlin only) |
 | Model per direction | **14 MB** download, 20 MB on the phone (tiny: Hindi, Bengali, Tamil, Telugu); 23–25 MB / 34–36 MB (base-memory: the European languages and Arabic) | en-hi: encoder 51 MB + decoder 58 MB = **109 MB** (quantised encoder_model + decoder_model_merged of `Xenova/opus-mt-en-hi`) |
 | A language (both ways) | Hindi **29 MB** download, 42 MB on the phone | Hindi about 218 MB |
 | Quality, English↔Hindi | en-hi BLEU 32.3 / COMET 79.3, hi-en BLEU 33.8 / COMET 86.7 | en-hi BLEU 12.4 / COMET 60.0, hi-en BLEU 17.4 / COMET 74.6 |
@@ -26,8 +27,8 @@ The quality numbers are Mozilla's own evaluation of the same test sets for both 
 pair). The current registry gives the shipped en-hi model 35.6 BLEU / 0.790 COMET-22 on flores200-plus.
 
 **Bergamot wins**: a seventh of the download for Hindi, much better English↔Hindi, every pair asked for, and models that may
-be redistributed. The cost is the native library (7.9 MB on arm64) and a C++ build in CI, which the NDK the voice engine
-already uses can do. OPUS-MT was rejected on size (a 218 MB download for one language) and on Hindi quality. Nothing else
+be redistributed. The cost is the native library (7.9 MB on arm64, downloaded with the first language, see "The engine is a
+download") and a C++ build in CI, which the NDK the voice engine already uses can do. OPUS-MT was rejected on size (a 218 MB download for one language) and on Hindi quality. Nothing else
 small and permissively licensed was close: NLLB-200 distilled 600M is CC-BY-NC (not redistributable for this) and about
 600 MB even quantised; MADLAD and M2M-100 are larger still.
 
@@ -45,8 +46,19 @@ calls it) and an assumed factor for a mid-range phone; no phone or ARM emulator 
 
 ## Where the models come from
 
-**Not in the APK.** A language is downloaded only when you tap Download in Settings, Translation, after the size is shown
-("Hindi: 29 MB to download, 42 MB on the phone"). Both directions with English come together.
+**Not in the APK.** A language is downloaded only when you tap Download in Settings, Translation, after a confirmation that
+names every part and where it comes from, for example:
+
+> Download Hindi?
+> • Hindi ↔ English translation: 6 files (models, vocabularies, word lists), 29.0 MB, from github.com/namanwtf/kaon (Mozilla's translation models)
+> • Translation engine (arm64-v8a), 7.6 MB, from github.com/namanwtf/kaon (built by Kaon from Mozilla's Bergamot sources)
+> In all 36.5 MB to download, 49.8 MB on this phone, in Kaon's private storage. Each file is checked against the SHA-256 in the app. […]
+
+Sizes are in MB of 1,048,576 bytes, rounded up, as everywhere in Settings (the engine's 7,884,792 bytes show as 7.6 MB).
+The engine line is there only for the first language (or after the engine was deleted). Both directions with English come
+together. While it downloads the row shows the file being fetched and the megabytes done of the total, with Cancel; once on the
+phone it shows what is stored ("6 model files, 42 MB on the phone"), and the engine has a row of its own with its size and
+Delete. Settings, Updates, *What's downloaded* lists the same with their sources.
 
 **Hosting: Kaon's own GitHub release**, tag `translate-models-1`, a pre-release that is never marked latest (like
 `voice-models-1`). The app asks only `https://github.com/namanwtf/kaon/releases/download/translate-models-1/<file>`, which
@@ -74,8 +86,63 @@ unpacked size in the catalog (cut short or changed on the phone), counts as miss
 A file that unpacks to another size is refused. Delete, and refreshing the list, run on a thread of their own: deleting one
 language does not wait for the download of another (deleting the language being downloaded cancels it first).
 
-**Stored** in the app's private no-backup folder, `no_backup/translate/<direction>/`: other apps cannot read it and
-Android's backup leaves it out. Settings, Translation shows each language's size on the phone and deletes it.
+**Stored** in the app's private no-backup folder, `no_backup/translate/<direction>/` (the engine in `no_backup/translate/engine/`):
+other apps cannot read it and Android's backup leaves it out. Settings, Translation shows each language's size on the phone
+and deletes it. Deleting the last language deletes the engine too; deleting the engine alone keeps the models, and the
+languages then say they need the engine (Download fetches only it).
+
+## The engine is a download
+
+`libkaontranslate.so` is not in the APK (it was 7.9 MB of every arm64-v8a APK in 0.1.31 and 0.1.32, whether translation was
+used or not). It is one file per ABI in Kaon's release `translate-engine-1`, fetched with the first language, on that tap only.
+
+**Why a download loaded with System.load, not an add-on APK.** Both keep the engine out of the keyboard's APK. The add-on
+APK (like Kaon Voice) would be a second app to install from a file, with its own signature check, an `INSTALL_PACKAGES`
+session flow and a bound service across apps; the engine already runs in a process of its own (`:translate`) inside the
+keyboard app, and `BergamotNative` already took a path (the JVM tests load the host build that way). A pinned file in the
+app's private folder needs no new permission, no second install, no new component, and Settings shows it like any other
+download. Android allows it:
+
+- SELinux lets an untrusted app map a file of its own data folder (`app_data_file`) executable; what Android 10 took away for
+  apps targeting API 29+ is `execve()` of such files ("Untrusted apps that target Android 10 cannot invoke `execve()`
+  directly on files within the app's home directory"), and mapping `PROT_EXEC` through a *writable* file descriptor.
+  `System.load` opens the file read-only, and the library has no text relocations.
+- Android 14 asks that dynamically loaded code be read-only (enforced with an exception for dex loaded by class loaders;
+  native libraries are not checked, but the same is done): the engine file is made read-only as soon as it is verified, and
+  its SHA-256 is checked in full again before every load ("re-label ... read-only ... verify the integrity of the files
+  first").
+- Evidence: `TranslationEngineDeviceTest` puts the pinned x86_64 file where the download puts it, checks it and loads it on
+  the E2E emulators: API 34, API 36 and API 36 with 16 KB pages, plus a translation through `TranslationService` when the
+  English to Hindi model can be fetched. A file with one changed byte is refused before anything loads it.
+- Not for an app store that forbids downloaded code (Google Play's policy); Kaon is published as APKs on GitHub.
+
+**Pinned and reproducible.** The app accepts only the bytes pinned in `translate/src/main/resources/.../engine.tsv` (name,
+SHA-256, size, per ABI), compiled into the app. `tools/translate/build_engine.sh` builds them from this repository, and
+CI's *engine* job rebuilds both ABIs and fails unless they are byte for byte the pins. The build is:
+
+| | |
+|---|---|
+| NDK | 28.0.13004108 (clang 19.0.0, r530567c) |
+| CMake, generator | the SDK's CMake 3.22.1 and its Ninja |
+| Target | `ANDROID_PLATFORM=android-28`, `ANDROID_STL=c++_static`, `ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON` (16 KB aligned), `CMAKE_BUILD_TYPE=Release`, target `kaontranslate` |
+| Paths | `-ffile-prefix-map=<repo>/=./` for every file (CMakeLists.txt), a fixed build folder, and Marian's `build_info.cpp` written empty (it would hold the compile flags with the paths) |
+| Strip | `llvm-strip --strip-unneeded` |
+| Sources | `third_party/translations` at 69c16b73f5e9 (mozilla/translations), `third_party/pcre2` at 52c08847921a (10.42), as the superproject pins them |
+
+The same sources built in two different folders gave identical files (arm64-v8a 63865e1c…, x86_64 e4e8a5f7…).
+
+| File in `translate-engine-1` | Bytes | SHA-256 |
+|---|---:|---|
+| `libkaontranslate-arm64-v8a.so` | 7,884,792 | `63865e1cfb28f390395fb1d6d0b7f4fa7b563eadf2c611c4206e770f083b2a5c` |
+| `libkaontranslate-x86_64.so` | 8,092,480 | `e4e8a5f7f2fc0397acdfd97c97f1eb38d610ae2320d34aef0af9c76322642ab1` |
+
+The release also carries the licence notice (the same as Settings, About shows) and a note of the build. It is made by
+`tools/translate/publish_engine.sh` (it rebuilds, checks the pins, stages; `--run` publishes and checks every file back), or by
+the owner's *Publish downloads* workflow (docs/UPDATES.md). Until it exists, Download says downloads are not available yet,
+as for the models.
+
+**Off stays off.** Without a language nothing of this happens: no file, no request, no process. The keyboard asks only
+whether a language is on the phone, which now also needs the engine to be there.
 
 ## How it works on the phone
 
@@ -116,7 +183,7 @@ Android's backup leaves it out. Settings, Translation shows each language's size
   still cover the strip, not the bar (`BigScreenFrame.strip`).
 - **Phones.** 64-bit ARM (arm64-v8a) and x86_64, Android 9 and later (Marian's file code needs `iconv` and `glob`, which
   Android has from 9). On a 32-bit phone or Android 8 Settings, Translation says it is not available, and nothing else
-  changes. A build with no engine ABI (`-Pkaon.abis=armeabi-v7a`) builds no native engine at all.
+  changes. No build compiles the engine into the APK any more (`tools/translate/build_engine.sh` builds it on its own).
 - **Licences.** Settings, About, Open-source licences lists the engine's parts (Bergamot, Marian, SentencePiece, ssplit,
   PCRE2, intgemm, ruy, cpuinfo, simd_utils, Eigen) and the models, with their sources, and shows the full notice
   (`app/src/main/assets/translate/NOTICE.txt`): every licence text the vendored sources carry, made from the submodules by
@@ -142,9 +209,9 @@ the first Translate, keeps at most two models (a pair through English needs two)
 freed, a minute after the last translation. No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
 measurement.
 
-**Sizes.** The engine adds 7.9 MB to the arm64-v8a APK (stripped `libkaontranslate.so`, no network imports, 16 KB aligned)
-and about as much on x86_64; nothing on armeabi-v7a. A language is 29 MB to download for Hindi (42 MB on the phone) and
-about 47–50 MB (68–72 MB) for the base-memory languages.
+**Sizes.** The engine adds nothing to the APK: it is a 7.9 MB download on arm64-v8a (8.1 MB on x86_64; stripped
+`libkaontranslate.so`, no network imports, 16 KB aligned), with the first language. A language is 29 MB to download for Hindi
+(42 MB on the phone) and about 47–50 MB (68–72 MB) for the base-memory languages.
 
 ## Settings
 
@@ -157,8 +224,9 @@ Translation, each with Download (after a confirmation with the sizes), Cancel wh
 
 ## Limits
 
-- The release `translate-models-1` does not exist yet: the owner creates it with `tools/translate/publish_models.sh --run`.
-  Until then Download says language downloads are not available yet, and nothing else changes.
+- The releases `translate-models-1` and `translate-engine-1` do not exist yet: the owner creates them with the *Publish
+  downloads* workflow (docs/UPDATES.md). Until then Download says language downloads are not available yet, and nothing else
+  changes.
 - The phone numbers above are estimates from a server core, not measurements on a phone.
 - Hinglish is transliterated word by word first; English words inside Hinglish are sometimes transliterated too.
 - 2000 characters per translation; longer text must be selected in parts.
@@ -172,8 +240,8 @@ Translation, each with Download (after a confirmation with the sizes), Cancel wh
 
 | Where | What |
 |---|---|
-| `:translate` (pure Kotlin) | `ModelCatalog` (models.tsv), `ModelStore` (files, pin notes, routes through English), `Translator` (white space, the 2000 character limit, Hinglish), `TranslationEngine`, `EngineConfig` (Firefox's decoding options) |
-| `:translateengine` (Android library, NDK) | `src/main/cpp`: the CMake build of Bergamot from `third_party/translations` (mozilla/translations, pinned) and PCRE2 (`third_party/pcre2`, 10.42, no JIT), and the JNI glue; `BergamotEngine` |
+| `:translate` (pure Kotlin) | `EngineCatalog` (engine.tsv) and `EngineStore` (the engine on the phone, checked in full before loading), `ModelCatalog` (models.tsv), `ModelStore` (files, pin notes, routes through English), `Translator` (white space, the 2000 character limit, Hinglish), `TranslationEngine`, `EngineConfig` (Firefox's decoding options) |
+| `:translateengine` (Android library; its native code is built by `build_engine.sh`, not by Gradle) | `src/main/cpp`: the CMake build of Bergamot from `third_party/translations` (mozilla/translations, pinned) and PCRE2 (`third_party/pcre2`, 10.42, no JIT), and the JNI glue; `BergamotEngine` |
 | `:updater` | `ModelDownloader` downloads, verifies and now also unpacks (`ModelFile.unpackTo`) |
 | app, `translation/` | `TranslationService` (the `:translate` process), `TranslationClient` (the keyboard's side), the bar, the settings screen and its download controller |
-| `tools/translate/` | `checkout_engine.sh` (the sources), `make_catalog.py` (catalog and staging), `publish_models.sh` (the release, owner only), `make_notice.py` (the licence notice), `build_host_engine.sh` and `fetch_test_model.sh` (the real-model test) |
+| `tools/translate/` | `checkout_engine.sh` (the sources), `make_catalog.py` (catalog and staging), `publish_models.sh` (the release, owner only), `make_notice.py` (the licence notice), `build_engine.sh` (the phone's library, reproducible, `--check` against the pins), `publish_engine.sh` (its release, owner only), `build_host_engine.sh` and `fetch_test_model.sh` (the real-model test, which loads the host library through an `EngineStore` as the app does) |

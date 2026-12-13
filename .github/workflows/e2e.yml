@@ -30,8 +30,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The translation engine is not in the APK (docs/TRANSLATE.md, "The engine is a download"). Built here for the x86_64
+  # emulators from the sources and compared byte for byte with the pin compiled into the app, then handed to the emulator
+  # jobs, which load it the way the app loads a downloaded engine (TranslationEngineDeviceTest).
+  engine:
+    name: Translation engine for the emulators (x86_64, pinned)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the translation engine
+        run: tools/translate/checkout_engine.sh
+      - name: Android NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Build x86_64 and compare with the pin
+        run: tools/translate/build_engine.sh --check -j 4 x86_64
+      # optional: without the network the translation part of the device test is skipped, the loading part is not
+      - name: Fetch the English to Hindi model
+        run: tools/translate/fetch_test_model.sh en-hi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: translate-engine-x86_64
+          path: |
+            build/translate-engine/x86_64/libkaontranslate.so
+            build/translate-test-models
+          if-no-files-found: error
+          retention-days: 3
+
   emulator:
     name: Keyboard on an emulator (API 34)
+    needs: engine
     runs-on: ubuntu-latest
     # the last step restarts the emulator twice (tools/ci/direct_boot_e2e.sh: the keyboard before the first unlock)
     timeout-minutes: 50
@@ -45,9 +75,13 @@ jobs:
       # voice typing is built into the keyboard: its native code (whisper.cpp, shallow and sparse, see the script) is part of the app
       - name: Check out whisper.cpp
         run: tools/voice/checkout_whisper.sh
-      # The translation engine (mozilla/translations and pcre2), shallow; see the script.
-      - name: Check out the translation engine
-        run: tools/translate/checkout_engine.sh
+      # The translation engine as the app downloads it (the engine job below built it and checked it against the pin), and the
+      # English to Hindi model when it could be fetched: TranslationEngineDeviceTest loads it from the app's private folder.
+      - name: The pinned translation engine
+        uses: actions/download-artifact@v4
+        with:
+          name: translate-engine-x86_64
+          path: build
 
       # Hardware acceleration: GitHub's Linux runners expose KVM, but only root can open it until this rule is added.
       - name: Enable KVM
@@ -92,7 +126,7 @@ jobs:
             adb logcat -c
             adb shell rm -rf /data/local/tmp/kaon-shots
             adb shell rm -f /data/local/tmp/kaon-voice-mem.txt
-            ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true -Pandroid.testInstrumentationRunnerArguments.kaonVoiceModel=true; status=$?; mkdir -p app/build/e2e app/build/ui-screenshots; adb pull /data/local/tmp/kaon-shots/. app/build/ui-screenshots || true; adb logcat -d -s KaonShots > app/build/ui-screenshots/screenshot-log.txt || true; adb shell cat /data/local/tmp/kaon-voice-mem.txt > app/build/e2e/voice-memory.txt || true; adb logcat -d -s KaonVoiceMem:I >> app/build/e2e/voice-memory.txt || true; echo "--- voice typing memory (VoiceModelOnDeviceTest) ---"; cat app/build/e2e/voice-memory.txt || true; echo "--- Kaon Bench cost on the emulator (BenchTimingTest) ---"; adb logcat -d -s KaonBench:I || true; echo "--- spell checker answers on the emulator (SpellCheckerDeviceTest) ---"; adb logcat -d -s KaonSpellCheck:I || true; if [ $status -ne 0 ]; then adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; fi; exit $status
+            ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true -Pandroid.testInstrumentationRunnerArguments.kaonVoiceModel=true -Pandroid.testInstrumentationRunnerArguments.kaonEngine=true; status=$?; mkdir -p app/build/e2e app/build/ui-screenshots; adb pull /data/local/tmp/kaon-shots/. app/build/ui-screenshots || true; adb logcat -d -s KaonShots > app/build/ui-screenshots/screenshot-log.txt || true; adb shell cat /data/local/tmp/kaon-voice-mem.txt > app/build/e2e/voice-memory.txt || true; adb logcat -d -s KaonVoiceMem:I >> app/build/e2e/voice-memory.txt || true; echo "--- voice typing memory (VoiceModelOnDeviceTest) ---"; cat app/build/e2e/voice-memory.txt || true; echo "--- Kaon Bench cost on the emulator (BenchTimingTest) ---"; adb logcat -d -s KaonBench:I || true; echo "--- spell checker answers on the emulator (SpellCheckerDeviceTest) ---"; adb logcat -d -s KaonSpellCheck:I || true; echo "--- the downloaded translation engine (TranslationEngineDeviceTest) ---"; adb logcat -d -s KaonEngine:I || true; if [ $status -ne 0 ]; then adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; fi; exit $status
             tools/ci/direct_boot_e2e.sh "$(ls app/build/outputs/apk/debug/*.apk | head -1)" app/build/e2e/direct-boot
 
       - name: Upload test reports
@@ -125,6 +159,7 @@ jobs:
   # API 36 with 16 KB pages and an API 36 tablet. A real arm64 phone is still the one thing it cannot be: the emulators are x86_64.
   minified:
     name: Minified build, first run (${{ matrix.name }})
+    needs: engine
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -166,9 +201,13 @@ jobs:
       - name: Check out whisper.cpp
         run: tools/voice/checkout_whisper.sh
 
-      # The translation engine (mozilla/translations and pcre2), shallow; see the script.
-      - name: Check out the translation engine
-        run: tools/translate/checkout_engine.sh
+      # The translation engine as the app downloads it (the engine job below built it and checked it against the pin), and the
+      # English to Hindi model when it could be fetched: TranslationEngineDeviceTest loads it from the app's private folder.
+      - name: The pinned translation engine
+        uses: actions/download-artifact@v4
+        with:
+          name: translate-engine-x86_64
+          path: build
 
       - name: Enable KVM
         run: |
@@ -192,7 +231,8 @@ jobs:
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true -Pkaon.abis=x86_64 -Pkaon.qaSwipeDefault=${{ matrix.swipe == 'off' && 'false' || 'true' }} :app:assembleQa
 
       # voice typing's native library on this emulator (NativeVoiceTest: it loads in the keyboard app, also with 16 KB pages, and
-      # refuses a non-model safely); the debug APK and its test APK, built here so that a compile error fails before the emulator
+      # refuses a non-model safely) and the downloaded translation engine (TranslationEngineDeviceTest: it loads from the app's
+      # private folder on every API here, 16 KB pages included); the debug APK and its test APK, built here so that a compile error fails before the emulator
       - name: Build the debug and test APKs for the native check
         run: ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:assembleDebug :app:assembleDebugAndroidTest
 
@@ -214,7 +254,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            KAON_SWIPE_DEFAULT=${{ matrix.swipe || 'on' }} tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/e2e-minified; smoke=$?; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.NativeVoiceTest${{ matrix.extra_tests }} -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true; native=$?; mkdir -p app/build/e2e-minified; cp -r app/build/outputs/androidTest-results app/build/e2e-minified/native-voice-results 2>/dev/null || true; adb pull /data/local/tmp/kaon-shots/. app/build/e2e-minified/shots 2>/dev/null || true; echo "smoke=$smoke native=$native"; if [ $smoke -ne 0 ]; then exit $smoke; fi; exit $native
+            KAON_SWIPE_DEFAULT=${{ matrix.swipe || 'on' }} tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/e2e-minified; smoke=$?; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.NativeVoiceTest,io.github.namanwtf.kaon.e2e.TranslationEngineDeviceTest${{ matrix.extra_tests }} -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true -Pandroid.testInstrumentationRunnerArguments.kaonEngine=true; native=$?; echo "--- the downloaded translation engine (TranslationEngineDeviceTest) ---"; adb logcat -d -s KaonEngine:I || true; mkdir -p app/build/e2e-minified; cp -r app/build/outputs/androidTest-results app/build/e2e-minified/native-voice-results 2>/dev/null || true; adb pull /data/local/tmp/kaon-shots/. app/build/e2e-minified/shots 2>/dev/null || true; echo "smoke=$smoke native=$native"; if [ $smoke -ne 0 ]; then exit $smoke; fi; exit $native
 
       - name: Upload the log
         if: always()

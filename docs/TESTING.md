@@ -185,6 +185,13 @@ something, a default setting nobody tests) therefore need their own check: the `
   voice typing's `libkaonwhisper.so` loads in the keyboard app (also with 16 KB memory pages) and its entry points refuse an
   empty path, a missing file and a file that is not a model without a crash. On a fresh install the mic key is on the
   keyboard, so a blind tap of the script can open the voice setup screen: the script logs that and closes it with Back.
+* Every leg (and the API 34 keyboard job) also runs `TranslationEngineDeviceTest`: the translation engine is a download now
+  (docs/TRANSLATE.md, "The engine is a download"), so E2E's `engine` job builds the x86_64 `libkaontranslate.so`, fails
+  unless it is byte for byte the pin in the app, and hands it (with the English to Hindi model when it can be fetched) to the
+  emulator jobs in the test APK's assets. The test puts it where a download puts it (`no_backup/translate/engine/`, read-only,
+  with its pin note), checks the pin and loads it with `System.load` from there, on API 34, API 36 and API 36 with 16 KB
+  pages; a copy with one changed byte is refused; with the model, a sentence goes through `TranslationService` in the
+  `:translate` process. `kaonEngine=true` makes a missing engine a failure.
 * `MinifiedBuildRulesTest` (JVM, seconds) fails when a shipped source looks something up by name (`getIdentifier`,
   `Class.forName`, `ServiceLoader`...): those break under R8 and the resource shrinker unless a keep rule is added.
 

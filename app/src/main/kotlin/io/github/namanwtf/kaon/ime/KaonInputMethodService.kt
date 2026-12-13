@@ -67,7 +67,7 @@ import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.EditingPanelView
-import io.github.namanwtf.kaon.keyboard.emoji.AssetEmojiSource
+import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiCategory
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiController
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiHooks
@@ -353,7 +353,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         dictation = DictationController(engine, ServiceDictationHost(), timer)
         val emojiRepo = EmojiRepository(
             // which emoji the phone can draw is cached in credential-encrypted storage: before the unlock it is worked out in memory
-            AssetEmojiSource(assets), if (locked) null else File(AppStorage.cacheDir(this), "emoji_support.bin"), EmojiHooks.executor(),
+            // the APK's emoji files, then the emoji names of the language packs on the phone
+            LanguagePacks.emojiSource(this, assets), if (locked) null else File(AppStorage.cacheDir(this), "emoji_support.bin"), EmojiHooks.executor(),
             { main.post(it) }, EmojiHooks.probe(),
             { Triple(Build.VERSION.SDK_INT, Build.FINGERPRINT, EmojiSupport.fontStamp()) },
         )
@@ -646,6 +647,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private var lastEditorInfo: EditorInfo? = null
 
+    /** [LanguagePacks.version] when the keyboard last looked (see onStartInputView). */
+    private var packsSeen = LanguagePacks.version
+
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
@@ -664,6 +668,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // keyboard picker); a switch made in onStartInput, before the show, left the field with no keyboard on screen.
         if (steppingAside && !steppedAside) mainHandler.post { if (!destroyed && steppingAside) stepAside() }
         mainHandler.removeCallbacks(releaseEmoji)
+        // a language pack came or went in Settings, Languages: the emoji names read before are read again when next needed
+        // (the dictionaries and tables are let go by KaonPrediction itself). Never for whoever adds no language.
+        if (LanguagePacks.version != packsSeen) {
+            packsSeen = LanguagePacks.version
+            emoji.release()
+        }
         val freshInfo = info == null || info !== lastEditorInfo
         lastEditorInfo = info
         profile = InputProfile.from(info)

@@ -7,10 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.translate.CatalogFile
+import io.github.namanwtf.kaon.translate.EngineStore
 import io.github.namanwtf.kaon.translate.ModelCatalog
 import io.github.namanwtf.kaon.translate.ModelStore
 import io.github.namanwtf.kaon.translation.TranslationModels
 import io.github.namanwtf.kaon.ui.state.LanguageModelState
+import io.github.namanwtf.kaon.ui.state.TranslationEngineInfo
 import io.github.namanwtf.kaon.ui.state.TranslationHost
 import io.github.namanwtf.kaon.ui.state.TranslationLanguage
 import io.github.namanwtf.kaon.updater.CancelToken
@@ -18,6 +20,7 @@ import io.github.namanwtf.kaon.updater.ErrorKind
 import io.github.namanwtf.kaon.updater.Fetcher
 import io.github.namanwtf.kaon.updater.ModelDownloader
 import io.github.namanwtf.kaon.updater.ModelFile
+import io.github.namanwtf.kaon.updater.TranslationEngineSource
 import io.github.namanwtf.kaon.updater.TranslationModelSource
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
@@ -39,6 +42,13 @@ class TranslationModelsController(
     private val store: ModelStore,
     private val catalog: ModelCatalog,
     private val downloader: (dir: File, files: List<ModelFile>) -> ModelDownloader,
+    /**
+     * The engine of this phone's ABI (docs/TRANSLATE.md, "The engine is a download"), fetched before the models of a language
+     * whenever it is not on the phone, with [engineDownloader] (Kaon's release `translate-engine-1`). Null: no engine for
+     * this phone (translation is not [supported]); nothing of it is ever fetched.
+     */
+    private val engineStore: EngineStore? = null,
+    private val engineDownloader: (dir: File, files: List<ModelFile>) -> ModelDownloader = downloader,
     /** The downloads, one after the other. */
     private val background: Executor,
     private val onMain: (() -> Unit) -> Unit,
@@ -57,6 +67,14 @@ class TranslationModelsController(
     override var languages: List<TranslationLanguage> by mutableStateOf(emptyList())
         private set
 
+    override var engine: TranslationEngineInfo? by mutableStateOf(null)
+        private set
+
+    /** What the disk said last: which languages have all their model files, and whether the engine is there. */
+    private var modelsOnPhone: Set<String> = emptySet()
+    private var engineOnPhone = false
+    private var engineDisk = 0L
+
     private var token: CancelToken? = null
     private var downloading: String? = null
 
@@ -66,13 +84,25 @@ class TranslationModelsController(
         disk.execute { val read = readAll(); onMain { take(read) } }
     }
 
-    private fun readAll(): Map<String, LanguageModelState> = catalog.languages.associate { l ->
-        l.code to if (store.languageInstalled(l.code)) LanguageModelState.Ready(store.bytesOnDisk(l.code)) else LanguageModelState.Missing
+    /** What is on the disk: per language its state, which languages have their models, and the engine. */
+    private class DiskState(val states: Map<String, LanguageModelState>, val models: Set<String>, val engine: Boolean, val engineBytes: Long)
+
+    private fun readAll(): DiskState {
+        val engineThere = engineStore?.installed() == true
+        val models = catalog.languages.filter { store.languageInstalled(it.code) }.map { it.code }.toSet()
+        val states = catalog.languages.associate { l ->
+            // a language translates only with the engine: without it, it is offered for download (the engine only)
+            l.code to if (l.code in models && engineThere) LanguageModelState.Ready(store.bytesOnDisk(l.code)) else LanguageModelState.Missing
+        }
+        return DiskState(states, models, engineThere, if (engineThere) engineStore?.bytesOnDisk() ?: 0L else 0L)
     }
 
     /** The disk's answer, for every language that is not being downloaded and shows no error. */
-    private fun take(read: Map<String, LanguageModelState>) {
-        for ((code, s) in read) {
+    private fun take(read: DiskState) {
+        modelsOnPhone = read.models
+        engineOnPhone = read.engine
+        engineDisk = read.engineBytes
+        for ((code, s) in read.states) {
             val now = states[code]
             if (now is LanguageModelState.Downloading || now is LanguageModelState.Failed || now is LanguageModelState.NotPublished) continue
             states[code] = s
@@ -81,61 +111,103 @@ class TranslationModelsController(
     }
 
     private fun publish() {
-        languages = catalog.languages.map { TranslationLanguage(it.code, it.downloadBytes, it.diskBytes, states[it.code] ?: LanguageModelState.Missing) }
+        languages = catalog.languages.map {
+            TranslationLanguage(
+                it.code, it.downloadBytes, it.diskBytes, states[it.code] ?: LanguageModelState.Missing,
+                files = it.directions.sumOf { d -> d.files.size }, modelsOnPhone = it.code in modelsOnPhone,
+            )
+        }
+        engine = engineStore?.pin?.let { TranslationEngineInfo(it.abi, it.name, it.bytes, engineOnPhone, engineDisk) }
     }
 
     override fun refresh() {
         disk.execute { val read = readAll(); onMain { take(read) } }
     }
 
+    /** The engine as the downloader sees it: its release name, its pin and its exact size, kept as downloaded. */
+    private fun engineFile(): ModelFile? = engineStore?.pin?.let {
+        ModelFile(name = it.name, sha256 = it.sha256, approxBytes = it.bytes, maxBytes = it.bytes, exactBytes = it.bytes)
+    }
+
     override fun download(code: String) {
         val lang = catalog.language(code) ?: return
         if (!supported || downloading != null) return
+        val engineFiles = engineStore ?: return
+        val engineFile = engineFile() ?: return
         val t = CancelToken()
         token = t
         downloading = code
-        val total = lang.downloadBytes
-        states[code] = LanguageModelState.Downloading(0, total)
+        // the engine first when it is missing (the first language, or after it was deleted): the dialog named it
+        val modelsBytes = if (code in modelsOnPhone) 0L else lang.downloadBytes
+        states[code] = LanguageModelState.Downloading(0, modelsBytes + if (engineOnPhone) 0L else engineFile.approxBytes)
         publish()
         background.execute {
+            // the disk decides, not what the screen saw last: the engine may have gone since (Delete, the last language deleted)
+            val withEngine = !engineFiles.installed()
+            val total = modelsBytes + if (withEngine) engineFile.approxBytes else 0L
             var shown = -1L
+            var file: String? = null
             var arrived = false
             // the language's very first file is the first one asked for: a 404 for it means the release is not there yet
             val first = lang.directions.first()
             val fromTheStart = downloader(store.dir(first.direction), first.files.map(::modelFile)).missing().firstOrNull()?.name ==
                 first.files.first().name
+            var before = 0L
+            fun report(done: Long) {
+                if (done > 0) arrived = true
+                val all = (before + done).coerceAtMost(total)
+                val permille = if (total > 0) all * 1000 / total else 0
+                if (permille != shown) {
+                    shown = permille
+                    val name = file
+                    onMain { if (token === t) { states[code] = LanguageModelState.Downloading(all, total, name); publish() } }
+                }
+            }
+            fun starts(f: ModelFile) {
+                file = f.name
+                val name = f.name
+                val all = before.coerceAtMost(total)
+                onMain { if (token === t) { states[code] = LanguageModelState.Downloading(all, total, name); publish() } }
+            }
+            var engineError: UpdateException? = null
             val result: LanguageModelState = try {
-                var before = 0L
+                if (withEngine) {
+                    try {
+                        engineDownloader(engineFiles.dir, listOf(engineFile)).download(t, ::starts) { done, _ -> report(done) }
+                    } catch (e: UpdateException) {
+                        engineError = e
+                        throw e
+                    }
+                    // code is loaded from this file: no one may change it (Android 14 refuses writable code for apps that
+                    // load it with a class loader, and asks the same of native libraries)
+                    engineFiles.file?.setReadOnly()
+                    before += engineFile.approxBytes
+                    arrived = false // what counts for the models' 404 is whether a byte of the models arrived
+                }
                 for (m in lang.directions) {
                     val files = m.files.map(::modelFile)
-                    downloader(store.dir(m.direction), files).download(t) { done, _ ->
-                        if (done > 0) arrived = true
-                        val all = (before + done).coerceAtMost(total)
-                        val permille = if (total > 0) all * 1000 / total else 0
-                        if (permille != shown) {
-                            shown = permille
-                            onMain { if (token === t) { states[code] = LanguageModelState.Downloading(all, total); publish() } }
-                        }
-                    }
-                    before += m.downloadBytes
+                    downloader(store.dir(m.direction), files).download(t, ::starts) { done, _ -> report(done) }
+                    if (code !in modelsOnPhone) before += m.downloadBytes
                 }
-                if (store.languageInstalled(code)) LanguageModelState.Ready(store.bytesOnDisk(code))
+                if (store.languageInstalled(code) && engineFiles.installed()) LanguageModelState.Ready(store.bytesOnDisk(code))
                 else LanguageModelState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
             } catch (e: UpdateException) {
                 when {
                     e.error.kind == ErrorKind.CANCELLED -> LanguageModelState.Missing
-                    notPublished(e.error, fromTheStart, arrived) -> LanguageModelState.NotPublished
+                    // the engine's release (one file) or the models' (their first file asked first) is not published yet
+                    notPublished(e.error, if (engineError != null) true else fromTheStart, arrived) -> LanguageModelState.NotPublished
                     else -> LanguageModelState.Failed(e.error)
                 }
             } catch (e: Throwable) {
                 LanguageModelState.Failed(UpdateError(if (t.isCancelled) ErrorKind.CANCELLED else ErrorKind.STORAGE, e.javaClass.simpleName))
             }
+            val read = readAll()
             onMain {
                 if (token === t) {
                     token = null
                     downloading = null
                     states[code] = if (result is LanguageModelState.Failed && result.error.kind == ErrorKind.CANCELLED) LanguageModelState.Missing else result
-                    publish()
+                    take(read)
                     if (result is LanguageModelState.Ready) runCatching(onChanged)
                 }
             }
@@ -154,15 +226,34 @@ class TranslationModelsController(
         val lang = code?.let(catalog::language) ?: return
         background.execute {
             for (m in lang.directions) runCatching { downloader(store.dir(m.direction), m.files.map(::modelFile)).cleanPartials() }
+            val e = engineStore
+            val f = engineFile()
+            if (e != null && f != null) runCatching { engineDownloader(e.dir, listOf(f)).cleanPartials() }
         }
     }
 
     override fun remove(code: String) {
         // the language being downloaded is deleted after its (cancelled) download has stopped writing; any other at once
         val after = if (downloading == code) background else disk
+        // another language on its way keeps the engine (it may already have fetched it)
+        val anotherComing = downloading != null && downloading != code
         if (downloading == code) cancel()
         after.execute {
             runCatching { store.remove(code) }
+            // the last language gone: the engine goes too (nothing could use it; the next language brings it back)
+            if (!anotherComing && catalog.languages.none { store.languageInstalled(it.code) }) runCatching { engineStore?.remove() }
+            runCatching(onChanged)
+            val read = readAll()
+            onMain { take(read) }
+        }
+    }
+
+    override fun removeEngine() {
+        val running = downloading
+        val after = if (running != null) background else disk
+        if (running != null) cancel()
+        after.execute {
+            runCatching { engineStore?.remove() }
             runCatching(onChanged)
             val read = readAll()
             onMain { take(read) }
@@ -208,14 +299,17 @@ class TranslationModelsController(
 
         private fun create(app: Context): TranslationModelsController {
             val main = Handler(Looper.getMainLooper())
+            val supported = TranslationModels.supported()
             return TranslationModelsController(
                 store = TranslationModels.store(app),
                 catalog = ModelCatalog.BUILT_IN,
                 downloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, TranslationModelSource::url) },
+                engineStore = TranslationModels.engine(app).takeIf { supported && it.pin != null },
+                engineDownloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, TranslationEngineSource::url) },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-translate-models").apply { isDaemon = true } },
                 disk = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-translate-files").apply { isDaemon = true } },
                 onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
-                supported = TranslationModels.supported(),
+                supported = supported && TranslationModels.engine(app).pin != null,
                 onChanged = TranslationModels::changed,
             )
         }

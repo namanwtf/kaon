@@ -344,3 +344,12 @@ The message says how many settings were restored and how many entries of the fil
 - The downloaded languages are files, not settings: a settings file neither carries nor removes them. A new key with nothing to
   migrate (`PreferenceCompatibilityTest`). Tested by `TranslateBarTest`, `TranslateToolbarTest`,
   `TranslationModelsControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
+
+## Downloads (no setting)
+
+The language packs, the translation engine and the What's downloaded list (docs/MULTILANGUAGE.md, "Language packs";
+docs/TRANSLATE.md, "The engine is a download"; docs/UPDATES.md, "What's downloaded") add **no setting**: nothing downloads
+without a tap, so there is no default to turn off. What is on the phone is files in `no_backup/`, not preferences: a settings
+file neither carries nor removes them, and no key was added (`PreferenceCompatibilityTest`, `SettingsRegistryTest` unchanged).
+A language added after 0.1.30 is switched on in `enabled_layouts` only once its pack is on the phone; a layout switched on in
+0.1.31 or 0.1.32 stays on after the update and shows a Download button for its pack in Settings, Languages.

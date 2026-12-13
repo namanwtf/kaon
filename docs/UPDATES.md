@@ -37,6 +37,8 @@ trusts only the system certificate authorities):
 | Download add-on, Update add-on (Voice typing) | the same release request, then `GET` of `SHA256SUMS.txt` and of `kaon-voice-<version>-<abi>.apk` | the same hosts |
 | Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip) from the fixed release `translate-models-1`; a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
+| The same tap, for the first language only (or after the engine was deleted) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-1` | the same hosts |
+| Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, Latin-letters table and rules, emoji names; 2 to 4 files, gzip) from the fixed release `language-packs-1` | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
 are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
@@ -52,7 +54,41 @@ marked latest, so the check above (`/releases/latest`) never sees it.
 
 The translation models are accepted the same way, against the SHA-256 of the catalog compiled into the app
 (`translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv`, see [TRANSLATE.md](TRANSLATE.md)); then they are
-unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that is never marked latest too.
+unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that is never marked latest too. So are
+`translate-engine-1` (the engine, against `engine.tsv`, see [TRANSLATE.md](TRANSLATE.md), "The engine is a download") and
+`language-packs-1` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
+[MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs").
+
+## What's downloaded
+
+Settings, Updates ends with *What's downloaded*: every file group Kaon downloaded on a tap, each with its size on the phone,
+where it came from (the release and whose files they are) and Delete: the language packs, the translation languages, the
+translation engine and voice typing's speech model. With nothing downloaded it says so. Deleting there is the same as
+deleting from the screen the download was made on (a language pack's layouts stay and type without its data; the last
+translation language takes the engine with it).
+
+While something downloads, its row says which file is being fetched and how many megabytes of the total are done, with
+Cancel; a cancelled or refused download keeps nothing and, for a language pack, adds no language.
+
+## Publishing the downloads (owner)
+
+The four releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
+`translate-models-1`, `translate-engine-1` and `language-packs-1`. The last three are made by the **Publish downloads**
+workflow (`.github/workflows/publish-downloads.yml`):
+
+1. On github.com: **Actions › Publish downloads › Run workflow**.
+2. Pick the release in the list (translate-models-1, language-packs-1 or translate-engine-1) and run it on `main`.
+
+It checks out `main` and runs the release's prepare script with `--run`: `tools/translate/publish_models.sh` (the 66 model
+files, fetched from Mozilla's bucket on storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs,
+compressed from the files in the repository) or `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned
+NDK). Each script checks every file against the pins compiled into the app before anything is published, refuses when the
+release already exists, creates it with `gh release create --prerelease --latest=false` (a pre-release, never "latest", so
+the update check never sees it), then downloads every file back from github.com and checks it against the pins again. The
+workflow has `contents: write` for this and nothing else; it fetches only from pinned sources.
+
+Each script can also be run locally without `--run`: it stages the files into a folder and prints the `gh release create`
+command.
 
 ## How the download is checked
 

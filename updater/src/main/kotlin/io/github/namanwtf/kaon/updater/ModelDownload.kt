@@ -73,6 +73,28 @@ object TranslationModelSource {
 }
 
 /**
+ * Where the translation engine comes from (docs/TRANSLATE.md, "The engine is a download"): `libkaontranslate-<abi>.so`, built
+ * reproducibly from Kaon's sources by tools/translate/build_engine.sh, on the fixed pre-release [TAG], downloaded with the
+ * first translation language and kept only if its SHA-256 is the pin compiled into the app.
+ */
+object TranslationEngineSource {
+    const val TAG = "translate-engine-1"
+
+    fun url(name: String): String = "${UpdateSource.DOWNLOAD_PREFIX}$TAG/$name"
+}
+
+/**
+ * Where the language packs come from (docs/MULTILANGUAGE.md, "Language packs"): the dictionaries, Latin-letters tables and
+ * emoji names of the languages added after 0.1.30, gzip compressed, on the fixed pre-release [TAG]; each file pinned in the
+ * app's catalog (assets/langpacks.tsv).
+ */
+object LanguagePackSource {
+    const val TAG = "language-packs-1"
+
+    fun url(name: String): String = "${UpdateSource.DOWNLOAD_PREFIX}$TAG/$name"
+}
+
+/**
  * Downloads model files (voice typing's, translation's) into [dir], on a tap, on the caller's (background) thread.
  *
  *  - Each file is written as `<name>.part`; only after its SHA-256 matched the pin is it renamed to its final name (an atomic
@@ -103,12 +125,13 @@ class ModelDownloader(
     private fun roomNeeded(): Long = remainingBytes() + missing().sumOf { if (it.unpackTo != null) it.maxUnpackedBytes else 0L }
 
     /**
-     * Fetches every missing file. [progress] gets (bytes done, bytes in all, about) across both files.
+     * Fetches every missing file. [onFile] is told which file starts (to name it on the screen); [progress] gets (bytes done,
+     * bytes in all, about) across all files.
      *
      * @throws UpdateException CANCELLED, NETWORK, HTTP, RATE_LIMITED, REDIRECT_REFUSED, TOO_LARGE, NO_CHECKSUM (a file is not
      *   pinned in this build), CHECKSUM_MISMATCH (the bytes are not the pinned file), STORAGE (no room, or a write failed).
      */
-    fun download(cancel: CancelToken, progress: (Long, Long) -> Unit = { _, _ -> }) {
+    fun download(cancel: CancelToken, onFile: (ModelFile) -> Unit = {}, progress: (Long, Long) -> Unit = { _, _ -> }) {
         val todo = missing()
         if (todo.isEmpty()) return
         todo.firstOrNull { !it.pinned }?.let { throw UpdateException(ErrorKind.NO_CHECKSUM, it.name) }
@@ -119,6 +142,7 @@ class ModelDownloader(
         var before = 0L
         for (file in todo) {
             val part = partOf(file)
+            onFile(file)
             try {
                 fetcher.downloadResumable(url(file.name), part, file.maxBytes, cancel, expectedBytes = file.approxBytes) { done, _ ->
                     progress((before + done).coerceAtMost(all), all)

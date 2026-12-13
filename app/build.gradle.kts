@@ -25,6 +25,15 @@ val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
     .filter { it.name.endsWith(".kdic") && it.name.removeSuffix(".kdic") !in layoutLanguages }
     .map { it.name }.sorted()
 
+// The language packs (docs/MULTILANGUAGE.md, "Language packs"): the dictionaries, Latin-letters tables and emoji names of the
+// languages added after 0.1.30 are downloaded on a tap, not shipped. They stay in src/main/assets (the dictionary
+// tools write and CI checks them there; tools/dicts/language_packs.py pins them in assets/langpacks.tsv), and every file the
+// catalog names is left out of the APK here. Their layouts stay in the APK, so the languages are listed in Settings.
+val languagePackFiles: List<String> = file("src/main/assets/langpacks.tsv").readLines()
+    .filter { it.isNotBlank() && !it.startsWith("#") }
+    .map { it.split('\t').last().substringAfterLast('/') }
+    .distinct().sorted()
+
 // -Pkaon.qaSwipeDefault=true|false: whether the qa build type has swipe typing on by default (see the qa build type below). Anything
 // else is an error: the value goes straight into the generated BuildConfig, where a typo would not fail the build but would
 // silently build with another default (or not compile at all).
@@ -86,16 +95,49 @@ val speechSample = tasks.register<SpeechSampleTask>("speechSampleForDeviceTests"
     outputs.upToDateWhen { File(outputDir.get().asFile, "jfk.wav").isFile }
 }
 
+/**
+ * The translation engine as the app downloads it, for the emulator tests only (TranslationEngineDeviceTest): the x86_64
+ * `libkaontranslate.so` that tools/translate/build_engine.sh built (E2E's engine job builds it and checks it against the pin),
+ * and the English to Hindi model of tools/translate/fetch_test_model.sh when it could be fetched, copied into the assets of the
+ * androidTest APK. Never in the app's APK. Without them the folder stays empty and the test says so (and fails in E2E, which
+ * passes kaonEngine=true).
+ */
+abstract class TranslateDeviceFilesTask : DefaultTask() {
+    @get:Input abstract val engine: Property<String>
+    @get:Input abstract val models: Property<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        val lib = File(engine.get())
+        if (lib.isFile) lib.copyTo(File(out, "translate-engine/libkaontranslate-x86_64.so"))
+        else logger.warn("no $lib (tools/translate/build_engine.sh x86_64): no translation engine for the emulator tests")
+        val enHi = File(models.get(), "en-hi")
+        if (enHi.isDirectory) enHi.copyRecursively(File(out, "translate-models/en-hi"))
+    }
+}
+
+val translateDeviceFiles = tasks.register<TranslateDeviceFilesTask>("translateFilesForDeviceTests") {
+    engine.set(rootProject.file("build/translate-engine/x86_64/libkaontranslate.so").absolutePath)
+    models.set(rootProject.file("build/translate-test-models").absolutePath)
+    outputDir.set(layout.buildDirectory.dir("generated/translateDeviceFiles"))
+    outputs.upToDateWhen { false }
+}
+
 androidComponents {
     // the QA build type is built and installed, not unit tested (the debug and release variants already are)
     beforeVariants(selector().withBuildType("qa")) { variant ->
         (variant as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = false
         (variant as? com.android.build.api.variant.HasAndroidTestBuilder)?.androidTest?.enable = false
     }
-    // the speech sample goes into the androidTest APK's assets, never into the app's
+    // the speech sample and the translation engine go into the androidTest APK's assets, never into the app's
     onVariants(selector().withBuildType("debug")) { variant ->
         (variant as? com.android.build.api.variant.HasDeviceTests)?.deviceTests?.values?.forEach { test ->
             test.sources.assets?.addGeneratedSourceDirectory(speechSample, SpeechSampleTask::outputDir)
+            test.sources.assets?.addGeneratedSourceDirectory(translateDeviceFiles, TranslateDeviceFilesTask::outputDir)
         }
     }
 }
@@ -203,10 +245,11 @@ android {
     // installer map them straight from the APK, and they are not decompressed into memory twice.
     androidResources {
         noCompress += "kdic"
-        if (!shipAllDictionaries && unusedDictionaries.isNotEmpty()) {
-            // AGP's default ignore list, plus the dictionaries nothing can use
+        // AGP's default ignore list, plus the dictionaries nothing can use, plus the files of the language packs
+        val leftOut = (if (shipAllDictionaries) emptyList() else unusedDictionaries) + languagePackFiles
+        if (leftOut.isNotEmpty()) {
             ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:" +
-                unusedDictionaries.joinToString(":")
+                leftOut.distinct().joinToString(":")
         }
     }
 
@@ -237,7 +280,9 @@ dependencies {
     implementation(project(":voiceclient")) // the client of the older Kaon Voice add-on: no permissions, only <queries> for it
     implementation(project(":voiceengine")) // voice typing built in: whisper.cpp (JNI), voice detector, microphone, session
     implementation(project(":translate"))       // offline translation: model catalog and pins, model store, text preparation
-    implementation(project(":translateengine")) // and its engine, Bergamot (JNI), run in the app's own :translate process
+    // and its engine's Kotlin side (Bergamot through JNI), run in the app's own :translate process. The native library is not in
+    // the APK: it is downloaded with the first translation language (tools/translate/build_engine.sh, docs/TRANSLATE.md)
+    implementation(project(":translateengine"))
     implementation(project(":updater"))     // the user-tapped update check: the only network code (reached from the settings screens only)
 
     implementation("androidx.core:core-ktx:1.19.1")

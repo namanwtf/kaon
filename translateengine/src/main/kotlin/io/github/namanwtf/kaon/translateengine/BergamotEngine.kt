@@ -13,12 +13,13 @@ import io.github.namanwtf.kaon.translate.TranslationException
  * the small models, 35 MB for the others, plus Marian's workspace) and stays open until [close]; at most [MAX_OPEN] are open at
  * once, the one used longest ago is closed first. Not thread safe: one caller thread.
  *
- * [libraryPath]: a host build of the library (JVM tests); null on a phone.
+ * [libraryPath]: the library to load. On a phone the engine file the app downloaded, its SHA-256 checked just before
+ * (`EngineStore.verifiedFile`); in the JVM tests a host build. Null: there is no engine, nothing translates.
  */
 class BergamotEngine(
     private val store: ModelStore,
     private val catalog: ModelCatalog = ModelCatalog.BUILT_IN,
-    private val libraryPath: String? = null,
+    private val libraryPath: String?,
     private val workspaceMb: Int = EngineConfig.DEFAULT_WORKSPACE_MB,
 ) : TranslationEngine {
 

@@ -96,7 +96,11 @@ class TranslationService : Service() {
         val store = TranslationModels.store(this)
         // a phone short of memory: a smaller workspace for Marian (TranslationModels.lowMemory)
         val workspace = if (TranslationModels.lowMemory(this)) TranslationModels.LOW_MEMORY_WORKSPACE_MB else EngineConfig.DEFAULT_WORKSPACE_MB
-        val e = BergamotEngine(store, workspaceMb = workspace)
+        // the engine the settings downloaded, its SHA-256 checked again in full before its code is loaded (null: none, or not
+        // the pinned file; nothing is loaded and nothing translates)
+        val library = TranslationModels.engine(this).verifiedFile()
+        if (library == null) Log.w(TAG, "no verified translation engine on the phone")
+        val e = BergamotEngine(store, libraryPath = library?.absolutePath, workspaceMb = workspace)
         engine = e
         return Translator(e, store, hinglish()).also { translator = it }
     }

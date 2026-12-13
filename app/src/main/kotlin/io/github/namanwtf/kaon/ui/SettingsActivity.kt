@@ -26,6 +26,8 @@ import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.KaonUiHooks
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
+import io.github.namanwtf.kaon.updates.DownloadsList
+import io.github.namanwtf.kaon.updates.LanguagePacksController
 import io.github.namanwtf.kaon.updates.SpeechModelController
 import io.github.namanwtf.kaon.updates.TranslationModelsController
 import io.github.namanwtf.kaon.updates.UpdateController
@@ -94,6 +96,8 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                     },
                 ),
                 translation = { TranslationModelsController.get(this) },
+                languagePacks = { LanguagePacksController.get(this) },
+                downloads = { DownloadsList(this, speech) },
             )
         }
         // when Android reports that the add-on is installed, read its state again at once (it asks the add-on about its microphone

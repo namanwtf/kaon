@@ -478,8 +478,8 @@ way they type are untouched).
 the Dakshina dataset ships (CC BY-SA 4.0; `tools/dicts/fetch_corpus.py`, `tools/dicts/corpus/`), and built like every other
 dictionary (`tools/dicts/build_dicts.py`, `source="corpus"`). The last column is the share of the words of Dakshina's held-out
 sentences (never counted) that the dictionary has; the Dravidian languages (Tamil, Telugu, Kannada, Malayalam) join many words
-into one, so they get 65 000 words and still have fewer of a text's words. The nine files add 3.2 MB to the dictionaries; each
-is packaged with its layouts and read only when one of them is in use.
+into one, so they get 65 000 words and still have fewer of a text's words. The nine files are 3.2 MB; they are not in the APK
+but in each language's pack, downloaded when the language is added (see "Language packs" below).
 
 **Native-script layouts.** InScript, as the Hindi one: the same key positions, each script's letters in the place of their
 Devanagari counterparts (the Unicode blocks of the Indian scripts are parallel), a second form on shift (the aspirate, the
@@ -568,7 +568,8 @@ Settings, Languages; nothing changes for anyone who does not.
 | Georgian | `ka_qwerty` ქართული (phonetic) | Common Voice | 36 782 | 267 KB |
 | Armenian | `hy_phonetic` Հայերեն (phonetic) | Common Voice | 43 916 | 310 KB |
 
-The eleven files add 2.1 MB to the dictionaries; each is packaged with its layouts and read only when one of them is in use.
+The eleven files are 2.1 MB; they are not in the APK but in each language's pack, downloaded when the language is added (see
+"Language packs" below).
 "Common Voice": wordfreq has no list for these languages, so the words are counted in Mozilla Common Voice's sentence
 collection (CC0; `tools/dicts/fetch_corpus.py`, `tools/dicts/corpus/`). These are a few hundred thousand to 1.6 million
 words of read-aloud sentences per language, so the lists are smaller than those of wordfreq and miss many everyday words.
@@ -620,4 +621,59 @@ unchanged.
 * The Common Voice lists are small (16 000 to 44 000 words) and come from sentences written for reading aloud.
 * Offensive words are flagged from short hand-written lists (`tools/dicts/offensive/<lang>.extra.txt`).
 * Emoji names and search keywords are CLDR's in each language (`assets/emoji/names_<lang>.txt`; Croatian, Bosnian, Serbian
-  and Serbian in Latin letters each have their own).
+  and Serbian in Latin letters each have their own), in the language's pack.
+
+## Language packs
+
+Status: built. The data of the 22 languages added after 0.1.30 (the nine Indian languages above with Urdu and Punjabi's
+InScript, and the thirteen of "More languages") is not in the APK: it made the APK 8.6 MB bigger in 0.1.31 and 0.1.32 for
+everyone, also for whoever never added one of them. Each language is a pack in Kaon's release `language-packs-1`:
+
+| What | Files |
+|---|---|
+| Its dictionary | `<lang>.kdic` (`sh.kdic` for Croatian, Bosnian and Serbian in Latin letters, one file for the three) |
+| Its Latin-letters table and rules | `translit/<lang>.tsv` and `<lang>.rules` (the six Indian languages with a Latin-letters layout) |
+| Its emoji names | `emoji/names_<lang>.txt` |
+
+Each file gzip compressed. The packs are 0.06 MB (Vietnamese) to 0.71 MB (Telugu) to download, 0.2 to 3.2 MB on the phone.
+The **layouts stay in the APK** (a few KB each), so every language is still listed in Settings, Languages.
+
+**Adding a language waits for its pack.** Tapping a new language in Settings, Languages, *More layouts* opens a confirmation
+that names what will be downloaded ("Add Bengali (InScript)? Bengali: dictionary, Latin-letters table, Latin-letters rules
+and emoji names, 0.7 MB to download (2.7 MB on this phone), from github.com/namanwtf/kaon (Kaon's language packs)"). Download shows the file being fetched and the megabytes
+done of the total, with Cancel. The layout is switched on only once every file is on the phone and verified; a refused,
+failed or cancelled download adds nothing. This was chosen over adding the layout at once and typing on it as a plain
+keyboard until the pack arrives: a language half-there (no suggestions, Latin-letters layouts that cannot write the script
+because their table is missing) would look broken, and the layout would have to change under the user's fingers when the
+pack lands. Waiting keeps it one step: added means complete.
+
+**A layout without its pack** can still be met: someone who added a language in 0.1.31 or 0.1.32 (its data was in that APK)
+and updates, or who deletes a pack whose layout stays on. Then the layout types as a plain keyboard: its letters, no
+dictionary (no suggestions, corrections, swipe words or spell checking for it), a Latin-letters layout passes the Latin
+letters through as typed, and emoji search uses English names. Settings, Languages shows such a layout with "Not
+downloaded: this layout types without suggestions" and a Download button; nothing is fetched without that tap. A test holds
+this (`LanguagePackKeyboardTest`).
+
+**Old languages are untouched.** No file of a pack is one a language of 0.1.30 reads (`LanguagePackCatalogTest`), and the
+files of the old languages are byte for byte those of 0.1.32 (CI's dicts job, the Kaon Bench baselines). A user who never adds
+a new language reads exactly what 0.1.32 read, from the APK; the keyboard looks for packs with one lookup of a folder that does
+not exist.
+
+**Pinned.** `app/src/main/assets/langpacks.tsv`, compiled into the app, has for every file its name in the release, the
+SHA-256 and size of the compressed file, and the SHA-256 and size once unpacked. `tools/dicts/language_packs.py --write`
+makes it from the files in `app/src/main/assets/` (where the dictionary tools write them and CI's dicts job checks them;
+`app/build.gradle.kts` leaves every file it names out of the APK), compressing each with gzip level 9 and no time stamp, so
+the same file always gives the same bytes; `--check` (CI) fails if a pin is not the file. The phone downloads only from that
+release with the updater's `ModelDownloader` (HTTPS, github.com and its download hosts only), checks the SHA-256 before it
+unpacks, checks the unpacked size, and keeps a pin note beside each file; a file without its note or of another size counts
+as missing.
+
+**Stored** in `no_backup/langpacks/` (private, never backed up). Settings, Languages lists the packs on the phone with their
+size and Delete (a dictionary shared with another pack on the phone stays); Settings, Updates, *What's downloaded* lists them
+too. Deleting a pack keeps its layouts on, typing as a plain keyboard.
+
+**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the 54 distinct files with the licence
+notices of the dictionaries and the emoji names and prints the `gh release create language-packs-1 --prerelease
+--latest=false` command; `--run`, or the *Publish downloads* workflow (docs/UPDATES.md), publishes and checks every file
+back against the pins. Until the release exists, Download says language downloads are not available yet and the language
+is not added.
