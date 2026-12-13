@@ -1,7 +1,9 @@
 # Kaon's language packs: the data of the languages added after 0.1.30, downloaded on a tap (docs/MULTILANGUAGE.md).
 # Written by tools/dicts/language_packs.py from the files in app/src/main/assets/ (left out of the APK by
-# app/build.gradle.kts); the compressed files are attached to Kaon's release language-packs-1. The app downloads a file only
-# from that release and keeps it only if its SHA-256 is the one here.
+# app/build.gradle.kts); the compressed files are attached to Kaon's release named on the release line. The app
+# downloads a file only from that release and keeps it only if its SHA-256 is the one here. Files that change need a
+# new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).
+release	language-packs-1
 # pack	layouts	kind	name	sha256	bytes	unpacked_sha256	unpacked_bytes	path
 bn	bn_inscript,bn_translit_qwerty	dictionary	bn.kdic.gz	9c5df2e5c2ca09d0c061358a740ff792232b7bba0bc00fd885254a553b34291c	176752	3c9d8fdb4d5b0b293b3c2f266b3c46409df5ee8db53bf71d566b5f28132f772d	298505	app/src/main/assets/dicts/bn.kdic
 bn	bn_inscript,bn_translit_qwerty	translit	bn.tsv.gz	abc74574a32eeecc77d5bcdf5129836b5131501b0328acb88ffb0f623b2de77d	460341	0b8f90bfb19948a63505e81d5d5d3e11389de4a9732621e74ea0ba97581652a2	2208186	app/src/main/assets/translit/bn.tsv

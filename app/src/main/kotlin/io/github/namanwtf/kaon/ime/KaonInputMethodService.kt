@@ -48,6 +48,7 @@ import io.github.namanwtf.kaon.gesture.KeyboardGestureInterpreter
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.SwipeContextSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
+import io.github.namanwtf.kaon.BuildConfig
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.BigScreenFrame
@@ -650,6 +651,63 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** [LanguagePacks.version] when the keyboard last looked (see onStartInputView). */
     private var packsSeen = LanguagePacks.version
 
+    // ---- the notice for a language whose pack is not on the phone (see PackNotice) ----
+
+    /** Made on the first layout that needs a pack, never for whoever uses only the layouts of 0.1.30. */
+    private val packNotices by lazy { PackNotice.from(this, BuildConfig.VERSION_CODE) }
+
+    /** The layout the strip's notice is about, while it is shown; its words and button; [InputLogic.edits] when it came. */
+    private var packNoticeFor: String? = null
+    private var packNoticeStatus: VoiceStripStatus? = null
+    private var packNoticeEdits = 0L
+
+    /**
+     * At a field's start or a change of language: the notice when the layout in use needs a pack that is not on the phone, and
+     * it is due ([PackNotice.due]). For the layouts of 0.1.30 one set lookup, nothing read.
+     */
+    private fun offerPackNotice() {
+        hidePackNotice()
+        val layout = session.languageId
+        if (!PackNotice.mayNeedPack(layout) || beforeUnlock || !inputViewStarted) return
+        if (dictation.ui.phase != DictationPhase.IDLE || profile.isPassword || profile.layer != LayerKind.LETTERS) return
+        val catalog = runCatching { LanguagePacks.catalog(this) }.getOrNull() ?: return
+        val pack = catalog.packOf(layout) ?: return
+        if (LanguagePacks.ready(this, layout)) return
+        val now = System.currentTimeMillis()
+        if (!packNotices.due(layout, now)) return
+        packNotices.shown(layout, now)
+        packNoticeFor = layout
+        packNoticeEdits = logic.edits
+        // not published yet: said calmly, with no button (a download could not work); typing takes it away
+        val label = if (packNotices.unpublished(catalog.release)) null else getString(R.string.pack_notice_download)
+        packNoticeStatus = VoiceStripStatus(packNotices.text(this, layout, pack, catalog.release), transcript = false, actionLabel = label)
+        strip?.setVoiceStatus(packNoticeStatus)
+        updateStrip()
+    }
+
+    private fun hidePackNotice() {
+        if (packNoticeFor == null) return
+        packNoticeFor = null
+        packNoticeStatus = null
+        if (dictation.ui.phase == DictationPhase.IDLE) strip?.setVoiceStatus(null)
+        updateStrip()
+    }
+
+    /** The notice's button: Settings, Languages with the pack's confirmation (the download itself is the settings', on a tap). */
+    private fun openPackDownload(layout: String) {
+        hidePackNotice()
+        if (beforeUnlock) return
+        val component = packageManager.getLaunchIntentForPackage(packageName)?.component ?: return
+        val intent = Intent().setComponent(component)
+            .putExtra(PackNotice.EXTRA_LAYOUT, layout)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+        } catch (_: SecurityException) {
+        }
+    }
+
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
@@ -779,6 +837,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             clipOffer != null -> clipEdits = logic.edits
         }
         showClip()
+        if (!restart) offerPackNotice()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -786,6 +845,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         carriedShift = null
         inputViewStarted = false
         InputViewEvents.note("finish finishingInput=$finishingInput", started = false)
+        hidePackNotice()
         if (finishingInput) {
             dictation.cancel()
             translateBar.close()
@@ -1353,7 +1413,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.incognito = logic.incognito
         val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS) ||
             dictation.ui.phase != DictationPhase.IDLE || toolbarApplied || undoShown || emoji.mode == EmojiController.Mode.SEARCH ||
-            sv.micShown || sv.clipLabel != null || personalShown || (chipsDeclared && autofill.shown)
+            sv.micShown || sv.clipLabel != null || personalShown || (chipsDeclared && autofill.shown) || packNoticeFor != null
         // INVISIBLE, not GONE: the keyboard keeps one height from field to field (an address bar, a password field and a text
         // box would otherwise differ by a strip and make the app behind it re-layout), and a preview over a top-row key
         // has the strip's space to rise into
@@ -1395,6 +1455,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.invalidate()
         updateSwipe()
         swipe.warmUp()
+        offerPackNotice()
     }
 
     /** A new field of an app whose language is remembered: only the state changes here, the field's start does the rest. */
@@ -1522,12 +1583,18 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
                 )
             }
         }
-        strip?.setVoiceStatus(status)
+        // a dictation's status takes the strip's line: the language pack notice is then over (it counts as seen)
+        if (status != null) {
+            packNoticeFor = null
+            packNoticeStatus = null
+        }
+        strip?.setVoiceStatus(status ?: packNoticeStatus)
         updateStrip()
     }
 
     /** The pill on the strip: Kaon's own voice setup, the page the add-on is downloaded from, or the add-on's own setup screen. */
     private fun onVoiceAction() {
+        packNoticeFor?.let { if (dictation.ui.phase == DictationPhase.IDLE) return openPackDownload(it) }
         val problem = dictation.ui.problem ?: return
         val intent = when (problem.action) {
             DictationAction.KAON_SETUP -> {
@@ -1866,7 +1933,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private fun translationAllowed(): Boolean = TranslateBar.allowedIn(
         profile, prefs.incognitoForce, beforeUnlock, prefs.translateButton,
-        supported = io.github.namanwtf.kaon.translation.TranslationModels::supported,
+        supported = { io.github.namanwtf.kaon.translation.TranslationModels.supported(this) },
         installed = { io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(this) },
     )
 
@@ -1995,6 +2062,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** Looks at what can be undone and shows, moves or removes the chip; one timer for the next change, and none while nothing is offered. */
     private fun refreshUndo() {
         if (clipOffer != null && logic.edits != clipEdits) hideClip() // something was typed: the offer is over
+        if (packNoticeFor != null && logic.edits != packNoticeEdits) hidePackNotice() // and the language pack notice
         refreshToolbar()
         if (editing.panelOpen) renderEditing()
         val sv = strip ?: return

@@ -39,7 +39,7 @@ class LanguagePacksControllerTest {
     private val files = LinkedHashMap<String, Pair<ByteArray, ByteArray>>()
 
     private val catalog: LanguagePackCatalog = run {
-        val tsv = StringBuilder("# fake\n")
+        val tsv = StringBuilder("# fake\nrelease\tlanguage-packs-1\n")
         fun row(pack: String, layouts: String, kind: String, path: String) {
             val local = path.substringAfterLast('/')
             val raw = "$local of the fake catalog ".repeat(300).toByteArray()
@@ -63,11 +63,14 @@ class LanguagePacksControllerTest {
     private val requested = ArrayList<String>()
     private var tamper: String? = null
     private var published = true
+    /** Runs inside the download thread, at the request of this file (a Delete that comes while it downloads). */
+    private var during: Pair<String, () -> Unit>? = null
 
     private val http = object : HttpClient {
         override fun get(url: String, headers: Map<String, String>): HttpResponse {
             requested += url
             val name = url.substringAfterLast('/')
+            during?.let { (file, action) -> if (file == name) { during = null; action() } }
             val body = files[name]?.first?.takeIf { published }
                 ?.let { if (name == tamper) it.copyOf().also { b -> b[b.size / 2] = (b[b.size / 2] + 1).toByte() } else it }
             return object : HttpResponse {
@@ -81,18 +84,25 @@ class LanguagePacksControllerTest {
     }
 
     private val queue = ArrayList<Runnable>()
-    private fun runBackground() { while (queue.isNotEmpty()) queue.removeAt(0).run() }
+    private val diskQueue = ArrayList<Runnable>()
+    private var separateDisk = false
+    private fun runBackground() { while (queue.isNotEmpty() || diskQueue.isNotEmpty()) (if (diskQueue.isNotEmpty()) diskQueue else queue).removeAt(0).run() }
+    private fun runDisk() { while (diskQueue.isNotEmpty()) diskQueue.removeAt(0).run() }
+    /** What the controller told the keyboard's notice of the release: its tag when not published, null when a pack came. */
+    private val publishedNotes = ArrayList<String?>()
     private val added = ArrayList<String>()
     private var changes = 0
     private var watch: () -> Unit = {}
 
     private fun controller() = LanguagePacksController(
         store = store,
-        downloader = { dir, list -> ModelDownloader(Fetcher(http), dir, list, LanguagePackSource::url, freeBytes = { Long.MAX_VALUE }) },
+        downloader = { dir, list -> ModelDownloader(Fetcher(http), dir, list, { LanguagePackSource.url(catalog.release, it) }, freeBytes = { Long.MAX_VALUE }) },
         background = Executor { queue += it },
         onMain = { it(); watch() },
         addLayout = { added += it },
         onChanged = { changes++ },
+        disk = if (separateDisk) Executor { diskQueue += it } else Executor { queue += it },
+        onPublished = { publishedNotes += it },
     )
 
     private fun state(c: LanguagePacksController, id: String) = c.packs.single { it.id == id }.state
@@ -211,9 +221,35 @@ class LanguagePacksControllerTest {
         assertEquals(1, requested.size, "only the first file is asked for")
         assertTrue(added.isEmpty())
         assertFalse(c.busy)
+        assertEquals(listOf<String?>("language-packs-1"), publishedNotes, "the keyboard's notice then says: not available yet")
         c.dismiss("bn")
         runBackground()
         assertEquals(PackState.Missing, state(c, "bn"))
+        published = true
+        c.download("bn", thenAdd = "bn_inscript")
+        runBackground()
+        assertIs<PackState.Ready>(state(c, "bn"))
+        assertEquals(listOf("language-packs-1", null), publishedNotes, "and offers the download again once a pack came")
+    }
+
+    @Test
+    fun deletingAPackWhileAnotherThatSharesItsDictionaryDownloadsKeepsTheDictionary() {
+        separateDisk = true
+        val c = controller()
+        c.download("bs", thenAdd = "bs_qwertz")
+        runBackground()
+        assertIs<PackState.Ready>(state(c, "bs"))
+        // Croatian comes (it needs only its emoji names: sh.kdic is there); while its thread fetches them, Bosnian is deleted
+        during = "names_hr.txt.gz" to {
+            c.remove("bs")
+            runDisk()
+        }
+        c.download("hr", thenAdd = "hr_qwertz")
+        runBackground()
+        assertEquals(PackState.Missing, state(c, "bs"))
+        assertIs<PackState.Ready>(state(c, "hr"), "the dictionary Croatian is downloading with stayed")
+        assertTrue(File(store.root, "sh.kdic").isFile)
+        assertFalse(File(store.root, "names_bs.txt").exists())
     }
 
     @Test

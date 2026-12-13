@@ -27,7 +27,8 @@ class EngineCatalogTest {
 
     private fun hex(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
 
-    private fun parse(text: String) = EngineCatalog.parse(ByteArrayInputStream(text.toByteArray()))
+    private fun parse(text: String, release: String = "release\ttranslate-engine-1\n") =
+        EngineCatalog.parse(ByteArrayInputStream((release + text).toByteArray()))
 
     @Test
     fun theBuiltInCatalogPinsArm64AndX86_64Only() {
@@ -50,6 +51,12 @@ class EngineCatalogTest {
         assertFailsWith<IllegalArgumentException> {
             parse("x86_64\tlibkaontranslate-x86_64.so\t$sha\t10\nx86_64\tlibkaontranslate-x86_64.so\t$sha\t10\n")
         }
+        // the release it is on: one line, a tag of the engine's kind
+        assertEquals("translate-engine-3", parse("", "release\ttranslate-engine-3\n").release)
+        assertEquals(EngineCatalog.FIRST_RELEASE, EngineCatalog.BUILT_IN.release)
+        assertFailsWith<IllegalArgumentException> { parse("", "") }
+        assertFailsWith<IllegalArgumentException> { parse("", "release\ttranslate-models-1\n") }
+        assertFailsWith<IllegalArgumentException> { parse("", "release\ttranslate-engine-1\nrelease\ttranslate-engine-1\n") }
     }
 
     @Test
@@ -65,13 +72,16 @@ class EngineCatalogTest {
         File(store.dir, store.pin!!.name + ModelStore.NOTE_SUFFIX).writeText(store.pin!!.sha256)
         assertTrue(store.installed())
         assertEquals(store.file, store.verifiedFile())
+        assertTrue(EngineStore.readOnly(store.file!!), "the checked file is left read-only")
         assertTrue(store.bytesOnDisk() > bytes.size)
         // one byte changed, same size: the cheap check passes, the loader's check refuses it
         val changed = bytes.copyOf().also { it[7] = (it[7] + 1).toByte() }
+        store.file!!.setWritable(true)
         store.file!!.writeBytes(changed)
         assertTrue(store.installed())
         assertNull(store.verifiedFile())
         // cut short: neither
+        store.file!!.setWritable(true)
         store.file!!.writeBytes(bytes.copyOf(100))
         assertFalse(store.installed())
         assertTrue(store.remove())

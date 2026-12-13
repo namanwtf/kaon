@@ -44,6 +44,9 @@ interface LanguagePacksHost {
     /** Every pack of the catalog, in its order. Backed by Compose state. */
     val packs: List<PackRow>
 
+    /** The release the packs come from (the catalog's release line, `language-packs-N`). */
+    val release: String get() = io.github.namanwtf.kaon.langpacks.LanguagePackCatalog.FIRST_RELEASE
+
     /** The pack the layout [layoutId] needs; null for a layout whose data is in the APK. */
     fun packOf(layoutId: String): PackRow? = packs.firstOrNull { layoutId in it.layouts }
 

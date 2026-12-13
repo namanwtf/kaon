@@ -41,7 +41,7 @@ class TranslationModelsControllerTest {
     private val files = LinkedHashMap<String, Pair<ByteArray, ByteArray>>()
 
     private val catalog: ModelCatalog = run {
-        val tsv = StringBuilder("# fake\n")
+        val tsv = StringBuilder("# fake\nrelease\ttranslate-models-1\n")
         for (lang in listOf("hi", "es")) for (d in listOf("en-$lang", "$lang-en")) {
             val c = d.replace("-", "")
             for ((kind, name) in listOf("model" to "model.$c.intgemm.alphas.bin", "vocab" to "vocab.$c.spm", "lex" to "lex.50.50.$c.s2t.bin")) {
@@ -66,12 +66,17 @@ class TranslationModelsControllerTest {
     private var published = true
     /** This one file answers 404 (a release with a file missing). */
     private var absent: String? = null
+    /** The engine's release is not there (the models' is): the engine answers 404. */
+    private var enginePublished = true
+    /** Runs inside the download thread, at the request of this file (a Delete that comes while it downloads). */
+    private var during: Pair<String, () -> Unit>? = null
 
     private val http = object : HttpClient {
         override fun get(url: String, headers: Map<String, String>): HttpResponse {
             requested += url
             val name = url.substringAfterLast('/')
-            val stored = if (name == enginePin.name) engineBytes else files[name]?.first
+            during?.let { (file, action) -> if (file == name) { during = null; action() } }
+            val stored = if (name == enginePin.name) engineBytes.takeIf { enginePublished } else files[name]?.first
             val body = stored?.takeIf { published && name != absent }?.let { if (name == tamper) it.copyOf().also { b -> b[b.size / 2] = (b[b.size / 2] + 1).toByte() } else it }
             return object : HttpResponse {
                 override val status = if (body == null) 404 else 200
@@ -95,9 +100,9 @@ class TranslationModelsControllerTest {
     private fun controller(supported: Boolean = true) = TranslationModelsController(
         store = store,
         catalog = catalog,
-        downloader = { dir, list -> ModelDownloader(Fetcher(http), dir, list, TranslationModelSource::url, freeBytes = { Long.MAX_VALUE }) },
+        downloader = { dir, list -> ModelDownloader(Fetcher(http), dir, list, { TranslationModelSource.url(catalog.release, it) }, freeBytes = { Long.MAX_VALUE }) },
         engineStore = engineStore,
-        engineDownloader = { dir, list -> ModelDownloader(Fetcher(http), dir, list, TranslationEngineSource::url, freeBytes = { Long.MAX_VALUE }) },
+        engineDownloader = { dir, list -> ModelDownloader(Fetcher(http), dir, list, { TranslationEngineSource.url("translate-engine-1", it) }, freeBytes = { Long.MAX_VALUE }) },
         background = Executor { queue += it },
         onMain = { it(); watch() },
         supported = supported,
@@ -120,7 +125,8 @@ class TranslationModelsControllerTest {
         c.download("hi")
         runBackground()
         assertEquals(LanguageModelState.NotPublished, state(c, "hi"), "its own state, not a failure")
-        assertEquals(1, requested.size, "only the first file (the engine) is asked for: $requested")
+        assertEquals(1, requested.size, "only the language's first file is asked for: $requested")
+        assertFalse(engineStore.dir.exists(), "and no engine is left behind (it comes last)")
         assertFalse(c.busy)
         assertTrue(queue.isEmpty() && diskQueue.isEmpty(), "nothing is queued to try again")
         // the screen coming back looks at the disk only: no request, and the note stays until dismissed
@@ -183,9 +189,9 @@ class TranslationModelsControllerTest {
         runBackground()
         assertIs<LanguageModelState.Ready>(state(c, "hi"))
         assertEquals(LanguageModelState.Missing, state(c, "es"))
-        assertEquals(7, requested.size, "the engine, then three files a direction, both directions, nothing else: $requested")
-        assertEquals("https://github.com/namanwtf/kaon/releases/download/translate-engine-1/libkaontranslate-x86_64.so", requested.first())
-        assertTrue(requested.drop(1).all { it.startsWith("https://github.com/namanwtf/kaon/releases/download/translate-models-1/") }, "$requested")
+        assertEquals(7, requested.size, "three files a direction, both directions, then the engine, nothing else: $requested")
+        assertEquals("https://github.com/namanwtf/kaon/releases/download/translate-engine-1/libkaontranslate-x86_64.so", requested.last())
+        assertTrue(requested.dropLast(1).all { it.startsWith("https://github.com/namanwtf/kaon/releases/download/translate-models-1/") }, "$requested")
         assertTrue(engineStore.installed())
         assertEquals(enginePin.sha256, engineStore.verifiedFile()?.let(EngineStore::sha256))
         assertFalse(
@@ -218,7 +224,7 @@ class TranslationModelsControllerTest {
         c.download("hi")
         runBackground()
         assertIs<LanguageModelState.Ready>(state(c, "hi"))
-        assertEquals(listOf("lex.50.50.hien.s2t.bin.gz"), requested.map { it.substringAfterLast('/') })
+        assertEquals(listOf("lex.50.50.hien.s2t.bin.gz", enginePin.name), requested.map { it.substringAfterLast('/') }, "and the engine, last")
     }
 
     @Test
@@ -323,8 +329,8 @@ class TranslationModelsControllerTest {
         runBackground()
         watch = {}
         assertIs<LanguageModelState.Ready>(state(c, "hi"))
-        // each progress names the file being fetched, the engine first; the total counts the engine and the models together
-        assertEquals(listOf(enginePin.name) + catalog.language("hi")!!.directions.flatMap { d -> d.files.map { it.name } }, seen.filterNotNull())
+        // each progress names the file being fetched, the engine last; the total counts the engine and the models together
+        assertEquals(catalog.language("hi")!!.directions.flatMap { d -> d.files.map { it.name } } + enginePin.name, seen.filterNotNull())
         assertEquals(enginePin.bytes + catalog.language("hi")!!.downloadBytes, total)
         assertTrue(c.engine!!.onPhone)
         requested.clear()
@@ -348,8 +354,97 @@ class TranslationModelsControllerTest {
         assertFalse(engineStore.installed())
         assertEquals(null, engineStore.verifiedFile())
         assertFalse(engineStore.file!!.exists(), "the refused file is not kept")
-        assertEquals(1, requested.size, "no model is fetched for an engine that was refused: $requested")
+        assertEquals(7, requested.size, "the models first, then the engine: $requested")
         assertEquals(0, changes)
+        // the models stay, and the screen says they wait for the engine (Download engine, or Delete)
+        assertTrue(c.languages.single { it.code == "hi" }.modelsOnPhone)
+    }
+
+    @Test
+    fun anEngineNotPublishedYetLeavesTheModelsWhichSaySoAndCanBeDeleted() {
+        enginePublished = false
+        val c = controller()
+        runBackground()
+        c.download("hi")
+        runBackground()
+        assertEquals(LanguageModelState.EngineNotPublished, state(c, "hi"), "calm, its own state: not a failure")
+        assertFalse(engineStore.installed())
+        assertFalse(engineStore.file!!.exists())
+        assertTrue(store.languageInstalled("hi"), "the models arrived and stay")
+        val hi = c.languages.single { it.code == "hi" }
+        assertTrue(hi.modelsOnPhone)
+        assertEquals(store.bytesOnDisk("hi"), hi.modelsBytes)
+        // a screen that comes back shows them as on the phone, waiting for the engine
+        c.dismiss("hi")
+        runBackground()
+        assertEquals(LanguageModelState.Missing, state(c, "hi"))
+        assertTrue(c.languages.single { it.code == "hi" }.modelsOnPhone)
+        // Delete takes them away
+        c.remove("hi")
+        runBackground()
+        assertFalse(store.languageInstalled("hi"))
+        assertFalse(c.languages.single { it.code == "hi" }.modelsOnPhone)
+        // once the engine is published, Download brings everything
+        enginePublished = true
+        c.download("hi")
+        runBackground()
+        assertIs<LanguageModelState.Ready>(state(c, "hi"))
+        assertTrue(engineStore.installed())
+    }
+
+    @Test
+    fun whatsDownloadedListsModelsWaitingForTheEngineAndSaysTheLastLanguageTakesTheEngine() {
+        val noPacks = object : io.github.namanwtf.kaon.ui.state.LanguagePacksHost {
+            override val packs = emptyList<io.github.namanwtf.kaon.ui.state.PackRow>()
+            override fun download(id: String, thenAdd: String?) {}
+            override fun cancel() {}
+            override fun remove(id: String) {}
+            override fun dismiss(id: String) {}
+            override fun refresh() {}
+        }
+        val c = controller()
+        runBackground()
+        c.download("hi")
+        runBackground()
+        val list = DownloadsList(noPacks, c, null)
+        val hi = assertIs<io.github.namanwtf.kaon.ui.state.DownloadItem.Translation>(list.items.first())
+        assertFalse(hi.needsEngine)
+        assertEquals(c.engine!!.diskBytes, hi.engineGoesToo, "the only language: its Delete takes the engine too")
+        assertEquals("translate-models-1", hi.release)
+        c.download("es")
+        runBackground()
+        assertTrue(list.items.filterIsInstance<io.github.namanwtf.kaon.ui.state.DownloadItem.Translation>().all { it.engineGoesToo == 0L })
+        // the engine deleted: the models stay listed, waiting for it, and can be deleted from there
+        c.removeEngine()
+        runBackground()
+        val waiting = list.items.filterIsInstance<io.github.namanwtf.kaon.ui.state.DownloadItem.Translation>()
+        assertEquals(listOf("hi", "es"), waiting.map { it.code })
+        assertTrue(waiting.all { it.needsEngine && it.engineGoesToo == 0L && it.bytes > 0 })
+        assertTrue(list.items.none { it is io.github.namanwtf.kaon.ui.state.DownloadItem.Engine })
+        list.remove(waiting.first())
+        runBackground()
+        assertEquals(listOf("es"), list.items.filterIsInstance<io.github.namanwtf.kaon.ui.state.DownloadItem.Translation>().map { it.code })
+    }
+
+    @Test
+    fun deletingTheLastLanguageWhileAnotherDownloadsKeepsTheEngine() {
+        separateDisk = true
+        val c = controller()
+        runBackground()
+        c.download("hi")
+        runBackground()
+        assertTrue(engineStore.installed())
+        // Spanish downloads; while its thread fetches its first file, Spanish is cancelled and Hindi, the last language on
+        // the phone, deleted: the delete sees the download thread still running and keeps the engine
+        during = files.keys.first { "enes" in it || "esen" in it } to {
+            c.cancel()
+            c.remove("hi")
+            runDisk()
+        }
+        c.download("es")
+        runBackground()
+        assertFalse(store.languageInstalled("hi"))
+        assertTrue(engineStore.installed(), "kept: a download was running when the last language went")
     }
 
     @Test
@@ -402,7 +497,7 @@ class TranslationModelsControllerTest {
         val c = TranslationModelsController(
             store = store,
             catalog = catalog,
-            downloader = { dir, list -> ModelDownloader(Fetcher(http), dir, list, TranslationModelSource::url, freeBytes = { Long.MAX_VALUE }) },
+            downloader = { dir, list -> ModelDownloader(Fetcher(http), dir, list, { TranslationModelSource.url(catalog.release, it) }, freeBytes = { Long.MAX_VALUE }) },
             engineStore = null,
             background = Executor { queue += it },
             onMain = { it() },

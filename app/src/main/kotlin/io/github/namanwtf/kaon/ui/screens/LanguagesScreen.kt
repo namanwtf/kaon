@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,13 +68,28 @@ internal fun showsTranslitSwitches(enabled: List<String>): Boolean = enabled.any
  * tests) every layout switches on as before.
  */
 @Composable
-fun LanguagesScreen(model: PrefsModel, packs: LanguagePacksHost = NoLanguagePacks, onBack: () -> Unit) {
+fun LanguagesScreen(
+    model: PrefsModel,
+    packs: LanguagePacksHost = NoLanguagePacks,
+    /** A layout in use whose pack the keyboard's notice asked for: its confirmation opens (once; [onPackRequestShown]). */
+    packRequest: String? = null,
+    onPackRequestShown: () -> Unit = {},
+    onBack: () -> Unit,
+) {
     DisposableEffect(packs) {
         packs.refresh()
         onDispose {}
     }
     var confirmAdd by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmGet by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(packRequest) {
+        if (packRequest != null) {
+            // only a layout that needs a pack, and only while it is not on its way or there already
+            val pack = packs.packOf(packRequest)
+            if (pack != null && pack.state !is PackState.Ready && pack.state !is PackState.Downloading && !packs.busy) confirmGet = packRequest
+            onPackRequestShown()
+        }
+    }
     var confirmDelete by rememberSaveable { mutableStateOf<String?>(null) }
     val languages = rememberLanguageLayouts()
     val names = remember(languages) { languages.toMap() }

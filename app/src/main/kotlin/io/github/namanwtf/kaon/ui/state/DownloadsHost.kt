@@ -7,17 +7,31 @@ sealed interface DownloadItem {
     /** The room it takes on the phone. */
     val bytes: Long
 
-    /** A language pack (docs/MULTILANGUAGE.md): its id (`bn`) and what it holds. */
-    data class Pack(val id: String, val kinds: List<PackFileKind>, override val bytes: Long) : DownloadItem
+    /** The release it came from (`language-packs-1`, ...): what the list says it is from. */
+    val release: String
 
-    /** A translation language (both directions with English) and how many files it is. */
-    data class Translation(val code: String, val files: Int, override val bytes: Long) : DownloadItem
+    /** A language pack (docs/MULTILANGUAGE.md): its id (`bn`) and what it holds. */
+    data class Pack(val id: String, val kinds: List<PackFileKind>, override val bytes: Long, override val release: String = "") : DownloadItem
+
+    /**
+     * A translation language (both directions with English) and how many files it is. [needsEngine]: its models are on the
+     * phone but the engine is not (it translates once the engine is downloaded again). [engineGoesToo]: deleting it deletes the
+     * engine as well, that many bytes (the last language with the engine on the phone); 0 when not.
+     */
+    data class Translation(
+        val code: String,
+        val files: Int,
+        override val bytes: Long,
+        override val release: String = "",
+        val needsEngine: Boolean = false,
+        val engineGoesToo: Long = 0L,
+    ) : DownloadItem
 
     /** The translation engine of this phone's ABI. */
-    data class Engine(val abi: String, override val bytes: Long) : DownloadItem
+    data class Engine(val abi: String, override val bytes: Long, override val release: String = "") : DownloadItem
 
     /** Voice typing's speech model (its two files). */
-    data class Speech(override val bytes: Long) : DownloadItem
+    data class Speech(override val bytes: Long, override val release: String = io.github.namanwtf.kaon.updater.VoiceModelSource.TAG) : DownloadItem
 }
 
 /** What the list of downloads needs: the items on the phone now (Compose state) and Delete. */

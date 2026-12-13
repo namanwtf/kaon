@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The owner's step for translation (docs/TRANSLATE.md, "Where the models come from"): puts the files of the catalog compiled
-# into the app (translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv) on Kaon's release translate-models-1,
-# the only place the app downloads them from.
+# into the app (translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv) on the Kaon release that catalog
+# names on its release line (translate-models-N), the only place the app downloads them from.
 #
 # Without --run it only prepares: it downloads every file of the catalog from Mozilla's model registry (the URL in the
 # catalog's last column; files already in DIR with the right SHA-256 are kept), checks each against its pin and size, writes
@@ -15,6 +15,9 @@
 # Usage: tools/translate/publish_models.sh [--dest DIR] [--run]
 #   DIR defaults to build/translate-release (about 460 MB).
 #
+# The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
+# second job that checks every prepared file again (tools/downloads/downloads.py verify) before uploading it.
+#
 # Licence: Mozilla's Firefox Translations models are under the Mozilla Public License 2.0, which allows passing them on
 # unchanged; the release carries the licence text and says where each file comes from.
 set -euo pipefail
@@ -23,7 +26,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 catalog="$root/translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv"
 mozilla="https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data"
 repo="namanwtf/kaon"
-tag="translate-models-1"
+tag="$(python3 -I "$root/tools/downloads/downloads.py" tag models)"
 dest="$root/build/translate-release"
 run=0
 while [ $# -gt 0 ]; do
@@ -35,8 +38,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-python3 "$root/tools/translate/make_catalog.py" --check
-mkdir -p "$dest"
+python3 -I "$root/tools/translate/make_catalog.py" --check
+mkdir -p "$dest" && dest="$(cd "$dest" && pwd)"  # absolute: the upload runs from inside it
 
 fetch() { # url output
   curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --retry 2 --max-time 600 \
@@ -46,7 +49,7 @@ fetch() { # url output
 names=()
 total=0
 while IFS=$'\t' read -r direction arch kind name sha bytes unpacked source; do
-  case "$direction" in \#*|"") continue ;; esac
+  case "$direction" in \#*|""|release) continue ;; esac
   names+=("$name")
   total=$((total + bytes))
   f="$dest/$name"
@@ -106,12 +109,5 @@ fi
 (cd "$dest" && "${cmd[@]}" LICENSE-models.txt "${names[@]}")
 
 echo "Checking the published files against the pins, the way the phone downloads them"
-check="$(mktemp -d)"
-trap 'rm -rf "$check"' EXIT
-while IFS=$'\t' read -r direction _ _ name sha _ _ _; do
-  case "$direction" in \#*|"") continue ;; esac
-  fetch "https://github.com/$repo/releases/download/$tag/$name" "$check/$name"
-  [ "$(sha256sum "$check/$name" | cut -d' ' -f1)" = "$sha" ] || { echo "error: published $name does not match its pin" >&2; exit 1; }
-  rm -f "$check/$name"
-done < "$catalog"
+python3 -I "$root/tools/downloads/downloads.py" verify-release models
 echo "Published https://github.com/$repo/releases/tag/$tag"

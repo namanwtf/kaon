@@ -13,20 +13,26 @@ import io.github.namanwtf.kaon.translate.TranslationException
  * the small models, 35 MB for the others, plus Marian's workspace) and stays open until [close]; at most [MAX_OPEN] are open at
  * once, the one used longest ago is closed first. Not thread safe: one caller thread.
  *
- * [libraryPath]: the library to load. On a phone the engine file the app downloaded, its SHA-256 checked just before
- * (`EngineStore.verifiedFile`); in the JVM tests a host build. Null: there is no engine, nothing translates.
+ * [libraryPath]: the library to load. On a phone the engine file the app downloaded, opened once and its SHA-256 checked
+ * through that open file just before (`/proc/self/fd/N`; the app's VerifiedEngine); in the JVM tests a host build. Null:
+ * there is no engine, nothing translates. [fallbackPath]: tried when [libraryPath] does not load (the caller passes the
+ * file's own path only when it is still the file that was checked).
  */
 class BergamotEngine(
     private val store: ModelStore,
     private val catalog: ModelCatalog = ModelCatalog.BUILT_IN,
     private val libraryPath: String?,
     private val workspaceMb: Int = EngineConfig.DEFAULT_WORKSPACE_MB,
+    private val fallbackPath: String? = null,
 ) : TranslationEngine {
 
     private val open = LinkedHashMap<Direction, Long>(4, 0.75f, true)
 
     /** Whether the native library is there and loads (see [BergamotNative.load]). */
-    fun available(): Boolean = BergamotNative.load(libraryPath)
+    fun available(): Boolean = BergamotNative.load(libraryPath, fallbackPath)
+
+    /** Where the library was loaded from, once it is (for the log and the device test). */
+    fun loadedFrom(): String? = BergamotNative.loadedFrom
 
     private fun handle(d: Direction): Long {
         open[d]?.let { return it }

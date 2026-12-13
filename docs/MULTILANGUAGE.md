@@ -654,6 +654,16 @@ letters through as typed, and emoji search uses English names. Settings, Languag
 downloaded: this layout types without suggestions" and a Download button; nothing is fetched without that tap. A test holds
 this (`LanguagePackKeyboardTest`).
 
+**The keyboard says so too**, because the person updating may never open Settings: at the start of a field where such a
+layout is in use (after the first unlock, not in a password field, letters showing, no dictation), the suggestion strip shows
+one line, "Bengali needs a 0.7 MB download to write in its script" (a Latin-letters layout) or "... for its suggestions"
+(the others), with *Download*. Download opens Settings, Languages at that pack's confirmation; nothing is fetched before its
+own Download is tapped there. Typing, another field or the microphone takes the line away. It is kept quiet: once per layout
+per version of Kaon, and again only if that layout is still used without its pack 30 days later (`ime/PackNotice`, its
+times in `kaon_pack_notice`, see PRIVACY.md). While the packs' release is not published yet (the last download said so), the
+line says "Bengali's download is not available yet: it types without it for now", with no button. The layouts of 0.1.30 never
+show it and cost one set lookup. Tests: `PackNoticeTest` (the keyboard), `PackRequestTest` (the confirmation it opens).
+
 **Old languages are untouched.** No file of a pack is one a language of 0.1.30 reads (`LanguagePackCatalogTest`), and the
 files of the old languages are byte for byte those of 0.1.32 (CI's dicts job, the Kaon Bench baselines). A user who never adds
 a new language reads exactly what 0.1.32 read, from the APK; the keyboard looks for packs with one lookup of a folder that does
@@ -675,5 +685,6 @@ too. Deleting a pack keeps its layouts on, typing as a plain keyboard.
 **Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the 54 distinct files with the licence
 notices of the dictionaries and the emoji names and prints the `gh release create language-packs-1 --prerelease
 --latest=false` command; `--run`, or the *Publish downloads* workflow (docs/UPDATES.md), publishes and checks every file
-back against the pins. Until the release exists, Download says language downloads are not available yet and the language
+back against the pins. The tag is the catalog's `release` line; a pin that changes needs a new tag and its manifest (CI's
+`downloads.py check`, docs/UPDATES.md). Until the release exists, Download says language downloads are not available yet and the language
 is not added.

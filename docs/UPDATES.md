@@ -77,18 +77,49 @@ The four releases the app downloads from are made by hand, once, by the owner: `
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
-2. Pick the release in the list (translate-models-1, language-packs-1 or translate-engine-1) and run it on `main`.
+2. Pick what to publish (models, packs or engine) and run it. It always uses `main`, and the release tag is the one the
+   catalog on `main` names on its `release` line.
 
-It checks out `main` and runs the release's prepare script with `--run`: `tools/translate/publish_models.sh` (the 66 model
-files, fetched from Mozilla's bucket on storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs,
-compressed from the files in the repository) or `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned
-NDK). Each script checks every file against the pins compiled into the app before anything is published, refuses when the
-release already exists, creates it with `gh release create --prerelease --latest=false` (a pre-release, never "latest", so
-the update check never sees it), then downloads every file back from github.com and checks it against the pins again. The
-workflow has `contents: write` for this and nothing else; it fetches only from pinned sources.
+The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
+
+* **build** (`contents: read`, and the token is not even kept in git's config) checks out `main` and runs the prepare script
+  without `--run`: `tools/translate/publish_models.sh` (the 66 model files, fetched from Mozilla's bucket on
+  storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository)
+  or `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK). Each checks every file against the pins
+  compiled into the app; `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
+  the release's notes and licences, and the folder is handed on as an artifact.
+* **publish** (`contents: write`) runs nothing the build made: it checks out `main` again, downloads the artifact, checks every
+  file once more against the pins of the catalog it checked out (`downloads.py check` and `verify`), stops if the release
+  exists, creates it with `gh release create --prerelease --latest=false` (a pre-release, never "latest", so the update check
+  never sees it), then downloads every file back from github.com and checks it against the pins (`downloads.py
+  verify-release`).
 
 Each script can also be run locally without `--run`: it stages the files into a folder and prints the `gh release create`
-command.
+command; with `--run` (signed in with `gh`) it publishes from that computer.
+
+### A release is never changed: pins, tags and manifests
+
+The three catalogs compiled into the app (`translate/.../models.tsv`, `translate/.../engine.tsv`, `app/src/main/assets/
+langpacks.tsv`) each start with a `release<TAB><tag>` line: the release the app asks for those files. A published release is
+never changed, because phones of every build that names it download from it. So a changed pin needs a new tag
+(`translate-models-2`, ...):
+
+* `tools/downloads/manifests/<tag>.tsv` records, once, the files of each tag (name, SHA-256, bytes), written with
+  `tools/downloads/downloads.py write-manifest KIND` (it refuses to change one that exists).
+* CI (`ci.yml`, job *dicts*) runs `downloads.py check --base origin/main --online`: every catalog's pins must be its tag's
+  manifest (a pin changed with the same tag fails), no manifest `main` has may change or go, and a release already published
+  must carry exactly those files (by name, size and GitHub's SHA-256 digest) and be a pre-release.
+* To change the files: give the catalog a new tag (`language_packs.py --write --release language-packs-2`,
+  `make_catalog.py --release translate-models-2`, or the engine's line by hand), run `downloads.py write-manifest KIND`,
+  merge, then run the Publish downloads workflow for it.
+
+### An app release before its downloads
+
+Nothing stops an app release whose downloads are not published yet; the app copes: every download of a release that does
+not exist yet says calmly that it is not available yet (Settings, Languages and Translation, and the keyboard's pack notice,
+which then offers no Download), and nothing else changes. The app release workflow (`release.yml`) adds a line to the
+release notes naming any download release the build asks for that does not exist yet (`downloads.py unpublished`); it never
+fails the release for it.
 
 ## How the download is checked
 

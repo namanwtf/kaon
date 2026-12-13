@@ -52,7 +52,11 @@ data class LanguagePack(val id: String, val layouts: List<String>, val files: Li
  * The packs this build knows: `assets/langpacks.tsv` (written by tools/dicts/language_packs.py from the files it pins), read
  * from the APK. Every file has a SHA-256 pin; a downloaded file whose bytes are not exactly these is never kept.
  */
-class LanguagePackCatalog(val packs: List<LanguagePack>) {
+class LanguagePackCatalog(
+    val packs: List<LanguagePack>,
+    /** The release that carries the files (`language-packs-N`, the catalog's `release` line): new pins need a new tag. */
+    val release: String = FIRST_RELEASE,
+) {
     private val byLayout: Map<String, LanguagePack> = packs.flatMap { p -> p.layouts.map { it to p } }.toMap()
     private val byLocalName: Map<String, PackFile> = packs.flatMap { it.files }.associateBy { it.localName }
 
@@ -71,6 +75,9 @@ class LanguagePackCatalog(val packs: List<LanguagePack>) {
         /** The catalog in the app's assets. */
         const val ASSET = "langpacks.tsv"
 
+        const val FIRST_RELEASE = "language-packs-1"
+        private val RELEASE = Regex("language-packs-[1-9][0-9]{0,3}")
+
         private val PIN = Regex("[0-9a-f]{64}")
         private val NAME = Regex("[A-Za-z0-9._-]+\\.gz")
         private val ID = Regex("[a-z]{2}(-latn)?")
@@ -78,15 +85,22 @@ class LanguagePackCatalog(val packs: List<LanguagePack>) {
 
         /**
          * Reads the catalog's lines (`pack layouts kind name sha256 bytes unpacked_sha256 unpacked_bytes path`, tab separated;
-         * `#` starts a comment). A malformed line is an error: the file is part of the build, and a test reads it.
+         * `#` starts a comment), and its one `release<TAB>language-packs-N` line. A malformed line is an error: the file is part
+         * of the build, and a test reads it.
          */
         fun parse(input: InputStream): LanguagePackCatalog {
             val files = LinkedHashMap<String, MutableList<PackFile>>()
             val layouts = HashMap<String, List<String>>()
+            val releases = ArrayList<String>()
             input.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
                 val line = raw.trimEnd('\r')
                 if (line.isBlank() || line.startsWith("#")) return@forEachLine
                 val f = line.split('\t')
+                if (f[0] == "release") {
+                    require(f.size == 2 && RELEASE.matches(f[1])) { "bad release line: $line" }
+                    releases += f[1]
+                    return@forEachLine
+                }
                 require(f.size == 9) { "pack line has ${f.size} fields: $line" }
                 require(ID.matches(f[0])) { "bad pack: ${f[0]}" }
                 val kind = PackFileKind.entries.firstOrNull { it.id == f[2] } ?: throw IllegalArgumentException("bad kind: ${f[2]}")
@@ -108,7 +122,8 @@ class LanguagePackCatalog(val packs: List<LanguagePack>) {
                 require(same.map { Triple(it.sha256, it.bytes, it.unpackedBytes) }.toSet().size == 1) { "$name is pinned twice differently" }
             }
             require(packs.flatMap { it.layouts }.let { it.size == it.toSet().size }) { "a layout is in two packs" }
-            return LanguagePackCatalog(packs)
+            require(releases.size == 1) { "the catalog needs one release line, has ${releases.size}" }
+            return LanguagePackCatalog(packs, releases[0])
         }
     }
 }
@@ -155,11 +170,11 @@ class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
 
     /**
      * Deletes the files of [id], with their notes and partial downloads, except a file another pack on the phone still uses
-     * (Croatian's dictionary while Bosnian stays).
+     * (Croatian's dictionary while Bosnian stays), or one of the packs in [keep] needs (one being downloaded).
      */
-    fun remove(id: String): Boolean {
+    fun remove(id: String, keep: Set<String> = emptySet()): Boolean {
         val pack = catalog.pack(id) ?: return true
-        val kept = catalog.packs.filter { it.id != id && installed(it.id) }.flatMap { it.files }.map { it.localName }.toSet()
+        val kept = catalog.packs.filter { it.id != id && (installed(it.id) || it.id in keep) }.flatMap { it.files }.map { it.localName }.toSet()
         var ok = true
         for (f in pack.files) {
             if (f.localName in kept) continue

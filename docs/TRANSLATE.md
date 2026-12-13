@@ -55,8 +55,11 @@ names every part and where it comes from, for example:
 > In all 36.5 MB to download, 49.8 MB on this phone, in Kaon's private storage. Each file is checked against the SHA-256 in the app. […]
 
 Sizes are in MB of 1,048,576 bytes, rounded up, as everywhere in Settings (the engine's 7,884,792 bytes show as 7.6 MB).
-The engine line is there only for the first language (or after the engine was deleted). Both directions with English come
-together. While it downloads the row shows the file being fetched and the megabytes done of the total, with Cancel; once on the
+The engine line is there only for the first language (or after the engine was deleted, or an update pinned another one).
+Both directions with English come together, then the engine: the models first, so that a release that is not published yet
+leaves nothing behind. Models whose engine did not come (deleted, not published yet, or another one pinned) stay and say so:
+"on this phone (29.0 MB), but it needs the translation engine (7.6 MB to download) to translate", with *Download engine* and
+Delete, and they are listed in *What's downloaded* the same way. While it downloads the row shows the file being fetched and the megabytes done of the total, with Cancel; once on the
 phone it shows what is stored ("6 model files, 42 MB on the phone"), and the engine has a row of its own with its size and
 Delete. Settings, Updates, *What's downloaded* lists the same with their sources.
 
@@ -94,7 +97,13 @@ languages then say they need the engine (Download fetches only it).
 ## The engine is a download
 
 `libkaontranslate.so` is not in the APK (it was 7.9 MB of every arm64-v8a APK in 0.1.31 and 0.1.32, whether translation was
-used or not). It is one file per ABI in Kaon's release `translate-engine-1`, fetched with the first language, on that tap only.
+used or not). It is one file per ABI in Kaon's release `translate-engine-1`, fetched with the first language, on that tap only,
+after the language's models.
+
+**Which ABI.** The one Kaon's own native code was installed for (the last part of `ApplicationInfo.nativeLibraryDir`:
+`arm64` is arm64-v8a, `x86_64` is x86_64), not the phone's first 64-bit ABI: a phone that runs ARM apps on an x86-64
+processor (a Chromebook, an emulator with ARM translation) installs the arm64-v8a APK as ARM, and its process can load only
+ARM code. A 32-bit install (armeabi-v7a, x86) gets no engine, and Settings says translation needs a 64-bit phone.
 
 **Why a download loaded with System.load, not an add-on APK.** Both keep the engine out of the keyboard's APK. The add-on
 APK (like Kaon Voice) would be a second app to install from a file, with its own signature check, an `INSTALL_PACKAGES`
@@ -110,7 +119,14 @@ download. Android allows it:
 - Android 14 asks that dynamically loaded code be read-only (enforced with an exception for dex loaded by class loaders;
   native libraries are not checked, but the same is done): the engine file is made read-only as soon as it is verified, and
   its SHA-256 is checked in full again before every load ("re-label ... read-only ... verify the integrity of the files
-  first").
+  first"), after its read-only mode is set again and checked (`EngineStore.verifiedFile`).
+- **What is loaded is what was hashed.** `VerifiedEngine` opens the file once, read-only, checks with `fstat` that it has the
+  pinned size and no write permission for anyone, hashes it through that descriptor and loads it through the same one:
+  `System.load("/proc/self/fd/N")`. The linker opens that path, which is the same open file (its real path, in the app's
+  own data folder, is one the namespace allows), so no other file can be swapped in between the check and the load. Should
+  a phone's linker refuse the `/proc/self/fd` path, the file's own path is the fallback, and only while it is still the
+  same file (device and inode) and still read-only; the log (tag `KaonTranslate`) says which was used. The E2E job prints
+  it for API 34, 36 and 36 with 16 KB pages.
 - Evidence: `TranslationEngineDeviceTest` puts the pinned x86_64 file where the download puts it, checks it and loads it on
   the E2E emulators: API 34, API 36 and API 36 with 16 KB pages, plus a translation through `TranslationService` when the
   English to Hindi model can be fetched. A file with one changed byte is refused before anything loads it.

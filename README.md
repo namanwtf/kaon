@@ -62,7 +62,9 @@ the background, under the GPL. **We found no other keyboard with all of these.**
 ## Also in Kaon
 
 * 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, no clipboard history. Kaon only
-  goes online when you tap **Check for updates** or download the speech model, and CI checks every build to keep it that way.
+  goes online when you tap **Check for updates** or a download: the speech model for voice typing, a translation language
+  (with the translation engine when it is not on the phone) or a language pack for a language added after 0.1.30. CI checks
+  every build to keep it that way.
 * 🔋 **Zero background battery.** No services, scheduled jobs, alarms, wake locks or polling. The speech and swipe models are
   in memory only while you use them. While Battery Saver is on the keyboard is lighter: no key sound, vibration, key bubbles or
   animations.

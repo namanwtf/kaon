@@ -155,10 +155,17 @@ internal fun DownloadsSection(host: DownloadsHost) {
         }
     }
     confirm?.let { item ->
+        // the last translation language takes the engine with it (TranslationModelsController.remove): said here too
+        val engineToo = (item as? DownloadItem.Translation)?.engineGoesToo ?: 0L
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(R.string.ui_downloads_delete_title, downloadName(item))) },
-            text = { Text(stringResource(R.string.ui_downloads_delete_body, mbText(item.bytes))) },
+            text = {
+                Text(
+                    if (engineToo > 0) stringResource(R.string.ui_translate_delete_body_last, mbText(item.bytes), mbText(engineToo))
+                    else stringResource(R.string.ui_downloads_delete_body, mbText(item.bytes)),
+                )
+            },
             confirmButton = {
                 KaonTextButton(stringResource(R.string.ui_translate_delete_yes), {
                     confirm = null
@@ -173,7 +180,9 @@ internal fun DownloadsSection(host: DownloadsHost) {
 @Composable
 private fun downloadName(item: DownloadItem): String = when (item) {
     is DownloadItem.Pack -> stringResource(R.string.ui_downloads_pack, packName(item.id), packParts(item.kinds))
-    is DownloadItem.Translation -> stringResource(R.string.ui_downloads_translation, TranslateBar.nameOf(item.code), item.files)
+    is DownloadItem.Translation -> stringResource(
+        if (item.needsEngine) R.string.ui_downloads_translation_waiting else R.string.ui_downloads_translation, TranslateBar.nameOf(item.code), item.files,
+    )
     is DownloadItem.Engine -> stringResource(R.string.ui_downloads_engine, item.abi)
     is DownloadItem.Speech -> stringResource(R.string.ui_downloads_speech)
 }
@@ -186,6 +195,7 @@ private fun downloadSource(item: DownloadItem): String = stringResource(
         is DownloadItem.Engine -> R.string.ui_downloads_from_engine
         is DownloadItem.Speech -> R.string.ui_downloads_from_speech
     },
+    item.release,
 )
 
 private fun offerOf(state: UpdateState): UpdateOffer? = when (state) {

@@ -78,11 +78,29 @@ def digest(path, unpack=False):
     return h.hexdigest(), size
 
 
+TAG_PATTERN = re.compile(r"^translate-models-[1-9][0-9]{0,3}$")
+FIRST_TAG = "translate-models-1"
+
+
+def release(path=CATALOG):
+    """The release tag the catalog names (its `release` line); the first tag for a catalog that has none."""
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for l in f:
+                if l.startswith("release\t"):
+                    return l.rstrip("\n").split("\t", 1)[1]
+    return FIRST_TAG
+
+
 def check(path=CATALOG):
     names = set()
     directions = {}
     with open(path, encoding="utf-8") as f:
         lines = [l.rstrip("\n") for l in f if l.strip() and not l.startswith("#")]
+    tags = [l.split("\t", 1)[1] for l in lines if l.startswith("release\t")]
+    if len(tags) != 1 or not TAG_PATTERN.match(tags[0]):
+        raise SystemExit(f"the catalog needs one release line (release<TAB>translate-models-N), has {tags}")
+    lines = [l for l in lines if not l.startswith("release\t")]
     for l in lines:
         m = LINE.match(l)
         if not m:
@@ -102,7 +120,10 @@ def main():
     ap.add_argument("--registry", default=REGISTRY_URL, help="the registry JSON (a URL or a file)")
     ap.add_argument("--stage", help="folder to download the files into (for the release)")
     ap.add_argument("--check", action="store_true", help="only check the committed catalog")
+    ap.add_argument("--release", help="the release tag to write (default: the catalog's); new pins need a new tag")
     a = ap.parse_args()
+    if a.release and not TAG_PATTERN.match(a.release):
+        ap.error("--release must look like translate-models-N")
     if a.check:
         check()
         return
@@ -140,11 +161,14 @@ def main():
                     raise SystemExit(f"{name}: unpacked size {raw} is not the registry's {spec['uncompressedSize']}")
                 rows.append(f"{direction}\t{e['architecture']}\t{kind}\t{name}\t{sha}\t{size}\t{raw}\t{spec['path']}")
                 print(f"{direction} {kind}: {name} {size} bytes ({raw} unpacked)", file=sys.stderr)
+    tag = a.release or release()
     os.makedirs(os.path.dirname(CATALOG), exist_ok=True)
     with open(CATALOG, "w", encoding="utf-8") as f:
         f.write("# Kaon's translation models: Mozilla's Firefox Translations models (MPL-2.0), from Mozilla's model registry.\n")
-        f.write("# Written by tools/translate/make_catalog.py; the files are attached to Kaon's release translate-models-1.\n")
-        f.write("# The app downloads a file only from that release and keeps it only if its SHA-256 is the one here.\n")
+        f.write("# Written by tools/translate/make_catalog.py; the files are attached to Kaon's release named on the release line.\n")
+        f.write("# The app downloads a file only from that release and keeps it only if its SHA-256 is the one here. Files that\n")
+        f.write("# change need a new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).\n")
+        f.write("release\t" + tag + "\n")
         f.write(HEADER + "\n")
         for r in rows:
             f.write(r + "\n")

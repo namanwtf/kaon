@@ -44,7 +44,9 @@
     <string name="ui_translate_confirm_total">In all %1$s to download, %2$s on this phone, in Kaon\'s private storage. Each file is checked against the SHA-256 in the app. Wi-Fi is recommended. Nothing else is sent: only the request for the files.</string>
     <string name="ui_translate_confirm_yes">Download</string>
     <string name="ui_translate_language_stored">%1$s ↔ English: on this phone, %2$d files, %3$s</string>
-    <string name="ui_translate_language_needs_engine">%1$s: the models are on this phone, but the translation engine is not. Download brings the engine back.</string>
+    <string name="ui_translate_language_needs_engine">%1$s ↔ English: on this phone (%2$s), but it needs the translation engine (%3$s to download) to translate.</string>
+    <string name="ui_translate_download_engine">Download engine</string>
+    <string name="ui_translate_engine_not_published">%1$s: the models are on this phone, but the translation engine is not available yet. Kaon will not try again by itself; you can delete the models or check again later.</string>
     <string name="ui_translate_engine_stored">Translation engine (%1$s): on this phone, %2$s</string>
     <string name="ui_translate_engine_delete_title">Delete the translation engine?</string>
     <string name="ui_translate_engine_delete_body">Frees %1$s. Your languages stay on the phone, but nothing translates until the engine is downloaded again (Download on a language).</string>

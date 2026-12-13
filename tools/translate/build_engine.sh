@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the translation engine for phones, reproducibly: libkaontranslate.so per ABI (arm64-v8a, x86_64), the file the app
-# downloads from the release translate-engine-1 when the user downloads a first translation language (docs/TRANSLATE.md,
+# downloads from the release engine.tsv names (translate-engine-N) when the user downloads a first translation language (docs/TRANSLATE.md,
 # "The engine is a download"). The keyboard APK carries no engine.
 #
 # The output must be byte for byte the file pinned in engine.tsv (compiled into the app): CI's "engine" job runs this script

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The owner's step for the translation engine (docs/TRANSLATE.md, "The engine is a download"): puts libkaontranslate.so of each
 # ABI, exactly the files pinned in the app (translate/src/main/resources/io/github/namanwtf/kaon/translate/engine.tsv), on
-# Kaon's release translate-engine-1, the only place the app downloads the engine from.
+# the Kaon release engine.tsv names on its release line (translate-engine-N), the only place the app downloads it from.
 #
 # Without --run it only prepares: it builds the engine from the pinned sources (tools/translate/build_engine.sh --check, which
 # fails unless the build is byte for byte the pinned file), copies each library into DIR under its release name with the
@@ -9,19 +9,22 @@
 # command that would create the release. Nothing is uploaded and nothing on GitHub changes. Needs the sources
 # (tools/translate/checkout_engine.sh), NDK 28.0.13004108 and CMake 3.22.1 of the Android SDK.
 #
-# With --run (the repository owner, signed in with gh, or the "Publish downloads" workflow) it creates the release: a
+# With --run (the repository owner, signed in with gh, on their own computer) it creates the release: a
 # pre-release that is never "latest", so the update check (GitHub's /releases/latest) never sees it. It refuses when the
 # release exists already. Afterwards it downloads every file back from github.com the way the phone does and checks it
 # against the pins.
 #
 # Usage: tools/translate/publish_engine.sh [--dest DIR] [--run] [-j N]
 #   DIR defaults to build/translate-engine-release (about 16 MB).
+#
+# The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
+# second job that checks every prepared file again (tools/downloads/downloads.py verify) before uploading it.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 pins="$root/translate/src/main/resources/io/github/namanwtf/kaon/translate/engine.tsv"
 repo="${KAON_REPO:-namanwtf/kaon}"
-tag="translate-engine-1"
+tag="$(python3 -I "$root/tools/downloads/downloads.py" tag engine)"
 dest="$root/build/translate-engine-release"
 run=0
 jobs=()
@@ -43,7 +46,7 @@ mapfile -t abis < <(awk -F'\t' '!/^#/ && NF == 4 { print $1 }' "$pins")
 mkdir -p "$dest"
 names=()
 while IFS=$'\t' read -r abi name sha bytes; do
-  case "$abi" in \#*|"") continue ;; esac
+  case "$abi" in \#*|""|release) continue ;; esac
   cp "$root/build/translate-engine/$abi/libkaontranslate.so" "$dest/$name"
   [ "$(sha256sum "$dest/$name" | cut -d' ' -f1)" = "$sha" ] && [ "$(stat -c %s "$dest/$name")" = "$bytes" ] || {
     echo "error: $name is not the pinned file" >&2; exit 1; }
@@ -87,13 +90,5 @@ fi
 (cd "$dest" && "${cmd[@]}" NOTICE-engine.txt "${names[@]}")
 
 echo "Checking the published files against the pins, the way the phone downloads them"
-check="$(mktemp -d)"
-trap 'rm -rf "$check"' EXIT
-while IFS=$'\t' read -r abi name sha _; do
-  case "$abi" in \#*|"") continue ;; esac
-  curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --retry 3 --max-time 300 \
-    --output "$check/$name" "https://github.com/$repo/releases/download/$tag/$name"
-  [ "$(sha256sum "$check/$name" | cut -d' ' -f1)" = "$sha" ] || { echo "error: published $name does not match its pin" >&2; exit 1; }
-  rm -f "$check/$name"
-done < "$pins"
+python3 -I "$root/tools/downloads/downloads.py" verify-release engine
 echo "Published https://github.com/$repo/releases/tag/$tag"

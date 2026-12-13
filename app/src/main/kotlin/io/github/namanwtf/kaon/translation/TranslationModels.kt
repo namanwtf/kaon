@@ -29,19 +29,44 @@ object TranslationModels {
      * The engine of this phone's ABI (docs/TRANSLATE.md, "The engine is a download"): downloaded with the first language into
      * `no_backup/translate/engine/`, next to the models. Its pin is null where translation is not [supported].
      */
-    fun engine(context: Context): EngineStore = EngineStore(folder(context), EngineCatalog.BUILT_IN.pin(engineAbi()))
+    fun engine(context: Context): EngineStore = EngineStore(folder(context), EngineCatalog.BUILT_IN.pin(engineAbi(context)))
 
-    /** The ABI whose engine this phone downloads: the first 64-bit one, when it has an engine; null when not [supported]. */
-    fun engineAbi(): String? = if (supported()) Build.SUPPORTED_64_BIT_ABIS.firstOrNull() else null
+    /**
+     * The ABI whose engine this app loads: the ABI its own native code was installed for, when there is an engine for it; null
+     * when not [supported]. Not the phone's first 64-bit ABI: on a phone that runs ARM apps through a translation layer (an
+     * x86-64 Chromebook or emulator with ARM support), an app installed as arm64-v8a loads only arm64-v8a code, whatever the
+     * processor is, and an x86-64 engine would never load there.
+     */
+    fun engineAbi(context: Context): String? =
+        processAbi(context.applicationInfo?.nativeLibraryDir, Build.SUPPORTED_64_BIT_ABIS.toList()).takeIf { supported(context) }
+
+    /**
+     * The ABI of this app's native code, from the folder Android installed it into (`.../lib/arm64`, `.../lib/x86_64`: named
+     * after the instruction set Android chose for the app). [abis64] (the phone's 64-bit ABIs) only when that folder is not
+     * known (a test without an installed app).
+     */
+    internal fun processAbi(nativeLibraryDir: String?, abis64: List<String>): String? {
+        if (nativeLibraryDir.isNullOrEmpty()) return abis64.firstOrNull()
+        return when (File(nativeLibraryDir).name) {
+            "arm64" -> "arm64-v8a"
+            "x86_64" -> "x86_64"
+            "arm" -> "armeabi-v7a"
+            "x86" -> "x86"
+            else -> null
+        }
+    }
 
     /**
      * Whether this phone can run the engine: Android 9 or later (Marian's file code needs what Android has from 9) in a 64-bit
-     * process on ARM or x86-64, the ABIs the engine is built for. A 32-bit phone, or the 32-bit APK, says no.
+     * process whose native code is ARM or x86-64, the ABIs the engine is built for. A 32-bit phone, or the 32-bit APK, says no.
      */
-    fun supported(): Boolean = supported(Build.VERSION.SDK_INT, android.os.Process.is64Bit(), Build.SUPPORTED_64_BIT_ABIS.toList())
+    fun supported(context: Context): Boolean = supported(
+        Build.VERSION.SDK_INT,
+        android.os.Process.is64Bit(),
+        processAbi(context.applicationInfo?.nativeLibraryDir, Build.SUPPORTED_64_BIT_ABIS.toList()),
+    )
 
-    internal fun supported(sdk: Int, is64Bit: Boolean, abis64: List<String>): Boolean =
-        sdk >= MIN_SDK && is64Bit && abis64.firstOrNull() in ENGINE_ABIS
+    internal fun supported(sdk: Int, is64Bit: Boolean, abi: String?): Boolean = sdk >= MIN_SDK && is64Bit && abi in ENGINE_ABIS
 
     /**
      * A phone short of memory: Android's low-RAM flag (Android Go, about 1 GB) or less than [LOW_MEMORY_BYTES] in all. There

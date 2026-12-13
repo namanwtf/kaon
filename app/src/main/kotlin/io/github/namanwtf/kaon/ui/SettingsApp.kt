@@ -127,6 +127,12 @@ fun SettingsApp(
     languagePacks: () -> LanguagePacksHost = { NoLanguagePacks },
     /** Settings, Updates' list of what was downloaded, made when that screen first opens (the app passes the real one). */
     downloads: () -> DownloadsHost = { NoDownloads },
+    /**
+     * A layout whose language pack the keyboard asked to download (its notice's button, see ime/PackNotice): Settings,
+     * Languages opens with that pack's confirmation. [onPackRequestShown] clears it once shown. Null: the settings as before.
+     */
+    packRequest: String? = null,
+    onPackRequestShown: () -> Unit = {},
 ) {
     val model = rememberPrefsModel(prefs)
     val resetScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -165,6 +171,10 @@ fun SettingsApp(
         Surface(color = background) {
             var nav by rememberSaveable(stateSaver = NavSaver) { mutableStateOf(NavState.initial(uiPrefs.onboardingDone)) }
             var searchQuery by rememberSaveable { mutableStateOf("") }
+            // the keyboard's "download this language" button: straight to Languages (after the onboarding, never during it)
+            LaunchedEffect(packRequest) {
+                if (packRequest != null && Route.ONBOARDING !in nav.stack && nav.stack.lastOrNull() != Route.LANGUAGES) nav = nav.push(Route.LANGUAGES)
+            }
             // The words typed in search are kept while a result is looked at (Back returns to the same results) and across a
             // fold or rotation, but not once Search itself has been left: the next visit starts empty.
             val searchOpen = Route.SEARCH in nav.stack
@@ -237,7 +247,9 @@ fun SettingsApp(
                     Route.GESTURES -> GesturesScreen(model) { nav = nav.pop() }
                     Route.APPEARANCE -> AppearanceScreen(model, onOpenThemes = { nav = nav.push(Route.THEMES) }) { nav = nav.pop() }
                     Route.THEMES -> ThemesScreen(model) { nav = nav.pop() }
-                    Route.LANGUAGES -> LanguagesScreen(model, remember(languagePacks) { languagePacks() }) { nav = nav.pop() }
+                    Route.LANGUAGES -> LanguagesScreen(
+                        model, remember(languagePacks) { languagePacks() }, packRequest = packRequest, onPackRequestShown = onPackRequestShown,
+                    ) { nav = nav.pop() }
                     Route.VOICE -> VoiceScreen(
                         model = model,
                         state = voiceState,

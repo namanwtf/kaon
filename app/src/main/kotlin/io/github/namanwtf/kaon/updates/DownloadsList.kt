@@ -30,13 +30,22 @@ class DownloadsList(
             val out = ArrayList<DownloadItem>()
             for (p in packs.packs) {
                 val s = p.state
-                if (s is PackState.Ready) out += DownloadItem.Pack(p.id, p.kinds, s.bytes)
+                if (s is PackState.Ready) out += DownloadItem.Pack(p.id, p.kinds, s.bytes, packs.release)
             }
-            for (l in translation.languages) {
-                val s = l.state
-                if (s is LanguageModelState.Ready) out += DownloadItem.Translation(l.code, l.files, s.bytes)
+            val engine = translation.engine?.takeIf { it.onPhone }
+            // the languages whose models are on the phone: those that translate, and those waiting for the engine (deleted,
+            // not published yet, or another one pinned by an update), which take room all the same
+            val withModels = translation.languages.filter { it.state is LanguageModelState.Ready || (it.modelsOnPhone && it.state !is LanguageModelState.Downloading) }
+            for (l in withModels) {
+                val ready = l.state as? LanguageModelState.Ready
+                // the last language goes with the engine (TranslationModelsController.remove): the dialog says so
+                val last = withModels.size == 1 && engine != null
+                out += DownloadItem.Translation(
+                    l.code, l.files, ready?.bytes ?: l.modelsBytes, translation.release,
+                    needsEngine = ready == null, engineGoesToo = if (last) engine!!.diskBytes else 0L,
+                )
             }
-            translation.engine?.takeIf { it.onPhone }?.let { out += DownloadItem.Engine(it.abi, it.diskBytes) }
+            engine?.let { out += DownloadItem.Engine(it.abi, it.diskBytes, it.release) }
             (speech?.state as? SpeechModelState.Ready)?.let { out += DownloadItem.Speech(it.bytes) }
             return out
         }

@@ -62,36 +62,51 @@ object VoiceModelSource {
 }
 
 /**
- * Where translation's models come from (docs/TRANSLATE.md): the assets of the fixed pre-release [TAG] of Kaon's own repository,
+ * Where translation's models come from (docs/TRANSLATE.md): the assets of a fixed pre-release of Kaon's own repository ([TAG]),
  * the same way as [VoiceModelSource]. The files are Mozilla's Firefox Translations models (MPL-2.0), gzip compressed as Mozilla
  * publishes them; the app's catalog pins each one.
  */
 object TranslationModelSource {
-    const val TAG = "translate-models-1"
+    /** The tags this source's releases have (`translate-models-N`): the app's catalog (models.tsv) names the one its pins are on. */
+    val TAG = Regex("translate-models-[1-9][0-9]{0,3}")
 
-    fun url(name: String): String = "${UpdateSource.DOWNLOAD_PREFIX}$TAG/$name"
+    /** The file [name] of the release [tag] (one of [TAG]; anything else is refused, never put into a link). */
+    fun url(tag: String, name: String): String {
+        require(TAG.matches(tag)) { "not a release of this source: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
 }
 
 /**
  * Where the translation engine comes from (docs/TRANSLATE.md, "The engine is a download"): `libkaontranslate-<abi>.so`, built
- * reproducibly from Kaon's sources by tools/translate/build_engine.sh, on the fixed pre-release [TAG], downloaded with the
+ * reproducibly from Kaon's sources by tools/translate/build_engine.sh, on a fixed pre-release ([TAG]), downloaded with the
  * first translation language and kept only if its SHA-256 is the pin compiled into the app.
  */
 object TranslationEngineSource {
-    const val TAG = "translate-engine-1"
+    /** The tags this source's releases have (`translate-engine-N`): the app's catalog (engine.tsv) names the one its pins are on. */
+    val TAG = Regex("translate-engine-[1-9][0-9]{0,3}")
 
-    fun url(name: String): String = "${UpdateSource.DOWNLOAD_PREFIX}$TAG/$name"
+    /** The file [name] of the release [tag] (one of [TAG]; anything else is refused, never put into a link). */
+    fun url(tag: String, name: String): String {
+        require(TAG.matches(tag)) { "not a release of this source: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
 }
 
 /**
  * Where the language packs come from (docs/MULTILANGUAGE.md, "Language packs"): the dictionaries, Latin-letters tables and
- * emoji names of the languages added after 0.1.30, gzip compressed, on the fixed pre-release [TAG]; each file pinned in the
+ * emoji names of the languages added after 0.1.30, gzip compressed, on a fixed pre-release ([TAG]); each file pinned in the
  * app's catalog (assets/langpacks.tsv).
  */
 object LanguagePackSource {
-    const val TAG = "language-packs-1"
+    /** The tags this source's releases have (`language-packs-N`): the app's catalog (assets/langpacks.tsv) names the one its pins are on. */
+    val TAG = Regex("language-packs-[1-9][0-9]{0,3}")
 
-    fun url(name: String): String = "${UpdateSource.DOWNLOAD_PREFIX}$TAG/$name"
+    /** The file [name] of the release [tag] (one of [TAG]; anything else is refused, never put into a link). */
+    fun url(tag: String, name: String): String {
+        require(TAG.matches(tag)) { "not a release of this source: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
 }
 
 /**

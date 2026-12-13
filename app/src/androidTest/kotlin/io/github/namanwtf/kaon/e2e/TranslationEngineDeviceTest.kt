@@ -13,6 +13,7 @@ import io.github.namanwtf.kaon.translateengine.BergamotEngine
 import io.github.namanwtf.kaon.translation.TranslationClient
 import io.github.namanwtf.kaon.translation.TranslationModels
 import io.github.namanwtf.kaon.translation.TranslationProtocol
+import io.github.namanwtf.kaon.translation.VerifiedEngine
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,7 +65,7 @@ class TranslationEngineDeviceTest {
         val bytes = engineAsset()
         if (required) assertNotNull("the engine job's library must be in the test APK (kaonEngine=true)", bytes)
         assumeTrue("no translation engine in the test APK (tools/translate/build_engine.sh x86_64)", bytes != null)
-        assumeTrue("the emulators are x86_64", TranslationModels.engineAbi() == "x86_64")
+        assumeTrue("the emulators are x86_64", TranslationModels.engineAbi(context) == "x86_64")
         val store = TranslationModels.engine(context)
         assertEquals("the app pins the x86_64 engine", "libkaontranslate-x86_64.so", store.pin?.name)
         install(store, bytes!!)
@@ -87,21 +88,29 @@ class TranslationEngineDeviceTest {
         val pageSize = Os.sysconf(OsConstants._SC_PAGESIZE)
         Log.i(TAG, "API ${Build.VERSION.SDK_INT}, page size $pageSize: loading ${lib.absolutePath} (${lib.length()} bytes)")
         assertTrue("in the app's own data folder: ${lib.absolutePath}", lib.absolutePath.contains("/${context.packageName}/no_backup/translate/engine/"))
-        val engine = BergamotEngine(TranslationModels.store(context), libraryPath = lib.absolutePath)
-        assertTrue("System.load of the verified file in the app's data folder", engine.available())
-        Log.i(TAG, "loaded on API ${Build.VERSION.SDK_INT} with $pageSize-byte pages")
+        // as the engine's process loads it: opened once, hashed through that open file, loaded as /proc/self/fd/N (no fallback
+        // to the path here: this is what shows that the linker takes the open file on this Android)
+        val verified = VerifiedEngine.open(TranslationModels.engine(context))
+        assertNotNull("the open file is the pinned one", verified)
+        assertEquals("the path is still the file that was checked", lib.absolutePath, verified!!.samePath())
+        val engine = BergamotEngine(TranslationModels.store(context), libraryPath = verified.fdPath)
+        assertTrue("System.load of the checked open file (${verified.fdPath})", engine.available())
+        assertEquals(verified.fdPath, engine.loadedFrom())
+        verified.close()
+        Log.i(TAG, "loaded on API ${Build.VERSION.SDK_INT} with $pageSize-byte pages, from the checked open file ${engine.loadedFrom()}")
         engine.close()
     }
 
     @Test
     fun aChangedByteIsRefusedBeforeAnythingLoadsIt() {
         val bytes = engineAsset()
-        assumeTrue(bytes != null && TranslationModels.engineAbi() == "x86_64")
+        assumeTrue(bytes != null && TranslationModels.engineAbi(context) == "x86_64")
         val pin = TranslationModels.engine(context).pin!!
         val tampered = EngineStore(File(context.cacheDir, "engine-tampered"), pin)
         install(tampered, bytes!!.copyOf().also { it[it.size / 2] = (it[it.size / 2].toInt() xor 1).toByte() })
         assertTrue("same size, same note", tampered.installed())
         assertNull("the full hash refuses it", tampered.verifiedFile())
+        assertNull("so does the check through the open file", VerifiedEngine.open(tampered))
         tampered.dir.walkBottomUp().forEach { it.setWritable(true) }
         tampered.root.deleteRecursively()
         assertFalse(tampered.root.exists())

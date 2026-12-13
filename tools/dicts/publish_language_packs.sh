@@ -1,25 +1,28 @@
 #!/usr/bin/env bash
 # The owner's step for the language packs (docs/MULTILANGUAGE.md, "Language packs"): puts the files of the catalog compiled into
-# the app (app/src/main/assets/langpacks.tsv) on Kaon's release language-packs-1, the only place the app downloads them from.
+# the app (app/src/main/assets/langpacks.tsv) on the Kaon release it names (language-packs-N), the only place the app reads them.
 #
 # Without --run it only prepares: it checks the catalog against the files in app/src/main/assets/ (the ones the dictionary
 # tools build and CI checks), writes each file gzip compressed (reproducibly) into DIR with the dictionaries' and the emoji
 # data's notices and the release notes, checks every compressed file against its pin, and prints the command that would create
 # the release. Nothing is uploaded and nothing on GitHub changes.
 #
-# With --run (the repository owner, signed in with gh, or the "Publish downloads" workflow) it creates the release: a
+# With --run (the repository owner, signed in with gh, on their own computer) it creates the release: a
 # pre-release that is never "latest", so the update check (GitHub's /releases/latest) never sees it, the same as
-# translate-models-1. It refuses when the release exists already. Afterwards it downloads every file back from github.com the
+# translate-models-N. It refuses when the release exists already. Afterwards it downloads every file back from github.com the
 # way the phone does and checks it against the pins.
 #
 # Usage: tools/dicts/publish_language_packs.sh [--dest DIR] [--run]
 #   DIR defaults to build/language-packs-release (about 5 MB).
+#
+# The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
+# second job that checks every prepared file again (tools/downloads/downloads.py verify) before uploading it.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 catalog="$root/app/src/main/assets/langpacks.tsv"
 repo="${KAON_REPO:-namanwtf/kaon}"
-tag="language-packs-1"
+tag="$(python3 -I "$root/tools/downloads/downloads.py" tag packs)"
 dest="$root/build/language-packs-release"
 run=0
 while [ $# -gt 0 ]; do
@@ -60,13 +63,5 @@ fi
 (cd "$dest" && "${cmd[@]}" "${extra[@]}" "${names[@]}")
 
 echo "Checking the published files against the pins, the way the phone downloads them"
-check="$(mktemp -d)"
-trap 'rm -rf "$check"' EXIT
-for n in "${names[@]}"; do
-  curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --retry 3 --max-time 300 \
-    --output "$check/$n" "https://github.com/$repo/releases/download/$tag/$n"
-  want="$(awk -F'\t' -v n="$n" '!/^#/ && $4 == n { print $5; exit }' "$catalog")"
-  [ "$(sha256sum "$check/$n" | cut -d' ' -f1)" = "$want" ] || { echo "error: published $n does not match its pin" >&2; exit 1; }
-  rm -f "$check/$n"
-done
+python3 -I "$root/tools/downloads/downloads.py" verify-release packs
 echo "Published https://github.com/$repo/releases/tag/$tag"

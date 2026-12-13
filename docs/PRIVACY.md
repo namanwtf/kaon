@@ -80,7 +80,8 @@ with the same keyboard, and so the same storage, so the work apps you switch the
 name only, like any other) and are deleted the same ways.
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
-flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
+flags such as whether the microphone was asked for, when the keyboard last showed its language pack notice (`kaon_pack_notice`:
+layout ids with the app version and a time, and whether the packs' release was found not published yet), the emoji font support cache (`cache/emoji_support.bin`, which emoji the
 phone can draw), the downloaded voice model, translation models and update files. The photo you chose for a keyboard theme (a resized copy,
 `no_backup/theme/photo.jpg`, and its average colour in `photo.txt`, see [THEMES.md](THEMES.md)) is not encrypted either,
 but it is kept where no backup or device-to-device transfer copies it, and never leaves the phone. The clipboard chip and the words-typed-lately boost are kept
@@ -132,8 +133,9 @@ incognito (the app's flag or Kaon's switch) or no-suggestions fields, nor before
 
 The only network traffic is the download of a language, and only when you tap Download in Settings, Translation (after a
 confirmation that names every file group, its size and its source): `GET` requests for the language's model files from
-Kaon's release `translate-models-1` and, with the first language only, for the translation engine
-(`libkaontranslate-<abi>.so`) from Kaon's release `translate-engine-1`, on `github.com` (redirected to
+Kaon's release `translate-models-1` and, whenever it is not on the phone (with the first language, and again after it was
+deleted or after an update of Kaon pinned another engine), for the translation engine (`libkaontranslate-<abi>.so`) from
+Kaon's release `translate-engine-1`, on `github.com` (redirected to
 `release-assets.githubusercontent.com` or `objects.githubusercontent.com`), with the same headers as the update check and
 nothing else: no text, no language list, no identifier. Each file must match the SHA-256 compiled into the app before it is
 unpacked or kept, and the engine is checked again in full before every load. The models and the engine are kept in
@@ -151,10 +153,12 @@ headers (`User-Agent: Kaon-Updater`, no identifier):
 | Settings, Updates, *Check for updates* | the release list, then `SHA256SUMS.txt` and the APK | `api.github.com`, the latest release | the release's SHA-256 list and Kaon's signing certificate |
 | Settings, Voice typing | voice typing's speech model (2 files) | `voice-models-1` | pins compiled from `tools/voice/models.sha256` |
 | Settings, Translation, *Download* | a language's model files (6) | `translate-models-1` | `models.tsv` in the app |
-| the same tap, first language only | the translation engine (1 file per ABI) | `translate-engine-1` | `engine.tsv` in the app, and again in full before loading |
-| Settings, Languages, adding a language of after 0.1.30 | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |
+| the same tap, when the engine is not on the phone (the first language; again after a delete, or an update that pins another engine) | the translation engine (1 file, for the ABI Kaon's own code was installed for) | `translate-engine-1` | `engine.tsv` in the app, and again in full before loading |
+| Settings, Languages, adding a language of after 0.1.30 (or the keyboard's *Download* notice, which opens that confirmation) | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |
 
 Nothing in a request says what you type, which languages you use or who you are; what GitHub sees is the file asked for.
+The release names are the ones the catalogs compiled into the app name on their `release` line; a published release is never
+changed, so a build that pins other files asks a new release (CI checks this, see [UPDATES.md](UPDATES.md)).
 Settings, Updates, *What's downloaded* lists every downloaded part with its size, its source and Delete.
 
 ## Before the first unlock after a restart

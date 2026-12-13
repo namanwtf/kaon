@@ -34,6 +34,12 @@
     <string name="ui_pack_delete_title">Delete %1$s?</string>
     <string name="ui_pack_delete_body">Frees %1$s. Its layouts stay, and type without suggestions until you download it again.</string>
 
+    <!-- the keyboard's strip, at the start of a field, when the language in use needs a pack that is not on the phone (an update
+         from a version that carried it in the app); its button opens Settings, Languages with the pack's confirmation -->
+    <string name="pack_notice_script">%1$s needs a %2$s download to write in its script</string>
+    <string name="pack_notice_words">%1$s needs a %2$s download for its suggestions</string>
+    <string name="pack_notice_unpublished">%1$s\'s download is not available yet: it types without it for now</string>
+    <string name="pack_notice_download">Download</string>
     <!-- Settings, Updates: everything Kaon downloaded -->
     <string name="ui_downloads_title">What\'s downloaded</string>
     <string name="ui_downloads_intro">Everything Kaon downloaded when you tapped Download, with the room it takes and where it came from. Each file was checked against the SHA-256 in the app.</string>
@@ -41,12 +47,13 @@
     <string name="ui_downloads_item">%1$s: %2$s</string>
     <string name="ui_downloads_pack">%1$s language pack (%2$s)</string>
     <string name="ui_downloads_translation">%1$s ↔ English translation (%2$d files)</string>
+    <string name="ui_downloads_translation_waiting">%1$s ↔ English translation (%2$d files, waiting for the translation engine)</string>
     <string name="ui_downloads_engine">Translation engine (%1$s)</string>
     <string name="ui_downloads_speech">Voice typing\'s speech model</string>
-    <string name="ui_downloads_from_packs">From github.com/namanwtf/kaon, release language-packs-1 (built by Kaon from open word lists and Unicode CLDR)</string>
-    <string name="ui_downloads_from_models">From github.com/namanwtf/kaon, release translate-models-1 (Mozilla\'s translation models)</string>
-    <string name="ui_downloads_from_engine">From github.com/namanwtf/kaon, release translate-engine-1 (built by Kaon from Mozilla\'s Bergamot sources)</string>
-    <string name="ui_downloads_from_speech">From github.com/namanwtf/kaon, release voice-models-1 (whisper.cpp\'s models)</string>
+    <string name="ui_downloads_from_packs">From github.com/namanwtf/kaon, release %1$s (built by Kaon from open word lists and Unicode CLDR)</string>
+    <string name="ui_downloads_from_models">From github.com/namanwtf/kaon, release %1$s (Mozilla\'s translation models)</string>
+    <string name="ui_downloads_from_engine">From github.com/namanwtf/kaon, release %1$s (built by Kaon from Mozilla\'s Bergamot sources)</string>
+    <string name="ui_downloads_from_speech">From github.com/namanwtf/kaon, release %1$s (whisper.cpp\'s models)</string>
     <string name="ui_downloads_delete_title">Delete %1$s?</string>
     <string name="ui_downloads_delete_body">Frees %1$s. It can be downloaded again at any time.</string>
 </resources>

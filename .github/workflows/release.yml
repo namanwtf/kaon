@@ -272,6 +272,20 @@ jobs:
             echo
             echo "Signing certificate SHA-256: \`$EXPECTED_CERT_SHA256\`"
           } >> "$RUNNER_TEMP/notes.md"
+          # the download releases this build asks for (language packs, translation): a line in the notes for any not published
+          # yet, never a failure (the app says "not available yet" for them until the Publish downloads workflow makes them)
+          if missing="$(python3 -I tools/downloads/downloads.py unpublished 2> "$RUNNER_TEMP/unpublished.err")"; then
+            if [ -n "$missing" ]; then
+              tags="$(printf '%s\n' "$missing" | cut -f2 | sed 's/.*/`&`/' | paste -sd, - | sed 's/,/, /g')"
+              {
+                echo
+                echo "**Not available yet:** the downloads of $tags are not published yet. Until they are, Settings and the keyboard say \"not available yet\" for them, and everything else works as before."
+              } >> "$RUNNER_TEMP/notes.md"
+              echo "Not published yet: $tags (noted in the release notes)." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "::warning::could not check the download releases"; cat "$RUNNER_TEMP/unpublished.err"
+          fi
           gh release create "$tag" "$pub"/*.apk "$pub/SHA256SUMS.txt" \
             --target "$GITHUB_SHA" --title "Kaon $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
           echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"

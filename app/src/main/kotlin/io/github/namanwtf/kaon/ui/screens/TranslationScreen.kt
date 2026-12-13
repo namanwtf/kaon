@@ -72,14 +72,24 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
         for (lang in host.languages) {
             val name = TranslateBar.nameOf(lang.code)
             when (val s = lang.state) {
-                LanguageModelState.Missing ->
+                // the models are on the phone but not the engine (deleted, not published yet, or another one pinned by an
+                // update): what they take, what the engine costs, and both ways out
+                LanguageModelState.Missing -> if (lang.modelsOnPhone) {
                     AddonCard(
-                        if (lang.modelsOnPhone) stringResource(R.string.ui_translate_language_needs_engine, name)
-                        else stringResource(R.string.ui_translate_language_missing, name, mb(lang.downloadBytes), mb(lang.diskBytes)),
+                        stringResource(R.string.ui_translate_language_needs_engine, name, mbText(lang.modelsBytes), mbText(engine?.bytes ?: 0L)),
+                        Glyph.GLOBE, calm, Modifier,
+                    ) {
+                        if (host.supported && !busy) KaonTonalButton(stringResource(R.string.ui_translate_download_engine), { confirmDownload = lang.code })
+                        KaonTextButton(stringResource(R.string.ui_translate_delete), { confirmDelete = lang.code })
+                    }
+                } else {
+                    AddonCard(
+                        stringResource(R.string.ui_translate_language_missing, name, mb(lang.downloadBytes), mb(lang.diskBytes)),
                         Glyph.GLOBE, calm, Modifier,
                     ) {
                         if (host.supported && !busy) KaonTonalButton(stringResource(R.string.ui_translate_download), { confirmDownload = lang.code })
                     }
+                }
                 is LanguageModelState.Downloading ->
                     AddonCard(
                         downloadingText(name, s.file, s.done, s.total),
@@ -94,6 +104,13 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
                 LanguageModelState.NotPublished ->
                     AddonCard(stringResource(R.string.ui_translate_not_published, name), Glyph.INFO, calm, live) {
                         if (!busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(lang.code) })
+                        KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(lang.code) })
+                    }
+                // the models came, the engine's release is not published yet: the same calm, with Delete for the models
+                LanguageModelState.EngineNotPublished ->
+                    AddonCard(stringResource(R.string.ui_translate_engine_not_published, name), Glyph.INFO, calm, live) {
+                        if (!busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(lang.code) })
+                        KaonTextButton(stringResource(R.string.ui_translate_delete), { confirmDelete = lang.code })
                         KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(lang.code) })
                     }
                 is LanguageModelState.Failed ->
@@ -133,7 +150,7 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
     }
     confirmDelete?.let { code ->
         val lang: TranslationLanguage? = host.languages.firstOrNull { it.code == code }
-        val bytes = (lang?.state as? LanguageModelState.Ready)?.bytes ?: lang?.diskBytes ?: 0
+        val bytes = (lang?.state as? LanguageModelState.Ready)?.bytes ?: lang?.modelsBytes?.takeIf { it > 0 } ?: lang?.diskBytes ?: 0
         // the last language on the phone takes the engine with it: nothing else could use it
         val last = host.languages.count { it.state is LanguageModelState.Ready } == 1 && lang?.state is LanguageModelState.Ready
         AlertDialog(
@@ -142,7 +159,7 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
             text = {
                 Text(
                     if (last && engine != null && engine.onPhone) stringResource(R.string.ui_translate_delete_body_last, mbText(bytes), mbText(engine.diskBytes))
-                    else stringResource(R.string.ui_translate_delete_body, mb(bytes)),
+                    else stringResource(R.string.ui_translate_delete_body, mb(bytes.toLong())),
                 )
             },
             confirmButton = {

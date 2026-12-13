@@ -15,7 +15,10 @@ machine with the same zlib).
     from Kaon's own release, and keeps a file only when its SHA-256 matches.
 
 Usage:
-  tools/dicts/language_packs.py --write          # writes the catalog from the files in app/src/main/assets/
+  tools/dicts/language_packs.py --write [--release TAG]
+                                                 # writes the catalog from the files in app/src/main/assets/, keeping its
+                                                 # release tag (or setting TAG: a changed file needs a new release, see
+                                                 # tools/downloads/downloads.py)
   tools/dicts/language_packs.py --check          # fails unless the catalog matches the files (CI, the dictionaries job)
   tools/dicts/language_packs.py --stage DIR      # the release files, compressed, with the notices and notes (no upload)
 
@@ -31,7 +34,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ASSETS = os.path.join(ROOT, "app", "src", "main", "assets")
 CATALOG = os.path.join(ASSETS, "langpacks.tsv")
-TAG = "language-packs-1"
+TAG_PATTERN = re.compile(r"^language-packs-[1-9][0-9]{0,3}$")
+FIRST_TAG = "language-packs-1"
 HEADER = "# pack\tlayouts\tkind\tname\tsha256\tbytes\tunpacked_sha256\tunpacked_bytes\tpath"
 LINE = re.compile(
     r"^([a-z]{2}(?:-latn)?)\t([a-z_,]+)\t(dictionary|translit|rules|emoji)\t([A-Za-z0-9._-]+\.gz)\t([0-9a-f]{64})\t([0-9]+)"
@@ -82,13 +86,32 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def lines():
-    """The catalog's lines, made from the files on disk."""
+def release(text=None):
+    """The release tag the catalog names (its `release` line); the first tag for a catalog that has none yet."""
+    if text is None:
+        if not os.path.isfile(CATALOG):
+            return FIRST_TAG
+        with open(CATALOG, encoding="utf-8") as f:
+            text = f.read()
+    for line in text.splitlines():
+        if line.startswith("release\t"):
+            tag = line.split("\t", 1)[1]
+            if not TAG_PATTERN.match(tag):
+                raise ValueError("bad release tag in the catalog: %r" % tag)
+            return tag
+    return FIRST_TAG
+
+
+def lines(tag=None):
+    """The catalog's lines, made from the files on disk, for the release [tag] (the catalog's own when None)."""
+    tag = tag or release()
     out = [
         "# Kaon's language packs: the data of the languages added after 0.1.30, downloaded on a tap (docs/MULTILANGUAGE.md).",
         "# Written by tools/dicts/language_packs.py from the files in app/src/main/assets/ (left out of the APK by",
-        "# app/build.gradle.kts); the compressed files are attached to Kaon's release %s. The app downloads a file only" % TAG,
-        "# from that release and keeps it only if its SHA-256 is the one here.",
+        "# app/build.gradle.kts); the compressed files are attached to Kaon's release named on the release line. The app",
+        "# downloads a file only from that release and keeps it only if its SHA-256 is the one here. Files that change need a",
+        "# new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).",
+        "release\t" + tag,
         HEADER,
     ]
     for pack in PACKS:
@@ -106,7 +129,7 @@ def lines():
 def parse(text):
     rows = []
     for line in text.splitlines():
-        if not line or line.startswith("#"):
+        if not line or line.startswith("#") or line.startswith("release\t"):
             continue
         m = LINE.match(line)
         if not m:
@@ -182,10 +205,14 @@ def main():
     g.add_argument("--check", action="store_true")
     g.add_argument("--stage", metavar="DIR")
     g.add_argument("--names", action="store_true", help="print the release's file names, one per line")
+    ap.add_argument("--release", metavar="TAG", help="with --write: the release tag to write (default: the catalog's)")
     args = ap.parse_args()
+    if args.release and not (args.write and TAG_PATTERN.match(args.release)):
+        ap.error("--release goes with --write and must look like language-packs-N")
     if args.write:
+        text = "\n".join(lines(args.release)) + "\n"
         with open(CATALOG, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines()) + "\n")
+            f.write(text)
         print("wrote %s" % os.path.relpath(CATALOG, ROOT))
         return 0
     if args.check:
