@@ -104,6 +104,13 @@ private fun ColumnScope.VoiceSettingsSections(model: PrefsModel, @StringRes priv
         PrefSwitchRow(model, R.string.ui_voice_quiet_speech, KaonPrefs::voiceQuietSpeech, summary = R.string.ui_voice_quiet_speech_summary)
         RowDivider()
         PrefSwitchRow(model, R.string.ui_voice_auto_language, KaonPrefs::voiceAutoLanguage, summary = R.string.ui_voice_auto_language_summary)
+        // after 0.1.32: while dictating (each off is 0.1.32)
+        RowDivider()
+        PrefSwitchRow(model, R.string.ui_voice_stop_button, KaonPrefs::voiceStopButton, summary = R.string.ui_voice_stop_button_summary)
+        RowDivider()
+        PrefSwitchRow(model, R.string.ui_voice_keep_screen_on, KaonPrefs::voiceKeepScreenOn, summary = R.string.ui_voice_keep_screen_on_summary)
+        RowDivider()
+        PrefSwitchRow(model, R.string.ui_voice_keep_interrupted, KaonPrefs::voiceKeepInterrupted, summary = R.string.ui_voice_keep_interrupted_summary)
     }
     // after 0.1.13: the script of Hindi dictated on the Hinglish layout (Devanagari gives 0.1.13 back)
     SettingsGroup {

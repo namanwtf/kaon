@@ -53,6 +53,8 @@ class DictationControllerTest {
         override fun language() = language
         override fun livePartials() = live
         override fun insert(text: String, language: String?): Boolean { inserted += text to language; return insertResult }
+        val interrupted = ArrayList<Pair<String, String?>>()
+        override fun insertInterrupted(text: String, language: String?): Boolean { interrupted += text to language; return true }
         override fun onChanged(ui: DictationUi) { changes += ui }
         override fun onLevel(level: Float) { levels += level }
         val setups = ArrayList<DictationProblem>()
@@ -612,5 +614,155 @@ class DictationControllerTest {
         assertEquals("auto", dictationLanguage("en-US", auto = true))
         assertEquals("auto", dictationLanguage("", auto = false))
         assertEquals("auto", dictationLanguage("123", auto = false))
+    }
+
+    // ---- an interrupted dictation (the screen went off, the keyboard hid, the field was left) ----
+
+    @Test
+    fun anInterruptionWhileListeningStopsTheMicrophoneAndHandsTheWordsOnOutOfSight() {
+        listening()
+        cb.onPartial("hello wor")
+        controller.interrupt()
+        assertEquals(1, engine.stops, "the microphone stops at once, as on a tap")
+        assertEquals(0, engine.releases - 1, "nothing is thrown away (one release came from the start)")
+        assertEquals(DictationPhase.IDLE, phase, "nothing is shown any more")
+        assertTrue(controller.finishingInBackground)
+        cb.onPartial("hello world and")
+        cb.onLevel(0.9f)
+        assertEquals(DictationUi.IDLE, controller.ui, "its partials are not shown")
+        assertTrue(host.levels.isEmpty())
+        cb.onFinal("hello world", "en", 1)
+        cb.onFinal("hello world", "en", 1)
+        assertEquals(listOf<Pair<String, String?>>("hello world" to "en"), host.interrupted, "handed on once")
+        assertTrue(host.inserted.isEmpty(), "never written as an ordinary dictation")
+        cb.onEnded(EndReason.DONE)
+        assertFalse(controller.finishingInBackground)
+        assertEquals(DictationPhase.IDLE, phase)
+        assertTrue(DictationController.BACKGROUND_MAX_MS !in timer.pending.values, "its time limit is gone with it")
+    }
+
+    @Test
+    fun anInterruptionWhileWorkingLetsTheTextArriveOutOfSight() {
+        listening()
+        controller.onMicTapped()
+        assertEquals(DictationPhase.WORKING, phase)
+        controller.interrupt()
+        assertEquals(1, engine.stops, "it was already stopped")
+        assertEquals(DictationPhase.IDLE, phase)
+        cb.onFinal("ok", null, 1)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(listOf<Pair<String, String?>>("ok" to null), host.interrupted)
+        assertTrue(host.inserted.isEmpty())
+    }
+
+    @Test
+    fun anInterruptionWhileStartingOrShowingAProblemIsACancelAsBefore() {
+        controller.onMicTapped()
+        assertEquals(DictationPhase.CONNECTING, phase)
+        val releases = engine.releases
+        controller.interrupt()
+        assertEquals(DictationPhase.IDLE, phase)
+        assertEquals(releases + 1, engine.releases, "nothing was recorded yet: thrown away")
+        assertFalse(controller.finishingInBackground)
+        cb.onReady()
+        cb.onFinal("late", null, 1)
+        assertTrue(host.interrupted.isEmpty())
+        assertTrue(host.inserted.isEmpty())
+
+        controller.onMicTapped()
+        cb.onError(VoiceError.MIC_FAILED, null)
+        assertEquals(DictationPhase.ERROR, phase)
+        controller.interrupt()
+        assertEquals(DictationPhase.IDLE, phase)
+    }
+
+    @Test
+    fun aProblemOutOfSightShowsNothingAndEndsIt() {
+        listening()
+        controller.interrupt()
+        cb.onError(VoiceError.MIC_FAILED, null)
+        assertEquals(DictationUi.IDLE, controller.ui, "the keyboard may be in another field by now")
+        assertFalse(controller.finishingInBackground)
+        cb.onEnded(EndReason.ERROR)
+        assertEquals(DictationUi.IDLE, controller.ui)
+    }
+
+    @Test
+    fun aTapWhileTheLastWordsAreStillBeingWrittenDoesNotThrowThemAway() {
+        listening()
+        controller.interrupt()
+        val starts = engine.starts
+        val releases = engine.releases
+        controller.onMicTapped()
+        assertEquals(DictationPhase.ERROR, phase)
+        assertEquals(DictationProblem.STILL_FINISHING, controller.ui.problem)
+        assertEquals(starts, engine.starts)
+        assertEquals(releases, engine.releases, "the running one is not released")
+        assertTrue(controller.finishingInBackground)
+        controller.onUserTyped() // dismisses the message, not the dictation
+        assertTrue(controller.finishingInBackground)
+        controller.interrupt() // a second interruption leaves it alone too
+        assertTrue(controller.finishingInBackground)
+        cb.onFinal("still here", null, 1)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(listOf<Pair<String, String?>>("still here" to null), host.interrupted)
+        controller.onMicTapped()
+        assertEquals(DictationPhase.CONNECTING, phase, "and once it is done a tap starts again")
+    }
+
+    @Test
+    fun anInterruptedDictationThatNeverEndsIsGivenUp() {
+        listening()
+        controller.interrupt()
+        assertEquals(DictationController.BACKGROUND_MAX_MS, timer.pending.values.single())
+        val releases = engine.releases
+        timer.fire()
+        assertFalse(controller.finishingInBackground)
+        assertEquals(releases + 1, engine.releases)
+        cb.onFinal("too late", null, 1)
+        assertTrue(host.interrupted.isEmpty())
+    }
+
+    @Test
+    fun cancelAndDropBackgroundEndItWithoutWords() {
+        listening()
+        controller.interrupt()
+        controller.dropBackground()
+        assertFalse(controller.finishingInBackground)
+        cb.onFinal("gone", null, 1)
+        assertTrue(host.interrupted.isEmpty())
+        listening()
+        controller.interrupt()
+        controller.cancel()
+        assertFalse(controller.finishingInBackground)
+        cb.onFinal("gone too", null, 1)
+        assertTrue(host.interrupted.isEmpty())
+        assertTrue(timer.pending.isEmpty())
+    }
+
+    @Test
+    fun withoutAnInterruptionNothingChanges() {
+        // the hosts that never call interrupt() (the setting off) get the controller of 0.1.32
+        listening()
+        controller.onMicTapped()
+        cb.onFinal("plain", null, 1)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(listOf<Pair<String, String?>>("plain" to null), host.inserted)
+        assertTrue(host.interrupted.isEmpty())
+        assertFalse(controller.finishingInBackground)
+    }
+
+    @Test
+    fun aHostThatDoesNotHandleInterruptionsDropsTheWords() {
+        val plain = object : DictationHost {
+            val inserted = ArrayList<String>()
+            override fun canDictate() = true
+            override fun language() = "en"
+            override fun livePartials() = true
+            override fun insert(text: String, language: String?): Boolean { inserted += text; return true }
+            override fun onChanged(ui: DictationUi) {}
+            override fun onLevel(level: Float) {}
+        }
+        assertFalse(plain.insertInterrupted("x", null))
     }
 }

@@ -355,4 +355,25 @@ class SettingsRegistryTest {
         assertNotNull(SettingsRegistry.byId("page.translation"))
         assertEquals(Route.TRANSLATION, SettingsRegistry.byId("translation.languages")?.route)
     }
+
+    @Test
+    fun theWhileDictatingSwitchesAreVoiceSwitchesRightAfterDetectTheLanguageAndSayWhatOffIs() {
+        val voice = entries.filter { it.route == Route.VOICE }.map { it.id }
+        val ids = listOf("voice.stop_button" to KaonPrefs.Keys.VOICE_STOP_BUTTON, "voice.keep_screen_on" to KaonPrefs.Keys.VOICE_KEEP_SCREEN_ON,
+            "voice.keep_interrupted" to KaonPrefs.Keys.VOICE_KEEP_INTERRUPTED)
+        for ((id, key) in ids) {
+            val e = assertNotNull(SettingsRegistry.byId(id), "$id is missing from the registry")
+            assertEquals(key, e.prefKey)
+            assertEquals(Route.VOICE, e.route)
+            assertEquals(SettingEntry.Kind.SETTING, e.kind)
+            val summary = context.getString(assertNotNull(e.summary))
+            assertTrue("0.1.32" in summary, "the description says what off does: $summary")
+        }
+        assertTrue("wake lock" in context.getString(SettingsRegistry.byId("voice.keep_screen_on")!!.summary!!))
+        assertTrue("password" in context.getString(SettingsRegistry.byId("voice.keep_interrupted")!!.summary!!))
+        // in this order, right after "Detect the language"
+        assertEquals(voice.indexOf("voice.auto_language") + 1, voice.indexOf("voice.stop_button"), "$voice")
+        assertEquals(voice.indexOf("voice.stop_button") + 1, voice.indexOf("voice.keep_screen_on"), "$voice")
+        assertEquals(voice.indexOf("voice.keep_screen_on") + 1, voice.indexOf("voice.keep_interrupted"), "$voice")
+    }
 }

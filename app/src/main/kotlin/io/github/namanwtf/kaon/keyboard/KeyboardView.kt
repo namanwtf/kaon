@@ -109,6 +109,18 @@ class KeyboardView(context: Context) : View(context) {
     /** "Faster held backspace": a gentler start that speeds up over about two seconds. Off: the pacing the key has always had. */
     var fasterBackspace = false
 
+    /**
+     * "Show a stop button while dictating" (Settings, Voice typing): while the microphone is starting or recording, the mic key
+     * shows a stop square instead of the microphone (the halo still follows the voice). Off: the key of 0.1.32.
+     */
+    var micStopGlyph = false
+        set(v) {
+            if (field != v) {
+                field = v
+                if (micKeyIndex >= 0) invalidateKey(micKeyIndex)
+            }
+        }
+
     var heightPercent = 100
         set(value) {
             if (field != value) {
@@ -1319,9 +1331,10 @@ class KeyboardView(context: Context) : View(context) {
                 val r = half * 1.25f + (maxR - half * 1.25f) * level.coerceIn(0f, 1f)
                 keyPaint.color = withAlpha(theme.accentKeyText, 0.22f)
                 c.drawCircle(cx, cy, r, keyPaint)
-                drawMicIcon(c, cx, cy, half, theme.accentKeyText)
+                if (micStopGlyph) drawStopGlyph(c, cx, cy, half, theme.accentKeyText) else drawMicIcon(c, cx, cy, half, theme.accentKeyText)
             }
-            DictationPhase.CONNECTING -> drawMicIcon(c, cx, cy, half, theme.accentKeyText)
+            DictationPhase.CONNECTING ->
+                if (micStopGlyph) drawStopGlyph(c, cx, cy, half, theme.accentKeyText) else drawMicIcon(c, cx, cy, half, theme.accentKeyText)
             // the lighter keyboard: a still microphone in a still ring, not a spinner stopped mid-turn
             DictationPhase.WORKING -> if (lightMode) {
                 micArc.set(cx - half * 0.85f, cy - half * 0.85f, cx + half * 0.85f, cy + half * 0.85f)
@@ -1362,6 +1375,13 @@ class KeyboardView(context: Context) : View(context) {
             }
             DictationPhase.IDLE -> drawMicIcon(c, cx, cy, half, theme.accentKeyFill)
         }
+    }
+
+    /** The stop square of [micStopGlyph]: a rounded square about the size of the microphone's capsule, in [tint]. */
+    private fun drawStopGlyph(c: Canvas, cx: Float, cy: Float, half: Float, tint: Int) {
+        val h = half * STOP_GLYPH_HALF
+        keyPaint.color = tint
+        c.drawRoundRect(cx - h, cy - h, cx + h, cy + h, h * STOP_GLYPH_CORNER, h * STOP_GLYPH_CORNER, keyPaint)
     }
 
     private fun drawMicIcon(c: Canvas, cx: Float, cy: Float, half: Float, tint: Int) {
@@ -2746,6 +2766,10 @@ class KeyboardView(context: Context) : View(context) {
         /** Frame spacing of the mic key's halo and spinner, and the spinner's turn time. */
         private const val MIC_FRAME_MS = 33L
         private const val SPIN_PERIOD_MS = 900L
+
+        /** The stop square: its half side relative to the microphone icon's half size, and its corner relative to its half side. */
+        internal const val STOP_GLYPH_HALF = 0.5f
+        internal const val STOP_GLYPH_CORNER = 0.3f
 
         /** The mic key's colour for a problem, on a dark and on a light key. */
 

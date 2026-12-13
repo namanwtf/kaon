@@ -593,4 +593,36 @@ class PrefControlsRenderTest {
         )
         assertTrue(rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty(), "'$text' is shown")
     }
+
+    /** The three switches for while dictating (after 0.1.32): on the voice screen after "Detect the language", on at first. */
+    @Test
+    fun theWhileDictatingSwitchesAreOnTheVoiceScreenOnAtFirstAndAClickStoresThem() {
+        prefs.resetAll()
+        val rows = listOf(
+            io.github.namanwtf.kaon.R.string.ui_voice_stop_button to KaonPrefs::voiceStopButton,
+            io.github.namanwtf.kaon.R.string.ui_voice_keep_screen_on to KaonPrefs::voiceKeepScreenOn,
+            io.github.namanwtf.kaon.R.string.ui_voice_keep_interrupted to KaonPrefs::voiceKeepInterrupted,
+        )
+        for (key in listOf(KaonPrefs.Keys.VOICE_STOP_BUTTON, KaonPrefs.Keys.VOICE_KEEP_SCREEN_ON, KaonPrefs.Keys.VOICE_KEEP_INTERRUPTED)) {
+            assertTrue(PREF_CONTROLS.any { it.key == key && it.route == Route.VOICE }, key)
+        }
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.VOICE, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        var previous = io.github.namanwtf.kaon.R.string.ui_voice_auto_language
+        for ((label, prop) in rows) {
+            val node = rule.onNode(row(label)).performScrollTo().assertIsOn().assertIsEnabled()
+            val b = node.fetchSemanticsNode().boundsInRoot
+            val above = rule.onNode(row(previous)).fetchSemanticsNode().boundsInRoot
+            previous = label
+            assertTrue(b.top >= above.bottom - 1f && b.top - above.bottom < above.height, "${context.getString(label)} right under the row before: $above, $b")
+            node.performClick()
+            rule.waitForIdle()
+            assertEquals(false, prop.get(prefs), "the click is stored")
+            rule.onNode(row(label)).assertIsOff()
+            rule.onNode(row(label)).performClick()
+            rule.waitForIdle()
+            assertEquals(true, prop.get(prefs))
+        }
+        assertEquals(KaonPrefs.Defaults.VOICE_QUIET_SPEECH, prefs.voiceQuietSpeech, "only these switches changed")
+    }
 }

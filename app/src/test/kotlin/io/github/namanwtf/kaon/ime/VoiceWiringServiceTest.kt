@@ -578,6 +578,8 @@ class VoiceWiringServiceTest {
 
     @Test
     fun theScreenGoingOffStopsTheMicrophoneAndWritesNothing() {
+        // "Keep what I said if dictation is interrupted" off: 0.1.32 (on: VoiceWhileDictatingServiceTest)
+        KaonPrefs.from(app).voiceKeepInterrupted = false
         val addon = withFakeAddon()
         startService()
         keyboard.listener!!.onMic()

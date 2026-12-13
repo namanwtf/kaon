@@ -1127,4 +1127,55 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("translate_button", false))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.32 for what happens while dictating (added, never changed later). */
+    private val voice0132: Map<String, Any> = linkedMapOf(
+        "voice_keep_screen_on" to true,
+        "voice_stop_button" to true,
+        "voice_keep_interrupted" to true,
+    )
+
+    @Test
+    fun theWhileDictatingKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130)
+        for (key in voice0132.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("voice_keep_screen_on", KaonPrefs.Keys.VOICE_KEEP_SCREEN_ON)
+        assertEquals("voice_stop_button", KaonPrefs.Keys.VOICE_STOP_BUTTON)
+        assertEquals("voice_keep_interrupted", KaonPrefs.Keys.VOICE_KEEP_INTERRUPTED)
+        assertEquals(voice0132["voice_keep_screen_on"], KaonPrefs.Defaults.VOICE_KEEP_SCREEN_ON)
+        assertEquals(voice0132["voice_stop_button"], KaonPrefs.Defaults.VOICE_STOP_BUTTON)
+        assertEquals(voice0132["voice_keep_interrupted"], KaonPrefs.Defaults.VOICE_KEEP_INTERRUPTED)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.voiceKeepScreenOn)
+        assertEquals(true, p.voiceStopButton)
+        assertEquals(true, p.voiceKeepInterrupted)
+        // the voice switches next to them keep their keys and defaults
+        assertEquals(voice018["voice_quiet_speech"], p.voiceQuietSpeech)
+        assertEquals(v015["voice_live_text"], p.voiceLiveText)
+        assertEquals(v015["voice_key"], p.voiceKey)
+        // an update finds nothing to bring up to date for them
+        p.migrate()
+        assertTrue(voice0132.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putBoolean("voice_keep_screen_on", false).putBoolean("voice_stop_button", false).putBoolean("voice_keep_interrupted", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.voiceKeepScreenOn, "the user's own choice is kept")
+        assertEquals(false, q.voiceStopButton, "the user's own choice is kept")
+        assertEquals(false, q.voiceKeepInterrupted, "the user's own choice is kept")
+        q.voiceKeepScreenOn = true
+        q.voiceStopButton = true
+        q.voiceKeepInterrupted = true
+        for (key in voice0132.keys) assertEquals(true, file.getBoolean(key, false), key)
+        file.edit().clear().commit()
+    }
 }

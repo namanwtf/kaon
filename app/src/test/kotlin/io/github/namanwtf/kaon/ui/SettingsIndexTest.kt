@@ -397,6 +397,23 @@ class SettingsSearchScenarioTest {
         assertEquals("translation.button", index().search("translate button").firstOrNull()?.item?.id, titles("translate button").toString())
         assertTrue(index().search("download language").any { it.item.id == "translation.languages" }, titles("download language").toString())
     }
+
+    @Test
+    fun theWhileDictatingSwitchesAreFoundByTheWordsPeopleUse() {
+        for (q in listOf("stop button", "recording indicator", "stop dictating")) {
+            assertEquals("voice.stop_button", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("keep the screen on", "screen timeout", "screen turns off")) {
+            assertEquals("voice.keep_screen_on", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("interrupted", "lost words", "power button")) {
+            assertEquals("voice.keep_interrupted", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        // no voice rows where voice typing is not offered
+        assertTrue(index(voice = false).search("stop button").none { it.item.id.startsWith("voice.") })
+        // the words that found the voice switches before still find them first
+        assertEquals("voice.quiet_speech", index().search("hear quieter speech").firstOrNull()?.item?.id, titles("hear quieter speech").toString())
+    }
 }
 
 
