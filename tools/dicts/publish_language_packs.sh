@@ -30,6 +30,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
+mkdir -p "$dest" && dest="$(cd "$dest" && pwd)"  # absolute: the upload runs from inside it
 
 python3 -I "$root/tools/dicts/language_packs.py" --check
 python3 -I "$root/tools/dicts/language_packs.py" --stage "$dest"
