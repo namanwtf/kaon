@@ -30,6 +30,12 @@ endif()
 # is written relative to the checkout, so that tools/translate/build_engine.sh gives the same bytes on any machine. Set as a
 # directory option, before the subprojects are added: some of them replace CMAKE_CXX_FLAGS with their own.
 add_compile_options("-ffile-prefix-map=${KAON_ROOT}/=./")
+# The NDK's own place too (/opt/android-sdk here, /usr/local/lib/android/sdk on CI runners): the toolchain compiles with -g,
+# the debug information names the NDK's headers, and the linker's build id is a hash of the whole file before it is stripped,
+# so the NDK's path would change the build id of the stripped library.
+if(ANDROID_NDK)
+    add_compile_options("-ffile-prefix-map=${ANDROID_NDK}/=/android-ndk/")
+endif()
 
 # ---- PCRE2 (the sentence splitter's regular expressions): static, 8-bit only, no JIT (no executable memory) ----
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)

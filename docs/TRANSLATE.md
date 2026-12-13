@@ -125,16 +125,16 @@ CI's *engine* job rebuilds both ABIs and fails unless they are byte for byte the
 | NDK | 28.0.13004108 (clang 19.0.0, r530567c) |
 | CMake, generator | the SDK's CMake 3.22.1 and its Ninja |
 | Target | `ANDROID_PLATFORM=android-28`, `ANDROID_STL=c++_static`, `ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON` (16 KB aligned), `CMAKE_BUILD_TYPE=Release`, target `kaontranslate` |
-| Paths | `-ffile-prefix-map=<repo>/=./` for every file (CMakeLists.txt), a fixed build folder, and Marian's `build_info.cpp` written empty (it would hold the compile flags with the paths) |
+| Paths | `-ffile-prefix-map=<repo>/=./` and `-ffile-prefix-map=<NDK>/=/android-ndk/` for every file (CMakeLists.txt; the NDK's headers are named in the debug information the toolchain's `-g` writes, and the build id hashes the file before it is stripped), a fixed build folder, and Marian's `build_info.cpp` written empty (it would hold the compile flags with the paths) |
 | Strip | `llvm-strip --strip-unneeded` |
 | Sources | `third_party/translations` at 69c16b73f5e9 (mozilla/translations), `third_party/pcre2` at 52c08847921a (10.42), as the superproject pins them |
 
-The same sources built in two different folders gave identical files (arm64-v8a 63865e1c…, x86_64 e4e8a5f7…).
+The same sources built in two different checkout folders and with the NDK at two different places (`/opt/android-sdk` and the CI runners' `/usr/local/lib/android/sdk`) gave identical files (arm64-v8a f06f73f9…, x86_64 cca572df…).
 
 | File in `translate-engine-1` | Bytes | SHA-256 |
 |---|---:|---|
-| `libkaontranslate-arm64-v8a.so` | 7,884,792 | `63865e1cfb28f390395fb1d6d0b7f4fa7b563eadf2c611c4206e770f083b2a5c` |
-| `libkaontranslate-x86_64.so` | 8,092,480 | `e4e8a5f7f2fc0397acdfd97c97f1eb38d610ae2320d34aef0af9c76322642ab1` |
+| `libkaontranslate-arm64-v8a.so` | 7,884,792 | `f06f73f9dc162551b53f7534982eb752f66307b69c71768136e795c77e2e6db6` |
+| `libkaontranslate-x86_64.so` | 8,092,480 | `cca572df45f3e0f1b3dbfdce8f451bb339be3ff273a3f2b94bb65ae3d757913a` |
 
 The release also carries the licence notice (the same as Settings, About shows) and a note of the build. It is made by
 `tools/translate/publish_engine.sh` (it rebuilds, checks the pins, stages; `--run` publishes and checks every file back), or by

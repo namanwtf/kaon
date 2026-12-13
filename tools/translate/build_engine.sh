@@ -9,7 +9,8 @@
 #     nested submodules, PCRE2), nothing else;
 #   - the tools: NDK 28.0.13004108 (clang 19) and the SDK's CMake 3.22.1 with its Ninja, the versions CI installs;
 #   - no path of the build machine in the file (translateengine/src/main/cpp/CMakeLists.txt): -ffile-prefix-map maps the
-#     checkout to "." (Marian's file names in its messages), the build folder is always build/translate-engine-build/<abi>
+#     checkout to "." (Marian's file names in its messages) and the NDK to /android-ndk (its headers are named in the debug
+#     information, which the build id hashes before the strip), the build folder is always build/translate-engine-build/<abi>
 #     inside the checkout, and the CMake cache Marian would print with --build-info is not compiled in;
 #   - no time stamp: Marian's version header is the date of its commit; llvm-ar writes archives without dates;
 #   - stripped of its symbols the same way as Gradle's packaging does (llvm-strip --strip-unneeded), 16 KB aligned.
@@ -35,7 +36,7 @@ while [ $# -gt 0 ]; do
     --check) check=1; shift ;;
     --list) list=1; shift ;;
     -j) jobs="$2"; shift 2 ;;
-    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
     arm64-v8a|x86_64) abis+=("$1"); shift ;;
     *) echo "unknown option or ABI: $1 (the engine is built for arm64-v8a and x86_64)" >&2; exit 2 ;;
   esac

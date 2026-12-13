@@ -3,5 +3,5 @@
 # tools/translate/build_engine.sh, which gives exactly these bytes (CI's engine job rebuilds both and compares). The app keeps
 # the file only if its SHA-256 is the one here, and loads it only after checking that again.
 # abi	name	sha256	bytes
-arm64-v8a	libkaontranslate-arm64-v8a.so	63865e1cfb28f390395fb1d6d0b7f4fa7b563eadf2c611c4206e770f083b2a5c	7884792
-x86_64	libkaontranslate-x86_64.so	e4e8a5f7f2fc0397acdfd97c97f1eb38d610ae2320d34aef0af9c76322642ab1	8092480
+arm64-v8a	libkaontranslate-arm64-v8a.so	f06f73f9dc162551b53f7534982eb752f66307b69c71768136e795c77e2e6db6	7884792
+x86_64	libkaontranslate-x86_64.so	cca572df45f3e0f1b3dbfdce8f451bb339be3ff273a3f2b94bb65ae3d757913a	8092480
