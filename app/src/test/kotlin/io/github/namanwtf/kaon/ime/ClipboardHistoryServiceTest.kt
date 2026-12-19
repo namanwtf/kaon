@@ -98,6 +98,12 @@ class ClipboardHistoryServiceTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
+    /** The user turns it on in the settings: its mark, then the switch. */
+    private fun turnOn() {
+        ClipboardHistoryStore.markOn(app)
+        prefs.clipboardHistory = true
+    }
+
     private fun startService(inputType: Int = InputType.TYPE_CLASS_TEXT, uid: Int? = OWNER_APP) {
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         root = service.onCreateInputView() as ViewGroup
@@ -193,7 +199,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun onWhatIsCopiedIsKeptSealedAndPastedFromThePanel() {
-        prefs.clipboardHistory = true
+        turnOn()
         copy("meet at the station")
         startService()
         val button = assertNotNull(clipboardButton(), "a Clipboard button on the toolbar")
@@ -246,7 +252,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun theClipsLeaveMemoryWhenThePanelClosesTheKeyboardHidesOrTheSwitchGoesOff() {
-        prefs.clipboardHistory = true
+        turnOn()
         copy("meet at the station")
         startService()
         openPanel()
@@ -271,7 +277,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun aClipClearedFromTheClipboardBeforeTheKeyboardHidesIsNotKept() {
-        prefs.clipboardHistory = true
+        turnOn()
         copy("pa55 word from a manager")
         startService()
         openPanel()
@@ -290,7 +296,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun anInputRestartIntoAPasswordBoxDropsTheClipCopiedForIt() {
-        prefs.clipboardHistory = true
+        turnOn()
         startService()
         // a web page's sign-in form: the user name box, then the same view restarts its input for the password box
         copy("pa55 word from a manager")
@@ -311,7 +317,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun aKeptClipGoesWhenARestartedFieldIsPrivateAndARestartInTheSameFieldReadsNothing() {
-        prefs.clipboardHistory = true
+        turnOn()
         copy("meet at the station")
         startService()
         hideAndShow(fieldId = 2)
@@ -334,7 +340,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun aKeptClipOnTheClipboardWhenARestartBringsAPasswordBoxGoes() {
-        prefs.clipboardHistory = true
+        turnOn()
         copy("meet at the station")
         startService()
         hideAndShow(fieldId = 2)
@@ -350,8 +356,39 @@ class ClipboardHistoryServiceTest {
     }
 
     @Test
-    fun neverOverTheLockScreen() {
+    fun onCarriedFromAnotherPhoneIsOffUntilTurnedOnHere() {
+        // Android 12's device-to-device transfer carries the settings, not no_backup: the switch on, no mark
         prefs.clipboardHistory = true
+        copy("meet at the station")
+        startService()
+        idle()
+        assertFalse(prefs.clipboardHistory, "the switch goes back off")
+        assertNull(clipboardButton())
+        assertFalse(PopupActions.CLIPBOARD in commaActions())
+        hideAndShow(fieldId = 2)
+        assertFalse(historyFile.exists(), "nothing was kept")
+        assertNull(clipPanel)
+        // turned on here, it works (also with the keyboard running)
+        turnOn()
+        idle()
+        field(fieldId = 3)
+        assertNotNull(clipboardButton())
+        copy("now it counts", agoMs = 1_000)
+        openPanel()
+        assertEquals(listOf("now it counts", "meet at the station"), shown(), "seen for the first time now")
+        // and switched off, the mark goes with the history: on again only by the user's own tap
+        clipPanel!!.listener!!.onClose()
+        prefs.clipboardHistory = false
+        idle()
+        assertFalse(historyFile.parentFile!!.exists())
+        prefs.clipboardHistory = true
+        idle()
+        assertFalse(prefs.clipboardHistory)
+    }
+
+    @Test
+    fun neverOverTheLockScreen() {
+        turnOn()
         copy("meet at the station")
         startService()
         openPanel()
@@ -384,7 +421,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun aClipIsOfferedOnlyToTheUserOrProfileItWasCopiedIn() {
-        prefs.clipboardHistory = true
+        turnOn()
         copy("personal note")
         startService()
         hideAndShow(fieldId = 2)
@@ -415,7 +452,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun sensitiveClipsAndClipsSeenInPrivateFieldsAreNeverKept() {
-        prefs.clipboardHistory = true
+        turnOn()
         copy("correct horse battery staple", sensitive = true)
         startService()
         copy("482913") // looks like a code
@@ -456,7 +493,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun switchedOffTheHistoryIsDeletedAndTheButtonGoes() {
-        prefs.clipboardHistory = true
+        turnOn()
         copy("meet at the station")
         startService()
         hideAndShow(fieldId = 4)
@@ -469,7 +506,7 @@ class ClipboardHistoryServiceTest {
         field(fieldId = 2)
         assertFalse(historyFile.exists())
         // on again: an empty history (nothing old comes back), and the clip seen before is not read again
-        prefs.clipboardHistory = true
+        turnOn()
         idle()
         field(fieldId = 3)
         openPanel()
@@ -478,7 +515,7 @@ class ClipboardHistoryServiceTest {
 
     @Test
     fun beforeTheFirstUnlockNothingIsReadOrKept() {
-        prefs.clipboardHistory = true
+        turnOn()
         idle()
         locked(true)
         copy("meet at the station")

@@ -190,7 +190,9 @@ class BackgroundFactsTest {
         assertEquals(1, Regex("ClipboardChip\\.look\\(").findAll(service).count(), "one place asks for the clipboard")
         assertEquals(0, Regex("ClipboardChip\\.read\\(").findAll(service).count())
         val look = service.substringAfter("private fun lookAtClipboard(").substringBefore("\n    }\n")
-        assertTrue("ClipboardChip.look(" in look && "clipAllowedHere()" in look && "prefs.clipboardHistory" in look, look)
+        assertTrue("ClipboardChip.look(" in look && "clipAllowedHere()" in look && "clipOn()" in look, look)
+        val on = service.substringAfter("private fun clipOn()").substringBefore("\n")
+        assertTrue("prefs.clipboardHistory" in on && "clipMarked" in on, on)
         // called when a field starts (and, for the clipboard history only, on a restart that changed the field) and when the
         // history's panel opens
         assertEquals(4, Regex("lookAtClipboard\\(").findAll(service).count(), "defined once, called three times")

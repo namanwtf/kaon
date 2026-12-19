@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -270,10 +271,13 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
         SettingsGroup {
             // the clipboard history (off by default, docs/PRIVACY.md "Clipboard history"): switched off, it is deleted at once
             val history = model.read { clipboardHistory }
+            // on only where it was turned on, in this install: settings carried from another phone do not turn it on here
+            LaunchedEffect(Unit) { if (history) io.github.namanwtf.kaon.ime.ClipboardHistoryStore.confirmOn(context, model.prefs) }
             SwitchRow(
                 title = stringResource(R.string.ui_clipboard_history),
                 checked = history,
                 onCheckedChange = { on ->
+                    if (on) io.github.namanwtf.kaon.ime.ClipboardHistoryStore.markOn(context) // its mark first, on the history's thread
                     model.prefs.clipboardHistory = on
                     if (!on) scope.launch(Dispatchers.IO) { runCatching { io.github.namanwtf.kaon.ime.ClipboardHistoryStore.deleteHistory(context) } }
                 },

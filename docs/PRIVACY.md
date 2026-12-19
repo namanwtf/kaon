@@ -170,6 +170,9 @@ Settings, Updates, *What's downloaded* lists every downloaded part with its size
 read for it, nothing is kept, there is no Clipboard button or comma entry and no panel view. On, the keyboard keeps a short
 list of what you copied, to paste again from its Clipboard panel (the toolbar's Clipboard button, or the comma's long press).
 A settings file can switch it off but never on: only your own tap turns it on (a saved file does not name it when it is on).
+Turning it on also leaves an empty mark, `no_backup/clipboard/on`, and the history works only with it: settings carried to a
+new phone (Android 12's device-to-device transfer carries the settings but never `no_backup`) or left after the app's storage
+was cleared find the switch on and no mark, and the switch goes back off. Switching off deletes the mark with the history.
 
 **When Kaon sees the clipboard.** Only while the keyboard is on screen and you are using it:
 

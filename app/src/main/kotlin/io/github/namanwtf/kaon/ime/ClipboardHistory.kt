@@ -284,10 +284,14 @@ class ClipboardHistoryStore(
     /** The clip with [stamp] was on the clipboard in a private field: it goes (unless pinned) and never comes back. */
     fun forgetStamp(stamp: Long) = work { change(list.filter { it.pinned || it.stamp != stamp }, stamp) }
 
-    /** The setting went off: everything goes, the file first, read or not. */
+    /** The setting went off: everything goes, the file first, read or not, and the mark of this install's choice ([MARK]). */
     fun deleteAll() = worker.execute {
         forgetInMemory()
-        runCatching { deleteFiles(file()) }
+        runCatching {
+            val f = file()
+            File(f.parentFile, MARK).delete()
+            deleteFiles(f)
+        }
         publish(ready = false)
     }
 
@@ -393,6 +397,14 @@ class ClipboardHistoryStore(
         const val FILE = "history.sealed"
         const val LABEL = "clipboard"
 
+        /**
+         * An empty file next to the history, made when the user turns the history on in this install ([markOn]). The switch
+         * alone is not enough: the settings can come from another phone (Android 12's device-to-device transfer carries them;
+         * `no_backup`, where this file lives, stays behind), and a history the user never turned on on this phone is off
+         * ([confirmOn]).
+         */
+        const val MARK = "on"
+
         /** A file far bigger than [ClipHistoryRules] allows is not this history. */
         const val MAX_FILE_BYTES = 2L * 1024 * 1024
 
@@ -429,10 +441,46 @@ class ClipboardHistoryStore(
             f.parentFile?.delete() // only when empty
         }
 
-        /** Deletes the history (the settings, when the switch goes off), on the history's thread: after any work queued before. */
+        /** Deletes the history and its [MARK] (the switch went off), on the history's thread: after any work queued before. */
         fun deleteHistory(context: Context) {
             val app = context.applicationContext ?: context
-            sharedWorker().execute { runCatching { deleteFiles(fileOf(app)) } }
+            sharedWorker().execute {
+                runCatching {
+                    val f = fileOf(app)
+                    File(f.parentFile, MARK).delete()
+                    deleteFiles(f)
+                }
+            }
+        }
+
+        /** Whether the [MARK] is there (one look at the disk; never before the first unlock: the caller checks). */
+        fun marked(context: Context): Boolean = runCatching { File(fileOf(context).parentFile, MARK).isFile }.getOrDefault(false)
+
+        /** The user turns the history on, here: its [MARK] is made, on the history's thread (before the switch is stored). */
+        fun markOn(context: Context) {
+            val app = context.applicationContext ?: context
+            sharedWorker().execute {
+                runCatching {
+                    val dir = fileOf(app).parentFile!!
+                    dir.mkdirs()
+                    File(dir, MARK).createNewFile()
+                }
+            }
+        }
+
+        /**
+         * Whether the switch's "on" stands, on the history's thread (after a [markOn] queued before): on without its [MARK]
+         * (settings carried from another phone, or the app's storage cleared) is off, and the switch is put back off.
+         * [done] is told the answer on the history's thread. Never before the first unlock (the mark is in credential-encrypted
+         * storage): the caller checks.
+         */
+        fun confirmOn(context: Context, prefs: io.github.namanwtf.kaon.settings.KaonPrefs, done: (Boolean) -> Unit = {}) {
+            val app = context.applicationContext ?: context
+            sharedWorker().execute {
+                val marked = marked(app)
+                if (!marked && prefs.clipboardHistory) prefs.clipboardHistory = false
+                done(marked && prefs.clipboardHistory)
+            }
         }
 
         /**

@@ -250,7 +250,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // Kaon's incognito switch changed (the toolbar, the settings): the spell checker follows at once, in this field too
         if (key == null || key == KaonPrefs.Keys.INCOGNITO_FORCE) updateSpellCheckGate()
         // "Keep a clipboard history" switched off (the switch, a reset, a restored file): the history is deleted at once
-        if ((key == null || key == KaonPrefs.Keys.CLIPBOARD_HISTORY) && !beforeUnlock && !prefs.clipboardHistory) forgetClipHistory()
+        if ((key == null || key == KaonPrefs.Keys.CLIPBOARD_HISTORY) && !beforeUnlock) {
+            if (!prefs.clipboardHistory) forgetClipHistory() else checkClipMark() // on: only if turned on in this install
+        }
         mainHandler.removeCallbacks(applyRunnable)
         mainHandler.post(applyRunnable)
     }
@@ -316,6 +318,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         (provider as? ReadyNotifier)?.setReadyListener(providerReady)
         (logic.flickPredictor as? ReadyNotifier)?.setReadyListener(askAgain)
         if (!locked) {
+            // the clipboard history: on only if turned on in this install (its mark found now; if not, asked again on the
+            // history's thread, after a mark the settings may be making this very moment, before the switch goes back off)
+            if (prefs.clipboardHistory) {
+                clipMarked = ClipboardHistoryStore.marked(this)
+                if (!clipMarked) checkClipMark()
+            }
             Vault.warmUp(this) // the learned-data key, unwrapped on a background thread: nothing on the main thread waits for it
             val details = KaonPrediction.personalDetails(this).also { it.onReady = askAgain }
             personalStore = details
@@ -566,7 +574,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         ep.feedback = { kv.feedback.keyDown(ep, KeyType.TEXT) }
         ep.visibility = View.GONE
         // the clipboard history's panel, made only once "Keep a clipboard history" is on (off: the views of 0.1.33)
-        val cp = if (!beforeUnlock && prefs.clipboardHistory) newClipPanel(kv) else null
+        val cp = if (clipOn()) newClipPanel(kv) else null
         kv.themeObserver = { t ->
             sv.setTheme(t)
             pv.setTheme(t)
@@ -2631,10 +2639,33 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     private fun clipKeepMs(): Long = ClipHistoryRules.keepMs(prefs.clipboardHistoryKeep)
 
+    /**
+     * The switch is on and was turned on in this install (its mark, [ClipboardHistoryStore.MARK], is there): settings carried
+     * from another phone, where the switch was on, do not turn the history on here. Found out on the history's thread when the
+     * keyboard starts with the switch on and whenever it is turned on ([checkClipMark]); until then, off.
+     */
+    @Volatile
+    private var clipMarked = false
+
+    /** The clipboard history is on: after the first unlock, the switch on, and its mark found. */
+    private fun clipOn(): Boolean = !beforeUnlock && prefs.clipboardHistory && clipMarked
+
+    /** Looks for the history's mark (after a mark being made, on the same thread); the switch goes back off without it. */
+    private fun checkClipMark() {
+        ClipboardHistoryStore.confirmOn(this, prefs) { ok ->
+            mainHandler.post {
+                if (destroyed || ok == clipMarked) return@post
+                clipMarked = ok
+                if (!ok) forgetClipHistory()
+                applySettings(animateTheme = false) // the Clipboard button and the comma entry follow
+            }
+        }
+    }
+
     private fun clipHistoryStore(): ClipboardHistoryStore? {
-        if (beforeUnlock || !prefs.clipboardHistory) return null
+        if (!clipOn()) return null
         clipHistory?.let { return it }
-        val store = ClipboardHistoryStore.forApp(this, enabled = { orElse(false) { prefs.clipboardHistory } }, deliver = { r -> mainHandler.post(r) })
+        val store = ClipboardHistoryStore.forApp(this, enabled = { clipMarked && orElse(false) { prefs.clipboardHistory } }, deliver = { r -> mainHandler.post(r) })
         store.listener = { renderClipboard() }
         clipHistory = store
         return store
@@ -2651,7 +2682,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * the field's user known, and the phone not locked (never over the lock screen, as the personal chips).
      */
     private fun clipHistoryAllowedHere(): Boolean =
-        !beforeUnlock && prefs.clipboardHistory && clipFieldAllowed() && clipUser() != null && !screenLocked()
+        clipOn() && clipFieldAllowed() && clipUser() != null && !screenLocked()
 
     /**
      * The one look at the clipboard ([ClipboardChip.look]), when a field starts or the history's panel opens: the copied-text
@@ -2661,7 +2692,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private fun lookAtClipboard(offerChip: Boolean) {
         val chip = offerChip && clipAllowedHere()
-        val on = !beforeUnlock && prefs.clipboardHistory
+        val on = clipOn()
         val privateHere = on && !clipFieldAllowed()
         val user = clipUser()
         val history = on && user != null && !screenLocked()
@@ -2705,6 +2736,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /** The setting went off: the history goes (its file too, whether or not this keyboard opened it), and so do the clips in memory. */
     private fun forgetClipHistory() {
+        clipMarked = false
         closeClipboardPanel()
         clipCapture.clear()
         val store = clipHistory

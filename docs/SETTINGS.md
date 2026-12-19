@@ -343,7 +343,10 @@ The message says how many settings were restored and how many entries of the fil
   its rows and the clips held in memory go; a file found while the switch is off is deleted wherever the store looks. The
   panel also lets go of its rows when it closes and when the keyboard is hidden, and the store of its clips.
 - A privacy switch: a settings file that leaves it out does not change it (`SettingsBackup.KEEP_WHEN_MISSING`), and a file
-  may switch it off but never on (`SettingsBackup.check`; it is not written to a file while on); the time is a
+  may switch it off but never on (`SettingsBackup.check`; it is not written to a file while on). It also needs its mark,
+  `no_backup/clipboard/on`, made when the user turns it on in this install (`ClipboardHistoryStore.markOn`): on without it
+  (settings carried by a device-to-device transfer, cleared storage) is off, and the switch is put back off
+  (`ClipboardHistoryStore.confirmOn`, by the keyboard and the Privacy screen); the time is a
   choice (`SettingsBackup.CHOICES`). Neither is copied for before the first unlock (the history is never read or kept then).
   New keys with nothing to migrate (`PreferenceCompatibilityTest`). Tested by `ClipboardHistoryTest`,
   `ClipboardHistoryServiceTest`, `BackgroundFactsTest`, `SettingsBackupTest`, `PrefControlsRenderTest`, `SettingsRegistryTest`
