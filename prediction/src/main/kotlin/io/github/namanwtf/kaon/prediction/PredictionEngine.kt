@@ -71,6 +71,14 @@ data class PredictionConfig(
     val modelBonus: Float = 2.0f,
     /** With a next-word model: the bonus per halving of the probability ([bigramBonus]'s 0.3). */
     val modelSlope: Float = 0.3f,
+    /** With a next-word model: [modelWeight] for completions and corrections (the words being typed). */
+    val modelCompletionWeight: Float = 0.8f,
+    /**
+     * With a next-word model: a word being typed keeps the bonus its built-in pair gave without the model when that is larger
+     * (the model's text is formal; the built-in pairs also know chat). On by default: without it English chat completions
+     * after two letters lost half a point with a model (docs/PREDICTION_PACKS.md); the tuning text gains or ties in every language.
+     */
+    val modelKeepsPairBonus: Boolean = true,
     /** Score bonus for a contraction whose only difference from the typed word is the apostrophe ("im" -> "I'm"). */
     val contractionBonus: Float = 1.5f,
     /**
@@ -876,36 +884,39 @@ class PredictionEngine(
         val typedFold = foldString(lowers[0])
         val ctx = modelContext(m, prevKey, context)
         val prevLower = prevKey?.lowercase(dict.locale)
-        fun pair(word: String): Float =
-            if (prevLower == null) starterProbability(dict, word) else dict.pairProbability(prevLower, word)
+        // the dictionary's pairs after the word before (at most ten), or its sentence starters: read once per key
+        val followers = if (prevLower == null) emptyList() else dict.followersOf(prevLower)
+        val pairs: Map<String, Float> = if (prevLower == null) starters else followers.associate { it.word to it.probability }
+        val w = config.modelCompletionWeight
+        fun bonus(word: String, pModel: Float): Float {
+            val pair = pairs[word] ?: 0f
+            val b = modelBonus(w * pModel + (1f - w) * pair)
+            // the bonus the built-in pair gave without a model, kept when it is the larger one (after a word only, as before)
+            return if (config.modelKeepsPairBonus && prevLower != null && pair > 0f) maxOf(b, bigramBonus(pair)) else b
+        }
         for (c in cands.values) {
             if (c.bigramApplied) continue
-            c.score += modelBonus(mixed(m, ctx, c.word, pair(c.word)))
+            c.score += bonus(c.word, m.probability(ctx, c.word))
             c.bigramApplied = true
         }
         val extra = ArrayList<Pair<String, Float>>()
-        for (s in m.best(ctx, MODEL_NEW, typedFold)) extra += s.word to s.probability
-        if (prevLower != null) {
-            for (f in dict.followersOf(prevLower)) if (foldString(f.word).startsWith(typedFold)) extra += f.word to -1f
-        }
+        for (sc in m.best(ctx, MODEL_NEW, typedFold)) extra += sc.word to sc.probability
+        for (f in followers) if (foldString(f.word).startsWith(typedFold)) extra += f.word to -1f
         for ((word, pm) in extra) {
             if (cands.containsKey(word)) continue
             val node = dict.find(word)
             if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) continue
-            val p = if (pm < 0f) mixed(m, ctx, word, pair(word)) else config.modelWeight * pm + (1f - config.modelWeight) * pair(word)
             val more = word.length - typedFold.length
-            val c = Cand(word, dict.freqAt(node) / 32f - config.completionPenalty * more + modelBonus(p), 0f, more, dict, node, null, false)
+            val b = bonus(word, if (pm < 0f) m.probability(ctx, word) else pm)
+            val c = Cand(word, dict.freqAt(node) / 32f - config.completionPenalty * more + b, 0f, more, dict, node, null, false)
             c.bigramApplied = true
             cands[word] = c
         }
-        if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, lowers[0], dictionaryPairs = false)
+        if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, lowers[0], mainPairsFromModel = true)
     }
 
-    /** The dictionary's sentence-starter probability of [word], 0 if it is not one. */
-    private fun starterProbability(dict: KdicDictionary, word: String): Float {
-        for (f in dict.sentenceStarters()) if (f.word == word) return f.probability
-        return 0f
-    }
+    /** The main dictionary's sentence starters by word (read once, with a model only). */
+    private val starters: Map<String, Float> by lazy { dictionaries[0].sentenceStarters().associate { it.word to it.probability } }
 
     /**
      * The words behind a "flick up on a key" gesture: for each letter that can come next after [typed] (nothing typed =
@@ -1398,11 +1409,15 @@ class PredictionEngine(
         }
     }
 
-    private fun addBigramEvidence(cands: HashMap<String, Cand>, prevKey: String, lowers: Array<String>, typed: String, dictionaryPairs: Boolean = true) {
+    private fun addBigramEvidence(
+        cands: HashMap<String, Cand>, prevKey: String, lowers: Array<String>, typed: String, dictionaryPairs: Boolean = true,
+        /** True with a next-word model ([addModelEvidence]): the main dictionary's pairs are the model's to use, the others' still count. */
+        mainPairsFromModel: Boolean = false,
+    ) {
         val typedFold = foldString(lowers[0])
         // dictionary bigrams
         for ((i, dict) in dictionaries.withIndex()) {
-            if (!dict.hasBigrams || (!dictionaryPairs && i == 0)) continue
+            if (!dict.hasBigrams || !dictionaryPairs || (mainPairsFromModel && i == 0)) continue
             val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
             for (f in dict.followersOf(prevKey.lowercase(dict.locale))) {
                 if (typedFold.isEmpty() && UnpromptedWords.blocked(f.word)) continue // with nothing typed: never unprompted

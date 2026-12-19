@@ -35,7 +35,8 @@ File format (little-endian; prediction/docs/kdlm-format.md):
     triStart u32[nTriCtx + 1], triBow u8[nTriCtx]
     triId   u16[nTri], triQ u8[nTri]
 
-Written for Kaon (CC0). The counts it publishes carry the licences of their text (predpacks/README.md).
+Written for Kaon (CC0). The models it writes are CC BY-SA 4.0: their words are Kaon's dictionaries' (adapted from wordfreq),
+their probabilities come from the text above (predpacks/README.md).
 """
 import argparse
 import gzip

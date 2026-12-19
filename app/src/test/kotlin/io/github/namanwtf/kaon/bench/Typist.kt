@@ -84,15 +84,22 @@ class Typist(
 
     /** CPU time of every [SuggestionProvider.suggest] call while [timing] is on, in nanoseconds. */
     val suggestNanos = ArrayList<Long>()
+
+    /** Bytes allocated on the heap by every [SuggestionProvider.suggest] call while [timing] is on (HotSpot only, else 0). */
+    val suggestBytes = ArrayList<Long>()
+    private val allocation = cpu as? com.sun.management.ThreadMXBean
+    private fun allocated(): Long = allocation?.currentThreadAllocatedBytes ?: 0L
     var timing = false
 
     /** A provider that times the questions the keyboard asks on every key. */
     private inner class Timed(val d: KdicSuggestionProvider) : SuggestionProvider by d {
         override fun suggest(request: SuggestionRequest): List<Candidate> {
             if (!timing) return d.suggest(request)
+            val a0 = allocated()
             val t0 = now()
             val r = d.suggest(request)
             suggestNanos += now() - t0
+            suggestBytes += allocated() - a0
             return r
         }
     }

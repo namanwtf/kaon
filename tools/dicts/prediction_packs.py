@@ -32,6 +32,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PACKS = os.path.join(ROOT, "tools", "dicts", "predpacks")
 CATALOG = os.path.join(ROOT, "app", "src", "main", "assets", "predictionpacks.tsv")
+DICT_NOTICE = os.path.join(ROOT, "app", "src", "main", "assets", "dicts", "NOTICE.txt")
 TAG_PATTERN = re.compile(r"^prediction-packs-[1-9][0-9]{0,3}$")
 FIRST_TAG = "prediction-packs-1"
 HEADER = "# pack\tlayouts\tkind\tname\tsha256\tbytes\tunpacked_sha256\tunpacked_bytes\tpath"
@@ -137,16 +138,22 @@ def extras(dest, rows=None):
     if rows is None:
         with open(CATALOG, encoding="utf-8") as f:
             rows = parse(f.read())
-    with open(os.path.join(PACKS, "README.md"), "rb") as f, open(os.path.join(dest, "NOTICE-prediction.txt"), "wb") as o:
-        o.write(f.read())
+    # the models' notice, then the dictionaries' notice in full: their words are the dictionaries' (CC BY-SA 4.0, wordfreq)
+    with open(os.path.join(dest, "NOTICE-prediction.txt"), "wb") as o:
+        with open(os.path.join(PACKS, "README.md"), "rb") as f:
+            o.write(f.read())
+        o.write(b"\n\n" + b"-" * 120 + b"\n\nThe dictionaries' notice (app/src/main/assets/dicts/NOTICE.txt):\n\n")
+        with open(DICT_NOTICE, "rb") as f:
+            o.write(f.read())
     with open(os.path.join(dest, "notes.md"), "w", encoding="utf-8") as n:
         n.write("\"Better suggestions\" for Kaon: a next-word model per language (a smoothed trigram model of word counts). "
                 "Not an app release: the keyboard downloads the model of one language only when the user taps Download in "
                 "Settings, Typing, and keeps it only if its SHA-256 is the one compiled into the app "
                 "(app/src/main/assets/predictionpacks.tsv). Without it Kaon works exactly as before.\n\n")
-        n.write("The models are built by tools/dicts/build_prediction_packs.py from openly licensed text (Mozilla Common Voice "
-                "sentences, CC0 1.0; for Portuguese also Universal Dependencies treebanks, CC BY-SA 4.0). Sources, licences and "
-                "credit: NOTICE-prediction.txt.\n\n")
+        n.write("The models are built by tools/dicts/build_prediction_packs.py over the words of Kaon's dictionaries (CC BY-SA "
+                "4.0, adapted from wordfreq and its sources) from Mozilla Common Voice sentences (CC0 1.0) and, for Portuguese, "
+                "two Universal Dependencies treebanks (CC BY-SA 4.0). The models are licensed under CC BY-SA 4.0 "
+                "(https://creativecommons.org/licenses/by-sa/4.0/). Sources, licences and credit: NOTICE-prediction.txt.\n\n")
         n.write("| Language | File | SHA-256 | Bytes |\n| --- | --- | --- | --- |\n")
         for lang, _, _, name, sha, size, *_ in rows:
             n.write("| %s | `%s` | `%s` | %s |\n" % (lang, name, sha, size))

@@ -56,7 +56,7 @@ class KdlmModel private constructor(
     val byteSize: Int get() = buf.limit()
 
     /** The place of the previous words in the model: the two words before the one typed or wanted ([context]). */
-    class Context internal constructor(internal val a: Int, internal val b: Int, internal val tri: Int) {
+    class Context internal constructor(internal val owner: KdlmModel, internal val a: Int, internal val b: Int, internal val tri: Int) {
         /** Back-off weight of the two-word context: 1 when it has no triples. */
         internal var triBow: Float = 1f
     }
@@ -76,19 +76,21 @@ class KdlmModel private constructor(
             else -> -1
         }
         val tri = if (a < 0) -1 else triIndex(a, b)
-        return Context(a, b, tri).also { if (tri >= 0) it.triBow = deq(u8(triBowAt + tri)) }
+        return Context(this, a, b, tri).also { if (tri >= 0) it.triBow = deq(u8(triBowAt + tri)) }
     }
 
     private fun idOrUnk(w: String): Int = id(w).let { if (it < 0) unk else it }
 
-    /** P(word | context), or 0 when the model does not know [word] (lower case). */
+    /** P(word | context), or 0 when the model does not know [word] (lower case). [ctx] must be one of this model's. */
     fun probability(ctx: Context, word: String): Float {
         val id = id(word)
         return if (id < 0) 0f else probability(ctx, id)
     }
 
-    /** P(id | context) for a word id of this model. */
+    /** P(id | context) for a word id of this model (0 until [wordCount]); [ctx] must be one of this model's. */
     fun probability(ctx: Context, id: Int): Float {
+        require(ctx.owner === this) { "a context of another model" }
+        require(id in 0 until wordCount) { "word id out of range: $id" }
         if (ctx.tri >= 0) {
             val s = u32(triStartAt + 4 * ctx.tri)
             val e = u32(triStartAt + 4 * (ctx.tri + 1))
@@ -113,6 +115,7 @@ class KdlmModel private constructor(
      * single words. A few thousand entries read at most.
      */
     fun best(ctx: Context, max: Int, foldedPrefix: String = ""): List<Scored> {
+        require(ctx.owner === this) { "a context of another model" }
         if (max <= 0) return emptyList()
         val (lo, hi) = if (foldedPrefix.isEmpty()) 0 to wordCount else prefixRange(foldedPrefix)
         if (lo >= hi) return emptyList()
@@ -187,16 +190,50 @@ class KdlmModel private constructor(
     }
 
     private fun compareWord(id: Int, folded: String, word: String): Int {
-        val w = wordAt(id)
-        val c = fold(w).compareTo(folded)
-        return if (c != 0) c else w.compareTo(word)
+        val c = compareAt(id, folded, fold = true, prefix = false)
+        return if (c != 0) c else compareAt(id, word, fold = false, prefix = false)
     }
 
     /** <0: the word's folded form comes before [prefix] (and does not start with it); 0: it starts with it; >0: after. */
-    private fun comparePrefix(id: Int, prefix: String): Int {
-        val f = fold(wordAt(id))
-        if (f.startsWith(prefix)) return 0
-        return f.compareTo(prefix)
+    private fun comparePrefix(id: Int, prefix: String): Int = compareAt(id, prefix, fold = true, prefix = true)
+
+    /**
+     * The word [id] compared with [s] as `String.compareTo` compares (UTF-16 code units), read in place from the file's UTF-8
+     * without allocating: folded first ([Folding]) when [fold]. With [prefix], a word that starts with [s] compares as 0.
+     */
+    private fun compareAt(id: Int, s: String, fold: Boolean, prefix: Boolean): Int {
+        var p = blobAt + if (id == 0) 0 else u32(wordEndAt + 4 * (id - 1))
+        val end = blobAt + u32(wordEndAt + 4 * id)
+        var i = 0
+        var pending = -1
+        while (true) {
+            val unit: Int
+            if (pending >= 0) {
+                unit = pending
+                pending = -1
+            } else if (p < end) {
+                val b0 = u8(p)
+                when {
+                    b0 < 0x80 -> { unit = b0; p += 1 }
+                    b0 < 0xE0 -> { unit = ((b0 and 0x1F) shl 6) or (u8(p + 1) and 0x3F); p += 2 }
+                    b0 < 0xF0 -> { unit = ((b0 and 0x0F) shl 12) or ((u8(p + 1) and 0x3F) shl 6) or (u8(p + 2) and 0x3F); p += 3 }
+                    else -> {
+                        val cp = ((b0 and 0x07) shl 18) or ((u8(p + 1) and 0x3F) shl 12) or ((u8(p + 2) and 0x3F) shl 6) or (u8(p + 3) and 0x3F)
+                        p += 4
+                        val v = (cp - 0x10000) and 0xFFFFF
+                        unit = 0xD800 + (v shr 10)
+                        pending = 0xDC00 + (v and 0x3FF)
+                    }
+                }
+            } else {
+                return if (i == s.length) 0 else -1 // the word ended first: it comes before
+            }
+            if (i == s.length) return if (prefix) 0 else 1
+            val a = if (fold) Folding.fold(unit.toChar()).code else unit
+            val d = a - s[i].code
+            if (d != 0) return d
+            i++
+        }
     }
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -324,7 +361,8 @@ class KdlmModel private constructor(
         private val DEQ = FloatArray(256) { Math.pow(10.0, -it / QSCALE).toFloat() }
         private fun deq(q: Int): Float = DEQ[q]
 
-        internal fun fold(s: String): String {
+        /** [s] accent-folded as the word list is sorted ([prefixRange] and [best] take a prefix folded so). */
+        fun fold(s: String): String {
             var same = true
             for (c in s) if (Folding.fold(c) != c) { same = false; break }
             if (same) return s

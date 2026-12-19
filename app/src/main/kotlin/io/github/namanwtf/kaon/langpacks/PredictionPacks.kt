@@ -2,10 +2,12 @@ package io.github.namanwtf.kaon.langpacks
 
 import android.content.Context
 import io.github.namanwtf.kaon.directboot.AppStorage
+import io.github.namanwtf.kaon.prediction.KdlmFormatException
 import io.github.namanwtf.kaon.prediction.KdlmModel
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.channels.FileChannel
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The "Better suggestions" downloads on the phone (docs/PREDICTION_PACKS.md): one next-word model per language, downloaded on
@@ -41,10 +43,10 @@ object PredictionPacks {
 
     private val models = HashMap<String, KdlmModel?>()
 
+    private val changes = AtomicInteger()
+
     /** Counts [changed] calls: the keyboard compares it to build its engine again when a download comes or goes. */
-    @Volatile
-    var version: Int = 0
-        private set
+    val version: Int get() = changes.get()
 
     /** The verified model files by local name (`en.kdlm`); none before the first unlock (credential-encrypted storage). */
     fun files(context: Context): Map<String, File> {
@@ -63,19 +65,29 @@ object PredictionPacks {
     fun model(context: Context, language: String): KdlmModel? {
         val app = context.applicationContext ?: context
         val file = files(app)["$language$SUFFIX"] ?: return null
+        synchronized(models) { if (models.containsKey(language)) return models[language] }
+        // mapped and checked outside the lock: release() (the main thread, onTrimMemory) never waits for it
+        val epoch = changes.get()
+        val m = try {
+            map(file).takeIf { it.language == language }
+        } catch (e: KdlmFormatException) {
+            null // a file that is not a model of this language stays unused until it changes (cached below)
+        } catch (e: Exception) {
+            return null // could not be read now (I/O): asked again the next time the keyboard builds its engine
+        }
         synchronized(models) {
-            if (models.containsKey(language)) return models[language]
-            val m = runCatching { map(file) }.getOrNull()?.takeIf { it.language == language }
-            models[language] = m
-            return m
+            if (changes.get() != epoch) return m // a download or deletion came meanwhile: not kept, asked again
+            return if (models.containsKey(language)) models[language] else { models[language] = m; m }
         }
     }
 
     /** A download or a deletion in this process: the files are looked at again and the models held are let go. */
     fun changed() {
         cached = null
-        synchronized(models) { models.clear() }
-        version++
+        synchronized(models) {
+            models.clear()
+            changes.incrementAndGet()
+        }
     }
 
     /** The system needs memory while the keyboard is hidden: the models held are let go (mapped again when next needed). */

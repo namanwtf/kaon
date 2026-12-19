@@ -36,10 +36,15 @@ class PredictionPackBench {
             "tune" -> BenchText.tuneCorpora()
             else -> BenchText.corpora().filter { it.id != "hi-latn" } + BenchText.languageCorpora()
         }.filter { c -> File(packs, "${lang(c)}.kdlm.gz").isFile && (only.isEmpty() || lang(c) in only) }
-        // -Pkaon.benchPacksGrid=0.8/2.0/0.3,0.7/2.0/0.3: the tunings of the model's mix tried (weight/bonus/slope)
+        // -Pkaon.benchPacksGrid=0.8/2.0/0.3,0.7/2.0/0.3/0.6/1: the tunings of the model's mix tried (weight/bonus/slope, then
+        // optionally the completions' weight and 1 or 0 to keep the built-in pair's bonus when larger or not; default as shipped)
         val grid = System.getProperty("kaon.benchPacksGrid").orEmpty().split(',').filter { it.isNotBlank() }.map { g ->
-            val (w, b, sl) = g.split('/').map(String::toFloat)
-            g to PredictionConfig(modelWeight = w, modelBonus = b, modelSlope = sl)
+            val v = g.split('/').map(String::toFloat)
+            g to PredictionConfig(
+                modelWeight = v[0], modelBonus = v[1], modelSlope = v[2],
+                modelCompletionWeight = v.getOrElse(3) { v[0] },
+                modelKeepsPairBonus = v.getOrNull(4)?.let { it > 0f } ?: PredictionConfig().modelKeepsPairBonus,
+            )
         }.ifEmpty { listOf("" to PredictionConfig()) }
         val dictionaries = KdicDictionaries(PredictionTestSupport.source)
         val models = HashMap<String, KdlmModel?>()
@@ -51,12 +56,15 @@ class PredictionPackBench {
                 val t = Typist(dictionaries, PredictionTestSupport.tempDir(), config = cfg, models = { if (with && it == l) model else null })
                 val key = "${c.id}.${if (with) "pack" else "none"}${if (g.isEmpty()) "" else "[$g]"}"
                 t.suggestNanos.clear()
+                t.suggestBytes.clear()
                 t.timing = true
                 val p = t.predict(c)
                 t.timing = false
                 val times = t.suggestNanos.drop(500).sorted()
                 m["$key.suggest_us_p50"] = times[times.size / 2] / 1000.0
                 m["$key.suggest_us_p95"] = times[(times.size * 95) / 100] / 1000.0
+                val bytes = t.suggestBytes.drop(500)
+                m["$key.suggest_alloc_kb_mean"] = bytes.average() / 1024.0
                 m["$key.top1"] = pct(p.nextTop1, p.nextPositions)
                 m["$key.top3"] = pct(p.nextTop3, p.nextPositions)
                 for (k in 1..3) {
@@ -70,10 +78,10 @@ class PredictionPackBench {
                 m["$key.ac.clean.false_corr"] = clean.falseCorrection
                 m["$key.ac.n1.wer_after"] = noisy.werAfter
                 m["$key.ac.n1.false_corr"] = noisy.falseCorrection
-                println("PACK-BENCH $key: top1 %.1f top3 %.1f k2 %.1f/%.1f ksr %.1f  ac clean-false %.2f n1 wer %.2f false %.2f  p50 %.0f p95 %.0f us".format(
+                println("PACK-BENCH $key: top1 %.1f top3 %.1f k2 %.1f/%.1f ksr %.1f  ac clean-false %.2f n1 wer %.2f false %.2f  p50 %.0f p95 %.0f us  alloc %.1f KB/key".format(
                     m["$key.top1"], m["$key.top3"], m["$key.k2.top1"], m["$key.k2.top3"], m["$key.ksr"],
                     clean.falseCorrection, noisy.werAfter, noisy.falseCorrection,
-                    m["$key.suggest_us_p50"], m["$key.suggest_us_p95"],
+                    m["$key.suggest_us_p50"], m["$key.suggest_us_p95"], m["$key.suggest_alloc_kb_mean"],
                 ))
             }
         }

@@ -41,6 +41,15 @@ class PredictionPackCatalogTest {
             assertEquals(p.id, model.language)
             assertTrue(File("src/main/assets/dicts/${p.id}.kdic").isFile, "${p.id}: no dictionary in the APK")
             assertTrue(model.wordCount > 20_000, "${p.id}: ${model.wordCount} words")
+            // the words compared in place in the mapped file (no strings made) find themselves, in every language's letters
+            for (i in 0 until model.wordCount step 61) assertEquals(i, model.id(model.wordAt(i)), "${p.id}: ${model.wordAt(i)}")
+            val all = (0 until model.wordCount).map(model::wordAt)
+            for (w in all.filterIndexed { i, _ -> i % 4999 == 0 }) {
+                val prefix = KdlmModel.fold(w.take(2))
+                val (lo, hi) = model.prefixRange(prefix)
+                val want = all.indices.filter { i -> KdlmModel.fold(all[i]).startsWith(prefix) }
+                assertEquals(want, (lo until hi).toList(), "${p.id}: $prefix")
+            }
         }
     }
 

@@ -66,6 +66,31 @@ class KdlmModelTest {
     }
 
     @Test
+    fun aWrongIdOrAnotherModelsContextIsRefused() {
+        val ctx = model.context(listOf("the"))
+        assertFailsWith<IllegalArgumentException> { model.probability(ctx, model.wordCount) }
+        assertFailsWith<IllegalArgumentException> { model.probability(ctx, -1) }
+        val other = KdlmModel.read(bytes.copyOf())
+        assertFailsWith<IllegalArgumentException> { other.probability(ctx, 0) }
+        assertFailsWith<IllegalArgumentException> { other.best(ctx, 3) }
+    }
+
+    @Test
+    fun theWordsAreComparedInPlaceAsStringsCompare() {
+        // ids and prefix ranges read from the mapped bytes are those a plain String comparison gives
+        for ((i, w) in words.withIndex()) {
+            assertEquals(i, model.id(w), w)
+            assertEquals(-1, model.id(w + "x"), w)
+        }
+        for (prefix in listOf("", "t", "th", "the", "thez", "e", "a", "z", "zz", "é", "m", "ma")) {
+            val folded = KdlmModel.fold(prefix)
+            val want = words.indices.filter { KdlmModel.fold(words[it]).startsWith(folded) }
+            val (lo, hi) = model.prefixRange(folded)
+            assertEquals(want, (lo until hi).toList(), prefix)
+        }
+    }
+
+    @Test
     fun aDamagedFileIsRefused() {
         // every cut, and a flipped bit anywhere: never read, always KdlmFormatException
         for (n in bytes.indices) assertFailsWith<KdlmFormatException>("cut at $n") { KdlmModel.read(bytes.copyOf(n)) }

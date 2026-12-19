@@ -409,10 +409,11 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
   [Hinglish-TOP](https://github.com/google-research-datasets/Hinglish-TOP-Dataset) (Google, Apache-2.0); changed: reduced to
   counts of word pairs. The Common Voice sentences also give the words of the Azerbaijani, Welsh, Basque, Galician, Swahili,
   Uzbek, Georgian and Armenian dictionaries (changed: reduced to word counts).
-* The optional "Better suggestions" downloads (English, German, French, Spanish, Italian, Portuguese): the same Mozilla
-  Common Voice sentences (CC0) and, for Portuguese, the Universal Dependencies treebanks Bosque and GSD (CC BY-SA 4.0); changed:
-  reduced to smoothed word-pair and word-triple probabilities (`tools/dicts/predpacks/README.md`, shipped with the release as
-  `NOTICE-prediction.txt`).
+* The optional "Better suggestions" downloads (English, German, French, Spanish, Italian, Portuguese), CC BY-SA 4.0: the
+  words of Kaon's dictionaries (CC BY-SA 4.0, adapted from wordfreq and its sources), the same Mozilla Common Voice sentences
+  (CC0) and, for Portuguese, the Universal Dependencies treebanks Bosque and GSD (CC BY-SA 4.0); changed: reduced to smoothed
+  word-pair and word-triple probabilities (`tools/dicts/predpacks/README.md`, shipped with the release as
+  `NOTICE-prediction.txt` together with the dictionaries' notice).
 * [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (List of Dirty, Naughty,
   Obscene, and Otherwise Bad Words, CC BY 4.0): the lists that mark words as offensive so they are never suggested.
 * Google Books Ngrams (data free to use with acknowledgement of the Google Books Ngram Viewer,

@@ -23,6 +23,9 @@ share of the others goes to the shorter context, so nothing is lost but detail),
 byte per probability (prediction/docs/kdlm-format.md). The text is the same pinned, openly licensed text as the built-in
 tables (tools/dicts/predpacks/README.md: Mozilla Common Voice, CC0; for Portuguese also two Universal Dependencies treebanks,
 CC BY-SA 4.0), with the same held-out rule: no sentence of the bench's samples, and none of hash buckets 0 and 1, is counted.
+The models are licensed under CC BY-SA 4.0 (<https://creativecommons.org/licenses/by-sa/4.0/>): their words are Kaon's
+dictionaries' (CC BY-SA 4.0, adapted from wordfreq and its sources). The release carries the credit as
+`NOTICE-prediction.txt`: the models' notice followed by the dictionaries' notice in full.
 
 Tried and left out: a log-linear mix of model and built-in pairs (no better than the linear one), counting raw pairs instead
 of Kneser-Ney's continuation counts (about 0.3 points worse), keeping every pair and triple (cut-offs 1/2: twice the size for
@@ -44,8 +47,9 @@ With a model for the language typed (`PredictionEngine`, `KdlmModel`):
   starter): the built-in data also knows chat, which the model's text lacks. The same words are left out as before (offensive
   words, words never offered unprompted).
 * **Completions and corrections**: every candidate gets the bonus of that mixed probability after the words before
-  (instead of the built-in pair alone), and the model's likeliest words that the typed letters start come in as candidates
-  (accents ignored). The user's own learned pairs count as before.
+  (instead of the built-in pair alone), or the bonus its built-in pair gave without the model when that is larger
+  (`modelKeepsPairBonus`: chat the model's text lacks keeps its rank), and the model's likeliest words that the typed letters
+  start come in as candidates (accents ignored). The user's own learned pairs count as before.
 * Languages without a model, and the other languages of a mix, are as before.
 
 ## Measured (Kaon Bench, held-out text)
@@ -55,22 +59,29 @@ install typing each held-out sentence, with and without the model:
 
 | text | next word top-1 | top-3 | completion after 2 letters, top-1 / top-3 | keystroke savings | auto-correct, n1 taps: WER after |
 |---|---|---|---|---|---|
-| English, Kaon's chat and prose | 14.3 → **15.7** | 27.1 → **28.0** | 44.1 / 55.2 → 43.6 / 54.8 | 40.2 → **40.4** | 0.64 → 0.69 |
-| English, Common Voice | 10.4 → **13.7** | 21.0 → **24.1** | 36.5 / 44.7 → 37.2 / 45.8 | 34.6 → **36.0** | 0.86 → 0.83 |
-| German | 6.2 → **9.8** | 13.6 → **17.0** | 34.7 / 44.6 → 36.0 / 46.4 | 32.4 → **34.0** | 3.25 → 3.28 |
-| French | 7.5 → **10.7** | 14.7 → **19.0** | 30.2 / 37.2 → 31.4 / 38.4 | 29.8 → **31.6** | 1.46 → 1.43 |
-| Spanish | 14.2 → **19.4** | 24.8 → **31.9** | 24.1 / 29.2 → 26.4 / 31.8 | 33.2 → **36.9** | 1.02 → 1.02 |
-| Italian | 9.6 → **15.4** | 18.8 → **26.4** | 20.3 / 27.6 → 23.2 / 31.0 | 31.9 → **36.1** | 1.38 → 1.38 |
-| Portuguese | 10.4 → **12.3** | 20.0 → **23.3** | 28.5 / 37.3 → 29.5 / 38.1 | 33.4 → **34.8** | 0.71 → 0.71 |
+| English, Kaon's chat and prose | 14.3 → **15.7** | 27.1 → **28.0** | 44.1 / 55.2 → **45.3 / 56.2** | 40.2 → **40.9** | 0.64 → 0.69 |
+| English, Common Voice | 10.4 → **13.7** | 21.0 → **24.1** | 36.5 / 44.7 → **37.5 / 46.4** | 34.6 → **36.2** | 0.86 → 0.86 |
+| German | 6.2 → **9.8** | 13.6 → **17.0** | 34.7 / 44.6 → **36.3 / 46.3** | 32.4 → **34.0** | 3.25 → 3.28 |
+| French | 7.5 → **10.7** | 14.7 → **19.0** | 30.2 / 37.2 → **31.7 / 38.5** | 29.8 → **31.6** | 1.46 → 1.43 |
+| Spanish | 14.2 → **19.4** | 24.8 → **31.9** | 24.1 / 29.2 → **26.6 / 31.8** | 33.2 → **36.9** | 1.02 → 1.02 |
+| Italian | 9.6 → **15.4** | 18.8 → **26.4** | 20.3 / 27.6 → **23.4 / 31.1** | 31.9 → **36.1** | 1.38 → 1.38 |
+| Portuguese | 10.4 → **12.3** | 20.0 → **23.3** | 28.5 / 37.3 → **30.1 / 38.5** | 33.4 → **34.9** | 0.71 → 0.71 |
 
 False corrections are unchanged in every row (clean typing and n1). The mix (0.8 model, 0.2 built-in) and the bonus were
 chosen on the tuning split (`-Pkaon.benchPacksSplit=tune -Pkaon.benchPacksGrid=...`): a weight of 0.6 or 0.9 and a steeper
-bonus moved top-3 by under a point either way, and 0.8 keeps the built-in pairs' chat in.
+bonus moved top-3 by under a point either way, and 0.8 keeps the built-in pairs' chat in. Keeping the built-in pair's bonus
+for completions when larger was chosen the same way: on the tuning split it gains or ties in English, German and French
+(completion after 2 letters +0.1 to 0.3 top-1, nothing else moves); without it English chat completions lost half a point
+(44.1 / 55.2 → 43.6 / 54.8 in the first version of this mix). A lower completion weight (0.6) brought English auto-correct back
+to 0.64 on Kaon's text but lost completions in German and French on both splits, so it was not taken.
 
-Speed (JVM, the bar's CPU time per key, after the first 500 keys): without a model 85 to 148 µs median and 0.7 to 0.9 ms at the 95th percentile; with one 130 to 212 µs median and 0.7 to
-0.99 ms at the 95th percentile (+40 to 65 µs median, +5 to 25 µs at p95). Heap: about 70 kB per model (the file is
-mapped, 0.9 to 6.6 MB). Opening a model, checks included: 1 to
-32 ms of CPU (once, on the loading thread).
+Speed (JVM, the bar's CPU time per key, after the first 500 keys): without a model 84 to 150 µs median and 0.69 to 1.0 ms
+at the 95th percentile; with one 106 to 181 µs median and 0.69 to 0.99 ms at the 95th percentile (+14 to 31 µs median,
+p95 within ±10 µs). Memory allocated per key: 13.3 to 14.1 kB without a model, 15.5 to 17.3 kB with one (the words are
+compared in place in the mapped file, each candidate is looked up once, the sentence starters are read once per engine;
+the first version allocated 41 to 53 kB per key and took 128 to 177 µs median in English, German and French). Heap: about
+70 kB per model (the file is mapped, 0.9 to 6.6 MB). Opening a model, checks included: 1 to 33 ms of CPU (once, on the
+loading thread, outside any lock the main thread takes).
 
 ## Downloading, deleting, publishing
 
@@ -91,5 +102,7 @@ mapped, 0.9 to 6.6 MB). Opening a model, checks included: 1 to
   keep a fifth of the weight for that reason.
 * Portuguese has little open text (0.7 M words); its model is small and gains little.
 * Only the two words before count, and only within a sentence.
+* English auto-correct on Kaon's chat and prose (n1 taps) goes from 0.64 to 0.69 % WER with the model: about one word of
+  2333, with no new false correction; a cheap fix (a lower completion weight) cost completions elsewhere, so it stays.
 * Built for English, German, French, Spanish, Italian and Portuguese only. The method is the same for any language with
   enough open text (`build_prediction_packs.py --langs nl,pl,...`); the others were not built or measured here.

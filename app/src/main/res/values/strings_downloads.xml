@@ -55,7 +55,7 @@
     <string name="ui_downloads_from_packs">From github.com/namanwtf/kaon, release %1$s (built by Kaon from open word lists and Unicode CLDR)</string>
     <string name="ui_downloads_from_models">From github.com/namanwtf/kaon, release %1$s (Mozilla\'s translation models)</string>
     <string name="ui_downloads_from_engine">From github.com/namanwtf/kaon, release %1$s (built by Kaon from Mozilla\'s Bergamot sources)</string>
-    <string name="ui_downloads_from_prediction">From github.com/namanwtf/kaon, release %1$s (built by Kaon from Mozilla Common Voice sentences and Universal Dependencies treebanks)</string>
+    <string name="ui_downloads_from_prediction">From github.com/namanwtf/kaon, release %1$s (built by Kaon from its dictionaries and Mozilla Common Voice sentences; Portuguese also Universal Dependencies treebanks)</string>
     <string name="ui_downloads_from_speech">From github.com/namanwtf/kaon, release %1$s (whisper.cpp\'s models)</string>
     <string name="ui_downloads_delete_title">Delete %1$s?</string>
     <string name="ui_downloads_delete_body">Frees %1$s. It can be downloaded again at any time.</string>
