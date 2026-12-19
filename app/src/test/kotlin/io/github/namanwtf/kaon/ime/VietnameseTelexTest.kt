@@ -4,6 +4,7 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Vietnamese Telex ([VietnameseTelex]) and its switch on the Vietnamese layout (docs/MULTILANGUAGE.md, "Vietnamese Telex"). */
 class VietnameseTelexTest {
@@ -56,10 +57,12 @@ class VietnameseTelexTest {
     private val english = mapOf("this" to 218, "is" to 226, "was" to 218, "best" to 187, "boss" to 152, "yes" to 176, "with" to 219, "sex" to 167)
     private val vietnamese = mapOf("thí" to 167, "í" to 117, "bét" to 111, "sẽ" to 211)
     private val asked = ArrayList<Pair<String, String>>()
+    private val previousAsked = ArrayList<String?>()
     private val provider = object : SuggestionProvider {
         override fun suggest(request: SuggestionRequest): List<Candidate> = emptyList()
-        override fun telexKeepsKeys(keys: String, word: String, languageId: String): Boolean {
+        override fun telexKeepsKeys(keys: String, word: String, languageId: String, previous: String?): Boolean {
             asked += keys to word
+            previousAsked += previous
             return (english[keys] ?: -1) > (vietnamese[word] ?: 0)
         }
     }
@@ -123,6 +126,39 @@ class VietnameseTelexTest {
         assertEquals("[sẽ|]", typeOn("vi_qwerty", "sex", on = true))
         logic.onSpace()
         assertEquals("sẽ |", ed.dump())
+    }
+
+    @Test
+    fun withAutoCorrectOffOrOnEnterTheWordShownIsTheWordThatGoesIn() {
+        logic.config.autoCorrect = false
+        assertEquals("[thí|]", typeOn("vi_qwerty", "this", on = true))
+        logic.onSpace()
+        assertEquals("thí |", ed.dump(), "auto-correct off: no word is put in place of the one shown")
+        assertEquals(emptyList(), asked)
+        logic.config.autoCorrect = true
+        ed = FakeTextEditor()
+        typeOn("vi_qwerty", "this", on = true)
+        logic.onEnter()
+        assertTrue(ed.dump().startsWith("thí"), ed.dump())
+        assertEquals(emptyList(), asked, "Enter changes no word")
+    }
+
+    @Test
+    fun theWordBeforeIsGivenAcrossASentenceEndButNotALineBreak() {
+        typeOn("vi_qwerty", "i did", on = true)
+        logic.onSpace()
+        assertEquals("i", previousAsked.last()?.lowercase())
+        ed = FakeTextEditor()
+        typeOn("vi_qwerty", "ok. did", on = true)
+        logic.onSpace()
+        assertEquals("ok", previousAsked.last()?.lowercase(), "the language of the sentence before")
+        ed = FakeTextEditor()
+        typeOn("vi_qwerty", "ok", on = true, type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        logic.onEnter()
+        assertTrue(ed.dump().contains("\n"), ed.dump())
+        for (c in "did") logic.onText(c.toString())
+        logic.onSpace()
+        assertEquals(null, previousAsked.last(), "not across a line break")
     }
 
     @Test

@@ -147,11 +147,15 @@ So the owner may publish the releases in either order, or late:
 * Neither published: a tap says "not available yet" and downloads nothing, as in 0.1.33.
 * Only `language-packs-1`: a pack downloads and types exactly as in 0.1.33; its next-word table (and Malayalam's or Punjabi's
   Latin-letters files) is "not available yet", noted on the pack in Settings, Languages, with Check again, never an error.
-  Malayalam's and Punjabi's Latin-letters layouts say "not available yet".
+  Malayalam's and Punjabi's Latin-letters layouts say "not available yet" and download nothing: the files a layout needs that
+  only `language-packs-2` has are asked for first, so their "not found" comes before any file of the first release. Whether a
+  release is published is decided per file (a 404 before a byte of that file arrived), and a pack that cannot type keeps
+  nothing of a download that ends so (what it brought is deleted again).
 * `language-packs-2` published: every file comes from it; `language-packs-1` is not asked.
 
 A pack that was on the phone stays usable whatever a later tap finds: a file not published, or a download that stops, is noted
-on its row (with Check again or Try again) and the pack keeps typing. With "Next-word suggestions in downloaded languages" off,
+on its row (with Check again or Try again) and the pack keeps typing. Only the files a layout needs decide whether it is added: a next-word table that
+does not come (not published, a server error, the network dropping) is noted the same way and the language is added without it. With "Next-word suggestions in downloaded languages" off,
 the next-word table is neither downloaded nor offered.
 
 ## How the download is checked

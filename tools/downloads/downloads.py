@@ -103,14 +103,23 @@ def read_catalog_fallbacks(kind, text=None):
 
 
 def check_fallbacks(kind, tag, pins, fallbacks):
-    """What is wrong with the catalog's fallback lines: each names an earlier release that has a manifest, and a file pinned
-    above whose name, SHA-256 and size are exactly that release's (so a phone verifies a fallback file against the same pin)."""
+    """What is wrong with the catalog's fallback lines: each names an earlier release (a lower N of the same tag prefix) that
+    has a manifest, and a file pinned above whose name, SHA-256 and size are exactly that release's (so a phone verifies a
+    fallback file against the same pin); a file has at most one fallback line."""
     problems = []
     pinned = {p[0]: p for p in pins}
     manifests = {}
+    seen = set()
     for ftag, name, sha, size in fallbacks:
+        if name in seen:
+            problems.append("%s: fallback %s is named twice" % (kind, name))
+            continue
+        seen.add(name)
         if ftag == tag:
             problems.append("%s: a fallback to its own release %s" % (kind, ftag))
+            continue
+        if not earlier_release(ftag, tag):
+            problems.append("%s: fallback release %s is not earlier than %s" % (kind, ftag, tag))
             continue
         if ftag not in manifests:
             mp = manifest_path(ftag)
@@ -128,6 +137,12 @@ def check_fallbacks(kind, tag, pins, fallbacks):
         if (name, sha, size) not in have:
             problems.append("%s: fallback %s is not exactly the file of %s's manifest" % (kind, name, ftag))
     return problems
+
+
+def earlier_release(older, tag):
+    """Whether [older] is an earlier release of the same series as [tag]: language-packs-1 before language-packs-2."""
+    a, b = older.rpartition("-"), tag.rpartition("-")
+    return a[0] == b[0] and a[2].isdigit() and b[2].isdigit() and int(a[2]) < int(b[2])
 
 
 def manifest_path(tag):

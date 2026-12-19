@@ -89,6 +89,25 @@ class FallbackTest(unittest.TestCase):
         self.assertTrue(downloads.check_fallbacks("packs", "language-packs-2", [], [("language-packs-2", "x.gz", A, 1)]))
         self.assertTrue(downloads.check_fallbacks("packs", "language-packs-2", [], [("language-packs-9", "x.gz", A, 1)]))
 
+    def test_a_fallback_to_a_later_release_fails(self):
+        name, sha, size = self.LP1[0][0], self.LP1[0][1], int(self.LP1[0][2])
+        pins = [(name, sha, size)]
+        self.assertEqual([], downloads.check_fallbacks("packs", "language-packs-2", pins, [("language-packs-1", name, sha, size)]))
+        # the catalog moved back to the first release while naming the second as its fallback: refused, manifest or not
+        problems = downloads.check_fallbacks("packs", "language-packs-1", pins, [("language-packs-2", name, sha, size)])
+        self.assertTrue(any("not earlier" in p for p in problems), problems)
+        problems = downloads.check_fallbacks("packs", "language-packs-2", pins, [("language-packs-10", name, sha, size)])
+        self.assertTrue(any("not earlier" in p for p in problems), problems)
+        self.assertTrue(downloads.earlier_release("language-packs-9", "language-packs-10"), "by number, not by text")
+        self.assertFalse(downloads.earlier_release("translate-models-1", "language-packs-2"))
+
+    def test_a_file_named_twice_fails(self):
+        name, sha, size = self.LP1[0][0], self.LP1[0][1], int(self.LP1[0][2])
+        pins = [(name, sha, size)]
+        twice = [("language-packs-1", name, sha, size)] * 2
+        problems = downloads.check_fallbacks("packs", "language-packs-2", pins, twice)
+        self.assertTrue(any("named twice" in p for p in problems), problems)
+
     def test_malformed_fallback_lines_fail(self):
         for line in ("fallback\tlanguage-packs-1\tx.gz\t%s" % A, "fallback\ttranslate-models-1\tx.gz\t%s\t1" % A,
                      "fallback\tlanguage-packs-1\tx.gz\tnope\t1"):

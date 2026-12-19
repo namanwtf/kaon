@@ -140,7 +140,10 @@ class LanguagePacksController(
         val want = wanted(pack)
         // the files the layout asked for cannot do without (a Latin-letters layout: its table), else those of every layout;
         // the rest (the next-word table, the Latin-letters files for another layout) only adds and may be missing
+        // the required files only the catalog's release has come first: when it is not published yet, the first of them is "not
+        // found" before a file of the older release (its fallback) arrived, and nothing is left behind half installed
         val required = (if (thenAdd != null && thenAdd in pack.layouts) pack.neededFor(thenAdd) else pack.core).filter { it in want }
+            .sortedBy { catalog.fallbackFor(it) != null }
         val optional = want - required.toSet()
         // a pack already there but for what a newer release added: only that is downloaded (the downloader skips the rest)
         val total = (states[id] as? PackState.Ready)?.update?.takeIf { it > 0 } ?: want.sumOf { it.bytes }
@@ -158,23 +161,35 @@ class LanguagePacksController(
 
     /**
      * The download of [pack], on [background]: the [required] files, then each [optional] one, then [thenAdd] switched on once
-     * the required ones are on the phone and verified. A "not found" for a required file before a byte arrived means the release
-     * is not published yet ([PackState.NotPublished]; a pack that was usable stays [PackState.Ready], with the note); for an
-     * optional file it is only noted ([PackState.Ready.notPublished]) and the rest goes on.
+     * the required ones are on the phone and verified. Whether a release is published is decided per file: "not found" for a
+     * file before a byte of it arrived means it is not published yet. For a required file that is [PackState.NotPublished] (a pack
+     * that was usable stays [PackState.Ready], with the note), and the files this download brought are deleted again unless the
+     * pack can type with them; for an optional file it is only noted ([PackState.Ready.notPublished]). Any other failure of an
+     * optional file is noted too ([PackState.Ready.error]): the pack types without it and its layout is added.
      */
     private fun fetch(id: String, pack: LanguagePack, required: List<PackFile>, optional: List<PackFile>, total: Long, t: CancelToken, thenAdd: String?) {
+        val before = pack.files.filter(store::inPlace).toSet()
         var arrived = false
+        var fileArrived = false
+        var fileStart = 0L
+        var last = 0L
         var file: String? = null
         var shown = -1L
         var base = 0L
         var optionalNotPublished = false
+        var optionalError: UpdateError? = null
+        var requiredDone = false
         val onFile: (ModelFile) -> Unit = { f ->
             file = f.name
+            fileArrived = false
+            fileStart = last
             val name = f.name
             onMain { if (token === t) { states[id] = PackState.Downloading((states[id] as? PackState.Downloading)?.done ?: 0, total, name); publish() } }
         }
         val progress: (Long, Long) -> Unit = { done, _ ->
+            last = done
             if (done > 0) arrived = true
+            if (done > fileStart) fileArrived = true
             val all = (base + done).coerceAtMost(total)
             val permille = if (total > 0) all * 1000 / total else 0
             if (permille != shown) {
@@ -187,21 +202,24 @@ class LanguagePacksController(
             val d = downloader(store.root, required.map(::modelFile))
             val todo = d.missing().sumOf { it.approxBytes }
             d.download(t, onFile, progress)
+            requiredDone = true
             base += todo
             for (f in optional) {
                 val one = downloader(store.root, listOf(modelFile(f)))
                 if (one.missing().isEmpty()) continue
+                last = 0L
                 try {
                     one.download(t, onFile, progress)
                 } catch (e: UpdateException) {
-                    // a file only a newer release has, which is not published yet: the pack types without it
-                    if (e.error.kind != ErrorKind.HTTP || e.error.detail != "404") throw e
-                    optionalNotPublished = true
+                    if (e.error.kind == ErrorKind.CANCELLED) throw e
+                    // a file only a newer release has, which is not published yet, or one that did not come: the pack types without it
+                    if (TranslationModelsController.notPublished(e.error, true, fileArrived)) optionalNotPublished = true else optionalError = e.error
                 }
                 base += f.bytes
             }
             if (store.usable(id) && required.all(store::inPlace)) {
-                (stateOf(id) as? PackState.Ready)?.copy(notPublished = optionalNotPublished) ?: PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
+                (stateOf(id) as? PackState.Ready)?.copy(notPublished = optionalNotPublished, error = optionalError)
+                    ?: PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
             } else {
                 PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
             }
@@ -209,14 +227,20 @@ class LanguagePacksController(
             val usable = stateOf(id) as? PackState.Ready
             when {
                 e.error.kind == ErrorKind.CANCELLED -> usable ?: PackState.Missing
-                TranslationModelsController.notPublished(e.error, true, arrived) -> usable?.copy(notPublished = true) ?: PackState.NotPublished
+                TranslationModelsController.notPublished(e.error, true, fileArrived) -> usable?.copy(notPublished = true) ?: PackState.NotPublished
                 else -> usable?.copy(error = e.error) ?: PackState.Failed(e.error)
             }
         } catch (e: Throwable) {
             val error = UpdateError(if (t.isCancelled) ErrorKind.CANCELLED else ErrorKind.STORAGE, e.javaClass.simpleName)
             (stateOf(id) as? PackState.Ready)?.copy(error = error) ?: PackState.Failed(error)
         }
-        val came = result is PackState.Ready && result.error == null && required.all(store::inPlace)
+        if (result is PackState.NotPublished && arrived) {
+            // a pack that cannot type keeps nothing of a release not published yet (a file another pack uses stays)
+            val brought = pack.files.filter { it !in before && store.inPlace(it) }.map { it.localName }.toSet()
+            if (brought.isNotEmpty()) synchronized(lock) { runCatching { store.remove(id, only = brought) } }
+        }
+        // what the layout needs came (an optional file that did not is only noted on the row)
+        val came = requiredDone && !t.isCancelled && result is PackState.Ready && required.all(store::inPlace)
         // the keyboard lets go of what it read once the pack it can type with changed (not for a refused, unusable download)
         if (result is PackState.Ready && arrived) runCatching(onChanged)
         if (came) runCatching { onPublished(null) }

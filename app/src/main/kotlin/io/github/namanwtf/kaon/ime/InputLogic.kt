@@ -2131,9 +2131,15 @@ class InputLogic(
             }
         }
         // Telex changed a word of another language in use ("this" thí): it ends as typed, and backspace right after brings the
-        // Telex word back, as after a correction
-        val telexKeys = if (completion == null && config.vietnameseTelex && VietnameseTelex.isLayout(languageId) && typed != rejectedWord) {
-            telex.keysOf(typed)?.takeIf { it != typed && provider.telexKeepsKeys(it, typed, languageId) }
+        // Telex word back, as after a correction. Only where a correction may be made: with auto-correct off, or on Enter, a
+        // paste or dictation, the word shown is the word that goes in
+        val telexKeys = if (completion == null && allowCorrection && spaceChangesWords && profile.autoCorrect && config.vietnameseTelex &&
+            VietnameseTelex.isLayout(languageId) && typed != rejectedWord
+        ) {
+            telex.keysOf(typed)?.takeIf {
+                it != typed && provider.telexKeepsKeys(it, typed, languageId,
+                    TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1, acrossSentences = true).lastOrNull())
+            }
         } else {
             null
         }

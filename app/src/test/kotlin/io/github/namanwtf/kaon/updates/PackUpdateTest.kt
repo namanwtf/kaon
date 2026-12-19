@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.langpacks.LanguagePackStore
 import io.github.namanwtf.kaon.langpacks.PackFileKind
 import io.github.namanwtf.kaon.translate.ModelStore
 import io.github.namanwtf.kaon.ui.state.PackState
+import io.github.namanwtf.kaon.updater.ErrorKind
 import io.github.namanwtf.kaon.updater.Fetcher
 import io.github.namanwtf.kaon.updater.HttpClient
 import io.github.namanwtf.kaon.updater.HttpResponse
@@ -81,14 +82,18 @@ class PackUpdateTest {
     /** What each release holds on github.com: both published, by default. */
     private val published = mutableMapOf("language-packs-1" to firstRelease.toSet(), "language-packs-2" to files.keys.toSet())
 
+    /** A file whose server answers with an error (as an HTTP status) instead of its bytes. */
+    private val broken = mutableMapOf<String, Int>()
+
     private val http = object : HttpClient {
         override fun get(url: String, headers: Map<String, String>): HttpResponse {
             requested += url
             val tag = url.substringBeforeLast('/').substringAfterLast('/')
             val name = url.substringAfterLast('/')
-            val body = if (name in published[tag].orEmpty()) files[name]?.first else null
+            val fails = broken[name]
+            val body = if (fails == null && name in published[tag].orEmpty()) files[name]?.first else null
             return object : HttpResponse {
-                override val status = if (body == null) 404 else 200
+                override val status = fails ?: if (body == null) 404 else 200
                 override val contentLength = body?.size?.toLong() ?: 0
                 override fun header(name: String): String? = null
                 override val body: InputStream get() = ByteArrayInputStream(body ?: ByteArray(0))
@@ -288,6 +293,79 @@ class PackUpdateTest {
         assertFalse(ml.readyFor("ml_translit_qwerty"))
         assertTrue(added.isEmpty())
         assertEquals(listOf<String?>("language-packs-2"), notes)
+    }
+
+    @Test
+    fun aFreshLatinLettersLayoutWithOnlyTheFirstReleasePublishedIsNotAvailableYetAndLeavesNothing() {
+        published.remove("language-packs-2")
+        val c = controller()
+        runBackground()
+        c.download("ml", thenAdd = "ml_translit_qwerty")
+        runBackground()
+        // its table, which only the new release has, is asked for first: nothing of the first release is fetched
+        assertEquals(listOf("language-packs-2/ml.tsv.gz"), names())
+        assertEquals(PackState.NotPublished, c.state("ml"), "not an HTTP 404 error")
+        assertEquals(listOf<String?>("language-packs-2"), notes)
+        assertTrue(added.isEmpty())
+        assertEquals(emptyList(), store.root.list().orEmpty().toList(), "no file left on the phone")
+    }
+
+    @Test
+    fun aFileThatArrivedIsDeletedWhenTheNextOneIsNotPublishedAndThePackCannotType() {
+        // a new release published in part: the table came, the rules are "not found" before a byte of them arrived
+        published["language-packs-2"] = setOf("ml.tsv.gz")
+        published.remove("language-packs-1")
+        val c = controller()
+        runBackground()
+        c.download("ml", thenAdd = "ml_translit_qwerty")
+        runBackground()
+        assertEquals(listOf("language-packs-2/ml.tsv.gz", "language-packs-2/ml.rules.gz"), names())
+        assertEquals(PackState.NotPublished, c.state("ml"))
+        assertEquals(emptyList(), store.root.list().orEmpty().toList(), "the table it brought is deleted again")
+        assertTrue(added.isEmpty())
+    }
+
+    @Test
+    fun aFileTheInscriptPackAlreadyHadStaysWhenTheLatinLettersFilesAreNotPublished() {
+        published.remove("language-packs-2")
+        alreadyThere("ml.kdic")
+        val c = controller()
+        runBackground()
+        c.download("ml", thenAdd = "ml_translit_qwerty")
+        runBackground()
+        assertEquals(PackState.NotPublished, c.state("ml"))
+        assertTrue(File(store.root, "ml.kdic").exists(), "only what this download brought goes")
+    }
+
+    // an optional file that fails for another reason: noted, the pack types and its layout is added
+
+    @Test
+    fun aNextWordTableThatFailsIsNotedAndTheLayoutIsStillAdded() {
+        broken["vi.kdp.gz"] = 500
+        val c = controller()
+        runBackground()
+        c.download("vi", thenAdd = "vi_qwerty")
+        runBackground()
+        val s = assertIs<PackState.Ready>(c.state("vi"))
+        assertEquals(ErrorKind.HTTP, s.error?.kind)
+        assertEquals("500", s.error?.detail)
+        assertFalse(s.notPublished)
+        assertEquals(listOf(PackFileKind.NEXT_WORDS), s.missing)
+        assertEquals(listOf("vi_qwerty"), added)
+        assertEquals(listOf<String?>(null), notes)
+        assertTrue(store.usable("vi"))
+    }
+
+    @Test
+    fun aRequiredFileThatFailsAddsNothing() {
+        broken["names_vi.txt.gz"] = 500
+        val c = controller()
+        runBackground()
+        c.download("vi", thenAdd = "vi_qwerty")
+        runBackground()
+        assertEquals(ErrorKind.HTTP, assertIs<PackState.Failed>(c.state("vi")).error.kind)
+        assertTrue(added.isEmpty())
+        assertTrue(notes.isEmpty())
     }
 
     // the files of the first release from there (P2: the owner may publish language-packs-2 late)

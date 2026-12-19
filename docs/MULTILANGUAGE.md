@@ -636,16 +636,23 @@ changes it (the corrections then use the keys' centres for that word); suggestio
 Telex is off where Kaon makes no word on the strip: password, email, web address and no-suggestion fields type every letter
 as itself (the field is typed letter by letter, without a word being composed, so nothing can rewrite it), with Telex on or off.
 
-**Words of another language.** When a word Telex changed ends (a space or punctuation), it ends as typed if the keys are a
-word of another language in use more frequent there than Telex's word is in Vietnamese, where a word the Vietnamese dictionary
-lacks counts as 0 (`SuggestionProvider.telexKeepsKeys`, `InputLogic.finishWord`): with English in use, "this", "is", "was",
-"best", "boss", "yes" and "with" stay English (thí, í, ứa, bét, bos, ýe and ưith otherwise), while "sex", "cos" and "car" still
-give sẽ, có and cả, the more frequent Vietnamese words. A backspace right after brings Telex's word back, as after a correction,
-and a word typed again after that is left alone. Only dictionaries already in memory count (the languages typed at once with
-Vietnamese, on by default, or held for Careful or spatial auto-correct); nothing is read for it. The frequencies decide, so a
-pair where the Vietnamese word is the more frequent keeps it: "dad" gives đa (a common word), and with English in use "been"
-gives English been rather than bên. Measured on the held-out sentences (`cv_vi.txt`, `cv_en.txt`): 0.3 % of Vietnamese words
-would come out as English and 0.1 % of English words still change (most often "car").
+**Words of another language.** When a word Telex changed ends with a space or punctuation, it ends as typed if the keys are
+a word of another language in use clearly more frequent there than Telex's word is in Vietnamese: by about 1.5 Zipf (48 on the
+dictionaries' 0 to 255 scale), where a word the Vietnamese dictionary lacks counts as 0 (`SuggestionProvider.telexKeepsKeys`,
+`InputLogic.finishWord`). Right after a word of that language (the word before, also across a sentence end but not a line
+break, in plain ASCII letters and more frequent there than in Vietnamese) the bar drops to 1 Zipf below the Vietnamese word
+(32), so a word neither dictionary knows, such as a name, stays as typed too. With English in use, "this", "is", "was",
+"best", "boss", "yes" and "with" stay English (thí, í, ứa, bét, bos, ýe and ưith otherwise); "there", "these", "did" and "been"
+stay English after an English word and give thể, thế, đi and bên alone; "sex", "cos" and "car" give sẽ, có and cả, and "dad"
+gives đa. It happens only where a correction may be made: with auto-correct off, or on Enter, a paste or dictation, the word
+shown is the word that goes in. A backspace right after brings Telex's word back, as after a correction, and a word typed
+again after that is left alone. Only dictionaries already in memory count (the languages typed at once with Vietnamese, on by
+default, or held for Careful or spatial auto-correct); nothing is read for it. Measured on the held-out sentences
+(`cv_vi.txt`, 1,785 words; `cv_en.txt`, 3,548 words; each typed one sentence after another on the Vietnamese layout with
+English in use): no Vietnamese word comes out as English, and 0.14 % of English words still change (names, sow to sơ, a lone
+w to ư). A plain comparison (keys more frequent than Telex's word) loses 0.28 % of Vietnamese words (bên to been) and changes
+1.55 % of English words (there to thể, these to thế, did to đi lead); counting the word before only within its sentence would
+leave 0.68 % (sentences that start with There, These or As).
 
 **Swipe** is not rewritten, by choice: a swiped word is a dictionary word and already has its marks (the decoder folds every
 toned vowel onto its key, so one path stands for ma, má, mà, mả, mã, mạ and the strip offers them; above). Feeding a swipe
@@ -756,7 +763,12 @@ the missing files from the new release (`PackUpdateTest`); nothing is fetched by
 Latin-letters layout over such a pack downloads their table first, as adding any language does. While `language-packs-2` is
 not published, a file it adds is "not available yet": noted on the pack's row with Check again, never an error, and the pack
 keeps typing; the files `language-packs-1` carries byte for byte come from there (docs/UPDATES.md, "Language packs from the
-first release"), so a new language downloads and types as in 0.1.33 without its next-word table. With "Next-word suggestions in
+first release"), so a new language downloads and types as in 0.1.33 without its next-word table. A Latin-letters layout of
+Malayalam or Punjabi added fresh then is "not available yet" and downloads nothing: its table, which only `language-packs-2`
+has, is asked for first, before any file of the first release. A pack that cannot type keeps nothing of a download that ends
+"not available yet" (what that download brought is deleted again). Only a failure of a file the layout needs stops a language
+being added: a next-word table that does not come (not published, a server error, the network dropping) is noted on the row
+with Try again or Check again, and the language is added and types without it. With "Next-word suggestions in
 downloaded languages" off the table is neither downloaded nor offered. Deleting Croatian, Bosnian or Serbian in Latin letters
 keeps their shared dictionary while another of them can still type with it (`LanguagePackStore.remove`).
 The **layouts stay in the APK** (a few KB each), so every language is still listed in Settings, Languages.

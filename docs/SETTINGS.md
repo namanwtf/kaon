@@ -141,7 +141,9 @@ After them (after 0.1.33), a group *Vietnamese* with "Telex" (`languages.vietnam
 only while the Vietnamese layout (`vi_qwerty`) is in use (search finds it either way): letters typed after a word put its
 marks and tones on it (aa â, aw ă, ee ê, oo ô, ow ơ, uw and w ư, dd đ; s f r x j the tones, z none; the same key again takes
 it back; a d typed later in a word starting with d makes that d đ). A word of another language in use whose keys Telex changed
-ends as typed when that word is the more frequent one ("this" stays "this", "sex" gives sẽ). Off, every key types its own
+ends as typed when that word is clearly the more frequent one, or not much less frequent right after an English word ("this"
+stays "this", "sex" gives sẽ, "did" gives đi alone and stays "did" after "I"), and only with auto-correct on (not on Enter, a
+paste or dictation). Off, every key types its own
 letter, exactly as 0.1.33. Only tapped letters on that layout, and not in password, email, web address or no-suggestion
 fields; swiped words are the dictionary's (docs/MULTILANGUAGE.md, "Vietnamese Telex").
 

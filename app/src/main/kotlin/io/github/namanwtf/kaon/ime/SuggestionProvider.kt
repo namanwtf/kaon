@@ -254,10 +254,10 @@ interface SuggestionProvider {
 
     /**
      * Telex (the Vietnamese layout, `VietnameseTelex`): whether the word ends as the keys typed for it ([keys]) instead of what
-     * Telex made of them ([word]), because [keys] is a word of another language in use, more frequent there than [word] is in
-     * the layout's language. Asked on the main thread when a word Telex changed ends: never reads a file.
+     * Telex made of them ([word]), because [keys] is a word of another language in use, clearly more frequent there than [word]
+     * is in the layout's language ([previous], the word before it, lowers the bar when it is a word of that other language). Asked on the main thread when a word Telex changed ends: never reads a file.
      */
-    fun telexKeepsKeys(keys: String, word: String, languageId: String): Boolean = false
+    fun telexKeepsKeys(keys: String, word: String, languageId: String, previous: String? = null): Boolean = false
 
     /**
      * With "Type in several languages at once" ([SuggestionRequest.mixLanguages]): the language (a dictionary code such as

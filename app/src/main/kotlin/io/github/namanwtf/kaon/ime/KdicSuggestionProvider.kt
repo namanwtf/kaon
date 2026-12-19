@@ -1277,12 +1277,27 @@ class KdicSuggestionProvider(
     /**
      * Telex on the Vietnamese layout: [keys] (what was typed) is a word of another language held next to the layout's (typed at
      * once, or kept for Careful or spatial auto-correct), more frequent there than [word] (what Telex made of the keys) is in the
-     * layout's language, where a word it lacks counts as 0. Only dictionaries in memory count: nothing is read here.
+     * layout's language (a word it lacks counts as 0) by [TELEX_MARGIN], about 1.5 Zipf. Right after a word of that other
+     * language ([previous], the word before, also across a sentence end: plain ASCII letters, more frequent there than in the
+     * layout's language) the bar is lower, [TELEX_AFTER_OTHER] below the Vietnamese word's frequency, so that "did" after "I"
+     * stays English while "did" alone gives đi, and a word neither language knows (a name) stays as typed. Only dictionaries in
+     * memory count: nothing is read here.
      */
-    override fun telexKeepsKeys(keys: String, word: String, languageId: String): Boolean {
+    override fun telexKeepsKeys(keys: String, word: String, languageId: String, previous: String?): Boolean {
         val lang = KdicDictionaries.languageOf(languageId)
         val own = heldDictionary(languageId, lang) ?: return false
-        val mine = own.frequency(word.lowercase(own.locale)).coerceAtLeast(0)
+        val others = telexOthers(lang, own)
+        if (others.isEmpty()) return false
+        fun theirs(w: String) = others.maxOf { it.frequency(w.lowercase(it.locale)) }
+        fun mine(w: String) = own.frequency(w.lowercase(own.locale)).coerceAtLeast(0)
+        val other = theirs(keys)
+        val afterOther = previous != null && previous.isNotEmpty() && previous.any { it.isLetter() } && previous.all { it in 'a'..'z' || it in 'A'..'Z' || it == '\'' } &&
+            theirs(previous) > mine(previous)
+        return other > mine(word) + if (afterOther) -TELEX_AFTER_OTHER else TELEX_MARGIN
+    }
+
+    /** The dictionaries of the other languages in memory beside [own] (the layout's language [lang]), for [telexKeepsKeys]. */
+    private fun telexOthers(lang: String, own: KdicDictionary): Set<KdicDictionary> {
         val others = LinkedHashSet<KdicDictionary>()
         active?.takeIf { it.language == lang }?.let { a ->
             a.mixed?.members?.drop(1)?.forEach { others += it.dictionary }
@@ -1291,7 +1306,8 @@ class KdicSuggestionProvider(
         for (code in enabled) {
             if (KdicDictionaries.languageOf(code) != lang) dictionaries.peekOther(code)?.let { others += it }
         }
-        return others.any { it !== own && it.frequency(keys.lowercase(it.locale)) > mine }
+        others.remove(own)
+        return others
     }
 
     private fun knowsInLanguage(word: String, languageId: String, lang: String): Boolean {
@@ -1527,6 +1543,14 @@ class KdicSuggestionProvider(
          * each more costs every language a little search time.
          */
         const val MIX_EXTRA = 2
+
+        /**
+         * How much more frequent (0..255, about 32 a Zipf step) the keys must be in another language than Telex's word in
+         * Vietnamese for the keys to stay ([telexKeepsKeys]); and how far below it they may be right after a word of that
+         * language. Measured on the held-out sentences (docs/MULTILANGUAGE.md, "Vietnamese Telex").
+         */
+        const val TELEX_MARGIN = 48
+        const val TELEX_AFTER_OTHER = 32
 
         /**
          * A language the apostrophe rules are not for, whose word the typed one is, counts as likely ([apostrophesFixable]) from

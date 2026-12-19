@@ -30,7 +30,7 @@ val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
 // tools write and CI checks them there; tools/dicts/language_packs.py pins them in assets/langpacks.tsv), and every file the
 // catalog names is left out of the APK here. Their layouts stay in the APK, so the languages are listed in Settings.
 val languagePackFiles: List<String> = file("src/main/assets/langpacks.tsv").readLines()
-    .filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("release\t") }
+    .filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("release\t") && !it.startsWith("fallback\t") }
     .map { it.split('\t').last().substringAfterLast('/') }
     .distinct().sorted()
 

@@ -234,15 +234,15 @@ class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
      * Deletes the files of [id], with their notes and partial downloads, except a file another pack on the phone still uses
      * (Croatian's dictionary while Bosnian stays), or one of the packs in [keep] needs (one being downloaded). Another pack counts
      * as on the phone when it can be typed with ([usable]): a pack of an older release, without a file a newer one added (the
-     * next-word table), still uses the dictionary it shares.
+     * next-word table), still uses the dictionary it shares. With [only], just those of its files (by local name).
      */
-    fun remove(id: String, keep: Set<String> = emptySet()): Boolean {
+    fun remove(id: String, keep: Set<String> = emptySet(), only: Set<String>? = null): Boolean {
         val pack = catalog.pack(id) ?: return true
         val kept = catalog.packs.filter { other -> other.id != id && (other.id in keep || usable(other.id)) }
             .flatMap { it.files }.map { it.localName }.toSet()
         var ok = true
         for (f in pack.files) {
-            if (f.localName in kept) continue
+            if (f.localName in kept || (only != null && f.localName !in only)) continue
             for (name in listOf(f.localName, f.localName + ModelStore.NOTE_SUFFIX, f.name + PART, f.localName + TMP)) {
                 val file = File(root, name)
                 if (file.exists() && !file.delete()) ok = false
