@@ -6,6 +6,9 @@ import android.os.Bundle
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputConnectionWrapper
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -23,11 +26,12 @@ class EditorTestActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val field = EditText(this)
+        val field = NotingEditText(this)
         field.contentDescription = FIELD_DESCRIPTION
         field.inputType = intent.getIntExtra(EXTRA_INPUT_TYPE, InputType.TYPE_CLASS_TEXT)
         // for the tests' failure messages: which key events the field was given (a key event, unlike committed text, is
         // dropped by the system when the window does not have the focus)
+        field.setOnFocusChangeListener { _, has -> InputViewEvents.state { "test field ${if (has) "has" else "lost"} the focus in its window" } }
         field.setOnKeyListener { _, code, e ->
             InputViewEvents.state { "test field got ${KeyEvent.keyCodeToString(code)} ${if (e.action == KeyEvent.ACTION_DOWN) "down" else "up"}" }
             false
@@ -53,6 +57,33 @@ class EditorTestActivity : Activity() {
         editor.post {
             editor.requestFocus()
             imm.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    /**
+     * The field, noting for the tests' failure messages which connections the keyboard was given and what reached them (key
+     * codes and lengths only). Everything else is the plain [EditText].
+     */
+    private class NotingEditText(context: Context) : EditText(context) {
+        private var connections = 0
+
+        override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
+            val ic = super.onCreateInputConnection(outAttrs) ?: return null
+            val n = ++connections
+            InputViewEvents.state { "test field made connection $n" }
+            return object : InputConnectionWrapper(ic, false) {
+                override fun sendKeyEvent(event: KeyEvent): Boolean {
+                    InputViewEvents.state {
+                        "test field's connection $n got ${KeyEvent.keyCodeToString(event.keyCode)} ${if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"}"
+                    }
+                    return super.sendKeyEvent(event)
+                }
+
+                override fun commitText(text: CharSequence?, newCursorPosition: Int): Boolean {
+                    InputViewEvents.state { "test field's connection $n got ${text?.length ?: 0} characters" }
+                    return super.commitText(text, newCursorPosition)
+                }
+            }
         }
     }
 

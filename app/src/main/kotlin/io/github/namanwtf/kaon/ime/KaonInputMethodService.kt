@@ -723,6 +723,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        InputViewEvents.state { "input started, restarting: $restarting, connection ${System.identityHashCode(currentInputConnection)}" }
         super.onStartInput(attribute, restarting)
         // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
@@ -733,6 +734,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onFinishInput() {
+        InputViewEvents.state { "input finished" }
         // the input the dictation was interrupted on is over: its words are never written by themselves into the next one
         heldInputEnded()
         super.onFinishInput()

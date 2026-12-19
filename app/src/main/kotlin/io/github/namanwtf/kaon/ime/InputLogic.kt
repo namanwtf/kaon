@@ -2181,6 +2181,7 @@ class InputLogic(
         // learned email addresses, phone numbers and addresses where the field asks for one: they take the strip
         val mine = if (ed != null && !keepStrip) personal?.offers(ed) else null
         if (mine != null && config.suggestions) {
+            noteBar("personal details: ${mine.size}")
             candidates = mine
             publish(mine)
             publishFlickWords(null, emptyList())
@@ -2188,6 +2189,7 @@ class InputLogic(
             return
         }
         if (ed == null || !profile.composing || (!config.suggestions && !spaceChangesWords)) {
+            noteBar("no words asked (field ${ed != null}, composing ${profile.composing}, suggestions ${config.suggestions})")
             if (!keepStrip) {
                 candidates = emptyList()
                 publish(emptyList())
@@ -2252,6 +2254,7 @@ class InputLogic(
             lightGrammar = config.lightGrammar,
         )
         var result = provider.suggest(request).take(SLOTS)
+        noteBar("asked with ${typed.length} letters typed, ${previous.size} words before: ${result.size} words")
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
         // the user's own shortcut comes first: its expansion takes the middle slot, and the word is never corrected into another
         // (after a backspace took an expansion back, it is still offered, but a space leaves the word as typed)
@@ -2332,6 +2335,15 @@ class InputLogic(
     }
 
     private fun publish(list: List<Candidate>) = listener.onSuggestions(list)
+
+    /** The last [noteBar] line, so that a line is noted only when it changes (debug build only, see [InputViewEvents]). */
+    private var lastBarNote = ""
+
+    private fun noteBar(line: String) {
+        if (!io.github.namanwtf.kaon.BuildConfig.DEBUG || line == lastBarNote) return
+        lastBarNote = line
+        InputViewEvents.state { "bar: $line" }
+    }
 
     private fun updateAutoShift() {
         val ed = editor
