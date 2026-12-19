@@ -4,8 +4,10 @@ import java.util.Locale
 
 /**
  * "Fix it's/its-like pairs by the sentence": words a swipe or a typist mixes up with another word, where the word right before
- * says which one is meant. Pure rules on fixed word lists (no word pairs, nothing learned is read); English only ([applies]).
- * Off (the setting), none of this is read and the keyboard works exactly as 0.1.30. "its" / "it's" has its own rule and setting
+ * says which one is meant. Pure rules on fixed word lists (no word pairs, nothing learned is read); English ([applies], [PAIRS]),
+ * and after 0.1.33 German and French with lists of their own ([appliesMore], [PAIRS_DE], [PAIRS_FR]; "Also in German and
+ * French", below). Off (the setting), none of this is read and the keyboard works exactly as 0.1.30 (0.1.33 for German and
+ * French). "its" / "it's" has its own rule and setting
  * ([ApostropheTwins]).
  *
  * Each [Pair] lists the words after which each of its two words is meant ([Pair.firstAfter], [Pair.secondAfter]); after any
@@ -171,6 +173,119 @@ object ContextPairs {
     )
 
     private val BY_WORD: Map<String, Pair> = HashMap<String, Pair>().also { m -> for (p in PAIRS) { m[p.first] = p; m[p.second] = p } }
+
+    // ---- German and French (after 0.1.33, "Also in German and French") ---------------------------------------------------
+    //
+    // The same rule, with lists of their own, chosen on Common Voice sentences (CC0) and Universal Dependencies treebanks:
+    // a tune half to choose, a test half only reported, each also read with its commas taken out (as chat is written), where
+    // no word of a list may ask for the wrong word (docs/AUTOCORRECT.md, "German and French"). A word right before that also
+    // fits the other word in a sentence that is right ("à un moment ou à un autre", "telle quelle", "ce son", "à qui son
+    // père", "le petit peut", "ruf an wenn", "ohne Wenn und Aber") is never on a list, whatever the data showed; nor a
+    // preposition that is also the end of a separable verb ("sieht gut aus denn", "geht damit um dass"). Callers leave a word
+    // alone after a word joined to the one before it by a hyphen ("dit-il à"), and a word in capitals after a word ("On Et").
+
+    /** German prepositions that take "das" / "den" and never end a separable verb (not an, auf, aus, um, mit, durch, vor, zu...). */
+    private val DE_PREPOSITIONS = setOf("für", "in", "gegen", "zwischen", "hinter", "neben")
+
+    /** French prepositions after which "son", "ma", "ta" (a determiner) follow, never a verb (not vers, après, devant, contre: nouns and adverbs too). */
+    private val FR_PREPOSITIONS = setOf("de", "dans", "à", "sur", "pour", "avec", "par", "sous", "pendant", "chez", "sans", "entre", "malgré", "selon", "depuis", "durant", "parmi")
+
+    /** French subjects after which a verb follows, never a determiner or a noun ("il m'a", "on se", "qu'il peut"). */
+    private val FR_SUBJECTS = setOf("il", "on", "qu'il", "qu'on")
+
+    val PAIRS_DE: List<Pair> = listOf(
+        // "für das Kind", "in das Haus"; never "dass" after "so" ("Ach so das.") nor a verb ("ich glaube das nicht")
+        Pair("das", "dass", firstAfter = DE_PREPOSITIONS, secondAfter = emptySet(), swipe = true),
+        // "für den Abend"; never "denn" after "was", "ist", "es" ("Was den Preis angeht", "ist den ganzen Tag")
+        Pair("den", "denn", firstAfter = DE_PREPOSITIONS + setOf("von", "bei", "seit", "ohne"), secondAfter = emptySet(), swipe = true),
+        // "für wen", "selbst wenn"; not "auch", "nur", "immer", "aber", "als" ("aber wen interessiert das", "als wen?"), nor
+        // "ohne" ("ohne Wenn und Aber")
+        Pair("wen", "wenn", firstAfter = setOf("für", "gegen"), secondAfter = setOf("selbst", "außer", "insbesondere"), swipe = true),
+        // "schon seit", "ist seit"; never "seid" after "ihr" ("der ihr seit 1991 angehört"), "und" or "das" ("das seid ihr")
+        Pair(
+            "seid", "seit", firstAfter = emptySet(),
+            secondAfter = setOf("schon", "bereits", "erst", "ist", "sind", "bin", "war", "wird", "wurde", "nur", "existiert", "lebt", "gehört"),
+            swipe = false,
+        ),
+        // "immer wieder", "nie wieder"; never "wider" ("das Für und Wider", "wider Willen" follow no word of the list)
+        Pair("wieder", "wider", firstAfter = setOf("schon", "immer", "mal", "nie", "endlich", "gleich", "bald", "sofort"), secondAfter = emptySet(), swipe = false),
+    )
+
+    val PAIRS_FR: List<Pair> = listOf(
+        // "il a", "il y a", "quant à"; not "elle", "qui", "ça", "cela" ("pour elle à", "un club qui à l'époque", "ajoute ça à"),
+        // nor "grâce", "suite", "né", "commence" ("sa grâce a", "la suite a été", "tout être né a droit", "ce qui commence a")
+        Pair("a", "à", firstAfter = FR_SUBJECTS + setOf("y", "n'y", "qu'elle"), secondAfter = setOf("quant", "face", "située", "situé", "situés", "situées"), swipe = false),
+        // "de son", "ils sont"; not "ce", "qui", "en" ("ce son", "à qui son père", "en son temps")
+        Pair("son", "sont", firstAfter = FR_PREPOSITIONS, secondAfter = setOf("ils", "elles", "qu'ils", "qu'elles", "ne", "se", "y"), swipe = false),
+        // "si on", "ils ont"; not "quand", "comme", "où", "puis", "comment" ("quand ont eu lieu", "puis ont mangé")
+        Pair("on", "ont", firstAfter = setOf("si"), secondAfter = setOf("ils", "elles", "qu'ils", "qu'elles", "y", "en", "les"), swipe = false),
+        // "il est"; not "elle", "tout", "cela", "ceci", "ça", "où", "qui" ("elle et moi", "tout et rien", "ça et là", "où et quand")
+        Pair("et", "est", firstAfter = emptySet(), secondAfter = FR_SUBJECTS + setOf("y", "en", "quel", "quelle"), swipe = false),
+        // "dans ce", "il se"; not "ça", "elle", "qui", "c'est", "jusqu'à" ("tout ça ce matin", "pour elle ce cadeau", "c'est se
+        // mettre en danger", "jusqu'à se faire")
+        Pair("ce", "se", firstAfter = setOf("dans", "sur", "avec", "pendant", "voilà"), secondAfter = FR_SUBJECTS + setOf("ils", "qu'ils", "ne"), swipe = false),
+        // "à la", "dans la"; never "là" (typed with its accent on purpose: "par là", "de là", "et là")
+        Pair("la", "là", firstAfter = setOf("à", "dans", "sur", "pour", "avec", "sous", "contre", "chez", "sans", "entre", "malgré", "selon", "parmi", "durant"), secondAfter = emptySet(), swipe = true),
+        // "de quelle", "parce qu'elle"; not "dit", "pense", "crois", "faut", "avant", "telle", "bien", "alors", "pour" ("il m'a dit
+        // quelle heure", "avant quelle date", "telle quelle", "bien quelle que soit", "pour qu'elle")
+        Pair("quelle", "qu'elle", firstAfter = setOf("de", "dans", "à", "sur", "avec", "par", "n'importe"), secondAfter = setOf("parce", "ce"), swipe = true),
+        // "un peu", "il peut"; not "petit", "fort", "bien", "ce", "qui", "elle", "ça" ("le petit peut venir", "ce peu de temps",
+        // "qui peu à peu", "pour elle, peu importe")
+        Pair("peu", "peut", firstAfter = setOf("un", "très", "trop", "si", "quelque", "à", "qu'un"), secondAfter = FR_SUBJECTS + setOf("ne", "se"), swipe = false),
+        // "de ma", "il m'a"; not "qui", "ça", "elle" ("à qui ma mère", "c'est ça ma belle")
+        Pair("ma", "m'a", firstAfter = FR_PREPOSITIONS, secondAfter = FR_SUBJECTS + setOf("ne"), swipe = true),
+        Pair("ta", "t'a", firstAfter = FR_PREPOSITIONS, secondAfter = FR_SUBJECTS + setOf("ne"), swipe = true),
+    )
+
+    private val BY_WORD_DE: Map<String, Pair> = HashMap<String, Pair>().also { m -> for (p in PAIRS_DE) { m[p.first] = p; m[p.second] = p } }
+    private val BY_WORD_FR: Map<String, Pair> = HashMap<String, Pair>().also { m -> for (p in PAIRS_FR) { m[p.first] = p; m[p.second] = p } }
+
+    /** True for German and French: the languages "Also in German and French" is for. */
+    fun appliesMore(language: String): Boolean = byWordOf(language) != null
+
+    /** The pairs of [language]: English ([PAIRS]), German ([PAIRS_DE]), French ([PAIRS_FR]); empty for any other. */
+    fun pairsFor(language: String): List<Pair> = when {
+        applies(language) -> PAIRS
+        isLanguage(language, "de") -> PAIRS_DE
+        isLanguage(language, "fr") -> PAIRS_FR
+        else -> emptyList()
+    }
+
+    private fun isLanguage(language: String, code: String) = language == code || language.startsWith("$code-") || language.startsWith("${code}_")
+
+    private fun byWordOf(language: String): Map<String, Pair>? = when {
+        isLanguage(language, "de") -> BY_WORD_DE
+        isLanguage(language, "fr") -> BY_WORD_FR
+        else -> null
+    }
+
+    /** The German or French pair [word] (any case, either apostrophe) belongs to in [language], or null (English: [pairOf]). */
+    fun pairOf(word: String, language: String): Pair? = byWordOf(language)?.get(clean(word))
+
+    /**
+     * [wanted] for German and French ([appliesMore]): the word of [word]'s pair in [language] that [previous] asks for, or
+     * null; null for any other language. The caller sees to a hyphen before [previous] and to a word in capitals.
+     */
+    fun wanted(word: String, previous: String?, language: String): String? {
+        val pair = pairOf(word, language) ?: return null
+        val prev = previous?.let { clean(it) }?.takeIf { it.isNotEmpty() } ?: return null
+        return pair.wantedAfter(prev)
+    }
+
+    /** [reorder] for German and French ([appliesMore]): [words] itself for any other language. */
+    fun reorder(words: List<String>, previous: String?, language: String): List<String> {
+        val best = words.firstOrNull() ?: return words
+        val pair = pairOf(best, language) ?: return words
+        if (!pair.swipe || best.any { it.isUpperCase() }) return words
+        val want = wanted(best, previous, language) ?: return words
+        if (want == clean(best)) return words
+        val at = words.indexOfFirst { clean(it) == want }
+        if (at <= 0) return words
+        val out = ArrayList<String>(words.size)
+        out += words[at]
+        for ((i, w) in words.withIndex()) if (i != at) out += w
+        return out
+    }
 
     /** The pair [word] (any case, either apostrophe) belongs to, or null. */
     fun pairOf(word: String): Pair? = BY_WORD[clean(word)]

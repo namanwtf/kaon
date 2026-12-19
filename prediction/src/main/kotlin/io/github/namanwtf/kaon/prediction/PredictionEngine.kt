@@ -596,10 +596,18 @@ class PredictionEngine(
      * with the word of the best one's pair that the word right before ([previous], null at the start of a sentence or after a
      * mark) asks for first, where the decoder found it too. Otherwise, and for a language other than English, [words] itself.
      */
-    fun swipePairs(words: List<String>, previous: String?): List<String> {
+    fun swipePairs(words: List<String>, previous: String?): List<String> = swipePairs(words, previous, more = false, glued = false)
+
+    /**
+     * [swipePairs], and with [more] ("Also in German and French") the same for German and French ([ContextPairs.PAIRS_DE],
+     * [ContextPairs.PAIRS_FR]), unless [glued] (the word before is joined to the one before it by a hyphen: "dit-il"). English
+     * reads neither [more] nor [glued].
+     */
+    fun swipePairs(words: List<String>, previous: String?, more: Boolean, glued: Boolean): List<String> {
         val dict = dictionaries.firstOrNull() ?: return words
-        if (!ContextPairs.applies(dict.language)) return words
-        return ContextPairs.reorder(words, previous)
+        if (ContextPairs.applies(dict.language)) return ContextPairs.reorder(words, previous)
+        if (!more || glued || !ContextPairs.appliesMore(dict.language)) return words
+        return ContextPairs.reorder(words, previous, dict.language)
     }
 
     /**
@@ -616,9 +624,65 @@ class PredictionEngine(
      * English only; words in capitals or in mixed case and words typed with an apostrophe are left alone. Call it after
      * [withTwinsBySentence].
      */
-    fun withSentencePairs(p: Prediction, previous: String?): Prediction {
+    fun withSentencePairs(p: Prediction, previous: String?): Prediction = withSentencePairs(p, previous, more = false, glued = false)
+
+    /**
+     * [withSentencePairs], and with [more] ("Also in German and French") the same for German and French, by their own lists
+     * ([ContextPairs.PAIRS_DE], [ContextPairs.PAIRS_FR]): never after a word joined to the one before it by a hyphen ([glued]:
+     * "dit-il à"), nor for a word typed in capitals or capitalised (only a word after a word is judged, so a capital there is
+     * a name or a title: "On Et tous"). English reads neither [more] nor [glued].
+     */
+    fun withSentencePairs(p: Prediction, previous: String?, more: Boolean, glued: Boolean): Prediction {
         val dict = dictionaries.firstOrNull() ?: return p
-        if (!ContextPairs.applies(dict.language) || previous == null) return p
+        if (ContextPairs.applies(dict.language)) return englishSentencePairs(p, previous)
+        if (!more || glued || previous == null || !ContextPairs.appliesMore(dict.language)) return p
+        val language = dict.language
+        val typed = p.typed
+        if (typed.isEmpty() || typed.indexOf('\'') >= 0 || typed.indexOf('’') >= 0) return p
+        if (CaseStyle.of(typed) != CaseStyle.LOWER) return p
+        val key = typed.lowercase(Locale.ROOT)
+        val own = ContextPairs.pairOf(key, language)
+        if (own != null) {
+            val want = ContextPairs.wanted(key, previous, language) ?: return p
+            val other = own.other(key)
+            val first = p.suggestions.firstOrNull()
+            if (want == key) {
+                // the other word leaves the middle slot (only if nothing is put in instead: a word typed is a word)
+                if (first == null || p.autoCorrect != null || p.suggestions.size < 2 || ContextPairs.clean(first.text) != other) return p
+                val out = ArrayList<Suggestion>(p.suggestions.size)
+                out += p.suggestions[1]
+                out += first
+                for (i in 2 until p.suggestions.size) out += p.suggestions[i]
+                return p.copy(suggestions = out)
+            }
+            // the other word is asked for: first on the bar (as the dictionary writes it, if on the bar), never put in by itself
+            if (p.autoCorrect != null && ContextPairs.clean(p.autoCorrect.text) != want) return p
+            if (first != null && ContextPairs.clean(first.text) == want) return p
+            val offered = p.suggestions.firstOrNull { ContextPairs.clean(it.text) == want } ?: Suggestion(want, first?.score ?: 0f, SuggestionKind.CORRECTION)
+            val out = ArrayList<Suggestion>(p.suggestions.size + 1)
+            out += offered
+            for (s in p.suggestions) if (s !== offered) out += s
+            return p.copy(suggestions = out)
+        }
+        // a slip: the bar's first word, of a pair, and its other word asked for and on the bar
+        val first = p.suggestions.firstOrNull() ?: return p
+        if (CaseStyle.of(first.text) != CaseStyle.LOWER) return p
+        val pair = ContextPairs.pairOf(first.text, language) ?: return p
+        val want = ContextPairs.wanted(first.text, previous, language) ?: return p
+        if (want == ContextPairs.clean(first.text) || want != pair.other(ContextPairs.clean(first.text))) return p
+        val at = p.suggestions.indexOfFirst { ContextPairs.clean(it.text) == want }
+        if (at <= 0) return p
+        val wasAuto = p.autoCorrect != null && p.autoCorrect.text == first.text
+        val moved = p.suggestions[at].let { if (wasAuto) it.copy(score = maxOf(it.score, p.autoCorrect!!.score), kind = SuggestionKind.CORRECTION) else it }
+        val out = ArrayList<Suggestion>(p.suggestions.size)
+        out += moved
+        for ((i, s) in p.suggestions.withIndex()) if (i != at) out += s
+        return p.copy(suggestions = out, autoCorrect = if (wasAuto) moved else p.autoCorrect)
+    }
+
+    /** [withSentencePairs] for English: as in 0.1.33. */
+    private fun englishSentencePairs(p: Prediction, previous: String?): Prediction {
+        if (previous == null) return p
         val typed = p.typed
         if (typed.isEmpty() || typed.indexOf('\'') >= 0 || typed.indexOf('’') >= 0) return p
         val style = CaseStyle.of(typed)

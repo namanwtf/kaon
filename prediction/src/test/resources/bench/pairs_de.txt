@@ -1,0 +1,1606 @@
+# Kaon Bench text for the de pairs by the sentence (ContextPairsDeFrBench): 800 sentences of each half of
+# Mozilla Common Voice server/data/de/sentence-collector.txt at commit 607e80594d06b65968af503d15fe60f81b7da2d2 (CC0 1.0), drawn by
+# tools/bench/make_pairs_sample.py among those with a word of a pair right after another word. [tune] was read while
+# choosing the word lists, [test] only reported.
+[tune]
+Thore sagte, er habe wohl seine Kontaktlinsen aus den Augen verloren.
+In der Schifffahrt regelt man das anders.
+Treibt das Wahlvieh zu den Urnen!
+Wie heißt nochmal das Bier was so schön im Bauchnabel prickelt?
+Respekt an den Mann im Eiswagen!
+Oder ist das nur eines der gängigen Vorurteile?
+Ich muss unbedingt den Stammbaum meiner Freundin auswendig lernen.
+Schon zu meiner Schulzeit wurden manche Kinder von den anderen gehänselt.
+Die Spalte wieder quer sitzen?
+Wenn er das auf seinen Konzerten spielt, fangen die Frauen zu kreischen an.
+Unterlassen Sie bitte das Werfen von Pyrotechnik!
+Du hast diese kluge Schönheit, durch das Gelaber über deine Ex, verschreckt.
+Endlich wieder ein ordentlicher Winter!
+Jahrzehnte alte Log-Dateien verstopfen das Dateisystem.
+Mühsam nährt sich das Eichhörnchen.
+Über den korrekten Umgang mit der Lese-Rechtschreib-Schwäche wird heftig gestritten.
+Mit Gott ist das immer so eine Sache.
+Notfalls mähe ich den Rasen mit meinem Rasierer.
+Sie schaut gern auf die Liste und erfreut sich an den vielen abgehakten Punkten.
+Und nun zeigen Sie mir das billigste Produkt, welches Sie haben.
+Das nächste mal fliege ich wieder.
+Ihr seid alle längst verloren!
+Überall Löcher, wohin das Auge auch reicht.
+Durch den Unterdruck hinterm Fahrzeug können sonst Abgase ins Innere gesogen werden.
+Jörg schaute sich den Auspuff des Autos genauer an.
+Habt ihr schon Pläne für den Herbst?
+Es wird auf den entgegen kommenden Zug gewartet.
+Mit Handschuhen schiebt Olivia das Rost in den Ofen.
+Wird Corana sich in den Griff bekommen?
+Ich habe einen Toaster in den vier Scheiben Toastbrot passen.
+Ist das nicht toll?
+Übrigens wäre das auch ein zum Vorlesen geeigneter Ort.
+Der Aufbau und das alles ist mir noch vollkommen unklar.
+Es wird nicht lange dauern, bis der Erste von ihnen das Bewusstsein verliert.
+Nein, Julia, ich liebe dich wie das Grab.
+Es ist von Vorteil wenn man beidfüßig schießen kann.
+Windows ist das am weitesten verbreitetste Betriebssystem.
+Muss man den Fahrschein in Görlitz vor Fahrtantritt entwerten?
+Dann würde ich den Telefonjoker nehmen.
+Wer hat denn heutzutage noch eine Briefmarkensammlung?
+Als Bahnvorstand würde ich viel Geld in den autonomen Zugbetrieb investieren.
+Aber das versteht sich doch von selbst!
+Lichtschutzfaktor fünfzig ist genau das Richtige für meine Haut.
+Sind das vegetarische Würste?
+Wer sagt denn, dass der Milchreis schon fertig ist?
+Das ist halt das, was man heutzutage so benutzt.
+Ein Smiley lacht Tränen, ein anderer findet das alles zum Kotzen.
+Kaum hatte ich die Eiswaffel in der Hand, begann das Eis schon zu schmelzen.
+Mann, Mann, Mann, da könnte ich mich wieder aufregen!
+Ich sehe das als Bereicherung.
+Sie hat dir den einfachsten Weg beschrieben, nicht den kürzesten.
+Da hat sie bestimmt wieder irgendein Lied umgedichtet.
+Mit eurer Aktion könntet ihr alte Wunden aufreißen, also lasst das!
+Da wirft Sie Ihren Hintern wieder herum.
+Haben Sie das Gerät bereits auf Werkseinstellungen zurückgesetzt?
+Unterschätze den Knirps nicht.
+Ohne Verlängerungskabel wird das nichts.
+Ich muss das Gesicht größer sehen.
+Sind Sie nächsten Montag wieder im Homeoffice?
+Was gibt's denn?
+Schon wieder will jemand Geld von mir.
+Und abends siehst du den Sonnenuntergang über dem Meer.
+Weil sie den ganzen Tag nichts getrunken hatte, hatte sie am Abend Kopfschmerzen.
+Ist das nicht Sinjas Zopfgummi?
+Mit Stine wollte ich sowieso noch klären, wie das heute Abend gedacht war.
+Aber muss sie den Vortrag denn unbedingt künstlich in die Länge ziehen?
+Die Telefonleitungen sind seit Dienstag unterbrochen.
+Schalt doch bitte den Drucker aus.
+Da höre ich mir doch lieber das Original an.
+Bringen Sie den alten Perso oder notfalls die Geburtsurkunde mit!
+Wer legt denn die Standards fest?
+Auch Feldsalat mit Apfelstücken, Kartoffelwürfeln und ausgelassenem Speck und Mühlenpfeffer kommt auf den Tisch.
+Von wenigen Beschränkungen abgesehen kann man das Pseudonym frei wählen.
+Also direkt gegen den Wind natürlich nicht.
+Was heißt das langfristig für das Unternehmen?
+Und das im Alter von dreiundsiebzig Jahren.
+Bevor ich den Laden betrete, nehme ich einen desinfizierten Einkaufswagen.
+Wie beim Staffellauf reichen sie das Holzstück der Reihe nach weiter.
+Bald ist es wieder Spargelzeit.
+Kühl und dunkel lagern, dabei nicht die gleichmäßige Temperatur aus den Augen verlieren.
+Eine Katze schleicht um den Baum herum.
+Bei der Verwendung von Musik in eigenen Podcasts ist das Urheberrecht zu beachten.
+Muss man sich das als spirituelle Andacht vorstellen?
+Hättest du mich nicht unterbrochen, hätte ich genau das gesagt.
+Kiwi bezeichnet die Frucht, aber auch den Vogel.
+Am kommenden Wochenende ist es wieder soweit.
+Jeder hat das Recht auf Bildung.
+Trotzdem ist es oft das Erste, was sie von der Stadt sehen.
+Deshalb ist das ein eigenes Studiengebiet.
+Wie oft seid ihr die Strecke abgefahren?
+Halten Sie den Durchgang bitte frei!
+Haben die das alte Ding echt noch mal aus der Versenkung geholt?
+Ach so geht das.
+Was macht das?
+Nein, ich bezahle das selbst.
+Schreibt man das so?
+Für den Nachtisch ist noch Platz, oder?
+Vor den Flatrates gab es Billigvorwahlen.
+Komm, ich zieh dir das Kondom über und dann geht es los.
+Das ist das Abteil der Schlafenden.
+Wie meint er das nur?
+Danke für den Re-Upload!
+Auch wird das Video nicht so stark verwackelt sein.
+Dieser Schuss in den Ofen wurde Ihnen präsentiert von Heckler & Koch.
+Ja, am besten den Millenniumfalken.
+Ich als Logopäde weiß das.
+Ohne Elektronisches Stabilitätsprogramm würden viele Modelle nicht einmal den Elchtest bestehen.
+Jedes Mal, wenn ich das sehe, bekomme ich diese Flashbacks.
+Er geht zum Dimmer, um das Licht etwas zu dimmen.
+Sobald ich den ersten Satz gesprochen habe, ist die Aufregung verflogen.
+Ja danke, es geht ihm wieder viel besser.
+Och, musst du mich denn an meine Arbeit erinnern?
+Du hast da etwas in den Haaren.
+Für den Meisterdieb bot der Marktschreier eine ideale Ablenkung.
+Was esst ihr denn so am liebsten?
+Wie lange seid ihr schon dabei?
+Tja, wenn er bis dahin nicht das Zeitliche gesegnet hat!
+Mannheim ist wieder komplett.
+Unser Umfeld gibt das nicht her.
+In Arbeitspausen ist der Baggerlöffel, der Baggergreifer oder das Baggerschaufelrad an sicherer Stelle abzusetzen.
+Und wenn das fünfte Lichtlein brennt, dann hat sie Weihnachten verpennt.
+Ich habe den perfekten Kompromiss für dich.
+Der Zugriff auf das Gerät erfolgt über eine serielle Schnittstelle.
+Lässt man das Training auch nur drei Wochen schleifen, gerät man arg in Rückstand.
+Am Rande der Welt weigert sich das Wasser, um die Kante zu fließen.
+Die Bundesregierung sollte was für den Einsatz und die Verbreitung von Common Voice tun.
+Vor allem aber ist das Gewehr leicht verfügbar.
+Während der Arbeit ist der Schwimmmeister zumeist bemüht, vernünftig mit den Leuten zu reden.
+Wo steckt nun wieder die Frischhaltefolie?
+Wir stehen in engem Austausch mit den Netzbetreibern.
+Und selbst wenn doch, wären sie dabei fürchterlich ineffizient.
+Ja wenn das hier so gefährlich ist!
+Und das sind letztlich wir alle.
+Bei vielen Verpackungen ist das nämlich nicht so eindeutig.
+Neulich auf den Philippinen hatte ich sie noch.
+Tank den einmal voll, damit verdoppelt sich der Wert des Wagens.
+Vor jedem Tauchgang ist das Briefing Pflicht.
+Machen Sie also das Zimmer zurecht.
+Bitte räume den Tisch ab, danke.
+Meine Damen und Herren, bitte begrüßen Sie den Schützenkönig von Donaueschingen!
+Nachdem sie den Schleichweg durch den Wald genommen hatten, waren sie von Mücken zerstochen.
+Schicht für Schicht wird das Gestein abgetragen und analysiert.
+Java lässt den Programmierer keine Operatoren überladen.
+Wie kann das eigentlich sein?
+Was sind das für Idioten?
+Wie hast du es geschafft das alte Nokia kaputt zu bekommen?
+Einen Krieg nicht anzufangen ist einfacher, als einen einmal begonnen Krieg wieder zu beenden.
+Immer wenn er Nachzieh-Stapel sagt, verstehe ich Nazi-Stapel.
+Für den Gestürzten kam jede Hilfe zu spät.
+Timon will noch in den Baumarkt, um irgendwelche Befestigungen für das Regal zu kaufen.
+In Konstanz wurde das Seenachtsfest wegen des aufkommenden Sturms abgesagt.
+Du gehst mir auf den Keks.
+Wie viele schwarze Tasten hat das Klavier?
+Auch politische Statements finden sich unter den Einreichungen.
+Wenn ich mich recht erinnere, war das vorgestern.
+Herr Schumann hat wohl ordentlich auf den Putz gehauen.
+Eine Zweierpotenz ist das vorherrschende Quantum in der Informatik.
+Schon wieder ein Fehler mit dem Code vierhundertdrei.
+Seinen Kindern sollte man frühzeitig das Schwimmen beibringen.
+Implementierungen sollten wohlüberlegt und geplant sein, um den bestehenden Datensatz nicht zu gefährden.
+Manchmal ist es das Klügste, sich dumm zu stellen.
+Aber das brauche ich Ihnen ja nicht zu erklären.
+Oh doch, es ist weit mehr als das!
+Wollt ihr etwa den ganzen Weg zu Fuß latschen?
+Gibt es das auch ohne Werbung?
+Jetzt habe ich den Liebesbrief versehentlich an alle meine Kontakte geschickt.
+Musstest du auch an den Bratwurstverkäufer denken?
+Die durchgestrichene Mülltonne bedeutet, dass Batterien nicht in den Hausmüll gehören.
+Eigentlich war das so ähnlich wie bei unserem ersten Konzert.
+Dazwischen besteht kein Zusammenhang, auch wenn es so aussieht.
+Wahrscheinlich werde ich ihn nicht so bald offiziell machen, denn das ist sehr aufwändig.
+Wo ist denn nun die Ventilkappe abgeblieben?
+Vom wem bist du jetzt wieder schwanger?
+Wo hast du denn den Käse versteckt?
+Wird das ewige Leben im Paradies nicht irgendwann langweilig?
+Nun veröffentlichte der Verband der aufgebundenen Bären einen Brandbrief an das Ministerium.
+Von wem denn?
+Nichts ist einfacher als das.
+Sind das Kaustiken von der Wasseroberfläche oder sehen wir hier einen Grafikfehler?
+Den meisten ist das meiste egal.
+Türchenkalender gibt es erst im Dezember wieder.
+Notfalls betreiben wir den Kamin mit Briketts.
+Die Version ist besser als das Original.
+Okay, dann lassen wir das weg.
+Opa sind schon wieder die Glieder eingeschlafen.
+Entscheidend ist das Verhältnis des Signals zum Hintergrundrauschen.
+Es wäre hilfreich wenn mein Kühlschrank größer wäre.
+Ich habe unsere Katze seit einigen Tagen nicht mehr gesehen.
+Schieben Sie den Mauszeiger über den Kadaver.
+Und das ist euch ja auch fast gelungen.
+Na, was lag denn im Körbchen?
+Wo sind wir denn jetzt auf einmal gelandet?
+Was ist das für ein Gerät?
+Von den süßen Krümeln auf dem Boden fühlen sich die Ameisen angezogen.
+Macht beides, Inhaltsverschlüsselung und Datenverschlüsselung, dann seit ihr auf der sicheren Seite.
+Daran muss man sich immer wieder im Leben erinnern.
+All das vermisse ich in den meisten Kirchenliedern.
+Erst mal bei den Nachbarn klingeln.
+Tragen Sie Sorge, dass das Verbandsmaterial steril bleibt.
+Er kann morgen noch nicht in den Kindergarten.
+So, da wären wir wieder!
+So sauber war das schon immer.
+Einmal und nie wieder.
+Steht der Saft wieder bis unter den Augen?
+Nun scannen Sie schon den Barcode!
+Nun müssen die Ingenieure das Unmögliche möglich machen.
+Wenn du mich so anblickst, weiß ich genau, dass du wieder etwas angestellt hast.
+Mit Raketen reist sie zu den Sternen und durch den Hinterausgang zurück.
+Ich gehe mal rüber und sage den Nachbarn Bescheid.
+Die Kinder haben dich gerade in den höchsten Tönen gelobt.
+Montag ist der Tag, an dem man das erste Mal ans Wochenende denkt.
+Das Wort, um das es geht, ist 'Kaffeeklatsch'.
+Mir ging es lediglich um den Zugang zu den Akten.
+Networking ist eine Schlüsselkompetenz für den eigenen Erfolg.
+Schon wieder ist die Flasche leer.
+Magnetfeld und Atmosphäre schützen das Leben auf der Erde.
+Wenn der Gentleman den Schimmel versuchen will, so habe ich nichts dagegen.
+Die ganze Woche steht das schon an.
+Forensiker können anhand des Stadiums der Larven den Todeszeitpunkt schätzen.
+Ist das noch wissenschaftliches Interesse oder schon Sensationslust?
+Drücke es dir in den Arm!
+Schauen Sie im Freibad auf die Kinder, nicht auf das Smartphone!
+Hoffentlich reicht das Wechselgeld.
+Es soll sofort ein Techniker vorbeikommen und sich das ansehen!
+Meine Eltern waren über das verlängerte Wochenende im Schnee.
+Und jetzt hängt das Internet auch noch.
+Hast du den Laptop ausgeschaltet?
+Die Fans wollen das so.
+Ich habe immer wieder gehört, dass das in der Praxis nicht gut funktionieren soll.
+Auch hat er mir das Rauchen verboten.
+Vermutlich steht das höchste Windrad der Welt auf einem Bergrücken.
+Funktioniert das Mikrophon?
+Wer noch nie auf Kosten anderer gescherzt hat, der werfe den ersten Stein!
+Wir haben das ja eben so'n bisschen angetippt.
+Welcher Idiot hat dort auf den Straßenbahnschienen geparkt?
+Alter Falter, dauert das lange!
+Was soll man denn sonst machen, wenn das Anästhetikum knapp wird?
+Ja, am besten den Milleniumfalken.
+Im Frühling ist es besonders angenehm durch das Weinanbaugebiet auf Kalkstein zu wandern.
+Jeder hat das Recht, seine Meinung frei zu äußern und zu verbreiten.
+Wie es hier wieder aussieht!
+Lars hört schon wieder sehr laut Punk-Rock und Heavy-Metal.
+Was hätte er denn noch alles einpacken sollen?
+Alle Konzertbesucher konzentrierten sich auf das Mitfilmen per Handy.
+An den ersten beiden Tagen wurde zunächst die Präambel besprochen.
+Auch das noch!
+Eine neue Firmware behebt das Problem.
+War das gerade ein Regentropfen oder Vogelschiss?
+Die Entscheidung über den Suezkanal wurde erneut vertagt.
+Was ist das auch für ein Name?
+Gefühlt ist das schon wieder Jahre her!
+Gedanklich haben sie ihren Plan immer wieder durchgespielt.
+Wie seid ihr denn da gelandet?
+Ich trinke das, was du noch hast.
+Wenn du mich fragst, sind das alles Verbrecher!
+Man wirft mit den Pfeilen auf die Dartscheibe.
+Ich habe das System unter der Domain angeknipst.
+Der Mähdrescher hat das ganze Weizenfeld abgeerntet.
+Und es lenkt von den Gelenkschmerzen ab.
+Von Wilhelmshaven aus kann man den ganzen Jadebusen überblicken.
+Hast du das Kondom die ganze Zeit in deinem Portemonnaie liegen gehabt?
+Manfred war bei den Fallschirmjägern.
+Sie wollen mich wohl auf den Arm nehmen!
+Jetzt weiß ich es wieder.
+Langsam hat sich die Situation beruhigt, jetzt solltest du wieder in deine Wohnung zurückkehren.
+Ohne hübsche Frauen wird das Musikvideo ein Flop.
+Wow, ist das Puzzel aber schwer.
+Er lernte an der Fachhochschule das Programmieren.
+Wie sieht es denn hier aus.
+Schon wieder löst sich die Dachpappe.
+Wo er die nur wieder her hat?
+Die Hausdurchsuchungen zum Behufe der polizeilichen Aufsicht sind nach den Vorschriften der Strafprozessordnung vorzunehmen.
+Das muss ich anerkennen, auch wenn ich ihn persönlich nicht mag.
+Für tiefgründige Recherchen hat das Budget nicht gereicht.
+Dieser Titel geht so in Ohr, dass man ihn nicht so schnell wieder vergisst.
+Am Schweizer Forschungsinstitut wurde das World Wide Web erfunden, nicht jedoch das Internet.
+Seien Sie äußerst vorsichtig im Umgang mit den Magneten, um Quetschungen zu vermeiden.
+Alle sagten imner das geht nicht, bis einer kam und es einfach machte.
+Sollten Sie Probleme mit Mitgefangenen haben, wenden Sie sich an den Justizvollzugsbeamten Ihres Vertrauens!
+Google hat mir das gesagt.
+Die näheren Bestimmungen für den Rundfunk und seine Organisation sind bundesgesetzlich festzulegen.
+In der oralen Phase müßen sie sich alles in den Mund stecken.
+Wem sollen wir sie denn empfehlen?
+Insbesondere wenn der Wirkungsgrad relevant ist, bedarf es daher einer Ansteuerungselektronik.
+Hast du schon den Tee in die Thermoskanne gefüllt?
+Was sind das für Tabletten in dem Blister?
+In seiner Gedankenwelt ist das so.
+Auf den Schrecken erst einmal eine Flasche Vodka.
+Gemüse von der Erde schmeckt einfach besser als das aus der Weltraumzucht.
+Ist das geil?
+Hiermit ist das Buffet offiziell eröffnet!
+Claudia wollte mal wieder eine richtig gute Torte essen.
+Für mich kannst du das Pronomen "es" verwenden.
+Jeden Sommer das Gleiche.
+So heißt das doch jetzt, oder?
+Der Märchenonkel erzählt wieder Geschichten.
+Runter mit den Waffen!
+Wo kommst du denn her?
+Der Rechnungshof besteht aus einem Präsidenten und den erforderlichen Beamten und Hilfskräften.
+Nimm das Brotmesser!
+Öffne den Webbrowser und rufe www.archlinux.org auf.
+Sie wollte sich jedoch dafür nicht den Hut aufsetzen.
+Viele Faktoren haben Einfluss auf den Projekterfolg.
+Kann ich mal das Fernglas haben?
+In weiser Voraussicht hat Silvia den Auflauf schon früh vorbereitet.
+Hinterher war er so besoffen, dass er der Ollen in den Ausschnitt gekotzt hat.
+Willi hatte keine Lust mehr seinen faulen Freunden bei den Hausaufgaben zu helfen.
+Hörst du den stillen Alarm?
+Eine künstliche Intelligenz kann den Arbeitsprozess beschleunigen.
+Ja aber hat denn irgendwer an die Kinder gedacht?
+Vorher muss ich noch das Paket zur Postfiliale bringen.
+Von den Italienern könnte man hingegen mehr erwarten.
+Was will denn jetzt die Polizei hier?
+Gut, ich denke, wir müssen das jetzt nicht alles noch mal durchkauen.
+Als Alternative schlug er mir den Kauf eines Neuwagens vor.
+Dank dieser Arbeit habe ich jeden Tag das Gefühl, der Gemeinschaft zu dienen.
+Bei den Erfindern der Technik dürfte ihre heutige Verwendung für Kopfschütteln sorgen.
+Ja, was ist denn?
+Also das ist ja wirklich unerhört!
+Bei dieser Schriftart kann man das kleine L leicht mit einem großen I verwechseln.
+Karola kann das verstehen.
+Da fällt mir ein, ich müsste eigentlich mal wieder nach dem Rechten schauen.
+Die Stimme ist das einzige Musikinstrument, das man ab Geburt trainiert.
+In den letzten zehn Jahren waren Schnellspanner der Renner.
+Ja, die Anröchter Steineklopper wieder!
+Bedenken Sie dies, wenn Sie das nächste Mal am Zoll kontrolliert werden.
+Oh Gott, wie sehe ich denn auf dem Foto aus!
+Oder wollen wir lieber das raketenantriebgesteuerte Raumschiff nehmen?
+Sag mal, kann das nicht Benjamin für uns erledigen?
+Wie bist du denn drauf?
+Können Berichterstatter und Nachrichtensprecher bitte endlich wieder das Präteritum verwenden?
+Wie hast du das denn angestellt?
+Leider hat der Wächter den Braten gerochen.
+Im Bett ging ihr alles noch mal durch den Kopf.
+Nur ein Arzt darf das.
+Fällt er in den Graben, dann fressen ihn die Raben.
+Wie mental ist das denn?
+Ich hoffe, du kannst dich bei all den Möglichkeiten auch für eine davon entscheiden.
+Und schon ebbt der Besucherandrang wieder ab!
+Warum nimmst du nicht den hinter dir?
+Es war klar, dass die Aluhutfraktion wieder Bedenken hat.
+Mit welchem Hauptprozessor wurde das gemessen?
+Und es kommt wohl auch auf den Wellengang an.
+Überspringen wir diesmal den langweiligen Part.
+Frau Hamann hat den öffentlichen Dienst für sich entdeckt.
+Mittlerweile interessiert sich ja keiner mehr für den Bereich.
+Er tut es schon wieder!
+Man soll das Eisen schmieden, solange es heiß ist.
+Die Hülle hatte das Smartphone beim Sturz gut geschützt.
+Wie macht man das nochmal?
+Anwohner und Umwelt danken es den Organisatoren.
+Ich kann das alles nicht mehr hören.
+Na, wie wär's denn mit uns beiden?
+Musst du schon wieder diese Drops lutschen?
+Lassen Sie uns das Treffen vertagen.
+Nee, die richtig dicken Pötte fahren durch den Nachbarkanal.
+Aber wenn sie zu gierig wird, kommt sie mit in den Kochtopf.
+Wir geben den Leuten ja einen Rat.
+Natürlich nur wenn es Wellen gibt.
+Wieso tut er sich das noch länger an?
+Na, wenn das mal kein Freud'scher Versprecher war!
+Wann kommt dein Freund wieder?
+Aber das eigene Leben in die Hand nehmen zu können, half schon viel.
+Heute wird das neue Gestern sein.
+Am dritten Juni eröffnen die Schulen wieder.
+Im Schlamm fühlt sich das Flusspferd pudelwohl.
+Als ihr noch klein wart, habt ihr das auch immer gerne gemacht.
+Die täglich erhöhten Forderungen brachten uns an den Rand der Verzweiflung.
+Danke für den Köder, sagte der Fisch am Angelhaken.
+Man muss so lange saugen, bis die Schwerkraft den Rest von allein bewältigt.
+Ein Mädchen wird seit zwei Tagen vermisst.
+Ja, aber das kennt die Wirtin sicher schon.
+Jedoch verbessert sich das Laufzeitverhalten dadurch erheblich.
+Mit Besen und Schaufel kehrt er den Dreck zusammen.
+Stellst du den Herd auf Umluft bei Zweihundertzwanzig Grad?
+Durch den Einsatz aktiver Lüfter erhöht man die Wärmeabgabe pro Fläche.
+Frau Birnbaum meinte, sie müsste das ausdiskutieren.
+Kevin kriegt den Kopf einfach nicht frei.
+Nimm das sofort zurück!
+Immer wieder verunglücken Touristen, weil sie die polsternde Wirkung von Heuballen überschätzen.
+Selbst wenn man es weiß, wird es einem irgendwann zu dumm.
+Ein Deal mit den Taliban erschien undenkbar.
+Kannst du das Licht anmachen?
+Wer hat denn hier die Statistik gefälscht?
+Es kommt wieder.
+Zeig mir ein paar von den unbekannteren!
+Wie stoppt man dann den Backvorgang?
+Es ist das gleiche Bild, nur mit anderem Weißabgleich.
+Nach zehn Stunden fanden wir uns mit leerem Tank auf einer romantischen Autobahnraststätte wieder.
+Gebannt blickten die Kumpel auf den sich absenkenden Förderkorb.
+Das hat den Vorteil, dass ihre Abgase bei Westwind nicht in Wohngebiete ziehen.
+Zeig mir den schnellsten Weg zur Küste!
+Was siehst du in den Wolken?
+Sirius versteckt sich bei Remus, bis das Schlimmste vorbei ist.
+Könnte man eine Pontonbrücke über den Atlantik errichten?
+Für Enrico war das Aufstellen des Maibaums eine ehrenhafte Aufgabe.
+Das sagt man nicht, davon geht die Bildung in den Arsch!
+Was macht ihr denn jetzt eigentlich hier?
+Diskutiert das lieber im Forum!
+Auch das Mauerwerk muss atmen können.
+So, wie er herumhampelt, kann das nichts werden.
+Leider vergisst auch das Internet.
+Alte Moden kommen eben irgendwann wieder.
+Ob sich das Schürfen der Kryptowährung lohnt, ist reine Spekulation.
+Den Demonstranten in Raumanzug kann das Tränengas nichts anhaben.
+In den Staub mit dem Beelzebub!
+Oder war es das dann?
+Ursprünglich hielt ich den Schrank für ein schlechtes Versteck.
+In den Siebzigern war die Gesellschaft aus heutiger Sicht ziemlich intolerant.
+Alle sollten das Betriebssystem verwenden, das ihnen im Alltag am besten liegt.
+Ines schreibt schon an ihrer Arbeit für den Master of Science.
+Der Autor hat das Ende bewusst offen gelassen.
+Das Wort, um das es geht, ist 'Eistempel'.
+Wie ändert man das Hintergrundbild?
+In den Sommerferien werden manche auch in die Schule müssen.
+Welchen Anfänger haben die denn da als Tontechniker eingesetzt?
+Wegen der Waldbrandgefahr wird auf das abendliche Feuerwerk verzichtet.
+Wer das Lösegeld bezahlt, finanziert damit den Terrorismus.
+Sie sollte spontan aussehen und das ist gelungen.
+Das Wort, um das es geht, ist 'Benebelter'.
+Muss denn immer alles erst auf den letzten Drücker fertig werden?
+Komm, ich streife dir das Kondom über und dann geht es los.
+Was möchten Sie denn am liebsten unternehmen?
+Nach den Produktinformationen geht es weiter.
+Praktisch ist das natürlich nicht realisierbar.
+Nicht das Erreichte zählt, sondern das erzählte reicht!
+Erklären Sie das!
+Die Indianer graben das Kriegsbeil aus.
+Sie liest mir jeden Wunsch von den Augen ab.
+Seltsamerweise wurde die Anwesenheit von Pit von den Mädchen nicht wahrgenommen.
+Stellen Sie das Marmeladenglas mittig auf den Drehteller.
+Aus Versehen kopierte er das Passwort in den Chat.
+Seitdem alle Hallenbäder geschlossen sind, liegt der Rucksack mit den Schwimmsachen in der Ecke.
+Wird mein Vermieter mir das Balkonkraftwerk genehmigen?
+Und wieder folgen ellenlange Diskussionen über das Für und Wider der Wasserstofftechnik.
+Der Vorhang wehte durch das geöffnete Fenster.
+Sammelt schon mal Stöcke für das Stockbrot!
+Sie wollen schon wieder fort?
+Aber weißt du, wer den Stein wirklich ins Rollen gebracht hat?
+Das Kleinkind geht schon mit zwei Jahren selbstständig auf das Töpfchen.
+Ein Wasserspielplatz ist für Kinder in dem Alter einfach das Größte.
+Der Ermittler überreichte dem überraschten Wohnungsbesitzer den richterlichen Durchsuchungsbeschluss.
+Ein Blumenstrauß als Entschuldigung und alles ist wieder vergessen.
+Vom Essbereich kann man das Treppenhaus im Blick behalten.
+Da hätte man auch mal vorher den Kopf einschalten können.
+Jeder in dem Großraumbüro darf an den Privatgesprächen teilhaben.
+Leichte körperliche Tätigkeiten nach dem Mittagessen verhindern den üblichen Tiefschlaf.
+Der Airbus A-Drei-Achtzig ist das größte Passagierflugzeug der Welt.
+Das war der wärmste März seit Beginn der Wetteraufzeichnungen.
+Ich studiere seit neunzehnhundertachtundneunzig.
+Vielleicht ist das ja in zwei, drei Monaten wieder alles okay.
+Ab Halloween gehen die Atomkraftwerke in den Schreckbetrieb.
+Gegen den Flächenfraß wird nicht viel unternommen.
+Der Urheber bestimmt, ob und mit welcher Urheberbezeichnung das Werk zu versehen ist.
+Heute wird wieder getestet.
+Aber das ist doch kein Geheimnis!
+In den Herbstferien haben wir einige schöne Tage in einem Hotel im Süden verbracht.
+Wissen Sie eigentlich, was genau den Hirntod ausmacht?
+Stattdessen hängt er den ganzen Abend am Tresen herum.
+Wie geleckt sieht das aus!
+Was war das denn jetzt?
+Warum hat er sich denn auch so ein teures Pflaster ausgesucht?
+Schön, dass mal jemand das Thema aufgreift.
+Bei den Professoren mit den tollsten Anekdoten lernt man oft nicht viel vom Stoff.
+Meine Herren, meine Damen, es gibt wieder Bananen!
+Wir stehen in engem Dialog mit den Verwertungsgesellschaften.
+Soll das etwa heißen, dass ich mir die Schmerzen nur einbilde?
+Anna-Elisa und Sandy sind einfach über den Zaun geklettert.
+Es wäre nicht das erste Mal, dass dein Virenschutz Probleme verursacht.
+Die Kluft zwischen arm und reich vergrößert sich immer weiter und spaltet das Land.
+Wird Artikel Dreizehn den Einsatz von Upload-Filtern de facto erfordern?
+Laut meiner Ärztin liegt das am Körperfettanteil.
+Der Jogger rennt mit einem Affenzahn durch den Park.
+Jetzt tun wieder alle so betroffen.
+So war das aber nicht gedacht.
+In kaltem Zustand ist das Wassereis hoch belastbar.
+Dutzende Lastwagen verlassen das Schiff.
+Woher das wohl kommt?
+Lieselotte will den Streit nicht weiter anfachen.
+Wirklich, es ist besser, man bleibt zu Hause, bis das Wetter wieder schön wird.
+So schnell kann der Urlaub wieder vorbei sein, wenn man nicht aufpasst.
+Nach einiger Zeit sieht man auf den ersten Blick, was die Matrix tut.
+Auch über den Parkplätzen vor den Geschäften könnte man Solarmodule installieren.
+Ich möchte lieber das Fleisch aus der Metro auf meinem Chickenburger.
+Ist es denn so angenehm?
+Außerdem war das Sägeblatt rostig.
+Alle meine Freunde sagen, ich sei verrückt, doch ich ziehe das durch.
+Was sagt denn der Hauptsponsor dazu?
+Da ist sie wieder, die Mär vom unbegrenzten Wachstum.
+Wer ist denn dein geheimer Liebhaber?
+Günther, hol mal den Gabelstapler!
+Aber entspricht das der Realität?
+Häng deine Jacke doch an den Kleiderhaken!
+Hier kann man nicht mal Parkour laufen, ohne dass jemand die Polizei ruft.
+Wie von Geisterhand fährt der Hobel über das Holz.
+In der Schweiz wird das Fahrrad Velo genannt.
+Es würde mich nicht wundern, wenn das auch aus ihrer Feder stammt.
+Der Lektor nahm sich die Bibel und las das Evangelium.
+Viele Podcast-Player erlauben das Anpassen der Abspielgeschwindigkeit.
+Werden sie den dabei geltenden Sicherheitsanforderungen überhaupt gerecht?
+Man muss sich einfach überwinden. Dann klappt das auch.
+Woher kommt das Salz im Meer?
+Fahrgemeinschaften schonen zugleich den Geldbeutel und die Umwelt.
+Klar ist jedenfalls, dass das Thema polarisiert.
+Der Kunde sagt, woanders gäbe es das billiger.
+Soll das so eine Art Gegendarstellung sein?
+Ab etwa dem dritten Schwangerschaftsmonat lässt sich auf Ultraschallbildern das Geschlecht erkennen.
+Bevor das Land völlig vor die Hunde geht, sollte der König abdanken.
+Was machst du denn jetzt mit der anderen Hälfte?
+Nimm doch mal den Hut ab!
+Wir können die Aufräumaktion nicht auf den Sankt-Nimmerleins-Tag verschieben.
+Der fünfunddreißigste Mai ist ein guter Tag, um den Äquator zu schrubben.
+Kann man das noch tragen, oder riecht das schon?
+Gott bewahre den säkularen Staat!
+Was hat das mit den Bronchien zu tun?
+Wollen Sie das wirklich am eigenen Leib erfahren?
+Es ist dir doch egal, ob ich das auch will!
+Wissen Sie eigentlich, wofür das Geld eingesetzt wird?
+Einem Grobmotoriker wie ihm würde das nie gelingen.
+Ein stolzer Mensch verlangt von sich das Außerordentliche, ein hochmütiger schreibt es sich zu.
+Was ist das wieder für eine einseitige Berichterstattung?
+Passen Sie auf, dass die Zuschauer hinter den Absperrungen zurückbleiben.
+So hat es das Navi befohlen.
+Die Gabel gehört nach links und das Messer nach rechts.
+Nimm dir einen Löffel und schlag den Belag schön cremig.
+Ist das ein Witz?
+Luigi hat nicht den Hauch einer Chance.
+Was das wieder kostet!
+Es ist an einem Stahlseil befestigt, das über den Strom gespannt wurde.
+Genau das ist ja Sinn der Sache.
+Kein Autohersteller nimmt den Datenschutz ernst.
+Was haben Sie denn als Unbeteiligter dazu zu sagen?
+Soll ich noch etwas Gemüse auf den Grill legen?
+Wenn man auf den Tank schießt, explodiert das Fahrzeug sofort.
+Und doch ist es das Ergebnis vieler kleiner persönlicher Entscheidungen.
+Meine Hose ist schon wieder eingelaufen.
+Bestell den Banditen einen schönen Gruß von mir!
+Bei Bärbel Stichler brennt mal wieder die Hütte.
+Geht es denn noch?
+Viele engagierte Gutmenschen wollen den Migranten unter die Arme greifen.
+Teilnahmslos sah er sich das Geschehen an.
+Endlich wird mal wieder etwas Speicherplatz frei.
+Durch den höheren Nussanteil hebt sich die Creme von der Konkurrenz ab.
+Hier werden wieder zwei unterschiedliche Dinge in einen Topf geworfen.
+Offenbar hat eine Maus den Käse angeknabbert.
+Einige Nachbarn scheinen ihre Essensreste über das Küchenabwasser zu entsorgen.
+Minuskel sind das griechische Analogon zu Kleinbuchstaben.
+Nimm dich in Acht vor den Corona-Leugnern!
+Gottlob regnet es seit Tagen immer wieder.
+Was soll denn überhaupt legalisiert werden?
+Oh Gott, ist das kompliziert mit den vermögenswirksamen Leistungen!
+Mal ehrlich: Niemand versteht das Ringsystem des Hamburger Verkehrsverbunds.
+Dabei ist nichts passiert, außer dass diverse Sachen hin- und hergeschoben wurden.
+Vorbeigehende Spaziergänger hielten das große Teleskop für ein Kanonenrohr.
+Der Geselle sucht den Meister.
+Gilt das für alle Pilze?
+Inwiefern ist das bitte ein Fall für den Jugendschutz?
+Moderne Sportuhren können den Puls und die Körpertemperatur ermitteln.
+Ja, ist denn heut' schon Ostern?
+Gibt es das Gebäude auch in sauber?
+Denkt daran, ihr seid Vorbilder!
+Diese kratzige Jacke werde ich nie wieder anziehen.
+Was blüht denn da?
+Mit digitaler Souveränität hat das nichts zu tun.
+Im Notfall muss man sich halt irgendwas aus den Fingern saugen.
+Sein Vetter ist durch den Verkauf von Smaragd reich geworden.
+Ich könnte das den ganzen Tag machen.
+Wir sind gestern über das Schmusen und Kuscheln nicht hinaus gekommen.
+Egal, dann lassen wir das.
+Aber das kennen Sie sicher bereits.
+Als Heroin verboten wurde, blieb Bayer das Geschäft mit dem Aspirin.
+Ach, ihr seid das!
+Wäre das eine gerechte Strafe?
+Und es ist bis heute unklar, ob der Stromkasten wieder heil ist.
+Ist das denn ein Notfall?
+Mit den begrenzten Vorräten müssen wir also ein wenig haushalten.
+Bei schneller Fahrt riss durch den Fahrtwind die Motorhaube ab.
+Schnitzel mit Pommes sind das Wichtigste.
+Aber das ist mein Teddy!
+Wohin fällt das Laub?
+Immer wieder beteuert Beatrix ihre Unschuld.
+Wie heißt nochmal das gelb blaue Möbelgeschäft aus Schweden?
+Leider hatten wir in letzter Zeit immer wieder mal Probleme.
+Wollen Sie das Müsli mit Milch oder mit Joghurt?
+Mit der passenden Säge kürze ich den dicken Baumstamm.
+Und so dumm ist doch keiner, dass er das nicht merkt.
+Woher denn das?
+Den Oberbefehl über das Bundesheer führt der Bundespräsident.
+Du musst mal wieder deine Fingernägel schneiden.
+Es fühlen sich wieder alle benachteiligt.
+Ihr knie blutete, doch ein buntes Pflaster linderte den Schmerz schnell.
+Wir streiten uns um Nebensächlichkeiten und vergessen oft das Wichtigste.
+Der Komiker lässt extra Pausen in seinen Liedern, damit das Publikum lachen kann.
+Hältst du es noch aus mit den Blagen?
+Kennst du das Lied "Alles hat ein Ende nur die Wurst hat zwei"?
+Ich stochere wieder in der selben Wunde herum.
+Und nächsten Montag kannst du dich dann mal wieder um deinen Vogel kümmern!
+Ist er denn überhaupt in der Lage ein Fahrzeug zu führen?
+Um den Termin hat sie sich immer noch nicht gekümmert.
+Kunsthaar muss gebürstet werden, um den Glanz zu erhalten.
+Aber irgendwie ist das ja auch Werbung für uns.
+Sind von den Insassen welche eingeklemmt?
+Vor den kleinen musst du dich fürchten, nicht vor den großen!
+Ja, aber das tut jetzt nichts zur Sache.
+Haltet euch an den Plan!
+Wundern Sie sich deshalb nicht über das Pfand, das gelegentlich verlangt wird.
+Nein, nein! So geht das nicht. Drehen Sie wieder um!
+Kann man es nicht wieder annähen?
+Im Luftraum über dem städtischen Gymnasium stauten sich heute Mittag wieder die Helikopter-Eltern.
+Ich hoffe, du kannst mir das verzeihen.
+Sei froh, dass dir nicht der schwere Hammer auf den Fuß gefallen ist!
+Aber wenn es zum Bruch kommt, verhält es sich ganz anders.
+Seit zwei Stunden durchwühlt sie den Keller.
+Aber irgendwann werde ich das bezahlen müssen, richtig?
+Wenn du mir den Passweg zustellst, dann schieße ich halt direkt aufs Tor.
+Neben der Straßenbahn herzufahren, hat den Vorteil, dass man immer grün hat.
+Was ist das denn hier für eine Freakshow?
+Wenn bei den Nachbarn Party ist, stehen die Schuhe im ganzen Treppenhaus.
+Da herrschte wohl wieder einmal sexueller Notstand.
+Zulässig ist auch das Eindrucken von Banderolen in eine Flaschenkapsel oder in einen Flaschenverschluss.
+Ich habe Axel desinformiert, so dass er sich jetzt die Achsel desinfiziert.
+Per Laser zu den Sternen fliegen ohne anzuhalten.
+Mit Akazienblätter machen wir auf dem Spaziergang dann wieder Blätterparty.
+Kann man das irgendwie rückgängig machen?
+Tippen Sie mal mit dem Finger auf das Display.
+Sie rupft alle Tasten aus der Tastatur und klopft den Staub heraus.
+Falls Sie die Benutzerregeln nicht akzeptieren, dürfen Sie das Spiel dagegen nicht spielen.
+Offenbar kann man den Testzeitraum beliebig oft verlängern.
+Habt ihr schon wieder die Postkutsche überfallen?
+Wusstet ihr, dass Linda wieder aus Paris zurück ist?
+Warum ist das bisher noch keinem aufgefallen?
+Verstörende Tänze runden das Abendprogramm ab.
+Was hat das Volumen mit der Lautstärke zu tun?
+Gute Saftpackungen sind undurchsichtig, weil das Licht die Vitamine zerstören würde.
+Aber was ist mit dem von den Rotorblättern verursachten Lärm?
+Fahrgemeinschaften schonen den Geldbeutel und die Umwelt gleichermaßen.
+Meinst du den mit dem Oberlippenbart?
+Kann es denn nicht sein, daß hier immer nur vorgelesen wird?
+Der Himmel ist seit Stunden bedeckt, aber es fällt kein Regen.
+Reden wir hier von den ganz dicken Fischen?
+Das ist nämlich das, was wir eigentlich wissen wollen.
+Malte, wo ist denn der Torben?
+Geh du mal in die letzte Reihe, sonst wird das Foto hässlich.
+Die zusätzlichen Gebühren für den Schnellbus waren Victor einfach zu hoch.
+Wenn du es noch nie gespielt hast, würde ich dir das Tutorial empfehlen.
+Es wird Zeit, dass ich mal wieder neue Sätze spende.
+Sie können den Artikel noch bis neunzehn Uhr kostenlos abrufen.
+Der Wind hat den Sand fein gemahlen.
+Die Ananas musste irgendwie auf den Meeresgrund gekommen sein.
+Bei der Schocklage legt man den Patienten auf den Rücken und seine Beine hoch.
+Nicht annähernd so geil wie das Original!
+Das Wort, um das es geht, ist 'Versendung'.
+Kaum hat man einen Punkt abgearbeitet, stehen schon wieder zwei neue drauf.
+Auch wenn es ruppig aussieht, herrscht eigentlich ein liebevoller Umgang miteinander.
+Adam konnte Eva nirgends finden und so konnte er wieder keine Äpfel essen.
+Spätestens nach der Katastrophe im Ahrtal sollte das jedem klar sein.
+Jeden Tag muß das Fell gebürstet werden!
+Ich mag den dunklen Hintergrund bei Apps lieber.
+Alex ist die Abkürzung für Alexander, aber auch für den Alexanderplatz in Berlin.
+Nur wenige dutzend Meter vor sich sah Xenia das rettende Ufer.
+Müll in den Mülleimer bitte.
+Ohje, was soll das denn bedeuten.
+Familie Flodder ist wieder lautstark am diskutieren.
+Dein Stammbaum ist zu kompliziert, als dass ich ihn mir merken könnte.
+Bei einer Gegenüberstellung konnte das Opfer niemanden identifizieren.
+Gesten hat es den ganzen Tag geregnet.
+Kennt ihr das echt alle nicht?
+Doch das alles hat sie in ihrem Glauben nur noch bestärkt.
+Heute schon mit den Augen "geklimpert"?
+Du nimmst den linken, ich den rechten.
+Um weniger angreifbar zu sein, ist das asoziale Netzwerk dezentral organisiert.
+Mir macht das tatsächlich Spaß.
+Wenn ich den Buchstaben „S“ ansehe, dann sehe ich eine wunderhübsche kleine Schlange.
+Wie lange werden die Kinder das Trampolinspringen durchhalten?
+Wenigstens bei Regen sollte man Eiswagenfahrern das nervige Gebimmel verbieten.
+Lass uns mal kurz auf den Highscore gucken.
+Weil es keinen Fußballkurs für Mädchen gab, trainierte sie mit den Jungs.
+Nervös knöpft er sich das Hemd zu.
+Mit Mistgabeln bekämpften Bauern den Fesselballon, den Sie für ein Ungetüm hielten.
+Wer Ostern mit den Eiern spielt, hat Weihnachten die Bescherung!
+Gibt es denn niemanden mehr, der seine Kleidung trägt, bis sie kaputt ist?
+Hat das Gebäude entlang des Bahndamms kein einziges Fenster?
+Von den vierzig Mannschaften kommen nur sechzehn ins Achtelfinale.
+Ja fein gemacht, und nun noch das rechte Bein.
+Was stimmt nicht mit den Leuten?
+Natürlich darf ich das.
+Machen wir das jetzt generell so?
+Mit der flachen Hand schlug sich Siegfried an den Kopf.
+Dann hat sich das Feuer ganz schnell ausgebreitet.
+Aber das kann niemand mit Gewissheit sagen.
+Achte auf den Verkehr.
+Die unbefugte Beseitigung der Absperrung und das unbefugte Betreten der abgesperrten Räume ist verboten.
+Mit normalen Rührern gelingt das nicht.
+Für meine alten Knochen ist das nichts mehr.
+Nun spiel nicht den sterbenden Schwan.
+Bei manchen Fliegen löst bereits der Anblick eines Gittermusters den Fluchtreflex aus.
+Wie viele haben wir denn jetzt?
+Mein Geld habe ich auf den Bahamas geparkt.
+Früher war das Protokoll auch als Jabber bekannt.
+Wie viel hast du wieder beim Frisör ausgegeben?
+Und nun zeige ich Ihnen den Grund, weshalb wir diesen Firlefanz überhaupt veranstalten.
+Ob er Erfolg haben wird, steht in den Sternen.
+Ausbraten und grillen bedeuten im Allgemeinen das gleiche.
+Welche Erfahrungen prägen den Musikgeschmack eines Menschen?
+Ach Hasi, so klappt das nicht.
+Und das ist ihr Problem.
+Aus Puderzucker und Zitronensaft mischst du den Zuckerguss.
+Woher wissen Sie das alles?
+Wie ist das bei Apple?
+Der gütige Pfarrer nahm das Waisenkind unter seine Fittiche.
+Da wähle ich lieber gleich das Original.
+Ich denke, wir haben das Beste daraus gemacht.
+Aber der Wunsch nach Weiterentwicklung und Mehrwert für den Kunden war bestimmend.
+Was ich an München besonders mag, ist die Nähe zu den vielen Seen.
+Kreuzfahrtschiffe sind bei den Bewohnern des Hafenviertels unbeliebt.
+Ein richtiger Westmann läßt sein Gewehr niemals aus den Augen!
+Dann wird den ganzen Tag gefaulenzt und am Abend gehen wir feudal Essen.
+Gestatten Sie, dass ich das Fenster ein wenig aufmache?
+Geht es um den Bubenstreich mit den Reißzwecken?
+Hättest du am Abend ganz kurz Zeit, dass wir das Zertifikat einrichten können?
+Im September zweitausendachtzehn wurde Lawrence das Gesicht der Werbekampagne für ein neues Parfüm.
+Mein Trainer hat mir das Rauchen verboten.
+Wenn sie sich den Blödsinn oft genug gegenseitig erzählen, glauben sie irgendwann auch dran.
+Wer kauft denn ein Cabrio ohne Schiebedach?
+Ich war auf einem ihrer Konzerte und kann das bestätigen.
+Kann das noch warten?
+Die Hände auf den Rücken!
+Ich setze fünftausend auf den kleinen Dicken mit der Brille.
+Wie viele Aprikosen kommen auf den Tortenboden?
+Aber wir mussten auch schon einmal das ganze Auto ausräumen.
+Wie erklären Sie sich das Loch in der Eisfläche?
+Ein Schauder lief ihr kalt den Rücken runter.
+Handwerker, die Dreck hinterlassen, müssen den auch wieder entfernen.
+Wenn das Programm ohne Parameter aufgerufen wird, gibt es einen Hilfetext aus.
+In den braunen Schrank kommt nur ganz edles Geschirr.
+Überweise mir dann einfach das Geld.
+Wahlla, ich schwöre auf den Koran.
+Und wenn die anderen aus dem Fenster springen, springst du dann auch?
+Gestern wurde das neue Parlament gewählt.
+Man muss kein Forensiker sein, um zu erkennen, dass das eine Fälschung ist.
+Wie vielen Zöllnern hat die Schengen-Reform den Arbeitsplatz gekostet?
+Aber wie bricht man das Eis?
+Es kübelt schon den ganzen Tag.
+Die Wellenausbreitungsgeschwindigkeit ist viel höher als das Tempo des Mediums selbst.
+Und das Viertel würde lebenswerter werden.
+Bis dahin schaffen wir das!
+Ist das nicht nur die Hälfte von dem, was versprochen war?
+Ist das ein Kilopreis oder wird nach Anzahl abgerechnet?
+Nun, Sie haben es schon wieder nicht, aber trotzdem danke!
+Was soll denn pimpern bedeuten?
+Was juristische Tricksereien angeht, ist die Firma immer wieder ausgesprochen kreativ.
+Führe Herrn Zach mal in den Heizungskeller!
+Kann man das nicht etwas weniger technisch ausdrücken?
+Nur wenn er Blumen im Haar trägt.
+Haben sich Kameras in den vergangenen fünfzehn Jahren nicht weiterentwickelt?
+Ist das Licht am Ende des Tunnels womöglich eine Erinnerung an die eigene Geburt?
+Jeder macht das so, aber eigentlich ist es falsch.
+Schrittweise wird das deutsche Urheberrecht in ein Leistungsschutzrecht umgebaut.
+Manche Masochisten gehen am Wochenende gerne in den Zwinger-Club.
+Ich vermisse ihn seit gestern.
+Der Bund haftet für das der Finanzprokuratur zurechenbare Verhalten.
+Bitte, du hilfst mir bei den Aufgaben.
+Selbst wenn er andere anspringt, tut er das mit Recht.
+Daraufhin verlassen Sie automatisch das Spiel und kehren zu Ihrem Desktop zurück.
+Aber das wäre dann ja heute!
+Erfahrene Bastler können den Prozessor auch köpfen.
+Jemand hat auf den Bestätigungslink geklickt.
+Neben den brummenden Stromkasten setzen sich nur schwerhörige Leute.
+Durch den Dreck zieht sich eine Spur der Sauberkeit.
+Aus dieser Zeichnung ist das nicht ersichtlich.
+Ich bin zuversichtlich, dass wir beide das gemeinsam klären werden.
+Haben Sie den Stoff hier in dunkelblau?
+Wer kann den Satz mit den meisten Modalverben bilden?
+Dreh sofort das Radio leiser
+Ohne Zweifel gehörte dies zu den schönsten Erlebnissen.
+Sollte man verunglückten Motorradfahrern den Helm abnehmen?
+Ja sind denn schon wieder Ferien?
+Jeder hat das Recht, überall als rechtsfähig anerkannt zu werden.
+Deinen Stoffwechsel finde ich immer wieder beeindruckend.
+Ist dies teurer als das andere?
+Am Christbaum fehlt noch das Goldengelchen!
+Wolfsburg nimmt den Torhüter vom Eis und bringt den sechsten Feldspieler.
+Der verdunstende Speichel kühlt die Zunge und letztlich den Rest des Körpers ab.
+Im Beruf lässt er immer den harten Hund raushängen.
+Der Trainer hat uns mit den heutigen Sprints richtig hart rangenommen.
+Die Brücke war zu niedrig für den Schulbus.
+Ausgerechnet mir muss das passieren!
+Tunesien, Algerien und Marokko zählen zu den Maghreb-Staaten.
+Hat er den Verstand verloren?
+Mensch, ist das hier eine schlechte Netzabdeckung!
+Wie kann ich das Messer schärfen?
+Auffällig flach über den Wipfeln zieht der Falke seine Bahnen.
+Wann ist dann das vorläufige Endziel für eine funktionierende Trainingsmenge erreicht?
+Mit meinen Wurstfingern dürfte das schwer werden.
+Familien mit Zelt können jetzt nicht auf den Campingplatz.
+Und wenn das jetzt noch automatisch ginge, wäre das das i-Tüpfelchen.
+Kannst du mal bitte den Spannungsabfall rausbringen?
+In den letzten sieben Tagen wurden im Schnitt neuntausendeinhundertzwanzig Corona Neuinfektionen registriert.
+Und das will was heißen!
+Nun gilt es wieder neue Daten zu erfassen.
+[test]
+Beim Schnitzen bewegt man das Messer nie in Richtung eines anderen.
+Dann soll sie sofort wieder herkommen!
+Der Weg führt einmal um den Weiher herum.
+Im Labor wird das Sekret auf seine genaue Zusammensetzung untersucht.
+Ich gebe dir den Link zum Video.
+Such mir mal den dichtesten Hals-Nasen-Ohren-Arzt heraus!
+Ein Bauer düngt das Industriegebiet, um nach eigenen Angaben das Wirtschaftswachstum zu fördern.
+Leider hat er sich den Verstand komplett weggesoffen.
+Nicht für die Schule, sondern für das Leben lernen wir.
+Man lernt hier immer wieder etwas dazu.
+Man solle den Wunsch Nordkoreas nach einem Friedensvertrag ernst nehmen.
+Wir wissen, wer ihr seid!
+Ja, vor einigen Wochen gab es das kostenlos.
+Offenbar will sich das Land weiter von seinen Nachbarn abschotten.
+Ich hatte mal wieder Nasenbluten.
+Es soll ihn stärken, vielleicht wird er wieder grüner.
+Ein junger Mann mit Nerd-Brille leitet den Kanuverleih.
+Soll ich mir Zeit nehmen und den Orgasmus hinauszögern?
+Schneiden Sie mir auch das Haar, aber beeilen Sie sich, bitte, etwas.
+Vor allem im Hinblick auf das Prestige wäre eine erfolgreiche Mission gewinnbringend.
+Lass das sein!
+Marcus Sorg ist seit März zweitausendsechzehn sein zweiter Assistent.
+Cottbus gehört wahrscheinlich zu den Verlierern der Wende.
+Dies ist der perfekte Moment, die Karten auf den Tisch zu legen.
+In den sechziger Jahren demonstrierte das Volk für mehrlagiges Klopapier.
+Wo kämen wir hin, wenn das Thema in einer sachlichen Diskussion enden würde?
+Ich gehe dann mal auf den adäquaten Boiler.
+Und wie wir gleich sehen werden, ist das eben kein rein akademisches Problem.
+Das mit den Kindern sollte man sich wirklich gut überlegen.
+Die Feuerwehr war ausgerückt um den Keller leer zu pumpen.
+Eine weitere Milliarde wurde in den Sand gesetzt.
+Die Ratten in Washington verlassen das sinkende Schiff des abgewählten Präsidenten.
+Erfinden Sie das Rad nicht neu!
+Ich habe keine Zeit, ich komme lieber später wieder.
+Ihm wäre das zu müßig.
+Bevor man das kaputte Gerät entsorgt, sollte man wenigstens einen Blick ins Innere werfen.
+Ich kenne das Lied anders.
+Auf dem Titelblatt der zerknitterten Zeitung konnten sie das Bild sehen.
+Hast du das auch gehört?
+Ich kann mir schon vorstellen, wie das ablief.
+Sind das eure neuen Dienstwagen?
+Im Übrigen ist das Urheberrecht unübertragbar.
+Sie musste sich den Satz gleich ein paarmal anhören, um sich zu versichern.
+Was hat das eine mit dem anderen zu tun?
+Anscheinend ist das vielen hier nicht klar gewesen.
+Vor wem denn dann?
+Was pfeift der Schiri denn da?
+Mit einer alten Lore kann man in das ehemalige Bergwerk fahren.
+Können wir das zusammen machen?
+Was den zweiten Fall anbelangt, wusste er angeblich von nichts.
+Kann man hier denn nicht lüften?
+Und wenn du den Master bei ihm machst?
+Wieso passt das Teil nicht hinein?
+Da hat es jemand wieder nötig.
+Wer war denn noch alles dabei?
+Der Rauch aus dem Innenhof zog durch das Schlafzimmerfenster in die ganze Wohnung.
+Natürlich könnte ich das machen, aber warum sollte ich?
+Genügt der Strahler, um den Raum bis in die letzten Ecken auszuleuchten?
+Willst Du Dir den Tag versauen, musst Du in den Spiegel schauen.
+Und das nur, weil auf ihnen irgendwelche Fußballspieler abgebildet sind.
+Für den Monitor habe ich kein passendes Kabel mehr.
+Meditation ist wohltuend für den Geist.
+Ohne Kampfschrei macht das Kämpfen nur halb so viel Spaß.
+Seid ihr so eine Art Schlägertruppe für den guten Zweck?
+Bis zu welcher Geschwindigkeit bestehen Omnibusse den Elchtest?
+Du bist nicht das Maß aller Dinge.
+Hast du dran gedacht den Ofen auszuschalten?
+Bitte füllen Sie den Zeiterfassungsbogen rechtzeitig aus!
+Und da fiel es Marleen wie Schuppen von den Augen.
+Bei YouTube erreichte das Video über zehn Millionen Aufrufe.
+Und das fällt mir jetzt erst auf.
+Zur Stunde der Wahrheit wurde mehrheitlich den Lügnern geglaubt.
+Wie geht das Lied weiter?
+Wer keinen eigenen Musikgeschmack hat, orientiert sich an den Charts.
+Sie guckt einfach in ihre Noten statt auf den Dirigenten.
+Igitt, wie sieht denn der Duschvorleger schon wieder aus?
+Suchen Sie sich eine Zange aus, mit der ich Ihnen den Backenzahn ziehen soll!
+Fünftausend gibt es jetzt, weitere fünftausend bekommen Sie, wenn Sie den Job erledigt haben.
+Sollen wir das noch einmal kochen?
+Lass uns das Notwendige mit dem Angenehmen verbinden.
+Auf so eine Distanz ist das Schrotgewehr nutzlos.
+Manchmal lohnt es sich, die Augen zu schließen und das Gehör zu schärfen.
+Ist darin das Zeug, was er und sie vorhin geraucht hatten?
+Wessen Pappnase ist das hier?
+Dasselbe ist nicht das Gleiche.
+Da steht zwar ab achtzehn, aber eigentlich ist das Spiel ganz harmlos.
+Soll ich wieder beitreten?
+Professor Giebel ist erschüttert über die mangelnden Kenntnisse und das Desinteresse seiner Studenten.
+Wie willst du es denn haben?
+So würde ich das machen.
+Die Schriften erzählen von einer weiteren in den Fluten des Meeres versunkenen Stadt.
+Du hast nicht geweint, also zählt das nicht.
+Niemand wusste wo Fabian all das Geld her hatte.
+Außer dir findet das keiner witzig.
+Bratet euch ein Spiegelei und vergesst das Salz nicht.
+Das Programm soll das alte System ablösen.
+Gehen die jetzt auf den Spielplatz? Es ist doch Mittagessenszeit.
+Das wird schon wieder.
+Nachdem das bunte Laub herabgefallen ist, sehen fast alle Bäume kahl aus.
+Halt den Kopf über Wasser!
+Zeig denen mal, wie man das Netz aufbaut.
+Interkontinentalraketen fliegen den größten Teil ihrer Flugbahn rein ballistisch.
+Mit einer Boeing sieben-drei-sieben wäre das nicht passiert.
+Die Leute bei den Stadtwerken kennen kein hartes Brot, nur hartes Wasser.
+Kann ich das riskieren?
+Corinna ist gewissermaßen das Bindeglied zwischen den Familien.
+Bei ihrer Performance verzog die Solistin merkwürdig das Gesicht.
+Sie machte sich nichts aus den Vorwürfen und hielt an ihrem Konzept fest.
+Wenn zwei das Gleiche tun, ist es noch lange nicht dasselbe.
+Heißt das, wir sind auf uns allein gestellt?
+Wer baut denn solche Häuser?
+Und es ist eher eine Frage der Menge und Variabilität in den verfügbaren Daten.
+Geht dir das nicht auf den Geist?
+In diesen schweren Stunden sind unsere Gedanken bei den Gaffern der ersten Reihe.
+Und wo willst du dann den Wagen abstellen?
+Für Herrn Thormählen gibt es wieder nur eine Kinderportion.
+Das horizontale Gewerbe ist das älteste bis heute existierende.
+Jetzt höre sich das einmal einer an.
+Haben Sie ein Problem mit den Ohren, oder mehr so dazwischen?
+Viele Wissenschaftler gehören zu den Vielfliegern.
+Muss die sich immer so in den Vordergrund drängen?
+Wer den Angriff des Kampfhundes erträgt, wird hereingebeten.
+Wie dieses Lied von den Wise Guys beweist, hört sich beides schön an.
+Hätte man keine Luft in den Hohlkörpern, würde beim Leerpumpen kein Vakuum entstehen.
+Wer hätte gedacht, dass so viele Menschen den Parlamentariern nachplappern werden?
+Jetzt seid ihr gefragt.
+Lass uns das schnell durchziehen, bevor er Lunte riecht.
+Jeden Abend spielt sich das gleiche Drama ab.
+Ich habe den Autoführerschein mit siebzehn Jahren gemacht.
+Manche finden das Schild zur Umleitung wegweisend, andere abwegig.
+Er streckte den Arm aus, damit der Adler auf ihm landen konnte.
+Der wievielte Ex-Freund ist das jetzt?
+Wenn du da so mit deinem Handy sitzt, fällt das überhaupt nicht auf.
+Unglücklicherweise ist der Werkzeugkasten nass geworden und nun rostet das Metall.
+Das Wort, um das es geht, ist 'Urinsekt'.
+Deine Klamotten kannst du in den Kofferraum schmeißen.
+Bibi reitet wieder auf dem Besen.
+Bevor ihr alle eure Meinung äußert, lasst erst mal den Bestinformierten sprechen.
+Gehen wir zusammen auf den Spielplatz?
+Was ist das für ein Teil da auf der Fensterbank?
+Allem Anschein nach wird das Regelwerk mal so und mal so ausgelegt.
+Sie hat nur halb zugehört und sich dann über das Verstandene aufgeregt.
+Und natürlich wollten alle wissen, warum es den ganzen Tag so stinkt.
+Du sollst nicht immer den Teufel an die Wand malen!
+Sonst laufen sie Gefahr, nicht das Kind, sondern das Elternhaus zu bewerten.
+Auch hier ist wieder die Frage, wie Sie die Regeln auslegen.
+Hast du schon wieder von den blauen Pillen genascht?
+Und schon wieder habe ich alles vergessen.
+Wie ist das Barfußlaufen aus orthopädischer Sicht zu beurteilen?
+Frau Seiler wird das nicht lustig finden.
+Der Frosch gab ein witziges Geräusch von sich, so dass Nathan laut lachen musste.
+Aus einhundert Prozent Altpapier hergestellte Hefte tragen den Blauen Engel.
+Ihre Vorgängerin ist mit einer Kohlenmonoxid-Vergiftung in den Kamin gestürzt.
+Wer verliert, muss das Mädel mit einem Anmachspruch anmachen, den sich die anderen ausdenken.
+Dem Patienten sind die alltäglichen Abläufe in den Praxen nicht geläufig.
+Unachtsam stieß der Doktor gegen den Turm, welcher daraufhin umfiel.
+Melone ist genau das Richtige bei der Hitze.
+Aus welchem Turngau ist der denn entsprungen?
+Ich hatte von Anfang an den Eindruck, dass etwas mit ihm nicht stimmt.
+Zum Rauchen gehen Sie bitte auf den Balkon!
+Das alles geht ihm gehörig gegen den Strich.
+Unsere Küchenabfälle kommen nicht in die Biotonne sondern auf den Kompost.
+Nach einem Peitschenhieb setzte sich das Gespann in Bewegung.
+Wiederum wenn es besonders betont wird, dann wird Mal groß geschrieben.
+Wohin läuft sie denn?
+Wer hat den Alten?
+Das ist doch schon wieder nur Innovationstheater.
+Tja, war das jetzt eine intelligente Entscheidung oder nur zufällig richtig?
+Schon wieder oder immer noch?
+Erst ist mir das Herz in die Hose gerutscht.
+Heute habe ich den Originaltext kennengelernt.
+Heimat ist dort, wo das Leitungswasser schmeckt.
+Sie lobte ihren Lehrling in den höchsten Tönen.
+Warum sollen Kleinwohnungsmieter den Hausbau von anderen im Grünen finanzieren?
+Nur Paranoide hier in den Kommentaren...
+Während der Weltmeisterschaft heißt es wieder Fußball gucken und Bierchen zischen.
+Was soll denn auf dein Sandwich drauf?
+Wo soll das alles noch hinführen?
+Halt doch mal den Pluspol an den Minuspol.
+Was für ein Fest denn bitte schön?
+Wechsle bitte in den privaten Modus.
+Der Teller hat bei fast allen Mikrowellen den gleichen Durchmesser.
+Bratkartoffeln wären mal wieder sehr lecker.
+Ich werde auf das Angebot zurückkommen.
+Körperspannung ist das A und O.
+Wenn das so weiter geht, schlafe ich gleich ein.
+Du kannst den Brief direkt in den Müll schmeißen.
+Sein Symbol im Periodensystem der Elemente verdankt das Gold seiner lateinischen Bezeichnung, aurum.
+Wer tritt gegen wen an?
+Wenn Männer oben ohne baden dürfen, wieso sollen Frauen das nicht auch dürfen?
+Wir haben uns dagegen entschieden das Geschirr in der Waschmaschine zu waschen.
+Neben den Feuersteinen liegen viele Granite und Gneise am Strand.
+Sie kratzt mit den Fingernägeln an der Tafel.
+Ich kann nicht glauben, dass das schon wieder drei Jahre her ist.
+Auf ihren Instinkt vertrauend betraten die drei Tollkühnen das Minenfeld.
+Um die Hemmschwelle zu senken, entmenschlicht man den Feind durch gezielte Propaganda.
+Ich treffe gleich den ersten Kunden.
+Kennen Sie den?
+Kannst du mir den Link zur Zoomkonferenz geben?
+Journalisten haben das aufgedeckt, obwohl es eigentlich Aufgabe der Behörden gewesen wäre.
+Veranstalte bitte nicht wieder so ein Affentheater.
+Wann kommst du denn?
+Komisch, bei der Hinfahrt funktionierte das ohne Probleme!
+So weit ist das eigentlich gar nicht.
+Auf dem Weg von Linz nach Graz überquert man den Pyhrnpass.
+Wie soll morgen das Wetter in Berlin werden?
+Wahrscheinlich tritt er dann wieder diesem Kegelclub bei oder so.
+Nächste Woche werden wir täglich auf der Waage stehen und das Gewicht messen.
+Ich wünsche mir Paradies von den Toten Hosen und grüße damit meinen Pfarrer.
+Richten Sie sich auch nach den örtlichen Gegebenheiten.
+Habt ihr das auch gehört?
+Spielen die Hormone wieder verrückt?
+Und weil sonst keiner Kuchen wollte, habe ich den Erdbeerkuchen auch noch gegessen.
+Woran hast du das gemerkt?
+Es sieht immer so aus, als würde der Busfahrer das Lenkrad zu spät einschlagen.
+Anne fragte sich, wie sie aus dem Labyrinth an endlosen Fluren wieder herausfinden würde.
+Wen interessiert das schon?
+Eine Woche nach dem verheerenden Unfall ist die Wasserski-Anlage wieder in Betrieb.
+Ist das dein Lieblingspullover?
+Kannst du mir den Schlitten noch etwas tiefer legen?
+Vielleicht ist es aber auch nur das Ammoniak, das nach altem Fisch riecht.
+Kannst du das hier mal bitte ein bisschen auflockern?
+Ob den Erklärbär noch jemand kennt?
+Könnten Sie den Strom, den Sie täglich verbrauchen, durch Muskelkraft zu erzeugen?
+Ich bin wohl nicht Nerd genug, um den Witz zu verstehen.
+Vielleicht sollten wir uns mal vor Augen führen, was das eigentlich bedeutet.
+Du bist auch die Erste, die das geschafft hat.
+Ich muss schnell noch einen Brief abschicken, bevor das Porto schon wieder teurer wird.
+Was machst du denn da, so habe ich das nicht gewollt.
+Das bester aus den Siebzigern, Achzigern und Neunzigern.
+Man weiß nie hundertprozentig, ob man den anderen noch mal sieht.
+Werden Gedenktage eigentlich irgendwann auch wieder abgeschafft, wenn sie unwichtig werden?
+"Ach, tue ich das?", fragte sie geheuchelt und lächelte wissend.
+Du kannst das doch überhaupt nicht beurteilen!
+Sie eröffnet uns den Blick in eine einzigartige Fantasiewelt.
+Okay, Treffpunkt wieder hinter Hornbach?
+Lesen Sie den großen Praxistest von Barfußschuhen!
+Wollen Sie mich auf den Arm nehmen?
+Das Wort, um das es geht, ist 'Hoffensterchen'.
+Und nun haben wir den Salat.
+Bei "Tinder" klappt das bestimmt.
+In manchen Subkulturen ist das so üblich.
+Das Waschpulver kommt immer in das linke Fach.
+Besser als das vorherige ist es allemal.
+Sabine Meier unterrichtet das Fach Geschichte an einer Mittelschule.
+Alle gehen in den Garten. Nur nicht Wenke, sie hat keinen Spaten.
+Er reichte ihn, den gut verpackten, bereits zu den Verfahrensakten.
+Der fieselt das ganze Fleisch vom Knochen, wie ein Hund.
+Zweifellos gehört auch er zu den wichtigsten Persönlichkeiten des Jahrzehnts.
+Erwartet mich bei dem Fest wieder so eine konservative Spießer-Gesellschaft?
+Es ist schon wieder ziemlich spät geworden.
+Der Teufel scheißt immer auf den größten Haufen.
+An der Fachhochschule lehrte er das Programmieren.
+Ist es das wert?
+Insgesamt schenkte das Nashorn den Besuchern wenig Beachtung.
+Mit an Sicherheit grenzender Wahrscheinlichkeit kann sich das so zugetragen haben.
+Plastikverpackungen sollen wenn möglich vermieden werden.
+So lieb war mir das Kind.
+Brülle nicht so in das Mikrophon!
+Für das Musikgeschäft habe ich sowieso noch einen Gutschein.
+Ich will da sofort wieder rein!
+Angeblich liegen der Nerv fürs Sehen und der für den Niesreiz dicht nebeneinander.
+Bitte umgeht das Abkürzungsverbot nicht mit kreativer Zeichensetzung!
+Da kann man nur den Kopf schütteln.
+Ich tu das im Moment nämlich nicht mehr.
+Wenn man das Lied rückwärts hört, hört man eine versteckte Botschaft.
+Es schüttet schon den ganzen Tag wie aus Eimern.
+Wenn ich putze fällt es mir schwer den Staubsauger zu bewegen.
+Durch Erosion verschwinden die Bodenstrukturen nach ein paar Jahren wieder.
+Was hat er denn nun wieder?
+Er lupft den Ball über den Torwart.
+Jetzt geht das wieder los!
+Wie heißt noch mal das Bier, was so schön im Bauchnabel prickelt?
+Haben wir Zunder für das Lagerfeuer?
+Ich muss immer aufpassen, dass ich das nicht laut mitsinge.
+So absurd, dass es schon wieder geil ist.
+Um den Hühnerhaufen, den der Kantor um sich schart, beneide ich ihn nicht.
+Wenn zu viele Gäste gleichzeitig duschen, nehmen sie sich gegenseitig das Warmwasser weg.
+Es ist mal wieder keiner anwesend.
+Schreibst du dir das gerade auf?
+Bestimmt fällt es mir später wieder ein.
+Wo wollen die denn alle hin?
+Es war wirklich immer das Kabel.
+Wir sagen zu den Elsässern Waggis.
+Wenn du unbedingt den Bock zum Gärtner machen willst, tu dir keinen Zwang an!
+Interessant, wie du das faltest.
+In einer halben Stunde ist das Essen fertig.
+Prüfen Sie mal wieder Ihren Impfpass!
+Aber hier ist das ja ganz anders.
+Das Wort, um das es geht, ist 'Kreischorverband'.
+Ich habe keine Ahnung wie das funktioniert.
+Überweisen Sie das Geld noch heute!
+Fahren Sie den Wagen mal auf die Hebebühne!
+Was kann man denn sonst noch auf so eine Postkarte schreiben?
+Mir ist das hier alles zu hektisch.
+Aber sonst seid ihr alle fit?
+Wie zur Hölle soll das funktionieren?
+Schon eine gute Kühlung kann den Stromverbrauch von Halbleitern manchmal reduzieren.
+Die Kraft muss aus den Beinen kommen, nicht aus dem Rücken.
+Wer es selbst anbaut, kann das Gras zum Selbstkostenpreis beziehen.
+Schifffahrt enthält tatsächlich dreimal den Buchstaben F.
+Ist das eigentlich noch regelkonform?
+Daten sind das neue Öl.
+Mit Linux wäre das nicht passiert!
+Trennen Sie bitte sorgfältig den Müll.
+So abwegig ist das gar nicht.
+Sie haben das Richtmikrofon ausgiebig getestet.
+Groß war das Geschrei.
+Ab in den Stall!
+Jedes Kind hat Anspruch auf den Schutz und die Fürsorge.
+Natürlich ist das Glas halb voll. Wer will schon ein halb leeres Glas?
+Die Vorlesung ersetzt nicht das Selbststudium.
+Unkritisch werfen alle ein paar Euro in den Klingelbeutel.
+Muss das mit Ei oder Eigelb zubereitet werden?
+Von was für einer Sache redest du denn, Alter?
+Ernsthaft, so toll schmeckt das jetzt wirklich nicht.
+Mehl wird für das Backen von Brot und Keksen verwendet.
+In dem Sachgebiet G ist die Vollstreckung mit den Vollziehern von Bundesforderungen zusammengefasst.
+Warum ist das hier so dunkel?
+Ihr seid herzlich zum Richtfest eingeladen.
+Alte Namen werden irgendwann wieder hip.
+Klicke auf das Banner und erfahre mehr!
+Die näheren Bestimmungen über das Verfahren für das Volksbegehren werden durch Bundesgesetz getroffen.
+Dann können Sie sich bei der Aufsichtsbehörde bedanken, die Ihnen das aufgebrummt hat.
+In der Atmosphäre verglühen alle kleinen Teile, die auf den Planeten stürzen.
+Eigentlich gibt es keinen Grund für das Wort eigentlich.
+Riechen die Haie wirklich das Blut?
+Kaum kann das erste Kind laufen, ist auch schon das nächste unterwegs.
+Mittlerweile hat sich der Text in den Bildschirm eingebrannt.
+Das erste, das zweite und das dritte Wort in einer Reihe.
+Wer will das nicht?
+Und das so früh am Morgen!
+Von wem geht hier wohl das größere Risiko aus?
+Aus den Augen, aus dem Sinn.
+Oder drücken Sie den Reset-Knopf.
+Freddie machte sich auf den Heimweg.
+Wo bleibst du denn?
+Tut das Husten weh?
+Daraufhin verständigte Lieselotte den Platzwart.
+Du musst zwischen den Zeilen lesen.
+Hat man das schon mal gehört?
+Normales Holz kann das ja nicht sein.
+Funktioniert das denn?
+Das Shampoo verspricht das Haar zu beruhigen und Spliss vorzubeugen.
+Das Wort, um das es geht, ist 'Marschroniken'.
+Laber nicht, die rosa Haustiere machen das auch nicht!
+Senken Sie den Energieverbrauch!
+Nun geht es wieder los.
+Warnende Worte wurden schon in den achtziger Jahren überhört.
+Jetzt müssen wir den Schrank wieder zusammenbauen.
+Wer weiẞ das schon?
+Lass uns das mal ausschalten, bevor morgen schon die Batterie leer ist.
+Wolken haben einen bedeutenden Einfluss auf das Klima.
+Lass dich nicht wieder breitschlagen.
+Jetzt begriffen, oder kann man das auch noch schönreden?
+Ja wo gehn se, wo gehn se denn alle hin?
+Wie heißt der Bogenschütze mit den langen blonden Haaren?
+Schlagen Sie das Märchenbuch zu und kehren Sie zurück in die Realität!
+Ich verstehe das auch nur mit Untertiteln.
+Kannst du nicht wieder auf den Actionfilm zurückschalten?
+Die Krankenkassen haben den Chipmangel mit zu verschulden.
+Die resolute Dame kam schnell wieder zur Besinnung.
+Buchstabieren Sie das Wort einmal rückwärts!
+Ein Blick über den eigenen Tellerrand hinaus würde sich lohnen.
+Es erleichtert die Bereitstellung und den Empfang von Audio- und Videoinhalten erheblich.
+Ein Hörbuch hält sich exakt an den Text des Originals.
+Muss man denn wirklich gegen alles klagen?
+Um die Reinigung zu erleichtern, ist das Esszimmer komplett gefliest.
+Haben Sie denn keinen Hausarzt?
+Funktioniert der Fahrkarten Scanner denn?
+Gleich schwinge ich mich auf das Fahrrad und nehme den Hund mit.
+Damit der Hagelzucker nicht direkt wieder abfällt, gib etwas zerlassene Butter auf die Plätzchen.
+Wo ist denn jetzt der Haken?
+Deine Stimme klingt wie das Eichhörnchen aus dieser einen Zeichentrickserie.
+Müsste das jüngste Gericht nicht eher ältestes Gericht heißen?
+Das Messegelände Hannover ist das größte der Welt.
+Immer wieder sieht man im Innern ein paar Funken aufblitzen.
+Was tut man für den Pieks?
+Er reagiert empfindlich auf das Thema.
+Wer kann das schon von sich behaupten?
+In den letzten zwei Jahren entwickelte sie eine tiefe Faszination für die Gothic-Szene.
+Hilflos lag das Tier auf dem Rücken und zuckte spastisch mit den Gliedern.
+Michael scannte den qr-Code.
+Einer soll ihr sogar an den Busen gegrapscht haben.
+Und wenn das jetzt noch automatisch ginge, wäre es perfekt!
+Dabei liegt das Hauptaugenmerk auf der Beschaffung der Einzelteile.
+Wer hat den Mann mit dem Koks bestellt?
+Ohne Autovergleich versteht das doch niemand!
+Ach, schon wieder hormongeschwängerte Sätze der Notgeilheit.
+Wie lange braucht man nach einem Umzug, um sich wieder zu Hause zu fühlen?
+Den geringen Busfaktor sollte man nicht unter den Tisch fallen lassen.
+Sie erreichen diese Optionen über das Menü Grafikoptionen.
+Sie waren erst seit einer Woche verheiratet.
+Jetzt heißt es Klinken putzen, was das Zeug hält.
+Ich bin von der Politik enttäuscht und das muss ich jetzt an Ihnen auslassen.
+Wir warten schon seit Wochen auf den Auftrag.
+Wird es morgen auch wieder so heiß werden?
+Flachbandkabel behindern den Luftstrom zu sehr.
+Notfalls ruf den Schlüsseldienst.
+Wintersportler wissen das.
+Sie geht mit den neuen Medien unbedarft um, wie ein kleines Kind.
+Das Wort, um das es geht, ist 'Charme'.
+Stell dir das mal vor!
+Kaum jemand kann den drei baltischen Staaten sicher ihren jeweils korrekten Namen zuordnen.
+Zeig Mal den Pfandbon!
+Wenn Arschlöcher fliegen könnten, dann müßte das hier ein Flughafen sein.
+Ach, ich führe nur mal wieder ein therapeutisches Selbstgespräch.
+Ich weiß nicht ob ich so schnell wieder für ein Startup arbeiten will.
+Welches war das beste Jahrzehnt?
+Der Heilige Vater wandelte unsicheren Schrittes durch das Rotlichtviertel.
+Und jetzt das Ganze noch mal in umgekehrter Reihenfolge.
+Es sei denn, sie hat einen Fetisch für Pornobalken.
+Hat das was mit der Schwerkraft zu tun?
+Maximaler Realismus ist nicht immer das Ziel von Computergrafik.
+Er fänft das Knausern an.
+Wer ist denn jetzt schon wieder Konstantin?
+Sollten Sie Kabel zwischen den Räumen verlegen wollen, dürfen Sie dazu Wände durchbohren.
+Auch wenn’s den Kläger nicht ergötzt, geschrieben steht dies im Gesetz.
+Für das stets konstruktive Feedback möchte ich mich bei meinen Betreuern bedanken.
+Letzte Woche übergab ich den Fall dem Rechtsanwalt.
+Ich als Wählerin, finde das frech.
+Den Draht kann man hier so an den Haken tüdeln.
+Tendenziell würde ich Mittenwald den Vorzug geben.
+Ohne euch wäre all das nicht möglich gewesen.
+Was ist das für ein Körbchen?
+Okay, ich muss zugeben, dass ich nicht sicher bin, ob das stimmt.
+Wer weiss das schon?
+Wer sie jedoch einmal zu Gesicht bekommen hat, für den sind sie nie unsichtbar.
+Ich seufze und lege die künstliche Kauleiste wieder in den Karton.
+Nebenstrecken sind Zubringer zu den Hauptstrecken.
+Ich hoffe, du verstehst das.
+Guckt hier noch jemand das Dschungelcamp?
+Hast du den Vorhang bereits gewaschen?
+Wenn Technik etwas aus der Natur abkupfert, nennt man das Bionik.
+Seine Stimme ist ganz schön heiser, als ob er über den Durst getrunken hätte.
+Gib ihm den allerbesten Platz und lächle mit den Augen.
+In den Spind kann man genauso gut einen Einkaufschip einwerfen.
+Also hat sie sich den Oberschenkel und den Hals gebrochen?
+Fünf Jahre Updates für das "NitroPhone drei" und das "NitroPhone drei pro".
+Wer hat eigentlich den Krieg erfunden?
+Oh nein, jetzt ist das Glas kaputt.
+Willst du das nicht mal einsammeln und mitnehmen?
+Vetternwirtschaft und Korruption haben das Land gebeutelt.
+Sie öffnete den Wandschrank und wurde von einer Lawine aus Tupperware begraben.
+Ja toll, danke für den Ohrwurm!
+Zum Mittag gab es schon wieder Suppe.
+Carlo lehnte das Angebot ab ohne mit der Wimper zu zucken.
+Gegen den Mainstream zu sein, ist heutzutage Mainstream.
+Wer noch nie den ersten Stein geworfen hat, der werfe den zweiten Stein!
+Und liest er dir jeden Wunsch von den Lippen ab?
+Aber wieso hast du denn Gerd angeschrieben?
+Wir spielen die besten Hits der Siebziger, Achtziger und das Beste von heute!
+Genau für solche Diskussionen ist das Forum da.
+Ich will endlich wieder Zug fahren.
+Das Metronom gibt den Takt vor.
+Am Mittagstisch sitzt die ganze Familie zusammen und genießt das Essen.
+Gustav hatte an diesem Tag wieder kein Glück.
+Sie guckt wieder nicht auf ihr Handy.
+Da fiel es ihr wie Schuppen von den Augen.
+Wir legen Ihnen hier teilweise fiese Worte in den Mund.
+Entwicklungshilfe ist nicht so selbstlos, wie man auf den ersten Blick vielleicht glaubt.
+Wie konnte das passieren?
+Drei Jahre sind seit den brutalen Ausschreitungen vergangen.
+Wie lange muss man nach der Impfung warten, bis man wieder Blut spenden darf?
+Mit einer Hängematte würde das gehen.
+Entweder wir nehmen diese hier oder das war es mit uns.
+Mit einer Birne wäre das nicht passiert.
+Das wissen wir aus Gesprächen mit den Patienten.
+In der Ferne sieht man den Kühlturm des Steinkohlekraftwerks.
+Viele Menschen fragen sich, was denn nun besser sei.
+Die Banditen binden ihre Pferde an und betreten den Salon.
+Kannst du das nicht alleine?
+Die Spanne reicht vom kleinen Ballon für den Kindergeburtstag bis zum riesigen Fesselballon.
+Ich kann das auch.
+Wann rechnet man im Bogenmaß, wann stellt man den Taschenrechner auf Grad?
+So, ich bin wieder zurück.
+Ich hätte mir gleich denken können, dass das Mädel aus der Vorstadt kommt.
+Wo sind wir denn hier gelandet?
+Serafina war die erste, die den fehlenden Ziegelstein bemerkte.
+Aus virologischer Sicht wäre das aber nicht korrekt.
+Ohne Dachgepäckträger kriegen wir all das Gepäck nicht mit.
+So fett bin ich dann auch wieder nicht!
+Das Vakzin wird in den Staaten auch von Pfizer produziert.
+Also generiere ich Inhalte, die anschließend immer wieder abgerufen werden können.
+Ich habe den Fehler die ganze Zeit übersehen.
+Kam das bei dir auch von beiden Seiten gleichzeitig?
+Der Kapitalismus hat wieder zugeschlagen.
+Desinteressiert scrollte sie durch den Artikel.
+Reicht mal den Bolzenschneider zu mir durch!
+Werden die Maschinen den Menschen vollständig vom Planeten tilgen?
+Reißen Sie den unteren Teil an der perforierten Stelle ab.
+Um den Drucker in Betrieb zu nehmen muss Jenny nur noch den Druckertreiber installieren.
+Hier entstammte der Ingenieur mal wieder der Generation Hörgerät.
+Konzentrieren Sie sich auf den Rest.
+So habe ich das zumindest mitbekommen.
+Schwere Panzerung erhöht den Schutz, schränkt aber auch die Beweglichkeit ein.
+Genau dann, wenn es leichter ist als das Wasser, das es verdrängt.
+Mach den Docht aus!
+Was tun wir als Nächstes in den Milchaufschäumer?
+Jetzt gehts rund, sprach der Vogel und flog in den Ventilator.
+Holen Sie mir den Präsidenten!
+Für mich wäre das glatt ein Grund, zu wechseln.
+Ich bin gleich wieder da.
+Darf man das Hydrauliksystem auf den Kopf stellen?
+Aber sie muss Fassung bewahren, denn das ist ihr Beruf.
+Herr Eckel sollte den Ball lieber flach halten.
+Morgen steht bei den Touristen eine Safari durch ein Naturschutzgebiet auf dem Programm.
+Was kostet denn die?
+Kommen Sie bald wieder!
+Sie versteht es, Marvin um den Finger zu wickeln.
+Kann man das Fenster nicht auf Kipp machen?
+Ich mach das aber ohne, dass die es sehen
+Mediterranes Klima ist das Gegenteil davon.
+Putzen oder Säubern von Schadstellen ist bei den meisten Gemüsesorten notwendig.
+Leute mit Kinderwagen, Rollstuhl oder Gehbehinderung brauchen den Fahrstuhl wirklich.
+Sind Sie denn dafür oder mehr so dagegen?
+Habt ihr denn überhaupt schon Hunger?
+Gib mir meinen Becher wieder!
+Haltet den Dieb, der hat sein Messer im Rücken.
+Aber es verhindert das Anheften an der Membran.
+Niemand will den Barden singen hören.
+Wie kommt man denn zu einem halbjährigen Hausverbot im Discounter?
+Nicht, dass uns das Ding noch um die Ohren fliegt.
+Eine Niederlage in dieser Höhe spiegelt nicht den Spielverlauf wider.
+Der Postbote hat das Paket bei den Nachbarn abgegeben.
+Und wenn es sich gut anfühlt, dann solltest du es probieren, finde ich.
+Hoffentlich schafft er das.
+Und deshalb muss man sich immer wieder neue Tricks einfallen lassen.
+Anschließend wird das Fleisch durch den Fleischwolf gedreht und verpackt.
+Und das ist das Wichtigste.
+Gehst du kurz in den Aldi, oder fährst du bis zum Rewe?
+Dann liegt es wohl an den Genen.
+So aufgewühlt, wie das Bett heute ist, kann ich es unmöglich alleine lassen.
+So schlimm wäre es nun auch wieder nicht.
+Offenbar mag er es, wenn sie ihm den Bart krault.
+Beim Wiedereintritt in die Atmosphäre gilt das Gleiche.
+Keiner freut sich über Aktenstapel, aber es wird gegessen, was auf den Tisch kommt.
+Ist das diese Delta-Variante?
+Geldbeutel wieder verrutscht?
+Na, was haben Sie denn da?
+Nehmen wir den Fahrstuhl oder die Treppe?
+Sie schnappt sich eine Schere und schnippelt den Zipfel ab.
+Wie öffnet man das Batteriefach?
+Die Kanzlei wird von den beiden Anwältinnen geführt.
+Und wieder ist die Dreizehn daran schuld!
+Schon wieder kaputt!
+Es ist erst dann ein Tor, wenn das Ding drin ist.
+Das bezieht das dritte Geschlecht mit ein.
+Die Versandkosten sind fast so hoch wie der Preis für das Produkt.
+Ist das echt der einzige?
+Darf ich mich zu dir unter den Schirm gesellen?
+Auch das teuerste Modell ist nicht unkaputtbar.
+Wen muss man denn wählen, damit sich daran etwas ändert?
+Bei den Preisen können Sie nicht ernsthaft noch Trinkgeld erwarten!
+Und das liegt ausnahmsweise nicht an ausartender Bürokratie beim Amt.
+Rate mal, wozu ich wieder nicht gekommen bin.
+Alles, was man dort kaufen kann, ist auf den Massengeschmack ausgerichtet.
+Franziska mochte den von Anfang an nicht.
+Gibst du mir mal bitte das Salz?
+Wie soll man denn so seine Dienstreiseabrechnung machen?
+Kommt das nicht jeden Tag vor?
+Ist das Kaffee von Tschibo?
+Wenn er das hört, kriegt er sicher die Krise.
+Manche Nutzer klicken echt auf alles, was ihnen unter den Cursor kommt.
+Nimm doch mal das Handtuch aus dem Mund.
+Tino spielt in einer Band den Bass.
+Mal wieder sind die Experten gefragt.
+Wenn jemand im Weg steht, gehst du vor und kämpfst uns den Weg frei.
+Ich unterhalte mich mit einer Frau, die den Unfall aus nächster Nähe beobachtet hat.
+Mit unserem Rundum-Sorglos-Waffenset lässt sich das ändern.
+Normalerweise bildet die Bauchspeicheldrüse das Insulin.
+Wo denn?
+Ach, den Kindern ist das doch alles egal!
+Warum müssen ausgerechnet fünf Pubertierende das Zimmer neben uns haben?
+Die Mutter brachte das Kind zu Bett.
+Endlich liest mal wieder eine Frau vor!
+Senkt den Rundfunkbeitrag!
+Immer wieder bemerkenswert, wie viele Leute tatsächlich auf die Reklame klicken.
+Wie kriegt man den Dübel wieder aus der Wand?
+Kinderchen, was hier wieder los ist!
+Nun wohne ich schon seit sechs Jahren in Ilmenau.
+Wie ging das noch mal mit der Rettungsgasse?
+Tja, wenn das Wörtchen "wenn" nicht wäre...!
+Erst wenn man die Welt mit allen Sinnen wahrnimmt, ist die Immersion perfekt.
+Laß das!
+Kennst du den Carpenter Effekt?
+Dann wäre das Christentum nie in der Stadt angekommen.
+Es handelt sich um die größte Innovation seit der Erfindung des Mausrads.
+Was rieche ich denn da für einen Stoff?
+Vielleicht ist der Vorstand endlich auf den Trichter gekommen, dass es Murks ist.
+Wann das passieren wird, steht leider in den Sternen.
+Was sagt das Zeiteisen?
+Kannst du nicht auch mal den Müll rausbringen?
+Was, du hast das mit deiner Schulklasse gemacht?
+Beim Bund wurde es uns gleich wieder abgewöhnt.
+Doch wenn niemand guckt, werden sie ihn hinrichten.
+Können Sie das buchstabieren?
+Kein Wunder, du lässt ja auch den halben Tag den Kühlschrank offen stehen!
+Hast du das mit deinem Toaster gefilmt?
+Für mich hört sich das eher nach Marketing an.
+Der meint das gar nicht ernst.
+Astra das Bier oder Astra der Impfstoff?
+Ich habe seit eineinhalb Jahren die Stadt nicht verlassen.
+Mir ist das schon klar, daß Klammern nicht vorgelesen werden.
+Ein Möbelhaustransporter steht den ganzen Tag vor der Tür, obwohl keine Möbel bestellt wurden.
+Willst du die Pudelmütze oder den Hut?
+Ihr habt doch nicht etwa an den Kabeln gespart?
+Kannst du bitte das Licht anlassen?
+Hier, puzzle das einmal zusammen.
+Was war das denn?
+Auffällig viele Menschen aus der Ukraine luden sich in den letzten Wochen Ubuntu herunter.
+Sagen Sie den Zielort.
+Viele empfinden das Tempolimit als reine Schikane.
+Andrea glaubt, sie hätte das Internet kaputt gemacht.
+Hast du dir das Kennzeichen ausgesucht oder wurde es zugeteilt?
+Was ist denn heute nur los?
+Können wir das Lied von eben noch mal hören?
+Das noch kältere Blut aus den Extremitäten fließt in den Rumpf zurück.
+Hat schon jemand den Kunden gefragt, was er eigentlich möchte?
+Kannst du bitte den Frühstückstisch abräumen?
+Sie bekommt alles in den falschen Hals.
+Der Webbrowser ist gewissermaßen das Betriebssystem im Betriebssystem.
+Und wenn man die nicht hat?
+Hannah findet das in Ordnung.
+Singst du mir noch mal das Lied von gestern vor?
+Kommt die Dauerwelle wieder in Mode?
+Es hat einen Grund, dass Grillwürste nicht an den Enden aufplatzen.
+Kannst du das Dessert für mich an der Kasse vorbeischmuggeln?
+Wir laufen hier nur um den Pudding herum.
+Jetzt weiß keiner, wo das Original abgeblieben ist.
+In der Offensive ist das Team extraordinär gut besetzt.
+In den zehn Jahren Beziehung sind sie aneinander gewachsen und aneinandergewachsen.
+Wisst ihr eigentlich, was das bedeutet?
+Die Musik war zu laut für den Nachbarn.
+Wenn sie dort allein hinauf gekommen ist, muss sie auch selbst wieder herunter finden.
+Und das ist der Punkt, ab dem es gefährlich wird.
+Vom Daddeln hat er schon Schwielen an den Händen.
+Diebe sind des Nachts in den Schuppen eingebrochen.
+Monazit ist eines der wenigen Minerale die abweichende Atomradien in das Kristallgitter einbauen können.
+Man sieht einige Gebrauchsspuren, aber das Gerät ist noch okay.
+Dies ist das Waschprogramm für Hemden und Blusen.
+Es war der wärmste Sommer seit Beginn der Wetteraufzeichnungen.
+Wie in den guten, alten Zeiten!
+Dann müsst ihr sie später aber auch wieder abbauen.
+Aber das hatten wir doch alles abgesprochen!
+Die Telefonanlage streikte, daher war das Unternehmen für seine Kunden nicht erreichbar.
+So tankt man Kraft für den Alltag.
+Dann fahren sie mit dem Fahrrad wieder nach Hause.
+Nun versucht man im Hauruckverfahren, alles wieder gerade zu biegen.
+An sich gab es keinen Grund, ihnen das zu verbieten.
+Elina und Annina haben sich für den Gottesdienst einen Wettbewerb ausgedacht.
+Nur weil jemand paranoid ist, heißt das nicht, daß er verfolgt werden kann!
+Alle rüsten sich mit den effektivsten Waffen aus, die sie sich leisten können.
+Projekte verzögern sich immer wegen den Softwareentwicklern.
+Es sieht nicht gut aus für den Drittligisten.
+Warum hilft mir denn keiner?
+Was ist denn jetzt aus eurem Erste-Hilfe-Kurs geworden?
+Wenn das der Führer wüsste!
+Ob unter den gerissenen Schafen auch ein Lamm war, ist nicht Gegenstand der Untersuchungen.
+Hat das auch seine Richtigkeit?
+Wie lange muss man das perfekte Ei kochen?
+Vergiss nicht den Kassenbon einzustecken.
+Warte nicht auf den hundertprozentig perfekten Moment.
+Zum Glück ist es nicht so warm, dass ich den Ventilator bräuchte.
+Leoparden Lilly ist wieder da.
+Einmal ist immer das erste Mal.
+Direkt aus der Steilwand kam das Stück.
+Ihr seid aber spät dran.
+Mit Zylinder und Spazierstock verlässt Herr Bergmann das Haus.
+Gibt es Statistiken, die das belegen?
+Nicht schon wieder alle Regeln ändern!
+Das liegt daran, dass das Kabel ähnlich wie eine Antenne wirkt.
+Immer wieder ließ er sich wegen Kleinigkeiten von der Arbeit ablenken.
+Ich habe doch gesagt, dass das cringe ist.
+Jedermann hat das Recht auf Freiheit und Sicherheit.
+Dies wäre meine vierte Ehe und langsam habe ich das Heiraten satt.
+Die Weltmeere bedecken den Großteil der Erdoberfläche.
+Ich kann das Schnattern der Enten förmlich hören.
+Warum zweimal durchbraten, wenn es das auch fix und fertig im Supermarkt gibt?
+Axel Eduard Fischer ist seit neunzehnhundertachtundneunzig Mitglied des Deutschen Bundestages.
+Da fiel es mir wie Schuppen von den Augen.
+In der Schule legte man uns das kritische Denken nahe.
+Weißt du ob es Pia wieder besser geht?
+Die Belastung durch den Transitverkehr ist eine Zumutung.
+Wie wird das Wetter in Dargun?
+Außerdem sollte das überproportionale Leiden einheimischer Völker unter den Atomtests hervorgehoben werden.
+Wenn die Wähler das wüssten!
+Deine Tricks haben sich seit zehn Jahren nicht weiterentwickelt.
+Rücksichtslos blies die Tante den Qualm in den Kinderwagen.
+Kann sein dass die bewaffnet sind.
+Die Garderobe befindet sich im Eingangsbereich, gleich neben den Toiletten.
+Der Begriff Yuppie ist ein Akronym und steht für das englische young urban professional.
+Ich komme gerade nicht auf den Namen.
+Mann, war das eine Arbeit!
+Und das schon seit Ewigkeiten.
+Es ist immer bedauerlich, wenn der Preis das einzige Entscheidungskriterium ist.
+Oh, da habe ich wohl das Schild übersehen!
+Jetzt hat sie wieder einen cholerischen Anfall.
+Wann wird die Baustelle endlich weg und das Gebäude fertig sein?
+Für die Menschheit besteht wieder Hoffnung!
+Was soll denn eine transsexuelle Bi-Lesbe sein?
+Allen voran der ehemalige Juniorpartner zeigt sich machtgeil und möchte unbedingt wieder ins Kabinett.
+Wenn der Reiter nichts taugt, ist das Pferd schuld.
+Wo sind denn seine Frau und Kinder gerade?
+Nach der Nullnummer letztes Wochenende wollen die Fans endlich wieder Tore sehen.
+Ja, das müssen wir unbedingt mal wieder machen!
+Neunzehnhundertelf soll das gewesen sein?
+Buhnen sind meist senkrecht zur Küste in den Boden gerammte Holzpflockreihen.
+Ja, wer soll denn dabei Chorleiter spielen?
+Wenn man es kann, wäre das eine gute Idee?
+Daraufhin zog sie unverrichteter Dinge wieder ab.
+Wenn die Schadensanzeige auf hundert Prozent steigt, ist das Spiel zu Ende.
+Ich verspüre nicht das geringste Anzeichen von Reue.
+Jetzt soll ich schon wieder an so einer Bildungsmaßnahme teilnehmen.
+Was soll ich mit einem Sparbuch, auf das es keine Zinsen gibt?
+Ingolf hatte das Bild auf Instagram gepostet.
+Beehren Sie uns bald wieder!
+Die Discokugel für das Wohnzimmer wäre nicht nötig gewesen.
+Mich nervt diese Werbung bei den privaten Fernsehsendern.
+Was war denn gestern los mit dir?
+Frühlingsrollen waren das Lieblingsessen von Sibylle.
+Auf der anderen Seite geben sie anderen die Schuld an den Nachteilen.
+Ich streame meine Musik nur noch über das Internet.
+Nun macht er den Erklärbär.
+Setz den Wecker auf sechs Uhr dreißig.
+Papier deckt den Brunnen ab.
+Das treibt mich noch in den Wahnsinn!
+Ich brauch keinen Mittelfinger, ich kann das mit den Augen!
+Früher tat ich das auch, doch damit habe ich aufgehört.
+War das ein heftiger Schlag!
+Das ist nicht gut, es sei denn...
+Wer hingegen gegen den Strom schwimmt, der muss leben.
+Monika wollte sich sofort das neue Buch in der Buchhandlung besorgen.
+Und nun das Wetter.
+In unserer Kultur ist das normal.
+Was verschlüsselte E-Mails angeht, ist das gar nicht so einfach.
+Wer keine Weitsicht hat, hat am Ende das Nachsehen.
+Oh Mann, ist das warm hier!
+Tja, wenn das Wörtchen wenn nicht wäre!
+Wer ist denn "wir"?
+Aber inzwischen ist die Strecke wieder frei.
+Von schnellem Internet braucht man auf den Halligen wohl nicht zu träumen.
+Überleg mal, allein das erste Video dauert schon über fünf Minuten.
+Ich hoffe inständig, dass die Medien nicht wieder ein abstruses Zerrbild von uns zeichnen.
+Und das obwohl ich selbst zweimal drüber schaue, bevor ich es absende.
+Muss ich das jetzt irgendwie manuell anstoßen?
+Du weißt schon, dass das Koks für den Ofen ist, oder?
+Vor allem das Gas ist Schuld am unkontrollierten Zusammenstoß der Fliehkraft.
+Viele Abfalldeponien trüben das Bild einer heilen Welt.
+Neugierig betrachtete der kleine Junge den Müllbehälter.
+Der eine pustet das Gas in radialer Richtung, der andere axial.
+Lass das sein.
+Gestern ist es wieder spät geworden.
+Ist diese Adresse denn noch aktuell?
+Lotta hat den Eindruck, dass die schwierigsten Fälle immer bei ihr landen.
+Im Treppenhaus stolpert der Bewegungsmelder über den ungebetenen Gast.
+Manege frei für den dummen August!
+Was kann das nur gewesen sein, fragte sie sich.
+Anderenfalls könnte sie den Kürzeren ziehen.
+Mach das ordentlich!
+Veranschauliche den Variantenreichtum mit ein paar Bildern!
+Gegessen wird, was auf den Tisch kommt.
+Wie verstrahlt ist die denn?
+Pünktlich heißt nicht früh, sondern auf den Punkt genau.
+Wo soll das nur hinführen?
+Wer den Jürgen nicht ehrt, ist das Kornfeld nicht wert.
+Ihr seid doch die Spezialistinnen.
+Wurden diese Produkte denn verzollt?
+Irgendein Junkie denkt mal wieder, er könne fliegen.
+Mal eben auf eine Laterne klettern? Kein Problem für den jungen Mann!
+Für mich zählt nur das Original.
+Das Wort, um das es geht, ist 'Domorgel'.
+Tiefgründig blickte er in die Ferne, mit den Gedanken weit, weit weg.
+Die schönen Ecken des Internets sagen dass es in Ordnung ist, Dinge auszuprobieren.
+Aber dass so ein stumpfes Lied einen Nerv trifft, macht betroffen.
+Und das wollt ihr alles vorlesen?
+Ohne Alkohol kann man das doch nicht ertragen!
+So muss das.
+Ich nehme ein Bier und das Tagesgericht.
+Uns allen könnte es besser gehen, wenn ihr den Worten des Propheten folgt!
+Ich muss sagen, mir gefällt das alternative Ende besser.
+Da muss ich wohl in den sauren Apfel beißen.
+Ob das reicht, seine Vorbehalte auszuräumen?
+Wie funktioniert das mit dem Sätze überprüfen?
+Jeder hat das Recht auf die freie Entfaltung seiner Persönlichkeit
+Weil das Zeug hoch infektiös ist, wäre es das Beste, es einfach zu verbrennen.
+Ich habe das Spiel mit zwei Freunden in einer Nacht durchgesuchtet.
+Was den Strom gut leitet, ist meistens auch ein guter Wärmeleiter.
+So hatte er sich den Außendienst nicht vorgestellt, dachte er konsterniert.
+Doppelklicken Sie auf das World of Warcraft-Symbol.
+Und du hast das alles in einem Tag geschafft?
+Zu viele Köche verderben den Brei.
+Ich habe das Bett abgezogen.
+Was ist denn ein Gesslerhut?
+Nun muss Mohammed das Versäumnis von Alke ausbaden.
+Eine Stimme transportiert viel mehr Information als nur den gesprochenen Text.
+Sie ist völlig durch den Wind.
+Das war das Beste, was Eva jemals passiert war.
+Ich habe ein Gamepad an den Computer angeschlossen.
+Was ist denn jetzt kaputt?

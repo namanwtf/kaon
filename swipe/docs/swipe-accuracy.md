@@ -705,6 +705,13 @@ bar (`InputLogic.onSwipeWords` through `SuggestionProvider.swipePairs`, after th
 of a sentence, after an interjection of chat ("ok", "lol", "oh", "hey") or in a language other than English. then/than and
 affect/effect are for typed words only: their strokes differ.
 
+After 0.1.33, "Also in German and French" (`pairs_de_fr`, under it, on by default) does the same on German and French
+layouts for das/dass, den/denn, wen/wenn (the doubled letter) and la/là (the accent) by their own lists ("für das", "für
+wen", "dans la"; docs/AUTOCORRECT.md, "German and French"), never after a word joined to the one before by a hyphen
+("dit-il"). On synthetic strokes of Common Voice and treebank sentences (`PairsDeFrSwipeBench`, de_qwertz and fr_azerty,
+bundled model, with the context) it fixes 24 swipes on the German tune half and 6 on the test half ("für wen", "gegen wen"),
+breaks none, and changes nothing in French, where the context already puts "la" first after a preposition.
+
 People's strokes cannot show the gain: the FUTO sentences have their apostrophes taken out and almost no "we're" or "loose"
 (`RealTraceBench`, "now" against 0.1.30, phone letter area, bundled model, with the context; measured before the review below):
 

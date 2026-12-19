@@ -274,7 +274,22 @@ class SettingsRegistryTest {
         assertTrue("a lot" in context.getString(SettingsRegistry.byId("typing.light_grammar")!!.summary!!))
         // right under "Pick its or it's by the sentence", in this order
         assertEquals(typing.indexOf("typing.its_by_sentence") + 1, typing.indexOf("typing.pairs_by_sentence"), "$typing")
-        assertEquals(typing.indexOf("typing.pairs_by_sentence") + 1, typing.indexOf("typing.light_grammar"), "$typing")
+        assertEquals(typing.indexOf("typing.pairs_by_sentence") + 1, typing.indexOf("typing.pairs_de_fr"), "$typing")
+        assertEquals(typing.indexOf("typing.pairs_de_fr") + 1, typing.indexOf("typing.light_grammar"), "$typing")
+    }
+
+    @Test
+    fun theGermanAndFrenchPairsSwitchIsATypingSwitchRightAfterThePairs() {
+        val e = assertNotNull(SettingsRegistry.byId("typing.pairs_de_fr"), "typing.pairs_de_fr is gone from the registry")
+        assertEquals(KaonPrefs.Keys.PAIRS_DE_FR, e.prefKey)
+        assertEquals(Route.TYPING, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("0.1.33" in summary, "the description says what off does: $summary")
+        assertTrue("spell checker" in summary, "and that the spell checker follows it: $summary")
+        assertTrue("quant à" in summary && "für das" in summary, "and gives examples of both languages: $summary")
+        val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
+        assertEquals(typing.indexOf("typing.pairs_by_sentence") + 1, typing.indexOf("typing.pairs_de_fr"), "$typing")
     }
 
     // ---- the registry files ----

@@ -111,8 +111,11 @@ interface SpellLexicons {
     fun sentenceChecks(): SentenceChecks = SentenceChecks.NONE
 }
 
-/** The sentence checks the spell checker makes ([SentenceCheck]): the pairs by the sentence, the light grammar. */
-data class SentenceChecks(val pairs: Boolean, val grammar: Boolean) {
+/**
+ * The sentence checks the spell checker makes ([SentenceCheck]): the pairs by the sentence, the light grammar, and with
+ * [deFr] ("Also in German and French", only with [pairs]) the pairs of German and French text.
+ */
+data class SentenceChecks(val pairs: Boolean, val grammar: Boolean, val deFr: Boolean = false) {
     val any: Boolean get() = pairs || grammar
 
     companion object {
@@ -258,14 +261,17 @@ class KaonSpellChecker(
         text: String, tokens: List<SpellToken>, placed: List<Placed>, session: String?, enabled: List<String>, checks: SentenceChecks,
     ): List<Placed> {
         val plan = SpellLanguages.plan(session, LATIN, enabled) ?: return placed
-        if (!PredictionApplies.english(plan.main)) return placed
+        val english = PredictionApplies.english(plan.main)
+        // German and French text: the pairs by their own lists, with "Also in German and French" (no grammar rules)
+        val more = !english && checks.pairs && checks.deFr && PredictionApplies.more(plan.main)
+        if (!english && !more) return placed
         val lexicon = lexicons.lexicon(plan) ?: return placed
         val words = ArrayList<SentenceCheck.Word>(tokens.size)
         for ((i, t) in tokens.withIndex()) {
             val joined = i > 0 && t.start > tokens[i - 1].end && (tokens[i - 1].end until t.start).all { text[it] == ' ' }
             words += SentenceCheck.Word(t.text, t.start, t.end, joined)
         }
-        val found = SentenceCheck.check(text, words, lexicon::isDictionaryWord, checks.pairs, checks.grammar)
+        val found = if (more) SentenceCheck.checkPairs(text, words, plan.main) else SentenceCheck.check(text, words, lexicon::isDictionaryWord, checks.pairs, checks.grammar)
         if (found.isEmpty()) return placed
         val out = ArrayList<Placed>(placed.size)
         var k = 0
@@ -311,5 +317,6 @@ class KaonSpellChecker(
     /** The languages the sentence checks are for. */
     private object PredictionApplies {
         fun english(language: String): Boolean = io.github.namanwtf.kaon.prediction.ContextPairs.applies(language)
+        fun more(language: String): Boolean = io.github.namanwtf.kaon.prediction.ContextPairs.appliesMore(language)
     }
 }

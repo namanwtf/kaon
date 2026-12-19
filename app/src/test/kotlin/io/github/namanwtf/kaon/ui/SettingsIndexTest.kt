@@ -209,6 +209,10 @@ class SettingsSearchScenarioTest {
             assertEquals("typing.light_grammar", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
         }
         assertTrue(index().search("grammar").any { it.item.id == "typing.light_grammar" }, titles("grammar").toString())
+        // the German and French pairs
+        for (q in listOf("das or dass", "a or à", "son or sont", "seid or seit", "french", "german")) {
+            assertEquals("typing.pairs_de_fr", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
         // the words that found its or it's before still find it first
         assertEquals("typing.its_by_sentence", index().search("its or it's").firstOrNull()?.item?.id, titles("its or it's").toString())
         assertEquals("typing.fix_apostrophes", index().search("apostrophe").firstOrNull()?.item?.id, titles("apostrophe").toString())

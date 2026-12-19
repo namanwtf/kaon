@@ -281,6 +281,89 @@ no swipe of either split can change now (not re-run); decode time the same (p95 
 other word or without its apostrophe): what a space puts in is the same as 0.1.30 for every word, and the word meant is in
 the middle slot for 53 of 58 such mistakes against 37 in 0.1.30 (tune), 48 of 54 against 34 (test) and 50 of 64 against 17 (corpora): the gain is then/than, lose/loose and affect/effect, as 0.1.30 already offered the apostrophe twins first.
 
+### German and French (after 0.1.33)
+
+Settings, Typing, *Also in German and French* (`pairs_de_fr`, on by default, right under *Fix it's/its-like pairs by the
+sentence* and dimmed while that is off; off is exactly 0.1.33 on German and French layouts and for German and French text in
+the spell checker). The same rule as above, on German and French layouts, with lists of their own (`ContextPairs.PAIRS_DE`,
+`PAIRS_FR`); English layouts never read the switch and are unchanged (`PairsOffGoldenTest`, `SpellSentencesOffGoldenTest`).
+
+| pair | the first is asked for after | the second is asked for after |
+|---|---|---|
+| das / dass | für, in, gegen, zwischen, hinter, neben | (never) |
+| den / denn | für, in, gegen, zwischen, hinter, neben, von, bei, seit, ohne | (never) |
+| wen / wenn | für, gegen | selbst, außer, insbesondere |
+| seid / seit | (never) | schon, bereits, erst, ist, sind, bin, war, wird, wurde, nur, existiert, lebt, gehört |
+| wieder / wider | schon, immer, mal, nie, endlich, gleich, bald, sofort | (never) |
+| a / à | il, on, y, n'y, qu'il, qu'on, qu'elle | quant, face, situé(e)(s) |
+| son / sont | de, dans, à, sur, pour, avec, par, sous, pendant, chez, sans, entre, malgré, selon, depuis, durant, parmi | ils, elles, qu'ils, qu'elles, ne, se, y |
+| on / ont | si | ils, elles, qu'ils, qu'elles, y, en, les |
+| et / est | (never) | il, on, qu'il, qu'on, y, en, quel, quelle |
+| ce / se | dans, sur, avec, pendant, voilà | il, on, ils, qu'il, qu'on, qu'ils, ne |
+| la / là | à, dans, sur, pour, avec, sous, contre, chez, sans, entre, malgré, selon, parmi, durant | (never) |
+| quelle / qu'elle | de, dans, à, sur, avec, par, n'importe | parce, ce |
+| peu / peut | un, très, trop, si, quelque, à, qu'un | il, on, qu'il, qu'on, ne, se |
+| ma / m'a, ta / t'a | the prepositions of son | il, on, qu'il, qu'on, ne |
+
+How they were chosen: on Mozilla Common Voice sentences (CC0) and Universal Dependencies treebanks (German GSD, PUD; French
+GSD, ParisStories, Rhapsodie, PUD, Sequoia; CC BY-SA 4.0), all written as they should be, split once into a tune half (read
+while choosing; 33405 German, 64869 French sentences) and a test half (only reported; 22631 and 54712), each also read with
+its commas taken out, as chat is written (`tools/bench/make_pairs_sample.py`). A word stays on a list only if, on the tune
+half, it never asks for the wrong word with or without commas, and if no right sentence comes to mind where it fits both
+words: "à un moment ou à un autre" (so no ou/où at all), "telle quelle", "il m'a dit quelle heure", "avant quelle date",
+"ce son", "à qui son père", "en son temps", "le pour et le contre sont", "ces vers sont beaux", "quand ont eu lieu",
+"ils sont arrivés puis ont mangé", "elle et moi", "ça et là", "où et quand", "pour elle ce cadeau", "tout ça ce matin",
+"le petit peut venir", "ce peu de temps", "qui peu à peu", "sa grâce a", "tout être né a droit", "ce qui commence a une fin";
+"Ach so das", "ich glaube das nicht", "geht damit um dass", "sieht gut aus denn", "Was den Preis angeht", "aber wen
+interessiert das", "als wen?", "ohne Wenn und Aber", "der ihr seit 1991 angehört", "das seid ihr"
+(pinned in `ContextPairsDeFrTest`). Also dropped: Sie / sie (the word before cannot tell the polite form from "she" or
+"they"), ob (no word it is mixed up with that the word before can tell), war / wahr ("dass er es nicht war"), ces / ses
+and sa / ça (both follow the same words), and end- / ent- ("endgültig", "Entscheidung"): one spelling is no word, so the
+dictionary already corrects it. Never after a word joined to the one before by a hyphen ("dit-il à", "va-t-on à": the
+subject after its verb), and never for a word in capitals after a word ("On Et tous").
+
+Results (`ContextPairsDeFrBench`, full halves; fixes / wrong / missed for every pair word right after a word, both words of a
+pair together; a fix is the word the rule asks for being the one written, so the other word typed or swiped there is put
+right):
+
+| pair | tune | test | test, no commas |
+|---|---|---|---|
+| das / dass | 180 / 0 / 2707 | 69 / 0 / 1766 | 69 / 0 / 2601 |
+| den / denn | 1202 / 0 / 2551 | 419 / 0 / 1403 | 419 / 0 / 1498 |
+| wen / wenn | 11 / 0 / 69 | 5 / 0 / 81 | 5 / 0 / 326 |
+| seid / seit | 82 / 0 / 152 | 27 / 0 / 71 | 28 / 0 / 73 |
+| wieder / wider | 198 / 0 / 386 | 194 / 1* / 282 | 194 / 1* / 284 |
+| a / à | 1731 / 1* / 10664 | 1179 / 0 / 6271 | 1179 / 0 / 6730 |
+| son / sont | 1555 / 1* / 2593 | 933 / 0 / 1576 | 934 / 0 / 1659 |
+| on / ont | 201 / 0 / 1286 | 166 / 0 / 863 | 166 / 0 / 1473 |
+| et / est | 1204 / 0 / 13903 | 789 / 0 / 7493 | 789 / 0 / 8906 |
+| ce / se | 1099 / 0 / 4911 | 882 / 0 / 3846 | 883 / 0 / 4285 |
+| la / là | 3981 / 1* / 11339 | 2143 / 2* / 7192 | 2144 / 2* / 7903 |
+| quelle / qu'elle | 88 / 0 / 326 | 72 / 0 / 235 | 72 / 0 / 270 |
+| peu / peut | 814 / 0 / 496 | 673 / 0 / 328 | 673 / 0 / 346 |
+| ma / m'a | 291 / 0 / 365 | 300 / 0 / 400 | 300 / 0 / 505 |
+| ta / t'a | 91 / 0 / 121 | 110 / 0 / 130 | 110 / 0 / 136 |
+
+\* Each of these is a mistake in the source text that the rule puts right: "ich wundere mich immer wider", "il n'y à",
+"encastré dans sont emplacement", "pareil à là mer", "soufflant sur là mer", "Sous là tragique horreur". The only other
+change on any half is one spoken disfluency in the tune half without commas ("qu'on et puis", Rhapsodie). The repository
+carries 800 Common Voice sentences of each half (`bench/pairs_de.txt`, `bench/pairs_fr.txt`); their test parts must stay at
+0 wrong (`ContextPairsDeFrBench.sampleHasNoWrongChange`).
+
+What it does is what the English rule does: a swipe of a pair whose words a stroke cannot tell apart (das/dass, den/denn,
+wen/wenn by the doubled letter, la/là by the accent; quelle/qu'elle, ma/m'a and ta/t'a by the apostrophe, though the French
+dictionary has no elided forms for the decoder to find) goes in as the word asked for, with the other next on the strip
+(remembered as a fix, so a swap back is not done again); a typed word is never replaced, the word asked for is offered first
+in the middle slot ("il ma" offers "m'a", "parce quelle" offers "qu'elle"), and a slip the bar would correct into one word
+of a pair is corrected into the one asked for. The spell checker marks the other word in German and French text as a
+grammar mistake (Android 12 and later), by the word right before only. Synthetic swipes (`PairsDeFrSwipeBench`, bundled
+model, de_qwertz and fr_azerty, the sentence context of 0.1.33, six strokes per word): on the full halves, every swipe of
+such a word right after a word of the lists, German tune 98.3 to 98.6 % top-1 (24 fixed, none broken), test 98.6 to 98.8 %
+(6 / 0, all "für wen", "gegen wen" that went in as "wenn"); French nothing changed (95.6 and 92.2 %: after a preposition
+the context already puts "la" first). On the repository's sample, every swipe of a pair word, German test 88.5 to 88.6 %
+(6 / 0), the rest unchanged. The sentence context already picks most of
+these words right, so the gain for swipes is small; for typing it is the middle slot, and for the spell checker the marks.
+
 ### Light grammar (after 0.1.30)
 
 Settings, Typing, *Light grammar fixes* (`light_grammar`, on by default; off is exactly 0.1.30), English layouts only
@@ -429,6 +512,11 @@ three).
   put in, so "a apple" and "the the" are only marked by the spell checker, and only on Android 12 and later. People's strokes
   (FUTO) hold almost no contractions, so the swipe gain is measured on synthetic strokes of hand-written and repository
   sentences; to/too, your/you're and their/there are not judged while typing.
+* The German and French pairs speak only after the words of their lists, so they leave most pair words alone (the "missed"
+  column of "German and French"): das/dass and den/denn are only ever put back to the article, and "dass" after a verb
+  ("ich glaube das") is never judged, as "das" fits there too. Their lists were chosen on written text (Common Voice,
+  treebanks); chat was only imitated by taking the commas out. The French dictionary has no elided forms (m'a, t'a,
+  qu'elle), so a swipe never offers them and only the bar and the spell checker do.
 
 ## What to check on a real phone
 

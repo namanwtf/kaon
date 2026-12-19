@@ -148,6 +148,13 @@ class InputLogic(
         var lightGrammar = false
 
         /**
+         * "Also in German and French" (`KaonPrefs.Keys.PAIRS_DE_FR`), read with [pairsBySentence]: the same on German and French
+         * layouts, by their own lists ("il a", "quant à", "ils sont", "für das", "schon seit"). Off gives the behaviour of
+         * 0.1.33 on those layouts; English layouts never read it.
+         */
+        var pairsDeFr = false
+
+        /**
          * On "Hindi (Latin to Devanagari)" ([Transliteration]) only: a space writes the Devanagari word of the Latin word typed
          * (`KaonPrefs.Keys.TRANSLIT_SPACE`), in place of [autoCorrect], which the layout does not read. Off: the Latin word stays
          * as typed and the Devanagari words are on the strip to tap. Every other layout ignores it.
@@ -300,6 +307,9 @@ class InputLogic(
      * mark), for "Pick its or it's by the sentence"; read with [previousWordsCache] and valid while it is.
      */
     private var adjacentWordCache: String? = null
+
+    /** [adjacentWordCache] is joined to the word before it by a hyphen ([adjacentGlued]); read only with "Also in German and French". */
+    private var adjacentGluedCache = false
 
     /** The words before the caret as the last suggestion refresh read them, with no word being typed, and where the caret was. */
     private var contextWords: List<String>? = null
@@ -881,7 +891,8 @@ class InputLogic(
             // "Fix it's/its-like pairs by the sentence": "were" after "I think" goes in as "we're", the decoder's choice on the strip
             val paired = if (config.pairsBySentence && !Transliteration.isLayout(languageId)) {
                 val sentence = if (config.mixLanguages) TextUtil.previousWords(wide, 0, MIX_CONTEXT_WORDS, cutAtStart = wide.length > WORD_LOOKBACK) else emptyList()
-                provider.swipePairs(ordered, adjacentWord(before), languageId, sentence, config.mixLanguages).ifEmpty { ordered }
+                val glued = config.pairsDeFr && adjacentGlued(before)
+                provider.swipePairs(ordered, adjacentWord(before), languageId, sentence, config.mixLanguages, config.pairsDeFr, glued).ifEmpty { ordered }
             } else {
                 ordered
             }
@@ -954,6 +965,18 @@ class InputLogic(
         while (end > 0 && (before[end - 1] == ' ' || before[end - 1] == '\u00A0')) end--
         if (end == 0 || !Character.isLetter(before[end - 1])) return null
         return TextUtil.previousWords(before.subSequence(0, end), 0, 1).lastOrNull()
+    }
+
+    /**
+     * True if the word [adjacentWord] finds in [before] is joined to the word before it by a hyphen ("dit-il ", "va-t-on "): its
+     * subject comes after its verb, so no word of the German and French pairs is asked for after it.
+     */
+    private fun adjacentGlued(before: CharSequence): Boolean {
+        val word = adjacentWord(before) ?: return false
+        var end = before.length
+        while (end > 0 && (before[end - 1] == ' ' || before[end - 1] == '\u00A0')) end--
+        val start = end - word.length
+        return start > 0 && (before[start - 1] == '-' || before[start - 1] == '\u2010')
     }
 
     /** True if [text] is the "a lot" that "Light grammar fixes" puts in for "alot" (only with the setting on). */
@@ -2200,6 +2223,7 @@ class InputLogic(
         // the words before the one being typed do not change while it grows: ask the field once per word
         var previous = previousWordsCache?.takeIf { typed.isNotEmpty() }
         var adjacent = adjacentWordCache
+        var glued = adjacentGluedCache
         var before: CharSequence? = null
         if (previous == null) {
             // (one character more with the mix: if the field has more than [WORD_LOOKBACK] characters before the cursor, the
@@ -2216,6 +2240,7 @@ class InputLogic(
             }
             // the same word before as a swipe reads: none after a comma, a full stop or any other mark ("Come on, itz")
             adjacent = if (byWordBefore()) adjacentWord(before.subSequence(0, (before.length - typed.length).coerceAtLeast(0))) else null
+            glued = config.pairsBySentence && config.pairsDeFr && adjacentGlued(before.subSequence(0, (before.length - typed.length).coerceAtLeast(0)))
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
@@ -2223,6 +2248,7 @@ class InputLogic(
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
         adjacentWordCache = if (typed.isNotEmpty()) adjacent else null
+        adjacentGluedCache = typed.isNotEmpty() && glued
         if (typed.isEmpty() && keepSwipeContext) {
             contextWords = previous
             contextAt = if (ed.expectedSelection(probe) && probe[0] == probe[1]) probe[0] else -1
@@ -2250,6 +2276,8 @@ class InputLogic(
             adjacentWord = if (byWordBefore()) adjacent else null,
             pairsBySentence = config.pairsBySentence,
             lightGrammar = config.lightGrammar,
+            pairsDeFr = config.pairsDeFr,
+            adjacentGlued = glued,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
