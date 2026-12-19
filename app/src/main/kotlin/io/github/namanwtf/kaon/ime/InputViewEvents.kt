@@ -57,4 +57,25 @@ internal object InputViewEvents {
 
     @Synchronized
     fun recentTouches(): String = touches.joinToString("\n")
+
+    private val states = ArrayDeque<String>()
+
+    /**
+     * What the keyboard did about the bar ("dictionary load queued", "bar given 3 words", "emoji panel open"): counts and
+     * states only, never a word. Printed with [recentTouches]; nothing is built or kept in other builds.
+     */
+    inline fun state(what: () -> String) {
+        if (!BuildConfig.DEBUG) return
+        addState(what())
+    }
+
+    @PublishedApi
+    @Synchronized
+    internal fun addState(line: String) {
+        states.addLast("${SystemClock.uptimeMillis()} $line")
+        while (states.size > TOUCHES_KEPT) states.removeFirst()
+    }
+
+    @Synchronized
+    fun recentStates(): String = states.joinToString("\n")
 }

@@ -4,10 +4,12 @@ import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.text.InputType
+import android.view.KeyEvent
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
+import io.github.namanwtf.kaon.ime.InputViewEvents
 
 /**
  * Debug builds only (this file lives in src/debug and never ships): one focused text field that asks for the keyboard,
@@ -24,6 +26,12 @@ class EditorTestActivity : Activity() {
         val field = EditText(this)
         field.contentDescription = FIELD_DESCRIPTION
         field.inputType = intent.getIntExtra(EXTRA_INPUT_TYPE, InputType.TYPE_CLASS_TEXT)
+        // for the tests' failure messages: which key events the field was given (a key event, unlike committed text, is
+        // dropped by the system when the window does not have the focus)
+        field.setOnKeyListener { _, code, e ->
+            InputViewEvents.state { "test field got ${KeyEvent.keyCodeToString(code)} ${if (e.action == KeyEvent.ACTION_DOWN) "down" else "up"}" }
+            false
+        }
         editor = field
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -35,6 +43,7 @@ class EditorTestActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        InputViewEvents.state { "test field's window ${if (hasFocus) "has" else "lost"} the focus" }
         if (hasFocus) showKeyboard()
     }
 

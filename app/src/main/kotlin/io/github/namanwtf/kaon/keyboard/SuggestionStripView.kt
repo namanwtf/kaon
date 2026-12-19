@@ -24,6 +24,7 @@ import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.dictation.DictationPhase
 import io.github.namanwtf.kaon.ime.Candidate
 import io.github.namanwtf.kaon.ime.CandidateKind
+import io.github.namanwtf.kaon.ime.InputViewEvents
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
 
@@ -728,6 +729,7 @@ class SuggestionStripView(context: Context) : View(context) {
     var autofillShown = false
         set(value) {
             if (field == value) return
+            InputViewEvents.state { "bar: autofill chips ${if (value) "shown" else "gone"}" }
             field = value
             candidates = if (value) emptyList() else given
             pressedSlot = -1

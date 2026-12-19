@@ -282,7 +282,7 @@ jobs:
   # fresh emulators, to catch "scenario 2: the app process is gone" with the new explanation in the log.
   hunt-16k:
     name: Hunt 16 KB (${{ matrix.shard }})
-    if: ${{ inputs.hunt }}
+    if: ${{ inputs.hunt == '1' || inputs.hunt == '16k' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -328,7 +328,7 @@ jobs:
   # and again warm, on eight fresh emulators, with the device context printed for every failure.
   hunt-instrumented:
     name: Hunt instrumented (${{ matrix.shard }})
-    if: ${{ inputs.hunt }}
+    if: ${{ inputs.hunt == '1' || inputs.hunt == 'instrumented' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

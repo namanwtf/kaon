@@ -369,6 +369,7 @@ class InputConnectionEditor(
     }
 
     private fun sendKey(code: Int, meta: Int = 0) {
+        InputViewEvents.state { "key event sent: ${KeyEvent.keyCodeToString(code)}" }
         val now = System.currentTimeMillis()
         ic.sendKeyEvent(softKeyEvent(now, KeyEvent.ACTION_DOWN, code, meta))
         ic.sendKeyEvent(softKeyEvent(now, KeyEvent.ACTION_UP, code, meta))

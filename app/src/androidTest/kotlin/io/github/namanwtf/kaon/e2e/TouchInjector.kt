@@ -103,8 +103,9 @@ class TouchInjector(private val automation: UiAutomation) {
         private const val KEPT = 48
         private val injected = ArrayDeque<String>()
 
+        /** Adds [line] to [recent] (the robot notes where it measured the keyboard). */
         @Synchronized
-        private fun note(line: String) {
+        fun note(line: String) {
             injected.addLast("${SystemClock.uptimeMillis()} $line")
             while (injected.size > KEPT) injected.removeFirst()
         }

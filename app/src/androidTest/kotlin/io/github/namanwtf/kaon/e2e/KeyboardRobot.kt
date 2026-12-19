@@ -86,6 +86,7 @@ class KeyboardRobot(
         }
         // the first frames after the window appears are where auto-capitalisation and the layout settle
         Waits.frames(2)
+        TouchInjector.note("robot: the keyboard is at $stable, taps are computed from there")
         bounds = stable
         geometry = null
         return stable

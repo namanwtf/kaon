@@ -2,7 +2,9 @@ package io.github.namanwtf.kaon.e2e
 
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.InputViewEvents
 import org.junit.rules.TestRule
 import org.junit.runner.Description
@@ -35,7 +37,7 @@ class DeviceContextOnFailure : TestRule {
 
     companion object {
         private val LOG_LINE = Regex(
-            "ANR|not responding|InputDispatcher|injectInputEvent|InputMethodManagerService|ImeTracker|InputMethodService|" +
+            "ANR|not responding|Dropping event|InputDispatcher|injectInputEvent|InputMethodManagerService|ImeTracker|InputMethodService|" +
                 "AndroidRuntime|Kaon|lowmemorykiller|am_anr|am_crash|am_proc_died|ActivityTaskManager: (START|Displayed)|" +
                 "Choreographer.*Skipped|Window\\{.*(isn.t responding|Application Not Responding)",
         )
@@ -43,6 +45,7 @@ class DeviceContextOnFailure : TestRule {
         /** Lines that match but say nothing about the failure (the screenshots of the ink checks, the shell's own echo). */
         private val NOISE = Regex("captureDisplay|UiDevice: Executing shell command: logcat")
 
+        private val FOCUS_LINE = Regex("mCurrentFocus|mFocusedApp|mFocusedWindow|mLastFocus")
         private val WINDOW_LINE = Regex("mCurrentFocus|mFocusedApp|mFocusedWindow|isn.t responding|^\\s*Window #\\d+")
 
         fun describe(): String {
@@ -52,16 +55,35 @@ class DeviceContextOnFailure : TestRule {
             } catch (e: Exception) {
                 "($command failed: $e)"
             }
-            val windows = shell("dumpsys window windows").lineSequence().filter { WINDOW_LINE.containsMatchIn(it) }.take(60)
+            val windows = shell("dumpsys window windows").lineSequence().filter { WINDOW_LINE.containsMatchIn(it) }.take(60) +
+                shell("dumpsys window").lineSequence().filter { FOCUS_LINE.containsMatchIn(it) }.distinct().take(8)
             val log = shell("logcat -d -v threadtime -t 3000").lines().filter { LOG_LINE.containsMatchIn(it) && !NOISE.containsMatchIn(it) }.takeLast(120)
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val keyboardNow = try {
+                device.findObject(By.desc(instrumentation.targetContext.getString(R.string.keyboard_description)))?.visibleBounds?.toString() ?: "not on screen"
+            } catch (e: Exception) {
+                "($e)"
+            }
+            val windowBounds = try {
+                instrumentation.uiAutomation.windows.joinToString("\n") { w ->
+                    val r = android.graphics.Rect().also { w.getBoundsInScreen(it) }
+                    "  type ${w.type} layer ${w.layer} ${w.title ?: ""} at $r" + if (w.isFocused) " (focused)" else ""
+                }
+            } catch (e: Exception) {
+                "  ($e)"
+            }
             return buildString {
                 append("--- the device at the failure (uptime ${SystemClock.uptimeMillis()} ms) ---\n")
+                append("the keyboard now: $keyboardNow\n")
+                append("windows as accessibility sees them:\n").append(windowBounds).append('\n')
                 append("windows:\n")
                 windows.forEach { append("  ").append(it.trim()).append('\n') }
                 append("touches injected by the test, newest last:\n")
                 TouchInjector.recent().lines().forEach { append("  ").append(it).append('\n') }
                 append("touches the keyboard's views were given and what they made of them, newest last:\n")
                 InputViewEvents.recentTouches().lines().forEach { append("  ").append(it).append('\n') }
+                append("what the keyboard and the test field did (the bar, key events, window focus), newest last:\n")
+                InputViewEvents.recentStates().lines().forEach { append("  ").append(it).append('\n') }
                 append("recent log lines about input, windows, keyboards, ANRs and the app (oldest first):\n")
                 log.forEach { append("  ").append(it).append('\n') }
             }

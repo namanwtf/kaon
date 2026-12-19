@@ -1374,15 +1374,28 @@ class KdicSuggestionProvider(
             gen = generation
             ex = executor ?: executorFactory().also { executor = it }
         }
+        InputViewEvents.state { "dictionary load queued ($queued)" }
         try {
             ex.execute {
                 try {
-                    if (gen != generation) return@execute // released since it was queued: nothing to load for nobody
+                    if (gen != generation) {
+                        InputViewEvents.state { "dictionary load dropped: released since" }
+                        return@execute // released since it was queued: nothing to load for nobody
+                    }
                     refreshTyped(read = true)
                     val had = ready(layoutId)
                     val a = ensure(layoutId)
+                    InputViewEvents.state {
+                        "dictionary load done: " + when {
+                            a == null -> "no engine"
+                            a === had -> "the engine was ready already"
+                            gen != generation -> "released meanwhile"
+                            else -> "the keyboard is told"
+                        }
+                    }
                     if (a != null && a !== had && gen == generation) readyListener?.run()
-                } catch (_: Throwable) {
+                } catch (t: Throwable) {
+                    InputViewEvents.state { "dictionary load failed: ${t.javaClass.simpleName}" }
                     // the first suggest() will try again
                 } finally {
                     synchronized(stateLock) { if (gen == generation && loading == queued) loading = null }
