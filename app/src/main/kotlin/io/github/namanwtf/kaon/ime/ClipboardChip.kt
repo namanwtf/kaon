@@ -3,6 +3,9 @@ package io.github.namanwtf.kaon.ime
 import android.content.ClipboardManager
 import android.content.Context
 
+/** What a clip's description says, before any of its text is read: its time stamp, whether it is text, whether it is marked sensitive. */
+class ClipFacts(val stamp: Long, val text: Boolean, val sensitive: Boolean)
+
 /**
  * Text copied a moment ago, offered on the strip. [text] is pasted on a tap; [hidden]: it looks private (the app that copied
  * it marked it sensitive, or it looks like a password, a one-time code, a card or account number or a key), so the chip shows
@@ -70,6 +73,33 @@ object ClipboardChip {
             if (clip.itemCount < 1) return null
             val text = clip.getItemAt(0).text ?: return null
             offer(text, sensitive, now - stamp, stamp)
+        } catch (_: SecurityException) {
+            null
+        } catch (_: RuntimeException) {
+            null
+        }
+    }
+
+    /**
+     * For the clipboard history (see [ClipCapture], "Keep a clipboard history", off by default): the same one look at the
+     * primary clip, at the same moments (an input view starting for a field) or when the user opens the history's panel, never
+     * in the background. Its description is read first and handed to [wanted] (time stamp, text or not, marked sensitive); only
+     * when [wanted] says yes is the text read, and returned. Nothing is kept here. Any failure is null.
+     */
+    fun readIf(context: Context, wanted: (ClipFacts) -> Boolean): String? {
+        val cm = context.getSystemService(ClipboardManager::class.java) ?: return null
+        return try {
+            val description = cm.primaryClipDescription ?: return null
+            val facts = ClipFacts(
+                stamp = description.timestamp,
+                text = description.hasMimeType("text/*"),
+                sensitive = description.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true,
+            )
+            if (!wanted(facts) || !facts.text || facts.sensitive) return null
+            val clip = cm.primaryClip ?: return null
+            if (clip.itemCount < 1) return null
+            val text = clip.getItemAt(0).text ?: return null
+            if (text.length > ClipHistoryRules.MAX_CHARS) null else text.toString()
         } catch (_: SecurityException) {
             null
         } catch (_: RuntimeException) {

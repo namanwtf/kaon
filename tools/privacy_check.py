@@ -39,8 +39,8 @@ Checks, per APK:
   * no analytics / crash-reporting / ad SDK class names appear in the dex files;
   * no class of ours changes the clipboard or listens to it (setPrimaryClip, clearPrimaryClip, addPrimaryClipChangedListener,
     and setText of android.content.ClipboardManager or the older android.text.ClipboardManager):
-    the keyboard only reads a clip copied a moment ago, when it opens in a field (ime/ClipboardChip.kt, held to that by
-    BackgroundFactsTest). Library classes are not held to it (Compose's text fields can copy text the user selects in the settings).
+    the keyboard only reads the clipboard when it opens in a field, and, with the opt-in clipboard history, when its
+    Clipboard panel opens (ime/ClipboardChip.kt, held to that by BackgroundFactsTest). Library classes are not held to it (Compose's text fields can copy text the user selects in the settings).
 """
 import argparse
 import glob

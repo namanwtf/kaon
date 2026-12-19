@@ -288,6 +288,7 @@ class KeyboardView(context: Context) : View(context) {
         val popupSettings = load(R.drawable.ic_tb_settings)
         val popupEmoji = load(R.drawable.ic_tb_emoji)
         val popupKeyboards = load(R.drawable.ic_key_globe)
+        val popupClipboard = load(R.drawable.ic_tb_clipboard)
         val special = listOf(shift, shiftFilled, backspace, globe, exit, emoji)
         val accent = listOf(enter, go, search, send, next, previous, done)
         val onAccent = listOf(capsLock)
@@ -1557,7 +1558,7 @@ class KeyboardView(context: Context) : View(context) {
         }
     }
 
-    private val popupTintApplied = IntArray(3)
+    private val popupTintApplied = IntArray(PopupActions.ALL.size)
 
     /** The icon of a popup action entry, in [tint] (set only when it changes, so drawing allocates nothing). */
     private fun drawPopupIcon(c: Canvas, item: String, cx: Float, cy: Float, tint: Int) {
@@ -1565,6 +1566,7 @@ class KeyboardView(context: Context) : View(context) {
         val icon = when (item) {
             PopupActions.SETTINGS -> icons.popupSettings
             PopupActions.EMOJI -> icons.popupEmoji
+            PopupActions.CLIPBOARD -> icons.popupClipboard
             else -> icons.popupKeyboards
         }
         if (slot >= 0 && popupTintApplied[slot] != tint) {
@@ -2752,7 +2754,7 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Accessibility actions for [PopupActions.ALL], in that order: this id plus the index. */
         const val ACTION_POPUP_FIRST = 0x4B_0010
-        private val POPUP_ACTION_LABELS = intArrayOf(R.string.toolbar_settings, R.string.key_emoji, R.string.popup_keyboards)
+        private val POPUP_ACTION_LABELS = intArrayOf(R.string.toolbar_settings, R.string.key_emoji, R.string.popup_keyboards, R.string.toolbar_clipboard)
         private const val MAX_POPUP_COLS = 7
 
         /** Split forms kept for the pages shown recently (letters, symbols, their variants). */

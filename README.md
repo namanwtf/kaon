@@ -61,7 +61,7 @@ the background, under the GPL. **We found no other keyboard with all of these.**
 
 ## Also in Kaon
 
-* 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, no clipboard history. Kaon only
+* 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, and no clipboard history unless you switch it on. Kaon only
   goes online when you tap **Check for updates** or a download: the speech model for voice typing, a translation language
   (with the translation engine when it is not on the phone) or a language pack for a language added after 0.1.30. CI checks
   every build to keep it that way.
@@ -235,7 +235,7 @@ Kaon asks for four permissions and nothing else: no contacts, location, camera, 
 
 **Never collected or sent:** what you type, what you say, your learned words, your settings, your contacts, or any device or
 account identifier. GitHub sees your IP address and the time of a request, as any website does. Audio is never written to
-disk. There is no clipboard history and nothing watches the clipboard.
+disk. Nothing watches the clipboard, and there is no clipboard history unless you switch it on (below).
 
 * **Learning stays on the phone, encrypted.** Learned words and names, where your taps land on the keys (*Learn how you
   type*), and the email addresses, phone numbers and addresses you used twice in fields made for them live in Kaon's private
@@ -250,6 +250,12 @@ disk. There is no clipboard history and nothing watches the clipboard.
   the suggestion bar. It is read only then, held in memory only while the chip shows, and never in password or incognito
   fields. Card numbers, codes and text an app marks as sensitive show only as "Paste". *Show recently copied text* in
   Privacy switches it off.
+* **Clipboard history, if you want it.** *Keep a clipboard history* in Privacy (off by default) keeps what you copy for an
+  hour (or 15 minutes, or a day), encrypted on the phone, and a Clipboard button (toolbar, or the comma's long press) lists
+  it to paste, pin or delete. Kaon still only looks at the clipboard when the keyboard opens and when you open that list,
+  never in the background. Never text marked sensitive or that looks like a password or code, never in password or
+  incognito fields, never before the first unlock, never learned; text only. Switching it off deletes it
+  ([docs/PRIVACY.md](docs/PRIVACY.md#clipboard-history)).
 * **On the lock screen after a restart.** Before you unlock the phone for the first time after a restart, Kaon works with
   your languages, theme, key height, vibration and key sound, from a copy of those look and layout settings only, kept in the small storage Android
   lets apps read before that unlock. Nothing typed then is learned or counted, and learned words, personal details, copied

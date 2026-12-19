@@ -522,6 +522,17 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val VOICE_KEEP_INTERRUPTED = "voice_keep_interrupted"
 
+        /**
+         * Boolean (after 0.1.33). "Keep a clipboard history" (Settings, Privacy): text the keyboard sees on the clipboard when it
+         * opens in a field or when its Clipboard panel opens is kept, sealed in `no_backup/clipboard/` (see
+         * [io.github.namanwtf.kaon.ime.ClipboardHistoryStore]), and the toolbar gets a Clipboard button. Off by default: nothing
+         * is kept and the toolbar is that of 0.1.33. Switching it off deletes the history.
+         */
+        const val CLIPBOARD_HISTORY = "clipboard_history"
+
+        /** String (after 0.1.33): how long an unpinned clip is kept, one of [io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_CHOICES]. */
+        const val CLIPBOARD_HISTORY_KEEP = "clipboard_history_keep"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -558,6 +569,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SPELL_ACCEPT_LEARNED,
             TRANSLATE_BUTTON,
             VOICE_KEEP_SCREEN_ON, VOICE_STOP_BUTTON, VOICE_KEEP_INTERRUPTED,
+            CLIPBOARD_HISTORY, CLIPBOARD_HISTORY_KEEP,
         )
     }
 
@@ -743,6 +755,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val VOICE_KEEP_SCREEN_ON = true
         const val VOICE_STOP_BUTTON = true
         const val VOICE_KEEP_INTERRUPTED = true
+
+        /** Off: no clip is ever kept, as in 0.1.33. */
+        const val CLIPBOARD_HISTORY = false
+        const val CLIPBOARD_HISTORY_KEEP = io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_1H
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1171,6 +1187,17 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var voiceKeepInterrupted: Boolean
         get() = prefs.getBoolean(Keys.VOICE_KEEP_INTERRUPTED, Defaults.VOICE_KEEP_INTERRUPTED)
         set(v) = put(Keys.VOICE_KEEP_INTERRUPTED, v)
+
+    /** "Keep a clipboard history" ([Keys.CLIPBOARD_HISTORY]). */
+    var clipboardHistory: Boolean
+        get() = prefs.getBoolean(Keys.CLIPBOARD_HISTORY, Defaults.CLIPBOARD_HISTORY)
+        set(v) = put(Keys.CLIPBOARD_HISTORY, v)
+
+    /** "Forget unpinned clips after" ([Keys.CLIPBOARD_HISTORY_KEEP]); an unknown value is the default. */
+    var clipboardHistoryKeep: String
+        get() = prefs.getString(Keys.CLIPBOARD_HISTORY_KEEP, null)?.takeIf { it in io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_CHOICES }
+            ?: Defaults.CLIPBOARD_HISTORY_KEEP
+        set(v) = put(Keys.CLIPBOARD_HISTORY_KEEP, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the

@@ -67,6 +67,7 @@ import io.github.namanwtf.kaon.keyboard.KeyboardSession
 import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.KeyType
+import io.github.namanwtf.kaon.keyboard.ClipboardPanelView
 import io.github.namanwtf.kaon.keyboard.EditingPanelView
 import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiCategory
@@ -248,6 +249,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
         // Kaon's incognito switch changed (the toolbar, the settings): the spell checker follows at once, in this field too
         if (key == null || key == KaonPrefs.Keys.INCOGNITO_FORCE) updateSpellCheckGate()
+        // "Keep a clipboard history" switched off (the switch, a reset, a restored file): the history is deleted at once
+        if ((key == null || key == KaonPrefs.Keys.CLIPBOARD_HISTORY) && !beforeUnlock && !prefs.clipboardHistory) forgetClipHistory()
         mainHandler.removeCallbacks(applyRunnable)
         mainHandler.post(applyRunnable)
     }
@@ -397,6 +400,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         mainHandler.removeCallbacks(heldNoticeOver)
         updateKeepScreenOn()
         translateBar.release()
+        clipPanelOpen = false
+        clipHistory?.let { it.listener = null; it.release() }
+        clipHistory = null
         swipe.release()
         provider.release()
         personalStore?.release()
@@ -557,10 +563,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         ep.listener = EditingPanelView.Listener { key, repeat -> dictation.onUserTyped(); editing.onEditKey(key, repeat); refreshUndo() }
         ep.feedback = { kv.feedback.keyDown(ep, KeyType.TEXT) }
         ep.visibility = View.GONE
+        // the clipboard history's panel, made only once "Keep a clipboard history" is on (off: the views of 0.1.33)
+        val cp = if (!beforeUnlock && prefs.clipboardHistory) newClipPanel(kv) else null
         kv.themeObserver = { t ->
             sv.setTheme(t)
             pv.setTheme(t)
             ep.setTheme(t)
+            clipPanel?.setTheme(t)
             translateView?.setTheme(t)
             applyBackdrop(t)
         }
@@ -579,6 +588,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             addView(pv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // and so do the editing keys (see renderEditing)
             addView(ep, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            // and so does the clipboard history (see renderClipboard)
+            cp?.let { addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
             // the microphone stops with the screen, and nothing is written while nobody looks (with "Keep what I said if
             // dictation is interrupted", what was heard still becomes text: written into the very same untouched field, or
             // offered, see interruptDictation)
@@ -610,6 +621,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (chipsDeclared) autofill.attach(root, sv)
         panel = pv
         editPanel = ep
+        clipPanel = cp
         shownSections = null
         toolbarApplied = false
         // a floating keyboard of the views before is left behind with them; the settings below make a new one if it floats
@@ -632,6 +644,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         renderDictation(dictation.ui)
         renderEmoji()
         renderEditing()
+        renderClipboard()
         showEmojiSuggestions(emoji.suggestions)
         refreshUndo()
         showClip() // a fold or unfold keeps the copied-text chip that was on the old strip
@@ -799,6 +812,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             toolbarOpen = false
             strip?.toolbarOpen = false
             translateBar.close() // the bar translates this field's text: a new field closes it
+            closeClipboardPanel() // and the clipboard history's panel closes
             undoState.update(null, SystemClock.uptimeMillis())
             // "Remember the language for each app" (off by default): the language last used in this app
             Comfort.appLanguage(prefs, { appLanguages }, info?.packageName, packageName, profile, session.languageId) { usableLanguages().map { it.id } }?.let(::openInAppLanguage)
@@ -861,6 +875,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.invalidate()
         updateSwipe()
         swipe.warmUp()
+        if (!restart) lookAtClipboard() // the clipboard history: the same one look as the chip's, where it is on
         when {
             !restart -> offerClip()
             // a restart that changed what the field is (a password shown or hidden, incognito): the chip only where it may be
@@ -1024,6 +1039,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         updateKeepScreenOn()
         translateBar.release() // nor any text in the translation bar; the translation service is let go
         hideClip() // the copied text is not kept while the keyboard is hidden
+        closeClipboardPanel()
+        clipHistory?.release() // nor the clipboard history's clips in memory (they stay sealed in their file)
         editing.hidden() // nor the undo history
         swipe.hide()
         // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
@@ -1602,6 +1619,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             if (prefs.commaSettings) {
                 add(PopupActions.SETTINGS)
                 if (!emojiKey && profile.variant == FieldVariant.TEXT && !profile.isPassword) add(PopupActions.EMOJI)
+                // the clipboard history's panel, where it may be shown (off by default: the comma of 0.1.33)
+                if (clipHistoryAllowedHere()) add(PopupActions.CLIPBOARD)
             }
             if (!languageKey) add(PopupActions.KEYBOARDS)
         }
@@ -2123,6 +2142,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         when (action) {
             PopupActions.SETTINGS -> openSettings()
             PopupActions.EMOJI -> onEmojiKey()
+            PopupActions.CLIPBOARD -> openClipboardPanel()
             PopupActions.KEYBOARDS -> onLanguagePicker()
         }
     }
@@ -2321,6 +2341,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (!translate && translateBar.open) translateBar.close()
         editing.translateOffered = translate
         editing.translateOpen = translateBar.open
+        // the Clipboard button: only where the history may be shown; an open panel closes where it may not (a password shown)
+        val clips = clipHistoryAllowedHere()
+        if (!clips) closeClipboardPanel()
+        editing.clipboardOffered = clips
+        editing.clipboardOpen = clipPanelOpen
         // plain text fields only: a web address, an email address or a password is no place for emoji, and those fields keep the strip hidden as before
         // (and the letters page: the symbols pages keep their strip as it was)
         val want = prefs.toolbarButton && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT && !profile.isPassword &&
@@ -2337,6 +2362,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             toolbarOpen = false
             sv.toolbarOpen = false
             editing.closePanel() // opened from the toolbar only
+            closeClipboardPanel()
         }
     }
 
@@ -2400,10 +2426,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         ep.canUndo = logic.canUndo()
         ep.canRedo = logic.canRedo()
         if (on && emoji.mode != EmojiController.Mode.CLOSED) emoji.closeAll()
+        if (on) closeClipboardPanel()
         if (on == (ep.visibility == View.VISIBLE)) return
         if (on) kv.cancelTouches()
         ep.visibility = if (on) View.VISIBLE else View.GONE
-        kv.visibility = if (on || emoji.mode == EmojiController.Mode.PANEL) View.GONE else View.VISIBLE
+        kv.visibility = if (on || emoji.mode == EmojiController.Mode.PANEL || clipPanelOpen) View.GONE else View.VISIBLE
         if (on) ep.relayout()
     }
 
@@ -2415,6 +2442,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             refreshToolbar()
             renderEditing()
         }
+        override fun toggleClipboard() = if (clipPanelOpen) closeClipboardPanel() else openClipboardPanel()
         override fun toggleTranslate() {
             if (!translationAllowed()) return
             if (!translateBar.open) translateBarView()
@@ -2467,8 +2495,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         if (panelOn) kv.cancelTouches()
         if (panelOn) editing.closePanel()
+        if (panelOn) closeClipboardPanel()
         pv.visibility = if (panelOn) View.VISIBLE else View.GONE
-        kv.visibility = if (panelOn || editing.panelOpen) View.GONE else View.VISIBLE
+        kv.visibility = if (panelOn || editing.panelOpen || clipPanelOpen) View.GONE else View.VISIBLE
         strip?.setSearch(if (mode == EmojiController.Mode.SEARCH) emoji.searchState() else null)
         updateStrip()
         updateSwipe()
@@ -2576,6 +2605,138 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         hideClip()
         logic.pasteText(offer.text)
         refreshUndo()
+    }
+
+    // ---- the clipboard history (ClipboardHistory.kt; "Keep a clipboard history", off by default; docs/PRIVACY.md) ----
+
+    /** The history's panel, in place of the keys while open; made only while the setting is on. */
+    private var clipPanel: ClipboardPanelView? = null
+    private var clipPanelOpen = false
+
+    /** The history's store, made the first time it is needed with the setting on, never before the first unlock. */
+    private var clipHistory: ClipboardHistoryStore? = null
+
+    /** What was seen of the clipboard (time stamps only, in memory): see [ClipCapture]. */
+    private val clipCapture = ClipCapture()
+
+    private fun clipKeepMs(): Long = ClipHistoryRules.keepMs(prefs.clipboardHistoryKeep)
+
+    private fun clipHistoryStore(): ClipboardHistoryStore? {
+        if (beforeUnlock || !prefs.clipboardHistory) return null
+        clipHistory?.let { return it }
+        val store = ClipboardHistoryStore.forApp(this, enabled = { orElse(false) { prefs.clipboardHistory } }, deliver = { r -> mainHandler.post(r) })
+        store.listener = { renderClipboard() }
+        clipHistory = store
+        return store
+    }
+
+    /**
+     * Whether the history may be shown and filled in this field: the setting on, after the first unlock, not a password field,
+     * and a field that may learn (not incognito, by the app's flag or Kaon's switch, and not asking for no suggestions).
+     */
+    private fun clipHistoryAllowedHere(): Boolean =
+        !beforeUnlock && prefs.clipboardHistory && !profile.isPassword && logic.learningAllowed
+
+    /**
+     * One look at the clipboard for the history (a field starts, the panel opens): see [ClipCapture] for what is kept. In a
+     * private field only the clip's time stamp is looked at, and that clip is never kept.
+     */
+    private fun lookAtClipboard() {
+        if (beforeUnlock || !prefs.clipboardHistory) return
+        val store = clipHistoryStore() ?: return
+        val keepMs = clipKeepMs()
+        clipCapture.look(
+            read = { wanted -> ClipboardChip.readIf(this, wanted) },
+            fieldAllowed = clipHistoryAllowedHere(),
+            keepMs = keepMs,
+            keep = { text, at, stamp -> store.add(text, at, stamp, keepMs) },
+            forget = { store.forgetStamp(it) },
+        )
+    }
+
+    /** The setting went off: the history goes (its file too, whether or not this keyboard opened it). */
+    private fun forgetClipHistory() {
+        closeClipboardPanel()
+        val store = clipHistory ?: ClipboardHistoryStore.forApp(this, enabled = { false }, deliver = { r -> mainHandler.post(r) })
+        store.deleteAll()
+        clipHistory?.listener = null
+        clipHistory = null
+    }
+
+    private fun newClipPanel(kv: KeyboardView): ClipboardPanelView {
+        val cp = ClipboardPanelView(this)
+        cp.sizeSource = kv
+        cp.feedback = { kv.feedback.keyDown(cp, KeyType.TEXT) }
+        cp.listener = ClipPanelListener()
+        cp.visibility = View.GONE
+        return cp
+    }
+
+    private fun openClipboardPanel() {
+        if (!clipHistoryAllowedHere()) return
+        val store = clipHistoryStore() ?: return
+        if (clipPanel == null) {
+            // switched on while these views were up: the panel joins them now, after the editing keys
+            val kv = keyboardView ?: return
+            val root = container ?: return
+            val cp = newClipPanel(kv)
+            theme?.let(cp::setTheme)
+            root.addView(cp, root.indexOfChild(editPanel) + 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            clipPanel = cp
+        }
+        if (emoji.mode != EmojiController.Mode.CLOSED) emoji.closeAll()
+        editing.closePanel()
+        clipPanelOpen = true
+        lookAtClipboard() // what was copied since the field started
+        store.refresh(clipKeepMs()) // expired clips go now, not on a timer
+        renderClipboard()
+    }
+
+    private fun closeClipboardPanel() {
+        if (!clipPanelOpen) return
+        clipPanelOpen = false
+        renderClipboard()
+    }
+
+    /** Shows the history's panel in place of the keys while it is open, with the clips as the store last said. */
+    private fun renderClipboard() {
+        editing.clipboardOpen = clipPanelOpen
+        refreshToolbar()
+        val cp = clipPanel ?: return
+        val kv = keyboardView ?: return
+        val on = clipPanelOpen
+        if (on) cp.show(ClipHistoryRules.ordered(clipHistory?.clips.orEmpty()))
+        if (on == (cp.visibility == View.VISIBLE)) return
+        if (on) kv.cancelTouches()
+        cp.visibility = if (on) View.VISIBLE else View.GONE
+        kv.visibility = if (on || editing.panelOpen || emoji.mode == EmojiController.Mode.PANEL) View.GONE else View.VISIBLE
+    }
+
+    private inner class ClipPanelListener : ClipboardPanelView.Listener {
+        override fun onPaste(clip: HistoryClip) {
+            closeClipboardPanel()
+            if (!clipHistoryAllowedHere() || searching) return
+            dictation.onUserTyped()
+            logic.pasteText(clip.text) // pasted text is never shown to the provider: never learned
+            refreshUndo()
+        }
+
+        override fun onPin(clip: HistoryClip, pinned: Boolean) {
+            clipHistory?.setPinned(clip, pinned, clipKeepMs()) {
+                android.widget.Toast.makeText(this@KaonInputMethodService, R.string.clip_history_pinned_full, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        override fun onDelete(clip: HistoryClip) {
+            clipHistory?.remove(clip)
+        }
+
+        override fun onClearAll() {
+            clipHistory?.clearUnpinned()
+            clipPanel?.announceForAccessibility(getString(R.string.clip_history_cleared))
+        }
+
+        override fun onClose() = closeClipboardPanel()
     }
 
     private fun onUndoChip() {

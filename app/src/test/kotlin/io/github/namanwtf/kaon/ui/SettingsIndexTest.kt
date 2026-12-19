@@ -414,6 +414,14 @@ class SettingsSearchScenarioTest {
         // the words that found the voice switches before still find them first
         assertEquals("voice.quiet_speech", index().search("hear quieter speech").firstOrNull()?.item?.id, titles("hear quieter speech").toString())
     }
+
+    @Test
+    fun clipboardHistoryFindsItsSwitch() {
+        for (q in listOf("clipboard history", "clipboard manager", "copy history")) {
+            assertEquals("privacy.clipboard_history", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("clipboard").any { it.item.id == "privacy.clipboard_history" }, titles("clipboard").toString())
+    }
 }
 
 

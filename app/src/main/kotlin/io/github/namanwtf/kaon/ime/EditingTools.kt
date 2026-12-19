@@ -35,6 +35,9 @@ class EditingTools(
 
         /** The Translate button was tapped: the translation bar opens or closes (docs/TRANSLATE.md). */
         fun toggleTranslate() {}
+
+        /** The Clipboard button was tapped: the clipboard history's panel opens or closes. */
+        fun toggleClipboard() {}
     }
 
     /**
@@ -46,6 +49,16 @@ class EditingTools(
 
     /** The translation bar is open (the Translate button shows it checked). */
     var translateOpen = false
+
+    /**
+     * The Clipboard button is on the toolbar, before Translate: set by the service where the clipboard history may be shown
+     * ("Keep a clipboard history" on, after the first unlock, not a password, incognito or no-suggestions field). False (the
+     * setting's default): the toolbar is exactly that of 0.1.33.
+     */
+    var clipboardOffered = false
+
+    /** The clipboard history's panel is open (the Clipboard button shows it checked). */
+    var clipboardOpen = false
 
     /** The editing keys are shown in place of the letters. */
     var panelOpen = false
@@ -159,7 +172,7 @@ class EditingTools(
     // ---- the toolbar ----
 
     /** Whether the toolbar's buttons depend on [panelOpen], undo and redo, or a switch (so they are refreshed as those change). */
-    fun toolbarIsLive(): Boolean = translateOffered ||
+    fun toolbarIsLive(): Boolean = translateOffered || clipboardOffered ||
         !prefs.toolbarClassic && prefs.toolbarItems.any { it != ToolbarChoice.EMOJI && it != ToolbarChoice.SETTINGS && it != ToolbarChoice.PASTE }
 
     private var shownItems: List<ToolbarItem> = emptyList()
@@ -183,6 +196,8 @@ class EditingTools(
         if (prefs.floatingKeyboard) flags = flags or 64
         if (translateOffered) flags = flags or 128
         if (translateOpen) flags = flags or 256
+        if (clipboardOffered) flags = flags or 512
+        if (clipboardOpen) flags = flags or 1024
         if (choice !== shownChoice || flags != shownFlags) {
             shownChoice = choice
             shownFlags = flags
@@ -200,8 +215,13 @@ class EditingTools(
         } else {
             prefs.toolbarItems.map { item(it) }
         }
-        if (!translateOffered) return items
-        return items + ToolbarItem(TRANSLATE_ID, context.getString(R.string.toolbar_translate), R.drawable.ic_tb_translate, checked = translateOpen)
+        val withClipboard = if (clipboardOffered) {
+            items + ToolbarItem(CLIPBOARD_ID, context.getString(R.string.toolbar_clipboard), R.drawable.ic_tb_clipboard, checked = clipboardOpen)
+        } else {
+            items
+        }
+        if (!translateOffered) return withClipboard
+        return withClipboard + ToolbarItem(TRANSLATE_ID, context.getString(R.string.toolbar_translate), R.drawable.ic_tb_translate, checked = translateOpen)
     }
 
     private fun item(choice: String): ToolbarItem {
@@ -227,6 +247,13 @@ class EditingTools(
     fun onToolbarItem(id: Int): Boolean {
         if (id == TRANSLATE_ID) {
             if (translateOffered) host.toggleTranslate()
+            return false
+        }
+        if (id == CLIPBOARD_ID) {
+            if (clipboardOffered) {
+                closePanel()
+                host.toggleClipboard()
+            }
             return false
         }
         when (ToolbarChoice.ALL.getOrNull(id - 1)) {
@@ -389,5 +416,8 @@ class EditingTools(
 
         /** The Translate button's id: not a [ToolbarChoice] (it is not one of the buttons the user arranges; see [translateOffered]). */
         const val TRANSLATE_ID = 1000
+
+        /** The Clipboard button's id: not a [ToolbarChoice] either (see [clipboardOffered]). */
+        const val CLIPBOARD_ID = 1001
     }
 }

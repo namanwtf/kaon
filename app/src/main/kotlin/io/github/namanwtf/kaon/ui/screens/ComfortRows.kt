@@ -201,7 +201,10 @@ fun SettingsBackupSection() {
             runCatching {
                 val text = readChecked(uri) ?: return@runCatching null
                 val layouts = LayoutRepository(AssetLayoutSource(context.assets)).languages().map { it.first }.toSet()
-                SettingsBackup.restore(text, prefs, layouts).also { AppLanguages.forgetIfOff(context) }
+                SettingsBackup.restore(text, prefs, layouts).also {
+                    AppLanguages.forgetIfOff(context)
+                    runCatching { io.github.namanwtf.kaon.ime.ClipboardHistoryStore.forgetIfOff(context, KaonPrefs(prefs)) }
+                }
             }.getOrNull()
         }
         message = when (result) {

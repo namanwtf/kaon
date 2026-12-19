@@ -188,6 +188,12 @@ class BackgroundFactsTest {
         // and the keyboard asks it only when an input view starts for a field
         val service = scanned(file("app/src/main/kotlin/io/github/namanwtf/kaon/ime/KaonInputMethodService.kt"))
         assertEquals(1, Regex("ClipboardChip\\.read\\(").findAll(service).count(), "one place asks for the clipboard")
+        // and the clipboard history (off by default) in one place too: the look made when a field starts or its panel opens
+        assertEquals(1, Regex("ClipboardChip\\.readIf\\(").findAll(service).count(), "one place asks for the history")
+        val look = service.substringAfter("private fun lookAtClipboard()").substringBefore("\n    }\n")
+        assertTrue("ClipboardChip.readIf(" in look && "prefs.clipboardHistory" in look, "only while the history is on: $look")
+        val callers = Regex("lookAtClipboard\\(\\)").findAll(service).count()
+        assertEquals(3, callers, "defined once, called when a field starts and when the panel opens")
     }
 
     @Test
