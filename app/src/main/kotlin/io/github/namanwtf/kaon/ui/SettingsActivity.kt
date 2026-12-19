@@ -101,6 +101,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 ),
                 translation = { TranslationModelsController.get(this) },
                 languagePacks = { LanguagePacksController.get(this) },
+                predictionPacks = { LanguagePacksController.predictions(this) },
                 downloads = { DownloadsList(this, speech) },
                 packRequest = packRequest,
                 onPackRequestShown = { packRequest = null },

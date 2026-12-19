@@ -12,6 +12,7 @@ import io.github.namanwtf.kaon.langpacks.LanguagePack
 import io.github.namanwtf.kaon.langpacks.LanguagePackStore
 import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.langpacks.PackFile
+import io.github.namanwtf.kaon.langpacks.PredictionPacks
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
 import io.github.namanwtf.kaon.ui.state.PackRow
@@ -22,6 +23,7 @@ import io.github.namanwtf.kaon.updater.Fetcher
 import io.github.namanwtf.kaon.updater.LanguagePackSource
 import io.github.namanwtf.kaon.updater.ModelDownloader
 import io.github.namanwtf.kaon.updater.ModelFile
+import io.github.namanwtf.kaon.updater.PredictionPackSource
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
 import io.github.namanwtf.kaon.updater.UrlConnectionClient
@@ -225,6 +227,33 @@ class LanguagePacksController(
 
         fun get(context: Context): LanguagePacksController = instance ?: synchronized(this) {
             instance ?: create(context.applicationContext).also { instance = it }
+        }
+
+        @Volatile
+        private var predictions: LanguagePacksController? = null
+
+        /**
+         * The downloads of the "Better suggestions" models (docs/PREDICTION_PACKS.md): the same machinery with their own catalog,
+         * folder and releases ([PredictionPackSource]). A model adds no layout; one that arrives or goes makes the keyboard build
+         * its engine again ([PredictionPacks.changed]).
+         */
+        fun predictions(context: Context): LanguagePacksController = predictions ?: synchronized(this) {
+            predictions ?: createPredictions(context.applicationContext).also { predictions = it }
+        }
+
+        private fun createPredictions(app: Context): LanguagePacksController {
+            val main = Handler(Looper.getMainLooper())
+            val store = PredictionPacks.store(app)
+            val release = store.catalog.release
+            return LanguagePacksController(
+                store = store,
+                downloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, { PredictionPackSource.url(release, it) }) },
+                background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-prediction-packs").apply { isDaemon = true } },
+                disk = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-prediction-files").apply { isDaemon = true } },
+                onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
+                addLayout = {},
+                onChanged = PredictionPacks::changed,
+            )
         }
 
         private fun create(app: Context): LanguagePacksController {

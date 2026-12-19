@@ -9,6 +9,7 @@ import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.TranslitSwipeWordSource
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.langpacks.LanguagePacks
+import io.github.namanwtf.kaon.langpacks.PredictionPacks
 import io.github.namanwtf.kaon.personal.PersonalDetailsStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.shortcuts.OwnWordsStore
@@ -145,7 +146,11 @@ object KaonPrediction {
         SettingsLearnedDataActions(learnedDataActions(context))
 
     fun suggestionProvider(context: Context): SuggestionProvider = TransliteratingSuggestionProvider(
-        KdicSuggestionProvider(dictionaries(context), learnedData(context), loadOnCaller = false),
+        // the "Better suggestions" downloads on the phone (none unless the user downloaded one), asked on the loading thread
+        KdicSuggestionProvider(
+            dictionaries(context), learnedData(context), loadOnCaller = false,
+            models = { PredictionPacks.model(context, it) }, modelsVersion = { PredictionPacks.version },
+        ),
         learnedData(context), translitTables(context), loadOnCaller = false,
     )
 

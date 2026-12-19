@@ -62,6 +62,15 @@ data class PredictionConfig(
     val fixKnownCapitalisation: Boolean = true,
     /** Bonus scale for words that follow the previous word in the bigram table. */
     val bigramBonus: Float = 2.0f,
+    /**
+     * With a next-word model ("Better suggestions", [KdlmModel]): the share of the model in the probability of a word after the
+     * words before it, the rest being the dictionary's word pairs (or sentence starters), which also know chat.
+     */
+    val modelWeight: Float = 0.8f,
+    /** With a next-word model: the bonus of a word as likely as 1 in 1 ([bigramBonus] for the model's probability). */
+    val modelBonus: Float = 2.0f,
+    /** With a next-word model: the bonus per halving of the probability ([bigramBonus]'s 0.3). */
+    val modelSlope: Float = 0.3f,
     /** Score bonus for a contraction whose only difference from the typed word is the apostrophe ("im" -> "I'm"). */
     val contractionBonus: Float = 1.5f,
     /**
@@ -223,6 +232,12 @@ class PredictionEngine(
      * them (the engine of plain auto-correct keeps its 0.1.5 rules); [otherLanguages] count for this too.
      */
     private val spatialGuards: List<KdicDictionary> = emptyList(),
+    /**
+     * The "Better suggestions" download of the main dictionary's language ([KdlmModel]), or null: without it everything is as
+     * before. With it the words between words and the bonus of a completion after the words before it come from the model
+     * mixed with the dictionary's pairs ([PredictionConfig.modelWeight]); the words before are given as `context`.
+     */
+    private val model: KdlmModel? = null,
 ) : Predictor {
 
     init {
@@ -230,6 +245,31 @@ class PredictionEngine(
     }
 
     private val englishDictionary: KdicDictionary? = dictionaries.firstOrNull { it.language.startsWith("en") }
+
+    /** [model] when it is of the main dictionary's language. */
+    private val lm: KdlmModel? = model?.takeIf { it.language == dictionaries[0].language }
+
+    /** True when a next-word model is in use ([model]). */
+    val hasModel: Boolean get() = lm != null
+
+    /**
+     * The model's context: the words before in the sentence ([context], oldest first, as typed) when the caller knows them;
+     * else [previous] alone, whose own word before is unknown (null: the start of a sentence).
+     */
+    private fun modelContext(m: KdlmModel, previous: String?, context: List<String>?): KdlmModel.Context {
+        val locale = dictionaries[0].locale
+        if (context != null) {
+            val words = context.takeLast(2).map { normalisePrevious(nfc(it)).lowercase(locale) }.filter { it.isNotEmpty() }
+            return m.context(words)
+        }
+        return if (previous == null) m.context(emptyList()) else m.context(listOf(previous.lowercase(locale)), knownStart = false)
+    }
+
+    /** The probability of [word] after the words before it, the model mixed with the dictionary's pair (or starter) [pair]. */
+    private fun mixed(m: KdlmModel, ctx: KdlmModel.Context, word: String, pair: Float): Float =
+        config.modelWeight * m.probability(ctx, word) + (1f - config.modelWeight) * pair
+
+    private fun modelBonus(p: Float): Float = if (p <= 0f) 0f else maxOf(0f, config.modelBonus + config.modelSlope * log2(p))
 
     /** True if [word] is valid in any active dictionary or has been learned by the user. */
     fun isValidWord(word: String): Boolean {
@@ -262,6 +302,7 @@ class PredictionEngine(
      */
     fun predict(
         typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean, taps: TouchEvidence?, tapOffset: Int,
+        context: List<String>? = null,
     ): Prediction {
         // dictionaries hold composed (NFC) text: "e" + combining acute must find "\u00e9"
         val composed = nfc(typed)
@@ -269,7 +310,7 @@ class PredictionEngine(
         // by the app's own keyboard layer) is the same word: look it up straight, give the answers back curly
         val curly = composed.indexOf('\u2019') >= 0 && composed.indexOf('\'') < 0
         val lookedUp = if (curly) composed.replace('\u2019', '\'') else composed
-        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart, taps, tapOffset)
+        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart, taps, tapOffset, context)
         if (curly) p = p.withCurlyApostrophes()
         return if (composed == typed) p else p.copy(typed = typed)
     }
@@ -281,9 +322,10 @@ class PredictionEngine(
 
     private fun predictComposed(
         typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean, taps: TouchEvidence? = null, tapOffset: Int = 0,
+        context: List<String>? = null,
     ): Prediction {
         if (max <= 0) return Prediction(typed, emptyList(), null, isValidWord(typed))
-        if (typed.isEmpty()) return Prediction(typed, nextWords(previousWord, max), null, true)
+        if (typed.isEmpty()) return Prediction(typed, nextWords(previousWord, max, context = context), null, true)
         if (!isWordLike(typed)) return Prediction(typed, emptyList(), null, false)
 
         val style = CaseStyle.of(typed)
@@ -369,7 +411,9 @@ class PredictionEngine(
             }
         }
         if (session != null) for (c in cands.values) if (c.dict != null) c.score += session.boostFor(c.word)
-        if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, typed)
+        val m = lm
+        if (m != null) addModelEvidence(m, cands, prevKey, lowers, context)
+        else if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, typed)
 
         // ---- rank -----------------------------------------------------------------------------------------------------
         val typedKey = lowers[0]
@@ -736,13 +780,20 @@ class PredictionEngine(
      * the user's typing ("hi", "with": [UserDictionary.namesAfter]), scored like a dictionary pair of the same probability, and
      * taking at most all but one place. Off (the default) is 0.1.8.
      */
-    fun nextWords(previousWord: String?, max: Int = 3, capitalise: Boolean = true, names: Boolean = false): List<Suggestion> {
+    fun nextWords(
+        previousWord: String?, max: Int = 3, capitalise: Boolean = true, names: Boolean = false, context: List<String>? = null,
+    ): List<Suggestion> {
         val prev = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }
         val atStart = prev == null
         val scores = HashMap<String, Cand>()
         for ((i, dict) in dictionaries.withIndex()) {
             val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
             val list = if (atStart) dict.sentenceStarters() else dict.followersOf(prev!!.lowercase(dict.locale))
+            val m = lm
+            if (i == 0 && m != null) {
+                modelNextWords(m, dict, list, prev, context, max, scores)
+                continue
+            }
             for (f in list) {
                 if (UnpromptedWords.blocked(f.word)) continue // never offered unprompted (the user's own pairs may still)
                 val node = dict.find(f.word)
@@ -783,6 +834,77 @@ class PredictionEngine(
         return scores.values.sortedByDescending { it.score }.take(max).map {
             Suggestion(it.display(style), it.score, SuggestionKind.NEXT_WORD, it.fromUser)
         }
+    }
+
+    /**
+     * [nextWords] for the main dictionary with a next-word model: the model's likeliest words after the words before (two, when
+     * the caller gives [context]) and the dictionary's own pairs (or sentence starters) [pairs], each scored by the mixed
+     * probability ([mixed]) as a dictionary pair of that probability is scored, with the same words left out.
+     */
+    private fun modelNextWords(
+        m: KdlmModel, dict: KdicDictionary, pairs: List<BigramFollower>, prev: String?, context: List<String>?, max: Int,
+        scores: HashMap<String, Cand>,
+    ) {
+        val ctx = modelContext(m, prev, context)
+        val own = HashMap<String, Float>(pairs.size * 2)
+        for (f in pairs) own[f.word] = f.probability
+        val done = HashSet<String>()
+        fun consider(word: String, p: Float) {
+            if (!done.add(word) || p <= 0f) return
+            if (UnpromptedWords.blocked(word)) return
+            val node = dict.find(word)
+            if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) return
+            merge(scores, Cand(word, 2.2f + 0.3f * log2(p), 0f, 0, dict, node, null, false))
+        }
+        for (s in m.best(ctx, max + MODEL_EXTRA)) {
+            consider(s.word, config.modelWeight * s.probability + (1f - config.modelWeight) * (own[s.word] ?: 0f))
+        }
+        for (f in pairs) if (f.word !in done) consider(f.word, mixed(m, ctx, f.word, f.probability))
+    }
+
+    /**
+     * The words before as evidence for the word being typed, with a next-word model ([model]) in place of [addBigramEvidence]'s
+     * dictionary pairs: every candidate gets the bonus of its mixed probability after the words before ([mixed], [modelBonus];
+     * also at the start of a sentence, which the model knows), and the model's likeliest words that the typed letters start
+     * (accents ignored) come in as candidates, as the dictionary's pairs do. The user's own pairs count as in
+     * [addBigramEvidence].
+     */
+    private fun addModelEvidence(
+        m: KdlmModel, cands: HashMap<String, Cand>, prevKey: String?, lowers: Array<String>, context: List<String>?,
+    ) {
+        val dict = dictionaries[0]
+        val typedFold = foldString(lowers[0])
+        val ctx = modelContext(m, prevKey, context)
+        val prevLower = prevKey?.lowercase(dict.locale)
+        fun pair(word: String): Float =
+            if (prevLower == null) starterProbability(dict, word) else dict.pairProbability(prevLower, word)
+        for (c in cands.values) {
+            if (c.bigramApplied) continue
+            c.score += modelBonus(mixed(m, ctx, c.word, pair(c.word)))
+            c.bigramApplied = true
+        }
+        val extra = ArrayList<Pair<String, Float>>()
+        for (s in m.best(ctx, MODEL_NEW, typedFold)) extra += s.word to s.probability
+        if (prevLower != null) {
+            for (f in dict.followersOf(prevLower)) if (foldString(f.word).startsWith(typedFold)) extra += f.word to -1f
+        }
+        for ((word, pm) in extra) {
+            if (cands.containsKey(word)) continue
+            val node = dict.find(word)
+            if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) continue
+            val p = if (pm < 0f) mixed(m, ctx, word, pair(word)) else config.modelWeight * pm + (1f - config.modelWeight) * pair(word)
+            val more = word.length - typedFold.length
+            val c = Cand(word, dict.freqAt(node) / 32f - config.completionPenalty * more + modelBonus(p), 0f, more, dict, node, null, false)
+            c.bigramApplied = true
+            cands[word] = c
+        }
+        if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, lowers[0], dictionaryPairs = false)
+    }
+
+    /** The dictionary's sentence-starter probability of [word], 0 if it is not one. */
+    private fun starterProbability(dict: KdicDictionary, word: String): Float {
+        for (f in dict.sentenceStarters()) if (f.word == word) return f.probability
+        return 0f
     }
 
     /**
@@ -1280,7 +1402,7 @@ class PredictionEngine(
         val typedFold = foldString(lowers[0])
         // dictionary bigrams
         for ((i, dict) in dictionaries.withIndex()) {
-            if (!dict.hasBigrams || !dictionaryPairs) continue
+            if (!dict.hasBigrams || (!dictionaryPairs && i == 0)) continue
             val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
             for (f in dict.followersOf(prevKey.lowercase(dict.locale))) {
                 if (typedFold.isEmpty() && UnpromptedWords.blocked(f.word)) continue // with nothing typed: never unprompted
@@ -1565,6 +1687,12 @@ class PredictionEngine(
 
     companion object {
         private val LN2 = Math.log(2.0)
+
+        /** [nextWords] with a next-word model asks it for this many words more than wanted (some are left out). */
+        private const val MODEL_EXTRA = 8
+
+        /** With a next-word model, its likeliest completions of the typed letters that join the candidates. */
+        private const val MODEL_NEW = 6
 
         /** The score of a correction made by a rule rather than by the ranking (as the forced contractions above have). */
         private const val FORCED_SCORE = 100f

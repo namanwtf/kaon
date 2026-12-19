@@ -9,6 +9,8 @@ name: Publish downloads
 #   packs    language-packs-N     the language packs, compressed from the files in this repository
 #                                 (tools/dicts/publish_language_packs.sh)
 #   engine   translate-engine-N   the translation engine, built from the pinned submodules (tools/translate/publish_engine.sh)
+#   prediction  prediction-packs-N   the "Better suggestions" next-word models, the files committed in this repository
+#                                 (tools/dicts/publish_prediction_packs.sh)
 #
 # Two jobs, so that no code but this repository's own small checker ever runs with a token that can write:
 #   build    read-only token, not even kept in git's config: prepares the files (downloads, compilers, the NDK), checks them
@@ -29,6 +31,7 @@ on:
           - models
           - packs
           - engine
+          - prediction
 
 permissions:
   contents: read
@@ -82,6 +85,10 @@ jobs:
         if: inputs.kind == 'engine'
         run: tools/translate/publish_engine.sh --dest "$RUNNER_TEMP/out"
 
+      - name: Prediction packs
+        if: inputs.kind == 'prediction'
+        run: tools/dicts/publish_prediction_packs.sh --dest "$RUNNER_TEMP/out"
+
       - name: Check the files against the pins
         run: python3 -I tools/downloads/downloads.py verify "$KIND" "$RUNNER_TEMP/out"
 
@@ -127,6 +134,7 @@ jobs:
             models) tools/translate/publish_models.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             packs) tools/dicts/publish_language_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             engine) tools/translate/publish_engine.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            prediction) tools/dicts/publish_prediction_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
 
@@ -154,6 +162,8 @@ jobs:
             models) title="Translation models" ;;
             packs) title="Language packs" ;;
             engine) title="Translation engine" ;;
+            prediction) title="Better suggestions (prediction packs)" ;;
+            *) echo "::error::unknown kind"; exit 1 ;;
           esac
           cd "$RUNNER_TEMP/out"
           files=()

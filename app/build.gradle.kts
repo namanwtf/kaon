@@ -329,6 +329,14 @@ tasks.withType<Test>().configureEach {
     maxHeapSize = "2g"
     // a test that fails on CI shows its message, causes and stack in the job log (the reports are not always at hand)
     testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+    // the "Better suggestions" downloads on the bench's text (PredictionPackBench), only when asked: -Pkaon.benchPacks=run
+    for (p in listOf("kaon.benchPacks", "kaon.benchPacksSplit", "kaon.benchPacksLangs", "kaon.benchPacksGrid")) {
+        project.findProperty(p)?.let { systemProperty(p, it.toString()) }
+    }
+    if (project.findProperty("kaon.benchPacks") == "run") {
+        outputs.upToDateWhen { false }
+        testLogging { showStandardStreams = true }
+    }
     if (name == "testDebugUnitTest" && kaonBenchRequested) {
         filter.includeTestsMatching("io.github.namanwtf.kaon.bench.*")
         systemProperty("kaon.bench", "run")

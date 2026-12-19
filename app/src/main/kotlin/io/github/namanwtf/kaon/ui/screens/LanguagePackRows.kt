@@ -37,6 +37,7 @@ internal fun packParts(kinds: List<PackFileKind>): String {
             PackFileKind.TRANSLIT -> stringResource(R.string.ui_pack_part_translit)
             PackFileKind.RULES -> stringResource(R.string.ui_pack_part_rules)
             PackFileKind.EMOJI -> stringResource(R.string.ui_pack_part_emoji)
+            PackFileKind.PREDICTION -> stringResource(R.string.ui_pack_part_prediction)
         }
     }
     val and = stringResource(R.string.ui_pack_and)

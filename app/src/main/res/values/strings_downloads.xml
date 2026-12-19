@@ -13,6 +13,7 @@
     <string name="ui_pack_part_translit">Latin-letters table</string>
     <string name="ui_pack_part_rules">Latin-letters rules</string>
     <string name="ui_pack_part_emoji">emoji names</string>
+    <string name="ui_pack_part_prediction">next-word model</string>
     <string name="ui_pack_and">and</string>
 
     <!-- Settings, Languages: adding a language added after 0.1.30 downloads its pack first -->
@@ -50,10 +51,24 @@
     <string name="ui_downloads_translation_waiting">%1$s ↔ English translation (%2$d files, waiting for the translation engine)</string>
     <string name="ui_downloads_engine">Translation engine (%1$s)</string>
     <string name="ui_downloads_speech">Voice typing\'s speech model</string>
+    <string name="ui_downloads_prediction">Better suggestions for %1$s (next-word model)</string>
     <string name="ui_downloads_from_packs">From github.com/namanwtf/kaon, release %1$s (built by Kaon from open word lists and Unicode CLDR)</string>
     <string name="ui_downloads_from_models">From github.com/namanwtf/kaon, release %1$s (Mozilla\'s translation models)</string>
     <string name="ui_downloads_from_engine">From github.com/namanwtf/kaon, release %1$s (built by Kaon from Mozilla\'s Bergamot sources)</string>
+    <string name="ui_downloads_from_prediction">From github.com/namanwtf/kaon, release %1$s (built by Kaon from Mozilla Common Voice sentences and Universal Dependencies treebanks)</string>
     <string name="ui_downloads_from_speech">From github.com/namanwtf/kaon, release %1$s (whisper.cpp\'s models)</string>
     <string name="ui_downloads_delete_title">Delete %1$s?</string>
     <string name="ui_downloads_delete_body">Frees %1$s. It can be downloaded again at any time.</string>
+    <!-- Settings, Typing, "Better suggestions" (docs/PREDICTION_PACKS.md) -->
+    <string name="ui_predict_section">Better suggestions</string>
+    <string name="ui_predict_intro">An optional download per language: a larger next-word model, built by Kaon from openly licensed sentences, that suggests the next word and completes words better. Downloaded only when you tap Download; without it Kaon suggests exactly as before.</string>
+    <string name="ui_predict_none">An optional download per language that suggests the next word better. None is offered yet for the languages you type in.</string>
+    <string name="ui_predict_offer">%1$s: %2$s to download (%3$s on this phone)</string>
+    <string name="ui_predict_ready">%1$s: on this phone (%2$s). Used for next-word suggestions and completions.</string>
+    <string name="ui_predict_failed">%1$s: the download stopped, nothing was kept. %2$s</string>
+    <string name="ui_predict_not_published">%1$s: this download is not available yet. Nothing was downloaded, and Kaon will not try again by itself.</string>
+    <string name="ui_predict_get_title">Download better suggestions for %1$s?</string>
+    <string name="ui_predict_get_body">%1$s to download (%2$s on this phone), from github.com/namanwtf/kaon (Kaon\'s prediction packs). The file is checked against the SHA-256 in the app and kept in Kaon\'s private storage. Nothing you type is sent: only the file is asked for.</string>
+    <string name="ui_predict_delete_title">Delete better suggestions for %1$s?</string>
+    <string name="ui_predict_delete_body">Frees %1$s. Kaon then suggests as it does without the download.</string>
 </resources>

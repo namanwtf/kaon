@@ -371,3 +371,11 @@ without a tap, so there is no default to turn off. What is on the phone is files
 file neither carries nor removes them, and no key was added (`PreferenceCompatibilityTest`, `SettingsRegistryTest` unchanged).
 A language added after 0.1.30 is switched on in `enabled_layouts` only once its pack is on the phone; a layout switched on in
 0.1.31 or 0.1.32 stays on after the update and shows a Download button for its pack in Settings, Languages.
+
+The "Better suggestions" downloads (docs/PREDICTION_PACKS.md) add no setting either: Settings, Typing has a section
+"Better suggestions" (registry action `typing.better_suggestions`, after "Smart punctuation") with one card per language of
+an enabled layout that has a model in `assets/predictionpacks.tsv` (Download after a confirmation, Cancel, Delete; failed and
+not-yet-published states as for the language packs), and What's downloaded lists each model with Delete. Without a model on
+the phone the keyboard suggests exactly as 0.1.33 (`NoModelGoldenTest` compares the engine with 0.1.33's answers,
+`PredictionPackOffTest` the whole typing path). With one, the model is used for that language's next words and completions;
+deleting it is the way back.

@@ -63,7 +63,8 @@ the background, under the GPL. **We found no other keyboard with all of these.**
 
 * 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, no clipboard history. Kaon only
   goes online when you tap **Check for updates** or a download: the speech model for voice typing, a translation language
-  (with the translation engine when it is not on the phone) or a language pack for a language added after 0.1.30. CI checks
+  (with the translation engine when it is not on the phone), a language pack for a language added after 0.1.30, or the
+  optional "Better suggestions" next-word model of a language. CI checks
   every build to keep it that way.
 * 🔋 **Zero background battery.** No services, scheduled jobs, alarms, wake locks or polling. The speech and swipe models are
   in memory only while you use them. While Battery Saver is on the keyboard is lighter: no key sound, vibration, key bubbles or
@@ -408,6 +409,10 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
   [Hinglish-TOP](https://github.com/google-research-datasets/Hinglish-TOP-Dataset) (Google, Apache-2.0); changed: reduced to
   counts of word pairs. The Common Voice sentences also give the words of the Azerbaijani, Welsh, Basque, Galician, Swahili,
   Uzbek, Georgian and Armenian dictionaries (changed: reduced to word counts).
+* The optional "Better suggestions" downloads (English, German, French, Spanish, Italian, Portuguese): the same Mozilla
+  Common Voice sentences (CC0) and, for Portuguese, the Universal Dependencies treebanks Bosque and GSD (CC BY-SA 4.0); changed:
+  reduced to smoothed word-pair and word-triple probabilities (`tools/dicts/predpacks/README.md`, shipped with the release as
+  `NOTICE-prediction.txt`).
 * [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (List of Dirty, Naughty,
   Obscene, and Otherwise Bad Words, CC BY 4.0): the lists that mark words as offensive so they are never suggested.
 * Google Books Ngrams (data free to use with acknowledgement of the Google Books Ngram Viewer,

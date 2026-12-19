@@ -17,6 +17,27 @@ enum class PackFileKind(val id: String) {
 
     /** The emoji names and search keywords in the language (`emoji/names_<lang>.txt`). */
     EMOJI("emoji"),
+
+    /** A "Better suggestions" download: the next-word model of a language (`<lang>.kdlm`, docs/PREDICTION_PACKS.md). */
+    PREDICTION("prediction"),
+}
+
+/**
+ * The two catalogs of downloads per language, read the same way: the language packs (`assets/langpacks.tsv`, releases
+ * `language-packs-N`) and the "Better suggestions" downloads (`assets/predictionpacks.tsv`, releases `prediction-packs-N`).
+ * [path] is what a line's repository path must look like: the unpacked file the release's `.gz` is made from (language packs),
+ * or the committed `.gz` itself (prediction packs, [pathIsName]).
+ */
+enum class PackFlavor(val asset: String, val firstRelease: String, internal val release: Regex, internal val path: Regex, internal val pathIsName: Boolean, internal val kinds: Set<PackFileKind>) {
+    LANGUAGE(
+        "langpacks.tsv", "language-packs-1", Regex("language-packs-[1-9][0-9]{0,3}"),
+        Regex("app/src/main/assets/(dicts|translit|emoji)/[A-Za-z0-9._-]+"), false,
+        setOf(PackFileKind.DICTIONARY, PackFileKind.TRANSLIT, PackFileKind.RULES, PackFileKind.EMOJI),
+    ),
+    PREDICTION(
+        "predictionpacks.tsv", "prediction-packs-1", Regex("prediction-packs-[1-9][0-9]{0,3}"),
+        Regex("tools/dicts/predpacks/[a-z]{2}(-latn)?\\.kdlm\\.gz"), true, setOf(PackFileKind.PREDICTION),
+    ),
 }
 
 /**
@@ -56,6 +77,8 @@ class LanguagePackCatalog(
     val packs: List<LanguagePack>,
     /** The release that carries the files (`language-packs-N`, the catalog's `release` line): new pins need a new tag. */
     val release: String = FIRST_RELEASE,
+    /** Which catalog this is. */
+    val flavor: PackFlavor = PackFlavor.LANGUAGE,
 ) {
     private val byLayout: Map<String, LanguagePack> = packs.flatMap { p -> p.layouts.map { it to p } }.toMap()
     private val byLocalName: Map<String, PackFile> = packs.flatMap { it.files }.associateBy { it.localName }
@@ -76,19 +99,17 @@ class LanguagePackCatalog(
         const val ASSET = "langpacks.tsv"
 
         const val FIRST_RELEASE = "language-packs-1"
-        private val RELEASE = Regex("language-packs-[1-9][0-9]{0,3}")
 
         private val PIN = Regex("[0-9a-f]{64}")
         private val NAME = Regex("[A-Za-z0-9._-]+\\.gz")
         private val ID = Regex("[a-z]{2}(-latn)?")
-        private val PATH = Regex("app/src/main/assets/(dicts|translit|emoji)/[A-Za-z0-9._-]+")
 
         /**
          * Reads the catalog's lines (`pack layouts kind name sha256 bytes unpacked_sha256 unpacked_bytes path`, tab separated;
          * `#` starts a comment), and its one `release<TAB>language-packs-N` line. A malformed line is an error: the file is part
          * of the build, and a test reads it.
          */
-        fun parse(input: InputStream): LanguagePackCatalog {
+        fun parse(input: InputStream, flavor: PackFlavor = PackFlavor.LANGUAGE): LanguagePackCatalog {
             val files = LinkedHashMap<String, MutableList<PackFile>>()
             val layouts = HashMap<String, List<String>>()
             val releases = ArrayList<String>()
@@ -97,19 +118,20 @@ class LanguagePackCatalog(
                 if (line.isBlank() || line.startsWith("#")) return@forEachLine
                 val f = line.split('\t')
                 if (f[0] == "release") {
-                    require(f.size == 2 && RELEASE.matches(f[1])) { "bad release line: $line" }
+                    require(f.size == 2 && flavor.release.matches(f[1])) { "bad release line: $line" }
                     releases += f[1]
                     return@forEachLine
                 }
                 require(f.size == 9) { "pack line has ${f.size} fields: $line" }
                 require(ID.matches(f[0])) { "bad pack: ${f[0]}" }
-                val kind = PackFileKind.entries.firstOrNull { it.id == f[2] } ?: throw IllegalArgumentException("bad kind: ${f[2]}")
+                val kind = PackFileKind.entries.firstOrNull { it.id == f[2] && it in flavor.kinds } ?: throw IllegalArgumentException("bad kind: ${f[2]}")
                 require(NAME.matches(f[3])) { "bad file name: ${f[3]}" }
                 require(PIN.matches(f[4]) && PIN.matches(f[6])) { "bad SHA-256 for ${f[3]}" }
                 val bytes = f[5].toLong()
                 val unpacked = f[7].toLong()
                 require(bytes > 0 && unpacked > 0) { "bad size for ${f[3]}" }
-                require(PATH.matches(f[8]) && f[8].substringAfterLast('/') + ".gz" == f[3]) { "bad path for ${f[3]}: ${f[8]}" }
+                val named = if (flavor.pathIsName) f[8].substringAfterLast('/') else f[8].substringAfterLast('/') + ".gz"
+                require(flavor.path.matches(f[8]) && named == f[3]) { "bad path for ${f[3]}: ${f[8]}" }
                 val l = f[1].split(',')
                 require(l.isNotEmpty() && l.all { it.isNotBlank() }) { "bad layouts: ${f[1]}" }
                 require(layouts[f[0]]?.let { it == l } ?: true) { "${f[0]} lists other layouts on another line" }
@@ -123,7 +145,7 @@ class LanguagePackCatalog(
             }
             require(packs.flatMap { it.layouts }.let { it.size == it.toSet().size }) { "a layout is in two packs" }
             require(releases.size == 1) { "the catalog needs one release line, has ${releases.size}" }
-            return LanguagePackCatalog(packs, releases[0])
+            return LanguagePackCatalog(packs, releases[0], flavor)
         }
     }
 }

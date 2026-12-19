@@ -1,0 +1,13 @@
+# Kaon's "Better suggestions" downloads: a next-word model per language, downloaded on a tap (docs/PREDICTION_PACKS.md).
+# Written by tools/dicts/prediction_packs.py from tools/dicts/predpacks/ (never in the APK); the files are attached to
+# Kaon's release named on the release line. The app downloads a file only from that release and keeps it only if its
+# SHA-256 is the one here. Files that change need a new release tag (CI compares the pins with
+# tools/downloads/manifests/<tag>.tsv).
+release	prediction-packs-1
+# pack	layouts	kind	name	sha256	bytes	unpacked_sha256	unpacked_bytes	path
+en	en	prediction	en.kdlm.gz	0e3e60be6ac9c16583c55af0c086f653341306be23b326eb8ef041399eaf0925	4098155	de9719669b106d9c8183985ba6df6ffb8aa9d12f08c965d23a4146e1967bd55a	6314296	tools/dicts/predpacks/en.kdlm.gz
+de	de	prediction	de.kdlm.gz	55796a05e2bc8421eba31e99746baeba7f5562b0d26f165eec0eb6363f364d1d	4430245	d0908b995aa4b9298d00da0f250341205b32389e86201ced9a8c5d0df11d0ad5	6878813	tools/dicts/predpacks/de.kdlm.gz
+fr	fr	prediction	fr.kdlm.gz	1bcfd2012398569cbf5de7ccc294c05b2c34f6d0fd38bced45c15c7ed7363417	3680542	aa8b9fa77103c7c81443143db23b64721fc03deb472a0192c3444e4339328282	5901644	tools/dicts/predpacks/fr.kdlm.gz
+es	es	prediction	es.kdlm.gz	c98bf142a9dded55c6cbd9e2d6591fac1babad347599c77989c81989480c6066	2732308	124b2b0ee158d3bcc882f086a0577b867da7579b1e99af18527a42346b13ac18	4448724	tools/dicts/predpacks/es.kdlm.gz
+it	it	prediction	it.kdlm.gz	b6d334bea9e34290846a85c1825a502bc539033666bbc5694994b7c160849d68	2615779	f12a67dac002547ed8861a7478fd16046bc7b1d8f68c95e9532207d01163d0e5	4199614	tools/dicts/predpacks/it.kdlm.gz
+pt	pt	prediction	pt.kdlm.gz	1bb5f6b3ab796ee6801523cddff62ca22d80b56d3c8e022cfe858dcacfdca07c	392902	5ed1c9df54f8fb1b07bd83c0847cfecbf4285fc2c9dcaaa8cf63431b76ef8b21	904079	tools/dicts/predpacks/pt.kdlm.gz

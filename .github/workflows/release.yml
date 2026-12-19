@@ -272,7 +272,8 @@ jobs:
             echo
             echo "Signing certificate SHA-256: \`$EXPECTED_CERT_SHA256\`"
           } >> "$RUNNER_TEMP/notes.md"
-          # the download releases this build asks for (language packs, translation): a line in the notes for any not published
+          # the download releases this build asks for (language packs, translation, the "Better suggestions" prediction packs:
+          # every kind of tools/downloads/downloads.py): a line in the notes for any not published
           # yet, never a failure (a download of them says "not available yet" until the Publish downloads workflow makes them)
           if missing="$(python3 -I tools/downloads/downloads.py unpublished 2> "$RUNNER_TEMP/unpublished.err")"; then
             if [ -n "$missing" ]; then

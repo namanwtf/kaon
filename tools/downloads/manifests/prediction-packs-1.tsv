@@ -1,0 +1,8 @@
+# The files of Kaon's release prediction-packs-1, as the app pins them: name, SHA-256, bytes. Written once by
+# tools/downloads/downloads.py write-manifest and never changed: a pin that changes needs a new release tag.
+de.kdlm.gz	55796a05e2bc8421eba31e99746baeba7f5562b0d26f165eec0eb6363f364d1d	4430245
+en.kdlm.gz	0e3e60be6ac9c16583c55af0c086f653341306be23b326eb8ef041399eaf0925	4098155
+es.kdlm.gz	c98bf142a9dded55c6cbd9e2d6591fac1babad347599c77989c81989480c6066	2732308
+fr.kdlm.gz	1bcfd2012398569cbf5de7ccc294c05b2c34f6d0fd38bced45c15c7ed7363417	3680542
+it.kdlm.gz	b6d334bea9e34290846a85c1825a502bc539033666bbc5694994b7c160849d68	2615779
+pt.kdlm.gz	1bb5f6b3ab796ee6801523cddff62ca22d80b56d3c8e022cfe858dcacfdca07c	392902
