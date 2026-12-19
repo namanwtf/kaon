@@ -102,17 +102,17 @@ internal class Editing(val id: String?, val draft: LayoutDraft, val original: La
 private class Note(val text: Int, vararg val args: Any)
 
 // what the buttons of a saved layout and of a key do
-private const val EDIT = 0
-private const val SHARE = 1
-private const val SAVE_FILE = 2
-private const val DELETE = 3
-private const val NARROWER = 4
-private const val WIDER = 5
-private const val LEFT = 6
-private const val RIGHT = 7
-private const val REMOVE = 8
-private const val ADD_KEY = 9
-private const val ADD_GAP = 10
+private const val DO_EDIT = 0
+private const val DO_SHARE = 1
+private const val DO_SAVE_FILE = 2
+private const val DO_DELETE = 3
+private const val DO_NARROWER = 4
+private const val DO_WIDER = 5
+private const val DO_LEFT = 6
+private const val DO_RIGHT = 7
+private const val DO_REMOVE = 8
+private const val DO_ADD_KEY = 9
+private const val DO_ADD_GAP = 10
 
 /**
  * Settings, Languages, Your own layouts (docs/MULTILANGUAGE.md, "Your own layouts"): the user's layouts with Edit, Share, Save to
@@ -135,7 +135,7 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
     var saved by remember { mutableStateOf<List<Pair<String, LayoutDraft>>>(emptyList()) }
     LaunchedEffect(reloads) {
         val known = bases
-        scope.background(load, {
+        scope.runOffMain(load, {
             val b = known ?: runCatching { LayoutRepository(assets).let { r -> r.languages().map { r.get(it.first) } } }.getOrDefault(emptyList())
             b to runCatching { store?.list() }.getOrNull().orEmpty()
         }) {
@@ -154,12 +154,12 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         val (text, file) = export ?: return@rememberLauncherForActivityResult
         export = null
-        if (uri != null) scope.background(Dispatchers.IO, {
+        if (uri != null) scope.runOffMain(Dispatchers.IO, {
             runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()); true } }.getOrNull() == true
         }) { ok -> note = if (ok) Note(R.string.ui_own_saved, file) else Note(R.string.ui_own_failed) }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.background(Dispatchers.IO, { readLayoutFile(context, uri, bases.orEmpty().map { it.id }.toSet()) }) { result ->
+        if (uri != null) scope.runOffMain(Dispatchers.IO, { readLayoutFile(context, uri, bases.orEmpty().map { it.id }.toSet()) }) { result ->
             if (result is LayoutFile.Result.Read) {
                 note = null
                 editing = Editing(null, result.draft, result.draft)
@@ -189,7 +189,7 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
                     // one save at a time: a second tap cannot make a second copy
                     saving = true
                     val draft = current.draft.renamed(current.draft.name.trim())
-                    scope.background(Dispatchers.IO, { runCatching { store?.save(draft, current.id) }.getOrNull() }) { id ->
+                    scope.runOffMain(Dispatchers.IO, { runCatching { store?.save(draft, current.id) }.getOrNull() }) { id ->
                         note = when {
                             id != null -> Note(R.string.ui_own_saved, draft.name)
                             current.id == null && saved.size >= LayoutLimits.MAX_LAYOUTS -> Note(R.string.ui_cl_too_many, LayoutLimits.MAX_LAYOUTS)
@@ -220,15 +220,15 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
                     val base = names[draft.base] ?: draft.base
                     SavedLayoutRow(draft.name, if (id in enabled) "$base · $inUse" else base) { action ->
                         when (action) {
-                            EDIT -> editing = Editing(id, draft, draft)
-                            SHARE -> runCatching {
+                            DO_EDIT -> editing = Editing(id, draft, draft)
+                            DO_SHARE -> runCatching {
                                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                                     .putExtra(Intent.EXTRA_SUBJECT, draft.name)
                                     .putExtra(Intent.EXTRA_TEXT, LayoutFile.write(draft))
                                 context.startActivity(Intent.createChooser(send, null))
                             }
-                            SAVE_FILE -> {
-                                val file = fileName(draft.name)
+                            DO_SAVE_FILE -> {
+                                val file = layoutFileName(draft.name)
                                 export = arrayListOf(LayoutFile.write(draft), file)
                                 runCatching { exportLauncher.launch(file) }
                             }
@@ -246,7 +246,7 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
             // any type: a file sent by mail or chat often loses its type on the way
             ActionRow(stringResource(R.string.ui_cl_import), null, { runCatching { importLauncher.launch(arrayOf("text/plain", "*/*")) } })
         }
-        note?.let { n -> Notice(stringResource(n.text, *n.args)) }
+        note?.let { n -> LiveNote(stringResource(n.text, *n.args)) }
     }
 
     if (pickBase) {
@@ -261,7 +261,7 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
                             .clickable(role = Role.Button) {
                                 pickBase = false
                                 val name = newName(SpaceBarText.languageOf(b.name), saved.map { it.second.name }.toSet()) { res.getString(R.string.ui_cl_default_name, it) }
-                                scope.background(Dispatchers.IO, { assets.read(b.id)?.let { runCatching { LayoutDraft.copyOf(b.id, it, name) }.getOrNull() } }) { draft ->
+                                scope.runOffMain(Dispatchers.IO, { assets.read(b.id)?.let { runCatching { LayoutDraft.copyOf(b.id, it, name) }.getOrNull() } }) { draft ->
                                     if (draft != null) {
                                         note = null
                                         editing = Editing(null, draft, draft)
@@ -283,20 +283,20 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
         } else {
             LayoutDialog(res.getString(R.string.ui_pack_delete_title, draft.name), yes = R.string.key_delete, onDismiss = { confirmDelete = null }) {
                 confirmDelete = null
-                scope.background(Dispatchers.IO, { runCatching { UserLayouts.delete(context, model.prefs, id) } }) { reloads++ }
+                scope.runOffMain(Dispatchers.IO, { runCatching { UserLayouts.delete(context, model.prefs, id) } }) { reloads++ }
             }
         }
     }
 }
 
 /** Runs [work] on [on], then gives its result to [done] on the main thread: every file this screen reads or writes goes through here. */
-private fun <T> CoroutineScope.background(on: CoroutineContext, work: () -> T, done: (T) -> Unit) {
+private fun <T> CoroutineScope.runOffMain(on: CoroutineContext, work: () -> T, done: (T) -> Unit) {
     launch { done(withContext(on) { work() }) }
 }
 
 /** A message that TalkBack reads when it appears. */
 @Composable
-private fun Notice(text: String) = BodyNote(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+private fun LiveNote(text: String) = BodyNote(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
 /** A dialog with a title, [text] or none, Cancel and (with [onYes]) a button [yes]. */
 @Composable
@@ -323,7 +323,7 @@ internal fun newName(language: String, taken: Set<String>, named: (String) -> St
 }
 
 /** A file name for a layout: its name without characters file systems refuse, and [LayoutFile.EXTENSION]. */
-internal fun fileName(name: String): String {
+internal fun layoutFileName(name: String): String {
     val clean = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").replace(Regex("\\s+"), " ").trim().take(LayoutLimits.MAX_NAME_LENGTH)
     return clean.ifEmpty { "layout" } + LayoutFile.EXTENSION
 }
@@ -341,20 +341,20 @@ private fun refusedNote(r: LayoutFile.Result.Refused?): Note = when {
 /** A row of buttons, each telling [onAction] its action. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Buttons(actions: List<Pair<Int, Int>>, onAction: (Int) -> Unit) {
+private fun LayoutButtons(actions: List<Pair<Int, Int>>, onAction: (Int) -> Unit) {
     FlowRow {
         for ((label, action) in actions) KaonTextButton(stringResource(label), { onAction(action) })
     }
 }
 
-private val SAVED_ACTIONS = listOf(R.string.toolbar_edit to EDIT, R.string.ui_cl_share to SHARE, R.string.ui_cl_save_file to SAVE_FILE, R.string.key_delete to DELETE)
+private val SAVED_ACTIONS = listOf(R.string.toolbar_edit to DO_EDIT, R.string.ui_cl_share to DO_SHARE, R.string.ui_cl_save_file to DO_SAVE_FILE, R.string.key_delete to DO_DELETE)
 
 @Composable
 private fun SavedLayoutRow(name: String, about: String, onAction: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
         Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Buttons(SAVED_ACTIONS, onAction)
+        LayoutButtons(SAVED_ACTIONS, onAction)
     }
 }
 
@@ -392,21 +392,21 @@ private fun LayoutEditor(
         val (r, k) = selected ?: return
         val key = draft.rows[r][k]
         when (action) {
-            NARROWER, WIDER -> {
+            DO_NARROWER, DO_WIDER -> {
                 val (min, max) = LayoutRules.widthRange(key.kind)
-                onChange(draft.withKey(r, k, key.copy(width = widthStep(key.effectiveWidth, if (action == WIDER) WIDTH_STEP else -WIDTH_STEP, min, max))))
+                onChange(draft.withKey(r, k, key.copy(width = widthStep(key.effectiveWidth, if (action == DO_WIDER) WIDTH_STEP else -WIDTH_STEP, min, max))))
             }
-            LEFT, RIGHT -> {
-                val d = if (action == RIGHT) 1 else -1
+            DO_LEFT, DO_RIGHT -> {
+                val d = if (action == DO_RIGHT) 1 else -1
                 onChange(draft.moveKey(r, k, d))
                 select(r, (k + d).coerceIn(0, draft.rows[r].size - 1))
             }
-            REMOVE -> {
+            DO_REMOVE -> {
                 onChange(draft.removeKey(r, k))
                 select(-1, -1)
             }
             else -> {
-                onChange(draft.insertKey(r, k + 1, if (action == ADD_GAP) DraftKey(DraftKind.GAP, width = 0.5f) else DraftKey.character("")))
+                onChange(draft.insertKey(r, k + 1, if (action == DO_ADD_GAP) DraftKey(DraftKind.GAP, width = 0.5f) else DraftKey.character("")))
                 select(r, k + 1)
             }
         }
@@ -445,7 +445,7 @@ private fun LayoutEditor(
             RowEditor(r, row, selected?.takeIf { it.first == r }?.second) { k ->
                 when {
                     k >= 0 -> select(r, k)
-                    k == ADD_TO_ROW -> {
+                    k == DO_ADD_TO_ROW -> {
                         onChange(draft.insertKey(r, row.size, DraftKey.character("")))
                         select(r, row.size)
                     }
@@ -469,7 +469,7 @@ private fun LayoutEditor(
         }
         if (problems.isNotEmpty()) {
             Callout(
-                problems.take(6).joinToString("\n") { "• " + problemText(res, it) },
+                problems.take(6).joinToString("\n") { "• " + layoutProblemText(res, it) },
                 container = MaterialTheme.colorScheme.errorContainer,
                 content = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -489,8 +489,8 @@ private fun LayoutEditor(
 }
 
 private const val PREVIEW_ID = "preview"
-private const val ADD_TO_ROW = -1
-private const val REMOVE_ROW = -2
+private const val DO_ADD_TO_ROW = -1
+private const val DO_REMOVE_ROW = -2
 
 /** Where [key] (a key of [layout], as the view reports it) is in the rows: the draft has the same rows, gaps included. */
 internal fun positionOf(layout: KeyboardLayout, key: KeyDef): Pair<Int, Int>? {
@@ -501,7 +501,7 @@ internal fun positionOf(layout: KeyboardLayout, key: KeyDef): Pair<Int, Int>? {
     return null
 }
 
-/** A row's keys as chips; [onTap] gets the key's index, [ADD_TO_ROW] or [REMOVE_ROW]. */
+/** A row's keys as chips; [onTap] gets the key's index, [DO_ADD_TO_ROW] or [DO_REMOVE_ROW]. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RowEditor(index: Int, row: List<DraftKey>, selected: Int?, onTap: (Int) -> Unit) {
@@ -511,10 +511,10 @@ private fun RowEditor(index: Int, row: List<DraftKey>, selected: Int?, onTap: (I
         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             row.forEachIndexed { k, key -> FilterChip(selected = selected == k, onClick = { onTap(k) }, label = { Text(keyName(res, key)) }) }
         }
-        Buttons(
+        LayoutButtons(
             buildList {
-                if (row.count { it.kind != DraftKind.GAP } < LayoutLimits.MAX_KEYS_PER_ROW) add(R.string.ui_cl_add_key to ADD_TO_ROW)
-                if (row.none { it.kind.isSpecial }) add(R.string.ui_learned_remove to REMOVE_ROW)
+                if (row.count { it.kind != DraftKind.GAP } < LayoutLimits.MAX_KEYS_PER_ROW) add(R.string.ui_cl_add_key to DO_ADD_TO_ROW)
+                if (row.none { it.kind.isSpecial }) add(R.string.ui_learned_remove to DO_REMOVE_ROW)
             },
             onTap,
         )
@@ -559,16 +559,16 @@ private fun KeyEditor(res: Resources, row: Int, index: Int, key: DraftKey, rowFu
             }
         }
         Text(res.getString(R.string.ui_cl_width, DraftTokens.number(key.effectiveWidth)), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface)
-        Buttons(
+        LayoutButtons(
             buildList {
-                add(R.string.ui_cl_narrower to NARROWER)
-                add(R.string.ui_cl_wider to WIDER)
-                add(R.string.ui_cl_move_left to LEFT)
-                add(R.string.ui_cl_move_right to RIGHT)
-                if (!key.kind.isSpecial) add(R.string.ui_learned_remove to REMOVE)
+                add(R.string.ui_cl_narrower to DO_NARROWER)
+                add(R.string.ui_cl_wider to DO_WIDER)
+                add(R.string.ui_cl_move_left to DO_LEFT)
+                add(R.string.ui_cl_move_right to DO_RIGHT)
+                if (!key.kind.isSpecial) add(R.string.ui_learned_remove to DO_REMOVE)
                 if (!rowFull) {
-                    add(R.string.ui_cl_add_key to ADD_KEY)
-                    add(R.string.ui_cl_add_gap to ADD_GAP)
+                    add(R.string.ui_cl_add_key to DO_ADD_KEY)
+                    add(R.string.ui_cl_add_gap to DO_ADD_GAP)
                 }
             },
             onAction,
@@ -602,7 +602,7 @@ internal fun widthStep(width: Float, delta: Float, min: Float, max: Float): Floa
 }
 
 /** Why [p] keeps the layout from being saved, in one line. */
-private fun problemText(res: Resources, p: LayoutProblem): String {
+private fun layoutProblemText(res: Resources, p: LayoutProblem): String {
     val key = res.getString(R.string.ui_cl_key_title, p.key + 1, p.row + 1)
     return when (p.kind) {
         LayoutProblem.Kind.NAME -> res.getString(R.string.ui_cl_p_name, LayoutLimits.MAX_NAME_LENGTH)

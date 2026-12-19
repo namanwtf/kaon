@@ -25,7 +25,7 @@ import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.CustomLayoutsScreen
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
-import io.github.namanwtf.kaon.ui.screens.fileName
+import io.github.namanwtf.kaon.ui.screens.layoutFileName
 import io.github.namanwtf.kaon.ui.screens.newName
 import io.github.namanwtf.kaon.ui.screens.widthStep
 import io.github.namanwtf.kaon.ui.state.Route
@@ -145,9 +145,9 @@ class CustomLayoutsScreenTest {
         assertEquals("English (Custom)", newName("English", emptySet(), named))
         assertEquals("English (Custom) 2", newName("English", setOf("English (Custom)"), named))
         assertEquals("English (Custom) 3", newName("English", setOf("English (Custom)", "English (Custom) 2"), named))
-        assertEquals("My English.txt", fileName("My English"))
-        assertEquals("a b c.txt", fileName("a/b:c"))
-        assertEquals("layout.txt", fileName("///"))
+        assertEquals("My English.txt", layoutFileName("My English"))
+        assertEquals("a b c.txt", layoutFileName("a/b:c"))
+        assertEquals("layout.txt", layoutFileName("///"))
         assertEquals(1.25f, widthStep(1f, 0.25f, 0.5f, 3f))
         assertEquals(0.5f, widthStep(0.5f, -0.25f, 0.5f, 3f))
         assertEquals(3f, widthStep(3f, 0.25f, 0.5f, 3f))
