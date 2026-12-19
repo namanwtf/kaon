@@ -105,13 +105,46 @@ class LanguagePackKeyboardTest {
         assertNull(emoji.open("names_bn.txt"))
     }
 
+    /**
+     * The next-word table of a pack (`<lang>.kdp`, language-packs-2): read with its dictionary while "Next-word suggestions in
+     * downloaded languages" is on; off, or without the file (a pack of language-packs-1), the dictionary is exactly the one
+     * 0.1.33 read: no word pair, no sentence starter. The languages of the APK never read a pairs file.
+     */
+    @Test
+    fun aPacksNextWordTableIsReadOnlyWhileItsSwitchIsOn() {
+        packs = install("vi")
+        assertTrue("vi.kdp" in packs)
+        var on = true
+        val dicts = KdicDictionaries(PackDictionarySource(apkDictionaries, pairs = { on }) { packs })
+        val withTable = assertNotNull(dicts.get("vi_qwerty"))
+        assertTrue(withTable.hasBigrams)
+        assertTrue(withTable.sentenceStarters().isNotEmpty())
+        on = false
+        val without = assertNotNull(KdicDictionaries(PackDictionarySource(apkDictionaries, pairs = { on }) { packs }).get("vi_qwerty"))
+        val asIn0133 = io.github.namanwtf.kaon.prediction.KdicDictionary.read(File(folder, "vi.kdic").readBytes())
+        assertFalse(without.hasBigrams)
+        assertTrue(without.sentenceStarters().isEmpty())
+        assertEquals(asIn0133.words().toList(), without.words().toList())
+        for (w in listOf("tôi", "của", "người")) assertEquals(asIn0133.frequency(w), without.frequency(w), w)
+        // without the file (a pack downloaded from language-packs-1), the same
+        on = true
+        val noFile = KdicDictionaries(PackDictionarySource(apkDictionaries, pairs = { on }) { packs - "vi.kdp" }).get("vi_qwerty")
+        assertFalse(assertNotNull(noFile).hasBigrams)
+        // a damaged file is left out: the dictionary reads as without it
+        val bad = File(folder, "bad.kdp").apply { writeBytes(File(folder, "vi.kdp").readBytes().also { it[it.size / 2] = (it[it.size / 2] + 1).toByte() }) }
+        val damaged = KdicDictionaries(PackDictionarySource(apkDictionaries, pairs = { on }) { packs + ("vi.kdp" to bad) }).get("vi_qwerty")
+        assertFalse(assertNotNull(damaged).hasBigrams)
+        // English comes from the APK, with its own pairs, whatever the switch
+        assertTrue(assertNotNull(dicts.get("en_qwerty")).hasBigrams)
+    }
+
     @Test
     fun oncePackArrivesTheSameKeyboardReadsIt() {
         val tables = tables()
         assertFalse(tables.isAvailable("bn"))
         assertTrue(tables.rules("bn")("kaonx").isEmpty())
         packs = install("bn")
-        assertEquals(setOf("bn.kdic", "bn.tsv", "bn.rules", "names_bn.txt"), packs.keys)
+        assertEquals(setOf("bn.kdic", "bn.kdp", "bn.tsv", "bn.rules", "names_bn.txt"), packs.keys)
         // what a pack's arrival does (LanguagePacks.changed, KaonPrediction lets its tables go): the files are looked for again
         tables.release()
         assertTrue(tables.isAvailable("bn"))

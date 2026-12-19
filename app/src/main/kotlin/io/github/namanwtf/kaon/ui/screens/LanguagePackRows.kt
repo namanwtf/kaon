@@ -34,6 +34,7 @@ internal fun packParts(kinds: List<PackFileKind>): String {
     val words = kinds.map {
         when (it) {
             PackFileKind.DICTIONARY -> stringResource(R.string.ui_pack_part_dictionary)
+            PackFileKind.NEXT_WORDS -> stringResource(R.string.ui_pack_part_nextword)
             PackFileKind.TRANSLIT -> stringResource(R.string.ui_pack_part_translit)
             PackFileKind.RULES -> stringResource(R.string.ui_pack_part_rules)
             PackFileKind.EMOJI -> stringResource(R.string.ui_pack_part_emoji)

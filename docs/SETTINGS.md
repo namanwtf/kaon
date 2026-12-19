@@ -97,6 +97,13 @@ flick-up words are exactly those of 0.1.15, and "Pick swiped words by the senten
 there. Hinglish, whose pairs the new data changed, reads its pairs of 0.1.16 instead (shipped next to its dictionary in
 `assets/dicts/older/hi-latn.kdp`, 51 kB, `tools/dicts/older_pairs.py`; seven violent pairs of 0.1.16 left out), so off it is
 0.1.16 there too; English uses its pairs either way.
+Right under it (after 0.1.33), "Next-word suggestions in downloaded languages" (`typing.next_word_pack_languages`,
+`next_word_pack_languages`, on; greyed out while suggestions are off): the next-word tables of the language packs (`<lang>.kdp`,
+downloaded with a pack from language-packs-2 on, docs/MULTILANGUAGE.md "Next-word tables of the language packs") are read
+with their dictionaries. Off, a pack's dictionary is read without its table, exactly as 0.1.33 read it; the languages of the
+APK are not touched either way. Switching it drops the held dictionaries of the packs (`LanguagePacks.changed`) so the next
+field reads them again. With "from the new language data" off the packs' pairs are left out too, as every language's but
+English's and Hinglish's.
 The swipe typing card of Gestures and swipe has, after "Sharper swipe matching" (`gestures.swipe_sharper`, `swipe_sharper`, on;
 off is the matching of 0.1.22), "Better short words" (`gestures.swipe_short_words`, `swipe_short_words`, on; dimmed while swipe
 typing is off): off, every stroke is matched exactly as in 0.1.26 (`SwipeEngine.shortWords`; docs/GESTURES.md,
@@ -122,12 +129,18 @@ answers too (`SpellSentencesOffGoldenTest`), both against outputs recorded from 
 docs/SPELLCHECK.md).
 The Languages screen has, after the language-mix group, a group *Latin letters → Indian scripts* (until 0.1.30 named
 *Hindi (Latin → देवनागरी)*) with two switches that act only on the layouts that type Latin letters and write an Indian script
-(Hindi's and, after 0.1.30, Bengali's, Marathi's, Tamil's, Telugu's, Gujarati's and Kannada's), shown only while one of them is
+(Hindi's and, after 0.1.30, Bengali's, Marathi's, Tamil's, Telugu's, Gujarati's and Kannada's; after 0.1.33 Malayalam's and
+Punjabi's too), shown only while one of them is
 enabled (search finds them either way; `showsTranslitSwitches`): "Space writes the word in the script" (`languages.translit_space`,
 `translit_space`, on; off, a space keeps the Latin word and the words in the script are on the strip to tap) and "Swipes write
 the script" (`languages.translit_swipe`, `translit_swipe`, on; off, a swiped word stays in Latin letters). Both are booleans, so
 the settings file carries them as it carries the other switches. See docs/MULTILANGUAGE.md, "Hindi in Latin letters, written in
 Devanagari".
+After them (after 0.1.33), a group *Vietnamese* with "Telex" (`languages.vietnamese_telex`, `vietnamese_telex`, off), shown
+only while the Vietnamese layout (`vi_qwerty`) is in use (search finds it either way): letters typed after a word put its
+marks and tones on it (aa â, aw ă, ee ê, oo ô, ow ơ, uw and w ư, dd đ; s f r x j the tones, z none; the same key again takes
+it back). Off, every key types its own letter, exactly as 0.1.33. Only tapped letters on that layout; swiped words are the
+dictionary's (docs/MULTILANGUAGE.md, "Vietnamese Telex").
 
 ## Choosing and ordering the toolbar's buttons
 

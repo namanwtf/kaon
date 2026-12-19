@@ -38,7 +38,8 @@ trusts only the system certificate authorities):
 | Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip) from the fixed release `translate-models-1`; a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | The same tap, for the first language only (or after the engine was deleted) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-1` | the same hosts |
-| Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, Latin-letters table and rules, emoji names; 2 to 4 files, gzip) from the fixed release `language-packs-1` | the same hosts |
+| Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, next-word table, Latin-letters table and rules, emoji names; 3 to 5 files, gzip) from the fixed release `language-packs-2` | the same hosts |
+| Download the files a newer release added to a pack already on the phone (Settings, Languages, *Downloaded languages*, Download), on a tap | `GET` of only those files (the next-word table; for Malayalam and Punjabi also the Latin-letters table and rules) from `language-packs-2` | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
 are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
@@ -56,7 +57,7 @@ The translation models are accepted the same way, against the SHA-256 of the cat
 (`translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv`, see [TRANSLATE.md](TRANSLATE.md)); then they are
 unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that is never marked latest too. So are
 `translate-engine-1` (the engine, against `engine.tsv`, see [TRANSLATE.md](TRANSLATE.md), "The engine is a download") and
-`language-packs-1` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
+`language-packs-2` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
 [MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs").
 
 ## What's downloaded
@@ -65,7 +66,9 @@ Settings, Updates ends with *What's downloaded*: every file group Kaon downloade
 where it came from (the release and whose files they are) and Delete: the language packs, the translation languages, the
 translation engine and voice typing's speech model. With nothing downloaded it says so. Deleting there is the same as
 deleting from the screen the download was made on (a language pack's layouts stay and type without its data; the last
-translation language takes the engine with it).
+translation language takes the engine with it). A language pack's row names what of it is on the phone ("Bengali language
+pack (dictionary, next-word table, ...)"); one downloaded from an older release lists only the files it has, and Settings,
+Languages offers the rest.
 
 While something downloads, its row says which file is being fetched and how many megabytes of the total are done, with
 Cancel; a cancelled or refused download keeps nothing and, for a language pack, adds no language.
@@ -73,7 +76,7 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 ## Publishing the downloads (owner)
 
 The four releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`translate-models-1`, `translate-engine-1` and `language-packs-1`. The last three are made by the **Publish downloads**
+`translate-models-1`, `translate-engine-1` and `language-packs-2` (after `language-packs-1`, which 0.1.33 names). The last three are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.

@@ -56,7 +56,9 @@ fun uiPrefKeys(): Set<String> =
  * that layout is in use, so the check adds it to the layouts in use first.
  */
 val SHOWN_WITH_LAYOUT: Map<String, KaonPrefs.() -> Unit> = listOf(KaonPrefs.Keys.TRANSLIT_SPACE, KaonPrefs.Keys.TRANSLIT_SWIPE)
-    .associateWith { { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.Transliteration.LAYOUT_ID } }
+    .associateWith<String, KaonPrefs.() -> Unit> { { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.Transliteration.LAYOUT_ID } } +
+    // the Telex switch, while the Vietnamese layout is in use
+    (KaonPrefs.Keys.VIETNAMESE_TELEX to { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.VietnameseTelex.LAYOUT })
 
 val PREF_CONTROLS: List<PrefControl> = SettingsRegistry.entries.mapNotNull { e ->
     val key = e.prefKey ?: return@mapNotNull null

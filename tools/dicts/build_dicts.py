@@ -426,21 +426,44 @@ def build_one(lang, cfg, wf, out_dir, offensive_cache):
 
     # bigrams
     bigrams, starts = {}, []
+    pack_pairs = lang in LANGS_AFTER_0_1_30
     if lang == "en":
         bigrams, starts = english_bigrams(entries, flags)
     else:
-        bigrams, starts = corpus_bigrams(lang, entries, flags, cased)
+        # the languages of the packs: no cased form from the counts either, so that the dictionary stays the one pinned
+        bigrams, starts = corpus_bigrams(lang, entries, flags, None if pack_pairs else cased)
 
     triples = [(w, entries[w], flags[w]) for w in entries]
     blob = kdic.write_kdic(lang, triples, bigrams or None, starts or None, cased or None)
     verify(blob, lang, triples, bigrams, starts, cased)
+    pairs_path = os.path.join(out_dir, lang + PAIRS_SUFFIX)
+    kdp = None
+    if pack_pairs:
+        # the pairs go into a file of their own (PAIRS_SUFFIX), the dictionary keeps none: read back as the keyboard reads it
+        with_pairs = blob
+        blob = kdic.write_kdic(lang, triples, None, None, cased or None)
+        verify(blob, lang, triples, {}, [], cased)
+        if bigrams or starts:
+            kdp = kdic.write_kdp(lang, blob, bigrams, starts)
+            assert kdic.read_kdp(kdp, blob) == kdic.KdicFile(with_pairs).bigram, "pairs file mismatch for " + lang
     path = os.path.join(out_dir, lang + ".kdic")
     with open(path, "wb") as f:
         f.write(blob)
+    if kdp is not None:
+        with open(pairs_path, "wb") as f:
+            f.write(kdp)
+    elif os.path.exists(pairs_path):
+        os.remove(pairs_path)
     info = dict(lang=lang, words=len(entries), bytes=len(blob), offensive=n_off, cased=len(cased),
                 bigram_firsts=len(bigrams), alphabet="".join(alphabet),
-                sha256=hashlib.sha256(blob).hexdigest())
+                sha256=hashlib.sha256(blob).hexdigest(),
+                pairs_bytes=len(kdp) if kdp else 0, pairs_sha256=hashlib.sha256(kdp).hexdigest() if kdp else "")
     return info
+
+
+# The next-word pairs of a language of LANGS_AFTER_0_1_30: <lang>.kdp next to its dictionary (kdic.write_kdp), shipped in its
+# language pack as a file of its own, so that the dictionary a phone downloaded with language-packs-1 stays the one pinned.
+PAIRS_SUFFIX = ".kdp"
 
 
 # A follower beyond the six best is kept (as the best of its first letter) only if it has at least this share of all the
@@ -732,6 +755,9 @@ def next_word_blocked(lang):
 # "Stahl", names in other languages' text, are written small in "gold-" and "stahl-" words often enough). The lists of
 # never_next_langs.txt do the rest.
 PROPER_SHARE = 0.8
+# Vietnamese names are everyday syllables too (Hà a river, Thảo grass, Trinh pure): a syllable the text capitalises in the middle
+# of a sentence half the time is a name there
+PROPER_SHARE_LANGS = {"vi": 0.5}
 NAME_SHARE_DE = 0.9
 NAME_DET_DE = 0.03
 NAME_DET_ELSEWHERE_DE = ((5, 0.2), (3, 0.08))
@@ -746,7 +772,8 @@ def names_elsewhere():
     if not _names_elsewhere:
         _names_elsewhere["_"] = set()
         for lang in sorted(fetch_ngrams.LANGS):
-            if lang in ("de", "hi", "hi-latn"):
+            # the languages of the packs are not read: the tables of the languages of 0.1.30 stay exactly as they were
+            if lang in ("de", "hi", "hi-latn") or lang in LANGS_AFTER_0_1_30:
                 continue
             for w, c in fetch_ngrams.read_table(lang).casing.items():
                 if c[1] >= PROPER_SHARE * c[2]:
@@ -783,7 +810,7 @@ def _name(lang, casing, w, numbers):
         return False
     cap, mid = c[1], c[2]
     if lang != "de":
-        return cap >= PROPER_SHARE * mid
+        return cap >= PROPER_SHARE_LANGS.get(lang, PROPER_SHARE) * mid
     det = c[3] if numbers else c[3] - c[4]
     n = len(names_elsewhere().get(w, set()) - {lang})
     if cap < NAME_SHARE_DE * mid:
@@ -834,8 +861,22 @@ def english_followers_dropped(lang):
         return frozenset()
     import wordfreq
 
+    def freq(w):
+        return wordfreq.zipf_frequency(w, lang, wordlist="best")
+
+    # the languages added after 0.1.30 that wordfreq has no list for: the counts their dictionary was made from (Serbian in
+    # Cyrillic cannot hold an English word at all)
+    source = LANGS.get(lang, {}).get("source") if lang in LANGS_AFTER_0_1_30 else None
+    if source == "sh-cyrillic":
+        return frozenset(ENGLISH_FUNCTION)
+    if source == "corpus":
+        counts = CorpusFreq(lang)
+
+        def freq(w):
+            return counts.zipf_frequency(w, lang)
+
     def own(w):
-        gap = wordfreq.zipf_frequency(w, "en", wordlist="best") - wordfreq.zipf_frequency(w, lang, wordlist="best")
+        gap = wordfreq.zipf_frequency(w, "en", wordlist="best") - freq(w)
         return gap <= ENGLISH_GAP or w in ENGLISH_FUNCTION_OWN.get(lang, ())
 
     return frozenset(w for w in ENGLISH_FUNCTION if not own(w))
@@ -843,7 +884,8 @@ def english_followers_dropped(lang):
 
 # The languages added after 0.1.30. Their offensive lists flag their own words only: read into offensive_anywhere they would
 # take pairs out of the next-word tables of the languages of 0.1.30 (an Azerbaijani word in Turkish), and those tables, so
-# the typing of anyone who does not add a new language, stay exactly as they were. None of them has a next-word table.
+# the typing of anyone who does not add a new language, stay exactly as they were. Their dictionaries have no next-word table
+# of their own: their pairs are a file of their own in their language packs (PAIRS_SUFFIX).
 LANGS_AFTER_0_1_30 = frozenset("bn mr ta te gu kn ml pa ur vi sh sr az cy eu gl sw uz ka hy".split())
 
 
@@ -1033,9 +1075,9 @@ def main():
             cfg["n"] = int(cfg["n"] * args.scale)
             info = build_one(lang, cfg, source_of(lang, cfg, wf), args.out, cache)
         infos.append(info)
-        print("%-4s %6d words %8d bytes  off=%d cased=%d bigramFirsts=%d  alphabet=%s" % (
+        print("%-4s %6d words %8d bytes  off=%d cased=%d bigramFirsts=%d%s  alphabet=%s" % (
             lang, info["words"], info["bytes"], info["offensive"], info["cased"], info["bigram_firsts"],
-            info["alphabet"]))
+            "  pairs=%d bytes" % info["pairs_bytes"] if info.get("pairs_bytes") else "", info["alphabet"]))
     total = sum(i["bytes"] for i in infos)
     print("total %d bytes (%.2f MB)" % (total, total / 1e6))
     # a run of a few languages updates their lines and keeps the others
@@ -1084,6 +1126,16 @@ def check(args):
                 print("%s: built %d bytes %s, manifest says %s" % (lang, len(blob), sha, want[2:] if want else "nothing"))
             else:
                 print("%s: same as shipped (%d bytes)" % (lang, len(blob)))
+            # the pairs file of a pack language: exactly the shipped one, or none on either side
+            built, shipped = (os.path.join(d, lang + PAIRS_SUFFIX) for d in (tmp, args.out))
+            a = open(built, "rb").read() if os.path.exists(built) else None
+            b = open(shipped, "rb").read() if os.path.exists(shipped) else None
+            if a != b:
+                bad += 1
+                print("%s: pairs file %s, shipped %s" % (lang, "%d bytes" % len(a) if a else "none",
+                                                         "%d bytes" % len(b) if b else "none"))
+            elif a:
+                print("%s: pairs file same as shipped (%d bytes)" % (lang, len(a)))
     return 1 if bad else 0
 
 

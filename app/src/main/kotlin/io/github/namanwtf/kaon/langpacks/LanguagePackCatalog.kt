@@ -9,6 +9,13 @@ enum class PackFileKind(val id: String) {
     /** The language's `.kdic` dictionary: suggestions, corrections, swipe words, the spell checker. */
     DICTIONARY("dictionary"),
 
+    /**
+     * The dictionary's next-word table (`<lang>.kdp`, from language-packs-2 on): the word pairs that suggest the next word.
+     * Optional: without it the language types exactly as with language-packs-1 (a pack downloaded then still works, and
+     * offers it as an update in Settings, Languages).
+     */
+    NEXT_WORDS("nextword"),
+
     /** The Latin-letters table of a transliterating layout (`translit/<lang>.tsv`). */
     TRANSLIT("translit"),
 
@@ -19,8 +26,15 @@ enum class PackFileKind(val id: String) {
     EMOJI("emoji"),
 }
 
+/** Whether a layout of the pack can type without this file: the next-word table, and the Latin-letters files on any layout but a Latin-letters one. */
+fun PackFileKind.optionalFor(layoutId: String): Boolean = when (this) {
+    PackFileKind.NEXT_WORDS -> true
+    PackFileKind.TRANSLIT, PackFileKind.RULES -> !LanguagePack.isTranslitLayout(layoutId)
+    else -> false
+}
+
 /**
- * One file of a pack, as the release `language-packs-1` carries it: [name] (gzip compressed, `.gz`), the SHA-256 [sha256] and
+ * One file of a pack, as the release `language-packs-N` carries it: [name] (gzip compressed, `.gz`), the SHA-256 [sha256] and
  * size [bytes] of that compressed file (what the phone downloads and checks), and the SHA-256 and size of the file once unpacked.
  * [path] is where it is built in Kaon's repository (`app/src/main/assets/...`, left out of the APK).
  */
@@ -46,6 +60,17 @@ data class LanguagePack(val id: String, val layouts: List<String>, val files: Li
     val downloadBytes: Long get() = files.sumOf { it.bytes }
     val diskBytes: Long get() = files.sumOf { it.unpackedBytes }
     val kinds: List<PackFileKind> get() = files.map { it.kind }.distinct()
+
+    /** The files the layout [layoutId] cannot type without (every file but the optional ones, [optionalFor]). */
+    fun neededFor(layoutId: String): List<PackFile> = files.filterNot { it.kind.optionalFor(layoutId) }
+
+    /** The files every layout of the pack needs: its dictionary and emoji names (what language-packs-1 put on the phone for each). */
+    val core: List<PackFile> get() = files.filter { f -> layouts.none { f.kind.optionalFor(it) } }
+
+    companion object {
+        /** A layout that writes the language's script from Latin letters (`bn_translit_qwerty`). */
+        fun isTranslitLayout(layoutId: String): Boolean = layoutId.contains("_translit_")
+    }
 }
 
 /**
@@ -143,6 +168,15 @@ class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
 
     /** Every file of the pack [id] is on the phone, verified. */
     fun installed(id: String): Boolean = catalog.pack(id)?.files?.all(::inPlace) == true
+
+    /**
+     * The pack [id] can be typed with: its [LanguagePack.core] files are on the phone, verified (a pack of an older release, without
+     * a file a newer one added, such as the next-word table, still is).
+     */
+    fun usable(id: String): Boolean = catalog.pack(id)?.core?.all(::inPlace) == true
+
+    /** The files of [id] not on the phone (all of them for a pack never downloaded). */
+    fun missing(id: String): List<PackFile> = catalog.pack(id)?.files?.filterNot(::inPlace).orEmpty()
 
     /** The packs on the phone, in the catalog's order. */
     fun installedPacks(): List<String> = catalog.packs.filter { installed(it.id) }.map { it.id }

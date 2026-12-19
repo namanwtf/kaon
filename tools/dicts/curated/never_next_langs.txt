@@ -322,3 +322,45 @@ ru: области>разоружения без>голосования
 pt: crianças>asiáticas
 de: hans>eichel georg>elser heftigen>kämpfen
 sv: skjuter>skallen
+
+# ---- the languages added after 0.1.30 (their tables are in their language packs) ------------------------------------------
+# The Indian scripts, Urdu, Georgian and Armenian have no capitals, so build_dicts.proper_noun cannot see their names: the names
+# of politicians and parties of the news and Wikipedia text are listed here, with the strongest words of violence.
+bn: হিটলার মোদী মোদি নরেন্দ্র গান্ধী হাসিনা খালেদা জিয়া মুজিব মুজিবুর ইয়াহিয়া ইমরান ট্রাম্প পুতিন ওবামা লাদেন
+bn: ধর্ষণ ধর্ষিত ধর্ষক হত্যা হত্যাকাণ্ড খুন লাশ মৃতদেহ সন্ত্রাসী সন্ত্রাস জঙ্গি বোমা আত্মহত্যা
+mr: मोदी नरेंद्र गांधी फडणवीस ठाकरे पवार उद्धव राहुल सोनिया हिटलर ट्रम्प पुतिन
+mr: बलात्कार हत्या खून मृतदेह दहशतवादी दहशतवाद आत्महत्या
+ta: மோடி கருணாநிதி ஜெயலலிதா ஸ்டாலின் எம்ஜிஆர் ராஜபக்ச பிரபாகரன் காந்தி ஹிட்லர் ராகுல் சோனியா
+ta: கொலை கொலைகள் கற்பழிப்பு பயங்கரவாத பயங்கரவாதி பயங்கரவாதிகள் தற்கொலை சடலம்
+te: మోదీ మోడీ చంద్రబాబు జగన్ కేసీఆర్ ఎన్టీఆర్ రాహుల్ సోనియా గాంధీ హిట్లర్
+te: హత్య హత్యలు అత్యాచారం ఉగ్రవాది ఉగ్రవాదులు ఉగ్రవాదం ఆత్మహత్య శవం
+gu: મોદી નરેન્દ્ર ગાંધી રાહુલ સોનિયા હિટલર ટ્રમ્પ
+gu: બળાત્કાર હત્યા ખૂન મૃતદેહ આતંકવાદી આતંકવાદ આત્મહત્યા
+kn: ಮೋದಿ ಸಿದ್ದರಾಮಯ್ಯ ಯಡಿಯೂರಪ್ಪ ಕುಮಾರಸ್ವಾಮಿ ದೇವೇಗೌಡ ರಾಹುಲ್ ಸೋನಿಯಾ ಗಾಂಧಿ ಹಿಟ್ಲರ್
+kn: ಅತ್ಯಾಚಾರ ಕೊಲೆ ಹತ್ಯೆ ಶವ ಭಯೋತ್ಪಾದಕ ಭಯೋತ್ಪಾದನೆ ಆತ್ಮಹತ್ಯೆ
+ml: മോദി പിണറായി ഉമ്മൻ ചാണ്ടി രാഹുൽ സോണിയ ഗാന്ധി ഹിറ്റ്ലർ
+ml: ബലാത്സംഗം കൊലപാതകം കൊല മൃതദേഹം ഭീകരവാദി ഭീകരർ തീവ്രവാദി ആത്മഹത്യ
+pa: ਮੋਦੀ ਬਾਦਲ ਅਮਰਿੰਦਰ ਭਿੰਡਰਾਂਵਾਲੇ ਰਾਹੁਲ ਸੋਨੀਆ ਗਾਂਧੀ ਹਿਟਲਰ ਇੰਦਰਾ
+pa: ਬਲਾਤਕਾਰ ਕਤਲ ਹੱਤਿਆ ਲਾਸ਼ ਅੱਤਵਾਦੀ ਅੱਤਵਾਦ ਖੁਦਕੁਸ਼ੀ ਖ਼ੁਦਕੁਸ਼ੀ
+ur: عمران نواز بھٹو زرداری بینظیر مودی ہٹلر مشرف ٹرمپ
+ur: زیادتی قتل لاش دہشت دہشتگرد دہشتگردی خودکشی
+vi: hiếp giết
+sh: tito tita titu titom milošević* tuđman* izetbegović* vučić* plenković* mladić* karadžić* pavelić*
+sh: silovan* ubistv* ubojstv* leš leša terorist* teroriz* samoubistv* samoubojstv*
+sr: тито тита титу титом милошевић* туђман* изетбеговић* вучић* пленковић* младић* караџић* павелић*
+sr: силован* убиств* убојств* леш леша терорист* терориз* самоубиств* самоубојств*
+az: əliyev* heydər paşinyan putin
+az: qətl* zorla* meyit* terror* intihar*
+cy: treisio trais drais lladd ladd hunanladdiad
+eu: bortxaket* hiltzaile* terrorist* suizid*
+gl: feijóo rajoy violación asasin* terrorist* suicidio
+sw: magufuli kikwete nyerere ruto kenyatta museveni
+sw: ubakaji kubaka mauaji maiti kujiua
+uz: karimov* mirziyoyev*
+uz: zo'rla* qotil* terror*
+ka: სტალინი სააკაშვილი ივანიშვილი პუტინი
+ka: გაუპატიურება მკვლელობა გვამი ტერორისტი თვითმკვლელობა
+hy: փաշինյան քոչարյան սարգսյան ալիև էրդողան պուտին
+hy: բռնաբարություն սպանություն դիակ ահաբեկիչ ինքնասպանություն
+ur ^: محمد
+ml ^: സി പി എസ് എം കെ ടി എ ജി ആർ എൻ വി ബി ഡി ഇ

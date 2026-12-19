@@ -64,7 +64,7 @@ class HinglishLanguageTest {
         val names = repo.languages().toMap()
         assertEquals("Hinglish", names[id])
         assertTrue(names.getValue("hi_inscript").startsWith("हिन्दी"))
-        assertEquals(63, names.size, "33 languages and layouts of before, Hinglish, Hindi (Latin → देवनागरी), and after 0.1.30 nine Indian languages, six of their Latin-letters layouts and 13 layouts of 12 more languages")
+        assertEquals(65, names.size, "33 languages and layouts of before, Hinglish, Hindi (Latin → देवनागरी), and after 0.1.30 nine Indian languages, eight of their Latin-letters layouts and 13 layouts of 12 more languages")
         assertEquals("Hindi (Latin → देवनागरी)", names["hi_translit_qwerty"])
     }
 

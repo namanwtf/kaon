@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (az): 300 sentences drawn at random (seed 20261208) from Common Voice az, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Abad kəndi Ağdaş rayonunun inzibati ərazi dairəsində yerləşir.
+Adada hava limanı var.
+Adada çoxlu sayda dərin mağaralar vardır.
+Adaya ancaq alimlər buraxılır.
+Ailəlidir iki övladı və dörd nəvəsi var.
+Aktrisanın babası əslən yunan olub.
+Albom haqqında fikirlər müsbət idi.
+Albom yeddi aya hazır oldu.
+Ali məktəb tələbələrinin ümumittifaq müsabiqəsində ikinci dərəcəli diplom və pul mükafatına layiq görülmüşdür.
+Almas Muradova işlədiyi müddətdə bir sıra kollektiv monoqrafiyaların çapa hazırlanmasında iştirak etmişdir.
+Amma ən son mərhələdə xəstəyə oynaq köçürülür.
+Anası onun dənizçi olmasını istəmirdi və onu bu sahədən uzaq tutmağa çalışırdı.
+Anasının kim olduğu məlum deyil.
+Ancaq Başqa əyalətlər olmadığı üçün başqa vəzir də yox idi.
+Ancaq mövcud vəziyyət narahat doğurur.
+Ancaq ən fundamental zülal və vitaminlər bu qarışıq içində olacaq.
+Aprel ayında çütləşmə başlayırlar.
+Atom modelləri izolə olunmuş atomların quruluşunu əks etdirir.
+Avropadakı Sultan Əbdülhəmid əleyhdarları tərəfindən rəğbətlə qarşılandı.
+Avstriyada əksər qış günlərində havalar isti keçir.
+Ayaz Quliyev Qarabağ müharibəsinin iştirakçısıdır.
+Azərbaycan Dövlət Universitetinin tarix fakültəsini bitirmişdir.
+Azərbaycan florasının nadir bitki növüdür.
+Azərbaycanda Murovdağ silsiləsinin cənub yamacları.
+Azərbaycanda teatr sənəti qədim ənənələrə malikdir.
+Açıq dərsi təcrübəli müəllim aparır.
+Balkan savaşına qədər ailəsi ilə burda yaşadı.
+Baltik dilləri budağı iki qrupa ayrılır.
+Bağırova Sara Dövlət qızı.
+Baş nazir vəzifəsini icra etmişdi.
+Başqırdıstan Respublikası Əməkdar elm xadimi.
+Beyin və əsəb sisteminin sağlamlığı üçün faydalıdır.
+Bir müddət sonra isə Miçiqan ştatına köçüb.
+Bir neçə filmdə çəkilmişdir.
+Bir neçə kitab və elmi məqalənin müəllifidir.
+Bir sıra xarici elmi və təhsil mərkəzlərinin fəxri üzvü və doktoru seçilmişdir.
+Bir çox abidələrin bərpa və elmi rekonstruksiya layihələrini işləmişdir.
+Birinci sistem məhsuldar xidmətlərin təklifini xarakterizə edir.
+Bitki meyvələrindən də quşlar fəal şəkildə qidalanır.
+Bizans imperiyası dönəmində sürgün yeri kimi istifadə edilirdi.
+Bu albom onun ən çox satılan albomu olub.
+Bu baxımdan onların hamısı sanki eyni və birdir.
+Bu boğazdan gəmilərin sərbəst irəliləməsinə imkan verir.
+Bu cür dəyişikliklər gerçəkliyi və daha dəqiq zamanı əks etdirir.
+Bu cür layihə üsulu məbədi kifayət qədər yaxın mövqedən müşahidə etməyə imkan yaradırdı.
+Bu cədvəldə verilən məlumat yalnız tarixi maraqlara malikdir.
+Bu cəhətdən general çox asanlıqla dəf edə bilirdi.
+Bu da həmin illərdə ermənilər tərəfindən öldürülmüş və yaralanmış soydaşlarımızın tam siyahısı deyil.
+Bu da onun özünü qarşısındakı səviyyəsində hiss etməsinə şərait yaradır.
+Bu dəyişikliklər nəticəsində ixtisaslaşmış patoloji institut yaradılır.
+Bu evlərin bəziləri qanuni fəaliyyət göstərir və onlardan vergi alınırdı.
+Bu filmdə Qafqaz Albaniyasının minillik çarlığı dövrü əks etdirilir.
+Bu gün buraya gələn bütün işçilər və oyunçulara da təşəkkür edirəm.
+Bu günə qədər mövcudluğu qorunub saxlanılmışdır.
+Bu illər ərzində çox şey dəyişib.
+Bu isə ekoloji problemlər yaradır.
+Bu isə həmin maddənin sıxlığının aşağı olması deməkdir.
+Bu isə inkişaf üçün geniş imkanlar yaradır.
+Bu isə suların çirklənməsinə yol açır.
+Bu kifayət qədər yayılmış xəstəlikdir.
+Bu kitabda əhəmiyyətli rol oynayan çox sayda fransız personajlar var.
+Bu klubun azərbaycanlı qadınların azadlığa çıxmasında böyük rolu olmuşdur.
+Bu komandanın heyətində Polşa çempionu olub.
+Bu kənd rayon mərkəzindən xeyli uzaqda yerləşir.
+Bu kənddə artıq sülh hökm sürür.
+Bu ləkələr qanadın əsasına doğru cəmlənmişdir.
+Bu nigahdan bir oğlu oldu.
+Bu növdən efir yağı alınır.
+Bu növlərin çoxu relikt və endemikdir.
+Bu onların maşınqayırmada geniş tətbiqinə şərait yaratmışdır.
+Bu qalalar tipik olaraq dağların dik yamaclarında tikilmişdir.
+Bu qiymətləndirmə tərəflərin razılaşması ilə sona çatır.
+Bu sinif birləşmələrin sintezi üçün xeyli üsullar mövcuddur.
+Bu səbəblə bir dəfə həbsə də atıldı.
+Bu səfər nəticəsində Bizans ağır bir vergiyə bağlandı.
+Bu tarix hələ də Maltanın müstəqilliyi günü olaraq qeyd olunur.
+Bu uşaqların sosial təminatını dövlət bütövlüklə öz üzərinə götürür.
+Bu xalqlar Ural dil ailəsinə daxildir.
+Bu zaman abidənin qorunmasına qərar verilir.
+Bu şəhər Livanın paytaxtıdır.
+Bu əsərdə əsas surətlər xalqı təmsil edir.
+Buna görə də film canlı və səmimi alınıb.
+Buna qədər isə Yaponiya uzun müddət Çinin güclü təsiri altında olmuşdur.
+Bundan sonra adaya digər növlərdən olan tısbağalar gətirilir.
+Bundan sonra Şeyx Heydərin oğlu Sultanəli Rüstəm Mirzənin tərəfində vuruşmağa başlayır.
+Bunların dördü ölkə əhəmiyyətlidir və ciddi qorunur.
+Bunların məqsədi aktiv gənclərin hərəkətə cəlb etmək idi.
+Bura həmişə quru olur.
+Bura ən qədim insan məskənlərindən hesab olunur.
+Burada din və irqindən asılı olmayaraq əhalinin bütün təbəqələrindən olan insanlarla danışıqlar aparırdı.
+Burada elmi iş ən müasir avadanlıqlarla təmin edilir.
+Burada gilli bir dil yerləşir.
+Buradakı personajlar adət olunan rahat ev mühitində təsvir olunmuşdular.
+Buradan Cənub qütbünə qədəri əraziləri Antarktika adlandırılır.
+Böyük hissəsini bataqlaşmış ərazilər tutur.
+Bığcıqları və ətrafları qaradır.
+Bığcıqları əvvəlki növlərin ikisindən də uzundur.
+Bədii tərcümə sahəsində də xidmət göstərmişdir.
+Bəzi mənbələrdə adı Sadıq Sultan olaraq anılır.
+Bəzən qısa müddətli şüur itməsi də müşahidə olunur.
+Cütlüyün iki qızı var.
+Cərəyan ən yaxşı oktyabrdan maya kimi hiss edilir.
+Daha çox dini mövzuda yazdığı şeirləri ilə məşhurdur.
+Daha çox çörək kimi istifadə olunur.
+Dağ yamaclarının ətəkləri qalın qırıntı materiallarla örtülüdür.
+Digər ikisi isə Münhendə ictimai kolleksiyada sərgilənir.
+Dini olaraq ən dərin problemlərə sadə və mütləq həllər təqdim edir.
+Dolama cərəyanının əmələ gəlməsində limfa cərəyanı istiqamətinin böyük əhəmiyyəti vardır.
+Dondurma müddəti bir neçə faktorlardan asılıdır.
+Dövlət gəlirlərinin formalaşmasında gömrük işinin təşkili mühüm rol oynayır.
+Dövlətin əsas məqsədi şəxsi mülkiyyəti və qanunları qorumaqdır.
+Döyüşlər quldarlıq tərəfdarı tərəfindən idarə olunan Merilend ştatının ərazilərində gedirdi.
+Dünya irsi siyahısına düşmüşdür.
+Dünyanın ən iri fosforit yataqlarını təşkil edir.
+Dəfnə və şabalıd meşələri var.
+Dəniz balığıdır şirin sularda təsadüf edilmir.
+Dəniz kənarına yaxın yerlərdə uşaqlar üçün yay düşərgələri də fəaliyyət göstərir.
+Dəqiq optika kainatı dərk etmək üçün çox qüdrətli idrak vasitəsinə çevrildi.
+Dəvəçi rayonu ərazisində də bu ad qeydə alınmışdır.
+Ensiz zolaq şəklində qərbdən şərqə doğru uzanır.
+Eramızın başlanğıcında ən çox german tayfalarını barbar adlandırırdılar.
+Eyni zaman ada kimi Osmanlı səlahiyyətlilər və ailələri üçün sürgün yeri idi.
+Fasadında çoxlu dekor elementləri vardır.
+Filmin məzmunu pornoqrafik olduğuna görə orijinal əsərdən fərqlənir.
+Filmin çəkilişləri Türkiyənin Konya ilində gerçəkləşmişdir.
+Fond vasitəsilə üzv ölkələrə aşağı faizlə borc imkanları tanındı.
+Fondlar kommersiya şirkətləri və ya dövlət tərəfindən maliyyələşdirilir.
+Fətəli şahın sarayına eyni zamanda iki elçilik göndərildi.
+Geoloji özəllikləri ilə yanaşı bölgədə yetərincə nəsli kəsilməkdə olan heyvan və bitki növləri mövcuddur.
+Gestapo artıq onları tutmağa hazırlaşır.
+Gövdənin və tank qülləsinin zirehi təkmilləşdirilmişdir.
+Göy üzündə Tovuz bürcü istiqamətində yerləşir.
+Göyçay rayonunun ərazisində xalqımızın tarixi keçmişini əks etdirən bir sıra abidələr vardır.
+Günlərin birində yeniyetmə evdən qaçır və ailəsi onu axtarmağa başlayır.
+Gənc yaşlarından musiqi təhsili almışdır.
+Hadisəni Nağı bəyin xidmətçisi görür və məsələnin üstü açılır.
+Hazırda kollecdə aşağıdakı ixtisaslar üzrə kadrlar hazırlanır.
+Hökumət dini fəaliyyətə maneə olmamaqla etiqad azadlığını təmin edir.
+Həm də o vaxt bizim üçün yeni idi bu əsər.
+Həmin il baş tutan Asiya turnesi isə ciddi problemlərin başlanğıcı olur.
+Həmin ildə Ceyms Beverli Kelli ilə ailə həyatı qurur.
+Həmin ildən bina tacir Hacı Məmmədhüseyn Məmmədova məxsus olmuşdur.
+Həmin tarixdən bəri şəhər və ətrafında yaşayış mövcuddur.
+Həmçinin kənd Cəbrayıl ən böyük kəndidir.
+Hər otaq birinci mərhələdən başlayır və üçüncü mərhələyə qədər inkişaf edilə bilər.
+Hərçənd ki xəzərlərin də şəhərləri vardı.
+Kafka həyatı boyunca çox həvəsli bir oxucu olmuşdur.
+Kaliforniya Universitetində tikinti üzrə bakalavr dərəcəsi alır.
+Kanada mətbəxi də tarixi və təbiəti kimi maraqlı ölkədir.
+Katalan Respublikasını rəsmi olaraq tanıyan müstəqil bir dövlət yoxdur.
+Kilsənin girişi Qərb tərəfdən olmuşdur.
+Kilsənin qayaya oyulmuş ik ədəd su anbarı vardır.
+Kitabə vasitəsilə başqa mənbələrdən məlum olmayan iki görkəmli sənətkarın adı elmi dövriyyəyə daxil edilmişdir.
+Kişilər qadınlar nisbətən daha böyük və daha rəngarəng edir.
+Koreyalılar daha qalın və dadlı bir versiyasını yaradıblar.
+Krossover seriyalarında hər iki serialın əsas aktyor heyətinə daxil olan bütün aktyorlar iştirak etmişdir.
+Köhnə terminal artıq kifayət deyildi.
+Kənd orta məktəbində təhsilini almışdır.
+Kənddə Respublika sanatoriya internat məktəbi var və eyni adlı hərbi aerodrom fəaliyyət göstərir.
+Kəndin ilkin sakinləri azərbaycanlılar olmuşdur.
+Lakin bu film ona məşhurluq gətirmir.
+Lakin bunu gözəl bina adlandırmaq olarmı?
+Lakin bunu təsdiq edən heç bir maddi və ya digər bir sübut yoxdur.
+Lakin hadisədə şübhəli bilinən şəxslərin heç biri bu qətli törədə bilməzdi.
+Lakin məhsuldarlığın azalması toplanan məhsulların miqdarının artırılmasına imkan vermir.
+Lakin o vaxtdan bəri ailəsi və dostları onunla əlaqəni itirmişdir.
+Leninqrad Dövlət Universitetinin Hüquq fakültəsini bitirib.
+Liman Litvanın əsas dəniz limanıdır.
+Maqnetik sahədə hərəkət edən elektrik yükü maqnetik qüvvət təsirində qala bilər.
+Maraqlar sona çatan kimi dostluq da qurtarır.
+Meymun və hörümçək kimi kiçik heyvanlardan çox qorxur.
+Meşə zonasında bu bitkilərə az təsadüf edilir.
+Meşələrinin sahəsinə görə vilayət Böyük Qafqaz regionundan sonra ikinci yerdə durur.
+Milli parklar mərkəzi büdcə ilə idarə olunur.
+Mirzə Məhəmməd bəy Nisə xanımla ailə qurmuşdur.
+Molla Nəsrəddin jurnalının Cənubi Azərbaycanda əsas abunə müvəkkili olmuşdur.
+Monastır dəfələrlə dağıdılmış və yenidən inşa olunmuşdur.
+Muzey hər il yarım milyondan çox ziyarətçi qəbul edir.
+Mövqeyi yarımmüdafiəçi və hücumçu olub.
+Müharibədən sonra müttəfiq qoşunlarında hədiyyə və qənimət kimi istifadə edilib.
+Mülayim qış və isti yay.
+Müxtəlif idman yarışlarının və kütləvi tədbirlərin keçirildiyi məkandır.
+Müxtəlif istehlak dəyərli məhsulların birlikdə həcmini ancaq pul ölçü vahidi ilə ifadə etmək mümkündür.
+Məhkəmənin funksiyası konstitusiya ilə əlaqədar məsələlərdə ədaləti təmin etməkdir.
+Məqalələrinin əhatə və mövzu dairəsi kifayət qədər geniş idi.
+Nəhayət onlar onu insan bədəninə saldılar.
+Nərimankənd kənd tam orta məktəbində orta təhsilini almışdır.
+Nəticədə qarşı tərəf ağır itkilər vermişdi.
+O burda da rahatlıq tapmır.
+O dövrün danışıq dili əhəmiyyətli dərəcədə özündə yapon və Çin dillərinin elementlərini toplamışdır.
+O ilk böyük medalını qazanmışdı.
+O səhranın cənub sərhədini təşkil edir.
+Ona görə də Fətəli xan Ərdəbili tərk etməli oldu.
+Onlar ikitərəfli ölkələrin ikitərəfli münasibətlərinin bütün aspektlərini müzakirə etdilər.
+Onlar yaxşı üzə bilirlər.
+Onlara görə bu termin dilə asan gəlir və məqsədi izah etməyə əlverişlidir.
+Onlardan birinə isə gümüş tağ bağışlamışdı.
+Onların iki oğlu var.
+Onların müqavimətini qıran Han və Leya evlənirlər.
+Onların müxtəlif beynəlxalq elmi jurnallarda məqalələri dərc olunur.
+Onların rəisi Minbaşı adlanırdı.
+Onların sistemləşdirilməsi və qeydiyyata alınmasında Güllü xanımın əməyi böyükdür.
+Onun becərilməsi layihəsinə isə hökumət özü nəzarət edir.
+Onun doğulduğu ev Valentinovoda qorunub saxlanılır.
+Onun qəlbində vətənə məhəbbət ehtirası hökm sürürdü.
+Onun topladığı materiallar Amerika Diyarşünaslıq muzeyində saxlanılır.
+Onun yanında bazar günü məktəbi fəaliyyət göstərir.
+Orta məktəbi Təbrizdə bitirdikdən sonra Tehran universitetinin hüquq fakültəsində oxumuşdur.
+Osmanlı ailəsinin sürgünə gedişinə qədər Dolmabağça sarayında yaşadılar.
+Osmanlı sultanı Əbdüləzizin dördüncü xanımı.
+Paramount da bura cəlb olunacaq.
+Peyk sonda itkin elan edildi.
+Problemin həlli isə qəfil olaraq peyda oldu.
+Pyesdə yazıçı digər əsərlərindən fərqli olaraq farsca və ərəbcə sözlərə daha çox yer verir.
+Qala güclü dağıntıya məruz qalmışdır.
+Qala keçmişdə Əsgəran adlanan yerdə tikilmişdir.
+Qalereya fond saxlayan otaqdan sərgi zalından ibarətdir.
+Qalıqlar ən azı min il əvvələ aiddir.
+Qaradağ silsiləsinin çox hissəsi meşə zolaqları ilə örtülüdür.
+Qatır Məmmədin obrazını isə görkəmli aktyor Şahmar Ələkbərova tapşırdı.
+Qeyd etmək lazımdır ki.
+Qrup işçiləri gördükləri sıx maraq səbəbi ilə bu ölkədə qalmağa qərar verdilər.
+Qurultayın gündəliyinə fəhlə və torpaq haqqında məsələlər də daxil edilmişdi.
+Qütb dairəsi daxilində yerləşməsi onun ilin böyük qismi buzla örtülü olmasına səbəb olur.
+Qızıl hasilatı həyata keçirilir.
+Qışda boğaz donur və burada çatlar əmələ gəlir.
+Qəbir abidələrinin tədqiqi zamanı boz və çəhrayı rəngli keramika qabları aşkar edilmişdir.
+Qərbi Azərbaycanın Loru mahalının Dağlıq Borçalı ərazisində yerləşirdi.
+Qərbi Mulen kantonuna daxildir.
+Qəsrin hasarı və bir bürcü var idi.
+Reaksiyaya girən hissəciklərin dəstələrinin toqquşması üsulu ilə belə şərait yaratmaq mümkün olmuşdur.
+Renessans üslubun Barokko əvəz etdi.
+Respublika Veteranlar Təşkilatının sədr müavinidir.
+Rüstəm xanın digər oğlu Sam xandır.
+Rəsulzadə milləti Rus müstəmləkəçilik rejimini işıqlandıran bu sənədlərlə yaxından tanış edib.
+Salyan rayonunun Sarvan inzibati ərazi vahidində kənd.
+Sağ sahili boyunca tayqa meşələri yayılmışdır.
+Serialın çəkilişləri dünyanın müxtəlif ölkələrində baş tutub.
+Siam körfəzinin Kamboca ilə olan sərhəddində Çanq və Kut adası yerləşir.
+Sinqapur adası seysmik və vulkanik fəaliyyətin məhsuludur.
+Solda yerləşən öz mövcudluğunu Böyük Vətən müharibəsinin bitməsindən sonrada qoruya bilmişdi.
+Sonra həmin damcı kağızın üzərində əks olunur.
+Sonra mahalın ərazisinə oğuz türkləri köçdülər.
+Sonradan yenidənqurma işləri qotik strukturuna gətirib çıxardı.
+Sonralar bu bayraqlar Tiflisdəki Qafqaz Hərb Tarixi Muzeyində saxlanılırdı.
+Sovet dönəmində müəyyən irriqasiya işləri görülmüşdür.
+Su Tayfasının görünüşü Sibirin və Kanadanın yerli xalqlarından götürülmüşdür.
+Suallara əvvəlcədən qəbul edilmiş şkala üzrə cavab verilmir.
+Səməd bəy Mehmandarov və Əliağa Şıxlinski ilə yaxın dostluq əlaqələri olmuşdur.
+Tahir Məmmədov Azərbaycanda ilk bədii fotoqrafiya haqqında kitabın müəllifidir.
+Teatr Qusar rayon mədəniyyət evinin binasında yerləşdirilmişdir.
+Tezliklə Azərbaycan ərazisində gömrük məntəqələrinin təşkilinə hazırlıq görüldü.
+Ticarət işləri ilə əlaqədar olaraq Bordo şəhərinə köçmüş çaxır istehsal edən ailədə anadan olmuşdur.
+Tofiq Əhmədovun yaradıcılığının böyük bir hissəsi Azərbaycan Televiziya və Radiosu ilə bağlıdır.
+Turin Şimal və qərbdən Alp dağları tərəfindən əhatə olunmuşdur.
+Tutub rəisin yanına gətirirlər.
+Təbiətə uyğun olan şeylərə üstünlük verilməlidir.
+Tərcümələri yüksək keyfiyyəti ilə seçilir.
+Tərkibində su buxarı olmayan hava quru hava adlanır.
+Uzun bir boyu və çox güclü pəncələri vardır.
+Uşaq öz inkişafında bir neçə mərhələdən keçir.
+Vahid Əhmədov texnika doktorudur.
+Vikipediya hər iki dildə fəaliyyət göstərir.
+Vulkanın püskürməsi qeydə alınmamışdır.
+Vüsal Tovuz təmsilçisi Turan klubunda yetişib və ilk peşəkar karyerasına da burada başlayıb.
+Xam neft və neft məhsulları ixrac edilir.
+Xəstəlik qəflətən kəskin başlayır.
+Yabanı halda Qərbi Avropada və Qafqazda yayılmışdır.
+Yaponiya ilə Rusiya arasında sərhədi təşkil edir.
+Yarımada əsasən düzənlikdən ibarətdir.
+Yazılı nitq gicgah payı ilə əlaqədardır.
+Yağışlı dövrlər isə maydan oktyabra qədər davam edirdi.
+Yaşayış məntəqəsi dədəli nəslinə mənsub ailələr tərəfindən salındığı üçün belə adlandırılmışdır.
+Yerli əhali onu Şah Abbas məscidi də adlandırmışdır.
+Yerləşdiyi şəhərin ən böyük dövlət universitetidir.
+Yerüstü əlamətləri olmadığından sahəsini dəqiq müəyyənləşdirmək mümkün deyil.
+Yumurtanın inkişafı üçün mütləq su mühiti lazımdır.
+Zəngin bitki örtüyünə malikdir.
+Çanağın üz hissəsi sinə adlanır.
+Çarizm bu partiyanın fəaliyyətinə son qoymağa çalışırdı.
+Çökəklik Alyaska yarımadası sahillərindən başlayaraq Kamçatka sahillərinə qədər uzanır.
+Ölçüləri olduqca iri olmuşdur.
+Üstəlik albanlar arasında müsəlmanlar belə mövcuddur.
+Üsyan amansızcasına yatırıldıqdan sonra şəhərdə kütləvi həbslər və repressiyalar başlamışdır.
+Şah onu ikinci vəzir vəzifəsinə irəli çəkdi.
+Şahbuz rayon polis şöbəsinin rəisi olaraq fəaliyyət göstərib.
+Şaquli olaraq şimaldan cənuba doğru uzanır.
+Şimali Qafqazın böyük hissəsi faşist qoşunları tərəfindən işğal edilmişdir.
+Şuşada musiqi məktəbinin yaradıcısı məşhur musiqişünas Xarrat Qulu Məhəmməd oğlu idi.
+Şərq sahilində ovçu evi vardır.
+Əhali aqrar sektorda və xidmət sahələrində çalışır.
+Əhalinin sayına görə Fransanın yeddinci ən böyük şəhəridir.
+Əhalisi üzümçülük və heyvandarlıqla məşğuldur.
+Ən çox çəkiliş təkrarı edən filmdir.
+Ərazisinin böyük hissəsi rütubətli subtropik iqlim tipində yerləşir.
+Ərazisinin böyük hissəsi Şimali Afrikada yerləşir.
+Əslində Ev iyesi ilə də əlaqəlidir.
+Əslində iki Gəncə adını daşıyan şəhər olmuşdur.
+Əslində isə Yer kürəsi Günəşin ətrafında fırlanır.
+Əyalətin müxtəlif yerlərində mülkləri vardı.

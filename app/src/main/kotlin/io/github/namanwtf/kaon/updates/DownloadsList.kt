@@ -30,7 +30,7 @@ class DownloadsList(
             val out = ArrayList<DownloadItem>()
             for (p in packs.packs) {
                 val s = p.state
-                if (s is PackState.Ready) out += DownloadItem.Pack(p.id, p.kinds, s.bytes, packs.release)
+                if (s is PackState.Ready) out += DownloadItem.Pack(p.id, p.kinds - s.missing.toSet(), s.bytes, packs.release)
             }
             val engine = translation.engine?.takeIf { it.onPhone }
             // the languages whose models are on the phone: those that translate, and those waiting for the engine (deleted,

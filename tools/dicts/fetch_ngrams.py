@@ -93,6 +93,26 @@ UD = {  # treebank -> commit; licence checked in each repository's README ("Lice
     "UD_Russian-Taiga": "445ea57e47a3adae3146d0a42d2a8876214f2d20",       # CC BY-SA 4.0
     "UD_Portuguese-Bosque": "036da549f7d74034c666c19c04e5150e305fe43d",   # CC BY-SA 4.0
     "UD_Portuguese-GSD": "58dccb570416fa13a52b6f6b398b17bea872907c",      # CC BY-SA 4.0
+    # the languages added after 0.1.30 (their tables go into their language packs, not the APK)
+    "UD_Bengali-BRU": "73f8e046a61f74ed0accb9edb9a95ca36cc6392c",         # CC BY-SA 4.0
+    "UD_Marathi-UFAL": "e43d344100cb1dc84e783b44a23f72ad842bbe4e",        # CC BY-SA 4.0
+    "UD_Tamil-MWTT": "77650b3f37c4b88d8fab3e3873460ced43524f0d",          # CC BY-SA 4.0
+    "UD_Telugu-MTG": "72b7063462be67d41861992b7a322830af69428e",          # CC BY-SA 4.0
+    "UD_Gujarati-GujTB": "5bfe84a32d671e6963529dc73226268ac8fd5fb4",      # CC BY-SA 4.0
+    "UD_Malayalam-UFAL": "b4ca7136d4f95553f885ed7f4b52b78427b4f1ff",      # CC BY-SA 4.0
+    "UD_Punjabi-PunTB": "e251850fc99b0ab6b09441db1a56156b9a949e7f",       # CC BY-SA 4.0
+    "UD_Vietnamese-VTB": "fa7130860b65db9db342542c51dc57badd30fa9e",      # CC BY-SA 4.0
+    "UD_Vietnamese-TueCL": "d49b83e4ce3b5d1086f936817a313843036eaf29",    # CC BY-SA 4.0
+    "UD_Croatian-SET": "092656de5c69c7832b70e777fff5bde73acf1156",        # CC BY-SA 4.0
+    "UD_Serbian-SET": "81798c1cf11f87148e9608ecc6e9ebfaf52b63bc",         # CC BY-SA 4.0
+    "UD_Azerbaijani-TueCL": "5193dbc39e3d549900cf6dbf827892a6d6c6d592",   # CC BY-SA 4.0
+    "UD_Welsh-CCG": "219e8d4f2f562fc1fb85a9df4ea91b5ea75c7665",           # CC BY-SA 4.0
+    "UD_Uzbek-UT": "298d2854bedf843f558d1e6f2f43692921b345d3",            # CC BY-SA 4.0
+    "UD_Uzbek-UzUDT": "5fd96b5e89d79c64f46658f62300a46481428c17",         # CC BY-SA 4.0
+    "UD_Georgian-GLC": "78debc7128071beed236b69170ad7d4bccf52be1",        # CC BY-SA 4.0
+    "UD_Georgian-GNC": "dd446b80fc035f3f2948dba619bd8ad0bfcff24e",        # CC BY-SA 4.0
+    "UD_Armenian-ArmTDP": "a9715acf24ed8d75aaea31f12fe0465d6e6679dd",     # CC BY-SA 4.0
+    "UD_Armenian-BSUT": "1e2671aab67283cd88e4611ff0b606cc4cc0de68",       # CC BY-SA 4.0
 }
 
 # Kaon language -> (Common Voice locale or None, UD treebanks)
@@ -109,7 +129,38 @@ LANGS = {
     "is": ("is", ["UD_Icelandic-Modern", "UD_Icelandic-GC"]), "ms": ("ms", []),
     "fil": ("tl", []),
     "hi-latn": (None, []),  # Hinglish-TOP, see hinglish_top()
+    # The languages added after 0.1.30 (LANGS_AFTER_0_1_30): their tables go into their language packs as a file of their own
+    # (<lang>.kdp, build_dicts.py), never into the APK. The Indian languages also count the Wikipedia text of the Dakshina
+    # dataset (DAKSHINA_WIKI); Serbo-Croatian ("sh") and Serbian in Cyrillic ("sr") count the same text, each in its own
+    # alphabet (SERBIAN_TEXT).
+    "bn": ("bn", ["UD_Bengali-BRU"]), "mr": ("mr", ["UD_Marathi-UFAL"]), "ta": ("ta", ["UD_Tamil-MWTT"]),
+    "te": ("te", ["UD_Telugu-MTG"]), "gu": (None, ["UD_Gujarati-GujTB"]), "kn": ("kn", []),
+    "ml": ("ml", ["UD_Malayalam-UFAL"]), "pa": ("pa-IN", ["UD_Punjabi-PunTB"]), "ur": ("ur", []),
+    "vi": ("vi", ["UD_Vietnamese-VTB", "UD_Vietnamese-TueCL"]),
+    "sh": ("hr", ["UD_Croatian-SET", "UD_Serbian-SET"]), "sr": ("hr", ["UD_Croatian-SET", "UD_Serbian-SET"]),
+    "az": ("az", ["UD_Azerbaijani-TueCL"]), "cy": ("cy", ["UD_Welsh-CCG"]), "eu": ("eu", []), "gl": ("gl", []),
+    "sw": ("sw", []), "uz": ("uz", ["UD_Uzbek-UT", "UD_Uzbek-UzUDT"]), "ka": ("ka", ["UD_Georgian-GLC", "UD_Georgian-GNC"]),
+    "hy": ("hy-AM", ["UD_Armenian-ArmTDP", "UD_Armenian-BSUT"]),
 }
+
+# The languages added after 0.1.30, as build_dicts.LANGS_AFTER_0_1_30 (kept equal by test_fetch_ngrams.py).
+LANGS_AFTER_0_1_30 = frozenset("bn mr ta te gu kn ml pa ur vi sh sr az cy eu gl sw uz ka hy".split())
+# Dakshina (Roark et al., LREC 2020, CC BY-SA 4.0): the Wikipedia text of each Indian language, filtered by its authors to
+# sentences in the native script, read from an extracted dakshina_dataset_v1.0 (--dakshina) and checked against the SHA-256 of
+# dakshina_pins.py. Wikipedia is formal text. At most DAKSHINA_MAX_LINES of a language's lines are counted (chosen by a stable
+# hash, kept_share): enough for the pairs of its 14 000 most frequent words, and the count fits in memory. The sentences of
+# Dakshina's romanised test split are never counted (they are the held-out text of the Latin-letters layouts, as in
+# fetch_corpus.py).
+DAKSHINA_WIKI = {"bn", "gu", "kn", "ml", "mr", "pa", "ta", "te", "ur"}
+DAKSHINA_MAX_LINES = 300000
+# Serbo-Croatian: the Croatian Common Voice sentences and both SETimes treebanks (Latin letters), and the Serbian Common Voice
+# sentences (Cyrillic), each written in the alphabet of the dictionary counted: Latin for "sh", Cyrillic for "sr"
+# (build_dicts.SerbianCyrillic, the letter-for-letter conversion its word list was made with).
+SERBIAN_TEXT = {"sh": "latin", "sr": "cyrillic"}
+SERBIAN_CV = "sr"
+# Formal files of the languages added after 0.1.30, by name: Wikipedia (also "hy_wiki", Welsh "wicipedia"), news (Welsh
+# "newyddion"); FORMAL_FILE is kept as it was for the languages of 0.1.30.
+FORMAL_FILE_ADDED = re.compile(r"wiki|wicipedia|newyddion")
 
 # Common Voice files that are lists, not sentences
 CV_SKIP = re.compile(r"addresses|cities|singleword|toponym|wikidata")
@@ -252,13 +303,42 @@ def kept_share(line, share):
 
 
 def lower(word, lang):
-    if lang == "tr":
+    if lang in ("tr", "az"):
         word = word.replace("I", "ı").replace("İ", "i")
     return word.lower()
 
 
 def is_word(tok):
     return all(c.isalpha() or unicodedata.category(c).startswith("M") or c in "'·" for c in tok) and any(c.isalpha() for c in tok)
+
+
+# Uzbek writes oʻ and gʻ with a turned comma and a glottal stop with an apostrophe, in a text as any of these marks: all are the
+# one apostrophe of the keyboard and of uz.kdic (as fetch_corpus.py counts the words)
+UZ_APOSTROPHES = regex.compile("[‘’ʻʼ`´']")
+# The Indian scripts: a zero-width joiner or non-joiner inside a word is dropped, after the Malayalam consonant + virama + ZWJ
+# of older text is written as the atomic chillu letter, as fetch_corpus.py counts the words of their dictionaries
+ZERO_WIDTH = regex.compile("[\u200c\u200d]")
+CHILLU = {"ണ": "ൺ", "ന": "ൻ", "ര": "ർ", "ല": "ൽ", "ള": "ൾ", "ക": "ൿ"}
+CHILLU_OLD = regex.compile("([ണനരലളക])്\u200d")
+INDIC = {"bn", "mr", "ta", "te", "gu", "kn", "ml", "pa"}
+# Urdu ends a sentence with its own full stop, which the keyboard does not take for one (TextUtil.SENTENCE_END): no pair is
+# counted across it all the same
+URDU_FULL_STOP = "\u06d4"
+
+
+def script_text(text, lang):
+    """A (normalised) line as the words of [lang]'s dictionary are written, for counting: only the languages added after
+    0.1.30 change (Uzbek apostrophes, the zero-width joiners of the Indian scripts, the Urdu full stop)."""
+    if lang == "uz":
+        return UZ_APOSTROPHES.sub("'", text)
+    if lang in INDIC:
+        if "\u200d" in text or "\u200c" in text:
+            text = CHILLU_OLD.sub(lambda m: CHILLU[m.group(1)], text)
+            text = ZERO_WIDTH.sub("", text)
+        return text
+    if lang == "ur":
+        return text.replace(URDU_FULL_STOP, ".")
+    return text
 
 
 def tokens_of(text, lang):
@@ -354,7 +434,8 @@ def counted_cv_lines(lang, locale, cache):
     if ends:
         files = [(n, [l for l in ls if l.rstrip("\"'”’ ")[-1:] in ends]) for n, ls in files]
     parl = [l for n, ls in files if PARLIAMENT.search(n) for l in ls]
-    other = [(l, lang in FORMAL_CV or bool(FORMAL_FILE.search(n))) for n, ls in files if not PARLIAMENT.search(n) for l in ls]
+    formal_file = FORMAL_FILE_ADDED if lang in LANGS_AFTER_0_1_30 else FORMAL_FILE
+    other = [(l, lang in FORMAL_CV or bool(formal_file.search(n))) for n, ls in files if not PARLIAMENT.search(n) for l in ls]
     parl = capped(parl, other, PARLIAMENT_SHARE)
     holy = [l for l, _ in other if scripture_line(l, lang)]
     if holy:
@@ -389,14 +470,74 @@ def hinglish_top(cache, split):
     return out
 
 
-def source_lines(lang, cache):
+def dakshina_lines(lang, directory):
+    """The Wikipedia lines of Dakshina for [lang] (DAKSHINA_WIKI): its train and validation text, each file checked against its
+    pin, without the sentences of its romanised test split, cut to DAKSHINA_MAX_LINES by a stable hash."""
+    import dakshina_pins
+
+    if not directory:
+        raise SystemExit("%s counts Dakshina's text: give --dakshina /path/to/dakshina_dataset_v1.0" % lang)
+
+    def read(name):
+        with open(os.path.join(directory, name), "rb") as f:
+            data = f.read()
+        if dakshina_pins.FILES.get(name) != hashlib.sha256(data).hexdigest():
+            raise SystemExit("%s is not the pinned file of Dakshina v1.0" % name)
+        return data
+
+    test = {loose(l) for l in read("%s/romanized/%s.romanized.rejoined.test.native.txt" % (lang, lang)).decode("utf-8").split("\n")
+            if l.strip()}
+    out = []
+    for split in ("train", "valid"):
+        name = "%s/native_script_wikipedia/%s.wiki-filt.%s.text.shuf.txt.gz" % (lang, lang, split)
+        out += [l.strip() for l in gzip.decompress(read(name)).decode("utf-8").split("\n") if l.strip()]
+    out = [l for l in out if loose(l) not in test]
+    if len(out) > DAKSHINA_MAX_LINES:
+        out = [l for l in out if kept_share(l, DAKSHINA_MAX_LINES / len(out))]
+    return out
+
+
+_LATIN_OF = None
+
+
+def serbian_alphabet(line, alphabet):
+    """A Serbo-Croatian line in Latin letters ("latin") or Serbian Cyrillic ("cyrillic"), word by word, keeping a capital
+    first letter; a word that has no Cyrillic spelling (q, w, x, y) stays as it is."""
+    global _LATIN_OF
+    from build_dicts import SerbianCyrillic
+
+    if alphabet == "latin":
+        if _LATIN_OF is None:
+            _LATIN_OF = {c: l for l, c in SerbianCyrillic.LETTERS.items()}
+            _LATIN_OF.update({c: l for l, c in SerbianCyrillic.PAIRS.items()})
+            _LATIN_OF.update({c.upper(): l[0].upper() + l[1:] for c, l in list(_LATIN_OF.items())})
+        return "".join(_LATIN_OF.get(c, c) for c in line)
+    conv = SerbianCyrillic(None)
+
+    def word(m):
+        w = m.group(0)
+        c = conv.cyrillic(w.lower())
+        if c is None:
+            return w
+        return c[0].upper() + c[1:] if w[0].isupper() else c
+
+    return regex.sub(r"\p{Latin}+", word, line)
+
+
+def source_lines(lang, cache, dakshina=None):
     """The lines counted for [lang], each with whether it is formal text."""
     if lang == "hi-latn":
         return [(l, False) for l in hinglish_top(cache, "train")]
     locale, tbs = LANGS[lang]
     lines = counted_cv_lines(lang, locale, cache) if locale else []
+    if lang in SERBIAN_TEXT:
+        lines += counted_cv_lines(lang, SERBIAN_CV, cache)
     for tb in tbs:
         lines += [(l, tb not in EVERYDAY_TREEBANKS) for l in ud_lines(tb, cache)]
+    if lang in DAKSHINA_WIKI:
+        lines += [(l, True) for l in dakshina_lines(lang, dakshina)]
+    if lang in SERBIAN_TEXT:
+        lines = [(serbian_alphabet(l, SERBIAN_TEXT[lang]), f) for l, f in lines]
     return lines
 
 
@@ -444,7 +585,7 @@ def count(lang, lines, cache=None):
             continue
         used += 1
         may_start = not headline_question(line, lang)
-        for s in tokens_of(n, lang):
+        for s in tokens_of(script_text(n, lang), lang):
             sents.append((s, may_start, formal))
             unigrams.update(w for w, _, _ in s if w)
     vocab, firsts = dictionary_words(lang)
@@ -568,7 +709,7 @@ def read_table(lang):
             parts = line.rstrip("\n").split("\t")
             a, b = parts[0], parts[1]
             if a == "=":
-                t.casing[b.lower() if lang != "tr" else lower(b, lang)] = (b, int(parts[2]), int(parts[3]), int(parts[4]),
+                t.casing[b.lower() if lang not in ("tr", "az") else lower(b, lang)] = (b, int(parts[2]), int(parts[3]), int(parts[4]),
                                                                           int(parts[5]) if len(parts) > 5 else 0)
             elif a == "^" and b == "*":
                 t.sentences = int(parts[2])
@@ -589,10 +730,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--langs", default=",".join(LANGS))
     ap.add_argument("--cache", default=os.path.join(HERE, ".ngram-sources"), help="where the pinned sources are checked out")
+    ap.add_argument("--dakshina", help="an extracted dakshina_dataset_v1.0 directory (the Indian languages added after 0.1.30)")
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     for lang in args.langs.split(","):
-        used, n_sent, uni, vocab, pairs, totals, starts, casing, everyday = count(lang, source_lines(lang, args.cache), args.cache)
+        used, n_sent, uni, vocab, pairs, totals, starts, casing, everyday = count(
+            lang, source_lines(lang, args.cache, args.dakshina), args.cache)
         path = os.path.join(OUT, lang + ".tsv.gz")
         if n_sent < MIN_SENTENCES:
             if os.path.exists(path):

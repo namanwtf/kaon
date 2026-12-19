@@ -7,6 +7,7 @@ import io.github.namanwtf.kaon.ime.AssetDictionarySource
 import io.github.namanwtf.kaon.ime.DictionarySource
 import io.github.namanwtf.kaon.keyboard.emoji.AssetEmojiSource
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiSource
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
@@ -61,11 +62,14 @@ object LanguagePacks {
         return found
     }
 
-    /** Whether the pack the layout [layoutId] needs is on the phone; true for a layout that needs none. */
+    /**
+     * Whether the files of its pack the layout [layoutId] needs are on the phone ([LanguagePack.neededFor]: not the next-word table,
+     * which only adds suggestions); true for a layout that needs none.
+     */
     fun ready(context: Context, layoutId: String): Boolean {
         val pack = catalog(context).packOf(layoutId) ?: return true
         val have = files(context)
-        return pack.files.all { it.localName in have }
+        return pack.neededFor(layoutId).all { it.localName in have }
     }
 
     /** Tells the keyboard's holders of dictionaries and tables to let them go when a pack comes or goes. */
@@ -80,10 +84,13 @@ object LanguagePacks {
         for (l in listeners) runCatching(l)
     }
 
-    /** The keyboard's dictionaries: the APK's, then the packs' (`<language>.kdic`). */
+    /**
+     * The keyboard's dictionaries: the APK's, then the packs' (`<language>.kdic`), with a pack's next-word pairs
+     * (`<language>.kdp`) while "Next-word suggestions in the languages of the packs" is on ([KaonPrefs.nextWordPackLanguages]).
+     */
     fun dictionarySource(context: Context): DictionarySource {
         val app = context.applicationContext
-        return PackDictionarySource(AssetDictionarySource(app.assets)) { files(app) }
+        return PackDictionarySource(AssetDictionarySource(app.assets), pairs = { KaonPrefs.from(app).nextWordPackLanguages }) { files(app) }
     }
 
     /** The emoji files: the APK's, then the packs' emoji names (`names_<language>.txt`). */
@@ -108,15 +115,34 @@ object LanguagePacks {
     }
 }
 
-/** [assets] first (the dictionaries of 0.1.30, unchanged), then a pack's verified `<language>.kdic` from [packs]. */
-class PackDictionarySource(private val assets: DictionarySource, private val packs: () -> Map<String, File>) : DictionarySource by assets {
+/**
+ * [assets] first (the dictionaries of 0.1.30, unchanged), then a pack's verified `<language>.kdic` from [packs], and the pack's
+ * next-word pairs `<language>.kdp` when [pairs] says so (never for a dictionary of the APK). Without the pairs file, or with
+ * [pairs] false, a pack's dictionary reads exactly as with language-packs-1 (no next-word pairs).
+ */
+class PackDictionarySource(
+    private val assets: DictionarySource,
+    private val pairs: () -> Boolean = { true },
+    private val packs: () -> Map<String, File>,
+) : DictionarySource by assets {
     override fun has(language: String): Boolean = assets.has(language) || "$language$SUFFIX" in packs()
 
     override fun open(language: String): InputStream =
         if (assets.has(language)) assets.open(language) else FileInputStream(packs()["$language$SUFFIX"] ?: throw IOException("no $language"))
 
+    override fun openPairs(language: String): InputStream? {
+        if (assets.has(language) || !pairs()) return null
+        val file = packs()["$language$PAIRS"] ?: return null
+        return try {
+            FileInputStream(file)
+        } catch (_: IOException) {
+            null
+        }
+    }
+
     private companion object {
         const val SUFFIX = ".kdic"
+        const val PAIRS = ".kdp"
     }
 }
 

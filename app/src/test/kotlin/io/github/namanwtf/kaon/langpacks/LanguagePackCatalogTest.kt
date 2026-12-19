@@ -60,6 +60,40 @@ class LanguagePackCatalogTest {
         }
     }
 
+    /**
+     * A file a phone downloaded from language-packs-1 keeps its pin in every later release, so the pack still counts as there
+     * after an update of Kaon (a newer release only adds files: the next-word tables, Malayalam's and Punjabi's Latin-letters
+     * tables), and those it adds are optional for the layouts that already were.
+     */
+    @Test
+    fun everyFileOfTheFirstReleaseKeepsItsPinAndWhatCameLaterIsOnlyAdded() {
+        val first = File(repo, "tools/downloads/manifests/language-packs-1.tsv").readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+        assertTrue(first.size >= 50)
+        for ((name, sha, bytes) in first) {
+            val f = catalog.packs.flatMap { it.files }.firstOrNull { it.name == name }
+            assertTrue(f != null, "$name is gone")
+            assertEquals(sha, f.sha256, name)
+            assertEquals(bytes.toLong(), f.bytes, name)
+        }
+        val firstNames = first.map { it[0] }.toSet()
+        for (p in catalog.packs) for (f in p.files.filter { it.name !in firstNames }) {
+            // only the Latin-letters layouts that came with them need the added tables (ml_ and pa_translit_qwerty)
+            val needs = p.layouts.filter { l -> f in p.neededFor(l) }
+            assertTrue(needs.all { it.endsWith("_translit_qwerty") }, "${f.name} is needed by $needs")
+        }
+    }
+
+    /** Every pack whose dictionary has a next-word table carries it (`<lang>.kdp`, from language-packs-2 on). */
+    @Test
+    fun everyPackCarriesTheNextWordTableOfItsDictionary() {
+        for (p in catalog.packs) {
+            val dict = p.files.single { it.kind == PackFileKind.DICTIONARY }.localName.removeSuffix(".kdic")
+            assertEquals(listOf("$dict.kdp"), p.files.filter { it.kind == PackFileKind.NEXT_WORDS }.map { it.localName }, p.id)
+        }
+        assertTrue(catalog.release != LanguagePackCatalog.FIRST_RELEASE, "new pins need a new release: ${catalog.release}")
+    }
+
     @Test
     fun theEngineCatalogPinsBothSixtyFourBitAbis() {
         assertEquals(setOf("arm64-v8a", "x86_64"), EngineCatalog.BUILT_IN.pins.map { it.abi }.toSet())

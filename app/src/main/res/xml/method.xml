@@ -348,6 +348,20 @@
         android:imeSubtypeMode="keyboard"
         android:imeSubtypeExtraValue="KeyboardLayoutSet=kn_translit_qwerty"
         android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_ml_translit"
+        android:imeSubtypeLocale="ml_IN"
+        android:languageTag="ml-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ml_translit_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_pa_translit"
+        android:imeSubtypeLocale="pa_IN"
+        android:languageTag="pa-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=pa_translit_qwerty"
+        android:isAsciiCapable="true" />
     <!-- More languages after the Indian ones: each is one more language, off until the user adds it; the subtypes above are
          unchanged. Croatian, Bosnian and Serbian in Latin letters type with one Serbo-Croatian dictionary. -->
     <subtype

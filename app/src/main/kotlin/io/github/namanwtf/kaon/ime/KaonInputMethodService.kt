@@ -248,9 +248,18 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
         // Kaon's incognito switch changed (the toolbar, the settings): the spell checker follows at once, in this field too
         if (key == null || key == KaonPrefs.Keys.INCOGNITO_FORCE) updateSpellCheckGate()
+        // "Next-word suggestions in the languages of the packs" switched: the packs' dictionaries are read again, with their pairs
+        // or without (LanguagePacks.dictionarySource); nothing for whoever never added a language of the packs
+        if ((key == null || key == KaonPrefs.Keys.NEXT_WORD_PACK_LANGUAGES) && !beforeUnlock && prefs.nextWordPackLanguages != packPairsSeen) {
+            packPairsSeen = prefs.nextWordPackLanguages
+            LanguagePacks.changed()
+        }
         mainHandler.removeCallbacks(applyRunnable)
         mainHandler.post(applyRunnable)
     }
+
+    /** [KaonPrefs.nextWordPackLanguages] as the packs' dictionaries were last read with it (see [prefListener]). */
+    private var packPairsSeen = KaonPrefs.Defaults.NEXT_WORD_PACK_LANGUAGES
 
     /** Whether the field of the last [onStartInput] is one where nothing may be learned (incognito, password). */
     private var fieldPrivate = false
@@ -286,6 +295,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             steppingAside = false
             prefs = KaonPrefs.from(this)
             prefs.migrate() // settings stored by an older version, brought up to date once
+            packPairsSeen = prefs.nextWordPackLanguages
         }
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
@@ -1165,6 +1175,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.lightGrammar = prefs.lightGrammar
         c.translitSpace = prefs.translitSpace
         c.translitSwipe = prefs.translitSwipe
+        c.vietnameseTelex = prefs.vietnameseTelex
         c.suggestions = prefs.suggestions
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation

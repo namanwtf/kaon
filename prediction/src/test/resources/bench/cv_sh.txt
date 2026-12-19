@@ -1,0 +1,302 @@
+# Kaon Bench held-out sample (sh): 296 sentences drawn at random (seed 20261208) from Common Voice hr, Common Voice sr, UD_Croatian-SET, UD_Serbian-SET, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+# Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
+# tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
+A ja sam siguran da vrijeme radi za sve nas.
+A kako ste vi?
+A ne znam što.
+A ovdje stanuju Leonard i Sheldon.
+A sad nemaš ni života.
+A sluge znadijahu koje su zahvatile vodu.
+A ti za tri dana da je podigneš?
+A to je sve.
+Ako pretežu rudne čestice, tada je tlo pjeskovito, laporasto, ilovasto, i tako dalje.
+Ako te nešto puno boli, zovi hitnu pomoć.
+Ako voliš životinje, možda ćeš jednog dana biti veterinar.
+Ali mi je žao.
+Ali opet mi se čini da je tvoje pitanje možda bilo retoričko.
+Ardeleanovog naslednika mora da postavi vlada.
+Baš je tako princeza povela majmune u slobodu!
+Beograd umanjuje značaj tog najnovijeg razočaranja.
+Bilo je samo jedanput.
+Bio je u bekstvu oko dve nedelje.
+Budimo dobri susjedi da se osjeti dobrodošlo.
+Da li ste zadovoljni rezultatima vašeg posla?
+Da na onome mjestu podigne pčelinjak.
+Da snime taj film, išao bih ga pogledati.
+Da vide kako li su pčelci prezimili.
+Da, dobro si vidio.
+Djedu do ramena i poviše ramena.
+Dobar dan i dobro došli na ovogodišnji Kviz fizike!
+Dobit ćeš limun, ne boj se.
+Dogrdjelo to već i samom potjehu.
+Dokgod ih tlu ne dodamo gnojenjem.
+Drago veoma dobro govori albanski.
+Frakcionaštvo je delimično uzrok tome.
+Goni i nagoni dakle on njega.
+Hajdemo dakle u gimnaziju!
+Htjela sam vidjeti jesi li dobro.
+I odista, uklela me je.
+I tako se njih dva nekako pogode.
+I vjera je naša ova pobjeda koja pobijedi svijet.
+Imala sam snove, znaš.
+Imamo vrlo jasan mandat od zemalja članica.
+Imaćemo manju i jevtiniju administraciju.
+Istanbulski međunarodni muzički festival.
+Izvadi najprije brvno iz oka svojega, pa ćeš onda vidjeti izvaditi trun brata svojega.
+Ja neću da govorim.
+Ja sam onaj koji ima nešto interesantno za reći.
+Jasno, učinio bih ti uslugu.
+Jesi li ti to računao?
+Jesu li sunce i mesec muž i žena?
+Još mi nije jasno.
+Kako je to lepo!
+Kakve planove imate za taj segment svoje karijere?
+Kao da sam sam.
+Kaže se o ženskom čeljadetu onako kao o muškom klisalo.
+Kipar ne sme biti izuzetak.
+Koji ljubi brata svojega, u vidjelu živi.
+Koji su bili glavni uspesi?
+Koji te udari po obrazu, okreni mu i drugi.
+Korupcija još uvijek predstavlja ozbiljan problem.
+Leonard me je nazvao.
+Lijepo je, ali nema mjesta.
+Mahom su zamerke kozmetičke prirode, i ne remete samu vožnju.
+Medicinske sestre daju injekcije.
+Mi ih sigurno nećemo tolerirati zauvijek.
+Mi znamo da prijeđosmo iz smrti u život.
+Mišljenja u turskim medijima su pomiješana.
+Mnogi od njih skupljaju smeće po cijelom gradu.
+Mnogi su navodno postavili pitanje kvaliteta konstrukcije zgrade.
+Moje dete voli da ide kod doktora.
+Moramo građanima objasniti da ovde ima previše oružja.
+Moraš još puno učiti o laganju.
+Naša će djeca biti pametna i lijepa.
+Ne može da izdrži.
+Ne znam, djede, ni što sam vidio, ni što sam čuo.
+Nešto mora da se uradi.
+Nijedan koji je rođen od Boga ne griješi.
+Niko nema to pravo.
+Nisam ljubitelj mjuzikla, ali taj mi je super.
+Nisam čuo nikakve prijetnje nasiljem.
+Nisu me pustili da uđem.
+Ništa lepše od toga!
+Njegova inicijativa naišla je na dobar prijem.
+Oh, to vam je bila čitava komendija, tako da smo svi popucali od smeha.
+On je kasnije oslobođen optužbi.
+Osnovni razlog je rast cijena metala i cijevi.
+Osobina onoga što je klonuo.
+Pa ja ne znam.
+Pa onda viju, viju, kruže, kruže i vide sve vojske.
+Petak odgovara i meni!
+Podgorica je nov, lep grad.
+Pokazao si puno hrabrosti danas.
+Pred njim tješimo srca svoja.
+Predstavnici manjina zahtevaju promene zakona.
+Premijerka je prihvatila njegovu ostavku.
+Proces integracije mora da se nastavi.
+Prošle godine nije osvojila nijedan turnir.
+Putevi su loši, što ometa spasilačke napore.
+Recite nam, molim vas.
+Rekao sam joj da si lagao da zaštitiš mene.
+Samo je grčki deo ostrva međunarodno priznat.
+Samo ću primijetiti da imamo vrlo različit ukus.
+Sledeći incidenti bili su slične prirode.
+Slični protesti zakazani su za četvrtak.
+Sredstva će biti upotrebljena za podršku reformama.
+Stav britanske vlade je jasan.
+Sva severna Evropa bila je u jedno doba lednicima zastrta.
+Svaka je nepravda grijeh.
+Svi bazeni i javna kupališta su i dalje zatvoreni.
+Svi su to videli.
+Ta ti je dobra.
+Tako da suci mogu nagraditi najbolji kostim.
+Takođe želimo da započnemo proces privatizacije.
+Ti si na redu.
+Ti si sve pokvario.
+To je divna priča.
+To je velika manifestacija za cijeli region.
+To se nije dogodilo.
+Tražiću održavanje zajedničke sednice parlamenta.
+Tribunal obavlja svoj posao.
+U ovoj raspravi žitelji se suprotstavljaju investitorima.
+Vlada je obavila sličnu zamenu u martu.
+Voleo bih da znam zašto.
+Vrijeme krize predstavlja i vrijeme mogućnosti.
+Za taj posao je potrebna snaga.
+Zamolila me za uslugu.
+Zato uđoše sigurno i radosno u šumu.
+Zatrebat ćeš pomoć s računalom!
+Zatvori zato oči, da mu ne smetaju žišci.
+Zašto si onda bio pijan?
+Zašto žene nemaju brkove?
+Zemlje regiona su potencijalni kandidati za pridruživanje.
+Znam šta je to!
+Znanje koje je stečeno pod pritiskom ne može ce y duhu održati.
+Čast mi je gledati plodove tvoga uma.
+Članovi odbora imaće trogodišnji mandat.
+Čudan je to izraz.
+Čudno kako sve ispadne dobro.
+Šargarepa je puna vitamina A.
+Šta treba da radimo?
+Šta vi to govorite?
+Želim o nečemu razgovarati prije tuluma.
+A to je šteta.
+A tu smo dakle.
+A zaista je bilo svakakvih želja.
+A čak će i te dugove biti teško otplatiti.
+Ahtisari je rekao da njegov predlog pruža odgovore na nerešena pitanja.
+Ako je peder svaki muškarac koji voli žene, tko su muškarci koji vole muškarce?
+Ako je stranka iznevjerila njegova stajališta, logično je da je napusti.
+Ako se postupak nastavi, glasovi sedam sudija biće dovoljni da se stranka zatvori.
+Ali kako je vrijeme prolazilo, sve više radnji se pridruživalo.
+Ali, doista, jako ružno.
+Bernardino Varisco: Jedina i improvizirana misao je Bog, a čovjek je njegovo stvorenje.
+Bila je komunikativna i druželjubljiva.
+Bila je to druga antiteroristička akcija izvedena u proteklih nekoliko nedelja po naredbi tužioca BiH.
+Bili su toliko uspješni da im se budžet povećavao iz filma u film.
+Biroi će takođe pružati ažurirane podatke o broju albanskih emigranata i omogućavati registraciju birača.
+Da li Turska može sama?
+Decentralizacija lokalne vlade ostaje glavni prioritet, rekao je Beriša.
+Dodavanjem novih servera u klaster naziva se bootstrap-proces i općenito nije teška operacija.
+Dok su dužnici i uvoznici slavili, izvoznici su bili nezadovoljni.
+Drugi pristup koji se razmatra je premještanje objekata s termalnim izvorima na drugu lokaciju.
+Ekonomista i bivši ministar finansija Danijel Dajanu razgovara o implikacijama za region.
+Ešdaun planira sastanke sa osobljem svih glavnih kancelarija OHR-a kako bi objasnio plan tranzicije.
+Georgijas Ntoskas bio je najbolji strelac kod Grka sa dva gola.
+Gledali smo sa strane jednu plavušu u ultrakratkoj minici.
+Gradonačelnik Mitrovice Krstomir Pantić osudio je situaciju i izrazio svoje nezadovoljstvo KFOR-om.
+Ima toga još, ali shvatili ste poantu.
+Inače, Rupert Murdoch glasno se zalaže za naplaćivanje sadržaja objavljenog na internetu.
+Investitore ćemo bez problema privući razvojem turističkih zona.
+Ipak, moram priznati da volim kada postoji barem neki smisao u broju dijela.
+Ipak, nekada je krivica i na samom proizvođaču pametne opreme.
+Ipak, trica Meštrović vratila je Zadar u igru.
+Isto tako zna da starci i djeca često prelaze ulicu vrlo nepažljivo.
+Ivona: Što za Vas znači Božić i kako se Vi pripremate za taj veliki blagdan?
+Iz takvih gradića uvijek puca predivan pogled na prirodu.
+Iz tog razloga, mnogo je više mladih kandidata nego ranije koji se nadmeću za dužnosti.
+Izborni plakati u Bukureštu.
+Ja ipak mislim kako je Slovenija pažljivo promislila prije tog koraka.
+Jeste li zadovoljni tempom reformi?
+Kada je pao Berlinski zid u Njemačkoj, Albanija je još uvijek bila pod diktatorskim režimom.
+Kako ste to doživjeli i koliko Makedonija dobiva svojim doprinosom tim misijama očuvanja mira?
+Kaže se istorija a podrazumeva se revizija istorije.
+Kineska vlada nije izdala nikakvo priopćenje o ovoj stvari.
+Koji se daljnji koraci očekuju?
+Koliko kalcija je potrebno?
+Kompaniju je na kraju kupio fond sa sedištem na Kajmanskim ostrvima.
+Korupcija i prijevare pratile su prijelaz na liberalno gospodarstvo.
+Krijumčarenje narkotika je u padu.
+Krunić naglašava da se online prodaja u usporedbi s prošlom godinom utrostručila.
+Malo kasnije iznad Baške moći će se vidjeti i skupina ljudi na biciklima.
+Među najveće ratove ovog karaktera spadaju ratovi franačke države pod Karlom Velikim, turska osvajanja itd.
+Međutim, izvoznici i neki ekonomisti nisu zadovoljni.
+Međutim, sastanak nikada nije održan.
+Međutim, vladu više brine inflacija.
+Možemo reći da smo zadovoljni ostvarenim rezultatima, kaže voditeljica marketinga maloprodaje Algoritma Lana Šoštarić.
+Na prvi pogled, buntovnik.
+Na sličan način, svjetsko gospodarstvo je zbroj svih gospodarstava svih država, posebno u kontekstu globalizacije.
+Nadam se da me razumijete.
+Nade onih koji računaju na rast dinara nedavno su na kratko dobile oslonac.
+Nakratko će vam biti kritične sve intelektualne aktivnosti, teško ćete se koncentrirati.
+Naravno, sve ovisi i od toga što podrazumijevamo pod riječima u redu.
+Nasilje protiv međunarodnih misija opasan je presedan koji se mora osuditi.
+Naša predsjednica Vlade je sobom opsjednuta žena, intelektualno žestoko nevina.
+Ne postoji pravo žalbe na odluku Vrhovnog suda.
+Nije nelogično da se Sanader uhvatio pisanja.
+Nije uvijek dobro i za društvo ono što je dobro za pojedinca.
+Nismo sigurni da bismo van izašli živi.
+Nismo voljeli tu njegovu njemačku namrgođenost, u nekim trenucima činilo se prepotentno, umišljeno.
+Njih treba podržati u nekonvencionalnom životnom stilu.
+No zbog skupoće materijala proizvodnja je prekinuta.
+No, u Vladi ističu da se program gospodarskog oporavka nastavlja provoditi.
+Od svih turističkih objekata hoteli generiraju najveći doprinos nacionalnom gospodarstvu.
+Odbor časti ima trinaest članova.
+Okrečili smo ga, kupili nov nameštaj, nov frižider, popravljali.
+Omogućeno je sudjelovanje studenata iz zemalja cijeloga svijeta.
+On je autor famoznog Zakona o strateškim investicijama.
+On je potvrdio da je situacija sada mirna.
+Oni su navodno još uvijek na području Vaziristana i priprema se njihov put za Njemačku.
+Ono što je nekima kristalno jasno, drugima može biti i jasno i neprihvatljivo.
+Orvelovski oblik govora prisutan je u mnogim oblastima života.
+Osigurajte na vrijeme svoje mjesto putem weba Green Gold Cluba.
+Osim toga, akupunktura je i ekološka metoda.
+Osjetit ćete štipanje i pritisak, ali sve je individualno.
+Ova klauzula odnosila se na zapljenu tiskara.
+Ovako čovjek ne zna što bi s takvima poput tebe.
+Ovo je vest koju su mnogi primili sa zadovoljstvom.
+Peder ne iziđe iz kuće kad u kuću uđe beba.
+Pobačaji su uglavnom vezani za teške gospodarske uvjete.
+Područje Županije bilo je podjeljeno na dva dijela: Rimsku pokrajinu Panoniu Superior i Panoniom Savia.
+Pokrovitelj publikacije jest Rotary klub u Novom Sadu.
+Pokušat ću ukratko opisati sličan događaj, s težim posljedicama u Vlaškoj ulici prije tri godine.
+Pola veka čitalačkog staža snabdelo me je zavidnim iskustvom.
+Ponekad instantno rješava sve vrste problema.
+Porozni artefakti neće biti premještani u uvjetima visoke vlažnosti zraka.
+Počelo je i takmičenje novih vođa sa starim vođom Josipom Brozom Titom.
+Predstavnici grčkih medija odseli su u istom hotelu kao argentinski igrači i osoblje tima.
+Preostali je većinski udio u vlasništvu triju privatnih austrijskih investitora.
+Projekat se realizuje pod nadzorom glavnog inženjera Kostasa Zambasa.
+Provjerite radi li veza s internetom kako biste mogli preuzeti najnovija ažuriranja za instaliranje.
+R klasa nije imala lak zadatak.
+Radnici nisu mogli da ispregovaraju sporazum koji omogućava lakšu tranziciju.
+Reakcije su obično od blagih zatezanja do infekcije cijelog lica.
+Rekla je kako je vlada već započela proces odabira konzultanata za dovršetak natječajne dokumentacije.
+Rezoluciju je predložio Nicos Anastasiades iz ciparske oporbene stranke Demokratski zbor.
+Reči su postale roba kao i sve drugo.
+Rusija je iznijela suprotno mišljenje.
+SETimes: Jeste li kontaktirali vlasti u Tirani?
+Sada je pred vama drugo hrvatsko izdanje, odnosno prijevod osmoga engleskog izdanja.
+Sličnu izjavu dala je Sarah Lum, predstavnica Američkog ureda u Prištini.
+Southeast European Times: G. predsjedniče, očekujete li turbulentno razdoblje u regiji nakon proglašenja neovisnosti Kosova?
+Spot započinje snimkom Letičina govora u Saboru, vjerojatno prilikom jednog od aktualnih prijepodneva.
+Srbija i Crna Gora je dobro mesto za investicije iz više razloga.
+Stopa nataliteta u Albaniji, unatoč njezinu padu u novije doba, ostaje među najvećima u regiji.
+Stvari se menjaju tridesetih godina prošlog veka, preko okeana.
+Stvorena je jezgra studija Numen.
+Svaka buduća akcija te vrste biće posmatrana sa sumnjom od strane drugih građana, zaključuje Stroe.
+Svakog dana na televiziji gledamo popise kompanija i građana koji se objavljuju.
+Takav izborni sustav predstavlja temeljitu promjenu u odnosu na dosadašnju praksu.
+Takumi ipak naglašava da se ne treba zaletati sa senzacionalističkim zaključcima.
+Takvo djelovanje je neodgovorno prema javnosti, rekao nam je dr. Đikić.
+To je viđeno kao znak snažne podrške budućnosti BiH kao suverene države.
+To ne bismo mogli bez povjerenja u mrežu Caritasa u BiH koja nam predlaže projekte.
+To nije bio prvi Divčev sukob sa srpskom vladom.
+To nije praktično rješenje za kratke relacije.
+To se postiže suradnjom naše slobode s Božjom milošću i ljubavlju, s Božjom ponudom.
+To su izgubili kada se Jugoslavija raspala.
+To znači da će sve te zemlje, prije ili poslije, uvesti euro.
+Trenutačno je, kako se čini, Rusija taj put.
+Turska manekenka hoda po pisti prvog dana Istanbulske nedelje mode.
+Tvornica, sjedište i muzej Ferrarija.
+U KBC-u Rijeka je sedam suvišnih pomoćnika, u KBC-u Split tri.
+U drugom dijelu našeg izvješća, zabrinuti ekolozi zagovaraju polagani pristup razvoju proizvodnje plina iz škriljevca.
+U izveštajima medija taj čin je povezan sa činjenicom da je dugo bio teško bolestan.
+U izvješću je zaključeno kako je stanje i dalje zabrinjavajuće.
+U odjeljku Programi kliknite Pokretanje programa namijenjenih ranijim inačicama sustava Windows.
+Ubica je bio učesnik ratova devedesetih i utvrđeno je da pati od posttraumatskog sindroma.
+Umešani su moćni ljudi, ukazao je Milenković, odbijajući da ulazi u detalje.
+Uslediće postepeno otvaranje preostalih galerija i izložbi.
+Većina otpuštenih bili su državni činovnici koji teoretski uživaju pravnu zaštitu od političkih otkaza.
+Vijest o novom udaru nekada moćnoj skupini došla je i u ponedjeljak, iz Pakistana.
+Vjerujte, isplatit će se.
+Vlasnik, odnosno urednik ove web stranice, odgovoran je samo za točnost podataka iz pojedinog izvora.
+Vlast.net i Izbori.net bili su u to vrijeme najposjećeniji web siteovi na hrvatskom Internetu.
+Vozila se spuštaju pomoću specijalno izvedene rampe.
+Za jadnu dječicu koga briga.
+Za navedeni rad nema pismenu suglasnost ostalih suvlasnika.
+Za razliku od muškaraca, kod pripadnica nježnijeg spola, put do orgazma je znatno duži.
+Za sada se takmiče u disciplini auto-putevi.
+Za vizualni identitet te akcije dobili su prestižnu nagradu Red Dot.
+Zato se nova uredba može tumačiti u svjetlu redefiniranja odnosa države s vjerskim manjinskim skupinama.
+Zbog pristupanja Hrvatske Europskoj uniji mi se uopće ne trebamo zamarati svojim gospodarstvom.
+Zdeslav Vrdoljak i Samir Varać postigli su po jedan.
+Čanak je kazao kako policija nije pronašla bilo kakvu eksplozivnu napravu.
+Članstvo u NATO-u itekako je značajno za ekonomski razvoj jugoistočne Evrope.
+Članstvo u Uniji predstavlja fantastičan podsticaj za institucionalne promene i modernizaciju.
+Čudno je to malo.
+Šverc oružja i trgovina ljudima takođe navodno zamiru.
+Želja Turske da postane regionalna sila pogodila je neke u Bosni i Hercegovini.

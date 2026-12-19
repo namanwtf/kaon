@@ -414,6 +414,16 @@ class SettingsSearchScenarioTest {
         // the words that found the voice switches before still find them first
         assertEquals("voice.quiet_speech", index().search("hear quieter speech").firstOrNull()?.item?.id, titles("hear quieter speech").toString())
     }
+
+    @Test
+    fun telexAndThePacksNextWordSwitchAreFoundByTheWordsPeopleUse() {
+        for (q in listOf("telex", "vietnamese tones", "unikey")) {
+            assertEquals("languages.vietnamese_telex", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("next word downloaded languages", "welsh next word", "language packs next word")) {
+            assertEquals("typing.next_word_pack_languages", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+    }
 }
 
 

@@ -160,7 +160,8 @@ def write_gz(path, lines):
 # ---- the other languages of the Latin-letters layouts (after 0.1.30): their romanisations, for build_translit_indic.py ----
 
 # Kaon language -> Unicode script of its words
-OTHER = {"bn": "Bengali", "mr": "Devanagari", "ta": "Tamil", "te": "Telugu", "gu": "Gujarati", "kn": "Kannada"}
+OTHER = {"bn": "Bengali", "mr": "Devanagari", "ta": "Tamil", "te": "Telugu", "gu": "Gujarati", "kn": "Kannada",
+         "ml": "Malayalam", "pa": "Gurmukhi"}
 OTHER_OUT = os.path.join(HERE, "translit")
 HELDOUT_OUT = os.path.join(HERE, "..", "..", "prediction", "src", "test", "resources", "translit")
 HELDOUT_SENTENCES = 300

@@ -13,6 +13,8 @@ internal val languagesSettings: List<SettingEntry> = listOf(
     // "Hindi (Latin → देवनागरी)": the two switches of that layout, under its own heading
     setting(id = "languages.translit_space", route = Route.LANGUAGES, title = R.string.ui_translit_space, summary = R.string.ui_translit_space_summary, keywords = R.string.ui_kw_translit_space, key = KaonPrefs.Keys.TRANSLIT_SPACE),
     setting(id = "languages.translit_swipe", route = Route.LANGUAGES, title = R.string.ui_translit_swipe, summary = R.string.ui_translit_swipe_summary, keywords = R.string.ui_kw_translit_swipe, key = KaonPrefs.Keys.TRANSLIT_SWIPE),
+    // the Vietnamese layout's switch, under its own heading while that layout is in use
+    setting(id = "languages.vietnamese_telex", route = Route.LANGUAGES, title = R.string.ui_vietnamese_telex, summary = R.string.ui_vietnamese_telex_summary, keywords = R.string.ui_kw_vietnamese_telex, key = KaonPrefs.Keys.VIETNAMESE_TELEX),
     setting(id = "languages.one_language_globe", route = Route.LANGUAGES, title = R.string.ui_lang_one_globe, summary = R.string.ui_lang_one_globe_summary, keywords = R.string.ui_kw_one_language_globe, key = KaonPrefs.Keys.ONE_LANGUAGE_GLOBE),
     setting(id = "languages.last_used", route = Route.LANGUAGES, title = R.string.ui_lang_last_used, summary = null, keywords = null, key = KaonPrefs.Keys.CURRENT_LAYOUT, searchable = false),
 )

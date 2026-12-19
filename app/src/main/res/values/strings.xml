@@ -123,6 +123,8 @@
     <string name="subtype_te_translit">Telugu (Latin → తెలుగు)</string>
     <string name="subtype_gu_translit">Gujarati (Latin → ગુજરાતી)</string>
     <string name="subtype_kn_translit">Kannada (Latin → ಕನ್ನಡ)</string>
+    <string name="subtype_ml_translit">Malayalam (Latin → മലയാളം)</string>
+    <string name="subtype_pa_translit">Punjabi (Latin → ਪੰਜਾਬੀ)</string>
     <string name="subtype_vi">Tiếng Việt (experimental)</string>
     <string name="subtype_hr">Hrvatski (experimental)</string>
     <string name="subtype_bs">Bosanski (experimental)</string>

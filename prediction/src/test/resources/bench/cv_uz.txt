@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (uz): 300 sentences drawn at random (seed 20261208) from Common Voice uz, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Acha xola parvo ham qilmadi.
+Afsonaviy Kunchiqar mamlakati murakkab davri.
+Agar bepushtlikning davo usullari naf bermasa, unda bola asrab olinishi maqsadga muvofiqdir.
+Agar pandemiya tufayli olishga ulgurmasa, ularga qo'shimcha vaqt beriladimi?
+Agar sen uni biror narsaga ko'niktirishni istasang edi.
+Agar siz yoshlar yana shu yo'ldan borsanglar edi.
+Albatta bu yaxshi emas-ku, lekin Yevropaning dinamizmi tushishi meni xavotirlantiradi.
+Allergik rinit yoki nafas yo'llari muammosidan qiynalayotgan odamlar uchun bu nihoyatda xatarli.
+Ammo insonlar ularga o'zlarini qanday his qildirganingizni aslo unutmaydilar.
+Ammo siz bu so'zni qo'shib o'qinglar.
+Ammo ular tarqoqligi jamiyatga ziyolilar o'rtasidagi nifoqchalik ta'sir etmaydi.
+Ammo yer zaharlab javobgar bo'libdi, degich emish eshitmadim.
+Ammo, talabalik davrlarim, uylangan paytim, keyingi davrlarni rasmlari umuman qog'ozda yo'q ekan.
+An'anaviy darslar barcha bosqich talabalariga taalluqli.
+Ana, og'ilxonamizgacha shipir bo'p ketdi.
+Aqalli shu norasida go'dak hurmati, onangdan o'pkalama, bolajonim!
+Asosi bo'lmagan fandan voz kechilsa ham bo'ladi.
+Avgust oyida O'zbekistonda ham, boshqa davlatlarda ham avtomobillar savdosi to'xtatildi.
+Avtomobillarga uch foizlik yig'imni kim to'laydi o'zi: ishlab chiqaruvchimi yoki xaridor?
+Avval Ustozning uyiga hayda.
+Avval chap, keyin o'ng va yana bir bor chap tomonga qarab o'tsin.
+Ayol ularning kelishiga chidayolmadi,ko'zyoshlarini tutolmadi.
+Ayolimiz bir munkib oldi.
+Aytishlaricha, barcha xabarlar deyarli bir xil.
+Bakovul shunday deya bir yirtim qizil matoni ko'z-ko'z etdi.
+Balki Zidanning muvaffaqiyatlari siri ham shundadir.
+Balki ishonmassiz, ularni o'z farzandimday yaxshi ko'raman.
+Balog'at davrida bolani kinofilmlarga jalb qilish lozim.
+Barcha orzular amalga oshadi, asosiysi ularni ruyobga chiqarishga jasorat kerak.
+Bemahal qichqirar xo'roz bo'ldi-qoldi.
+Bir dasta dori bitib berdi.
+Bir kishi olma bog'li yangi hovli sotib olganidan juda xursand edi.
+Bir kuni o'g'il uylanish maqsadida to'y boshlabdi.
+Bir o'zimizni taftish qilib ko'raylik.
+Bir paytlar piyodalar uchun o'lim xavfi bor tuzoqlar haqidagi rolikni o'zbek tiliga tarjima qilgandim.
+Bir zumda kayfiyam tarqab ketdi-yov! Gaplari miltiqning o'qidek.
+Birma bir atom bombalari tashlandi sevgilim.
+Birov tuzumni so'kdi, birov orden-nishonni so'kdi, birov kattani so'kdi!
+Bittalab ko'tarib-ko'tarib ko'rar bo'ldi.
+Biz ana shu poydevorimizdan olislab ketayapmiz.
+Biz barcha davlatlarni dunyodagi har bir bola uchun bepul majburiy ta'limni kafolatlashga chaqiramiz.
+Biz qurgan uylarda notanish odamlar yashaydi.
+Biz uzoq yillar mobaynida kapitalizm dunyosining inqirozini bashorat qilib yashadik.
+Bizda asosan insho keng tarqalgan.
+Bizda ham ishsizlik nafaqasi beriladimi? Uni kimlar olishi mumkin?
+Bizga berilgan vaqt ne'mati qayoqqa ketyapti o'zi?
+Bolalar suvdan bet burdi.
+Bolalar uchun chegirmalar va imtiyozlar to'g'risida ma'lumot bersangiz?
+Bolalarning holiga lol edim.
+Borib nima deyman, bilmasam...
+Boru yo'g'idan bexabar bu dunyo.
+Boshimni egaman, alik olaman.
+Boshqalar qilsin degisi keladi har bir inson.
+Bu hol Movarounnahr aholisining ozodlikka erishuvini tezlashtirdi.
+Bu ibora bilan siz bolani unda bor eng qimmatli, har qanday holatda tayanadigan.
+Bu masalani sal teskari o'ylashimiz kerak.
+Bu o'zlikni anglashga intilishdir.
+Bu tashkilot o'sha tuzumga kerak edi.
+Bu xat qachon yetib boradi?
+Bu yobonda langar tashlashi kerak.
+Bugun Toshkent shahridan Qozog'istonning Olmaota shahriga uchgan samolyot ortga qaytdi.
+Bulardan har biri bir bahona bilan etilardi.
+Bunda yo'l va darvozalar bor.
+Bunday jinoyatlar yana boshqa kontekstlarda ham qo'rqitish va pul olish uchun ishlatiladi.
+Bunday uloqni yerdan uzib olishning bir yo'li bor. Lekin juda-juda qiyin...
+Buni o'zicha tushungan ota.
+Buning o'rniga shaxsiy rivojlanish to'g'risida bosh qotir.
+Buning ustiga bolalar klublari va to'garaklari faqat zakovatlilar va chempionlar uchun faoliyat yuritmaydi.
+Burgut shamolga qarshi uchadi, baliq oqimga qarshi suzadi.
+Buyruq shu kuni tayyor bo'ldi.
+Chopqillab bordim. Tramvay oldini oldim.
+Chunki u kitobning umumiy mazmunini ochib beradi.
+Dadam hech qo'ymagandan keyin ovozim qaltiradi.
+Daho ayoli o'ng qulog'i solinchagidan ko'ngli o'ynadi!
+Daho jiyanlari parda orasidan mo'ralab-mo'ralab turdi.
+Daho kamzulni kiydi-kiydi, ohorini to'kdi.
+Daho shunday deya ko'kragiga urdi.
+Daho tashqari otildi. Zinada beti burishib turdi.
+Daho tizzasiga shapillatib urdi.
+Daho... bit ko'zlari paxtasi chiqdi!
+Dahoga qarasa-da, burnini jiyirib qaradi.
+Daraxtni bolalardan himoyalash uchun to'siqlar bilan o'rab qo'yishgan.
+Deformatsiyalar elastik va plastik deformatsiyalarga bo'linadi.
+Demak bu tasodif emas, mehnat maxsuli.
+Do'sti yo'q bilan sirlash, do'sti ko'p bilan siylash.
+Doim opichlab yurardi, hozir qo'liga ko'tarib olibdi.
+Doktorga butun bo'lib o'tganlarni aytib bermoqchi bo'ldim.
+Dunyodagi eng haqoratli so'zlar bor.
+Ehtimol, bu kitob menda bo'lganida o'qib chiqqan bo'larmidim.
+Ehtiyot bo'l, tom labiga borma!
+Elchilar dastlab Boyazid huzurida bo'lishadi.
+Endi faqat to kim o'lganligini aniqlaguncha jim o'tirib kutish lozim.
+Eng ko'p uchraydigan hol.
+Eng qabih yelg'on ko'pincha sukut saqlagan holda ifodalanadi.
+Ennio Morrikonedan bahramand bo'ling.
+Erkaklar sho'r ovqat yegilari kelmaydi, ammo buni tilda aytishga xijolat bo'lishadi.
+Erkin aka Alisher Navoiy asarlari qo'lyozmasini so'radi.
+Ermon buva xo'p o'ynadi!
+Ertadan imtihon. Abituriyentlarga muhim eslatmalar!
+Esini tanibdiki, birov bilan urishsa, arazlaydi, tumtayadi, ammo yig'lamaydi!
+Evaziga xun to'lash mumkin edi.
+Fanerdan yasalgan, tomiga qora qog'oz yopilgan.
+Faqat ayol kechinmasi bo'lib quloqqa kirardi.
+Faqat uzalgan qo'l havoda qolmadi, ko'rpa ustiga tushdi.
+Farishtadek yashash uchun shaytondek ishlash kerak.
+Fotimaxon, hammasi sizning ziyoningizga. Endi uni artib-yuvadigan siz emasmi?
+Goh varragiga, goh menga qaraydi.
+Gulchehra opaning hayron qolganini ko'rdim.
+Gulnozani suhbatga tortar ekanmiz.
+Ha aytgancha, Hikmatjon, mendan xafa bo'lma.
+Ha, kamchiliklar, hali qilinadigan ishlar ko'p.
+Habiba buvi qirq yamoq bo'lib ketgan chodirni olib chiqadi.
+Hali benzin olish kerak, ishga borish kerak.
+Hamma bu ishning siri nimada ekanini bilishga qiziqardi.
+Haqiqat shu qadar shirinki, totib ko'rging keladi. Shu qadar achchiqki, tilingni kuydiradi!
+Haqiqatdan juda sog'inibman bu yerda bo'lishni.
+Har do'konni va do'konchini har kun, har soat nazorat qilolmaydi.
+Har narsa me'yorida bo'lsin.
+Hayotning ma'nosi mukammallikka erishmaslik.
+Hazillarni tushunmasa ham seni hafa qilmaslik uchun kulib qo'yishi mumkin.
+Hech kim rozi bo'lmadi!
+Hozir hamma narsa siyosatlashgan.
+Ichida bunday hayotga ming la'nat o'qidi.
+Ichida shunday cho'g'i borlar bor.
+Ijodi bois adabiyotning karaxt vujudi nafas ola boshlagan.
+Ikkinchi shahar Madinayi munavvara Masjidun Nabiy bilan ulug'lanadi.
+Ikkita qora to'riq old oyoqlarini ko'tarib, tumshuqlarini tumshuqlariga tekkizib iskashdi...
+Imkon qadar, bu ishni boshlangich pallasida tutib olgan ma'qul.
+Insoniy fazilatlarni ardoqlaydigan xalq bo'lib ko'rinadi.
+Ishor etdi yovga nafrat.
+Jadvalda galliy va skandiy moddalari bor, biroq unda germaniy moddasi yo'q.
+Jek Londonga qarshi biror gap aytolmayman. Chunki biz bir-birimizdan tubdan farq qilamiz.
+Kaftining orqasi bilan bir turtgan edi, to'dalanib turgan toshlar har yoqqa sochilib ketdi.
+Karvoning ortidan tinmay xursalar ham!
+Kechasi uzoq o'tirib she'r yozib, kech yotdi.
+Kel, men senga o'zing bilgan bitta narsani aytay.
+Kelganining ertasiga siz suyadigan.
+Keling, o'zingizni ham, bizni ham qiynamang.
+Keyin xalq dushmani bo'lib otilib ketgan.
+Keyingi ellik yil mobaynida Yevropaning boshqa mamlakatlari ham o'z gazetalariga ega bo'ldi.
+Kezib sohillarda beso'z, bekalom.
+Kezinayotgan odamlaru turli rusumli avtolar bor.
+Kishilar bir-birlarini hidlab topsalar kerak.
+Kitob beminnat murabbiy ekan.
+Kitob maromiga yetganidan keyin so'zboshi bitiladi.
+Kitob o'qish ko'ngilga huzur bag'ishlaydi.
+Ko'kragida hosil bo'lgan bo'shliqdan o'zini qo'yarga joy topolmasdi.
+Ko'rpa ostiga qo'l tiqib paypasladi.
+Ko'ylagi qizchalarnikiday oppoq, yuzi rangpar va chiroyli edi.
+Kun.uz to'liq audio va stenagrammani qo'ydi: Artiqxodjaev nima degandi o'zi?
+Labbaygo'y emas. Sarkash shoir. Yangi oqim shoiri.
+Lekin bu o'z tasdiqini topmagan.
+Lekin, aksincha bo'lishiyam mumkin.
+Magniy xlorat butifosdan avlo-avlo barg to'kadi.
+Mahalladagi hamma uy Shayxniki.
+Makkalik kofirlar haqida ko'p o'qiganmiz, eshitganmiz, nafratlanamiz ulardan.
+Mamlakatlarda yashagan xalqlarning tarixini bildik.
+Mana shu ikki afsona hayotdek oddiy, hayotdek chuqur haqiqat ekan.
+Mana, kim uchun qildi, mana!
+Marketing sohasida bu reklama emas jumlasi yaxshi ta'sirga ega.
+Masalan, Farg'ona viloyat hokimi Oliy Majlisga hech kimni qo'ymayapti.
+Mehnatsevar qilib tarbiyalashimiz kerak.
+Men dunyodagi eng yomon odamman.
+Men esa kemtik oilam haqida so'zlagim kelmaydi.
+Men esa o'sha qiyomat hoziroq kelishini istayman dedi.
+Menga begonadir dunyoda ajal.
+Menga ham omad kulib boqsa edi...
+Menga ozroq pul berib dedilar.
+Meni bir oy sinab ko'rib, ishga olmagan!
+Motam hovlida bir nima... chirq-chirq uchadi.
+Muloqotda yaqindan o'rganish baribir juda qiziq bo'ldi.
+Musulmon odam har qanday holatda shariat ko'rsatmalariga amal qiladi.
+Nahot, bu boshda zarra aql bo'lmasa!
+Nasr bilan she'riyat orasidagi chegara bor.
+Nastya telegrammani g'ijimladi va qoshlarini chimirdi.
+Negadir bizning odamlar biror so'zni qanday yozilishini aniqlash uchun manba tanlashni bilmaydi.
+Negadir uning navbati hammanikidan tez kelaverardi.
+Nima istaysiz bu yetimchadan? Uyalmaysizmi?
+Nima sababdan qabul qilingan normativ-huquqiy hujjatlarning hammasi e'lon qilinmaydi?
+Nimagadir boshqa ta'rif topa olmadim.
+Nola qilishgan-da. Chidayolmadim bilasanmi buni!
+Nonning sifati qachon nazoratga olinadi?
+O'g'li uylangan, to'rt yashar farzandi ham bor edi.
+O'g'lim, yelkangdagi yulduzchalar og'rimaydi.
+O'qimam pand u bayot.
+O'qimaydigan millat ajalidan oldin o'ladi.
+O'quvchilar bu savoldan hayron bo'lishdi.
+O'rta Osiyo hokimliklarida boshqaruv ma'muriyatining asosiy vazifasi nimalardan iborat bo'lgan?
+O'sha Oktyabr kechasi soat birlarda bir to'da revolyutsioner bosh shtab arkidan chiqib...
+O'sha nur yo'g'rilgan, muqaddas otash.
+O'tgan umrimizga nazar tashlarkanmiz, undan qandaydir uzuq-yuluq xotiralar qolganini ko'ramiz.
+O'z vaqtida farzandli bo'lish ayolning o'smali dardlarga uchrashi xavfini kamaytiradi.
+O'z yonidan bo'shatadi joy.
+O'zbekistonliklar bir kunda qancha elektr energiya sarflaydi?
+O'zing tengi bolalar maza qilib uxlab yotganida sen suv sepib yo'lka supurishing...
+Odamlar hammavaqt ham boshqalar o'ylaganchalik bo'lavermaydilar.
+Odatda, kitob taqdimoti bo'lsa, ijod ahllari asar haqida iliq fikrlar aytadi.
+Og'riq deganda men hayotdagi adashishlarni tushunaman.
+Olamga yangi kelgan yosh odamchalar.
+Olcha daraxti gullay boshlagan.
+Onamiz tongdan shomgacha paxta teradi.
+Oradan ikki hafta o'tdi-yu... Kechalari uyg'onib ketaman, o'ylayman.
+Organizmda suyuqlik tutilib qolishi tana vaznini yanada orttirib yuboradi.
+Otasi qaqqayib qarab turdi.
+Oxir-oqibat bechora qo'shnilaringiz mahalladan ko'chib qutulishdi.
+Oxiri, shiyponga qarab yo'l oldi.
+Oyog'im sindi deb o'kinma.
+Oyog'imni uzatib, emin-erkin o'lganiyam qo'ymanglar!
+Polaponin ochib inlarin qursa!
+Qalin yashil kitobni qo'limga oldim.
+Qarang, tuzukroq birorta kostyumim ham bo'lmagan ekan-da.
+Qilib o'tiladigan hikmat edi.
+Qimmatga tushgan munosabatlar: Anjelina Joli, Madonna va boshqa yulduzlar ajrashish uchun qancha mablag' sarflagan?
+Qo'rqmasang-da, o'zingni qo'rqqanga ol.
+Qo'rquv yoki qo'zg'atadi, yoki to'xtatadi.
+Qo'shimcha yigirma kilo ana shu kunlik ovqat uchun ushlab qolinadi!
+Qolaversa, tomoshabinlarning soni hech qanday ahamiyatga ega emas.
+Qorishiq tilda so'zlashish kuchayib borayotgandek.
+Rahbarlarimizga ish beradigani emas, tinch yuradigan ma'qul bo'ladi.
+Rahmatli otang yaxshi odam edi, yosh ketdi.
+Rajabovga sud jarayonini oqizmay-tomizmay aytib berdi.
+Robi opam baquvvat qoilari bilan yerdan dast ko'tarib quchoqlab oldi.
+Sahifalarda ajoyib tirnoqlarni davom ettiring.
+Sarlavhani o'qib taajublangan bo'lsangiz kerak.
+Serjant Orziqulov ochiq qolmish eshikdan ichkariladi.
+Shaharlararo avtobusda yo'lkira narxi necha foizga qimmatlashdi?
+Shamollar, o'yg'onar bog'lar ko'ksida.
+Shaxsingizni tasdiqlovchi ma'lumotlarni kiriting.
+She'r tugagach, dadam koyidi.
+Shu bilan birga, yoqtirmasligini yashirib ham o'tirmaydi.
+Shu holiga borib taqalar, ehtimol.
+Shu kundan ich-etim yedim.
+Shu oyda kun ko'rganday bo'lmayman!
+Shu payt kushni kiz Solixa kirib keladi.Kulida ovkat bilan.
+Shu sari yuz burishga imkon beradi.
+Shunda ham ortga qaytishni istamasdim.
+Shunda qiyin mavzular ongimizga yaxshiroq singadi.
+Shundan beri g'azo sektorini boshqarib keladi.
+Shundan kecha-kunduz men chekdim qayg'u.
+Shunday ekan, siz bilan biz sovet tuzumi dushmanlariga qarshi ko'kragimizni qalqon qilishimiz kerak.
+Shuning uchun amakisining o'g'lidan pul so'ragan.
+Siz qachonlardir Nagasaki va Xirosima bomba bilan vayron qilinganligi haqida eshitganmisiz?
+Siz yurtimiz tarixiga bag'ishlangan xalqaro konferensiyada ishtirok etsangiz, nimalar haqida gapirgan bo'lardingiz?
+So'ri oldida oyoq ildim.
+Sug'dliklarga yordam berish uchun Yettisuvdan turk lashkarlari keladi.
+Sumakni oldim. Tuvakni oldim.
+Tabibga dardini oshkor qilmagan odam qanday shifo tonadi?
+Talaffuzim uncha yaxshi emas, kechiring.
+Tarjimai holini o'qib ko'rsam, kelib chiqishi Moldovadan ekan.
+Telefonimizda esa chang yo'q.
+To'rt kun ketma-ket uyqusizlik, uning ustiga kun davomida yo'ldosh bo'ladigan og'riqlar Sobirjonni bezillatdi.
+To'satdan ko'zi yo'l chetidagi mashinaga tushdi.
+To'yga ketadigan mablag'ni yosh oilaning zarur ehtiyojlariga ishlatsak, maqsadga muvofiqi.
+Triptofan aminokislotasi miyaning funksional va ruhiy holatini me'yorda ushlab turadi.
+Tugal nasriy asar yozish uchun she'r ilmining ham bilimdoni bo'lish zarur.
+Turklar ulardan faqat boj va yasoq undirib olish bilan cheklanadilar.
+U ertasiga boshqa bir begunohni o'ldirdi.
+U ham muhim tarixiy personaj.
+U qudratli jangchi bo'lgan.
+U quloq bu qulog'ing bilan ham eshitib ol bolam.
+Ular ayni kez goh pinhon, goh oshkora Vatan tuprog'ining islarini, iforlarini qo'msayveradi.
+Ular ham aybni, zarblar ildizini izlaydi.
+Ular hisobmas, ular imtihon uchun o'qiydi.
+Ular ushbu shiorni o'qimaydi va sezmaydilar ham.
+Ularning boshqa bir qancha multseriallari ham Xitoy, Amerika kabi davlatlarda tayyorlanadi.
+Ularning har biri bir dunyo.
+Ulug' shoir sodda-mug'ambir bo'ldi.
+Ummon ortida ham tanishganidan quvonib ketdim.
+Umrida nasha, narkotik moddalarning nimaligini bilmagan.
+Uni bekorga olib kelmadim.
+Uni oldin yaxshilab o'ylashi kerak.
+Uni orzu qilgan jadid bobolarimizni esladim.
+Uni yo'qqa chiqarish uchun esa besh daqiqa ham yetarli.
+Unin timqora ko'zlari gavhari!
+Uning og'ziga siz xo'jayin emassiz.
+Usmon akaning hayoti qanday o'tdi?
+Ustaxonadan tutun hidi anqirdi.
+Ustozimning oldilariga kirsam tengdosh shayxlardan biri bilan o'tirgan ekanlar.
+Uyga kelib, o'shanda hamma darsliklarni mavzularini mustaqil o'qib chiqqan edim.
+Uzr, o'zbekchada gapirib ketdim.
+Uzumni otib og'izda ilib yegan chaqqon qadrdonlar, xayrli tong!
+Xalq ongida rahbar xalq bilan yaqin degan tushuncha uyg'otish.
+Xalqni rozi qilish, kambag'allikni kamaytirish vazifasi davlat siyosati darajasiga ko'tarildi.
+Xotirasi kuchli odam deyishadi.
+Xrushchyovga bildirishini so'raganimda u ko'nmadi.
+Xuddi ketmon ko'tarmishdayin yelkasiga qo'ydi.
+Xususiy bandlik agentliklari faoliyati o'zini oqlayaptimi?
+Yana bir bora eslab qol, men doimo seni yaxshi ko'raman.
+Yana bir hafta qolib ketdik.
+Yillar o'tib esa aslida yoshlik bizni ancha kechroq tark etganini fahmlaymiz.
+Yiqilishingiz har qancha qattiq bo'lmasin.
+Yo 'qol bu yerdan! Mana, Bobil!
+Yo'lin to'ssam, to'xtar edi u.
+Yogurt g'irt turkcha so'z, lekin bizga ajnabiy bo'lib tuyulaveradi.
+Yolg'onchi yolg'onsiz yashay olmaydi.
+Yong'oqni po'stini archib, qo'llari qop-qora bo'lgan qadrdonlar, xayrli tong!
+Yozuvchini ana shu poygachilarga o'xshataman.
+Yugurish va harakat yo'nalishini keskin o'zgartirish mumkin emas.
+Yuqoridagi holat ham shunga o'xshaydi.
+Zindonmashina bir joyda manzil etdi.

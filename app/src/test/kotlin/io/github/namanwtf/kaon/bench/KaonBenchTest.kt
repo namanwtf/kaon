@@ -123,11 +123,11 @@ class KaonBenchTest {
     }
 
     /**
-     * `-Pkaon.benchLanguages=only`: only the held-out samples of [BenchText.languageCorpora] (and German and French), written to
+     * `-Pkaon.benchLanguages=only`: only the held-out samples of [BenchText.languageCorpora] and [BenchText.packCorpora] (and German and French), written to
      * build/kaon-bench/languages.tsv and printed; nothing else is measured or written (for comparing dictionaries quickly).
      */
     private fun languagesOnly(typist: Typist) {
-        for (c in BenchText.corpora().filter { it.id == "de.cv" || it.id == "fr.cv" } + BenchText.languageCorpora()) language(typist, c)
+        for (c in BenchText.corpora().filter { it.id == "de.cv" || it.id == "fr.cv" } + BenchText.languageCorpora() + BenchText.packCorpora()) language(typist, c)
         benchOut.mkdirs()
         File(benchOut, "languages.tsv").writeText(m.entries.joinToString("") { "${it.key}\t${it.value}\n" })
         println(m.entries.joinToString("\n") { "KAON-BENCH ${it.key} = %.2f".format(it.value) })

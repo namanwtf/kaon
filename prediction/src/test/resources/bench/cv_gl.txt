@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (gl): 300 sentences drawn at random (seed 20261208) from Common Voice gl, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Academia estaba intimamente ligada ao Instituto.
+A atmosfera ecolóxica da illa esta preservada polo municipio.
+A balconada corrida do primeiro e o último andar reforzan a horizontalidade do edificio.
+A cana é un cultivo de zonas tropicais ou subtropicais do mundo.
+A capital do estado é a cidade de Toluca de Lerdo.
+A cola é extremadamente curta.
+A conciencia era ferraña verde e comérona as vacas.
+A cría realizase en Europa entre os meses de maio e xullo.
+A cuarcita fórmase por recristalización a altas temperaturas e presións.
+A decocción das follas emprégase para a anemia e as afeccións hepáticas.
+A difusión do nome é recente e debida ao santuario de Brión.
+A estrutura do cumio é complexa.
+A falta do segundo cromosoma X orixina infertilidade.
+A identidade de Euler é unha consecuencia inmediata da fórmula de Euler.
+A illa é na súa maioría de pedra calcaria.
+A independencia de Polonia estaba en xogo.
+A influencia de Tebas declinou a partir de entón.
+A marxe inferior da cuncha está finamente dentada.
+A mediados do setenta promoveu a Asemblea de Cataluña.
+A medición cuantitativa do déficit orzamentario faise a través da contabilidade.
+A novela conta a historia en paralelo de dúas familias.
+A parroquia conta cunha comunidade de montes veciñais.
+A parroquia estivo durante a Idade Moderna baixo control do Cabido de Tui.
+A partir dese incidente conectaron e acabaron mudándose ao seu apartamento.
+A planta é moi complexa e parécese á dos reis.
+A proxenie madura xa pode infectar a outras células e recomezar o ciclo.
+A segunda edición actualiza e revisa ese traballo.
+A suspensión das compras de carne arxentina polo Mercado Común Europeo empeorou a situación.
+A súa capital é Xaén.
+A súa familia actuou como a súa coidadora ó longo dos anos.
+A súa familia mudouse aos Países Baixos cando el tiña tres anos.
+A tempada de Ferrari viuse empanada pola morte do seu fundador Enzo Ferrari.
+A ver, que che pasa, estás enfadado?
+A xente anda case sempre ás carreiras pola rúa, entre suores e bafexos.
+A xente morre ao chou ou por razóns nimias.
+Abriu a porta con violencia, deixounos soas.
+Actualmente a nación está a experimentar un aumento importante no uso de robots industriais.
+Actualmente compite na División de Honra da Liga Nacional de Fútbol Sala.
+Ah! Se fose na miña casa! Levo guindado tres aloxados ó pozo!
+Ah, e creme, lector, que a cousa vén de lonxe.
+Algo máis tarde traballou como músico acompañante vencellado ao colectivo Voces Ceibes.
+Algúns autores usaron como sinónimos os dous termos para denominar as células diferenciadas.
+Algúns deses mariñeiros posteriormente establecéronse alí.
+Alianza Popular saíu da unión de diversos partidos.
+Alice Cooper descubriu que estaba morta ao intentar despertala cando o avión aterraba.
+Alí foi onde descubriu o seu amor pola actuación.
+Ao parecer as propiedades das súas augas xa eran coñecidas desde tempos dos romanos.
+Aos pilotos notificóuselles o cambio de rumbo para outra pista.
+Aquela pobre desamparada confiouse incondicionalmente á protección do estudante.
+Armeime contra a xustiza.
+As constancias de percepción son orixes de ilusións.
+As especies que viven terra adentro aliméntanse de miñocas e larvas de insectos.
+As fiestras da nave e do coro teñen fragmentos das vidreiras orixinais.
+As metas de privatización aínda son tímidas.
+As noticias do avance bizantino chegaron a Antioquía.
+As relacións con potencias estranxeiras eran retidas como propiedade exclusiva do goberno alemán.
+As súas obras están escritas e publicadas en castelán.
+As ventás da ábsida teñen menos decoración que cara o exterior.
+As zonas de cría son espazos abertos con matogueiras baixas e dispersas.
+Así o anunciou a subdirectora xeral de Seguridade e Saúde Laboral, María Coutinho.
+Así se pon fin ao soño do ascenso.
+Aínda que freou o declive non detivo a caída de turismo e ingresos.
+Bravo sempre destacou neste deporte.
+Cada parte mantivo cuarteis e postos separados.
+Cada tempada da Elitserien comeza en setembro e remata en abril do ano seguinte.
+Calcular esta probabilidade é o problema do aniversario.
+Calquera outro grave incumprimento das obrigas a cargo dalgunha das partes.
+Cando era nena sabía que sería escritora.
+Cando está puro é un po cristalino branco.
+Cando o gato sae de casa os ratos pasean.
+Cando veñan, que virán, irán por ti.
+Case que nin me viu.
+Chamareina Miriam, pois ameina con ese nome.
+Co Real Madrid adoita pelexar cada ano pola conquista de tódolos títulos.
+Co tempo a institución converteuse nunha monarquía vitalicia.
+Coa súa poesía fixo intensa propaganda a favor do Emperador Augusto.
+Colateralmente reduciríase o número de xenes que compoñen o xenoma humano.
+Comezou aprendendo unhas poucas versións e cedo comezou a traballar nos seus propios temas.
+Como moito algunha columna ou arcada para soportar a estrutura do alpendre ou soportal.
+Como resultado o equipo pasou a chamarse Sahara Force India.
+Conforman en conxunto unha das maiores universidades do mundo.
+Conseguiu manter a meirande parte memorizada xa que non confiaba no papel.
+Consta e catro temas tradicionais e tres composicións do grupo.
+Constitúe o límite interno do arco do carpo.
+Construcións similares aos hórreos galegos existen na Polinesia, Australia e Nova Zelandia.
+Construíndo cos fillos efémeros castelos na area.
+Consérvanse só os cimentos.
+Controla principalmente árbores e arbustos non desexados en pastos e marxes de campos.
+Converteuse nunha xornada reivindicativa e de loita polas liberdades.
+Coñécense dúas teorías que supoñen que o animismo foi a orixe das relixións actuais.
+Coñécense fósiles só dende o Terciario.
+Crese que foi nesta época cando ocorreu o colapso de Palenque.
+Crese que o xogo se introduciu en Europa durante a idade media.
+Cumbria é unha das zonas máis celtas de toda Inglaterra.
+Debutou no Campionato Mundial o ano seguinte.
+Declárase a se mesmo Deus.
+Decotío atopábase mal cando era nena e sufriu varias infeccións de garganta.
+Defendeu o cambio de postura co fin de manter a paz social na cidade.
+Deixou un enorme legado artístico por diferentes puntos de Marín.
+Dende entón é un xogador fixo na selección española.
+Describiu en detalle os seus hábitos diarios e movementos.
+Desde a súa etapa na Universidade publicou historias breves por capítulos en diversas publicacións.
+Desenvolveu o seu traballo dende os anos sesenta como escultor independente.
+Despois entrei no bosque.
+Deu clase na escola anexa á Escola Normal de Pontevedra.
+Deuse tamén seis meses de prazo para convocar novas eleccións presidenciais e lexislativas.
+Di que necesita falar con vostede a soas sobre o seu pai.
+Dixo que tiña que salvar vidas.
+Durante esta década tamén tivo unha carreira de éxito como cantante.
+Durante o Bienio Progresista foi deputado polo Partido Progresista pola provincia de Ourense.
+Dígoche que eu fun ese único ser humano ó que aludiu Pascal.
+E aquí é onde se empeza a complicarse o tema dos lapsos de tempo.
+E calou un instante.
+E logo non me cre, sarxento?
+E os que quedan por vir, xa que non semella que con oito baste.
+El rexeita ir sentar con eles.
+En Italia considérase parte do dialecto meridional do italiano e non unha lingua independente.
+En clima tropical florea todo o ano.
+Entre o seu patrimonio destaca a igrexa parroquial.
+Entón lle pide a ave que entregue aos necesitados as xoias que o adornan.
+Es boísimo cos nenos.
+Esa burla anoxoume por completo.
+Escapou para obedecer a voces e oíaas todas as noites.
+Esta cultura é perpetuada e normalizada a través da linguaxe misóxina.
+Esta especie pode crecer en solos áridos e soportar longas secas.
+Esta imaxe aparece nun debuxo autógrafo do Museo Albertina de Viena.
+Esta situación afecta á familia Hood.
+Esta situación explícase polo elevado volume de competencias transferidas á comunidade polo Goberno central.
+Esta suicidouse cando o seu pai insultou ao seu esposo.
+Este escudo é esculpido por dúas coroas e unha estrela de prata.
+Este feito pode usarse na inmunoterapia do cancro e enfermidades infecciosas.
+Estes depósitos ou cisternas deberon estar destinados ao consumo humano.
+Estes son os que darán o seu nome ao país.
+Estou farto desta leria.
+Está ademais habilitada para persoas con discapacidade.
+Está dirixido a científicos e non tanto a un público máis xeral.
+Está discapacitada desde o seu nacemento e está confinada nunha cadeira de rodas.
+Está enclavado no estreito val guipuscoano do Alto Urola.
+Están distribuídos por ríos de América e polo océano Atlántico.
+Eu sei ara-la terra e abalear ó vento.
+Existen considerables diferenzas en cor e textura entre individuos da mesma etnia.
+Fillo de Manuel Moreda Outeiral.
+Foi a primeira demostración dun sistema de seguranza para elevadores de pasaxeiros.
+Foi a primeira muller que o presidiu.
+Foi descrita como unha muller de temperamento e sábese que lle gustaba beber.
+Foi dirixente da antiga Herri Batasuna e é membro da dirección da ilegalizada Batasuna.
+Foi educada nun instituto en Birmingham.
+Foi gañador de dous Premios Óscar e dez premios internacionais máis.
+Foi profesor do Instituto de Ensinanza Media de Pontevedra.
+Foi un dos principais partidarios da teoría do comportamento.
+Foi xerente na Mancomunidade da Ribeira Sacra.
+Formouse intelectualmente baixo o racionalismo e o positivismo.
+Frei Rosendo asistiu tamén a un capítulo xeral da orde beneditina.
+Fun turrar, daquela, contra a parede.
+Gozan de independencia no exercicio das súas funcións.
+Gústanlle os lagartos e ten dous como mascotas.
+Hai moitos deles nas illas de Cabo Verde.
+Hai obras sobre a historia de Corinto que lle atribuíron e non son súas.
+Hai sinais de que as crenzas satánicas volvéronse máis socialmente toleradas.
+Hai varios exemplos que poden utilizarse para apoiar a posibilidade de dita resurrección.
+Hoxe a subministración está restablecida e hai normalidade no abastecemento.
+Hoxe en día a ilustración é un dos elementos máis importantes do deseño gráfico.
+Imos ter máis estadio que equipo de fútbol.
+Imprimíase nos obradoiros tipográficos de Castor Míguez ou nos talleres do Hospicio.
+Incorporouse ao exército sublevado como tenente médico.
+Instrúeme, porque non sei.
+Intentou crear unha Biblioteca Militar de Autores Españois.
+Isto orixinou o concepto de pico da auga.
+Leonard vive en California coa súa filla.
+Levaba a bordo un experimento de propagación de ondas milimétricas e case milimétricas.
+Mais novela tamén dunha época e dun país.
+Membro da Asociación de Escritores en Lingua Galega.
+Moitos trobadores conviviron con el e satirizaron a igrexa e os nobres.
+Morreu no Sanatorio do Centro Galego de Bos Aires.
+Máis tarde foi indultada polo presidente Bill Clinton o último día do seu mandato.
+Máis tarde foi presidente do Consello de Italia.
+Na súa contorna nace o río Toxa.
+Nalgúns países as leis conteñen disposicións especiais para analfabetos.
+Nas aeronaves o anemómetro mide en nós a velocidade da aeronave respecto ó aire.
+Nese século están documentadas ordenanzas de regulación da produción e os tempos de vendima.
+Nesta versión tamén ten unha precisión avanzada e o selector de precisión engadido.
+Neste conflito as forzas exipcias foron asoballadas polas israelís.
+Nicaragua presentou un filme á Academia por vez primeira.
+Nin idea. Se cadra cometeu un erro.
+Ningunha das cinco tivo un éxito en portelo espectacular.
+No fondo, é algo divertido iso de aforcar un home.
+No seu treito alto o Palancia goza de augas de moita calidade.
+Non comparten elemento común ningún.
+Non precisa de enerxía.
+Non se coñece con certeza a idade que tiña cando morreu.
+Normalmente só o rei e a raíña poden reproducirse; as outras castas son estériles.
+Nos municipios é o Comité Municipal.
+Noutros países son usadas principalmente para a adiviñación.
+Nunca máis abri-la porta.
+O Poder lexislativo do estado está constituído polo Senado e pola Asemblea.
+O Tatamailau é unha montaña relativamente fácil de escalar.
+O aceiro para facer automóbiles pagábase coa produción de vehículos.
+O avión aterrou sen máis problemas.
+O caso chegou ao Tribunal Supremo pola condición de deputado dun dos imputados.
+O clima é o típico caribeño.
+O emperador romano Claudio outorgoulle o status de colonia romana.
+O fin do mundo!
+O mediastino está atravesado por unha rede de condutos chamada rede testicular.
+O mosquito énchese bebendo demasiada sangue ata que estoupa.
+O mundo vive no engano.
+O nome de Tobias significa bondade de Deus.
+O nome do colectivo sería unha idea súa.
+O número de puntos atribuídos ao gañador dunha carreira foi aumentado a nove.
+O personaxe adquire entón habilidades novas ou perfecciona as que xa posúe.
+O piloto resulta ileso.
+O problema socrático pregunta como reconciliar estas diversas explicacións.
+O píleo comenza tras da fronte e prolóngase até a caluga.
+O reposteiro maior dun palacio era a persoa responsable de gobernar tódalas necesidades domésticas.
+O seu cultivo e poda é tradición no Xapón.
+O seu fin era pór en práctica as súas decisións e ordes.
+O seu inimigo e el xuntos de por vida compartindo...
+O sobrenome artístico xurdiu nun tour por Europa.
+O símbolo do fósforo representa a minaría de fosfatos existente en Nauru.
+O tramo é de vía única e non está electrificado.
+O xuíz de instrución vacilou sen saber nin el mesmo por que.
+Oficial de telégrafos en Lugo.
+Os bebés nados por cesárea adoitan ter problemas iniciais para respirar.
+Os dereitos da novela vendéronse a máis de vinte países.
+Os dereitos na era dixital.
+Os dous anos seguintes foron unha delicia.
+Os hispanos compoñen un terzo da poboación.
+Os individuos afectados por calquera tipo de xigantismo presentan debilidade muscular.
+Os mineiros feridos que chegaran de Castela apareceron asasinados.
+Os recintos segundo e terceiro si posúen torres sobre os seus pavillóns.
+Os retablos dos lados foron traídos dende a parroquia.
+Os únicos que teñen abreviatura son os virus.
+Ou debería dicir que asaltou a nosa casa.
+Para min, ela morrera.
+Parecía intimidada e temorosa.
+Parte da acción discorre tamén en París.
+Participou na creación do Círculo recreativo de San Cristóbal de la Polantera.
+Paul declarou tamén que era imposible unha reconciliación con Anselmo.
+Perfecto foi enterrado nunha fosa fora do cemiterio.
+Pero Deus saberá, concluín.
+Pero como ocorreu a primeira vez perderon a final por dous goles a un.
+Pero daquela apareceu un corvo e empezou a meterse coa ave silenciosa.
+Pero xa veredes como acabo con eles.
+Piper Pimienta viviu os derradeiros anos presa de fortes quebrantamentos de saúde.
+Poden ser tamén cíclicas.
+Pola tarde, volveu a saír ó balcón.
+Por este tempo é vicepresidente do Centro Rexional Andaluz.
+Porque sería unha trapallada.
+Posteriormente denegaríaselles a entrada ó estadio.
+Posteriormente doutorouse pola Universidade Complutense de Madrid.
+Primeiro hai que escorrer todo o caldo.
+Profesor de Ciencias do Instituto Masculino de Lugo.
+Que che dixo o médico?
+Que o demo te leve!
+Quero comprar uns vasos novos que os da casa están fendidos.
+Quero da-la idea dunha distracción inocente.
+Recibiu a educación primaria e secundaria na súa cidade natal.
+Semanario órgano de Izquierda Republicana.
+Sempre que se encontraba só, debuxaba gatos.
+Serve tanto para alimentarse como de elemento de suxeición.
+Son cultivadas polo seu froito comestible chamado amorodo.
+Son moi activos e áxiles.
+Son un dos botánicos usados na fabricación do vermú.
+Supoño que non pensará... que estou a aturar isto... porque me gusta... non si?
+Só había dous días polo medio!
+Tamén en Filadelfia destacou coma atleta de fútbol.
+Tamén foi o primeiro presidente da Caixa Rural de Lugo ata o seu falecemento.
+Tamén queren facer o mesmo co inglés e outras materias?
+Tamén se pon en cuestión a situación das infraestructuras en España.
+Tamén son significativas as poboacións na Arxentina e México.
+Tamén é falada en Eritrea polos deportados eritreos procedentes de Etiopía.
+Temos que estar atentos ó indicador...
+Ten unha periodicidade mensual.
+Tendeulle a man para despedirse.
+Terminou casando cunha alemá e adoptando esta nacionalidade.
+Terminou nun accidente na chicana do porto que implicou a maioría dos participantes.
+Teñen o envés cunha borralla de pelo que lle dá o aspecto abrancazado aveludado.
+Teño informes sobre el.
+Tivo unha traxectoria de muller culta e progresista.
+Todas as referencias están en español.
+Todo isto obsérvao o participante.
+Todos os horarios amosados corresponden á hora local indicada.
+Un ano difícil na Fórmula Un para Ferrari.
+Un día que chovía moito convidouno a comer e tamén lle deu viño.
+Un sistema moi usado na cidade.
+Unha vez tiven que traballar nun caso que tivo lugar nun manicomio.
+Usa o infinitivo conxugado.
+Varias especies crípticas identifícanse mellor polos seus cantos.
+Viviu en Nigrán e Ribeira.
+Víñalle tamén á memoria certa taberna onde estivera con el.
+Á mañá seguinte, cando bateu co capitán, estaba triunfante.
+É considerada como unha das mellores actrices clásicas da súa xeración.
+É neto do tamén político Luis Alberto de Herrera.
+É o único político laborista que foi tres veces consecutivas elixido como Primeiro Ministro.
+É pouco soluble en auga.
+É un arbusto espiñento de bagas comestíbeis.
+É un caso especial do produto tensorial.
+É un cogomelo moi apreciado polas súas calidades culinarias.
+É un ácido graxo de cadea curta.
+É unha das cidades paraguaias de máis crecemento económico dos últimos anos.
+Ó comezo do filme tiña matado os seus pais.

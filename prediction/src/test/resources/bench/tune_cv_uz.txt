@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (uz): 300 sentences drawn at random (seed 20261209) from Common Voice uz, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Achchiq ko'zyosh. Qora qon.
+Agar bulardan bosh tortsa, ishdan haydaladi.
+Agar kimgadir nimanidir xavfsiz ekanini targ'ib qilmoqchi bo'lsaydim.
+Aksariyat o'smirlar o'z tengdoshlaridan qo'rqishlari mumkin.
+Albatta bolaning o'zi bu ahvolini ishonchsizlik yoki qo'rqoqlik deb atamaydi.
+Ammo kulfat pand bermagan kimsa bormi?
+An'anaviy maydonda faoliyat qilayotgan da'vatchilar g'alvirdan o'tkazilishi kerak.
+Asrlar bo'yi turli iqlimlarda vujudga kelgan.
+Ayol kishini hurmatlay bilgan erkakkina ayolni tahqirlamagan holda undan ajralisha oladi.
+Ayol kishini iztiroblarga qo'ygan holda erkakni baxtli qilish qiyin.
+Ayshi-ishrat bilan bu dunyoning gashti.
+Ayt-da, o'zi nima gap?
+Ba'zilar ertasiga ta'ziyaga kelishdi, ba'zilari esa fotixagayam kelishmadi.
+Balki kabohat yillari yaratgan o'sha mashina hozir ishlamayotgandir.
+Balki talabalar sinchiklab o'qiyotgandir.
+Balki uning nima deganini sizlar tushuntirib berarsizlar, do'stlar?
+Befarzandlik sinovmi yoki jazo?
+Bepusht ayollar zinoiy, yallig'lanish xastaliklariga ko'proq giriftor bo'lishadi.
+Besh yil oldin Yurash Marusha Puxalovaga xuddi shunday ro'molcha sotib olgandi.
+Bir kuni ukam ikkalamiz u yerga kirsak, stol ustida zanjirli cho'ntak soati yotibdi.
+Bir odamni bilmasdan yomonlash qanchalik noto'g'ri bo'lsa, maqtash ham yaxshi emas.
+Bir tom ostida yashayotganlar talaygina.
+Bir xalta tillaning alami chiqishi osonmi?
+Birgalikda raqslarni ko'rib baho beramiz.
+Birida dona so'zi nojoiz qo'llanilmagan.
+Birinchi dekabrdan nimalar o'zgaradi?
+Biroq nima bo'lganidan va bo'lishidan qat'i nazar, biz o'zimizning asl qadr-qimmatimizni yo'qotmaymiz.
+Biroq u xushbo'y hid ma'nosidan tashqari musiqaga oid ma'nolarni ham anglatadi.
+Biror narsa yozishga vaqtim bo'ladimi yoki yo'qmi.
+Biz bir-ikki nafar iqtidorli nomzodlarni ko'rdik.
+Bog'chalar tomonidan qo'shimcha pulli xizmatlar ko'rsatish joriy etiladi.
+Bolaga haddan tashqari g'amxo'rlik qilish kerak emas.
+Bolangiz tengi qizlar bilan o'ynashib o'tirgani uyalmaysizmi.
+Boshqa doktorga yo'lladilar, olib bordik, u ham shunday dedi.
+Botir firqa yotolmadi. Yotish uchun yurak betlamadi. Uyqusi yo'qoldi.
+Boysunlik chavandozlar uloq ololmasligini bildi. Endi qing'irlik yo'liga o'tdi.
+Bozorlarda oziq-ovqat va qishloq xo'jaligi mahsulotlari narxi qay holatda?
+Bu bilan ular islohotlarni noma'lum muddatga ortga surib yuborishadi.
+Bu dunyo eskidandir sahnai bedod shaklinda.
+Bu ko'proq piar qilib berdi.
+Bu obrazlar u ko'rgan narsalarning bevosita aksidir.
+Bu odam yurtni o'ylaganda sen qayda eding?!
+Bu safar Rauf akani ko'chada tasodifan uchratib qoldim.
+Bu safar iltifot joizligini angladi.
+Bu shubhasiz, hukm qiluvchilarning to'mtoqligi tufaylidir.
+Bu uchun eshittiriladigan, o'qiladigan matn bor.
+Bu ustuvor tamoyilsiz yer yuzida tinchlik, xavfsizlik va barqaror taraqqiyotga erishib bo'lmaydi.
+Bu yerda, albatta, ekstralingvistik omillardan biri bo'lgan geografik omilning mavjudligini ta'kidlash shart.
+Bu yilgi mehnat kunidan edi.
+Bu yillaridek detallarga boy emas ekan.
+Bu yo'ldan karvonlarning keti uzilmagan.
+Bugun ham shunday bo'ldi.
+Bugun tong sari ko'zi ilinibdi.
+Bugun uning vafot etgani haqida eshitganimda, yana shuni o'yladim.
+Bugundan boshlab xo'jayinchiligingni devordan buyog'ida qil.
+Bundan keng jamoatchilik ham foydalanishi mumkin.
+Bundan tashqari, maktab hovlisida ham bor.
+Bunga erisha oladigan odam.
+Burchakka, samovar tutab yotgan tomonga qarab qichqiradi.
+Butun parchalarini yig'ishtirdi-da ke-e-etdi.
+Chag'ir chekkagir boshga bitgan balo bo'ldi.
+Chavandoz bo'lsa, otni tuzatolmaydi!
+Chunki buloqda ichki kuch-qudrat bor, poydevor bor.
+Daho tag'in bir yumalab, xalqparvar bo'lib oldi.
+Dala bog'ning tor yo'laklaridan chayqaldi.
+Demak, bolani olib ketgani kelibsiz-da, azizam Yuliya?!
+Dorilfununda hikoyalar mashq etdim.
+Elkamga qoqib chiqarib yubordi.
+Endi ular jahllarini bir-birlariga socha boshladilar.
+Eng kitobxon deb topilgan o'quvchisi ham unitib yuboradi.
+Eng qizig'i, ular ichida tuman boshlig'i ham borligi.
+Ernesto Mirandani odam o'g'irlash va nomusga tegish jinoyatlarini sodir etishda ayblaydi.
+Ertaga qo'lyozmani karetada jo'nataman.
+Ertalab jiyanni uyga yuboring.
+Eshik Ismoil qo'l uzatmasdan avval ochildi, ochiq chehra Fotima uni taklif etdi.
+Eshikni qulfladi qay makkor riyo?
+Falon bormi dedilar, bor. Fismadon bormi dedilar, bor.
+Faqat hamiyatsiz odamlargina vatan tuyg'usining go'zal va yuksakligini his etolmaydilar.
+Farzanddarimizga til, kasb o'rgatishning payida bo'laylik.
+Farzandingiz xato qilsa, ortiqcha tergamang.
+Globallashuv sharoitida rivojlanmagan davlatlardagi yaxshi mutaxassislar to'qroq, barcha sharoitlar muhayyo etilgan mamlakatlarga ko'chib ketmoqda.
+Hali, odam bo'ladimi-yo'qmi, bilmayman.
+Hamma yo'lni biz ta'mirlaymiz.
+Haq yo'lida jismu jonim fido degay.
+Har bir avlodning adabiyoti bor.
+Har bir odam ham kimningdir bolasi.
+Har qanday ko'z egasi aqlli, shafqatsiz yoki mehribon bo'lishi mumkin.
+Har tong Afrikada bir sher uyg'onadi.
+Harom-xarish yeguliklarlardan, nopok narsalar iste'molidan saqlaning.
+Havo kemasida yo'lovchilarga bagaj tashish bo'yicha qanday cheklovlar mavjud?
+Hayotga muhabbat uyg'otmoq uchun ozgina umidning o'zi kifoya.
+Hech qachon bu sirni menga aytmaydi.
+Hislar odamni fikrlashga majbur qiladi, lekin fikrlar hech qachon his qilishga majbur etolmaydi.
+Hovlida bir paranjilik ayol bo'ldi.
+Hozir allanima bo'lishi, nimadir ro'y berishi kerakdek edi.
+Hozircha buning payti emas.
+Hududlarda xomashyo bilan ta'minlash va ishlab chiqarish bo'yicha alohida dastur qabul qilinadi.
+Ijod juda g'alati, tushuniksiz jarayon.
+Ijodkorlar bunday munosabatga also loyiq emas.
+Ikki bukilgancha hovliga kirib ketdi, zum o'tmay qaytib chiqib paqirni ham olib kirdi.
+Ikki daqiqa davom etgan bu shafqatsiz voqea ularni tinchlantirdi, hatto dam oldilar.
+Inson bugun hayvonni aldasa, ertaga o'ziga o'xshao' insonni aldaydi.
+Investitsiyalar va tashqi savdo vazirligi matbuot xizmati.
+Ishga qabul qilishda endilikda propiska talab etilmaydi.
+Ixtiyorimda dam olishga bir kun, uxlashga bir kecha qolardi...
+Jami besh million riyol pul yig'ildi.
+Jamoatchilik e'tiroziga sabab bo'ldi.
+Jizzaxda hamshira nega kaltaklandi?
+Jo'raboshimizday bo'lganida ketmon bilan bir tanob yerni hashpash deguncha ag'darib tashlagan.
+Jon og'riqlariga chidamoqday oddiy gapdek tuyula boshladi.
+Kecha borganimda tuzalib qoluvdi-ku!
+Kechagina birorta mamlakat bilan mustaqil ravishda bitim tuzish imkoniyatimiz yo'q edi.
+Kechasi shamol bo'lganga o'xshaydi: rosa yong'oq to'kilibdi.
+Kechasi tunagan joyimiz sovuq edi. Anchagacha uxlay olmadim.
+Kechqurun meni shisha qalpoq bilan o'rab qo'ying, xo'pmi?
+Kimki rahmat aytishni bilsa, yanada ko'proq narsaga ega bo'ladi.
+Kirsak yaxshi bo'lmasdi dedi.
+Kitoblarga bo'lgan munosabatlari o'zgarar balki?
+Kitobning eng yaxshi muharriri muallifning o'zidir.
+Ko'cha yuzidagi radiokarnay nag'ma chaldi.
+Ko'k choyning shifobaxsh xususiyatlari juda ko'p.
+Ko'ngil yaxlitligini his qilasan.
+Ko'ngildagi sabot qadar teranlik bor.
+Ko'pkari ekinsiz qisirpoyada bo'ldi.
+Ko'rasiz, barchasini unga aytib beraman.
+Ko'zlarimni ochdim. Ayladim duo.
+Kobra material bermasa, Muzaffarda nima gunoh.
+Koinotning eng uzoq burchagi sening ichingdagi bir nuqta xolos.
+Kredit tufayli o'zini yuqoridan tashlamoqchi bo'lgan fuqaro: asl vaziyat qanday?
+Kuniga bittadan xom tarvuz berdim.
+Kuylashda qafas borligin ham bildim.
+Kuyovlik libosi cho'ntagiga solingan bu bo'z parchasi nima edi?
+Laganbardor boshliqning erish nuqtasini biladi.
+Lekin birga o'qishgani ma'qul.
+Lekin bozorda menga bir narsa ma'qul emas.
+Lekin bu narsalarga har doim ham guvoh bo'lavermaysiz.
+Lekin ma'muriyat birovning millatini surishtirmaydi, pasportiga ham kimning qaysi millatga mansubligi yozilmaydi.
+Limon kuchli bosh og'rig'i, nevroz oldini oladi.
+Limon tarkibidagi kaliy miyani, asab tizimlarini oziqlantiradi.
+Lo'li menga qayrilib ham qaramadi.
+Mahalliy radiostansiyaga taklif qilishdi.
+Mahsulot tayyor bo'lgach esa natijadan qoniqib yigirma bir seriya suratga oldirdi.
+Mamat ichkaridan uyquli ko'zlarini uqalab-uqalab keldi.
+Mana shu bir qarich tilga e'tiborsizlik oqibatida boshga ko'p musibatlar yog'iladi.
+Maqsadingiz biror ishni bajarishda muvaffaqiyat qozonish emas.
+Mark Deluz she'ri bilan Pahlavon Daho she'rini solishtirdi.
+Masalan men uchun tong yaxshi.
+Masalaning yana bir tomoni Yilmaz go'dakligida birga o'ynagan Odilaga Ismoil uylangandi.
+Mashaqqatsiz osh ne, hatto to'g'ram non yo'q.
+Maysali joyda tuproqning tafti susayadi, oyoqni kuydirmaydi.
+Men o'sha vaqtlarda raqobatdan charchagan edim.
+Men uch-to'rt kungacha bu gaplarni eslab kulib yurdimu keyin unutib yubordim.
+Metaforik tabiatga ega bo'ladi.
+Millatimiz mulkiga aylanadi u.
+Moviy kurtkasiga esa og'ir kumush tugmalar qadalgandi.
+Nahot shuncha xo'rliklarni ko'rib ham ko'zim ochilmadi!
+Natijada mag'lub davlatning merosi o'zaro bo'lindi.
+Nazarimda Tog'ay Murod qissa bitmaydi, nazarimda, bor ovozi bilan qo'shiq aytadi.
+Ne qilay, ko'nmasam ortiq xo'rlikka.
+Nodir tolmovsiradi, duduqlandi yana.
+Nol balansda binoni foydalanishga ajratish.
+Nuqul bitta gapni qaytaradi.
+Nuqul o'tmishidan noliydigan odam kelajagini barbod qilishi mumkin.
+O'qishni bitirib ketib qoldik.
+O'qqa tutdi o't qalbni.
+O'quvchilar orasida sinf bolalari bor edi.
+O'sha kecha tush ko'rdi.
+O'sha odamlar uni yana eslab qolishdi.
+O'smirlar bilan ahvol murakkabroq.
+O'zbekchada zo'rg'a kerakli betini topdim.
+O'zbekistonga poliomielit xavf solishi mumkinmi?
+O'zi gazeta o'qiydigan odatim yo'q.
+O'ziga xos sinov bu. Har doimgidek.
+Odatda jarima qo'yishning iqtisodiyoti quyidagicha.
+Odatda kichiklar kattalarga salom beradi.
+Old tizzalarini xiyol bukdi.
+Ommabop ijtimoiy tarmoqlarga cheklov o'rnatilishi iqtisodiyot uchun o'nglanmas zarba bo'ladi.
+Ona hamon hadik bilan qadamladi.
+Ora-sirada qo'llarida ikkita piyola bilan oshxonaga kiradilar.
+Oradan bir oy, aniqrog'i, vaqtning bir oy sifatida qabul qilingan muddati o'tdi.
+Orden xalta ichiga bir ko'zlab qaradi.
+Oshkora etilmaydigan tuyg'ularimizdan biri ayniqsa nafratdir.
+Ostimdagi ko'k saman og'irligini orqa oyoqlariga soldi.
+Ota ajablangan ko'yi Ismoilni axtara boshladi.
+Otasi askarni yoqasidan ushlab turg'izdi.
+Ovqatdan keyin sovuq suv ichmang.
+Oy qaysi oshiqqa vafo qildi?
+Oyim yarq etib qaradi-yu, labini tishlab bosh chayqadi.
+Payg'ambarlikning tugashi dalil talab qiluvchi aql tug'ilganini anglatadi.
+Pishib yetilmagan mevalarni yemang.
+Po'lat irodali inson edi...
+Poyida zangoridan-zangori bir olam chayqalib-chayqalib turdi.
+Poytaxt prokuraturasidan kutilmagan qadam: Grigoryan o'limi yuzasidan brifing tashkil qilinmoqda!
+Qabristondan qaytib yana Chorshamning hovlisida yig'ildik.
+Qadrimga kuydim. Ay, qadrim-a, bechora qadrim-a!
+Qanday, beqasam choponlik oshnaginangiz qanday?
+Qaniydi men ham dunyoni ularning ko'zi bilan ko'ra olsaydim.
+Qarag'aylar to'smas moviy samoni.
+Qarang: atrofingiz to'la odam. Tumonat. Bari do'stlar, yor-birodarlar, ustozu shogirdlar.
+Qarasam, ayvonda mehmonlar o'tirishibdi.
+Qayeridan ilsangiz iling, bu yerda ortiq ko'zimga ko'rinmasa bo'lgani.
+Qiynoqlarga qarshi konvensiyaning protokolini ratifikatsiya qilamiz.
+Qizillar otamiz qo'lini qo'yib yuboradi.
+Qiziq, ichim bo'm-bo'sh edi.
+Qulagan archa tushirilgan surat hokimiyat binosida ishlayotgan xodimlaridan biri tomonidan tushirilgan.
+Qurilish, urbanizatsiya har qanday jamiyat taraqqiyotining muhim atributidir.
+Rangi qordek oqarib ketgan edi.
+Rostini aytadigan bo'lsam, bizning mamlakatimizda hali-hanuzgacha o'rnatilmagan.
+Ruh nilufarga o'xshab ochiladi, gulbarglari har tomon sochiladi.
+Sababi, hisob durang bo'lgani uchun birinchi taymdayoq o'yinchi almashdi.
+Samara beradimi yoki bittasi bilan qanoatlanadimi.
+Samimiy qarshi olganingiz uchun tashakkur.
+Sartarosh o'sha kuni meni uyimgacha kuzatib qo'ydi.
+Serjant Orziqulov o'g'li nimaga qarayotganini bildi.
+Serjant Orziqulov orden-nishonlarini tomosha qildi.
+Serjant Orziqulov qarigan chog'ida tilanchi bo'lib qolibdi, demaydimi?
+Sevaman, yorug' bir satrni o'ylab.
+Shavkatli Tarxonbek omadli bosqindan so'ng tog'dagi saylgohda dam olardi.
+Shirin: qoyil, juda guzal...
+Shisha oqib ketmish tarafdan bir odam buloq yoqalab keldi.
+Shoirni tushunish uchun uning yurtiga borish zarur.
+Shu bois, Tarlon mendan o'zgani o'ziga yo'latmaydi.
+Shu sarlavhani o'ylab topgan xodim bilan minimum yaxshilab suxbat o'tkazish kerak.
+Shu tariqa, kattagina yer egaligiga asoslangan mulkdorlar tabaqasi shakllangan.
+Shu vaqtgacha o'ndan ko'p shaharda ishladim.
+Shuni chiqillatib o'tirishibdi ular.
+Shuning uchun ilm o'qish bilan birga Yaratgandan yuksak iste'dod, rabboniy ilm so'raladi.
+Shuningdek, Fansurulloxon Xudoyorxonovning xati bosilgan.
+Sinfning eng yaxshi o'quvchisi men bo'lishim kerak.
+Sirdaryoda turizmning qaysi yo'nalishi istiqbolli sanaladi?
+Siz baribir turishni uddalang.
+Siz o'zingizning kichik dunyochangizdasiz.
+Sizning qandaydir iltimosingizni rad qildimi, javoban siz ham xuddi shunday qiling.
+Sodda bola ayrim narsalarni o'ylab, siqilib yurgan ekan.
+Surat, surat! Nega sen tilsiz?
+Tanigan ham tanimagan ham bir narsani bir narxda oladi.
+Teatrda esa chidab o'tirishing kerak.
+Telefon oldida o'tirgan militsionerlar o'rnidan turdi.
+Tepada bir ummon, pastda bir ummon.
+Texnikaning o'rniga o'sha insonlarning o'zlari bu vazifani bajarishdi.
+Tirikman zohirida, xalq bir odam gumon aylar...
+Tuqqan onamni ko'rishni istayman.
+Tushsa tushar! Nima, mirobga meni ergashtirib kel, dedimmi!
+Tut shoxiga ilingan chiroqni burab yoqdi.
+U boshpana so'rb keldi.
+U chillakdek ingichka, titroq barmoqlari bilan yana guruch terishga tushdi.
+U hamma narsani kutgandi, lekin bunaqa savolni emas.
+U holda nega xafa bo'lasan, ey jon?
+U lekin unga uylanmabdi.
+U meni quchoq ochib kutib oldi.
+U o'liklarini yig'ishtirib olishga fursat topdi.
+U qo'ldan tutdi-yu ketdi.
+U qotil bo'lsa ham biladi.
+U sen uchun osmon to'la yulduzning biri bo'lib qolgani ma'qui.
+U to'rt yoshida o'lgan.
+U tubandan yuksakka ko'taradi.
+U turli o'yin variantlari uchun ham imkoniyatlarga ega bo'lgan universal futbolchi.
+U yerda ko'proq issiq turar joy kerak yoki yana boshqa bir omillar.
+U yo'lda borayotgan bo'lsa edi.
+Uchar edi moviylikda, bulutlar osha.
+Ular turgan joydan labirint kaftdek namoyon edi.
+Ularni yo'llaringda, hovlingda va uyingda topasan.
+Ularning iqtidorini yuzaga chiqarish kerak.
+Undan ko'ra, toza suv ichgan ma'qul deysan.
+Undek mayin, salqin tuproq barmoqlaringiz orasidan bilq-bilq otilib chiqadi. Ketaverasiz, ketaverasiz, hecham charchamaysiz.
+Uni Arslon urib-so'kib haydavorgandi.
+Uni achinishini darrov payqaysan.
+Uni o'zidan katta-kichik, barcha ayollarga o'rnak qilib ko'rsatish mumkin.
+Ushbu maqol nomunosib sovg'a keltirganlarga nisbatan ishlatiladi.
+Ushbu yangilikning istiqboli biroz mavhum.
+Uyda oyim, ukam qolgan.
+Uyquni yarim o'lik deydilar.
+Vatanimizning eng yorqin odamlari qatl qilingan kun albatta buyuk fojia.
+Videoni to'liq ko'rish uchun buni bosing.
+Videosuhbatning to'liq varianti yaqin kunlarda e'tiboringizga havola qilinadi.
+Xalqning ardoqli, ulug' shoiri qo'ng'iroq qilib turibdi.
+Xatto proletar internatsionalizmiga shubha bildirib, milliylikni ko'klarga ko'taribsan.
+Xayolimdan o'tib, ko'nglim biroz xijil bo'ldi.
+Xo'sh, murabbiy Messi bilan ishlashi kerakmi?
+Xohlagancha olasiz deb turib oldi.
+Xushbo'y hid ma'nosini anglatadi.
+Yana pul ishlashga shoshil.
+Yana qayoqqadir, kimningdir yoniga ketardi.
+Yana rad javobini oldi.
+Yana shunday vaziyatlar bo'ladiki, mijozlar bilan rostakam uchrashuvni yashirin kamerada boshqalar kuzatib turishadi.
+Yangi davr klasterlarining o'tmishdagi serflari bilan fermerlarning farqi nimada?
+Yaratgan tomondan har bir jamiyat uchun ato etilgan imkoniyatlar bo'ladi.
+Yarim ko'ngil uchun mehr-muhabbatga tashnalik.
+Yarmi g'amdir, shukr qil.
+Yaxshi tarbiya ham xuddi shunga xizmat qiladi.
+Yevropa va Osiyo qit'alari bitta materik, Amerika qit'asi esa ikkita materikdan iborat.
+Yigit ko'z o'ngida ro'y berayotgan edi.
+Yo'l-yo'lakay... O'zimizniki, deyishni qachon o'rganamiz?
+Yo'lini bilgan odamga keksalik ham huzur-halovat og'ushidir.
+Yo'q, manim, deb da'vo qil.
+Yong'oqning yana bitta fazilati bor: qorinni to'q tutadi.
+Yulduzlarning xarajatlari: mashhurlar birinchi gonorariga nima sotib olgan?
+Yunus chinoq bir qulog'i yo'q bo'lsayam xo'p azamat yigit edi.
+Yuring bu yerdan ketaylik yuring!..
+Zamona insonga yuqori talablar qo'ymoqda.

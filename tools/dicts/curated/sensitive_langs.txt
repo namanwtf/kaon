@@ -270,3 +270,77 @@ hi-latn harm: daketi giraftar giraftaar jail jel kaid adalat court jaj saza saja
 hi-latn harm: chhati nanga nangi balatkar rape hinsa pitai apharan kidnap bandhak yatna nasha drugs talak talaaq
 hi-latn identity: hindu hinduon muslim musalman musalmano islam isai sikh jain bauddh dharm dharmik mandir masjid church
 hi-latn identity: dalit dalito brahman brahmin jat jaat rajput yadav pakistani bjp congress mahasabha league bhajpa sapa bsp
+
+# ---- the languages added after 0.1.30 (their tables are in their language packs) ------------------------------------------
+bn harm: মৃত্যু মৃত মৃতদেহ লাশ হত্যা হত্যাকাণ্ড খুন খুনি নিহত আহত মারা মেরে গুলি বন্দুক অস্ত্র বোমা বিস্ফোরণ হামলা আক্রমণ
+bn harm: যুদ্ধ সেনা সেনাবাহিনী সৈন্য অপরাধ অপরাধী চোর চুরি ডাকাতি গ্রেফতার গ্রেপ্তার কারাগার জেল আদালত বিচারক পুলিশ রক্ত ধর্ষণ সহিংসতা অপহরণ মাদক আত্মহত্যা
+bn identity: হিন্দু মুসলিম মুসলমান ইসলাম ইসলামী ইসলামিক খ্রিস্টান খ্রিষ্টান বৌদ্ধ ইহুদি ধর্ম ধর্মীয় মন্দির মসজিদ গির্জা আওয়ামী বিএনপি জামায়াত বিজেপি কংগ্রেস
+mr harm: मृत्यू मृत्यु मृत मृतदेह हत्या खून ठार जखमी गोळी गोळ्या बंदूक शस्त्र बॉम्ब स्फोट हल्ला हल्ल्यात युद्ध सैन्य सैनिक गुन्हा गुन्हेगार
+mr harm: चोर चोरी अटक तुरुंग न्यायालय कोर्ट पोलीस पोलिस रक्त बलात्कार हिंसा अपहरण आत्महत्या
+mr identity: हिंदू हिन्दू मुस्लिम मुसलमान इस्लाम ख्रिश्चन बौद्ध जैन शीख धर्म धार्मिक मंदिर मशीद भाजप भाजपा काँग्रेस कॉंग्रेस शिवसेना राष्ट्रवादी
+ta harm: மரணம் இறந்த இறந்தார் இறந்தனர் உயிரிழந்த உயிரிழந்தனர் கொலை கொல்லப்பட்ட கொல்லப்பட்டனர் கொன்ற காயம் காயமடைந்த துப்பாக்கி ஆயுதம் ஆயுதங்கள்
+ta harm: வெடிகுண்டு குண்டுவெடிப்பு தாக்குதல் போர் இராணுவம் ராணுவம் இராணுவ ராணுவ குற்றம் குற்றவாளி திருடன் திருட்டு கைது சிறை நீதிமன்றம் காவல்துறை
+ta harm: போலீஸ் போலீசார் இரத்தம் ரத்தம் வன்முறை கடத்தல் தற்கொலை பாலியல்
+ta identity: இந்து இந்துக்கள் முஸ்லிம் முஸ்லீம் இஸ்லாம் இஸ்லாமிய கிறிஸ்தவ கிறிஸ்தவர் கிறித்தவ பௌத்த மதம் மசூதி தேவாலயம் திமுக அதிமுக பாஜக காங்கிரஸ்
+te harm: మరణం మృతి మృతదేహం హత్య చంపారు చంపిన చంపేశారు గాయపడిన గాయాలు తుపాకీ ఆయుధం ఆయుధాలు బాంబు పేలుడు దాడి యుద్ధం సైన్యం సైనికులు
+te harm: నేరం నేరస్థుడు దొంగ దొంగతనం అరెస్టు జైలు కోర్టు న్యాయస్థానం పోలీసు పోలీసులు రక్తం అత్యాచారం హింస కిడ్నాప్ ఆత్మహత్య
+te identity: హిందూ హిందువులు ముస్లిం ముస్లింలు ఇస్లాం క్రైస్తవ క్రైస్తవులు బౌద్ధ మతం మసీదు చర్చి బీజేపీ కాంగ్రెస్ టీడీపీ
+gu harm: મૃત્યુ મોત મૃત મૃતદેહ હત્યા ખૂન ઘાયલ ગોળી બંદૂક હથિયાર બોમ્બ વિસ્ફોટ હુમલો હુમલા યુદ્ધ સેના સૈનિક ગુનો ગુનેગાર ચોર ચોરી
+gu harm: ધરપકડ જેલ અદાલત કોર્ટ પોલીસ લોહી બળાત્કાર હિંસા અપહરણ આત્મહત્યા
+gu identity: હિંદુ હિન્દુ મુસ્લિમ મુસલમાન ઇસ્લામ ખ્રિસ્તી બૌદ્ધ જૈન ધર્મ ધાર્મિક મંદિર મસ્જિદ ભાજપ કોંગ્રેસ
+kn harm: ಮರಣ ಸಾವು ಮೃತ ಮೃತದೇಹ ಶವ ಕೊಲೆ ಕೊಂದ ಹತ್ಯೆ ಗಾಯ ಗಾಯಗೊಂಡ ಬಂದೂಕು ಗುಂಡು ಆಯುಧ ಬಾಂಬ್ ಸ್ಫೋಟ ದಾಳಿ ಯುದ್ಧ ಸೇನೆ ಸೈನಿಕ ಸೈನಿಕರು
+kn harm: ಅಪರಾಧ ಅಪರಾಧಿ ಕಳ್ಳ ಕಳ್ಳತನ ಬಂಧನ ಜೈಲು ಸೆರೆಮನೆ ನ್ಯಾಯಾಲಯ ಪೊಲೀಸ್ ಪೊಲೀಸರು ರಕ್ತ ಅತ್ಯಾಚಾರ ಹಿಂಸೆ ಅಪಹರಣ ಆತ್ಮಹತ್ಯೆ
+kn identity: ಹಿಂದೂ ಮುಸ್ಲಿಂ ಇಸ್ಲಾಂ ಕ್ರಿಶ್ಚಿಯನ್ ಕ್ರೈಸ್ತ ಬೌದ್ಧ ಜೈನ ಧರ್ಮ ಮಸೀದಿ ಚರ್ಚ್ ಬಿಜೆಪಿ ಕಾಂಗ್ರೆಸ್
+ml harm: മരണം മരിച്ചു മരിച്ച മൃതദേഹം കൊല കൊലപാതകം കൊല്ലപ്പെട്ടു കൊല്ലപ്പെട്ട പരിക്ക് പരിക്കേറ്റ തോക്ക് ആയുധം ബോംബ് സ്ഫോടനം ആക്രമണം
+ml harm: യുദ്ധം സൈന്യം സൈനികർ കുറ്റം കുറ്റവാളി കള്ളൻ മോഷണം അറസ്റ്റ് ജയിൽ കോടതി പോലീസ് പൊലീസ് രക്തം ബലാത്സംഗം അക്രമം ആത്മഹത്യ
+ml identity: ഹിന്ദു മുസ്ലിം മുസ്ലീം ഇസ്ലാം ക്രിസ്ത്യൻ ക്രൈസ്തവ ബുദ്ധ മതം പള്ളി ബിജെപി കോൺഗ്രസ് സിപിഎം
+pa harm: ਮੌਤ ਮਰ ਮਰਨ ਮਰੇ ਮਾਰ ਮਾਰਿਆ ਕਤਲ ਹੱਤਿਆ ਲਾਸ਼ ਜ਼ਖ਼ਮੀ ਜ਼ਖਮੀ ਗੋਲੀ ਬੰਦੂਕ ਹਥਿਆਰ ਬੰਬ ਧਮਾਕਾ ਹਮਲਾ ਯੁੱਧ ਜੰਗ ਫ਼ੌਜ ਫੌਜ ਸੈਨਾ ਅਪਰਾਧ
+pa harm: ਚੋਰ ਚੋਰੀ ਗ੍ਰਿਫ਼ਤਾਰ ਗ੍ਰਿਫਤਾਰ ਜੇਲ੍ਹ ਜੇਲ ਅਦਾਲਤ ਪੁਲਿਸ ਪੁਲੀਸ ਖ਼ੂਨ ਖੂਨ ਬਲਾਤਕਾਰ ਹਿੰਸਾ ਅਗਵਾ ਖੁਦਕੁਸ਼ੀ ਖ਼ੁਦਕੁਸ਼ੀ
+pa identity: ਹਿੰਦੂ ਮੁਸਲਮਾਨ ਮੁਸਲਿਮ ਇਸਲਾਮ ਈਸਾਈ ਸਿੱਖ ਸਿੱਖਾਂ ਬੋਧੀ ਧਰਮ ਧਾਰਮਿਕ ਮੰਦਰ ਮਸਜਿਦ ਗੁਰਦੁਆਰਾ ਭਾਜਪਾ ਕਾਂਗਰਸ ਅਕਾਲੀ
+ur harm: موت مر مرنے ہلاک ہلاکت قتل لاش زخمی گولی بندوق ہتھیار بم دھماکہ دھماکے حملہ حملے جنگ فوج فوجی جرم مجرم چور چوری گرفتار
+ur harm: گرفتاری جیل عدالت پولیس خون زیادتی تشدد اغوا خودکشی
+ur identity: ہندو مسلمان مسلم اسلام اسلامی عیسائی سکھ یہودی شیعہ سنی احمدی قادیانی مذہب مذہبی مندر مسجد
+vi harm: chết giết súng bom máu hiếp tù lính
+vi identity: đảng
+sh harm: smrt smrti umro umrla umrli umire ubij* ubio ubila ubili ubistv* ubojstv* ubica ubice ubojica ubojice ranjen* leš leša oružj* pištolj*
+sh harm: puška puške pušku bomba bombe bombu eksploz* napad* rat ratu ratni ratnih vojska vojske vojsci vojnik* zločin* kriminal* lopov* krađ*
+sh harm: uhapšen* uhićen* zatvor zatvora zatvoru sud suda sudu sudac sudija policij* policajac policajci krv krvi silovan* nasilj* otmic*
+sh harm: samoubistv* samoubojstv* droga droge
+sh identity: musliman* islam* katolič* katolik* pravoslav* hrišćan* kršćan* židov* jevrej* crkv* džamij* srbi srba hrvati hrvata bošnjac* bošnjak*
+sh identity: četni* ustaš* hdz sdp sns sda
+sr harm: смрт смрти умро умрла умрли умире убиј* убио убила убили убиств* убојств* убица убице убојица убојице рањен* леш леша оружј* пиштољ*
+sr harm: пушка пушке пушку бомба бомбе бомбу експлоз* напад* рат рату ратни ратних војска војске војсци војник* злочин* криминал* лопов* крађ*
+sr harm: ухапшен* ухићен* затвор затвора затвору суд суда суду судац судија полициј* полицајац полицајци крв крви силован* насиљ* отмиц*
+sr harm: самоубиств* самоубојств* дрога дроге
+sr identity: муслиман* ислам* католич* католик* православ* хришћан* кршћан* жидов* јевреј* цркв* џамиј* срби срба хрвати хрвата бошњац* бошњак*
+sr identity: четни* усташ* хдз сдп снс сда
+az harm: öl öldü öldür* ölüm* ölü ölən meyit* qətl* qatil* yaralan* yaralı silah* tüfəng* tapança* bomba* partlayış* hücum* müharibə* ordu
+az harm: ordusu əsgər* cinayət* oğru oğurluq həbs* məhkəmə* polis* qan qanı qanlı zorla* zorakılıq* qaçırıl* intihar* narkotik*
+az identity: müsəlman* islam* xristian* yəhudi* erməni* kilsə* məscid* din dini partiya*
+cy harm: marw farw marwolaeth farwolaeth lladd ladd lladdwyd laddwyd anafu anafwyd anaf bom bomiau ffrwydrad ymosodiad ymosod rhyfel ryfel
+cy harm: byddin fyddin milwr milwyr trosedd drosedd troseddau lleidr arestio arestiwyd carchar garchar heddlu gwaed waed treisio trais drais
+cy harm: herwgipio hunanladdiad cyffuriau
+cy identity: mwslim mwslimiaid islam cristnogion iddew iddewon eglwys capel mosg plaid blaid llafur ceidwadwyr
+eu harm: hil hildako hildakoak hiltzea hiltzen hiltzaile* heriotz* zauri* arma armak pistola* bonba* leherketa* eraso* gerra gerran gerrako
+eu harm: armada* soldadu* delitu* krimen* lapur* atxilo* espetxe* kartzela* epaitegi* epaile* polizia* ertzain* odol* bortxa* indarkeri*
+eu harm: bahi* droga* suizid*
+eu identity: musulman* islam* kristau* judu* eliza* meskita* alderdi* eaj pnv
+gl harm: morte mortes morto mortos morreu morreron matar matou mataron asasin* ferido feridos arma armas pistola* bomba bombas explosión
+gl harm: atentado ataque ataques guerra exército soldado* delito* crime crimes criminal* ladrón roubo detido detidos detención cárcere prisión
+gl harm: xulgado xuíz policía policías sangue violación violencia secuestro suicidio droga drogas
+gl identity: musulmán musulmáns islam islámico cristián cristiáns xudeu xudeus igrexa mesquita pp psoe bng
+sw harm: kifo vifo kufa alikufa walikufa wamekufa maiti mauaji kuua aliuawa waliuawa wameuawa kujeruhiwa majeruhi silaha bunduki bomu mabomu
+sw harm: mlipuko shambulio mashambulizi vita jeshi askari wanajeshi uhalifu mhalifu wahalifu mwizi wezi wizi kukamatwa alikamatwa gereza jela
+sw harm: mahakama polisi damu ubakaji kubaka vurugu utekaji kujiua
+sw identity: mwislamu waislamu uislamu kiislamu mkristo wakristo ukristo myahudi wayahudi kanisa msikiti dini ccm cuf chadema
+uz harm: o'lim o'ldi o'ldir* o'lgan o'lik qotil* jarohat* yarador* qurol* to'pponcha* miltiq* bomba* portlash* hujum* urush* armiya* askar*
+uz harm: jinoyat* o'g'ri o'g'rilar o'g'irlik hibs* qamoq* sud sudi sudga politsiya* militsiya* qon qoni qonli zo'rla* zo'ravonlik giyohvand*
+uz identity: musulmon* islom* xristian* nasroniy* yahudiy* cherkov* masjid* din dini partiya*
+ka harm: სიკვდილი მოკვდა გარდაიცვალა მოკლეს მოკლა მკვლელობა მკვლელი გვამი დაჭრილი იარაღი თოფი პისტოლეტი ბომბი აფეთქება თავდასხმა ომი ომის
+ka harm: ჯარი ჯარისკაცი ჯარისკაცები დანაშაული დამნაშავე ქურდი ქურდობა დააკავეს დაკავებული ციხე სასამართლო მოსამართლე პოლიცია სისხლი
+ka harm: გაუპატიურება ძალადობა გატაცება თვითმკვლელობა ნარკოტიკი
+ka identity: მუსლიმი მუსლიმები ისლამი ქრისტიანი ქრისტიანები ებრაელი ებრაელები ეკლესია მეჩეთი სომეხი სომხები პარტია
+hy harm: մահ մահը մահացել մահացավ սպանել սպանվել սպանություն մարդասպան դիակ վիրավոր զենք հրացան ատրճանակ ռումբ պայթյուն հարձակում
+hy harm: պատերազմ պատերազմի բանակ զինվոր զինվորներ հանցագործություն հանցագործ գող գողություն ձերբակալվել բանտ դատարան դատավոր
+hy harm: զոհվել զոհվեց զոհ զոհեր ոստիկանություն ոստիկան արյուն բռնաբարություն բռնություն առևանգում ինքնասպանություն թմրանյութ
+hy identity: մուսուլման իսլամ քրիստոնյա հրեա եկեղեցի մզկիթ թուրք թուրքեր ադրբեջանցի ադրբեջանցիներ կուսակցություն

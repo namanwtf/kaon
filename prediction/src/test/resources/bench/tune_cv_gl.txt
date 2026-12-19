@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (gl): 300 sentences drawn at random (seed 20261209) from Common Voice gl, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Casa do Concello está localizada na Praza Francisco de Navarra.
+A actividade humana incluíu algo de minaría e probas de armas nucleares.
+A actual secretaria xeral é Marga Sanz.
+A agricultura atópase concentrada en pequenas propiedades.
+A cantidade de pigmentación varía segundo a rexión do corpo e as poboacións humanas.
+A caricia non se repite.
+A construción do rañaceos levou cinco anos.
+A croa é unha plantación de eucaliptos.
+A femia é de cor parda con manchas claras.
+A infantería galesa en particular andaba mal de moral e amotinouse.
+A inferior estaba destinada á xente do pobo e os soldados.
+A loita pasa por estender a obrigatoriedade do ensino cantos máis anos mellor.
+A miña carne xacía alí, encerrada nunha cela.
+A música era doce.
+A nacionalidade e a raza non deberan importarlle aos artistas.
+A nave estabilizábase nos tres eixos mediante tres volantes de inercia ortogonais entre si.
+A nitrificación pode tamén darse na auga potable.
+A partir desa data quedou como bispo emérito.
+A poboación vive maioritariamente en aldeas que dependen da agricultura de subsistencia.
+A resposta da crítica ó primeiro episodio da serie foi positiva.
+A sentenza do consello de Guerra foi cadea perpetua.
+A superficie da cancha é de parqué.
+A súa capital é Teruel.
+A súa directora é Anxos Rivero.
+A súa escrita comezou por situarse no ámbito dun surrealismo tardío.
+A súa nai regresa entón cos catro fillos a Donostia para traballar.
+A súa obra caracterízase por unha total austeridade.
+A súa posición era de defensa.
+A súa época de cría é durante a estación chuviosa.
+Acostumaban levar o cabelo longo e trenzado.
+Actualmente é Ben de Interese Cultural.
+Ademais empeza a se atopar en puntos localizados de América do Sur.
+Alexandra Lucas Coello tamén contribuíu para a conservación da cultura do Oriente Medio.
+Algunha das pezas expúxose para documentar os labores de restauración.
+Algunhas destas fortalezas permanecen intactas actualmente.
+Ao seu avultado palmarés resistíanselle as voltas de tres semanas.
+Aos dezanove anos mudouse a París para seguir unha carreira como cineasta.
+Aqueles máis ricos son os que probabelmente están acertados.
+Aquilo era moi fondo e, de fixo, prolongábase pola parte de fóra da parede.
+Arquímedes empregaba ese sistema para demostrar os seus teoremas.
+As amebas conservan a súa individualidade e cada ameba ten a súa propia bacteria.
+As bancadas de San Mamés aplaudiron a súa boa actuación.
+As causas do accidente seguen sendo descoñecidas.
+As cores máis empregadas son o negro con verde e vermello.
+As cousas invertíronse e é o Madrid quen depende del para gañar a Liga.
+As crías probabelmente nacen en ocos de árbores.
+As disputas por cadáveres de animais entre hienas pintas e leóns son comúns.
+As enormes rodas que tiña conferíanlle un aspecto estraño.
+As explotacións principais de mineral de estroncio atópanse en Inglaterra.
+As femias poden poñer ata mil ovos.
+As mulleres xa non eran só responsables da casa.
+As orixes da lingua friulana son bastante escuras.
+As posesións bizantinas en Morea agrandáronse considerablemente a costa do Principado Latino de Acaia.
+As unidades da amplitude depende do tipo de onda.
+Asentouse en Ourense como empregado.
+Así mesmo ocupa todo o Mar Mediterráneo.
+Atopaches a miña familia.
+Aínda está deshabitada e de cando en cando é visitada.
+Cando chegaches á casa, non estaba seguro.
+Cando se podan cómpre empregar luvas.
+Coincidiron coas eleccións andaluzas.
+Comprende oito especies endémicas das illas Canarias.
+Conduciuno á entrada, onde quitou as sandalias.
+Conseguiu manter a paz cos longobardos durante o resto do seu mandato.
+Conservar o que acadei? Teño que facelo, a toda costa.
+Conta con árbores centenarias e un labirinto de buxo.
+Continuou co labor emprendido o século anterior pola súa precursora Concepción Arenal.
+Contou con múltiples colaboradores en cada un dos seus números sendo algúns deles habituais.
+Contén vitamina C e gran cantidade de azucres.
+Coñecido por darlle emocións e intelixencia á humanidade.
+Cría nas illas do noroeste de Europa.
+Daquela sentíame forte; a alma elevada, o espírito sutil, e quen de todo.
+Decide regresar pola ruta tradicional do Pacífico Norte.
+Dedicouse aos negocios e montou unha fábrica de chourizos.
+Despois fanlle unha homenaxe na ría de Vigo.
+Diferentes problemas coas concesións atrasaron o comezo e a finalización das obras.
+Diso hai seis anos.
+Disponse actualmente de probas xenéticas moleculares para a deficiencia en fumarase.
+Distínguese do tema ou suxeito por ser moito máis breve e xeralmente fragmentario.
+Do meu fillo hipotético?
+Don Mauro e o sobriño van á pousada.
+Duisburgo acolle un extenso rango de acontecementos culturais ao longo do ano.
+Durante anos realizáronse moitas investigacións sobre taxas de mutación modeladas con precisión.
+Durante os seus mandatos construíuse o polígono empresarial das Somozas.
+E deste xeito conseguiron repoboar a terra.
+E o máis importante, que tal xogas ó subhastado?
+E que a cada trinta días o elevador sobe un novo rapaz.
+El vén cara a nós.
+En Europa marcou o inicio dunha nova actividade social descoñecida até aquel entón.
+En Europa é unha especie moi rara fóra de parques e refuxios botánicos.
+En abril despregáronse tropas aliadas en Arras.
+En algo máis, algo máis poderoso.
+Equivoqueime ao che revelar nada.
+Era o maior porto do reino hindú de Sonda.
+Esa é súa marca temporal. Debería estar aquí.
+Ese mesmo ano gaña o Balón de Ouro.
+Esta competición sucedeu ao Mundial de Clubs de Baloncesto ou Copa Intercontinental.
+Esta corrente é máis forte entre o protestantismo americano.
+Esta disciplina naceu no curso da Terceira Revolución Industrial.
+Estaba dirixido por Francisco V. Vázquez.
+Estalou unha grave fame negra e varios millóns de agricultores morreron de inanición.
+Estas aftas aparecen de forma periódica e cúranse por completo entre ocorrencias.
+Estas bacterias encóntranse nas zonas ricas en xofre e anaerobias dos lagos.
+Estas grafías son consideradas como letras independentes no alfabeto desta lingua.
+Este traballo contiña doce temas que seguían o estilo do primeiro álbum.
+Este xene exprésase especificamente en células hematopoéticas.
+Estes gasterópodos tiñan simetría bilateral xa que aínda non sufriron a torsión.
+Estes mitos e misterios espalláronse posteriormente ó Imperio romano.
+Estivo ligado ás Irmandades da Fala durante unha época breve.
+Estou tendo coidado. Son partículas radioactivas, vale?
+Estuda Maxisterio na Escola Normal de Pontevedra.
+Estudou Dereito e Medicina na Universidade de Santiago de Compostela.
+Está baseado na novela homónima de Ian Fleming.
+Está casado con Ana María Fernández Martínez.
+Está inmóbil, coma se temese con algún movemento turba-la propia beleza.
+Está ostensiblemente baseado no xogo de rol homónimo.
+Está situada entre Palamós ao norte e Torre Valentina ao sur.
+Esténdese desde a Península Ibérica e Marrocos no oeste ata Asia Oriental.
+Eu quería ver mundo.
+Exemplos de medidas pode ser o total de vendas e custos operativos.
+Exerceu as profesións de médico xinecolóxico e mestre de educación física.
+Existen varios tipos de máquinas para obter este servizo.
+Expórtase a países europeos.
+Faleceu no hospital ao día seguinte.
+Finalmente foi descartado para non desviar fondos que poderían ir ao programa Apollo.
+Finalmente foron eliminados por Francia en cuartos de final.
+Fixo circular algúns dos seus poemas en pequenas edicións de cordel.
+Foi a última muller en reclamar o título de emperatriz do Imperio Latino.
+Foi asesora da Xunta do Instituto Nacional de Cultura baixo a ditadura de Batista.
+Foi enterrado no novo cemiterio de Belgrado.
+Foi mobilizado e fixo a guerra no Exército nacional.
+Foi o primeiro filme realizado en animación flash.
+Foi pai de Manuel Linares Rivas.
+Funcionou como voceiro do Centro Obrero de Ourense.
+Graduouse na Academia Naval.
+Henrique armou cabaleiros a trinta membros das forzas de Lancaster ao serán.
+Holmes mostra unha grande aptitude para a actuación e o disfrace.
+Importante impacto social tivo a súa filantropía deportiva.
+Isto dá a ilusión de que o pincel se descargou de pintura.
+Isto permite unha redución progresiva dunhas ciencias a outras.
+Isto realízase consecutivamente até que non é posible obter o cilindro da dimensión desexada.
+Isto é exacto, demo!, moi exacto.
+Logrou levar xunto ás súas actividades laborais os seus estudos de bacharelato.
+Luís dá unha resposta cómplice e o home, que está de costas, ri.
+Mais non tardou en deixar de rir.
+Mais por pouco tempo.
+Membro do comité local de Izquierda Republicana de Malpica.
+Menos da metade dos oficiais continuaban en servizo.
+Mentres botaba a chave despedíronse e Xulia baixou soa no ascensor.
+Mira que es bruto!
+Mira, podes dicirme quen me escribe?
+Moitos homes foron tocados polos dedos negros da praga.
+Na actualidade está deshabitado.
+Na historia da arte aparece como icona da pecadora arrepentida.
+Na parroquia de Loentia hai conxuntos de túmulos megalíticos e o castro de Loentia.
+Na súa primeira etapa en Londres escribiu cinco novelas que foron rexeitadas polas editoriais.
+Nese ano actuaba no remo polo Flamengo en Río de Xaneiro.
+Nese mesmo número apareceu un artigo en galego sobre a Festa das Neves.
+Neste momento a resistencia iraquí finalizara practicamente.
+No Ulla péscase tamén o salmón.
+No río do Grande atópanse os batáns de Mosquetín.
+No seu centro estaba o camarín coa imaxe da virxe.
+No seu testamento renunciaba ás condecoracións obtidas da coroa.
+Non disparedes máis! Parade e preparádevos para o ataque!
+Non foi traducida ao galego polo momento.
+Non había árbores, tan só matos e area.
+Non hai rede de auga corrente.
+Non obstante, no medio deste gozo universal albisquei un ser aflixido.
+Non podes vivir con elas...
+Non queren minorar a súa forza desuníndose.
+Non se coñecen características moleculares únicas da clase ou dos seus diferentes subgrupos.
+Non, non houbo nada político naquilo.
+Non, viríanos ben algo un chisco peor.
+Noreña véndese como capital gastronómica do Principado.
+Normalmente permanece pechado ao tráfico entre decembro e xuño.
+Nos anos sesenta introduciuse no bonito co invento dunha empacadora de atún.
+Nos restantes unicamente disponse dos epítomes.
+Noutros tempos os mestres utilizábanas para se facer respectar.
+O Alcázar de Sevilla é o palacio real en activo máis antigo de Europa.
+O Gaspar está a xogar, nervioso, coas mans.
+O Iso é un un río de réxime pluvial.
+O Marcial estaba animado, coñecíaselle no xeito de se mover.
+O Studio B dispón de dous espazos para a gravación.
+O atol consiste en seis illotes e unha lagoa sen ningún paso navegable.
+O clima da cidade da Coruña é oceánico.
+O clima é suave e agradable debido á Corrente do Golfo.
+O día exacto descoñécese.
+O efecto maniféstase nas Cadeas Costeiras.
+O exceso de urbanización transformou a Mislata nunha cidade pouco habitábel.
+O grande susto déunolo na primavera.
+O grupo escultórico representa dúas figuras masculinas núas.
+O inicio da guerra civil sorprendeuno nunha viaxe a Escandinavia.
+O marco alemán xogou un importante papel na Reunificación do país.
+O museo de Pontevedra conta cunha sala cunha gran colección desta cerámica.
+O nome da cor fucsia deriva da cor das flores destas plantas.
+O polinomio nulo non posúe grao definido.
+O porto de Vigo é a súa base de operacións.
+O premio instituíuse co obxectivo de homenaxear a memoria dos irmáns Vilar Ponte.
+O río Miño conforma a raia húmida con Portugal.
+O seu antecedente é a bucina romana.
+O seu centro de interese como erudito e investigador foi a numismática.
+O seu nome é Damián.
+O seu pai tamén foi un bo cantante.
+O terceiro espazo está adicado á faceta periodística da autora.
+O termo esponxiforme alude ao aspecto esponxoso que presenta na autopsia o cerebro afectado.
+O tratamento principal é a supresión do fármaco causante da doenza.
+Os adultos aliméntanse de peixes e de pequenos crustáceos.
+Os así investidos debíanse ao papa no relixioso e ao soberano laico no civil.
+Os cinco son conducidos á Audiencia Nacional de Madrid.
+Os compostos orgánicos son tamén a fonte de carbono para a biosíntese.
+Os datos de linguas e relixión refírense ás grupo étnico principal da república.
+Os dedos das patas posteriores son alongados.
+Os emparellamentos da primeira e a segunda rolda son seleccionados por medio dun sorteo.
+Os mozos que forman a redacción deste novo cibermedio do Grupo El Progreso.
+Os resultados están dispoñibles nos Arquivos da Asociación Xeral.
+Os viaxeiros que porten bicicleta deben facer reserva gratuíta deste servizo obrigatoriamente.
+Parecen crecer e sobrevivir con pouca competencia.
+Parecíalle que o baño era máis temible có mar.
+Participou no proxecto Xenoma Humano nos Institutos Nacionais da Saúde.
+Pearson é o principal centro de conexións para Air Canada.
+Perdeu a facultade de acuñar moeda e a de elixir aos seus maxistrados.
+Pete sofre de talasemia unha enfermidade hereditaria que lle causa anemia.
+Pode transformarse en corvo e tamén nun novelo de la.
+Poden distinguirse dos grupos nitro e ciano polo seu espectro infravermello.
+Polo xeral élle difícil dixerir féculas.
+Por certo onde está esa túa señora.
+Por que soñas ti con outra época e con outra terra?
+Porque alí todo é grande, disque...
+Posteriormente cursou a carreira de enxeñeiro técnico industrial en Donostia.
+Posteriormente identificáronse seis especies de luras voadoras.
+Pouco se sabe da súa familia e infancia.
+Prestixiou as leis romanas.
+Pretende rastrear ata unha soa copia ancestral chamada o antepasado común máis recente.
+Produce dor nas articulacións cando se acumula nas mesmas.
+Produciu unha linguaxe litúrxica inglesa de carácter protestante.
+Protección dos menores na internet.
+Protexe o extremo oriental da Península Ibérica.
+Quen estea facendo estas armas está combinando tecnoloxía extraterrestre coa nosa.
+Recibiu a medalla de prata da Universidade da Coruña.
+Reduciu a súa velocidade e marcou a súa presenza cun asubío.
+Representou á selección de fútbol de Guinea.
+Resgardada do vento atlántico e das ondas.
+Salientan algunhas construcións do rural galego.
+Simplemente un grupo de bloques.
+Sitúase no centro da cidade preto da muralla romana e da zona vella.
+Sobre o embozo, do lado onde dorme Luís, vense manchas de café dalgún almorzo.
+Son especiais porque se diferencian en que expresan proteínas estruturais e non estruturais separadamente.
+Sábese que bebeu nunha copa transparente un veleno cor esmeralda.
+Sérvese quente nunha cazola de barro.
+Só en Latinoamérica se comezou a dar outro tipo de imperialismo.
+Só hai rexistrada unha acción militar deste gobernante.
+Só quedaron os cinco membros da tripulación.
+Só se conserva a parte leste cunha soa liña defensiva e foxo.
+Tampouco tiña pelo, así que o de chamalo rubio é puro convencionalismo.
+Tamén abriu unha axencia de modelos de seu.
+Tamén foi Ministro de Transportes e Aviación das Bahamas.
+Tamén ten publicado artigos en xornais e outros medios de comunicación.
+Tamén ten un museo sobre a historia do queixo.
+Tamén teñen función secretora.
+Tamén traballa en tecnoloxías de mísiles e aviación naval.
+Tamén é moi importante a súa elaboración artesanal.
+Ten as súas orixes no Conservatorio Nacional de Arte Galega.
+Ten cilios e un sistema nervioso difuso.
+Ten o corpo aplanado lateralmente e alongado.
+Tendéronlle unha morea de trampas, pero el riuse delas.
+Teobaldo logrou gañar de novo a confianza real e recuperar a súa influencia.
+Ti, ao meu despacho, agora mesmo.
+Tivo grande influencia no desenvolvemento da filosofía analítica e contribuía á filosofía da matemática.
+Tiña como correspondente en Cuba a Vicente Otero Cao.
+Todos estes métodos e padróns son moi semellantes aos procedementos policiais modernos.
+Tras graduarse volveu á súa localidade natal como mestre da escola.
+Tras o prado había un centeal dunha delicada cor violeta.
+Trátase un dos cineastas máis famosos dos últimos tempos.
+Un abaneo da cabeza apenas perceptíbel.
+Un gran non enche celeiro, pero axuda ao compañeiro.
+Un oráculo advertiulle que tivera coidado cun home que levara unha sandalia nada máis.
+Une o sacro co cóccix.
+Unha forma de identificalas é lendo o texto en voz alta.
+Utilizáronse toda clase de tecnoloxía alimentaria para crear saborosas pizzas conxeladas.
+Utilízase tamén como elemento decorativo ou como gornición nos pratos.
+Volveu a dedicar o lugar a Xoán o Bautista.
+Xoga de defensa e o seu actual equipo é o Deportivo Lara.
+Xogaba de defensa central e foi internacional coa selección inglesa.
+Á súa volta a Esparta lévano a xuízo e é declarado inocente.
+É a capital da provincia de Annaba.
+É ben coñecida pola súa marca orixinal da aspirina.
+É funcionario do concello da Veiga.
+É innervado polo nervio circunflexo da escápula.
+É licenciada en matemáticas e doutora en ciencias pola Universidade de Granada.
+É membro de número da Real Academia Galega.
+É o fillo do cantante Melvin Corazón Américo e Marcela Toledo.
+É o patrón de Colombia.
+É orixinaria de América.
+É producido en gran cantidade cando alguén chora.
+É rei de Ítaca.
+É un dos lugares máis significativos da capital española.
+É un día especial.
+É un hidratante natural.
+É unha vaixela de medio luxo utilizada fundamentalmente para o servizo da mesa.
+É unhas organizacións asociadas á Internacional Socialista.

@@ -1,0 +1,59 @@
+# Malayalam typed in Latin letters, written in Malayalam: the rules for a word the table (ml.tsv) does not have. Read by
+# prediction/.../translit/IndicRules.kt (format there). Written for Kaon (CC0). th and dh are the dental ത ദ, t and d the
+# retroflex ട ഡ, zh is ഴ ("vazhi" വഴി); a final a is the inherent vowel ("illa" ഇല്ല), a final m after a vowel the anusvara
+# ("maram" മരം), and another final consonant keeps its virama (the table has the chillu forms of the common words: ഞാൻ).
+virama ്
+nasal ം
+final-a -
+final-i -
+final-virama yes
+nasal-m yes
+c ksh ക്ഷ
+c chh ഛ
+c kh ഖ
+c gh ഘ
+c ch ച
+c jh ഝ
+c th ത
+c dh ദ
+c ph ഫ
+c bh ഭ
+c sh ശ
+c zh ഴ
+c ng ങ
+c k ക
+c g ഗ
+c c ക
+c j ജ
+c t ട
+c d ഡ
+c n ന
+c p പ
+c b ബ
+c m മ
+c y യ
+c r ര
+c l ല
+c v വ
+c w വ
+c s സ
+c h ഹ
+c f ഫ
+c z സ
+c q ക
+c x ക്സ
+v aa ആ ാ
+v ai ഐ ൈ
+v au ഔ ൌ
+v ee ഈ ീ
+v ae ഏ േ
+v ii ഈ ീ
+v oo ഊ ൂ
+v oa ഓ ോ
+v ou ഔ ൌ
+v uu ഊ ൂ
+v a അ -
+v e എ െ
+v i ഇ ി
+v o ഒ ൊ
+v u ഉ ു

@@ -330,4 +330,22 @@ class NextWordDataTest {
         // about 3.5 MB for all the other languages together (0.1.13: the Hinglish table only, 51 KB)
         assertTrue(total <= 4_000_000, "next-word tables of the other languages: $total bytes")
     }
+
+    /**
+     * The next-word tables of the language packs (`<lang>.kdp`, downloaded with the pack, never in the APK): each dictionary of a
+     * pack stays as language-packs-1 has it (no pairs of its own), each table small.
+     */
+    @Test fun packTablesStayWithinTheirBudget() {
+        val tables = TestDicts.dir.listFiles { f -> f.extension == "kdp" }!!.sortedBy { it.name }
+        assertTrue(tables.size >= 20, "pack tables: ${tables.map { it.name }}")
+        var total = 0L
+        for (f in tables) {
+            val lang = f.nameWithoutExtension
+            assertTrue(!TestDicts.loadWithoutPackPairs(lang).hasBigrams, "$lang.kdic has pairs of its own")
+            assertTrue(TestDicts.load(lang).hasBigrams, "$lang.kdp does not fit its dictionary")
+            assertTrue(f.length() <= 300_000, "$lang.kdp is ${f.length()} bytes")
+            total += f.length()
+        }
+        assertTrue(total <= 3_000_000, "pack tables: $total bytes")
+    }
 }

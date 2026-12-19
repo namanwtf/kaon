@@ -1,0 +1,55 @@
+# Punjabi typed in Latin letters, written in Gurmukhi: the rules for a word the table (pa.tsv) does not have. Read by
+# prediction/.../translit/IndicRules.kt (format there). Written for Kaon (CC0). t and d are the dental ਤ ਦ, th and dh their
+# aspirates ਥ ਧ, as in Gujarati and Hindi (the retroflex ਟ ਡ come from the table); a final a is the vowel sign ਾ ("kara" ਕਰਾ) and a final i the long ੀ ("tusi" ਤੁਸੀ), as Punjabi chat
+# writes them.
+virama ੍
+nasal ਂ
+final-a ਾ
+final-i ੀ
+c ksh ਕਸ਼
+c chh ਛ
+c kh ਖ
+c gh ਘ
+c ch ਚ
+c jh ਝ
+c th ਥ
+c dh ਧ
+c ph ਫ
+c bh ਭ
+c sh ਸ਼
+c k ਕ
+c g ਗ
+c c ਕ
+c j ਜ
+c t ਤ
+c d ਦ
+c n ਨ
+c p ਪ
+c b ਬ
+c m ਮ
+c y ਯ
+c r ਰ
+c l ਲ
+c v ਵ
+c w ਵ
+c s ਸ
+c h ਹ
+c f ਫ਼
+c z ਜ਼
+c q ਕ
+c x ਕਸ
+v aa ਆ ਾ
+v ai ਐ ੈ
+v au ਔ ੌ
+v ee ਈ ੀ
+v ae ਏ ੇ
+v ii ਈ ੀ
+v oo ਊ ੂ
+v oa ਓ ੋ
+v ou ਔ ੌ
+v uu ਊ ੂ
+v a ਅ -
+v e ਏ ੇ
+v i ਇ ਿ
+v o ਓ ੋ
+v u ਉ ੁ

@@ -1,0 +1,233 @@
+# Kaon Bench held-out sample (vi): 227 sentences drawn at random (seed 20261208) from Common Voice vi, UD_Vietnamese-VTB, UD_Vietnamese-TueCL, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+# Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
+# tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
+Ai nuôi kuman cũng đều như vậy
+Anh kể cho tôi nghe một số câu chuyện được không
+Anh lái xe nghĩ hà ni Lo cho người yêu
+Anh nghỉ ngơi sớm đi mai còn đi
+Bà bói liền giải thích
+Bà của Thảo nói
+Bà tâm đau khổ nhìn con rồi lắc đầu
+Bài thơ chào ngày mới, chào buổi sáng vui vẻ ý nghĩa
+Bên con mãi mãi
+Bên trong không bật đèn
+Bạn là một hồn ma giúp người chứ không hại người
+Bảo rằng hoa dáng như tim vỡ
+Bầy chính giữa căn phòng có một chiếc bàn gỗ
+Bắt sâu lao xao
+Bố em liền hỏi lại
+Bỗng nhiên có một tiếng nói thì thầm vào tai của Trinh
+Chinh không còn sợ chết nữa
+Chiếu xuống dưới mặt đất
+Chuyện bé xé ra to: chuyện nhỏ, bị thêu dệt ra nhiều chi tiết
+Chuyện yêu đương, chuyện cơm áo gạo tiền.
+Chính liền trả lời
+Chó ngáp phải ruồi: thành công nhờ may mắn, chớ không vì tài giỏi
+Chạnh lòng câu thơ cũ
+Chắc chắn là có chuyện nên là ngay cả thầy cũng không nhìn ra
+Chẳng lẽ kumanthong là có sức mạnh đến vậy hay sao
+Chỉ còn nghe tiếng ngoài hiên lá đổ
+Chỉ một ước mơ thôi
+Chỉnh phân tích rõ hơn
+Con bé Hoa lên tiếng phá vỡ bầu không khí toàn tiếng xe nổ
+Con quỷ sẽ càng ngày càng hung dữ
+Cái chết của nó thì không đơn giản là tự tử đâu
+Câu chuyện có tựa đề là bán linh hồn cho quỷ
+Cây chẳng còn xạc xào rơi rụng lá
+Còn chăng là kỷ niệm
+Còn cô gái kia chắc là đã chết
+Còn hơn cả họ hàng thân thiết
+Có bị cảm lạnh cả tay của cậu lạnh lắm này
+Có cái chuyện ban nãy là tao nói thật đấy
+Có một bó hoa dã quỳ còn tươi đang nằm ở đó
+Có trên tầng hai cũng có hai phòng ở và một nhà vệ sinh
+Cô chủ quán nhớ Tên của bà ta không
+Cô hi vọng anh ta sẽ tỉnh lại
+Cô nói sao bà dã Quỳ bà len đã chết
+Cô ấy đâu rồi
+Cùng lúc đó trình vội buông quân ra rồi lùi lại phía sau
+Cũng chẳng hiểu tại sao tôi hoàn toàn không có nhớ gì hết
+Cũng vừa lúc ấy hà ni bước ra
+Cậu này đâu phải là người cô mong đợi phải không
+Cứ chúi tới trước
+Dạ Nhớ bà dã Quỳ ông là
+Dạt dào ru êm
+Dục vọng khao khát của trình về Quân
+Dựng thêm những hàng rào
+Em liền nói lại
+Em mang mùa Thu giấu kỹ nơi nào
+Em đi ra ngoài một chút
+Em đâu dám nghĩ là vĩnh viễn
+Em đứng lặng mắt nhìn ai không nói
+Gió cồn cào se sắt đến rã rời
+Gió thổi và lạnh nên mẹ đóng cửa lại
+Giọt chờ tí tách âm như hồi chuông
+Giờ tôi phải đi đây Thế nhé
+Gửi lòng theo hạt mưa bay
+Hay là thôi Anh đừng xuất hiện
+Hà Ni Hốt Hoảng
+Hà Ni hoang mang
+Hà ni bây giờ mới lên tiếng
+Hà ni chợt nhớ ra cô hỏi lại
+Hà ni gọi với theo
+Hà ni vốn sợ máu
+Hà ni đánh bạo gọi khẽ
+Hình ảnh đứa bé có nước da đen sạm
+Hôm nào em lỡ quá chén về tẩn nó
+Hôm đó thì tớ đang bên Quảng Châu
+Hút thuốc rồi phiếm với nhau
+Hơi ngạc nhiên về sự rành rẽ của khách
+Hơi thở càng ngày càng gấp gáp
+Khi cơn mưa tạt về ngang lối nhỏ
+Khi mẹ em ốm
+Khiến cho anh ta lúc ngủ cứ khẽ rùng mình lên vì sợ
+Khiến cho cô hốt hoảng
+Không chỉ vậy nó còn cười nói một cách rất tự nhiên
+Không dám nói ra sự thật
+Không heo may cũng chẳng cúc rợp chiều
+Không thể có sự trùng hợp đến mức như vậy đâu
+Không được mình phải làm gì đó thôi
+Khúc giao mùa nghe đất trời khác lạ
+Kể ra thì chắc là không ai tin đâu
+Kỳ lạ thay những gì càng bí hiểm càng mông lung
+Linh hồn ta còn u ẩn hơn đêm
+Là do Nhi bị trầm cảm
+Là trong nhà lại xuất hiện tiếng động lạ không
+Lòng cứ quặn đau
+Lòng người hiểm sâu thước nào đo được
+Lời dạy bảo của cô
+Lời mẹ khuyên lơn
+Muốn ngỏ lời mà sao tôi thật ngốc
+Mà mày nói là nhà ngày ấy là nhà gạch nhỏ
+Mà tao cũng thấy họ có chết đâu
+Mà tất cả đều là máu của Thảo không phải của em
+Mà xem ra cô ấy cũng không Có khỏe lắm đâu
+Mày phải nghe lời của tao
+Mái tóc mượt mà
+Mình thua gì cái nhi cơ chứ
+Mùa thu cũng bớt úa vàng
+Mơ màng như thật mà không biết đâu mà lần cả
+Mảnh thơ tình khờ dại
+Mấy người thì đang nấu ăn gọi chúng tôi vào thưởng thức
+Mẹ bế mẹ bồng
+Mẹ trông từng bước
+Mọi thứ nước trong nhà đều dựa vào con sông ngay sau bản
+Một ngôi nhà mới với đầy đủ tiện nghi
+Ngay lập tức trong đầu của Trinh nảy ra một ý nghĩ
+Nghiệp của nó thì bản thân nó gánh
+Nguy hiểm hơn cái chuyện đó nhiều
+Ngày mai vợ ông Hà là có đứa trẻ con chết đuối
+Ngóng dài không thôi
+Ngôi nhà hình như lệch mức bình thường
+Ngồi nghe thấy cao tăng đó nói chuyện một hồi lâu
+Nhìn vào trong phòng của bà tâm
+Nhìn vào đôi tay mới rồi còn cảm xúc rất đau
+Nhóm bạn học dù Trinh đi thăm Phương
+Như vạn lời ca
+Nhưng anh ta không hề rên la tiếng nào
+Nhưng bi kịch của anh bây giờ mới chỉ thực sự bắt đầu
+Nhưng chưa tin chắc lắm
+Nhưng lại đi rất xa
+Nhưng mà Tuy nhiên tất cả đã thay đổi
+Nhưng mà cái này làm đám tang chúng tôi cũng mời thầy về
+Nhưng mà lại chết oan chết thảm
+Nhưng mà tao sợ lắm Tao sắp thi rồi
+Nhưng tất cả chỉ là màn đêm đen đặc
+Nhưng đó chưa phải là tất cả
+Nhớ mẹ làm sao
+Nhớ quá đi thôi
+Những giấc mơ phù phiếm
+Những ngang trái len vào trong mộng mị
+Những người từng gặp Hồ Chí Minh kể về ông
+Ni đi theo lúc này cô mới nhanh chóng đóng sầm cửa lại
+Nên chen vào rồi nói
+Nó có đức sạc đen sạm
+Nếu mà nói chết mà chết được
+Phân tích bài thơ Nhàn của Nguyễn Bỉnh Khiêm
+Phải chăng lá về rừng
+Phải tìm anh ta để hỏi cho cặn kẽ mới được
+Quân mỉm cười rồi đáp
+Quả nhiên trên của Trinh đang run rẩy
+Rằng là trước đây Nhi đã từng phá thai
+Rồi ai về nhà nấy sinh hoạt riêng
+Rồi bất ngờ anh ta phóng vụt ra giường
+Rồi trở nên mạnh mẽ hơn
+Rộn vang tưng bừng
+Rụng đầy trước ngõ
+Sao Cái Thảo nó không về nhà mà cứ ở đó hả bà
+Sao Toàn những cái chuyện không đâu vậy anh
+Sao em vừa mang nỗi niềm cúc tím
+Sau cái vụ sảy thai thành ratrầm cảm rồi bị điên
+Sau khi vệ sinh cá nhân xong xuôi
+Sau đó ông mới quay lại trả lời chú tiểu
+Sông sâu còn có kẻ dò, đố ai lấy thước mà đo lòng người
+Sương giăng đọng đầy vơi từng giọt đắng
+Số phận chiếc này phụ thuộc ở chiếc kia
+Sự nghe xong, xong mỉm cười rồi quay đi
+Tao cũng đã tìm hiểu về ku man thong từ rất lâu rồi
+Tao nói thật đó
+Tao với mày chứ làm sao được với nhau
+Theo tao mày cũng đang dư dả
+Thu dọn xong xuôi
+Thua keo này bày keo khác
+Tháng mười đến thu tàn trêu gió lộng
+Thì chủ về sau càng phải cảm nhận được sự hiện diện của nó
+Thì có khi bây giờ còn ở dưới đó với nó
+Thì cứ vui vẻ ở đây
+Thì không thấy gì cả
+Thì đã bị bà dã quỳ Chụp tay bà đanh giọng
+Thông thường linh hồn sau khi chết sẽ được siêu thoát
+Thế nghĩa là yêu quá mất rồi
+Tim đập nhanh hơi thở mạnh Dần
+Tinh tú sáng ngời
+Tiếng tút dài còn khắc khoải người xa
+Trinh chỉ tay ra đường lớn rồi nói
+Trinh mỉm cười rồi chào
+Trinh vâng dạ gật đầu
+Trình hơi sững lại khi quân vừa nhắc đến nhi
+Trước cửa nhà mình có bao giờ tin mấy cái trò đó đâu
+Trầm ngâm thắc mắc
+Tuyển tập bài thơ hay về Tình Yêu
+Tuần qua anh phải tập trung vào dự án mới
+Tâm cuồng, trí loạn.
+Tâm hồn trong em
+Tình mẹ biển nước
+Tình mẹ con mẹ chỉ cần bình dị
+Tình ta như hàng cây
+Tôi cũng nghe thấy như vậy
+Tôi không biết tôi chỉ gặp ông ấy ghé quán một lần
+Tư tưởng Hồ Chí Minh
+Tại sao lại bắt cháu
+Tất cả đối với tôi đều rất đẹp
+Từ bị giam ở Trung Quốc
+Từ dạo xa em cũng đã vừa mấy độ
+Từng bỏ nhà đi suốt mấy năm trời
+Và dường như mùa Thu đang rất vội
+Và nhẹ nhàng bước xuống giường
+Vào một đêm trăng khuyết
+Vấn vương chẳng nói nên lời
+Vậy mà khi nghe câu nói đó anh đã liền hỏi
+Vậy thôi hả anh Some trai
+Về Việt Nam thay đổi không khí
+Vừa lúc ấy anh chàng xe thồ cũng vừa bước lên
+Xinh xinh ấm áp
+Xong xuôi phụ giúp anh ta
+Yêu nhau cau sáu bổ ba, ghét nhau cau sáu bổ ra làm mười
+Yêu thương giấu ở trong lòng
+Ôi, quạnh vắng vô cùng
+Điều này khiến cho Trinh vẫn còn ấm ức
+Đám ma cũng đã xong xuôi
+Đám đông được giải tán
+Đâu có còn khung trời nắng trong veo
+Đó là hà ni
+Đôi bờ lấm tấm cánh vô vi
+Đôi mắt lim dim như người say thuốc
+Đưa tay chỉ vào trong nhà
+Đảng Lao động Việt Nam
+Để hồn lơ lửng trên vai em rồi
+Đối với vị trí mà Quân đập đầu vào mép cửa hôm qua
+Còn tàu cứu hộ thì ở ngoài xa đến chừng cả cây số .
+Quả đấm và những giấc mơ đổi đời ...

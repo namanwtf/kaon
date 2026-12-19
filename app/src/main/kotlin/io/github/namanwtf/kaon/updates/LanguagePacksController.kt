@@ -82,8 +82,13 @@ class LanguagePacksController(
         disk.execute { val read = readAll(); onMain { take(read) } }
     }
 
-    private fun readAll(): Map<String, PackState> = catalog.packs.associate { p ->
-        p.id to if (store.installed(p.id)) PackState.Ready(store.bytesOnDisk(p.id)) else PackState.Missing
+    private fun readAll(): Map<String, PackState> = catalog.packs.associate { p -> p.id to stateOf(p.id) }
+
+    /** On the phone: ready, with what a newer release added and the pack lacks; else missing. */
+    private fun stateOf(id: String): PackState {
+        if (!store.usable(id)) return PackState.Missing
+        val missing = store.missing(id)
+        return PackState.Ready(store.bytesOnDisk(id), missing.sumOf { it.bytes }, missing.map { it.kind }.distinct())
     }
 
     private fun take(read: Map<String, PackState>) {
@@ -112,7 +117,8 @@ class LanguagePacksController(
         token = t
         downloading = id
         val files = pack.files.map(::modelFile)
-        val total = pack.downloadBytes
+        // a pack already there but for what a newer release added: only that is downloaded (the downloader skips the rest)
+        val total = (states[id] as? PackState.Ready)?.update?.takeIf { it > 0 } ?: pack.downloadBytes
         states[id] = PackState.Downloading(0, total)
         publish()
         background.execute {
@@ -148,7 +154,7 @@ class LanguagePacksController(
                     onMain { if (token === t) { states[id] = PackState.Downloading(all, total, name); publish() } }
                 }
             }
-            if (store.installed(id)) PackState.Ready(store.bytesOnDisk(id)) else PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
+            if (store.installed(id)) stateOf(id) else PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
         } catch (e: UpdateException) {
             when {
                 e.error.kind == ErrorKind.CANCELLED -> PackState.Missing
@@ -182,7 +188,12 @@ class LanguagePacksController(
         if (id != null) states[id] = PackState.Missing
         publish()
         val pack = id?.let(catalog::pack) ?: return
-        background.execute { runCatching { downloader(store.root, pack.files.map(::modelFile)).cleanPartials() } }
+        background.execute {
+            runCatching { downloader(store.root, pack.files.map(::modelFile)).cleanPartials() }
+            // a pack that was there before its update was cancelled is shown as there again
+            val read = readAll()
+            onMain { take(read) }
+        }
     }
 
     override fun remove(id: String) {

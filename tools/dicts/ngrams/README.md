@@ -13,6 +13,16 @@ words of the language's dictionary and to the most frequent followers of each wo
 | hi `.tsv.gz` | Common Voice (the Hindi table of `hi.kdic` also adds the Dakshina pairs of `../hinglish/`, CC BY-SA 4.0) | CC0 1.0 |
 | pt sv da nb fi ru el he ro id sk sl lv is `.tsv.gz` | Common Voice and Universal Dependencies treebanks | CC BY-SA 4.0 (share-alike of the treebanks) |
 | hi-latn `.tsv.gz` | Hinglish-TOP | Apache License 2.0 |
+| az cy eu gl sw uz ka hy vi sh sr `.tsv.gz` (language packs) | Common Voice, and for vi sh sr az cy uz ka hy Universal Dependencies treebanks | CC BY-SA 4.0 (az uz ka hy vi sh sr cy: share-alike of the treebanks; eu gl sw: CC0 counts, shipped under the dictionaries' CC BY-SA 4.0) |
+| bn mr ta te gu kn ml pa ur `.tsv.gz` (language packs) | Common Voice, Dakshina's native-script Wikipedia text, and Universal Dependencies treebanks (bn mr ta te gu ml pa) | CC BY-SA 4.0 |
+
+The languages added after 0.1.30 get their tables in files of their own (`<lang>.kdp`, written by `../build_dicts.py` beside
+the unchanged `.kdic`; downloaded with the language pack from release language-packs-2 on, docs/MULTILANGUAGE.md). Text
+used for them: Common Voice as below (pa-IN for Punjabi, hr and sr together for Serbo-Croatian in both alphabets, hy-AM for
+Armenian); Dakshina's `native_script_wikipedia` text (CC BY-SA 4.0, Wikipedia; source 6 of the dictionaries' NOTICE) for the
+Indian languages and Urdu, at most `DAKSHINA_MAX_LINES` (300 000) lines each, without the sentences of its romanised test
+split; Wikipedia, news and Welsh-Wikipedia files of Common Voice count as formal (`FORMAL_FILE_ADDED`). Treebanks with a
+non-commercial clause (Basque-BDT, Galician-CTG, Tamil-TTB, Urdu-UDTB) or LGPL-LR (Galician-TreeGal) were left out.
 
 No table: Malay (`ms`, 42 sentences in Common Voice) and Filipino (`fil`, 925): too little text to say what follows what.
 Macedonian and Persian have dictionaries but no layout, so they are not shipped and get no table.
@@ -61,6 +71,16 @@ Macedonian and Persian have dictionaries but no layout, so they are not shipped 
   * UD_Russian-Taiga: Lyashevskaya, Rudina, Vlasova, Zhuravleva (blogs, social media, poetry, news);
   * UD_Portuguese-Bosque: Rademaker, Freitas, de Souza, Silveira, Cavalcanti, Evelyn, Rocha, Soares-Bastos, Bick, Chalub and
     others; UD_Portuguese-GSD: Rademaker, McDonald, Nivre, Zeman, Chalub, Ramisch, Belieni, Wille, Pintucci.
+  * for the language packs: UD_Bengali-BRU: Jannat, Rahoman, Sourov, Ferdaousi, Shahzadi, Zeman; UD_Marathi-UFAL: Ravishankar;
+    UD_Tamil-MWTT: Kengatharaiyer, Krishnamurthy, Balasubramani; UD_Telugu-MTG: Rama, Vajjala; UD_Gujarati-GujTB: Mehta,
+    Jobanputra; UD_Malayalam-UFAL: Stephen, Zeman; UD_Punjabi-PunTB: Arora; UD_Vietnamese-VTB: Nguyễn Thị Lương, Hà Mỹ Linh,
+    Lê Hồng Phương, Nguyễn Thị Minh Huyền; UD_Vietnamese-TueCL: Do, Çöltekin; UD_Croatian-SET: Samardžić, Miletić, Ljubešić,
+    Agić, Zeman; UD_Serbian-SET: Samardžić, Miletić, Ljubešić; UD_Azerbaijani-TueCL: Eslami, Çöltekin; UD_Welsh-CCG:
+    Heinecke, Tyers; UD_Uzbek-UT: Akhundjanova; UD_Uzbek-UzUDT: Matlatipov, Kuriyozov; UD_Georgian-GLC: Lobzhanidze;
+    UD_Georgian-GNC: Meurer; UD_Armenian-ArmTDP and UD_Armenian-BSUT: Yavrumyan.
+* **Dakshina** (Roark et al., "Processing South Asian Languages Written in the Latin Script: the Dakshina Dataset", LREC
+  2020, <https://github.com/google-research-datasets/dakshina>, v1.0, files pinned in `../dakshina_pins.py`), CC BY-SA 4.0:
+  the native-script Wikipedia text of bn gu kn ml mr pa ta te ur, for the language packs' tables.
 * **Hinglish-TOP** (Google Research; described in "CST5: Data Augmentation for Code-Switched Semantic Parsing", 2022,
   <https://arxiv.org/abs/2211.07514>): <https://github.com/google-research-datasets/Hinglish-TOP-Dataset> at commit
   `fdd3998a6573130659bfa1ce4b1ebe698df2bf3a`, licensed under the

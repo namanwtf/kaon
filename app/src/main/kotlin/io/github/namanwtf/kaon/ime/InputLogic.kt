@@ -159,7 +159,16 @@ class InputLogic(
          * (`KaonPrefs.Keys.TRANSLIT_SWIPE`). Off: the swiped Latin word, as on the other Latin layouts.
          */
         var translitSwipe = true
+
+        /**
+         * On the Vietnamese layout only: Telex ([VietnameseTelex]: `aa` â, `dd` đ, `s` `f` `r` `x` `j` the tones, ...), from
+         * `KaonPrefs.Keys.VIETNAMESE_TELEX`. Off (the default): every letter types as itself, as in 0.1.33.
+         */
+        var vietnameseTelex = false
     }
+
+    /** What Telex remembers of the word it changed last (the Vietnamese layout, [Config.vietnameseTelex]). */
+    private val telex = VietnameseTelex()
 
     /** Where the flick-up words come from; null = none. */
     var flickPredictor: FlickPredictor? = null
@@ -524,6 +533,18 @@ class InputLogic(
         }
         spaceAutoInserted = false
         lastSpaceAt = NEVER
+        if (config.vietnameseTelex && VietnameseTelex.isLayout(languageId)) {
+            val before = composing.toString()
+            val after = telex.type(before, text)
+            if (after != before + text) {
+                // the key changed the word (a mark or a tone): its taps no longer match its letters
+                wordTaps?.clear()
+                composing.setLength(0)
+                composing.append(after)
+                ed.setComposingText(composing)
+                return
+            }
+        }
         wordTaps?.onLetter(composingGeneration, composing, text)
         composing.append(text)
         ed.setComposingText(composing)

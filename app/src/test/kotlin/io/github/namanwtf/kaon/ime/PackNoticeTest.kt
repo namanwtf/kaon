@@ -109,7 +109,7 @@ class PackNoticeTest {
         assertTrue(n.text(app, "bn_inscript", bn, catalog.release).endsWith(" download for its suggestions"))
         n.markUnpublished(catalog.release, now = 1_000)
         assertEquals("$name's download is not available yet: it types without it for now", n.text(app, "bn_translit_qwerty", bn, catalog.release, now = 2_000))
-        assertFalse(n.unpublished("language-packs-2", now = 2_000), "a newer release is asked again")
+        assertFalse(n.unpublished("language-packs-99", now = 2_000), "a newer release is asked again")
         n.markUnpublished(null)
         assertFalse(n.unpublished(catalog.release, now = 2_000))
     }
