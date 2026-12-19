@@ -7,8 +7,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.testing.EditorTestActivity
-import org.junit.After
 import org.junit.Rule
+import org.junit.rules.TestRule
+import org.junit.runners.model.Statement
 
 /**
  * Base of the keyboard tests. A subclass declares its own `@get:Rule val ime = ImeRule { ... }` with the settings it
@@ -18,6 +19,23 @@ abstract class KeyboardTestBase {
     protected val instrumentation = InstrumentationRegistry.getInstrumentation()
     protected val context get() = instrumentation.targetContext
     protected val prefs get() = KaonPrefs.from(context)
+
+    /**
+     * The editors opened by [openEditor] are closed after the test, outside [deviceContext] (a lower order) and inside the
+     * subclass's [ImeRule] (the default order, -1), so that a failure is described with the editor and its keyboard still up.
+     */
+    @get:Rule(order = 500)
+    val editors = TestRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                try {
+                    base.evaluate()
+                } finally {
+                    closeEditors()
+                }
+            }
+        }
+    }
 
     /** A failure carries what the device was doing (windows, input and ANR log lines): see [DeviceContextOnFailure]. */
     @get:Rule(order = 1000)
@@ -50,7 +68,6 @@ abstract class KeyboardTestBase {
         "(dumpsys failed: $e)"
     }
 
-    @After
     fun closeEditors() {
         val open = scenarios.toList()
         scenarios.clear()

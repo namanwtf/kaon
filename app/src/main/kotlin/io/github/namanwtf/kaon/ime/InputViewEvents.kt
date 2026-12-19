@@ -34,4 +34,27 @@ internal object InputViewEvents {
 
     @Synchronized
     fun recent(): String = events.joinToString("\n")
+
+    private const val TOUCHES_KEPT = 48
+    private val touches = ArrayDeque<String>()
+
+    /**
+     * A touch the keyboard's views were given and what they made of it ("keys down DELETE", "emoji up grid"): the kind of key
+     * or area only, never a letter or anything typed. The debug build's tests print the last few when a check fails, to tell
+     * a touch the system never delivered from one the keyboard read differently. Nothing is built or kept in other builds.
+     */
+    inline fun touch(what: () -> String) {
+        if (!BuildConfig.DEBUG) return
+        addTouch(what())
+    }
+
+    @PublishedApi
+    @Synchronized
+    internal fun addTouch(line: String) {
+        touches.addLast("${SystemClock.uptimeMillis()} $line")
+        while (touches.size > TOUCHES_KEPT) touches.removeFirst()
+    }
+
+    @Synchronized
+    fun recentTouches(): String = touches.joinToString("\n")
 }

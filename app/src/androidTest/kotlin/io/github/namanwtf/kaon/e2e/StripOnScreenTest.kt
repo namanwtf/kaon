@@ -69,7 +69,30 @@ object StripBand {
             Waits.frames(3)
             ink = ink(instrumentation, area)
         } while (ink <= min && android.os.SystemClock.uptimeMillis() < deadline)
-        assertTrue("nothing drawn in the strip ($area) on screen $what: $ink pixels of content", ink > min)
+        if (ink <= min) {
+            val offered = offered(instrumentation)
+            throw AssertionError("nothing drawn in the strip ($area) on screen $what: $ink pixels of content; $offered; ${later(instrumentation, area, min)}")
+        }
+    }
+
+    /** For a failure message only: whether content came later after all (a slow first load) or never (nothing asked to draw it). */
+    private fun later(instrumentation: android.app.Instrumentation, area: Rect, min: Int): String {
+        val start = android.os.SystemClock.uptimeMillis()
+        do {
+            Waits.frames(3)
+            val ink = ink(instrumentation, area)
+            if (ink > min) return "$ink pixels of content ${android.os.SystemClock.uptimeMillis() - start} ms later, ${offered(instrumentation)}"
+        } while (android.os.SystemClock.uptimeMillis() - start < Waits.SLOW_TIMEOUT_MS)
+        return "still nothing ${Waits.SLOW_TIMEOUT_MS} ms later"
+    }
+
+    /** What the strip offers as a screen reader finds it (its items' descriptions), for a failure message. */
+    private fun offered(instrumentation: android.app.Instrumentation): String {
+        val context = instrumentation.targetContext
+        val strip = UiDevice.getInstance(instrumentation).findObject(By.desc(context.getString(R.string.suggestions_description)))
+            ?: return "the strip is not in the accessibility tree"
+        val items = strip.children.mapNotNull { c -> c.contentDescription?.takeIf { it.isNotEmpty() }?.let { "'$it' at ${c.visibleBounds}" } }
+        return "the strip (${strip.visibleBounds}) offers ${if (items.isEmpty()) "nothing" else items.joinToString()}"
     }
 
     /** Pixels of content in [area] of the screen: not its background colour, and not in a row that is a line across it. */

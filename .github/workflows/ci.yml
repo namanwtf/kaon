@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      verify_robolectric:
+        description: 'TEMPORARY: rerun the app unit tests with Robolectric unable to download (proves the cached jars are used)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -53,6 +58,10 @@ jobs:
           key: robolectric-app-${{ hashFiles('tools/ci/robolectric_jars.tsv') }}
       - name: Unit tests
         run: |
+          if [ -n "${{ inputs.verify_robolectric }}" ]; then
+            # TEMPORARY verification: every JVM (the test workers too) points Robolectric's fetcher at a port nothing listens on
+            JAVA_TOOL_OPTIONS="-Drobolectric.dependency.repo.url=http://127.0.0.1:9/maven2" ./gradlew --no-daemon --rerun-tasks :app:testDebugUnitTest
+          fi
           tools/ci/retry_on_download_error.sh ./gradlew --no-daemon test testDebugUnitTest
           tools/ci/fetch_robolectric_jars.sh --unlisted
           python3 -I tools/test_privacy_check.py

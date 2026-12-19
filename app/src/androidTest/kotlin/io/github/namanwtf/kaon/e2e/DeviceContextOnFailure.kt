@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.e2e
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
+import io.github.namanwtf.kaon.ime.InputViewEvents
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -34,10 +35,14 @@ class DeviceContextOnFailure : TestRule {
 
     companion object {
         private val LOG_LINE = Regex(
-            "ANR|not responding|InputDispatcher|InputManager|injectInputEvent|WindowManager|ActivityTaskManager|" +
-                "InputMethodManager|ImeTracker|InputMethodService|AndroidRuntime|Kaon|lowmemorykiller|am_anr|am_crash|" +
-                "am_proc_died|Choreographer|Window\\{",
+            "ANR|not responding|InputDispatcher|injectInputEvent|InputMethodManagerService|ImeTracker|InputMethodService|" +
+                "AndroidRuntime|Kaon|lowmemorykiller|am_anr|am_crash|am_proc_died|ActivityTaskManager: (START|Displayed)|" +
+                "Choreographer.*Skipped|Window\\{.*(isn.t responding|Application Not Responding)",
         )
+
+        /** Lines that match but say nothing about the failure (the screenshots of the ink checks, the shell's own echo). */
+        private val NOISE = Regex("captureDisplay|UiDevice: Executing shell command: logcat")
+
         private val WINDOW_LINE = Regex("mCurrentFocus|mFocusedApp|mFocusedWindow|isn.t responding|^\\s*Window #\\d+")
 
         fun describe(): String {
@@ -48,11 +53,15 @@ class DeviceContextOnFailure : TestRule {
                 "($command failed: $e)"
             }
             val windows = shell("dumpsys window windows").lineSequence().filter { WINDOW_LINE.containsMatchIn(it) }.take(60)
-            val log = shell("logcat -d -v threadtime -t 3000").lines().filter { LOG_LINE.containsMatchIn(it) }.takeLast(150)
+            val log = shell("logcat -d -v threadtime -t 3000").lines().filter { LOG_LINE.containsMatchIn(it) && !NOISE.containsMatchIn(it) }.takeLast(120)
             return buildString {
                 append("--- the device at the failure (uptime ${SystemClock.uptimeMillis()} ms) ---\n")
                 append("windows:\n")
                 windows.forEach { append("  ").append(it.trim()).append('\n') }
+                append("touches injected by the test, newest last:\n")
+                TouchInjector.recent().lines().forEach { append("  ").append(it).append('\n') }
+                append("touches the keyboard's views were given and what they made of them, newest last:\n")
+                InputViewEvents.recentTouches().lines().forEach { append("  ").append(it).append('\n') }
                 append("recent log lines about input, windows, keyboards, ANRs and the app (oldest first):\n")
                 log.forEach { append("  ").append(it).append('\n') }
             }

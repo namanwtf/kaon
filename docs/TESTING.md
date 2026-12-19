@@ -31,6 +31,16 @@ The same run takes pictures of the keyboard and the settings app (see "Screensho
 When something fails, the job uploads `e2e-reports` (the HTML and XML test results, the emulator's logcat and
 `dumpsys input_method`), pass or fail.
 
+The job log itself says why a keyboard test failed, without downloading anything: `tools/ci/print_test_failures.py` prints
+every failure of the XML results in full, and `DeviceContextOnFailure` (a rule of `KeyboardTestBase`) attaches to the
+failure, as a suppressed exception so the assertion and its message stay as they are, what the device was doing at that
+moment: the windows on screen and which has the focus, the touches the test injected with how long the system took to take
+each (`TouchInjector`), the touches the keyboard's views were given and what they made of them ("keys down DELETE", "keys
+commit SPACE"; `InputViewEvents`, kept in memory by the debug build only, kinds of keys only, never what was typed), and the
+recent log lines about input, input methods, ANRs and the app. The editors a test opened are closed after that, so the
+picture is taken with the field and its keyboard still up. A strip that shows nothing also says what it offers to a screen
+reader and whether content came later after all.
+
 After those tests the same job runs `tools/ci/direct_boot_e2e.sh`, the keyboard before the first unlock after a restart
 ([PRIVACY.md](PRIVACY.md#before-the-first-unlock-after-a-restart)): it installs the debug APK, selects Kaon, writes a few
 settings, sets a lock screen password and restarts the emulator twice. With *Work before first unlock after a restart* on, the
@@ -159,6 +169,11 @@ something, a default setting nobody tests) therefore need their own check: the `
     fails rather than pass without evidence).
   A slow emulator sometimes shows a "System UI isn't responding" dialog over everything; the script presses "Wait" on any
   such dialog and looks again (an ANR of the app itself is still found in the log and fails the run).
+  When the process is gone or changed, the script prints (in a collapsed group of the job log) the kills, deaths, process
+  starts, activity and keyboard changes of the log, the dead process's own last lines, the emulator's free memory and memory
+  pressure, and which keyboard and window have the focus. After each `am force-stop` it waits until the app's process has
+  stayed the same for three checks a second apart before it clears the log: the system starts the keyboard again during the
+  stop, and the death of that short-lived process, logged late, once failed a run as a crash.
   The log is uploaded as the `minified-e2e-<api>-<target>-swipe-<on|off>` artifacts. The Java detection was proven on a throwaway branch
   with a deliberate uncaught Error; the native patterns are unit tested against realistic log lines
   (`python3 -I tools/test_crash_patterns.py`, samples in `tools/ci/samples/`, run in `ci.yml`), not against a real
@@ -194,6 +209,21 @@ something, a default setting nobody tests) therefore need their own check: the `
   `:translate` process. `kaonEngine=true` makes a missing engine a failure.
 * `MinifiedBuildRulesTest` (JVM, seconds) fails when a shipped source looks something up by name (`getIdentifier`,
   `Class.forName`, `ServiceLoader`...): those break under R8 and the resource shrinker unless a keep rule is added.
+
+## Keeping CI from failing for reasons outside the code
+
+* Robolectric's Android jars (about 150 MB each, one per SDK the tests run on) are fetched by the `build` and `voice` jobs
+  before the unit tests, one at a time, with retries and a second mirror, checked against the SHA-512 pinned in
+  `tools/ci/robolectric_jars.tsv`, and kept in the Actions cache (keyed on that file). Robolectric then finds them in
+  `~/.m2` and downloads nothing: before, every test worker downloaded its own copy at once, and Maven Central answered
+  with HTTP 429. When a Robolectric version or a test's `@Config(sdk = ...)` changes, add the jar to the list: the unit test
+  step warns about any jar in that folder that is not listed. A failed fetch is a warning; the tests then download as before.
+* `tools/ci/retry_on_download_error.sh` runs a Gradle step again only when the log shows a refused download (HTTP 429, 502,
+  503 or 504, or Robolectric's fetcher failing), up to four runs, 60, 120 and 240 s apart. Gradle itself tries a failed
+  dependency download up to 8 times, 1 s apart at first and doubling (`gradle.properties`).
+* Gradle runs with a 4 GB heap: packaging an APK after R8 in the same build ran out of 2 GB now and then
+  (`OutOfMemoryError` in `ApkFlinger`, which reads each large asset into memory). The minified and size builds run with
+  `--stacktrace`, so a packaging failure names its cause.
 
 ## Gesture tests
 

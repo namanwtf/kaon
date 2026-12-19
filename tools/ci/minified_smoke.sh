@@ -39,10 +39,18 @@ crashed() {
 }
 
 # After a force-stop: the system binds the selected keyboard again at once, so a new process of the app can start and be ended
-# again while the stop finishes, and its death is logged after the stop returns. Let that settle, then clear every buffer
-# (the events buffer too, where am_proc_died is), so the crash check sees only what happens after.
+# again while the stop finishes, and its death is logged after the stop returns (a fixed 3 s was not always enough: a process
+# started and ended that way, "has died: cch+5 CEM", was once logged after the clear and read as a crash). Wait until the
+# app's process has stayed the same (or absent) for 3 checks a second apart, at most 20 s, then clear every buffer (the
+# events buffer too, where am_proc_died is), so the crash check sees only what happens after.
 settle_and_clear_log() {
-  sleep 3
+  local last="-" now same=0
+  for _ in $(seq 1 20); do
+    sleep 1
+    now="$(adb shell pidof "$pkg" 2>/dev/null | tr -d '\r')"
+    if [ "$now" = "$last" ]; then same=$((same + 1)); else same=0; last="$now"; fi
+    [ "$same" -ge 2 ] && break
+  done
   adb logcat -b all -c
 }
 
@@ -86,7 +94,7 @@ explain_death() {
   all="$(adb logcat -d -b all -v threadtime 2>/dev/null)"
   echo "::group::[minified-smoke] why the app's process ended (pid ${pid:-?})"
   echo "--- kills, deaths, starts, activity and keyboard changes (last 80) ---"
-  grep -E "lowmemorykiller|lmkd|killinfo|am_kill|Killing |am_proc_died|has died|Start proc|am_proc_start|ActivityTaskManager: (START|Displayed)|wm_set_resumed_activity|am_focused|InputMethodManagerService|ImeTracker|ANR|not responding|Fatal signal|FATAL EXCEPTION|Abort message|tombstone" <<< "$all" | tail -80 || true
+  grep -E "lowmemorykiller|lmkd|killinfo|am_kill|Killing |am_proc_died|has died|Start proc|am_proc_start|ActivityTaskManager: (START|Displayed)|wm_set_resumed_activity|wm_finish_activity|wm_destroy_activity|wm_on_top_resumed_gained_called|am_focused|InputMethodManagerService|ImeTracker|ANR|not responding|Fatal signal|FATAL EXCEPTION|Abort message|tombstone" <<< "$all" | tail -80 || true
   if [ -n "$pid" ]; then
     echo "--- the process's own last lines (pid $pid, last 60) ---"
     awk -v p="$pid" '$3 == p' <<< "$all" | tail -60 || true

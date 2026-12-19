@@ -288,7 +288,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - name: Check out whisper.cpp
@@ -322,7 +322,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            fails=0; for i in 1 2 3; do echo "=== hunt round $i"; KAON_SWIPE_DEFAULT=on tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/hunt/$i || fails=$((fails + 1)); done; echo "hunt: $fails of 3 rounds failed"; exit $fails
+            fails=0; for i in 1 2 3 4 5 6; do echo "=== hunt round $i"; KAON_SWIPE_DEFAULT=on tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/hunt/$i || fails=$((fails + 1)); done; echo "hunt: $fails of 6 rounds failed"; exit $fails
 
   # TEMPORARY (flake hunt, removed before merging): the keyboard tests that failed now and then, right after the emulator booted
   # and again warm, on eight fresh emulators, with the device context printed for every failure.
@@ -369,4 +369,4 @@ jobs:
           disable-animations: true
           script: |
             adb shell settings put secure show_ime_with_hard_keyboard 1
-            fails=0; for i in 1 2; do echo "=== hunt round $i (uptime $(adb shell cat /proc/uptime))"; rm -rf app/build/outputs/androidTest-results; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.EditingKeysTest,io.github.namanwtf.kaon.e2e.EmojiPanelTest,io.github.namanwtf.kaon.e2e.NewDefaultsTest,io.github.namanwtf.kaon.e2e.StatsTest,io.github.namanwtf.kaon.e2e.TypingTest || { fails=$((fails + 1)); python3 -I tools/ci/print_test_failures.py app/build/outputs/androidTest-results/connected; }; done; echo "hunt: $fails of 2 rounds failed"; exit $fails
+            fails=0; for i in 1 2 3; do echo "=== hunt round $i (uptime $(adb shell cat /proc/uptime))"; rm -rf app/build/outputs/androidTest-results; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.EditingKeysTest,io.github.namanwtf.kaon.e2e.EmojiPanelTest,io.github.namanwtf.kaon.e2e.NewDefaultsTest,io.github.namanwtf.kaon.e2e.StatsTest,io.github.namanwtf.kaon.e2e.TypingTest || { fails=$((fails + 1)); python3 -I tools/ci/print_test_failures.py app/build/outputs/androidTest-results/connected; }; done; echo "hunt: $fails of 3 rounds failed"; exit $fails
