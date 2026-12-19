@@ -65,27 +65,27 @@ class LayoutFileTest {
     @Test
     fun sizeLimitsRefuseBeforeReadingTheRest() {
         val big = good + "\n#" + "x".repeat(LayoutLimits.MAX_FILE_BYTES)
-        assertEquals(LayoutFile.Reason.TOO_BIG, refused(big))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(big))
         // the stream is not read to its end: a file that never ends is refused after the limit
         var served = 0L
         val endless = object : InputStream() {
             override fun read(): Int { served++; return 'a'.code }
             override fun read(b: ByteArray, off: Int, len: Int): Int { java.util.Arrays.fill(b, off, off + len, 'a'.code.toByte()); served += len; return len }
         }
-        assertEquals(LayoutFile.Result.Refused(LayoutFile.Reason.TOO_BIG), LayoutFile.read(endless, isBase))
+        assertEquals(LayoutFile.Result.Refused(LayoutFile.Reason.NOT_A_LAYOUT), LayoutFile.read(endless, isBase))
         assertTrue(served <= LayoutLimits.MAX_FILE_BYTES + 8192, "read $served bytes")
-        assertEquals(LayoutFile.Reason.TOO_BIG, refused(good + "\n" + "#\n".repeat(LayoutLimits.MAX_LINES)))
-        assertEquals(LayoutFile.Reason.TOO_BIG, refused(good + "\n#" + "x".repeat(LayoutLimits.MAX_LINE_CHARS)))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good + "\n" + "#\n".repeat(LayoutLimits.MAX_LINES)))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good + "\n#" + "x".repeat(LayoutLimits.MAX_LINE_CHARS)))
     }
 
     @Test
     fun onlyText() {
         val bad = byteArrayOf(0xC3.toByte(), 0x28) // not UTF-8
-        assertEquals(LayoutFile.Result.Refused(LayoutFile.Reason.NOT_TEXT), LayoutFile.read(ByteArrayInputStream(good.toByteArray() + bad), isBase))
-        assertEquals(LayoutFile.Reason.NOT_TEXT, refused(good.replace("My English", "My\u0000English")))
-        assertEquals(LayoutFile.Reason.NOT_TEXT, refused(good.replace("z x", "z \u001B x")))
-        assertEquals(LayoutFile.Reason.NOT_TEXT, refused(good.replace("z x", "z \uD800 x")))
-        assertEquals(LayoutFile.Reason.NOT_TEXT, refused(good + "\u007F"))
+        assertEquals(LayoutFile.Result.Refused(LayoutFile.Reason.NOT_A_LAYOUT), LayoutFile.read(ByteArrayInputStream(good.toByteArray() + bad), isBase))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good.replace("My English", "My\u0000English")))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good.replace("z x", "z \u001B x")))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good.replace("z x", "z \uD800 x")))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good + "\u007F"))
     }
 
     @Test
@@ -93,31 +93,32 @@ class LayoutFileTest {
         assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused("hello world"))
         assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused("{\"format\": \"kaon-settings\"}"))
         assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good.replace("kaon-layout: 1\n", "")))
-        assertEquals(LayoutFile.Reason.NEWER_VERSION, refused(good.replace("kaon-layout: 1", "kaon-layout: 2")))
-        assertEquals(LayoutFile.Reason.BAD_HEADER, refused(good.replace("kaon-layout: 1", "kaon-layout: one")))
-        assertEquals(LayoutFile.Reason.BAD_HEADER, refused(good.replace("kaon-layout: 1", "kaon-layout: 0")))
+        assertEquals(LayoutFile.Reason.NEWER, refused(good.replace("kaon-layout: 1", "kaon-layout: 2")))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good.replace("kaon-layout: 1", "kaon-layout: one")))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good.replace("kaon-layout: 1", "kaon-layout: 0")))
         // the base decides language, script, direction and digits: a file cannot set them
         for (h in listOf("locale: fr-FR", "script: latin", "dir: rtl", "digits: 0123456789", "kind: symbols1", "letters: qwerty", "lettersLabel: x")) {
-            assertEquals(LayoutFile.Reason.BAD_HEADER, refused(good.replace("base: en_qwerty", "base: en_qwerty\n$h")), h)
+            assertEquals(LayoutFile.Reason.BAD_LINE, refused(good.replace("base: en_qwerty", "base: en_qwerty\n$h")), h)
         }
-        assertEquals(LayoutFile.Reason.BAD_HEADER, refused(good.replace("base: en_qwerty", "base: en_qwerty\nname: again")))
-        assertEquals(LayoutFile.Reason.BAD_HEADER, refused(good.replace("name: My English\n", "")))
-        assertEquals(LayoutFile.Reason.BAD_HEADER, refused(good.replace("---", "--")))
+        assertEquals(LayoutFile.Reason.BAD_LINE, refused(good.replace("base: en_qwerty", "base: en_qwerty\nname: again")))
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good.replace("name: My English\n", "")))
+        assertEquals(LayoutFile.Reason.BAD_LINE, refused(good.replace("---", "--")))
     }
 
     @Test
     fun theBaseMustBeABuiltInLanguageLayout() {
-        for (b in listOf("xx_qwerty", "en_qwerty_custom1", "symbols1", "numeric", "phone", "../en_qwerty", "")) {
-            assertEquals(LayoutFile.Reason.UNKNOWN_BASE, refused(good.replace("base: en_qwerty", "base: $b")), b)
+        for (b in listOf("xx_qwerty", "symbols1", "numeric", "phone", "../en_qwerty", "")) {
+            assertEquals(LayoutFile.Reason.NEWER, refused(good.replace("base: en_qwerty", "base: $b")), b)
         }
+        assertEquals(LayoutFile.Reason.NOT_A_LAYOUT, refused(good.replace("base: en_qwerty", "base: en_qwerty_custom1")))
     }
 
     @Test
     fun rowsAndKeysAreLimitedAndOnlyTheKeysOfALanguageLayout() {
-        assertEquals(LayoutFile.Reason.TOO_MANY_ROWS, refused(good + "\nа б\nв г\nд е"))
-        assertEquals(LayoutFile.Reason.BAD_KEY, refused(good + "\n" + List(LayoutLimits.MAX_KEYS_PER_ROW * 2 + 1) { "ж" }.joinToString(" ")))
+        assertEquals(LayoutFile.Reason.BAD_LINE, refused(good + "\nа б\nв г\nд е"))
+        assertEquals(LayoutFile.Reason.BAD_LINE, refused(good + "\n" + List(LayoutLimits.MAX_KEYS_PER_ROW * 2 + 1) { "ж" }.joinToString(" ")))
         for (k in listOf("{text:https://example.com}", "{layer:symbols2}", "{mic}", "a[b", "]", "a*", "{gap:-1}")) {
-            assertEquals(LayoutFile.Reason.BAD_KEY, refused(good.replace("{enter}", "{enter} $k")), k)
+            assertEquals(LayoutFile.Reason.BAD_LINE, refused(good.replace("{enter}", "{enter} $k")), k)
         }
     }
 
@@ -126,7 +127,7 @@ class LayoutFileTest {
         // two space bars read as keys, but the rules refuse the layout: the editor shows why and does not save it
         val d = assertIs<LayoutFile.Result.Read>(parse(good.replace("{enter}", "{enter} {space}"))).draft
         val base = LayoutRepository(assets).get("en_qwerty")
-        assertTrue(LayoutRules.validate(d, base).any { it.kind == LayoutProblem.Kind.DUPLICATE_KEY })
+        assertTrue(LayoutRules.validate(d, base).any { it.kind == LayoutProblem.Kind.SPECIAL })
         assertEquals(null, CustomLayoutCompiler.compile("en_qwerty_custom1", d, base))
     }
 }

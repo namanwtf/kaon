@@ -1474,8 +1474,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             return emptyList()
         }
         val current = session.language()
-        return provider.mixPartners(current.id).mapNotNull { l -> usable.firstOrNull { KdicDictionaries.languageOf(it.id) == l }?.name }
+        // a layout of the user's own is named by its base layout's language
+        return provider.mixPartners(current.id).mapNotNull { l -> usable.firstOrNull { KdicDictionaries.languageOf(it.id) == l }?.let { baseName(it.id) ?: it.name } }
     }
+
+    /** The name of the built-in layout a layout of the user's own was made from; null for a built-in layout. */
+    private fun baseName(id: String): String? =
+        if (CustomLayoutIds.isCustom(id)) repo.getOrNull(CustomLayoutIds.baseOf(id))?.name else null
 
     /** The language's own name on the space bar, the layout only when two enabled layouts share a language,. */
     private fun applySpaceBar(kv: KeyboardView) {
@@ -1491,7 +1496,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             return
         }
         val usable = usableLanguages()
-        val base = SpaceBarText.of(current, usable)
+        val base = SpaceBarText.of(current, usable) { repo.getOrNull(it)?.name }
         // several languages typed at once: their names after the layout's ("English · Hinglish")
         val partners = spaceBarPartners(usable)
         shownPartners = partners

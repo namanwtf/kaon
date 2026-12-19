@@ -139,9 +139,19 @@ class CustomLayoutModelTest {
     @Test
     fun keysACustomLayoutCannotHaveAreRefused() {
         for (t in listOf("{text:.com}", "{layer:symbols2}", "{layer:letters}", "{mic}", "{emoji}", "[a]", "a^", "a[b", "{shift:x}", "{comma:}",
-            "a*0", "a*-1", "a*x", "{gap:0}", "{space}[x]", "{shift}^A", "a^b^c", "a[b][c]", "\\")) {
+            "a*0", "a*-1", "a*x", "{gap:0}", "{space}[x]", "{shift}^A", "a^b^c", "a[b][c]", "\\",
+            // widths are plain decimals only
+            "a*1.5f", "a*0x1p0", "a*1e1", "a*NaN", "a*Infinity", "a*1.", "a*+1", "{gap:0.5d}", "{gap:1e0}")) {
             assertFailsWith<DraftFormatException>("'$t'") { DraftTokens.parse(t) }
         }
+    }
+
+    @Test
+    fun plainDecimalWidthsAreRead() {
+        assertEquals(1.5f, DraftTokens.parse("a*1.5").width)
+        assertEquals(0.25f, DraftTokens.parse("a*.25").width)
+        assertEquals(2f, DraftTokens.parse("a*2").width)
+        assertEquals(0.1f, DraftTokens.parse("{gap:0.1}").width)
     }
 
     // ---- edits ----
@@ -199,46 +209,127 @@ class CustomLayoutModelTest {
     @Test
     fun eachRuleRefusesWhatItShould() {
         val d = copy("en_qwerty")
-        assertTrue(LayoutProblem.Kind.UNKNOWN_BASE in problems(d, null))
-        assertTrue(LayoutProblem.Kind.UNKNOWN_BASE in problems(d, repo.get("symbols1")))
-        assertTrue(LayoutProblem.Kind.UNKNOWN_BASE in problems(d, repo.get("de_qwertz")), "a base other than the draft's")
-        assertTrue(LayoutProblem.Kind.NAME_EMPTY in problems(d.renamed("  ")))
-        assertTrue(LayoutProblem.Kind.NAME_TOO_LONG in problems(d.renamed("x".repeat(LayoutLimits.MAX_NAME_LENGTH + 1))))
-        assertFalse(LayoutProblem.Kind.NAME_TOO_LONG in problems(d.renamed("x".repeat(LayoutLimits.MAX_NAME_LENGTH))))
-        assertTrue(LayoutProblem.Kind.NAME_CHARACTERS in problems(d.renamed("a\u0007b")))
-        assertTrue(LayoutProblem.Kind.NO_ROWS in problems(d.copy(rows = emptyList())))
+        val L = LayoutProblem.Kind.LAYOUT
+        val N = LayoutProblem.Kind.NAME
+        val R = LayoutProblem.Kind.ROW
+        val K = LayoutProblem.Kind.KEY
+        assertTrue(L in problems(d, null))
+        assertTrue(L in problems(d, repo.get("symbols1")))
+        assertTrue(L in problems(d, repo.get("de_qwertz")), "a base other than the draft's")
+        assertTrue(N in problems(d.renamed("  ")))
+        assertTrue(N in problems(d.renamed("x".repeat(LayoutLimits.MAX_NAME_LENGTH + 1))))
+        assertFalse(N in problems(d.renamed("x".repeat(LayoutLimits.MAX_NAME_LENGTH))))
+        assertTrue(N in problems(d.renamed("a\u0007b")))
+        assertTrue(L in problems(d.copy(rows = emptyList())))
         val sevenRows = d.copy(rows = d.rows + List(3) { listOf(DraftKey.character("ж")) })
-        assertTrue(LayoutProblem.Kind.TOO_MANY_ROWS in problems(sevenRows))
-        assertTrue(LayoutProblem.Kind.EMPTY_ROW in problems(d.copy(rows = listOf(listOf(DraftKey(DraftKind.GAP))) + d.rows)))
+        assertTrue(L in problems(sevenRows))
+        assertTrue(R in problems(d.copy(rows = listOf(listOf(DraftKey(DraftKind.GAP))) + d.rows)))
         val long = d.rows[0] + "áàâäãåāæçðéèêë".map { DraftKey.character(it.toString(), width = 0.5f) }
-        assertTrue(LayoutProblem.Kind.TOO_MANY_KEYS_IN_ROW in problems(d.copy(rows = listOf(long) + d.rows.drop(1))))
+        assertTrue(R in problems(d.copy(rows = listOf(long) + d.rows.drop(1))))
         val many = d.copy(rows = List(6) { r -> List(14) { c -> DraftKey.character(String(Character.toChars(0x410 + r * 14 + c)), width = 0.5f) } } )
-        assertTrue(LayoutProblem.Kind.TOO_MANY_KEYS in problems(many))
+        assertTrue(L in problems(many))
         val wide = d.withKey(0, 0, d.rows[0][0].copy(width = 3f)).withKey(0, 1, d.rows[0][1].copy(width = 3f)).withKey(0, 2, d.rows[0][2].copy(width = 3f)).withKey(0, 3, d.rows[0][3].copy(width = 3f))
-        assertTrue(LayoutProblem.Kind.ROW_TOO_WIDE in problems(wide))
-        assertTrue(LayoutProblem.Kind.WIDTH in problems(d.withKey(0, 0, d.rows[0][0].copy(width = 0.2f))))
-        assertTrue(LayoutProblem.Kind.WIDTH in problems(d.withKey(0, 0, d.rows[0][0].copy(width = 3.5f))))
-        assertTrue(LayoutProblem.Kind.EMPTY_KEY in problems(d.withKey(0, 0, DraftKey.character(""))))
-        assertTrue(LayoutProblem.Kind.CHARACTER in problems(d.withKey(0, 0, DraftKey.character("ab"))))
-        assertTrue(LayoutProblem.Kind.CHARACTER in problems(d.withKey(0, 0, DraftKey.character("\u0001"))))
-        assertTrue(LayoutProblem.Kind.CHARACTER in problems(d.withKey(0, 0, DraftKey.character("\uE000"))), "private use")
-        assertTrue(LayoutProblem.Kind.CHARACTER in problems(d.withKey(0, 0, DraftKey.character("\u202E"))), "a direction override")
-        assertTrue(LayoutProblem.Kind.SHIFTED in problems(d.withKey(0, 0, DraftKey.character("q", shifted = "abcdefghi"))))
-        assertTrue(LayoutProblem.Kind.POPUP_COUNT in problems(d.withKey(0, 0, DraftKey.character("q", List(25) { "x" }))))
-        assertTrue(LayoutProblem.Kind.POPUP in problems(d.withKey(0, 0, DraftKey.character("q", listOf("123456789")))))
-        assertTrue(LayoutProblem.Kind.POPUP in problems(d.withKey(0, 0, DraftKey.character("q", listOf("\u200B")))))
+        assertTrue(R in problems(wide))
+        assertTrue(K in problems(d.withKey(0, 0, d.rows[0][0].copy(width = 0.2f))))
+        assertTrue(K in problems(d.withKey(0, 0, d.rows[0][0].copy(width = 3.5f))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character(""))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("ab"))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("\u0001"))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("\uE000"))), "private use")
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("\u202E"))), "a direction override")
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("q", shifted = "abcdefghi"))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("q", List(25) { "x" }))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("q", listOf("123456789")))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("q", listOf("\u200B")))))
         val noSpace = d.copy(rows = d.rows.map { r -> r.filter { it.kind != DraftKind.SPACE } })
-        assertEquals(setOf(LayoutProblem(LayoutProblem.Kind.MISSING_KEY, what = DraftKind.SPACE)), LayoutRules.validate(noSpace, repo.get("en_qwerty")).toSet())
+        assertEquals(setOf(LayoutProblem(LayoutProblem.Kind.SPECIAL, what = DraftKind.SPACE)), LayoutRules.validate(noSpace, repo.get("en_qwerty")).toSet())
         val twoEnters = d.insertKey(0, 0, DraftKey(DraftKind.ENTER))
-        assertTrue(LayoutProblem.Kind.DUPLICATE_KEY in problems(twoEnters))
-        assertTrue(LayoutProblem.Kind.DUPLICATE_LETTER in problems(d.insertKey(0, 0, DraftKey.character("Q"))), "q twice (any case)")
+        assertEquals(setOf(LayoutProblem(LayoutProblem.Kind.SPECIAL, what = DraftKind.ENTER)), LayoutRules.validate(twoEnters, repo.get("en_qwerty")).toSet())
+        assertTrue(LayoutProblem.Kind.DUPLICATE in problems(d.insertKey(0, 0, DraftKey.character("Q"))), "q twice (any case)")
         val noLetters = d.copy(rows = d.rows.map { r -> r.map { if (it.kind == DraftKind.CHARACTER) it.copy(main = "1") else it } })
-        assertTrue(LayoutProblem.Kind.NO_LETTERS in problems(noLetters))
+        assertTrue(L in problems(noLetters))
         // joiners are allowed (the Indian scripts use them)
-        assertFalse(LayoutProblem.Kind.POPUP in problems(d.withKey(0, 0, DraftKey.character("q", listOf("\u200D", "\u200C")))))
+        assertFalse(K in problems(d.withKey(0, 0, DraftKey.character("q", listOf("\u200D", "\u200C")))))
+        // each problem once
+        val broken = d.withKey(0, 0, DraftKey.character("", width = 9f, shifted = "\u0001"))
+        assertEquals(1, LayoutRules.validate(broken, repo.get("en_qwerty")).count { it.kind == K })
+    }
+
+    @Test
+    fun aKeyTypesOneCharacterWithAFewAccentsAtMost() {
+        val d = copy("en_qwerty")
+        val K = LayoutProblem.Kind.KEY
+        assertFalse(K in problems(d.withKey(0, 0, DraftKey.character("a" + "\u0301".repeat(LayoutLimits.MAX_MARKS)))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("a" + "\u0301".repeat(LayoutLimits.MAX_MARKS + 1)))))
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("a" + "\u0301".repeat(1500)))), "no label piled over its neighbours")
+        assertTrue(K in problems(d.withKey(0, 0, DraftKey(DraftKind.COMMA, "," + "\u0301".repeat(9)))))
+    }
+
+    @Test
+    fun anAccentWrittenEitherWayIsTheSameLetter() {
+        val d = copy("en_qwerty")
+        val composed = d.insertKey(0, 0, DraftKey.character("\u00E9")).insertKey(1, 0, DraftKey.character("e\u0301"))
+        assertTrue(LayoutProblem.Kind.DUPLICATE in problems(composed))
+        assertTrue(LayoutProblem.Kind.DUPLICATE in problems(d.insertKey(0, 0, DraftKey.character("\u00C9")).insertKey(1, 0, DraftKey.character("e\u0301"))))
+    }
+
+    @Test
+    fun charactersThatShowNothingAreRefused() {
+        val d = copy("en_qwerty")
+        val K = LayoutProblem.Kind.KEY
+        for (cp in listOf(0x3164, 0x2800, 0x115F, 0x1160, 0xFFA0, 0x034F, 0x17B4, 0x180B, 0xFE0F, 0xE0100)) {
+            val c = String(Character.toChars(cp))
+            assertFalse(LayoutLimits.allowedCodePoint(cp), "U+%04X".format(cp))
+            assertTrue(K in problems(d.withKey(0, 0, DraftKey.character(c))), "U+%04X as a key".format(cp))
+            assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("q", listOf(c)))), "U+%04X on the long press".format(cp))
+            assertTrue(K in problems(d.withKey(0, 0, DraftKey.character("q", shifted = "Q$c"))), "U+%04X shifted".format(cp))
+        }
+        assertTrue(LayoutProblem.Kind.NAME in problems(d.renamed("\u3164\u3164")))
+    }
+
+    @Test
+    fun theRowOfTheSpaceBarIsTwoKeysWideAtLeast() {
+        val d = copy("en_qwerty")
+        val last = d.rows.lastIndex
+        val narrow = d.copy(rows = d.rows.dropLast(1) + listOf(listOf(DraftKey(DraftKind.SPACE, width = 0.5f), DraftKey(DraftKind.ENTER, width = 0.5f))))
+        // the other special keys moved up, so that only the width is wrong
+        val moved = narrow.copy(rows = narrow.rows.mapIndexed { i, r -> if (i == 0) r + d.rows[last].filter { it.kind.isSpecial && it.kind != DraftKind.SPACE && it.kind != DraftKind.ENTER } else r })
+        assertEquals(setOf(LayoutProblem(LayoutProblem.Kind.ROW, last)), LayoutRules.validate(moved, repo.get("en_qwerty")).filter { it.kind == LayoutProblem.Kind.ROW }.toSet())
+        val ok = moved.copy(rows = moved.rows.dropLast(1) + listOf(listOf(DraftKey(DraftKind.SPACE, width = 1f), DraftKey(DraftKind.ENTER, width = 1f))))
+        assertFalse(LayoutProblem.Kind.ROW in problems(ok))
     }
 
     // ---- assertion helpers ----
+
+    // ---- the space bar and split mode ----
+
+    @Test
+    fun theSpaceBarShowsTheBaseLanguageAndTheOwnNameAsTheLayout() {
+        val names = mapOf("en_qwerty" to "English (QWERTY)", "en_dvorak" to "English (Dvorak)")
+        val alone = io.github.namanwtf.kaon.keyboard.SpaceBarText.ofNames("en_qwerty_custom1", "My keys", listOf("en_qwerty_custom1" to "My keys"), names::get)
+        assertEquals("English", alone.language)
+        assertEquals("", alone.variant)
+        assertEquals("My keys", alone.layoutName)
+        val two = io.github.namanwtf.kaon.keyboard.SpaceBarText.ofNames(
+            "en_qwerty_custom1", "My keys", listOf("en_qwerty_custom1" to "My keys", "en_dvorak" to "English (Dvorak)"), names::get,
+        )
+        assertEquals("English", two.language)
+        assertEquals("My keys", two.variant)
+        val dvorak = io.github.namanwtf.kaon.keyboard.SpaceBarText.ofNames(
+            "en_dvorak", "English (Dvorak)", listOf("en_qwerty_custom1" to "My keys", "en_dvorak" to "English (Dvorak)"), names::get,
+        )
+        assertEquals("English" to "Dvorak", dvorak.language to dvorak.variant)
+    }
+
+    @Test
+    fun splitModeNeverGivesAKeyLessThanNoWidth() {
+        // a row of the space bar narrower than the rules allow (an old or hand-made file): no key gets a negative width
+        val d = copy("en_qwerty")
+        val narrow = d.copy(rows = d.rows.dropLast(1) + listOf(listOf(DraftKey(DraftKind.SPACE, width = 0.5f), DraftKey(DraftKind.ENTER, width = 0.5f))))
+        val layout = CustomLayoutCompiler.parse("en_qwerty_custom1", narrow, repo.get("en_qwerty"))!!
+        val split = io.github.namanwtf.kaon.keyboard.SplitLayouts.build(layout, repeatMiddle = false)!!
+        for (row in split.layout.rows) for (k in row.keys) assertTrue(k.weight >= 0f, "${k.type} ${k.weight}")
+    }
 
     private fun assertSameKeys(a: KeyboardLayout, b: KeyboardLayout, id: String) {
         assertEquals(a.rows.size, b.rows.size, "$id rows")

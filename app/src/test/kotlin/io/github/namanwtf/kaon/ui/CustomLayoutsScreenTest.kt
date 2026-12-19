@@ -17,7 +17,10 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore
+import io.github.namanwtf.kaon.keyboard.custom.DraftKind
 import io.github.namanwtf.kaon.keyboard.custom.LayoutDraft
+import io.github.namanwtf.kaon.keyboard.custom.LayoutLimits
+import io.github.namanwtf.kaon.keyboard.custom.LayoutRules
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.CustomLayoutsScreen
@@ -106,23 +109,27 @@ class CustomLayoutsScreenTest {
         val prefs = KaonPrefs.from(context)
         rule.setContent { KaonTheme(theme) { CustomLayoutsScreen(rememberPrefsModel(prefs)) {} } }
         rule.waitForIdle()
-        rule.onNodeWithText(s(R.string.ui_cl_none)).assertExists()
+        rule.onNodeWithText(s(R.string.ui_cl_intro)).assertExists()
         rule.onNodeWithText(s(R.string.ui_cl_new)).performClick()
-        rule.waitForIdle()
-        rule.onNode(hasText("English (QWERTY)") and hasAnyAncestor(isDialog())).performScrollTo().performClick()
-        rule.waitForIdle()
-        val save = rule.onNodeWithText(s(R.string.ui_cl_save))
+        // the built-in layouts are read off the main thread
+        val english = hasText("English (QWERTY)") and hasAnyAncestor(isDialog())
+        rule.waitUntil(10_000) { rule.onAllNodes(english).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(english).performScrollTo().performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText(s(R.string.ui_own_save)).fetchSemanticsNodes().isNotEmpty() }
+        val save = rule.onNodeWithText(s(R.string.ui_own_save))
         save.performScrollTo().assertIsEnabled()
         val name = rule.onNode(hasSetTextAction() and hasText(s(R.string.ui_cl_name)))
         assertEquals("English (Custom)", name.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text)
         // no name: refused
         name.performTextReplacement(" ")
         rule.waitForIdle()
-        rule.onNodeWithText(s(R.string.ui_cl_save)).performScrollTo().assertIsNotEnabled()
-        rule.onNodeWithText(s(R.string.ui_cl_p_name_empty), substring = true).assertExists()
+        rule.onNodeWithText(s(R.string.ui_own_save)).performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithText(s(R.string.ui_cl_p_name, LayoutLimits.MAX_NAME_LENGTH), substring = true).assertExists()
         name.performTextReplacement("My English")
         rule.waitForIdle()
-        rule.onNodeWithText(s(R.string.ui_cl_save)).performScrollTo().assertIsEnabled().performClick()
+        rule.onNodeWithText(s(R.string.ui_own_save)).performScrollTo().assertIsEnabled().performClick()
+        // a second tap while the first is saving makes no second copy
+        runCatching { rule.onNodeWithText(s(R.string.ui_own_save)).performClick() }
         // the file is written off the main thread
         rule.waitUntil(10_000) { rule.onAllNodesWithText(s(R.string.ui_cl_saved), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         rule.waitUntil(10_000) { rule.onAllNodesWithText(s(R.string.ui_cl_made_from, "English (QWERTY)")).fetchSemanticsNodes().isNotEmpty() }
@@ -134,10 +141,10 @@ class CustomLayoutsScreenTest {
 
     @Test
     fun namesFilesAndWidths() {
-        val single = { l: String -> "$l (Custom)" }
-        val numbered = { l: String, n: Int -> "$l (Custom $n)" }
-        assertEquals("English (Custom)", newName("English", emptySet(), single, numbered))
-        assertEquals("English (Custom 2)", newName("English", setOf("English (Custom)"), single, numbered))
+        val named = { l: String -> "$l (Custom)" }
+        assertEquals("English (Custom)", newName("English", emptySet(), named))
+        assertEquals("English (Custom) 2", newName("English", setOf("English (Custom)"), named))
+        assertEquals("English (Custom) 3", newName("English", setOf("English (Custom)", "English (Custom) 2"), named))
         assertEquals("My English.txt", fileName("My English"))
         assertEquals("a b c.txt", fileName("a/b:c"))
         assertEquals("layout.txt", fileName("///"))
@@ -145,5 +152,7 @@ class CustomLayoutsScreenTest {
         assertEquals(0.5f, widthStep(0.5f, -0.25f, 0.5f, 3f))
         assertEquals(3f, widthStep(3f, 0.25f, 0.5f, 3f))
         assertEquals(1.5f, widthStep(1.4f, 0.25f, 0.5f, 3f), "to the next step")
+        val (gapMin, gapMax) = LayoutRules.widthRange(DraftKind.GAP)
+        assertEquals(LayoutLimits.MIN_GAP, widthStep(0.25f, -0.25f, gapMin, gapMax), "a gap narrows to the rules' least")
     }
 }

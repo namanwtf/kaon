@@ -1,109 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings, Languages, Your own layouts: the layout editor (docs/MULTILANGUAGE.md, "Your own layouts"). -->
+<!-- Settings, Languages, Your own layouts: the layout editor (docs/MULTILANGUAGE.md, "Your own layouts"). Few strings: each one
+     costs room in every language's resource table. Key names, Delete, Save and Cancel are the app's own (key_*, ui_own_save). -->
 <resources>
     <string name="ui_cl_title">Your own layouts</string>
-    <string name="ui_cl_open_summary">Copy a layout and change its keys, long-press characters and rows</string>
-    <string name="ui_cl_intro">Make a layout of your own from any layout: change what a key types and what its long press offers, add or remove keys, add or remove the number row, and give it a name. It types in the language of the layout it was made from: the same dictionary, suggestions, swipe typing and spell checking. The layouts that come with Kaon are never changed.</string>
-    <string name="ui_cl_intro_short">Copy a layout and change its keys</string>
-    <string name="ui_cl_yours">Your layouts</string>
+    <string name="ui_cl_open_summary">Copy a layout and change its keys</string>
+    <string name="ui_cl_intro">Copy any layout and change its keys, long-press characters and rows. It types in the language of the layout it was copied from. The layouts that come with Kaon never change.</string>
     <string name="ui_cl_made_from">Made from %1$s</string>
     <string name="ui_cl_in_use">In use</string>
-    <string name="ui_cl_none">You have not made a layout yet.</string>
     <string name="ui_cl_new">New layout</string>
-    <string name="ui_cl_new_summary">Start from a copy of any layout</string>
     <string name="ui_cl_import">Import a layout file</string>
-    <string name="ui_cl_import_summary">A layout someone shared with you, or one you saved</string>
     <string name="ui_cl_edit">Edit</string>
     <string name="ui_cl_share">Share</string>
     <string name="ui_cl_save_file">Save to a file</string>
-    <string name="ui_cl_delete">Delete</string>
     <string name="ui_cl_pick_base">Start from which layout?</string>
     <string name="ui_cl_default_name">%1$s (Custom)</string>
-    <string name="ui_cl_default_name_n">%1$s (Custom %2$d)</string>
     <string name="ui_cl_delete_title">Delete %1$s?</string>
     <string name="ui_cl_delete_body">Where it is in use, %1$s takes its place.</string>
-    <string name="ui_cl_saved">Saved. Switch it on under Languages, like any layout.</string>
-    <string name="ui_cl_saved_in_use">Saved. The keyboard uses it from the next text field.</string>
-    <string name="ui_cl_save_failed">The layout could not be saved.</string>
-    <string name="ui_cl_too_many">You have %1$d layouts of your own, the most Kaon keeps. Delete one to make another.</string>
+    <string name="ui_cl_saved">Saved. Switch it on under Languages if it is not on yet.</string>
     <string name="ui_cl_file_saved">The layout file was saved.</string>
-    <string name="ui_cl_file_failed">The file could not be written.</string>
-    <string name="ui_cl_import_failed">The file could not be read.</string>
-    <string name="ui_cl_import_too_big">This file is too big to be a layout (16 KB at most).</string>
-    <string name="ui_cl_import_not_text">This file is not a text file.</string>
-    <string name="ui_cl_import_not_layout">This file is not a Kaon layout.</string>
-    <string name="ui_cl_import_newer">This layout was made by a newer version of Kaon.</string>
-    <string name="ui_cl_import_header">This layout file has a mistake in its first lines.</string>
-    <string name="ui_cl_import_base">This layout is made from a layout this version of Kaon does not have (%1$s).</string>
-    <string name="ui_cl_import_rows">This layout has more than %1$d rows.</string>
-    <string name="ui_cl_import_key">This layout file has a key Kaon cannot read, on line %1$d.</string>
-    <string name="ui_cl_imported">Check the layout, then save it.</string>
-    <string name="ui_cl_share_title">Share the layout</string>
+    <string name="ui_cl_write_failed">The file could not be written.</string>
+    <string name="ui_cl_too_many">You have %1$d layouts of your own, the most Kaon keeps.</string>
+    <string name="ui_cl_import_failed">This file is not a Kaon layout, or it is too big.</string>
+    <string name="ui_cl_import_newer">This layout needs a newer version of Kaon.</string>
+    <string name="ui_cl_import_line">Line %1$d of this layout file cannot be read.</string>
 
     <!-- the editor -->
-    <string name="ui_cl_editor_new">New layout</string>
-    <string name="ui_cl_editor_edit">Edit layout</string>
-    <string name="ui_cl_editor_preview">Preview of the layout. Tap a key to change it.</string>
-    <string name="ui_cl_editor_tap_hint">Tap a key, on the keyboard or below, to change it.</string>
+    <string name="ui_cl_tap_hint">Tap a key, on the keyboard or below, to change it.</string>
     <string name="ui_cl_name">Name</string>
-    <string name="ui_cl_number_row">Number row</string>
-    <string name="ui_cl_number_row_summary">A row of digits on top of this layout, whatever the Number row setting says</string>
     <string name="ui_cl_row">Row %1$d</string>
-    <string name="ui_cl_add_key">Add a key to row %1$d</string>
     <string name="ui_cl_add_row">Add a row</string>
     <string name="ui_cl_remove_row">Remove row %1$d</string>
     <string name="ui_cl_key_title">Key %1$d of row %2$d</string>
     <string name="ui_cl_character">Character</string>
-    <string name="ui_cl_shifted">With shift (leave empty for the capital)</string>
-    <string name="ui_cl_popups">Long press (separate the characters with spaces)</string>
-    <string name="ui_cl_width">Width</string>
-    <string name="ui_cl_width_value">Width %1$s</string>
+    <string name="ui_cl_shifted">With shift (empty: the capital)</string>
+    <string name="ui_cl_popups">Long press (spaces between)</string>
+    <string name="ui_cl_width">Width %1$s</string>
     <string name="ui_cl_narrower">Narrower</string>
     <string name="ui_cl_wider">Wider</string>
     <string name="ui_cl_move_left">Move left</string>
     <string name="ui_cl_move_right">Move right</string>
     <string name="ui_cl_remove_key">Remove key</string>
-    <string name="ui_cl_add_after">Add a key after it</string>
-    <string name="ui_cl_add_gap_after">Add a space after it</string>
-    <string name="ui_cl_special_note">This key stays on every layout: you can move it and change its width.</string>
-    <string name="ui_cl_save">Save</string>
-    <string name="ui_cl_discard_title">Leave without saving?</string>
-    <string name="ui_cl_discard_body">Your changes to this layout are not saved.</string>
-    <string name="ui_cl_discard_yes">Leave</string>
-    <string name="ui_cl_problems">Fix these to save:</string>
-
-    <!-- what a key is, for the key buttons and TalkBack -->
-    <string name="ui_cl_key_gap">Space between keys</string>
-    <string name="ui_cl_key_shift">Shift</string>
-    <string name="ui_cl_key_delete">Delete</string>
-    <string name="ui_cl_key_enter">Enter</string>
-    <string name="ui_cl_key_space">Space bar</string>
-    <string name="ui_cl_key_language">Globe (next language)</string>
-    <string name="ui_cl_key_comma">Comma</string>
-    <string name="ui_cl_key_period">Full stop</string>
-    <string name="ui_cl_key_symbols">Symbols</string>
-    <string name="ui_cl_key_empty">Key without a character</string>
+    <string name="ui_cl_add_key">Add a key</string>
+    <string name="ui_cl_add_gap">Add a gap</string>
+    <string name="ui_cl_key_gap">Gap</string>
+    <string name="ui_cl_special_note">Every layout needs this key: it can move and change width.</string>
+    <string name="ui_cl_discard">Leave without saving?</string>
+    <string name="ui_cl_leave">Leave</string>
 
     <!-- why a layout cannot be saved -->
-    <string name="ui_cl_p_base">It is not made from a layout of this version of Kaon.</string>
-    <string name="ui_cl_p_name_empty">Give it a name.</string>
-    <string name="ui_cl_p_name_long">The name is too long (%1$d characters at most).</string>
-    <string name="ui_cl_p_name_chars">The name has a character that cannot be shown.</string>
-    <string name="ui_cl_p_no_rows">It has no rows.</string>
-    <string name="ui_cl_p_rows">It has more than %1$d rows.</string>
-    <string name="ui_cl_p_empty_row">Row %1$d has no keys.</string>
-    <string name="ui_cl_p_row_keys">Row %1$d has more than %2$d keys.</string>
-    <string name="ui_cl_p_keys">It has more than %1$d keys.</string>
-    <string name="ui_cl_p_row_wide">Row %1$d is too wide: make some keys narrower.</string>
-    <string name="ui_cl_p_width">Key %1$d of row %2$d is too narrow or too wide.</string>
-    <string name="ui_cl_p_empty_key">Key %1$d of row %2$d has no character.</string>
-    <string name="ui_cl_p_character">Key %1$d of row %2$d must type one character.</string>
-    <string name="ui_cl_p_shifted">Key %1$d of row %2$d has a shifted character that cannot be used.</string>
-    <string name="ui_cl_p_popup_count">Key %1$d of row %2$d has more than %3$d long-press characters.</string>
-    <string name="ui_cl_p_popup">Key %1$d of row %2$d has a long-press character that cannot be used.</string>
-    <string name="ui_cl_p_missing">It needs its %1$s key.</string>
-    <string name="ui_cl_p_duplicate_key">It has two %1$s keys.</string>
-    <string name="ui_cl_p_duplicate_letter">Key %1$d of row %2$d types a letter another key types already.</string>
-    <string name="ui_cl_p_no_letters">It has no letter keys.</string>
-    <string name="ui_cl_p_parse">The keyboard cannot read it.</string>
+    <string name="ui_cl_problems">Fix these to save:</string>
+    <string name="ui_cl_p_name">Give it a name of up to %1$d characters that can all be shown.</string>
+    <string name="ui_cl_p_layout">A layout has 1 to %1$d rows, %2$d keys at most and at least one letter.</string>
+    <string name="ui_cl_p_row">Row %1$d: 1 to %2$d keys, %3$d wide at most (the space bar\'s row 2 at least).</string>
+    <string name="ui_cl_p_key">%1$s: its character, shifted or long-press characters or width cannot be used.</string>
+    <string name="ui_cl_p_duplicate">%1$s types a letter another key types already.</string>
+    <string name="ui_cl_p_special">It needs one %1$s key, and only one.</string>
 </resources>

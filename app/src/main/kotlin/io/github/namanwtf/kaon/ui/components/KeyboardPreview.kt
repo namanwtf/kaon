@@ -96,7 +96,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                     val text = when {
                         !languageKey -> SpaceBarText("", "", "")
                         spaceBarFullName -> SpaceBarText.full(layout)
-                        else -> SpaceBarText.of(layout, enabled)
+                        else -> SpaceBarText.of(layout, enabled) { repo.getOrNull(it)?.name }
                     }
                     if (kv.spaceLabel != text.language || kv.spaceVariant != text.variant) kv.setSpaceBar(text.language, text.variant, "")
                     val wasSplit = kv.isSplit

@@ -62,8 +62,11 @@ class LanguagePackCatalog(
 
     fun pack(id: String): LanguagePack? = packs.firstOrNull { it.id == id }
 
-    /** The pack the layout [layoutId] needs, or null: every layout of 0.1.30 needs none (its data is in the APK). */
-    fun packOf(layoutId: String): LanguagePack? = byLayout[layoutId]
+    /**
+     * The pack the layout [layoutId] needs, or null: every layout of 0.1.30 needs none (its data is in the APK). A layout of the
+     * user's own needs its base layout's pack.
+     */
+    fun packOf(layoutId: String): LanguagePack? = byLayout[io.github.namanwtf.kaon.keyboard.custom.CustomLayoutIds.baseOf(layoutId)]
 
     /** Every layout that needs a pack. */
     val layouts: Set<String> get() = byLayout.keys

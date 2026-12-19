@@ -40,10 +40,15 @@ object LayoutFile {
 
     sealed class Result {
         data class Read(val draft: LayoutDraft) : Result()
-        data class Refused(val reason: Reason, val line: Int = 0, val detail: String = "") : Result()
+        data class Refused(val reason: Reason, val line: Int = 0) : Result()
     }
 
-    enum class Reason { TOO_BIG, NOT_TEXT, NOT_A_LAYOUT, NEWER_VERSION, BAD_HEADER, UNKNOWN_BASE, TOO_MANY_ROWS, BAD_KEY }
+    /**
+     * Why a file is refused: [NOT_A_LAYOUT] (too big, not text, not a Kaon layout, or a header missing), [NEWER] (a newer format
+     * or a base layout this version does not have), [BAD_LINE] (a header or a row that cannot be read, or too many rows; the
+     * line is given).
+     */
+    enum class Reason { NOT_A_LAYOUT, NEWER, BAD_LINE }
 
     /** The file text of [draft]. */
     fun write(draft: LayoutDraft): String = buildString {
@@ -66,9 +71,9 @@ object LayoutFile {
             val n = input.read(buf)
             if (n < 0) break
             bytes.write(buf, 0, n)
-            if (bytes.size() > LayoutLimits.MAX_FILE_BYTES) return Result.Refused(Reason.TOO_BIG)
+            if (bytes.size() > LayoutLimits.MAX_FILE_BYTES) return Result.Refused(Reason.NOT_A_LAYOUT)
         }
-        val text = decode(bytes.toByteArray()) ?: return Result.Refused(Reason.NOT_TEXT)
+        val text = decode(bytes.toByteArray()) ?: return Result.Refused(Reason.NOT_A_LAYOUT)
         return parse(text, isBase)
     }
 
@@ -84,14 +89,14 @@ object LayoutFile {
 
     /** Reads the text of a file. [isBase] tells the ids of the built-in language layouts. */
     fun parse(source: String, isBase: (String) -> Boolean): Result {
-        if (source.length > LayoutLimits.MAX_FILE_BYTES) return Result.Refused(Reason.TOO_BIG)
+        if (source.length > LayoutLimits.MAX_FILE_BYTES) return Result.Refused(Reason.NOT_A_LAYOUT)
         val text = source.removePrefix("\uFEFF")
         // tabs and line ends only: no other control character anywhere, no lone surrogate
-        if (text.any { (it < ' ' && it != '\n' && it != '\r' && it != '\t') || it == '\u007F' }) return Result.Refused(Reason.NOT_TEXT)
-        if (text.codePoints().anyMatch { Character.getType(it) == Character.SURROGATE.toInt() }) return Result.Refused(Reason.NOT_TEXT)
+        if (text.any { (it < ' ' && it != '\n' && it != '\r' && it != '\t') || it == '\u007F' }) return Result.Refused(Reason.NOT_A_LAYOUT)
+        if (text.codePoints().anyMatch { Character.getType(it) == Character.SURROGATE.toInt() }) return Result.Refused(Reason.NOT_A_LAYOUT)
         val lines = text.replace("\r\n", "\n").split('\n')
-        if (lines.size > LayoutLimits.MAX_LINES + 1) return Result.Refused(Reason.TOO_BIG)
-        lines.indexOfFirst { it.length > LayoutLimits.MAX_LINE_CHARS }.takeIf { it >= 0 }?.let { return Result.Refused(Reason.TOO_BIG, it + 1) }
+        if (lines.size > LayoutLimits.MAX_LINES + 1) return Result.Refused(Reason.NOT_A_LAYOUT)
+        lines.indexOfFirst { it.length > LayoutLimits.MAX_LINE_CHARS }.takeIf { it >= 0 }?.let { return Result.Refused(Reason.NOT_A_LAYOUT, it + 1) }
 
         val header = HashMap<String, String>()
         var rowsAt = -1
@@ -103,32 +108,33 @@ object LayoutFile {
             }
             if (line.isEmpty() || line.startsWith("#")) continue
             val colon = line.indexOf(':')
-            if (colon <= 0) return Result.Refused(if (header.isEmpty()) Reason.NOT_A_LAYOUT else Reason.BAD_HEADER, i + 1)
+            if (colon <= 0) return Result.Refused(if (header.isEmpty()) Reason.NOT_A_LAYOUT else Reason.BAD_LINE, i + 1)
             val key = line.substring(0, colon).trim()
-            if (key !in HEADERS) return Result.Refused(if (header.isEmpty()) Reason.NOT_A_LAYOUT else Reason.BAD_HEADER, i + 1, key)
-            if (header.put(key, line.substring(colon + 1).trim()) != null) return Result.Refused(Reason.BAD_HEADER, i + 1, key)
+            if (key !in HEADERS) return Result.Refused(if (header.isEmpty()) Reason.NOT_A_LAYOUT else Reason.BAD_LINE, i + 1)
+            if (header.put(key, line.substring(colon + 1).trim()) != null) return Result.Refused(Reason.BAD_LINE, i + 1)
         }
         val version = header[FORMAT_KEY] ?: return Result.Refused(Reason.NOT_A_LAYOUT)
-        val v = version.toIntOrNull() ?: return Result.Refused(Reason.BAD_HEADER, 0, FORMAT_KEY)
-        if (v > VERSION) return Result.Refused(Reason.NEWER_VERSION)
-        if (v < 1) return Result.Refused(Reason.BAD_HEADER, 0, FORMAT_KEY)
-        if (rowsAt < 0) return Result.Refused(Reason.BAD_HEADER, 0, "---")
-        val name = header["name"] ?: return Result.Refused(Reason.BAD_HEADER, 0, "name")
-        val base = header["base"] ?: return Result.Refused(Reason.BAD_HEADER, 0, "base")
-        if (CustomLayoutIds.isCustom(base) || !isBase(base)) return Result.Refused(Reason.UNKNOWN_BASE, 0, base)
+        val v = version.toIntOrNull() ?: return Result.Refused(Reason.NOT_A_LAYOUT)
+        if (v > VERSION) return Result.Refused(Reason.NEWER)
+        if (v < 1) return Result.Refused(Reason.NOT_A_LAYOUT)
+        if (rowsAt < 0) return Result.Refused(Reason.NOT_A_LAYOUT)
+        val name = header["name"] ?: return Result.Refused(Reason.NOT_A_LAYOUT)
+        val base = header["base"] ?: return Result.Refused(Reason.NOT_A_LAYOUT)
+        if (CustomLayoutIds.isCustom(base)) return Result.Refused(Reason.NOT_A_LAYOUT)
+        if (!isBase(base)) return Result.Refused(Reason.NEWER)
 
         val rows = ArrayList<List<DraftKey>>()
         for (i in rowsAt until lines.size) {
             val line = lines[i].trim()
             if (line.isEmpty() || line.startsWith("#")) continue
-            if (rows.size >= LayoutLimits.MAX_ROWS) return Result.Refused(Reason.TOO_MANY_ROWS, i + 1)
+            if (rows.size >= LayoutLimits.MAX_ROWS) return Result.Refused(Reason.BAD_LINE, i + 1)
             val tokens = DraftTokens.tokenize(line)
             // a generous bound before any key is read (gaps included); the exact limits are LayoutRules'
-            if (tokens.size > LayoutLimits.MAX_KEYS_PER_ROW * 2) return Result.Refused(Reason.BAD_KEY, i + 1, "too many keys")
+            if (tokens.size > LayoutLimits.MAX_KEYS_PER_ROW * 2) return Result.Refused(Reason.BAD_LINE, i + 1)
             rows += try {
                 tokens.map { DraftTokens.parse(it, i + 1) }
             } catch (e: DraftFormatException) {
-                return Result.Refused(Reason.BAD_KEY, i + 1, e.message ?: "")
+                return Result.Refused(Reason.BAD_LINE, i + 1)
             }
         }
         return Result.Read(LayoutDraft(name, base, rows))

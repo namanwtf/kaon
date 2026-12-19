@@ -47,8 +47,11 @@ interface LanguagePacksHost {
     /** The release the packs come from (the catalog's release line, `language-packs-N`). */
     val release: String get() = io.github.namanwtf.kaon.langpacks.LanguagePackCatalog.FIRST_RELEASE
 
-    /** The pack the layout [layoutId] needs; null for a layout whose data is in the APK. */
-    fun packOf(layoutId: String): PackRow? = packs.firstOrNull { layoutId in it.layouts }
+    /** The pack the layout [layoutId] needs (a layout of the user's own: its base's); null for a layout whose data is in the APK. */
+    fun packOf(layoutId: String): PackRow? {
+        val id = io.github.namanwtf.kaon.keyboard.custom.CustomLayoutIds.baseOf(layoutId)
+        return packs.firstOrNull { id in it.layouts }
+    }
 
     /** A download is under way (one at a time). */
     val busy: Boolean get() = packs.any { it.state is PackState.Downloading }

@@ -49,7 +49,9 @@ class CustomLayoutStore(private val dir: File) : CustomLayoutFiles {
         val target = when {
             id != null -> id.takeIf { CustomLayoutIds.isCustom(it) && CustomLayoutIds.baseOf(it) == draft.base } ?: return null
             taken.size >= LayoutLimits.MAX_LAYOUTS -> return null
-            else -> CustomLayoutIds.next(draft.base, taken) ?: return null
+            // a number once deleted is not given again (the keyboard remembers things per layout id, such as the language last
+            // used in an app); only when all are used up is one taken again
+            else -> CustomLayoutIds.next(draft.base, taken + retired()) ?: CustomLayoutIds.next(draft.base, taken) ?: return null
         }
         val bytes = LayoutFile.write(draft).toByteArray(Charsets.UTF_8)
         if (bytes.size > LayoutLimits.MAX_FILE_BYTES) return null
@@ -69,18 +71,25 @@ class CustomLayoutStore(private val dir: File) : CustomLayoutFiles {
         }
     }
 
-    /** Deletes the file of [id]; true if it is gone. */
+    /** Deletes the file of [id], leaving an empty mark so that its number is not used again; true if it is gone. */
     fun delete(id: String): Boolean {
         if (!CustomLayoutIds.isCustom(id)) return false
         val f = File(dir, id + SUFFIX)
         val gone = !f.exists() || f.delete()
-        if (gone) changed()
+        if (gone) {
+            runCatching { File(dir, id + RETIRED).createNewFile() }
+            changed()
+        }
         return gone
     }
+
+    private fun retired(): List<String> =
+        (dir.list() ?: emptyArray()).filter { it.endsWith(RETIRED) }.map { it.removeSuffix(RETIRED) }
 
     companion object {
         const val DIR = "layouts"
         const val SUFFIX = ".layout"
+        private const val RETIRED = ".deleted"
 
         private val counter = AtomicInteger()
 

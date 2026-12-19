@@ -204,7 +204,7 @@ object DraftTokens {
                         if (arg.isEmpty()) cur.fail("{$name:} needs a character")
                         main = arg
                     }
-                    DraftKind.GAP -> if (arg != null) width = arg.toFloatOrNull()?.takeIf { it > 0f && it.isFinite() } ?: cur.fail("bad gap width '$arg'")
+                    DraftKind.GAP -> if (arg != null) width = width(arg) ?: cur.fail("bad gap width '$arg'")
                     DraftKind.SYMBOLS -> {}
                     else -> if (arg != null) cur.fail("{$name} takes no argument")
                 }
@@ -241,7 +241,7 @@ object DraftTokens {
                 '*' -> {
                     cur.i++
                     val num = token.substring(cur.i)
-                    width = num.toFloatOrNull()?.takeIf { it > 0f && it.isFinite() } ?: cur.fail("bad width '$num'")
+                    width = width(num) ?: cur.fail("bad width '$num'")
                     cur.i = token.length
                 }
                 else -> cur.fail("unexpected '${cur.peek()}'")
@@ -291,6 +291,11 @@ object DraftTokens {
         if (key.width != null && key.kind != DraftKind.GAP) sb.append('*').append(number(key.width))
         return sb.toString()
     }
+
+    /** A plain decimal width above 0 ("1.5", "2", ".25"; not "1.5f", "1e1", "0x1p0", "NaN"), or null. */
+    private fun width(s: String): Float? = s.takeIf { WIDTH.matches(it) }?.toFloat()?.takeIf { it > 0f }
+
+    private val WIDTH = Regex("[0-9]{1,3}(\\.[0-9]{1,4})?|\\.[0-9]{1,4}")
 
     /** A width as written in a file: "1.5", "2", "0.25". */
     fun number(f: Float): String {

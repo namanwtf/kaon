@@ -1,5 +1,7 @@
 package io.github.namanwtf.kaon.keyboard
 
+import io.github.namanwtf.kaon.keyboard.custom.CustomLayoutIds
+
 /**
  * What the space bar says: the language's own name ("English", "Deutsch", "हिन्दी"), and, only when another enabled layout
  * is of the same language, the layout as a small second part ("English · Dvorak"). Pure.
@@ -24,16 +26,12 @@ class SpaceBarText(val language: String, val variant: String, val layoutName: St
         /** Layout words: a bracket that names one of these (or is all capitals, like QWERTY, ЙЦУКЕН, БДС) is a layout, not a region. */
         private val LAYOUT_WORDS = setOf("dvorak", "colemak", "workman", "bepo", "bépo", "neo", "inscript", "standard", "phonetic", "abnt2", "jcuken")
 
-        private const val CUSTOM_WORD = "custom"
-
         private fun isLayoutWord(bracket: String): Boolean {
             val first = bracket.substringBefore(',').trim()
             if (first.isEmpty()) return false
             // "Hindi (Latin → देवनागरी)": typed in Latin letters, written in another script, a way of typing the language
             if (first.startsWith(TRANSLIT_BRACKET, ignoreCase = true)) return true
             if (first.lowercase() in LAYOUT_WORDS) return true
-            // the name a layout of the user's own gets at first, "English (Custom)", "English (Custom 2)" (no built-in name says so)
-            if (first.lowercase().trimEnd { it.isDigit() || it == ' ' } == CUSTOM_WORD) return true
             return first.any { it.isLetter() } && first.all { !it.isLetter() || it.isUpperCase() }
         }
 
@@ -84,18 +82,27 @@ class SpaceBarText(val language: String, val variant: String, val layoutName: St
          * With two enabled layouts of one language the current one also shows its layout, so that the two bars differ: the
          * bracket if it has one and the other does not say the same, otherwise the tail of the layout's id.
          */
-        fun of(current: KeyboardLayout, enabled: List<KeyboardLayout>): SpaceBarText =
-            ofNames(current.id, current.name, enabled.map { it.id to it.name })
+        fun of(current: KeyboardLayout, enabled: List<KeyboardLayout>, nameOf: (String) -> String? = NO_NAMES): SpaceBarText =
+            ofNames(current.id, current.name, enabled.map { it.id to it.name }, nameOf)
 
-        /** [of] on ids and names alone: [enabled] holds (id, name) pairs. */
-        internal fun ofNames(currentId: String, currentName: String, enabled: List<Pair<String, String>>): SpaceBarText {
-            val language = languageOf(currentName)
-            val layout = layoutOf(currentName)
-            val others = enabled.filter { it.first != currentId && languageOf(it.second) == language }
+        private val NO_NAMES: (String) -> String? = { null }
+
+        /**
+         * [of] on ids and names alone: [enabled] holds (id, name) pairs. A layout of the user's own shows its base layout's
+         * language, as the built-in layouts do, and its own name as the layout part: [nameOf] gives the name of a built-in
+         * layout by id (without it, a custom layout's own name is read as any layout name).
+         */
+        internal fun ofNames(currentId: String, currentName: String, enabled: List<Pair<String, String>>, nameOf: (String) -> String? = NO_NAMES): SpaceBarText {
+            fun baseName(id: String) = if (CustomLayoutIds.isCustom(id)) nameOf(CustomLayoutIds.baseOf(id)) else null
+            fun languageFor(id: String, name: String) = languageOf(baseName(id) ?: name)
+            fun layoutFor(id: String, name: String) = if (baseName(id) != null) name.trim() else layoutOf(name)
+            val language = languageFor(currentId, currentName)
+            val layout = layoutFor(currentId, currentName)
+            val others = enabled.filter { it.first != currentId && languageFor(it.first, it.second) == language }
             if (others.isEmpty()) return SpaceBarText(language, "", layout)
             var variant = shortVariant(layout)
             // the same layout text on the other (or none on both): the id tells them apart
-            val taken = others.map { shortVariant(layoutOf(it.second)) }
+            val taken = others.map { shortVariant(layoutFor(it.first, it.second)) }
             if (variant in taken) variant = idTail(currentId)
             return SpaceBarText(language, variant, layout)
         }

@@ -155,7 +155,12 @@ class UserLayoutSourceTest {
             assertNull(store.save(copy("fr_azerty")), "at most ${LayoutLimits.MAX_LAYOUTS}")
             assertNotNull(store.save(myEnglish(), "en_qwerty_custom1"), "an edit is always saved")
             assertTrue(store.delete("en_qwerty_custom2"))
-            assertEquals("en_qwerty_custom2", store.save(myEnglish()), "the free number again")
+            // a deleted number is not given again: what the keyboard remembers of the old layout (the language last used in an
+            // app, the touch model) cannot come back to a new one
+            assertEquals("en_qwerty_custom3", store.save(myEnglish()), "a number not used before")
+            assertTrue(store.delete("en_qwerty_custom3"))
+            assertEquals("en_qwerty_custom4", store.save(myEnglish()))
+            assertFalse("en_qwerty_custom2" in store.ids())
             assertFalse(store.delete("../en_qwerty"))
             assertEquals(LayoutLimits.MAX_LAYOUTS, store.ids().size)
             assertTrue(storeDir.listFiles()!!.none { it.name.endsWith(".tmp") })

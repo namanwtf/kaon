@@ -87,6 +87,9 @@ class SpellResources internal constructor(
 
     private val keys = HashMap<String, KeyNeighbours>()
 
+    /** The [io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore.version] [keys] were made at: a saved edit makes them again. */
+    private var keysVersion = io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore.version
+
     private var sessions = 0
 
     private val releaseTask = Runnable { release() }
@@ -184,6 +187,13 @@ class SpellResources internal constructor(
     private fun neighboursFor(language: String): KeyNeighbours {
         val repo = layouts ?: return KeyNeighbours.NONE
         synchronized(keysLock) {
+            val version = io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore.version
+            if (version != keysVersion) {
+                // a layout of the user's own was saved or deleted: its keys are read again
+                keysVersion = version
+                keys.clear()
+                repo.invalidate()
+            }
             keys[language]?.let { return it }
             val enabled = settings().enabledLayouts
             val id = enabled.firstOrNull { KdicDictionaries.languageOf(it) == language && repo.getOrNull(it)?.isLetterPage == true }
