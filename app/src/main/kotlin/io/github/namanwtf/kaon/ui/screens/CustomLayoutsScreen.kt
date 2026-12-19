@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -108,6 +109,7 @@ private class Note(val text: Int, val args: List<Any> = emptyList())
 @Composable
 fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val load = LocalLoadContext.current
     val store = remember { CustomLayoutStore.of(context) }
@@ -154,7 +156,7 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
             .setType("text/plain")
             .putExtra(Intent.EXTRA_SUBJECT, draft.name)
             .putExtra(Intent.EXTRA_TEXT, LayoutFile.write(draft))
-        runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.ui_cl_share_title))) }
+        runCatching { context.startActivity(Intent.createChooser(send, resources.getString(R.string.ui_cl_share_title))) }
     }
 
     val current = editing
@@ -258,8 +260,8 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
                                     val names = saved.map { it.second.name }.toSet()
                                     val name = newName(
                                         SpaceBarText.languageOf(name), names,
-                                        { lang -> context.getString(R.string.ui_cl_default_name, lang) },
-                                        { lang, n -> context.getString(R.string.ui_cl_default_name_n, lang, n) },
+                                        { lang -> resources.getString(R.string.ui_cl_default_name, lang) },
+                                        { lang, n -> resources.getString(R.string.ui_cl_default_name_n, lang, n) },
                                     )
                                     val draft = runCatching { LayoutDraft.copyOf(id, text, name) }.getOrNull() ?: return@clickable
                                     note = null
