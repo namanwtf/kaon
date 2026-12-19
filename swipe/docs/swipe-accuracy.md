@@ -736,3 +736,86 @@ English is the likeliest language of the sentence. Off, the
 keyboard is exactly 0.1.30: `PairsOffGoldenTest` compares the text, the bar and what is learned after each of 2116 steps of
 typed and swiped sentences (careful auto-correct, the "its" rule off, several languages at once included) with what the code
 of tag v0.1.30 gave.
+
+## Where swipe still loses (after 0.1.33)
+
+Measured by `SwipeFailureLab` (swipe module tests, run by hand: `KAON_SWIPE_FAIL=report`), which decodes every stroke once
+with the encoder and reruns the beam, the shape check, the context and the pairs on the same emissions for each variant, and
+sorts every swipe into categories: word length, doubled letter, repeated key, a path over other keys, a start or end on an
+edge key, apostrophe, capitalised, not in the dictionary, a sloppy start or end (more than half a key from the key), fast
+strokes and a loop drawn for a doubled letter. "v0.1.33" in the lab is checked against `SwipeEngine.decode` on 300 strokes.
+
+**A more human-like generator.** `HumanSwipes` (tests) draws strokes the way people's FUTO swipe-1 strokes look; the old
+`SyntheticSwipes` is kept as it was, so earlier numbers stay comparable. Per stroke: a hand offset (0.12 key, 0.08 row lower),
+a start and an end off the key (sd 0.27 / 0.28 key, an overshoot of 0.18 ± 0.12 key past the last key), corners cut through
+the middle keys (sd 0.20 key) and smoothed along the path, segment times of 15 ms plus the distance at about 15 keys a second
+(a quarter of the strokes 1.8 times faster) with a minimum-jerk speed profile, a dwell at the corners, 60 to 120 Hz sampling, a
+quarter of doubled letters drawn as a small loop and 2 % of points dropped. Calibrated against the FUTO validation strokes
+(`KAON_SWIPE_FAIL=calib`):
+
+| strokes | start dx sd (keys) | start dy sd (rows) | end past the last key, median | end across sd | ms per key p25 / p50 / p75 | drawn / ideal length |
+|---|---|---|---|---|---|---|
+| `SyntheticSwipes`, standard | 0.18 | 0.12 | -0.01 | 0.14 | 240 / 298 / 375 | 0.93 |
+| `SyntheticSwipes`, sloppy | 0.30 | 0.20 | -0.01 | 0.24 | 285 / 359 / 461 | 1.11 |
+| `HumanSwipes` | 0.30 | 0.20 | 0.16 | 0.27 | 127 / 181 / 246 | 0.96 |
+| people (FUTO validation) | 0.29 | 0.16 | 0.16 | 0.31 | 136 / 177 / 237 | 1.06 |
+
+**Top-1 / top-3 of 0.1.33**, every set (English unless named; bundled model, sentence context where the set has sentences):
+
+| set | swipes | all | 1-2 letters | 3 letters | doubled letter | sloppy start/end | apostrophe | capitalised | fast |
+|---|---|---|---|---|---|---|---|---|---|
+| synthetic, standard | 10 000 | 88.9 / 97.6 | 74.4 / 92.5 | 71.5 / 94.5 | 85.8 / 97.1 | 79.1 / 97.0 | 63.2 / 98.3 | 93.2 / 98.4 | - |
+| synthetic, sloppy | 10 000 | 88.1 / 97.6 | 71.9 / 93.0 | 65.8 / 91.1 | 85.1 / 96.9 | 84.6 / 96.7 | 59.0 / 96.6 | 91.8 / 97.9 | - |
+| human-like | 10 000 | 87.8 / 97.3 | 63.8 / 90.5 | 66.4 / 90.9 | 84.8 / 97.1 | 85.2 / 96.0 | 58.1 / 96.6 | 92.2 / 98.2 | 60.7 / 84.3 |
+| sentences, synthetic | 5 553 | 93.6 / 97.7 | 96.5 / 97.0 | 95.7 / 99.7 | 85.6 / 96.1 | 90.4 / 95.6 | 78.0 / 94.5 | 91.1 / 94.0 | - |
+| sentences, human-like | 5 553 | 91.6 / 97.3 | 92.9 / 96.4 | 93.9 / 99.0 | 84.6 / 95.9 | 89.1 / 96.5 | 70.3 / 96.7 | 87.2 / 93.7 | 69.0 / 77.9 |
+| words of the pairs sentences | 2 810 | 65.8 / 96.8 | 24.3 / 86.4 | 69.8 / 100 | 69.2 / 98.0 | 57.2 / 90.7 | 50.6 / 96.2 | 64.7 / 97.5 | 52.7 / 92.3 |
+| Hinglish, human-like | 2 000 | 79.6 / 94.8 | 73.5 / 89.7 | 67.9 / 92.5 | 57.2 / 93.1 | 76.8 / 93.5 | - | - | 47.6 / 76.2 |
+| Hinglish-English messages | 1 376 | 86.6 / 95.6 | 83.1 / 94.7 | 87.8 / 98.1 | 81.2 / 95.6 | 81.6 / 95.0 | - | - | 75.9 / 86.2 |
+| English-Spanish messages | 753 | 72.1 / 78.5 | 89.2 / 96.4 | 79.8 / 89.6 | 70.3 / 81.1 | 67.5 / 77.4 | - | - | 61.9 / 66.7 |
+| people, FUTO validation | 16 653 | 89.9 / 93.8 | 90.6 / 92.2 | 94.5 / 98.9 | 82.7 / 88.9 | 88.1 / 94.1 | - | 79.5 / 84.8 | 34.3 / 34.3 |
+| people, FUTO test | 16 719 | 89.7 / 94.0 | 89.3 / 90.9 | 95.3 / 99.0 | 82.2 / 90.5 | 88.0 / 94.5 | - | 79.7 / 85.0 | 69.0 / 71.4 |
+
+("fast": under 55 ms a key; FUTO's "capitalised" includes names that are not in the dictionary.) The decode after the encoder
+takes 0.54 to 0.72 ms at the median and 0.73 to 0.92 ms at p95 on the build machine's CPU, the encoder 1.0 / 1.2 ms; the
+English lexicon takes 2.63 MB (60 035 words).
+
+What the misses are, on people's strokes (FUTO validation, 10.1 % of the swipes): a word not in the dictionary 3.5 %
+(names: "Brahmas", "Wallstreet"), a key more or fewer in the middle 1.9 % ("county" / "country", "Our" / "or"), a stroke too
+short to decode 1.3 % (nearly all the one-letter "a", a tap in practice), another last key 0.7 %, the same keys 0.6 % (partly
+the data set's apostrophes taken out: "hes" for "he's"), and the rest. The word wanted is among the 12 candidates the rules
+look at for 94.6 % of the swipes, 99.4 % of those that can be decoded and are in the dictionary: what is lost is the ranking
+between words of nearly the same keys, not the search. On the pairs sentences "We're" read as "were" is a fifth of the misses
+(mostly at a sentence's start, where no rule speaks), then "I'd" / "if" / "is" and "well" / "el". English-Spanish loses a
+fifth of its words because they are not in the English dictionary (swipe reads one language's words).
+
+**Tried on people's strokes and left out** (FUTO validation, swipes fixed / broken against 0.1.33; all within noise): a
+context prior capped at 1.5 instead of 1.0 (10 / 3), the same with a pool of 20 (11 / 119), a length weight of 3.5 instead of
+4 (27 / 23; it helps the synthetic sets only, which visit each key once), a shape weight of 2.5 instead of 3 (34 / 23), and a
+penalty for a stroke whose duration does not fit the word's number of keys, at three weights (5 / 6, 11 / 12, 24 / 28). The
+scoring is saturated on real strokes; nothing of it changed.
+
+### The word after a swiped pair word (after 0.1.33)
+
+The three wrong sentences left by the pairs ("don't think ill of me", "do you think hell exists", "a lose-lose situation")
+need the word after, which a swipe does not have when it goes in. *Let the next word fix a swiped pair* (`pairs_word_after`,
+on) acts when it comes: a swiped word the pairs rule changed goes back to the decoder's word when the next word rules the
+change out, a contraction before a word that never follows one (the spell checker's list, `SentenceCheck.contractionRuledOutBy`:
+"of", "is", "exists", "yeah" after "he'll", an -ing word after a will contraction...) or the same word again after a hyphen.
+Only the rule's own change is undone: a word the user swapped on the strip or typed is never touched, nor a word the decoder
+itself put first. `PairsSwipeBench`, the same strokes, with the word written after as the next word:
+
+| set | swipes of pair words | top-1, pairs alone / with the word after | fixed / broken | human-like strokes, pairs alone / with the word after |
+|---|---|---|---|---|
+| hand-written, tune | 1 160 | 64.9 / 64.9 % | 0 / 0 | 60.2 / 60.2 % (580) |
+| hand-written, test | 1 150 | 70.6 / 70.6 % | 0 / 0 | 63.0 / 63.0 % (575) |
+| right sentences added after the reviews | 410 | 64.9 / 69.8 % | 20 / 0 | 52.7 / 57.6 % (205) |
+| repository corpora | 2 680 | 87.5 / 87.5 % | 0 / 0 | 76.9 / 76.9 % (1 340) |
+
+So the review set is now above 0.1.30 (65.9 %), and every swipe the pairs broke there is fixed, nothing else moves. The rule
+reads two short word lists when a word goes in, nothing when there is no swiped pair word before it: no decode time. Off,
+the keyboard is exactly 0.1.33: `WordAfterOffGoldenTest` compares the text, the bar and what is learned after each of 8 146
+steps (a pair word swiped after twelve beginnings and followed by eighteen kinds of next word, careful auto-correct and several
+languages at once included) with what the code of v0.1.33 gave; on, every step that differs differs only by a pair word put
+back.
+

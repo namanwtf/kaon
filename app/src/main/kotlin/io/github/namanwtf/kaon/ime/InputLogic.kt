@@ -142,6 +142,14 @@ class InputLogic(
         var pairsBySentence = false
 
         /**
+         * "Let the next word fix a swiped pair" (`KaonPrefs.Keys.PAIRS_WORD_AFTER`), with [pairsBySentence]: a swiped word that
+         * rule changed ("ill" put in as "I'll" after "think") goes back to the word as swiped when the word right after rules
+         * the change out ("think I'll of me" becomes "think ill of me", "a loose-lose" becomes "a lose-lose";
+         * [io.github.namanwtf.kaon.prediction.ContextPairs.plainMeantBefore]). Off gives the behaviour of 0.1.33.
+         */
+        var pairsWordAfter = false
+
+        /**
          * "Light grammar fixes" (`KaonPrefs.Keys.LIGHT_GRAMMAR`): on an English layout "alot" becomes "a lot" on space, and an
          * "of" typed after "should", "could", "would" has "have" offered first. Off gives the behaviour of 0.1.30.
          */
@@ -169,6 +177,13 @@ class InputLogic(
 
     /** Where the typing stats are counted (totals only, see [TypingStats]); null = not counted. Only reached through [counter]. */
     var stats: TypingStats? = null
+
+    /**
+     * Told what becomes of each swiped word, for "Record my swipes to improve swipe typing" ([io.github.namanwtf.kaon.ime.swipe.SwipeRecorder]);
+     * null = nobody is told (before the first unlock, and in the tests that do not record). Every call says whether the field
+     * may be recorded at all ([swipeRecordable]); the recorder keeps nothing where it may not.
+     */
+    var swipeOutcomes: io.github.namanwtf.kaon.ime.swipe.SwipeOutcomes? = null
 
     /** Learned email addresses, phone numbers and postal addresses: learned and offered in matching fields ([PersonalChips]); null = none. */
     var personal: PersonalChips? = null
@@ -225,13 +240,24 @@ class InputLogic(
 
     private var swipeCommit: SwipeCommit? = null
 
+    /**
+     * The swiped word "Fix it's/its-like pairs by the sentence" changed ([fixed], from the decoder's [plain]), while the word
+     * after it can still put [plain] back ([Config.pairsWordAfter], [revertPairBefore]). Forgotten when the swipe is taken
+     * back or swapped on the strip, and once the word after is in.
+     */
+    private class PairBack(val fixed: String, val plain: String)
+    private var pairBack: PairBack? = null
+
     /** [swipeCommit]; a commit replaced or dropped here leaves its word in the text as it is ([swipeKept]). */
     private var lastSwipe: SwipeCommit?
         get() = swipeCommit
         set(v) {
             val old = swipeCommit
             swipeCommit = v
-            if (old != null && old !== v) swipeKept(old)
+            if (old != null && old !== v) {
+                swipeKept(old)
+                swipeOutcomes?.swipeKept()
+            }
         }
 
     /** The swipe [sw] is over and its word stays: the fix the user took back on the strip is remembered as undone. */
@@ -243,7 +269,45 @@ class InputLogic(
 
     /** Forgets the last swipe without counting its word as kept: the word is being deleted or swapped. */
     private fun dropSwipe() {
+        if (swipeCommit != null) swipeOutcomes?.swipeDropped()
         swipeCommit = null
+        pairBack = null
+    }
+
+    /**
+     * "Let the next word fix a swiped pair": [next] has just gone into the text (followed by [tail], the space a swipe puts),
+     * right after the swiped word [pairBack] holds, joined by a space or a hyphen; if [next] says the word as swiped was meant
+     * ([io.github.namanwtf.kaon.prediction.ContextPairs.plainMeantBefore]) that word is put back, and what the swipe taught is
+     * taken back as for a swap on the strip. Returns true if it did. [pairBack] is used up either way.
+     */
+    private fun revertPairBefore(ed: TextEditor, next: String, tail: String): Boolean {
+        val pb = pairBack ?: return false
+        pairBack = null
+        if (!config.pairsWordAfter || !config.pairsBySentence || next.isEmpty()) return false
+        for (sep in listOf(" ", "-")) {
+            val seg = pb.fixed + sep + next + tail
+            val text = ed.textBefore(seg.length + 1).toString()
+            if (!text.endsWith(seg)) continue
+            // the swiped word stands alone: nothing of another word right before it
+            if (text.length > seg.length && TextUtil.isWordCodePoint(text.codePointAt(0), false)) return false
+            if (!io.github.namanwtf.kaon.prediction.ContextPairs.plainMeantBefore(pb.fixed, pb.plain, next, hyphen = sep == "-")) return false
+            val plain = if (pb.fixed.first().isUpperCase() && !pb.fixed.startsWith("I'") && !pb.fixed.startsWith("I’")) {
+                pb.plain.replaceFirstChar { it.uppercaseChar() }
+            } else {
+                pb.plain
+            }
+            val previous = if (learns) learnedPrevious(ed.textBefore(WORD_LOOKBACK), seg.length) else null
+            ed.deleteSurroundingText(seg.length, 0)
+            ed.commitText(plain + sep + next + tail)
+            if (learns) {
+                provider.onSwipeWordReplaced(pb.fixed, previous, languageId) // what the swipe taught was not meant
+                provider.onSwipeWordCommitted(plain, previous, languageId)
+            }
+            previousWordsCache = null
+            contextWords = null
+            return true
+        }
+        return false
     }
 
     /** The text of the last dictation (with the spaces added around it), while backspace can still remove it in one step. */
@@ -407,6 +471,16 @@ class InputLogic(
     private val ownCorrections: Boolean
         get() = config.learnCorrections && profile.composing && !profile.isPassword && PersonalField.of(profile.inputType) == PersonalField.TEXT
 
+    /**
+     * A swipe here may be recorded by "Record my swipes to improve swipe typing": where the keyboard may learn ([learns]: not
+     * incognito, not a field that asks for no suggestions or no personalised learning), whole words, never a password field,
+     * only plain text (never an email, phone, web address, postal address or person-name field: [PersonalField.TEXT]), and not
+     * on "Hindi (Latin to Devanagari)", whose words are not the letters swiped.
+     */
+    private val swipeRecordable: Boolean
+        get() = learns && profile.composing && !profile.isPassword && PersonalField.of(profile.inputType) == PersonalField.TEXT &&
+            !Transliteration.isLayout(languageId)
+
     /** [stats], but only where words may be counted: where [learns], the keyboard handles whole words ([InputProfile.composing]), and never in a password field. */
     private val counter: TypingStats? get() = if (learns && profile.composing && !profile.isPassword) stats else null
 
@@ -460,6 +534,8 @@ class InputLogic(
         candidates = emptyList()
         lastAutoCorrect = null
         lastSwipe = null
+        pairBack = null
+        swipeOutcomes?.fieldEnded() // a swipe taken back and not typed again is not recorded
         lastDictation = null
         lastWordDeletion = null
         rejectedWord = null
@@ -738,10 +814,13 @@ class InputLogic(
     /** Backspace right after a swiped word removes the word and its space. */
     private fun undoSwipe(ed: TextEditor): Boolean {
         val sw = lastSwipe ?: return false
+        val tail = sw.word + " "
+        val there = ed.textBefore(tail.length).toString() == tail
+        // the recorder waits for the word typed or swiped in its place (told before the swipe is forgotten)
+        if (there) swipeOutcomes?.swipeUndone()
         dropSwipe()
         lastDictation = null
-        val tail = sw.word + " "
-        if (ed.textBefore(tail.length).toString() != tail) return false
+        if (!there) return false
         ed.deleteSurroundingText(tail.length, 0)
         counter?.swipeUndone(sw.word)
         return true
@@ -892,11 +971,15 @@ class InputLogic(
             val shown = if (fixing) swipeApostrophes(wide, before, paired) else paired
             val word = shown.first()
             ed.commitText("$word ")
+            // "Let the next word fix a swiped pair": this word may put the swiped word before it back, and may itself be put back
+            val learnPrevious = if (revertPairBefore(ed, word, " ")) learnedPrevious(ed.textBefore(WORD_LOOKBACK), word.length + 1) else previous
+            pairBack = if (config.pairsWordAfter && word == paired.first() && word != swipedBest) PairBack(word, swipedBest) else null
             lastSwipe = SwipeCommit(word, fix = if (word != swipedBest) SwipeFix(swipedBest, word) else null)
+            swipeOutcomes?.swipeCommitted(word, swipeRecordable)
             spaceAutoInserted = true
             pendingSpaceAfter = null
             lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
-            if (learns) provider.onSwipeWordCommitted(word, previous, languageId)
+            if (learns) provider.onSwipeWordCommitted(word, learnPrevious, languageId)
             counter?.wordSwiped(word)
             candidates = shown.take(SLOTS).mapIndexed { i, w ->
                 Candidate(w, if (i == 0) CandidateKind.TYPED else CandidateKind.CORRECTION)
@@ -999,6 +1082,7 @@ class InputLogic(
             lastDictation = null
             return false
         }
+        pairBack = null // the user chose the word: the word after does not change it
         ed.batch {
             ed.deleteSurroundingText(tail.length, 0)
             ed.commitText(cand.text + " ")
@@ -1007,6 +1091,7 @@ class InputLogic(
             // and picking the word as swiped over the fix waits for the swipe to be over ([swipeKept])
             val fix = sw.fix
             swipeCommit = SwipeCommit(cand.text, fix, rejectIn = languageId.takeIf { fix != null && cand.text == fix.plain && learns })
+            swipeOutcomes?.swipeSwapped(cand.text)
             spaceAutoInserted = true
             lastSpaceAt = NEVER
             if (learns) {
@@ -1683,6 +1768,7 @@ class InputLogic(
         handFixes.finished(text)
         // choosing the word exactly as it was typed is still a typed word, not a suggestion
         if (sameAsTyped) counter?.wordTapped(text, corrected = false) else counter?.wordChosen(text, typedChars, byFlick = !picked)
+        swipeOutcomes?.wordFinished(text, swipeRecordable)
     }
 
     /**
@@ -2122,10 +2208,12 @@ class InputLogic(
             val loneI = (separator == "." || separator == ")") && typed.codePointCount(0, typed.length) == 1 && fix?.text.equals(typed, ignoreCase = true)
             if (fix != null && fix.text != typed && !loneI) out = fix.text
         }
-        val previous = learnedPrevious(ed.textBefore(WORD_LOOKBACK), typed.length)
+        var previous = learnedPrevious(ed.textBefore(WORD_LOOKBACK), typed.length)
         replaceComposing()
         if (learns) listener.onWordFinished(typed, asTyped = out == typed, known = out == typed && provider.knowsWord(typed, languageId))
         ed.commitText(out)
+        // "Let the next word fix a swiped pair": the word typed right after a swiped pair word may put the word as swiped back
+        if (pairBack != null && revertPairBefore(ed, out, "")) previous = learnedPrevious(ed.textBefore(WORD_LOOKBACK), out.length)
         val conversion = out != typed && Transliteration.isLatinWord(typed) && Transliteration.language(languageId).let { it != null && Transliteration.isNative(out, it) }
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator, conversion = conversion) else null
         rejectedWord = null
@@ -2143,6 +2231,7 @@ class InputLogic(
             if (completion != null && out == completion && out != typed) counter?.wordChosen(out, typed.codePointCount(0, typed.length), byFlick = false)
             else counter?.wordTapped(out, corrected = out != typed && !conversion)
         }
+        swipeOutcomes?.wordFinished(out, swipeRecordable && !composingFragment)
         if (composingFragment || composingGlued) handFixes.forget() else handFixes.finished(out)
         composingGlued = false
         composingBeforeWord = false

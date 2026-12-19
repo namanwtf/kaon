@@ -1,0 +1,175 @@
+package io.github.namanwtf.kaon.ime.swipe
+
+import android.content.Context
+import io.github.namanwtf.kaon.directboot.AppStorage
+import io.github.namanwtf.kaon.swipe.SwipeRecord
+import io.github.namanwtf.kaon.swipe.SwipeRecords
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.Executor
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+
+/**
+ * Where "Record my swipes to improve swipe typing" keeps the swipes: two files of [SwipeRecords] lines in the app's private
+ * no-backup folder (`no_backup/swipes/`, credential-encrypted: never before the first unlock, never in a backup or a device
+ * transfer, gone when the app is uninstalled or its data cleared).
+ *
+ * Capped at about the last [MAX_SWIPES] swipes and [MAX_BYTES]: new swipes go to the newer file; when it holds half of either
+ * limit the older file is deleted and the newer one becomes the older one. So between half and all of the limit is kept, the
+ * newest always, and a write is one append (no file is rewritten).
+ *
+ * Writes run on [executor] (one low-priority thread that ends when idle), never on the keyboard's main thread. The settings
+ * screen asks [summary], [exportTo] and [clear] from a background thread. One instance per process ([get]).
+ */
+class SwipeRecordStore(
+    private val dir: () -> File,
+    private val executor: Executor = writer(),
+    private val maxSwipes: Int = MAX_SWIPES,
+    private val maxBytes: Long = MAX_BYTES,
+) {
+    private val lock = Any()
+    private var newerCount = -1
+    private var olderCount = 0
+
+    /** How many swipes are kept and how many bytes they take. */
+    data class Summary(val swipes: Int, val bytes: Long)
+
+    private fun newer(d: File = dir()) = File(d, NEWER)
+    private fun older(d: File = dir()) = File(d, OLDER)
+
+    /** Keeps [record] (in the background). */
+    fun add(record: SwipeRecord) {
+        val line = SwipeRecords.encode(record)
+        try {
+            executor.execute { addNow(line) }
+        } catch (_: RejectedExecutionException) {
+            // shutting down: this one swipe is not kept
+        }
+    }
+
+    private fun addNow(line: String) = synchronized(lock) {
+        try {
+            val d = dir()
+            if (!d.isDirectory && !d.mkdirs()) return@synchronized
+            counted(d)
+            val bytes = line.toByteArray(Charsets.UTF_8)
+            val n = newer(d)
+            if (newerCount >= maxSwipes / 2 || n.length() + bytes.size + 1 > maxBytes / 2) {
+                val o = older(d)
+                o.delete()
+                if (n.exists() && !n.renameTo(o)) n.delete()
+                olderCount = if (o.exists()) newerCount else 0
+                newerCount = 0
+            }
+            n.appendBytes(bytes + '\n'.code.toByte())
+            newerCount++
+        } catch (_: IOException) {
+            newerCount = -1 // counted again next time
+        } catch (_: SecurityException) {
+            newerCount = -1
+        }
+    }
+
+    /** Reads how many lines each file has, once. */
+    private fun counted(d: File) {
+        if (newerCount >= 0) return
+        newerCount = lines(newer(d))
+        olderCount = lines(older(d))
+    }
+
+    private fun lines(f: File): Int {
+        if (!f.isFile) return 0
+        var n = 0
+        f.inputStream().buffered().use { input ->
+            val buf = ByteArray(8192)
+            while (true) {
+                val r = input.read(buf)
+                if (r < 0) break
+                for (i in 0 until r) if (buf[i] == '\n'.code.toByte()) n++
+            }
+        }
+        return n
+    }
+
+    /** How many swipes are kept now (reads the files the first time; not on the main thread). */
+    fun summary(): Summary = synchronized(lock) {
+        try {
+            val d = dir()
+            counted(d)
+            Summary(newerCount + olderCount, newer(d).length() + older(d).length())
+        } catch (_: IOException) {
+            Summary(0, 0)
+        }
+    }
+
+    /**
+     * Writes every kept swipe, oldest first, to [out] as one file of the documented format (the header line, then one line per
+     * swipe). Returns how many swipes it holds. Not on the main thread.
+     */
+    fun exportTo(out: File): Int = synchronized(lock) {
+        val d = dir()
+        out.parentFile?.mkdirs()
+        out.outputStream().buffered().use { o ->
+            o.write((SwipeRecords.HEADER + "\n").toByteArray(Charsets.UTF_8))
+            for (f in listOf(older(d), newer(d))) {
+                if (!f.isFile) continue
+                f.inputStream().buffered().use { it.copyTo(o) }
+            }
+        }
+        counted(d)
+        newerCount + olderCount
+    }
+
+    /** Deletes every kept swipe (and a file made for sharing). Not on the main thread. */
+    fun clear(context: Context? = null) = synchronized(lock) {
+        val d = dir()
+        newer(d).delete()
+        older(d).delete()
+        newerCount = 0
+        olderCount = 0
+        context?.let { exportFile(it).delete() }
+    }
+
+    companion object {
+        /** About how many swipes are kept at most (the newest). */
+        const val MAX_SWIPES = 2000
+
+        /** About how many bytes they may take at most. */
+        const val MAX_BYTES = 4L * 1024 * 1024
+
+        const val FOLDER = "swipes"
+        private const val NEWER = "swipes-new.jsonl"
+        private const val OLDER = "swipes-old.jsonl"
+
+        /** The folder of the file made for sharing, under the cache folder (the only folder the share provider serves). */
+        const val EXPORT_FOLDER = "swipe-export"
+
+        /** The name of the shared file. */
+        const val EXPORT_NAME = "kaon-swipes.jsonl"
+
+        /** The file [exportTo] writes for the share sheet: replaced at each share, deleted with [clear]. */
+        fun exportFile(context: Context): File = File(File(AppStorage.cacheDir(context), EXPORT_FOLDER), EXPORT_NAME)
+
+        @Volatile
+        private var shared: SwipeRecordStore? = null
+
+        /** The store of this process. Opens nothing until it is used (and nothing before the first unlock: see [AppStorage]). */
+        fun get(context: Context): SwipeRecordStore = shared ?: synchronized(this) {
+            shared ?: run {
+                val app = context.applicationContext ?: context
+                SwipeRecordStore({ File(AppStorage.noBackupFilesDir(app), FOLDER) }).also { shared = it }
+            }
+        }
+
+        /** One daemon thread at the lowest priority, started for a write and ended a few seconds after the last one. */
+        fun writer(): Executor = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { r ->
+            Thread(r, "kaon-swipe-record").apply {
+                isDaemon = true
+                priority = Thread.MIN_PRIORITY
+            }
+        }
+    }
+}

@@ -30,8 +30,10 @@ Checks, per APK:
     receivers (boot or otherwise), no providers, no other services, and no foreground-service types;
   * for the keyboard, the manifest declares exactly: the input method service, the spell checker service (guarded by
     BIND_TEXT_SERVICE), the settings activity, voice typing's setup activity (which must not be exported), androidx start-up's
-    provider (with the profile installer as its only initializer) and the profile install receiver, and nothing else (--debug adds the debug-only test and tooling
-    activities of the debug build); no component of either APK has a foreground-service type;
+    provider (with the profile installer as its only initializer), the profile install receiver, and the file provider that
+    hands recorded swipes to the share sheet on the user's tap (which must not be exported and must grant access per share
+    only: docs/GESTURES.md, "Recorded swipes"), and nothing else (--debug adds the debug-only test and tooling activities of
+    the debug build); no component of either APK has a foreground-service type;
   * only the keyboard's input method service is android:directBootAware (it runs before the first unlock after a restart,
     with nothing of the app's credential-encrypted storage, see docs/PRIVACY.md), and the application sets neither
     directBootAware nor defaultToDeviceProtectedStorage;
@@ -97,10 +99,13 @@ KEYBOARD_SPELL_CHECKER = ".spell.KaonSpellCheckerService"
 SPELL_CHECKER_PERMISSION = "android.permission.BIND_TEXT_SERVICE"
 # Offline translation's engine (docs/TRANSLATE.md): a bound service in its own process, allowed, not required, never exported.
 KEYBOARD_TRANSLATION = ".translation.TranslationService"
+# "Record my swipes to improve swipe typing" (docs/GESTURES.md, "Recorded swipes"): a FileProvider that serves only the file
+# made when the user taps Share, to the app picked in the share sheet, for that share (grantUriPermissions). Never exported.
+KEYBOARD_SWIPE_EXPORT = ".ime.swipe.SwipeExportProvider"
 KEYBOARD_COMPONENTS = {
     "service": (KEYBOARD_IME, KEYBOARD_SPELL_CHECKER, KEYBOARD_TRANSLATION),
     "activity": (".ui.SettingsActivity", ".ui.VoiceSetupActivity"),
-    "provider": ("androidx.startup.InitializationProvider",),
+    "provider": ("androidx.startup.InitializationProvider", KEYBOARD_SWIPE_EXPORT),
     "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
 }
 # What a keyboard APK cannot work without: the input method service and the settings screen that enables it. The start-up
@@ -110,7 +115,7 @@ KEYBOARD_REQUIRED_COMPONENTS = {
     "activity": (".ui.SettingsActivity",),
 }
 # Components of the keyboard that only Kaon itself may start.
-KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION)
+KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION, KEYBOARD_SWIPE_EXPORT)
 # Added by the debug build only (--debug): the bare editor of the emulator tests, Compose's preview host and the
 # empty activity of ui-test-manifest.
 KEYBOARD_DEBUG_COMPONENTS = {
@@ -240,6 +245,8 @@ def keyboard_problems(components, debug=False):
             problems.append(f"{kind} must not be exported: {name}")
         if kind == "service" and name.endswith(KEYBOARD_SPELL_CHECKER) and attrs.get("permission", "").strip('"') != SPELL_CHECKER_PERMISSION:
             problems.append(f"the spell checker must be guarded by {SPELL_CHECKER_PERMISSION}: {name}")
+        if kind == "provider" and name.endswith(KEYBOARD_SWIPE_EXPORT) and not _is_true(attrs.get("grantUriPermissions", "false")):
+            problems.append(f"the swipe export provider must grant access per share (grantUriPermissions): {name}")
     return problems
 
 
@@ -268,12 +275,14 @@ def _indent(line):
 
 
 def parse_application(xmltree):
-    """Returns (android attributes of <application>, android:name of every <meta-data> of the <provider> elements)
-    from the text of `aapt2 dump xmltree --file AndroidManifest.xml`."""
+    """Returns (android attributes of <application>, android:name of every <meta-data> of androidx start-up's provider, which
+    are its initializers) from the text of `aapt2 dump xmltree --file AndroidManifest.xml`. Another provider's meta-data (the
+    swipe export provider's FILE_PROVIDER_PATHS) is not an initializer."""
     attrs = {}
     initializers = []
-    section = None  # "application" | "provider-meta" | None
+    section = None  # "application" | "provider" | "provider-meta" | None
     in_provider = None  # indentation of the provider element
+    provider_name = None
     for line in xmltree.splitlines():
         m = re.match(r"^(\s*)E: (\S+)", line)
         if m:
@@ -283,9 +292,10 @@ def parse_application(xmltree):
             if tag == "application":
                 section = "application"
             elif tag == "provider":
-                section, in_provider = None, indent
+                section, in_provider, provider_name = "provider", indent, None
             elif tag == "meta-data" and in_provider is not None and indent > in_provider:
-                section = "provider-meta"
+                # aapt2 prints a provider's attributes before its children: its name is known here
+                section = "provider-meta" if provider_name is None or provider_name.endswith("InitializationProvider") else None
             else:
                 section = None
             continue
@@ -297,6 +307,8 @@ def parse_application(xmltree):
         value = q.group(1) if q else value
         if section == "application":
             attrs[a.group(1)] = value
+        elif section == "provider" and a.group(1) == "name":
+            provider_name = value
         elif section == "provider-meta" and a.group(1) == "name":
             initializers.append(value)
     return attrs, initializers

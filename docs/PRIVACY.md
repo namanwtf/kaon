@@ -22,7 +22,17 @@ is kept, how it is encrypted, and what that does and does not protect against.
 | The language of each app (*Remember the language for each app*, off by default): an app's package name and a layout id, at most 200 apps | `shared_prefs/kaon_app_languages.xml` | plain, holds no typed text (below) |
 | The language you chose last and the one the keyboard opened by itself for an app: two layout ids, so that the copy below keeps your own choice | `shared_prefs/kaon_layout_chosen.xml` | plain, holds no typed text, written only after an unlock |
 | A copy of the look, layout and key feel settings only, for the keyboard before the first unlock after a restart (*Work before first unlock after a restart*, on by default) | device-protected storage: `/data/user_de/<user>/<package>/shared_prefs/kaon_before_unlock.xml` | plain, holds no typed text (see [Before the first unlock after a restart](#before-the-first-unlock-after-a-restart)) |
+| Recorded swipes (*Record my swipes to improve swipe typing*, off by default): each swipe's stroke, the letter keys and the word you kept, about the last 2000 (at most about 4 MB) | `no_backup/swipes/swipes-new.jsonl`, `swipes-old.jsonl`; while you share them, one copy in `cache/swipe-export/` | plain, never backed up, never in password, incognito, no-learning or personal-detail fields (below) |
 | Downloaded on your tap, public files: language packs (dictionary, Latin-letters table, emoji names of a language added after 0.1.30), translation models, the translation engine, voice typing's speech model | `no_backup/langpacks/`, `no_backup/translate/` (the engine in `no_backup/translate/engine/`), voice's model folder | plain (public files, each checked against the SHA-256 in the app), never backed up; listed with Delete in Settings, Updates, *What's downloaded* |
+
+**Recorded swipes** (*Record my swipes to improve swipe typing*, Settings, Gestures and swipe; off by default, see
+[GESTURES.md](GESTURES.md#recorded-swipes)) are single swiped words with the shape of the swipe: the points of the stroke, the
+letter keys, the first words the keyboard offered and the word you kept. Never the text around them, the app or the time.
+Nothing is recorded while the switch is off, over the lock screen, before the first unlock after a restart, or in password, incognito, "Never
+learn", no-suggestion, email, web address, phone, postal address or name fields. They are not sent anywhere: *Share recorded
+swipes* hands one file to the app you pick in Android's share sheet, only when you tap it, and only that app can read it, for
+that share. *Delete recorded swipes* (under the switch) and *Clear learned words* delete them. They are kept plain in the app's
+private storage (Android's file-based encryption protects it while the phone is locked), not sealed like the learned words.
 
 **How you type** (*Learn how you type*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) is, per keyboard (layout, key arrangement
 and screen width), for each letter key: the average offset of your taps from the key's centre, their spread, and how many

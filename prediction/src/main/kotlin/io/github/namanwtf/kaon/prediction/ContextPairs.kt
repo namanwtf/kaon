@@ -207,6 +207,22 @@ object ContextPairs {
         return out
     }
 
+    /**
+     * "Let the next word fix a swiped pair": true if [next], the word that came right after a swiped word this rule changed
+     * from [plain] to [fixed] ([reorder]), says [plain] was meant after all. Only the word after can tell these apart:
+     *  - a contraction the word after rules out (the spell checker's rule, [SentenceCheck.contractionRuledOutBy]): "think
+     *    I'll of me", "think he'll exists", "maybe she'll scripting";
+     *  - joined by a hyphen ([hyphen]), the same word again: "a loose-lose situation" (a doubled compound).
+     * Nothing else: the rule's word stays.
+     */
+    fun plainMeantBefore(fixed: String, plain: String, next: String, hyphen: Boolean): Boolean {
+        val f = clean(fixed)
+        val p = clean(plain)
+        val pair = pairOf(p) ?: return false
+        if (!pair.swipe || pair.other(p) != f) return false
+        return if (hyphen) clean(next) == p else SentenceCheck.contractionRuledOutBy(f, next)
+    }
+
     /** Lower case, straight apostrophe, without the punctuation that may close a word. */
     fun clean(w: String): String = w.trim().replace('’', '\'').trimEnd('.', ',', '!', '?', ';', ':').lowercase(Locale.ROOT)
 }

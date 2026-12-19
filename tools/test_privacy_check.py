@@ -232,6 +232,33 @@ class KeyboardPolicy(unittest.TestCase):
         self.assertEqual(1, len(problems), problems)
         self.assertIn("x.BootReceiver", problems[0])
 
+    SWIPE_EXPORT = f"""          E: provider (line=70)
+            A: {NS}name(0x01010003)="io.github.namanwtf.kaon.ime.swipe.SwipeExportProvider" (Raw: "x")
+            A: {NS}exported(0x01010010)=false
+            A: {NS}authorities(0x01010018)="io.github.namanwtf.kaon.swipes" (Raw: "x")
+            A: {NS}grantUriPermissions(0x0101001b)=true
+              E: meta-data (line=75)
+                A: {NS}name(0x01010003)="android.support.FILE_PROVIDER_PATHS" (Raw: "x")
+                A: {NS}resource(0x01010025)=@0x7f150004
+"""
+
+    def test_the_swipe_export_provider_is_allowed_and_its_meta_data_is_no_initializer(self):
+        self.assertEqual([], self.problems(keyboard_tree(extra=self.SWIPE_EXPORT)))
+
+    def test_the_swipe_export_provider_must_not_be_exported(self):
+        problems = self.problems(keyboard_tree(extra=self.SWIPE_EXPORT.replace("exported(0x01010010)=false", "exported(0x01010010)=true")))
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("must not be exported", problems[0])
+
+    def test_the_swipe_export_provider_must_grant_per_share(self):
+        problems = self.problems(keyboard_tree(extra=self.SWIPE_EXPORT.replace("grantUriPermissions(0x0101001b)=true", "grantUriPermissions(0x0101001b)=false")))
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("grantUriPermissions", problems[0])
+
+    def test_an_initializer_after_the_swipe_export_provider_is_still_checked(self):
+        tree = keyboard_tree(extra=self.SWIPE_EXPORT, initializers=("androidx.emoji2.text.EmojiCompatInitializer",))
+        self.assertEqual(1, len(self.problems(tree)))
+
     def test_emoji_and_process_lifecycle_initializers_fail(self):
         problems = self.problems(keyboard_tree(initializers=(
             "androidx.emoji2.text.EmojiCompatInitializer",

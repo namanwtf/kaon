@@ -213,9 +213,16 @@ object SentenceCheck {
     }
 
     /** True if [want], a contraction, cannot stand before [next] (the word after, joined by spaces), so the plain word was meant. */
-    private fun nextSaysPlain(want: String, next: Word?): Boolean {
-        if ('\'' !in want || next == null) return false
-        val n = LightGrammar.clean(next.text)
+    private fun nextSaysPlain(want: String, next: Word?): Boolean = next != null && contractionRuledOutBy(want, next.text)
+
+    /**
+     * True if [want], a contraction ("he'll", lower case, straight apostrophe), cannot stand before [next], the word right after
+     * it (joined by spaces): the plain word ("hell") was meant. The spell checker's rule, also used by the keyboard to put back
+     * a swiped word the word after rules out ("Let the next word fix a swiped pair").
+     */
+    fun contractionRuledOutBy(want: String, next: String): Boolean {
+        if ('\'' !in want) return false
+        val n = LightGrammar.clean(next)
         // "we'll going" is never right, "we're going" is: only a will / would contraction is ruled out by an -ing word
         val will = want.endsWith("'ll")
         val willOrWould = will || want.endsWith("'d")

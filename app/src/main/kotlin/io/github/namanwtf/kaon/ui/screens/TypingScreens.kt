@@ -87,6 +87,8 @@ fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () 
             // the other pairs and the light grammar: typed and swiped words and the spell checker alike, so never dimmed
             PrefSwitchRow(model, R.string.ui_pairs_by_sentence, KaonPrefs::pairsBySentence, summary = R.string.ui_pairs_by_sentence_summary)
             RowDivider()
+            PrefSwitchRow(model, R.string.ui_pairs_word_after, KaonPrefs::pairsWordAfter, summary = R.string.ui_pairs_word_after_summary, enabled = model.read { pairsBySentence && swipeTyping })
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_light_grammar, KaonPrefs::lightGrammar, summary = R.string.ui_light_grammar_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_suggestions, KaonPrefs::suggestions, summary = R.string.ui_suggestions_summary)
@@ -255,6 +257,9 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_swipe_short_words, KaonPrefs::swipeShortWords, summary = R.string.ui_swipe_short_words_summary, enabled = model.read { swipeTyping })
             RowDivider()
             PrefSwitchRow(model, R.string.ui_swipe_long_words, KaonPrefs::swipeLongWords, summary = R.string.ui_swipe_long_words_summary, enabled = model.read { swipeTyping })
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_swipe_record, KaonPrefs::swipeRecord, summary = R.string.ui_swipe_record_summary, enabled = model.read { swipeTyping })
+            SwipeRecordRows()
         }
         // Where the neural swipe model is off on this phone (see NeuralGuard) say so plainly, and without alarm.
         val appContext = LocalContext.current.applicationContext

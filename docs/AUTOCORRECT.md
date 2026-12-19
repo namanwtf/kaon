@@ -270,7 +270,9 @@ review, when the five words above could also be asked for plain, 62, 63 and 98).
 think ill of me", "do you think hell exists", "a lose-lose situation" (the spell checker, which sees the word after, leaves
 all three alone). Synthetic swipes of the same sentences (bundled model, sentence context, `PairsSwipeBench`): tune top-1 of
 the pair words 54.1 to 64.9 % (125 swipes fixed, none broken), test 58.3 to 70.6 % (141 / 0), corpora 87.5 % either way;
-review 65.9 to 64.9 % (16 fixed, 20 broken: "think hell exists" and "a lose-lose", 10 draws each). Before the review the
+review 65.9 to 64.9 % (16 fixed, 20 broken: "think hell exists" and "a lose-lose", 10 draws each). After 0.1.33 *Let the next word fix a swiped pair* (`pairs_word_after`, on; off is 0.1.33) puts the decoder's word back
+when the word after rules the rule's change out ("think I'll of me" to "ill", "he'll exists" to "hell", "a loose-lose" to
+"lose-lose"): review 64.9 to 69.8 % (20 fixed, none broken), the other sets unchanged (swipe/docs/swipe-accuracy.md). Before the review the
 numbers were 71.5 % (201 / 0), 76.5 % (209 / 0) and 88.6 % (29 / 0): the difference is the plain words ("was ill", "your
 id"), given up so that a right contraction is never turned into a word. People's strokes (FUTO, Wikipedia-like sentences
 with the apostrophes taken out, so almost no contractions): before the review no swipe changed on the test split (top-1 with

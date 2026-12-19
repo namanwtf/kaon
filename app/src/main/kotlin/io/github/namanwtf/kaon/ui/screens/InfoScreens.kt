@@ -363,6 +363,8 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
                         withContext(Dispatchers.IO) { runCatching { EmojiStore.from(context).clear() } }
                         // and so is the language of each app
                         withContext(Dispatchers.IO) { runCatching { io.github.namanwtf.kaon.ime.AppLanguages.from(context).clear() } }
+                        // and the swipes kept by "Record my swipes to improve swipe typing"
+                        withContext(Dispatchers.IO) { runCatching { io.github.namanwtf.kaon.ime.swipe.SwipeRecordStore.get(context).clear(context) } }
                         message = describe(
                             withContext(Dispatchers.IO) { runCatching { actions.clear() }.getOrElse { DataActionResult.Failed } },
                             R.string.ui_priv_done_clear,

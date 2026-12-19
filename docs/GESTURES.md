@@ -32,6 +32,7 @@ keystroke is swallowed.
 | `swipe_sharper` | on (after 0.1.22) | "Sharper swipe matching": two changes to how a stroke is matched, measured on swipes drawn by people (the FUTO swipe-1 data, docs/BENCHMARK.md) and on every language's synthetic strokes. A doubled letter counts once in the length the decoder rewards, as the finger draws it, so "son" is no longer read as "soon" and Hinglish "kam" no longer as "kaam" just for being one letter longer (`SwipeScoringParams.tunedV4`, `DoubledLength.KEY_VISITS`); and the sentence context (`swipe_context`) may give a likely follower up to 1.0 point instead of 0.5 (`SwipeContextPrior.Params.SHARPER`). Off: strokes are matched exactly as in 0.1.22 (`SwipeEngine.classic`, the context's cap of 0.1.16), checked by `SwipeSharperMatchingTest`. In the swipe typing card, dimmed while swipe typing is off |
 | `swipe_short_words` | on (after 0.1.26) | "Better short words": a stroke shorter than 5 key widths (two-key words and most three-key ones) weighs its shape against the keys' straight path 2 instead of 3 (`ShapeRescoring.SHORT_STROKE`, `SHORT_WEIGHT`), so the encoder and the word's frequency say more there: people's short swipes overshoot the last key and round off, and on the FUTO swipe-1 strokes two-letter words such as "is", "on" and "of" are read right more often (swipe/docs/swipe-accuracy.md, "Short words (after 0.1.26)"). Off: strokes are matched exactly as in 0.1.26 (`SwipeEngine.shortWords`), checked by `SwipeShortWordsTest.offIsExactlyTheMatchingOf0126`. Independent of `swipe_sharper`. In the swipe typing card under "Sharper swipe matching", dimmed while swipe typing is off |
 | `swipe_long_words` | on (after 0.1.27) | "Better long words": when the word the decoder puts first visits 7 keys or more (a doubled letter once), the encoder's part of every candidate's final score counts 1.5 times as much against the length bonus and the word's frequency (`LongWords.LONG_VISITS`, `LONG_CTC_WEIGHT`), so on the FUTO swipe-1 strokes long words, and inflections such as "complaint" / "complaints", are read right more often; short words whose keys lie far apart ("gaye", "apne") are not touched (swipe/docs/swipe-accuracy.md, "Long words (after 0.1.27)"). Off: strokes are matched exactly as in 0.1.27 (`SwipeEngine.longWords`), checked by `SwipeLongWordsTest.offIsExactlyTheMatchingOf0127`. Independent of `swipe_sharper` and `swipe_short_words`. In the swipe typing card under "Better short words", dimmed while swipe typing is off |
+| `swipe_record` | **off** (after 0.1.33) | "Record my swipes to improve swipe typing" (stays on this phone): each swipe's stroke, the letter keys it was drawn on and the word finally kept are written to the app's private storage, capped, never in a private field; Share and Delete under the switch. See [Recorded swipes](#recorded-swipes). Off: nothing is held or written (`SwipeRecordingTest`). In the swipe typing card under "Better long words", dimmed while swipe typing is off |
 | `fix_apostrophes_swipe` | on (after 0.1.25) | "Also for swiped words" (Settings, Typing, under "Fix missing apostrophes", dimmed while that switch or swipe typing is off): a swiped "im", "dont", "thats" goes in as "I'm", "don't", "that's" with the word as swiped next on the strip (a tap keeps it, and that fix is not made again); a swiped "its", "were", "well" stays, with the contraction next on the strip. English, Hinglish and their mix only, by the rules of typed words (docs/AUTOCORRECT.md, "Swiped words"). Backspace right after still takes the whole word back. Off: the swipe's word goes in as in 0.1.25 |
 | `its_by_sentence` | on (after 0.1.28) | "Pick its or it's by the sentence" (Settings, Typing, under "Also for swiped words"): on an English layout, a swiped "it's" goes in as "its" right after a word that takes a noun (a preposition such as "of", "for", "with", or a word the dictionary's word pairs show taking a noun and never a sentence part, such as "changed", "opened"), with "it's" next on the strip; at the start of a sentence, after a comma, after "on", "in" and the other prepositions chat uses in phrasal verbs ("come on it's"), after a conjunction or a chat word ("No it's not") and elsewhere nothing changes, nor where the user's own pairs clearly hold "it's" after that word (docs/AUTOCORRECT.md). Off: the swipe's words go in as in 0.1.28 |
 | `gesture_flick_up` | on | flick up inserts the predicted word |
@@ -344,7 +345,74 @@ at the lift anyway). A tap or a stroke that is not going up is typed on lift as 
 - Swipe left, swipe down, the trackpad and the backspace slide work in every text field (they reveal nothing; in a password
   field the slide goes by character and nothing it deletes is kept for undo). Number and phone pads have no
   letters and no space bar, so none of them apply.
-- Everything is local: no network, no storage beyond the existing learning.
+- Everything is local: no network, no storage beyond the existing learning and, only when the user turns it on, the recorded
+  swipes ([Recorded swipes](#recorded-swipes)), which never include a private field.
+
+## Recorded swipes
+
+*Record my swipes to improve swipe typing* (`swipe_record`, **off** by default; Settings, Gestures and swipe, in the swipe
+typing card) keeps people's own strokes with the word they meant, so that the decoder can be measured and tuned on real swipes
+(`tools/bench/replay_swipes.py`). Nothing leaves the phone unless the user taps Share.
+
+**What one swipe keeps.** The stroke's points (x and y in pixels from the top left of the box of the letter keys, to a tenth
+of a pixel, and milliseconds from the first point), the letter keys (letters, centres in that box from 0 to 1, the box's size
+and a key's width), the layout id (`en_qwerty`), the dictionary language (`en`), the first three words the decoder offered,
+and the word the user kept. Never the text around the word, the app, the time of day or anything else.
+
+**The word kept** (`SwipeRecorder`, told by `InputLogic` through `SwipeOutcomes`):
+
+- the swiped word stays (the next word starts, the field is left): that word, or the word picked on the strip in its place;
+- backspace takes the swiped word back: the next word finished there (typed, picked or swiped) is the word meant, recorded for
+  that stroke and up to three strokes taken back before it at the same place (the misses are what is worth recording);
+- the word is deleted by a gesture or edited, or the field ends after a backspace: nothing is recorded.
+
+**Where it is never recorded.** Password fields (any variation), incognito fields and fields that ask for no personalised
+learning, "Never learn" (Kaon's own incognito), fields that ask for no suggestions, email, web address, phone, postal address
+and person-name fields (anything but plain text: `PersonalField.TEXT`), "Hindi (Latin to Devanagari)" (its words are not the
+letters swiped), while the lock screen is up (a reply typed over it), and before the first unlock after a restart (the
+keyboard then builds no recorder at all, and the store opens nothing: `AppStorage`).
+
+**Storage.** `no_backup/swipes/swipes-new.jsonl` and `swipes-old.jsonl` in the app's private, credential-encrypted storage:
+never in a backup or a device transfer, gone when the app is uninstalled or its data cleared. Kept plain (not sealed by the
+vault like the learned words): the file holds single swiped words without context, and it is written on a background thread
+one line at a time. Capped at about the last 2000 swipes and 4 MB: when the newer file holds half of either limit, the older
+file is deleted and the newer one takes its place (between half and all of the limit is kept, the newest always). The settings
+show how many swipes are kept and their size; *Delete recorded swipes* removes both files (and a file made for sharing), and so
+does *Clear learned words* (Settings, Privacy). Turning the switch off keeps what is stored until it is deleted.
+
+**Share.** *Share recorded swipes* writes one file, `cache/swipe-export/kaon-swipes.jsonl`, and offers it to the app the user
+picks in Android's share sheet, with read access for that share only (`SwipeExportProvider`, a `FileProvider` that is not
+exported and serves nothing but that folder; tools/privacy_check.py holds it to that). The file is replaced at each share and
+deleted with the swipes.
+
+**Format** (`SwipeRecords`, version 1; one JSON object per line, UTF-8). The first line is the header
+`{"format":"kaon-swipes","version":1}`; then one line per swipe, oldest first:
+
+```
+{"layout":"en_qwerty","lang":"en","word":"were","offered":["were","we're","wee"],"keys":"qwertyuiop...","cx":[0.05,...],
+ "cy":[0.1666,...],"box":[1056,470],"kw":105.6,"pts":[158,80.1,0,288.3,85,16,...]}
+```
+
+| Field | Meaning |
+|---|---|
+| `layout` | the keyboard layout id |
+| `lang` | the dictionary the swipe was decoded with |
+| `word` | the word kept (as written in the text, apostrophes and capitals included) |
+| `offered` | the decoder's first words, best first (at most three), before the keyboard reordered them for the strip |
+| `keys` | the letter keys, in the order of `cx` and `cy` |
+| `cx`, `cy` | each key's centre in the box of the letter keys, 0 to 1 across and down (`SwipeLayout`) |
+| `box` | the box's width and height in pixels |
+| `kw` | a letter key's width in pixels |
+| `pts` | x, y, t for each point: pixels from the box's left and top, milliseconds from the first point |
+
+A sample is `tools/bench/testdata/recorded_swipes_sample.jsonl` (written by `SwipeRecordsTest`, read by
+`tools/bench/test_replay_swipes.py`, so writer and reader agree).
+
+**Replaying a file.** `python3 tools/bench/replay_swipes.py kaon-swipes.jsonl` checks every line, prints a summary, then runs
+`RecordedSwipeBench` (swipe module tests): each stroke is decoded on its own letter keys with the bundled model and the bundled
+dictionary of its language, and top-1, top-3 and the phone's own first word are reported by category (length, double letter,
+apostrophe, capitalised, not in the dictionary, fixed by the user, fast) with the decode time. No sentence context (the file
+has none); a language without a bundled dictionary is skipped. Keep the file outside the repository.
 
 ## Predicting the words
 

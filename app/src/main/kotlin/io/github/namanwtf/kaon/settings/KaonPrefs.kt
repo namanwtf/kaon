@@ -198,6 +198,23 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_LONG_WORDS = "swipe_long_words"
 
         /**
+         * Boolean (after 0.1.33). "Record my swipes to improve swipe typing (stays on this phone)": each swipe's stroke, the letter
+         * keys and the word finally kept are written to the app's private no-backup storage, capped at about the last 2000
+         * swipes, never in password, incognito, no-learning or personal-detail fields and never before the first unlock
+         * (docs/GESTURES.md, "Recorded swipes"). Shared only when the user taps Share. Off by default; off records nothing.
+         */
+        const val SWIPE_RECORD = "swipe_record"
+
+        /**
+         * Boolean (after 0.1.33). "Let the next word fix a swiped pair", with [PAIRS_BY_SENTENCE]: a swiped word that rule
+         * changed goes back to the word as swiped when the word right after rules the change out ("think I'll of me" becomes
+         * "think ill of me", "do you think he'll exists" becomes "hell exists", "a loose-lose" becomes "a lose-lose";
+         * [io.github.namanwtf.kaon.prediction.ContextPairs.plainMeantBefore]). On by default; off, swiped words are exactly as in
+         * 0.1.33.
+         */
+        const val PAIRS_WORD_AFTER = "pairs_word_after"
+
+        /**
          * Boolean. Gesture: flick up on a letter key inserts the word shown on it. Off in password, incognito and
          * no-suggestion fields and whenever the suggestion strip is switched off, whatever this says.
          */
@@ -551,6 +568,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SWIPE_SHARPER,
             SWIPE_SHORT_WORDS,
             SWIPE_LONG_WORDS,
+            SWIPE_RECORD, PAIRS_WORD_AFTER,
             TRANSLIT_SPACE, TRANSLIT_SWIPE,
             TOP_ROW_NUMBER_HINTS,
             FLOATING_KEYBOARD, FLOATING_PLACE,
@@ -624,6 +642,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_SHORT_WORDS = true
         /** On: the swipe model counts more for a long word (off is the swipe matching of 0.1.27). */
         const val SWIPE_LONG_WORDS = true
+        /** Off: no swipe is recorded (on keeps the user's own swipes on the phone, to share by hand). */
+        const val SWIPE_RECORD = false
+        /** On: the word after a swiped pair word can put the word as swiped back (off is 0.1.33). */
+        const val PAIRS_WORD_AFTER = true
         const val GESTURE_FLICK_UP = true
         const val GESTURE_FLICK_UP_HINTS = true
 
@@ -911,6 +933,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeLongWords: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_LONG_WORDS, Defaults.SWIPE_LONG_WORDS)
         set(v) = put(Keys.SWIPE_LONG_WORDS, v)
+
+    /** "Record my swipes to improve swipe typing" under "Better long words" ([Keys.SWIPE_RECORD]). */
+    var swipeRecord: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_RECORD, Defaults.SWIPE_RECORD)
+        set(v) = put(Keys.SWIPE_RECORD, v)
+
+    /** "Let the next word fix a swiped pair" under "Fix it's/its-like pairs by the sentence" ([Keys.PAIRS_WORD_AFTER]). */
+    var pairsWordAfter: Boolean
+        get() = prefs.getBoolean(Keys.PAIRS_WORD_AFTER, Defaults.PAIRS_WORD_AFTER)
+        set(v) = put(Keys.PAIRS_WORD_AFTER, v)
     var gestureFlickUp: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP, Defaults.GESTURE_FLICK_UP)
         set(v) = put(Keys.GESTURE_FLICK_UP, v)

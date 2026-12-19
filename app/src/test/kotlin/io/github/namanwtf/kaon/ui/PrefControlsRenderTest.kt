@@ -625,4 +625,65 @@ class PrefControlsRenderTest {
         }
         assertEquals(KaonPrefs.Defaults.VOICE_QUIET_SPEECH, prefs.voiceQuietSpeech, "only these switches changed")
     }
+
+    /** "Record my swipes": right under "Better long words", off at first, dimmed while swipe typing is off, with Share and Delete. */
+    @Test
+    fun theRecordSwipesSwitchIsUnderLongWordsOffAtFirst() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SWIPE_RECORD && it.route == Route.GESTURES })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.GESTURES, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_record)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label, substring = true)
+        rule.onNode(row).performScrollTo().assertIsOff().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.swipeRecord, "the click is stored")
+        assertEquals(true, prefs.swipeLongWords, "and only this switch changed")
+        rule.onNode(row).assertIsOn()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.swipeRecord)
+        // Share and Delete are there (nothing to share yet)
+        rule.onNode(androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_record_share))).performScrollTo().assertIsNotEnabled()
+        rule.onNode(androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_record_delete))).assertExists()
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsNotEnabled().assertIsOff()
+        prefs.swipeTyping = true
+        rule.waitForIdle()
+        val long = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_long_words), substring = true))
+            .fetchSemanticsNode().boundsInRoot
+        val rec = rule.onNode(row).fetchSemanticsNode().boundsInRoot
+        assertTrue(rec.top >= long.bottom - 1f && rec.top - long.bottom < long.height, "under better long words: $long, $rec")
+    }
+
+    /** "Let the next word fix a swiped pair": right under the pairs switch, on at first, dimmed while it or swipe typing is off. */
+    @Test
+    fun theNextWordSwitchIsUnderThePairsAndDimmedWithoutThem() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.PAIRS_WORD_AFTER && it.route == Route.TYPING })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_pairs_word_after)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label, substring = true)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.pairsWordAfter, "the click is stored")
+        assertEquals(true, prefs.pairsBySentence, "and only this switch changed")
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.pairsWordAfter)
+        prefs.pairsBySentence = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsNotEnabled().assertIsOn()
+        prefs.pairsBySentence = true
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsNotEnabled()
+        prefs.swipeTyping = true
+        rule.waitForIdle()
+        rule.onNode(row).assertIsEnabled()
+    }
 }

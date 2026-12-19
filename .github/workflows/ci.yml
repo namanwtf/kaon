@@ -39,6 +39,7 @@ jobs:
           python3 -I tools/test_privacy_check.py
           python3 -I tools/test_build_emoji.py
           python3 -I tools/test_crash_patterns.py
+          python3 -I tools/bench/test_replay_swipes.py
       - name: Debug APK
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :app:assembleDebug
       # INTERNET and REQUEST_INSTALL_PACKAGES are allowed for the keyboard's user-tapped update check only (--updater): cleartext

@@ -70,6 +70,17 @@ class SwipeTypingController(
 
     var output: Output? = null
 
+    /**
+     * Told about a finished stroke right before its words go to [output], on the main thread: the stroke (the copy made for the
+     * decode, not to be changed), the letter keys it was drawn on, the layout id and the words. For "Record my swipes to
+     * improve swipe typing" ([SwipeRecorder]); null = nobody (the default).
+     */
+    fun interface StrokeOutput {
+        fun onSwipeStroke(stroke: Stroke, layout: SwipeLayout, languageId: String, words: List<String>)
+    }
+
+    var strokeOutput: StrokeOutput? = null
+
     /** The word a swipe in progress would type, for the view to show above the finger; null hides it. Main thread. */
     var preview: ((String?) -> Unit)? = null
 
@@ -245,7 +256,10 @@ class SwipeTypingController(
                 val words = result
                 if (track || words.isNotEmpty()) deliver(Runnable {
                     if (n > finalsBack) finalsBack = n
-                    if (words.isNotEmpty() && gen == generation) output?.onSwipeWords(words)
+                    if (words.isNotEmpty() && gen == generation) {
+                        strokeOutput?.let { so -> runCatching { so.onSwipeStroke(stroke, l, lang, words) } }
+                        output?.onSwipeWords(words)
+                    }
                 })
             }
         }

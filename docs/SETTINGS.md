@@ -102,7 +102,13 @@ off is the matching of 0.1.22), "Better short words" (`gestures.swipe_short_word
 typing is off): off, every stroke is matched exactly as in 0.1.26 (`SwipeEngine.shortWords`; docs/GESTURES.md,
 swipe/docs/swipe-accuracy.md), and "Better long words" (`gestures.swipe_long_words`, `swipe_long_words`, on; dimmed while swipe
 typing is off): off, every stroke is matched exactly as in 0.1.27 (`SwipeEngine.longWords`). The three switches are
-independent: all off is the matching of 0.1.22.
+independent: all off is the matching of 0.1.22. After them comes "Record my swipes to improve swipe typing"
+(`gestures.swipe_record`, `swipe_record`, **off**; dimmed while swipe typing is off): on, each swipe's stroke, the letter keys
+and the word finally kept are written to the app's private no-backup storage, about the last 2000 swipes, never in a password,
+incognito, no-learning, no-suggestion or personal-detail field and never before the first unlock; under it, *Share recorded
+swipes* (one file through Android's share sheet, only on the user's tap; shows how many swipes are kept and their size) and
+*Delete recorded swipes* (after a confirmation). Off, nothing is held or written. Format and replay tool: docs/GESTURES.md,
+"Recorded swipes"; privacy: docs/PRIVACY.md.
 The Typing screen has, after "Also for swiped words", "Pick its or it's by the sentence" (`typing.its_by_sentence`,
 `its_by_sentence`, on; never dimmed, as it acts on typed words too): on an English layout, a swiped "it's" goes in as "its"
 right after a word that takes a noun ("of", "for", "changed"; not after a comma, nor after "on", "in", a conjunction or a chat
@@ -120,6 +126,14 @@ of, a small i, alot, the pairs, and your welcome, their is, me to as a sentence 
 typed and swiped words, the bar and what is learned are exactly as in 0.1.30 (`PairsOffGoldenTest`), and the spell checker's
 answers too (`SpellSentencesOffGoldenTest`), both against outputs recorded from tag v0.1.30 (docs/AUTOCORRECT.md,
 docs/SPELLCHECK.md).
+Under the first comes "Let the next word fix a swiped pair" (`typing.pairs_word_after`, `pairs_word_after`, on; dimmed while
+the pairs switch or swipe typing is off): a swiped word the pairs rule changed goes back to the word as swiped when the word
+right after rules the change out: a contraction before a word that never follows one ("think I'll of me" becomes "think ill
+of me", "do you think he'll exists" becomes "hell exists", "maybe she'll scripting" becomes "shell scripting"; the spell
+checker's list, `SentenceCheck.contractionRuledOutBy`), or the same word again after a hyphen ("a loose-lose" becomes "a
+lose-lose"). A word the user swapped on the strip or typed is never changed; what the swipe taught is taken back as for a swap
+on the strip. Off, typed and swiped words, the bar and what is learned are exactly as in 0.1.33 (`WordAfterOffGoldenTest`,
+against outputs recorded from the code of v0.1.33).
 The Languages screen has, after the language-mix group, a group *Latin letters → Indian scripts* (until 0.1.30 named
 *Hindi (Latin → देवनागरी)*) with two switches that act only on the layouts that type Latin letters and write an Indian script
 (Hindi's and, after 0.1.30, Bengali's, Marathi's, Tamil's, Telugu's, Gujarati's and Kannada's), shown only while one of them is
@@ -174,7 +188,8 @@ against reality:
 - the permissions of the merged manifest equal `BackgroundFacts.permissions` (and the manifest file says the same);
 - every service, receiver, provider and activity Android knows about is in `BackgroundFacts.components` and the other way round;
   the keyboard service needs `BIND_INPUT_METHOD`; the spell checker service (docs/SPELLCHECK.md) needs `BIND_TEXT_SERVICE` and is not
-  direct boot aware; the start-up provider runs only the profile installer; the speed-up receiver
+  direct boot aware; the start-up provider runs only the profile installer; the provider that shares recorded swipes
+  (`SwipeExportProvider`, docs/GESTURES.md "Recorded swipes") is not exported and grants access per share; the speed-up receiver
   needs `DUMP` and listens for nothing at boot; `allowBackup` is off;
 - the hosts shown equal the updater's `HostPolicy.GITHUB`;
 - no shipped source (comments removed; the removal knows strings, so a string like `"*/*"` does not hide the lines after it) matches the patterns behind each "Kaon does not ..." sentence (alarms and jobs, wake locks,
@@ -320,7 +335,8 @@ The message says how many settings were restored and how many entries of the fil
 | Setting | Screen | Key | Default | Off / 0.1.30 |
 |---|---|---|---|---|
 | Fix it's/its-like pairs by the sentence | Typing, under Pick its or it's by the sentence (`typing.pairs_by_sentence`) | `pairs_by_sentence` | on | off: typed and swiped words, the bar and the spell checker as in 0.1.30 |
-| Light grammar fixes | Typing, under Fix it's/its-like pairs by the sentence (`typing.light_grammar`) | `light_grammar` | on | off: "alot" stays, no "have" offered, no grammar marks from the spell checker, as in 0.1.30 |
+| Let the next word fix a swiped pair | Typing, under Fix it's/its-like pairs by the sentence (`typing.pairs_word_after`) | `pairs_word_after` | on (after 0.1.33) | off: swiped words as in 0.1.33 (a word the pairs rule changed stays whatever follows) |
+| Light grammar fixes | Typing, under Let the next word fix a swiped pair (`typing.light_grammar`) | `light_grammar` | on | off: "alot" stays, no "have" offered, no grammar marks from the spell checker, as in 0.1.30 |
 
 - English layouts only; never dimmed. Read by the keyboard with its other settings (`KaonInputMethodService` sets
   `InputLogic.Config.pairsBySentence` / `lightGrammar`) and by the spell checker on each request (`SpellResources`, so it

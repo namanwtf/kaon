@@ -47,6 +47,8 @@ import io.github.namanwtf.kaon.gesture.GestureConfig
 import io.github.namanwtf.kaon.gesture.KeyboardGestureInterpreter
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.SwipeContextSource
+import io.github.namanwtf.kaon.ime.swipe.SwipeRecordStore
+import io.github.namanwtf.kaon.ime.swipe.SwipeRecorder
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
 import io.github.namanwtf.kaon.BuildConfig
 import io.github.namanwtf.kaon.R
@@ -137,6 +139,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private lateinit var stats: TypingStats
     private lateinit var provider: SuggestionProvider
     private lateinit var swipe: SwipeTypingController
+
+    /** "Record my swipes to improve swipe typing"; null before the first unlock. */
+    private var swipeRecorder: SwipeRecorder? = null
     private var gestures: KeyboardGestureInterpreter? = null
     private lateinit var voice: VoiceClient
     private lateinit var dictation: DictationController
@@ -341,6 +346,25 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             deliver = { main.post(it) }, timer = timer, guard = if (locked) NoNeuralBeforeUnlock else NeuralGuards.get(this),
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
+        // "Record my swipes to improve swipe typing": never before the first unlock (nothing is kept then, and the store's folder
+        // is in the credential-encrypted storage), nor while the lock screen is up (a reply typed over it); the recorder holds
+        // nothing while the setting is off
+        val recorderKeyguard = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+        val recorder = if (locked) {
+            null
+        } else {
+            SwipeRecorder { r ->
+                val overLock = recorderKeyguard != null && (recorderKeyguard.isKeyguardLocked || recorderKeyguard.isDeviceLocked)
+                if (!overLock) SwipeRecordStore.get(this).add(r)
+            }
+        }
+        swipeRecorder = recorder
+        logic.swipeOutcomes = recorder
+        swipe.strokeOutput = recorder?.let { r ->
+            SwipeTypingController.StrokeOutput { stroke, layout, lang, words ->
+                r.onStroke(stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lang, KdicDictionaries.languageOf(lang), words)
+            }
+        }
         swipe.preview = { keyboardView?.showSwipePreview(it) }
         val swipeContext = SwipeContextSource(
             KaonPrediction.dictionaries(this), if (locked) null else KaonPrediction.learnedData(this), nextWordData = { prefs.nextWordLanguageData },
@@ -1162,6 +1186,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.fixApostrophesSwipe = prefs.fixApostrophesSwipe
         c.twinsBySentence = prefs.itsBySentence
         c.pairsBySentence = prefs.pairsBySentence
+        c.pairsWordAfter = prefs.pairsWordAfter
         c.lightGrammar = prefs.lightGrammar
         c.translitSpace = prefs.translitSpace
         c.translitSwipe = prefs.translitSwipe
@@ -1418,6 +1443,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.classicMatching = !prefs.swipeSharper
         swipe.shortWords = prefs.swipeShortWords
         swipe.longWords = prefs.swipeLongWords
+        swipeRecorder?.enabled = prefs.swipeRecord && swipe.allowed
         logic.keepSwipeContext = swipe.allowed && swipe.contextAllowed // with swipe typing off, no work per key for it
     }
 
