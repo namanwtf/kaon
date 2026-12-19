@@ -277,6 +277,19 @@ class SettingsRegistryTest {
         assertEquals(typing.indexOf("typing.pairs_by_sentence") + 1, typing.indexOf("typing.light_grammar"), "$typing")
     }
 
+    @Test
+    fun theStrongCorrectionSwitchIsATypingSwitchRightAfterWhereYouTap() {
+        val e = assertNotNull(SettingsRegistry.byId("typing.strong_correct"), "typing.strong_correct is gone from the registry")
+        assertEquals(KaonPrefs.Keys.STRONG_CORRECTION, e.prefKey)
+        assertEquals(Route.TYPING, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("0.1.33" in summary, "the description says what off does: $summary")
+        assertTrue("of the" in summary, "and names the missed space: $summary")
+        val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
+        assertEquals(typing.indexOf("typing.spatial_correct") + 1, typing.indexOf("typing.strong_correct"), "$typing")
+    }
+
     // ---- the registry files ----
 
     private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()

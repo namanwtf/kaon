@@ -450,7 +450,7 @@ class KdicSuggestionProvider(
         val engine = if (request.careful) a.engine else a.plain
         // where the letters were tapped, when the keyboard knows (the part after an elided article starts later)
         val atStart = request.previousWords.isEmpty()
-        var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length)
+        var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length, request.strongCorrection)
         // "Fix missing apostrophes" (English and Hinglish only): before the habits, so the user's own corrections still win
         if (request.fixApostrophes && head.isEmpty()) prediction = engine.withMissingApostrophes(prediction, request.previousWords)
         // "Pick its or it's by the sentence" (English only): after "of", "it's" leaves the middle slot for a typed "its"; the word
@@ -669,7 +669,7 @@ class KdicSuggestionProvider(
                 results += null
                 continue
             }
-            var r = engineOf(member, request.careful).predict(word, prev, max + MIX_EXTRA, atStart, request.taps, typed.length - word.length)
+            var r = engineOf(member, request.careful).predict(word, prev, max + MIX_EXTRA, atStart, request.taps, typed.length - word.length, request.strongCorrection)
             // chat shorthand is left as typed: a word that is shorthand of a language of the mix is never turned into another
             // word by that language ("mjhe" is not made "mujhe"); its full forms are offered only while the sentence is in it.
             // (A partner's engine never answers with a pair the user taught: those are the layout's, added below; its

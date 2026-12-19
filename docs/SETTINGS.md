@@ -363,6 +363,18 @@ The message says how many settings were restored and how many entries of the fil
   migrate (`PreferenceCompatibilityTest`, map `voice0132`). Tested by `StopButtonTest`, `VoiceWhileDictatingServiceTest`,
   `DictationControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
 
+## Stronger correction for fast typing
+
+| Setting | Screen | Key | Default | Off / 0.1.33 |
+|---|---|---|---|---|
+| Stronger correction for fast typing | Typing, under Use where you tap to correct words (`typing.strong_correct`); dimmed while Auto-correct is off | `strong_correction` | on | off: every word is corrected exactly as in 0.1.33 |
+
+- What it adds, how it was chosen and measured, and its limits: [AUTOCORRECT.md](AUTOCORRECT.md), "Stronger correction for
+  fast typing". It only adds corrections where the rules of 0.1.33 make none; nothing is stored.
+- A new key with nothing to migrate (`PreferenceCompatibilityTest`, map `strong0133`). Off is checked against outputs
+  recorded from tag v0.1.33 (`StrongCorrectionOffGoldenTest`); tested by `StrongCorrectionTest` (prediction),
+  `StrongCorrectionTypingTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexRankingTest`.
+
 ## Downloads (no setting)
 
 The language packs, the translation engine and the What's downloaded list (docs/MULTILANGUAGE.md, "Language packs";

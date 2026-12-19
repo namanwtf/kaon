@@ -304,6 +304,111 @@ the 54 right sentences of the reviews marked, and no change to any of the right 
 exact taps (`ContextTypingBench`): "have" is in the middle slot for every "should of" (3 of 3 tune, 4 of 4 test; 0.1.30
 none), "alot" becomes "a lot", and no right sentence is typed differently from 0.1.30.
 
+## Stronger correction for fast typing (after 0.1.33)
+
+**Stronger correction for fast typing** (Settings, Typing, under *Use where you tap to correct words*; on by default,
+dimmed while *Auto-correct* is off) adds corrections only where the rules above make none, so it never takes one away and
+never changes a word those rules would have changed differently. Off, every word is corrected exactly as in 0.1.33:
+`StrongCorrectionOffGoldenTest` types 374 lines (30 sentences of each of six languages at n2 and at level x below, and 14
+hand-written sentences with exact taps) and compares them with what 0.1.33 typed (`app/src/test/resources/strong/strong_off_0133.txt`,
+recorded at tag v0.1.33).
+
+**What it adds** (`PredictionEngine.decideStrong`; every number is in `StrongCorrection`). Never for a word of another
+enabled language, a learned word, a word in capitals or mixed case, or a word that ends in an apostrophe.
+
+* **A slip the taps show.** The best candidate changes letters only where the taps support it: every changed letter was
+  tapped near the key it becomes (spatial cost at most 0.5 each, about a third of a key from the shared edge), and no
+  letter only gains or loses an accent. Then the candidate needs a lead of 0.5 over the next one (instead of 1.0), may be
+  as rare as Zipf 2.5 (instead of 3.8) and may cost 1.6 times the edit budget. This is what fixes words with two or three
+  slipped letters, and rarer words ("malugnant" to "malignant").
+* **Two-letter words** ("js" to "is"): when the changed letters together cost at most 0.25 and the word is at least Zipf 4.5.
+* **Capitalised words.** 0.1.33 never corrects a capitalised word inside a sentence (a name, mostly; in German every noun).
+  Here it may, when exactly one letter changes, tapped within 0.35 of its key, into a word of Zipf 3.0 or more ("Gwrman"
+  to "German"). A name typed in the middle of its keys is left alone.
+* **One-letter words** ("O" or "U" for "I", "s" for "a"): a one-letter word of the language at least Zipf 6, tapped within
+  0.25 of its key, for a letter that is no word (or one at least 3 Zipf rarer). A capital inside a sentence is taken for an
+  initial ("Jesse L. Lasky") and only becomes a word that is itself written with a capital ("I"); chat shorthand such as "u"
+  stays while *Leave chat shorthand as you type it* is on (the default).
+* **A rare real word for a very frequent one** the taps support (both letters' costs as above): a typed word of Zipf 4.0 or
+  less, a correction at least 3 Zipf more frequent (so Zipf 7 for a word of 4) and at least 4.5.
+* **A missed space.** A word that is no word but two frequent words run together ("ofthe" to "of the"), each of Zipf 4 or
+  more, one of them Zipf 6 or more, that the dictionary's word pairs know as a pair, and that beats the best single word by
+  1 (log10, with the missing space costed as a missed letter). A letter of the bottom row tapped low, towards the space bar,
+  may be the space itself ("germanbunity" to "german unity"). An unknown compound of ordinary words ("dataset") and German
+  compounds (no known pair) stay as typed. The two words are learned one by one, never as one word with a space, and
+  backspace right after brings the typed letters back as for any correction.
+
+It stores nothing new: what is learned is what typing those words always taught, and the taps are the ones *Use where you
+tap* already holds for the word being typed.
+
+**How the numbers were chosen.** On the tuning split only (300 Common Voice sentences per language,
+`prediction/src/test/resources/bench/tune_cv_<lang>.txt`, never the held-out text), with `NoiseBench`
+(`app/src/test/kotlin/io/github/namanwtf/kaon/bench/NoiseBench.kt`, `KAON_NOISE_SET=tune`, a grid file per run). Sum of the
+committed word error rate (%) over clean, n1, n2, n3 and x, and of the false corrections (right words changed, %), over
+English, German and French, then Spanish, Italian and Portuguese (the last three only from the fourth line on):
+
+| setting | WER sum en+de+fr | false corrections | WER sum es+it+pt | false corrections |
+|---|---|---|---|---|
+| off (0.1.33) | 135.81 | 1.68 | 112.84 | 1.22 |
+| first try: lead 0.7, Zipf 3.0, taps' support optional | 105.14 | 2.32 | | |
+| ... lead 0.5 / 0.9 | 101.78 / 108.54 | 2.55 / 1.94 | | |
+| only with the taps' support | 106.03 | 1.75 | | |
+| ... and one-letter words | 105.49 | 1.75 | 83.57 | 1.36 |
+| ... lead 0.5, Zipf 2.5 | 98.40 | 1.89 | | |
+| ... taps within 0.5 (names too) | 95.01 | 2.20 | 75.58 | 1.54 |
+| ... names within 0.35 and Zipf 3.0 | 98.58 | 1.93 | 77.78 | 1.43 |
+| ... and a real word up to Zipf 3.5 | 95.61 | 1.93 | 73.64 | 1.43 |
+| ... names with one letter changed | 99.35 | 1.86 | 75.90 | 1.34 |
+| **... and a real word up to Zipf 4.0 (chosen)** | **95.10** | **1.86** | **73.20** | **1.34** |
+| ... a real word up to 4.5 / 5.0 | 94.90 / 94.86 | 1.86 / 1.86 | 72.69 / 72.43 | 1.34 / 1.34 |
+| ... names with two letters changed | 91.94 | 1.93 | 71.21 | 1.34 |
+| ... words the taps do not support with 1.3 times the budget | 97.65 | 1.93 | 77.23 | 2.04 |
+
+Names were held to one changed letter at a cost of 3 to 4 points of the WER sum: the false corrections the looser rule
+adds are names typed right ("Humpe" to "Humor", "Defoe" to "Error"), the complaint people make most about auto-correct.
+After the table, one bug was fixed: an accent put in or taken out counted as a change the taps supported ("dallé" to
+"dalle" in clean typing); it no longer does.
+
+**Results (held-out bench text).** `NoiseBench` with `KAON_NOISE_SET=heldout`: the bench's held-out text (Kaon's English
+replay set and the Common Voice samples of `kaonBench`), each sentence typed once per level with the same seed for off and
+on. Levels: clean (every letter in the middle of its key), n1, n2, n3 ([BENCHMARK.md](BENCHMARK.md)) and x: n2 plus the slips a
+tap model does not make (per letter: 1 % left out, 1 % swapped with the next, 1 % an extra tap, 0.5 % a bottom-row letter
+typed as a space; per space: 1.5 % not registered, 1.5 % tapped high onto the letter above the space bar). Word error rate
+after auto-correct, off -> on (%); false corrections, right words changed, off -> on (count of right words in brackets):
+
+| corpus | clean | n1 | n2 | n3 | x | false corrections (clean, n1, n2, n3, x) |
+|---|---|---|---|---|---|---|
+| en (Kaon text) | 0.00 -> 0.00 | 0.30 -> 0.26 | 6.69 -> 4.33 | 1.67 -> 1.03 | 14.92 -> 12.94 | 0 0 0 0 0 -> the same |
+| en (Common Voice) | 0.03 -> 0.03 | 0.83 -> 0.51 | 9.07 -> 5.26 | 2.26 -> 1.57 | 18.62 -> 15.39 | 1 1 0 1 0 -> the same |
+| de | 0.09 -> 0.09 | 2.74 -> 1.66 | 21.13 -> 12.85 | 5.81 -> 2.71 | 30.60 -> 23.14 | 3 3 0 1 2 -> 3 3 1 2 2 |
+| fr | 0.24 -> 0.24 | 1.68 -> 1.10 | 13.29 -> 8.45 | 3.35 -> 2.23 | 22.13 -> 17.10 | 8 5 2 7 3 -> the same |
+| es | 0.16 -> 0.16 | 1.44 -> 0.70 | 14.94 -> 6.88 | 3.58 -> 1.60 | 24.22 -> 17.82 | 5 4 2 5 1 -> 5 5 2 7 1 |
+| it | 0.07 -> 0.07 | 1.38 -> 0.69 | 13.49 -> 7.50 | 3.06 -> 1.58 | 23.92 -> 19.05 | 2 2 2 3 0 -> 2 2 4 4 2 |
+| pt | 0.08 -> 0.08 | 0.79 -> 0.43 | 9.68 -> 4.90 | 2.96 -> 1.26 | 17.91 -> 13.20 | 2 2 0 2 0 -> the same |
+
+Over all 35 lines the WER sum falls from 272.48 to 186.17 (en+de+fr 155.09 -> 110.53, es+it+pt 117.39 -> 75.64); the
+mistyped words fixed at n2 rise from 51 to 70 % (German) and from 69 to 82 % (Common Voice English). Clean typing is
+unchanged in every language. 10 more right words are changed, all in German, Spanish and Italian under noise, out of about
+63 000 right words typed under noise: words the dictionaries do not have, typed with a slip-like tap, that become the
+frequent word one key away ("notorische" to "motorische", "von" to "con" in a Spanish sentence, "argentati" to "argentato",
+"Puja" to "Puma"). English, French and Portuguese change no more right words than 0.1.33.
+
+What is left: real-word errors (a slip that spells another real word, 2.3 to 3.8 % of the words at n2: "sound" for
+"round") stay unless the typed word is rare; at level x, words split by a stray space ("o n") and two words joined by a
+tap that missed the space bar into a letter not on the bottom row stay as typed.
+
+**Cost.** The bar's question per key on the desktop JVM, same machine and run, off -> on (p50 / p95, µs, at n2): en Kaon text
+82 / 759 -> 80 / 748, en Common Voice 84 / 854 -> 85 / 854, de 111 / 989 -> 115 / 1000, fr 97 / 931 -> 98 / 936, es 150 /
+995 -> 154 / 997, it 145 / 899 -> 149 / 912, pt 114 / 1034 -> 119 / 1062. The extra work runs only for a word that 0.1.33
+would not correct, and is a few dictionary lookups (the missed space: two per split point); no table, model or download is
+added and nothing new is held in memory.
+
+**Limits.** Simulated taps again: the gain is measured with a generic finger, and level x's rates are a guess, not
+measured from people. A capitalised word with two slips stays as typed. A word missing from the dictionaries and typed with
+a tap near another key can now become the frequent word one key away a little more often (the 10 words above); turning
+the setting off brings back 0.1.33's rules exactly. A real phone needs checking: fast two-thumb typing, names, and words of a
+second language that is not enabled.
+
 ## Outside the keyboard: Android's spell checker
 
 The same engine, without the taps and without anything learned, can serve other apps as Android's spell checker (the red

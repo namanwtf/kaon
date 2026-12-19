@@ -112,6 +112,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SPATIAL_CORRECTION = "spatial_correction"
 
         /**
+         * Boolean (after 0.1.33). "Stronger correction for fast typing": a word with several slipped letters is judged by where
+         * each letter was tapped, a missed space between two words ("ofthe", "ofvthe") is put back, and a correction is made
+         * only when the touches and the words together are sure enough (docs/AUTOCORRECT.md, "Stronger correction for fast
+         * typing"). On by default; off corrects exactly as 0.1.33.
+         */
+        const val STRONG_CORRECTION = "strong_correction"
+
+        /**
          * Boolean (after 0.1.24). "Fix missing apostrophes (dont → don't)", on an English or Hinglish layout: "dont", "cant", "im",
          * "thats" and the other forms that always mean a contraction become it on space (with auto-correct on), also on the
          * Hinglish layout, whose dictionary has them as words; "lets" becomes "let's" at the start of a sentence or after "ok",
@@ -538,7 +546,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             LEARN_PERSONAL,
             CHAT_SHORTHAND, LEARN_CORRECTIONS,
             TEXT_SHORTCUTS, SHORTCUTS_ON_SPACE, INLINE_AUTOFILL,
-            SPATIAL_CORRECTION,
+            SPATIAL_CORRECTION, STRONG_CORRECTION,
             MIX_LANGUAGES,
             FIX_APOSTROPHES,
             FIX_APOSTROPHES_SWIPE,
@@ -609,6 +617,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          * language and noise level, stay level (held-out 1.32 -> 1.28 %), a few rise by up to 0.11 point (docs/AUTOCORRECT.md).
          */
         const val SPATIAL_CORRECTION = true
+        /** On: fixes more of the slips of fast typing at no more false corrections (off is 0.1.33; docs/AUTOCORRECT.md). */
+        const val STRONG_CORRECTION = true
         const val SUGGESTIONS = true
         const val DOUBLE_SPACE_PERIOD = true
         const val SMART_PUNCTUATION = true
@@ -1057,6 +1067,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var spatialCorrection: Boolean
         get() = prefs.getBoolean(Keys.SPATIAL_CORRECTION, Defaults.SPATIAL_CORRECTION)
         set(v) = put(Keys.SPATIAL_CORRECTION, v)
+
+    /** "Stronger correction for fast typing" ([Keys.STRONG_CORRECTION]). */
+    var strongCorrection: Boolean
+        get() = prefs.getBoolean(Keys.STRONG_CORRECTION, Defaults.STRONG_CORRECTION)
+        set(v) = put(Keys.STRONG_CORRECTION, v)
 
     var learnTouch: Boolean
         get() = prefs.getBoolean(Keys.LEARN_TOUCH, Defaults.LEARN_TOUCH)

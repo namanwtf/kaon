@@ -523,6 +523,37 @@ class PrefControlsRenderTest {
         assertTrue(its.top >= swiped.bottom - 1f && its.top - swiped.bottom < swiped.height, "under the swiped words' switch: $swiped, $its")
     }
 
+    /** "Stronger correction for fast typing": under "Use where you tap", on at first, dimmed while auto-correct is off. */
+    @Test
+    fun theStrongCorrectionSwitchIsUnderWhereYouTap() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.STRONG_CORRECTION && it.route == Route.TYPING })
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val strong = row(io.github.namanwtf.kaon.R.string.ui_strong_correct)
+        val spatialRow = row(io.github.namanwtf.kaon.R.string.ui_spatial_correct)
+        rule.onNode(strong).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(strong).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.strongCorrection, "the click is stored")
+        assertEquals(true, prefs.spatialCorrection, "and only this switch changed")
+        assertEquals(true, prefs.autoCorrect, "and only this switch changed")
+        rule.onNode(strong).assertIsOff()
+        rule.onNode(strong).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.strongCorrection)
+        val above = rule.onNode(spatialRow).fetchSemanticsNode().boundsInRoot
+        val here = rule.onNode(strong).fetchSemanticsNode().boundsInRoot
+        assertTrue(here.top >= above.bottom - 1f && here.top - above.bottom < above.height, "under the where-you-tap switch: $above, $here")
+        // dimmed while auto-correct is off: it then does nothing
+        prefs.autoCorrect = false
+        rule.waitForIdle()
+        rule.onNode(strong).assertIsNotEnabled()
+        prefs.autoCorrect = true
+        rule.waitForIdle()
+        rule.onNode(strong).assertIsEnabled().assertIsOn()
+    }
+
     /** "Fix it's/its-like pairs by the sentence" and "Light grammar fixes": right under "Pick its or it's", on at first, never dimmed. */
     @Test
     fun thePairsAndGrammarSwitchesAreUnderItsOrIts() {

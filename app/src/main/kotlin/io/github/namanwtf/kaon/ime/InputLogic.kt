@@ -101,6 +101,13 @@ class InputLogic(
         /** "Use where you tap to correct words" (`KaonPrefs.Keys.SPATIAL_CORRECTION`): off gives the behaviour of 0.1.9. */
         var spatialCorrection = true
 
+        /**
+         * "Stronger correction for fast typing" (`KaonPrefs.Keys.STRONG_CORRECTION`): a word typed with several slips, a missed
+         * space and the like are corrected from where the letters were tapped ([SuggestionRequest.strongCorrection]). Off gives
+         * the behaviour of 0.1.33.
+         */
+        var strongCorrection = false
+
         /** Ask [flickPredictor] for the words of the flick-up gesture (the service switches it from the preference). */
         var flickWords = false
 
@@ -964,6 +971,30 @@ class InputLogic(
         val a = text.substringBefore(' ')
         provider.onWordCommitted(a, previous, languageId)
         provider.onWordCommitted("lot", a, languageId)
+    }
+
+    /**
+     * True if [out] is two words that "Stronger correction for fast typing" put in for [typed]: the space was missed ("ofthe") or
+     * landed on a letter of the bottom row ("germanbunity").
+     */
+    private fun isSplit(typed: String, out: String): Boolean {
+        if (!config.strongCorrection || typed.indexOf(' ') >= 0) return false
+        val at = out.indexOf(' ')
+        if (at <= 0 || at != out.lastIndexOf(' ') || at == out.length - 1) return false
+        val joined = out.substring(0, at) + out.substring(at + 1)
+        return when (out.length) {
+            typed.length + 1 -> joined.equals(typed, ignoreCase = true)
+            typed.length -> out.substring(0, at).equals(typed.substring(0, at), ignoreCase = true) &&
+                out.substring(at + 1).equals(typed.substring(at + 1), ignoreCase = true)
+            else -> false
+        }
+    }
+
+    /** Learns a missed space's two words ([isSplit]) one by one, the first after [previous], as if typed so. */
+    private fun learnSplit(text: String, previous: String?) {
+        val a = text.substringBefore(' ')
+        provider.onWordCommitted(a, previous, languageId)
+        provider.onWordCommitted(text.substringAfter(' '), a, languageId)
     }
 
     /** A rule that reads the word right before the one typed is on: "its or it's", the pairs or the light grammar. */
@@ -2133,10 +2164,12 @@ class InputLogic(
         if (learns && !composingFragment) {
             // the user undid a correction and then kept the word as typed: only now is it a word they chose
             if (rejected != null && out == rejected && rejectedAs != null) provider.onAutoCorrectRejected(rejected, rejectedAs, languageId)
-            if (isALot(out)) learnALot(out, previous) else provider.onWordCommitted(out, previous, languageId)
+            if (isALot(out)) learnALot(out, previous)
+            else if (isSplit(typed, out)) learnSplit(out, previous)
+            else provider.onWordCommitted(out, previous, languageId)
             // the word replaces one the user is fixing by hand (backspaced into, undone or deleted)
             val fixed = handFixes.take()
-            if (fixed != null && fixed != out && ownCorrections && !composingGlued && !isALot(out)) {
+            if (fixed != null && fixed != out && ownCorrections && !composingGlued && !isALot(out) && !isSplit(typed, out)) {
                 provider.onWordFixed(fixed, out, previous, viaBar = false, languageId, committed = handFixes.takenCommitted)
             }
             // a word an emoji finished ("birthd" to "birthday") counts as a picked suggestion, not as a correction
@@ -2242,6 +2275,7 @@ class InputLogic(
             capitaliseSentenceStart = config.autoCapitalise && smartText && profile.inputType and SENTENCE_CAPS != 0,
             taps = if (config.spatialCorrection && typed.isNotEmpty()) wordTaps?.evidence else null,
             spatial = config.spatialCorrection && wordTaps != null,
+            strongCorrection = config.strongCorrection,
             shorthand = config.chatShorthand,
             learnCorrections = ownCorrections,
             mixLanguages = config.mixLanguages,

@@ -38,6 +38,8 @@ class Typist(
     private val learnedDir: File,
     /** "Use where you tap to correct words" (on by default): off measures exactly the letters-only correction of 0.1.9. */
     private val spatial: Boolean = KaonPrefs.Defaults.SPATIAL_CORRECTION,
+    /** "Stronger correction for fast typing" (on by default): off measures exactly the correction of 0.1.33. */
+    private val strong: Boolean = KaonPrefs.Defaults.STRONG_CORRECTION,
     /** The engine's tuning (the shipped one by default; [SpatialTuning] tries others). */
     private val config: PredictionConfig = PredictionConfig(),
     /** The scoring spread of a key, across and down (key units); null: as shipped. */
@@ -123,6 +125,7 @@ class Typist(
         init {
             logic.wordTaps = taps
             logic.config.spatialCorrection = spatial
+            logic.config.strongCorrection = strong
             logic.config.chatShorthand = shorthand
             logic.config.learnCorrections = corrections
             logic.config.mixLanguages = mix

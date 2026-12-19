@@ -201,6 +201,16 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun fastTypingFindsTheStrongCorrectionSwitch() {
+        for (q in listOf("stronger correction", "fast typing", "missed space", "words run together", "several typos")) {
+            assertEquals("typing.strong_correct", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        // the words that found where you tap before still find it first
+        assertEquals("typing.spatial_correct", index().search("where you tap").firstOrNull()?.item?.id, titles("where you tap").toString())
+        assertEquals("typing.spatial_correct", index().search("fat fingers").firstOrNull()?.item?.id, titles("fat fingers").toString())
+    }
+
+    @Test
     fun confusedWordsAndGrammarFindTheirSwitches() {
         for (q in listOf("we're or were", "then or than", "lose or loose", "affect or effect", "confused words")) {
             assertEquals("typing.pairs_by_sentence", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
