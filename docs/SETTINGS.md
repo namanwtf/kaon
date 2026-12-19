@@ -325,21 +325,23 @@ The message says how many settings were restored and how many entries of the fil
 
 ## Pairs by the sentence and light grammar
 
-| Setting | Screen | Key | Default | Off / 0.1.30 |
+| Setting | Screen | Key | Default | Off |
 |---|---|---|---|---|
 | Fix it's/its-like pairs by the sentence | Typing, under Pick its or it's by the sentence (`typing.pairs_by_sentence`) | `pairs_by_sentence` | on | off: typed and swiped words, the bar and the spell checker as in 0.1.30 |
 | Also das/dass, a/à and the like | Typing, under Fix it's/its-like pairs by the sentence (`typing.pairs_de_fr`) | `pairs_de_fr` | on | off: German and French layouts and the spell checker's answers for German and French text as in 0.1.33 (after 0.1.33; does nothing while the pairs are off) |
 | Light grammar fixes | Typing, under Also das/dass, a/à and the like (`typing.light_grammar`) | `light_grammar` | on | off: "alot" stays, no "have" offered, no grammar marks from the spell checker, as in 0.1.30 |
 
-- English layouts only; never dimmed. Read by the keyboard with its other settings (`KaonInputMethodService` sets
+- "Fix it's/its-like pairs by the sentence" and "Light grammar fixes": English layouts and text only; never dimmed. Read by the keyboard with its other settings (`KaonInputMethodService` sets
   `InputLogic.Config.pairsBySentence` / `lightGrammar`) and by the spell checker on each request (`SpellResources`, so it
   applies at once). The spell checker's grammar marks are made only on Android 12 and later, where an app can show one
-  (`RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR`); before that its answers are 0.1.30's whatever the switches.
+  (`RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR`); before that its answers are 0.1.30's whatever the switches (0.1.33's for the
+  German and French row).
 - New keys with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`). Tested by
   `ContextFixesTest`, `ContextFixesTypingTest`, `SpellGrammarTest`, `PairsOffGoldenTest`, `SpellSentencesOffGoldenTest`,
   `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
-- "Also das/dass, a/à and the like" is read with "Fix it's/its-like pairs by the sentence" (`InputLogic.Config.pairsDeFr`,
-  `SpellResources.Settings.deFr`) and only on German and French layouts and text; tested by `ContextPairsDeFrTest`,
+- "Also das/dass, a/à and the like": German and French layouts and text only, dimmed while the pairs are off. It is read with
+  "Fix it's/its-like pairs by the sentence" (`InputLogic.Config.pairsDeFr`, `SpellResources.Settings.deFr`), and only on
+  German and French layouts and text (an English layout never reads it); off is 0.1.33, not 0.1.30. Tested by `ContextPairsDeFrTest`,
   `ContextFixesDeFrTypingTest`, `PairsDeFrOffGoldenTest`, `SpellSentencesDeFrOffGoldenTest` and the same settings tests.
 
 ## Translation

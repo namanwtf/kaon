@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Builds the German and French text for measuring "Also in German and French" (the pairs by the sentence, ContextPairs).
+"""Builds the German and French text for measuring "Also das/dass, a/à and the like" (the pairs by the sentence, ContextPairs).
 
 Two sources, both split once into a tune half (read while choosing the word lists) and a test half (only reported):
 
   * Mozilla Common Voice sentence-collector.txt (CC0 1.0), the same file and commit as tools/bench/make_cv_sample.py; a
     sentence goes to the tune half if the first byte of its SHA-256 is even, else to the test half;
-  * Universal Dependencies treebanks (CC BY-SA 4.0; the "# text" lines): the train files to the tune half, every dev, test
-    and PUD file to the test half (German GSD, PUD; French GSD, ParisStories, Rhapsodie, PUD, Sequoia test).
+  * Universal Dependencies treebanks of release 2.19 (tag r2.19; CC BY-SA 4.0; the "# text" lines): the train files to
+    the tune half, every dev, test and PUD file to the test half (German GSD, PUD; French GSD, ParisStories, Rhapsodie,
+    PUD, Sequoia test).
 
     python3 -I tools/bench/make_pairs_sample.py --lang fr --out /tmp/pairs        # downloads, writes fr_tune.txt, fr_test.txt
     python3 -I tools/bench/make_pairs_sample.py --lang fr --out /tmp/pairs --sample prediction/src/test/resources/bench/pairs_fr.txt
@@ -27,7 +28,8 @@ import urllib.request
 
 CV_COMMIT = "607e80594d06b65968af503d15fe60f81b7da2d2"
 CV_URL = "https://raw.githubusercontent.com/common-voice/common-voice/{c}/server/data/{l}/sentence-collector.txt"
-UD_URL = "https://raw.githubusercontent.com/UniversalDependencies/{tb}/master/{f}"
+UD_TAG = "r2.19"  # the Universal Dependencies release, the same tag in every treebank
+UD_URL = "https://raw.githubusercontent.com/UniversalDependencies/{tb}/{t}/{f}"
 UD = {
     "de": [("UD_German-GSD", "de_gsd-ud-{s}.conllu", ["train", "dev", "test"]), ("UD_German-PUD", "de_pud-ud-{s}.conllu", ["test"])],
     "fr": [
@@ -76,7 +78,7 @@ def main() -> None:
     cv_tune, cv_test = list(tune), list(test)
     for tb, pattern, splits in UD[a.lang]:
         for s in splits:
-            text = fetch(UD_URL.format(tb=tb, f=pattern.format(s=s)))
+            text = fetch(UD_URL.format(tb=tb, t=UD_TAG, f=pattern.format(s=s)))
             lines = [nfc(l[len("# text = "):]) for l in text.splitlines() if l.startswith("# text = ")]
             (tune if s == "train" else test).extend(lines)
     os.makedirs(a.out, exist_ok=True)

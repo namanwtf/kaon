@@ -15,9 +15,9 @@ class ContextPairsDeFrTest {
     fun theWordBeforeAsksForOneWordOfAPair() {
         assertEquals("das", want("dass", "für", "de"))
         assertEquals("den", want("denn", "in", "de"))
-        assertEquals("wen", want("wenn", "für", "de"))
-        assertEquals("wenn", want("wen", "selbst", "de"))
-        assertEquals("seit", want("seid", "schon", "de"))
+        assertEquals("wen", want("wenn", "gegen", "de"))
+        assertEquals("wenn", want("wen", "außer", "de"))
+        assertEquals("seit", want("seid", "ist", "de"))
         assertEquals("wieder", want("wider", "immer", "de"))
         assertEquals("à", want("a", "quant", "fr"))
         assertEquals("a", want("à", "il", "fr"))
@@ -47,6 +47,9 @@ class ContextPairsDeFrTest {
             "aus" to "denn", "mit" to "denn", "was" to "den", "ist" to "den", "sei" to "den", "es" to "denn", "aber" to "wen",
             "als" to "wen", "auch" to "wen", "nur" to "wen", "immer" to "wen", "ohne" to "wenn", "sogar" to "wen", "ihr" to "seit",
             "und" to "seid", "das" to "seid", "auch" to "wider", "und" to "wider", "nicht" to "war",
+            // found in review: the verb comes second after these ("Nur seid vorsichtig.", "Erst seid ihr dran."), chat writes
+            // "für wenn du Zeit hast", and "Frag dich selbst wen"
+            "schon" to "seid", "bereits" to "seid", "erst" to "seid", "nur" to "seid", "für" to "wenn", "selbst" to "wen",
         )
         for ((prev, word) in de) assertNull(want(word, prev, "de"), "$prev $word")
         val fr = listOf(
@@ -59,7 +62,7 @@ class ContextPairsDeFrTest {
             "jusqu'à" to "se", "par" to "là", "de" to "là", "et" to "là", "après" to "là", "telle" to "quelle", "dit" to "quelle",
             "avant" to "quelle", "bien" to "quelle", "alors" to "quelle", "pour" to "quelle", "crois" to "quelle", "faut" to "quelle",
             "petit" to "peut", "fort" to "peut", "bien" to "peut", "ce" to "peut", "qui" to "peu", "elle" to "peu", "ça" to "peu",
-            "qui" to "ma", "ça" to "ma", "elle" to "ma",
+            "qui" to "ma", "ça" to "ma", "elle" to "ma", "face" to "a",
         )
         for ((prev, word) in fr) assertNull(want(word, prev, "fr"), "$prev $word")
     }
@@ -82,7 +85,6 @@ class ContextPairsDeFrTest {
     @Test
     fun aSwipeOfAPairAStrokeCannotTellApartGoesInAsTheWordAskedFor() {
         assertEquals(listOf("das", "dass", "was"), ContextPairs.reorder(listOf("dass", "das", "was"), "für", "de"))
-        assertEquals(listOf("wen", "wenn", "wem"), ContextPairs.reorder(listOf("wenn", "wen", "wem"), "gegen", "de"))
         assertEquals(listOf("la", "là", "le"), ContextPairs.reorder(listOf("là", "la", "le"), "dans", "fr"))
         val words = listOf("dass", "das", "was")
         assertSame(words, ContextPairs.reorder(words, "glaube", "de"))
@@ -90,7 +92,16 @@ class ContextPairsDeFrTest {
         assertSame(words, ContextPairs.reorder(words, "für", "en"))
         // a pair a stroke tells apart is not reordered (seid / seit end on other keys)
         val seid = listOf("seid", "seit", "sei")
-        assertSame(seid, ContextPairs.reorder(seid, "schon", "de"))
+        assertSame(seid, ContextPairs.reorder(seid, "ist", "de"))
+        // typed only: wen / wenn (review: "Das ist für wenn du Zeit hast", "Frag dich selbst wen"), and the French pairs with an
+        // apostrophe, whose elided word the dictionary does not have
+        for ((w, prev) in listOf(listOf("wenn", "wen", "wem") to "für", listOf("wen", "wenn", "wem") to "selbst", listOf("wenn", "wen", "wem") to "gegen")) {
+            assertSame(w, ContextPairs.reorder(w, prev, "de"), "$prev $w")
+        }
+        for ((w, prev) in listOf(listOf("quelle", "qu'elle") to "parce", listOf("ma", "m'a") to "il", listOf("ta", "t'a") to "on")) {
+            assertSame(w, ContextPairs.reorder(w, prev, "fr"), "$prev $w")
+        }
+        assertEquals(3, ContextPairs.PAIRS_DE.plus(ContextPairs.PAIRS_FR).count { it.swipe }, "das/dass, den/denn, la/là only")
     }
 
     private fun sentence(line: String, language: String): String {
@@ -105,13 +116,23 @@ class ContextPairsDeFrTest {
         assertEquals("Quant à moi.", sentence("Quant a moi.", "fr"))
         assertEquals("Il m'a dit oui.", sentence("Il ma dit oui.", "fr"))
         assertEquals("Ich habe es für das Kind gekauft.", sentence("Ich habe es für dass Kind gekauft.", "de"))
-        assertEquals("Wir haben schon seit Montag Ferien.", sentence("Wir haben schon seid Montag Ferien.", "de"))
+        assertEquals("Sie lebt seit Montag hier.", sentence("Sie lebt seid Montag hier.", "de"))
+        assertEquals("Er ist seit Montag krank.", sentence("Er ist seid Montag krank.", "de"))
+        // found in review: right sentences that were marked
+        for (s in listOf("Nur seid vorsichtig.", "Schon seid ihr wieder da.", "Erst seid ihr dran.", "Das ist für wenn du Zeit hast", "Frag dich selbst wen du fragst")) {
+            assertEquals(s, sentence(s, "de"))
+        }
+        assertEquals("La face a changé.", sentence("La face a changé.", "fr"))
         // not after a word joined to the one before by a hyphen, nor across a comma, nor a word in capitals
         for (s in listOf("Dit-il à sa sœur.", "Va-t-on à Paris ?", "Il, à vrai dire, part.", "On Et tous.", "telle quelle", "Ce son est beau.")) {
             assertEquals(s, sentence(s, "fr"))
         }
         assertEquals("Ich glaube, dass es klappt.", sentence("Ich glaube, dass es klappt.", "de"))
         assertEquals(emptyList(), SentenceCheck.checkPairs("Il à dit", ContextFixesBench.words("Il à dit"), "en"))
+        // the curly apostrophe where the text has it, the straight one where it has that or none
+        assertEquals("J’ai dit qu’il m’a vu.", sentence("J’ai dit qu’il ma vu.", "fr"))
+        assertEquals("Il m’a vu, j’ai dit.", sentence("Il ma vu, j’ai dit.", "fr"))
+        assertEquals("J'ai dit qu'il m'a vu.", sentence("J'ai dit qu'il ma vu.", "fr"))
     }
 
     @Test
@@ -124,6 +145,13 @@ class ContextPairsDeFrTest {
         val q = fr.withSentencePairs(p, "il", more = true, glued = false)
         assertEquals("m'a", q.suggestions.first().text)
         assertNull(q.autoCorrect, "a typed word is never replaced")
+        // the curly apostrophe where the word before has it ("j’ai dit qu’il ma"); the other words as the bar had them
+        val typed = fr.predict("ma", "qu’il", 3, false)
+        val curly = fr.withSentencePairs(typed, "qu’il", more = true, glued = false)
+        val straight = fr.withSentencePairs(typed, "qu'il", more = true, glued = false)
+        assertEquals("m’a", curly.suggestions.first().text)
+        assertEquals("m'a", straight.suggestions.first().text)
+        assertEquals(straight.suggestions.drop(1), curly.suggestions.drop(1))
         // capitalised after a word: a name or a title, left alone
         val cap = fr.predict("Ma", "il", 3, false)
         assertSame(cap, fr.withSentencePairs(cap, "il", more = true, glued = false))

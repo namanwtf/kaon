@@ -69,6 +69,34 @@ class SpellSentencesDeFrOffGoldenTest {
         for (i in want.indices) assertEquals(want[i], got[i], "answer ${i + 1}")
     }
 
+    /** Right sentences that review found marked: on, their answers are the answers with the switch off, with no grammar mark. */
+    @Test
+    fun rightSentencesFoundInReviewAreNotMarked() {
+        val right = listOf(
+            "Nur seid vorsichtig.", "Schon seid ihr wieder da.", "Erst seid ihr dran.", "Das ist für wenn du Zeit hast.",
+            "Frag dich selbst wen du fragst.", "La face a changé.",
+        )
+        fun text(c: KaonSpellChecker, locale: String) = c.checkSentences(right, locale, 5).map { t -> t.joinToString(" ") { "${it.start}+${it.length}:${it.answer}" } }
+        for (layouts in listOf(listOf("de_qwertz"), listOf("fr_azerty"))) {
+            val on = KaonSpellChecker(resources(layouts, deFr = true), isPrivate = { false }, grammarShown = true)
+            val off = KaonSpellChecker(resources(layouts, deFr = false), isPrivate = { false }, grammarShown = true)
+            for (locale in listOf("de_DE", "fr_FR")) {
+                val got = text(on, locale)
+                assertEquals(text(off, locale), got, "$layouts $locale")
+                assertTrue(got.none { "GRAMMAR" in it }, "$layouts $locale: $got")
+            }
+        }
+    }
+
+    /** A word with an apostrophe is offered with the curly one in text written with it. */
+    @Test
+    fun theCurlyApostropheIsOfferedInTextWrittenWithIt() {
+        val checker = KaonSpellChecker(resources(listOf("fr_azerty"), deFr = true), isPrivate = { false }, grammarShown = true)
+        val (curly, straight) = checker.checkSentences(listOf("J’ai dit qu’il ma vu.", "J'ai dit qu'il ma vu."), "fr_FR", 5)
+        assertEquals(listOf("m’a"), curly.single { it.answer.verdict == KaonSpellChecker.Verdict.GRAMMAR }.answer.suggestions)
+        assertEquals(listOf("m'a"), straight.single { it.answer.verdict == KaonSpellChecker.Verdict.GRAMMAR }.answer.suggestions)
+    }
+
     /** On: German and French texts get grammar marks for the pairs, and nothing else changes; English text is as before. */
     @Test
     fun onChangesOnlyGrammarMarksOfGermanAndFrenchText() {

@@ -630,13 +630,24 @@ class PredictionEngine(
      * [withSentencePairs], and with [more] ("Also das/dass, a/à and the like") the same for German and French, by their own lists
      * ([ContextPairs.PAIRS_DE], [ContextPairs.PAIRS_FR]): never after a word joined to the one before it by a hyphen ([glued]:
      * "dit-il à"), nor for a word typed in capitals or capitalised (only a word after a word is judged, so a capital there is
-     * a name or a title: "On Et tous"). English reads neither [more] nor [glued].
+     * a name or a title: "On Et tous"). A word offered with an apostrophe ("m'a") takes the curly one where the word before
+     * has it ("qu’il m’a"). English reads neither [more] nor [glued].
      */
     fun withSentencePairs(p: Prediction, previous: String?, more: Boolean, glued: Boolean): Prediction {
         val dict = dictionaries.firstOrNull() ?: return p
         if (ContextPairs.applies(dict.language)) return englishSentencePairs(p, previous)
         if (!more || glued || previous == null || !ContextPairs.appliesMore(dict.language)) return p
-        val language = dict.language
+        val out = moreSentencePairs(p, previous, dict.language)
+        // only the word this put first: the other words are as the bar had them
+        val first = out.suggestions.firstOrNull()
+        if (out === p || first == null || previous.indexOf('\u2019') < 0 || first.text.indexOf('\'') < 0) return out
+        val curly = first.copy(text = first.text.replace('\'', '\u2019'))
+        val auto = out.autoCorrect?.let { if (it.text == first.text) it.copy(text = curly.text) else it }
+        return out.copy(suggestions = listOf(curly) + out.suggestions.drop(1), autoCorrect = auto)
+    }
+
+    /** [withSentencePairs] for German and French, with the straight apostrophe of the dictionaries. */
+    private fun moreSentencePairs(p: Prediction, previous: String, language: String): Prediction {
         val typed = p.typed
         if (typed.isEmpty() || typed.indexOf('\'') >= 0 || typed.indexOf('’') >= 0) return p
         if (CaseStyle.of(typed) != CaseStyle.LOWER) return p

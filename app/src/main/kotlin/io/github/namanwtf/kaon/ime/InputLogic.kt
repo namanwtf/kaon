@@ -11,6 +11,7 @@ import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.touch.WordTaps
 import io.github.namanwtf.kaon.personal.PersonalField
+import io.github.namanwtf.kaon.prediction.ContextPairs
 import io.github.namanwtf.kaon.stats.TypingStats
 
 /** What an Undo chip can take back. */
@@ -149,7 +150,7 @@ class InputLogic(
 
         /**
          * "Also das/dass, a/à and the like" (`KaonPrefs.Keys.PAIRS_DE_FR`), read with [pairsBySentence]: the same on German and French
-         * layouts, by their own lists ("il a", "quant à", "ils sont", "für das", "schon seit"). Off gives the behaviour of
+         * layouts, by their own lists ("il a", "quant à", "ils sont", "für das", "ist seit"). Off gives the behaviour of
          * 0.1.33 on those layouts; English layouts never read it.
          */
         var pairsDeFr = false
@@ -891,8 +892,8 @@ class InputLogic(
             // "Fix it's/its-like pairs by the sentence": "were" after "I think" goes in as "we're", the decoder's choice on the strip
             val paired = if (config.pairsBySentence && !Transliteration.isLayout(languageId)) {
                 val sentence = if (config.mixLanguages) TextUtil.previousWords(wide, 0, MIX_CONTEXT_WORDS, cutAtStart = wide.length > WORD_LOOKBACK) else emptyList()
-                val glued = config.pairsDeFr && adjacentGlued(before)
-                provider.swipePairs(ordered, adjacentWord(before), languageId, sentence, config.mixLanguages, config.pairsDeFr, glued).ifEmpty { ordered }
+                val more = pairsDeFrHere()
+                provider.swipePairs(ordered, adjacentWord(before), languageId, sentence, config.mixLanguages, more, more && adjacentGlued(before)).ifEmpty { ordered }
             } else {
                 ordered
             }
@@ -978,6 +979,9 @@ class InputLogic(
         val start = end - word.length
         return start > 0 && (before[start - 1] == '-' || before[start - 1] == '\u2010')
     }
+
+    /** "Also das/dass, a/à and the like" is on and this is a German or French layout: no other layout reads the setting. */
+    private fun pairsDeFrHere(): Boolean = config.pairsDeFr && ContextPairs.appliesMore(languageId)
 
     /** True if [text] is the "a lot" that "Light grammar fixes" puts in for "alot" (only with the setting on). */
     private fun isALot(text: String): Boolean = config.lightGrammar && (text == "a lot" || text == "A lot")
@@ -2240,7 +2244,7 @@ class InputLogic(
             }
             // the same word before as a swipe reads: none after a comma, a full stop or any other mark ("Come on, itz")
             adjacent = if (byWordBefore()) adjacentWord(before.subSequence(0, (before.length - typed.length).coerceAtLeast(0))) else null
-            glued = config.pairsBySentence && config.pairsDeFr && adjacentGlued(before.subSequence(0, (before.length - typed.length).coerceAtLeast(0)))
+            glued = config.pairsBySentence && pairsDeFrHere() && adjacentGlued(before.subSequence(0, (before.length - typed.length).coerceAtLeast(0)))
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
@@ -2276,7 +2280,7 @@ class InputLogic(
             adjacentWord = if (byWordBefore()) adjacent else null,
             pairsBySentence = config.pairsBySentence,
             lightGrammar = config.lightGrammar,
-            pairsDeFr = config.pairsDeFr,
+            pairsDeFr = config.pairsBySentence && pairsDeFrHere(),
             adjacentGlued = glued,
         )
         var result = provider.suggest(request).take(SLOTS)

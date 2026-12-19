@@ -55,6 +55,30 @@ class ContextFixesDeFrTypingTest {
         assertEquals("dans la ", fr.text)
     }
 
+    /** Right sentences that review found changed: the bar, and what a swipe puts in, are as with the switch off. */
+    @Test
+    fun rightSentencesFoundInReviewAreLeftAsWithTheSwitchOff() {
+        for ((layout, s) in listOf("de_qwertz" to "Nur seid", "de_qwertz" to "Schon seid", "de_qwertz" to "Erst seid", "de_qwertz" to "Das ist für wenn", "de_qwertz" to "Frag dich selbst wen", "fr_azerty" to "La face a")) {
+            // the same bar, autocorrect included, as with the switch off (where the dictionary may offer "seit" by itself)
+            assertEquals(keyboard(layout, deFr = false).type(s).bar, keyboard(layout).type(s).bar, s)
+        }
+        for ((before, words) in listOf("Das ist für " to listOf("wenn", "wen", "wem"), "Frag dich selbst " to listOf("wen", "wenn", "wem"))) {
+            val off = keyboard("de_qwertz", deFr = false).type(before)
+            off.logic.onSwipeWords(words)
+            val on = keyboard("de_qwertz").type(before)
+            on.logic.onSwipeWords(words)
+            assertEquals("$before${words.first()} ", off.text)
+            assertEquals(off.text, on.text, before)
+        }
+    }
+
+    @Test
+    fun theCurlyApostropheIsOfferedWhereTheTextHasIt() {
+        val k = keyboard("fr_azerty").type("j’ai dit qu’il ma")
+        assertEquals("m’a", k.middle(), k.bar.toString())
+        assertEquals("m'a", keyboard("fr_azerty").type("j'ai dit qu'il ma").middle())
+    }
+
     @Test
     fun aCommaAHyphenOrAnEnglishLayoutLeaveThePairAlone() {
         for (s in listOf("dit-il ma", "Il, ma", "va-t-on ma", "elle ma")) {

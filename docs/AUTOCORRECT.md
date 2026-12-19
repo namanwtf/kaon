@@ -292,10 +292,10 @@ the spell checker). The same rule as above, on German and French layouts, with l
 |---|---|---|
 | das / dass | für, in, gegen, zwischen, hinter, neben | (never) |
 | den / denn | für, in, gegen, zwischen, hinter, neben, von, bei, seit, ohne | (never) |
-| wen / wenn | für, gegen | selbst, außer, insbesondere |
-| seid / seit | (never) | schon, bereits, erst, ist, sind, bin, war, wird, wurde, nur, existiert, lebt, gehört |
+| wen / wenn | gegen | außer, insbesondere |
+| seid / seit | (never) | ist, sind, bin, war, wird, wurde, existiert, lebt, gehört |
 | wieder / wider | schon, immer, mal, nie, endlich, gleich, bald, sofort | (never) |
-| a / à | il, on, y, n'y, qu'il, qu'on, qu'elle | quant, face, situé(e)(s) |
+| a / à | il, on, y, n'y, qu'il, qu'on, qu'elle | quant, situé(e)(s) |
 | son / sont | de, dans, à, sur, pour, avec, par, sous, pendant, chez, sans, entre, malgré, selon, depuis, durant, parmi | ils, elles, qu'ils, qu'elles, ne, se, y |
 | on / ont | si | ils, elles, qu'ils, qu'elles, y, en, les |
 | et / est | (never) | il, on, qu'il, qu'on, y, en, quel, quelle |
@@ -316,13 +316,17 @@ words: "à un moment ou à un autre" (so no ou/où at all), "telle quelle", "il 
 "le petit peut venir", "ce peu de temps", "qui peu à peu", "sa grâce a", "tout être né a droit", "ce qui commence a une fin";
 "Ach so das", "ich glaube das nicht", "geht damit um dass", "sieht gut aus denn", "Was den Preis angeht", "aber wen
 interessiert das", "als wen?", "ohne Wenn und Aber", "der ihr seit 1991 angehört", "das seid ihr"
-(pinned in `ContextPairsDeFrTest`). Also dropped: Sie / sie (the word before cannot tell the polite form from "she" or
+(pinned in `ContextPairsDeFrTest`). Review found more, now pinned too (`ContextPairsDeFrTest`, `ContextFixesDeFrTypingTest`,
+`SpellSentencesDeFrOffGoldenTest`): after schon, bereits, erst and nur the verb comes second ("Nur seid vorsichtig.",
+"Schon seid ihr wieder da.", "Erst seid ihr dran."), chat writes "für wenn du Zeit hast", "selbst" ends a phrase ("Frag
+dich selbst wen du fragst"), and "La face a changé."; so none of schon, bereits, erst, nur, für (for wen), selbst or face
+is on a list. Also dropped: Sie / sie (the word before cannot tell the polite form from "she" or
 "they"), ob (no word it is mixed up with that the word before can tell), war / wahr ("dass er es nicht war"), ces / ses
 and sa / ça (both follow the same words), and end- / ent- ("endgültig", "Entscheidung"): one spelling is no word, so the
 dictionary already corrects it. Never after a word joined to the one before by a hyphen ("dit-il à", "va-t-on à": the
 subject after its verb), and never for a word in capitals after a word ("On Et tous").
 
-Results (`ContextPairsDeFrBench`, full halves; fixes / wrong / missed for every pair word right after a word, both words of a
+Results (`ContextPairsDeFrBench`, full halves, after the review's cuts; fixes / wrong / missed for every pair word right after a word, both words of a
 pair together; a fix is the word the rule asks for being the one written, so the other word typed or swiped there is put
 right):
 
@@ -330,10 +334,10 @@ right):
 |---|---|---|---|
 | das / dass | 180 / 0 / 2707 | 69 / 0 / 1766 | 69 / 0 / 2601 |
 | den / denn | 1202 / 0 / 2551 | 419 / 0 / 1403 | 419 / 0 / 1498 |
-| wen / wenn | 11 / 0 / 69 | 5 / 0 / 81 | 5 / 0 / 326 |
-| seid / seit | 82 / 0 / 152 | 27 / 0 / 71 | 28 / 0 / 73 |
+| wen / wenn | 3 / 0 / 77 | 1 / 0 / 85 | 1 / 0 / 330 |
+| seid / seit | 52 / 0 / 182 | 11 / 0 / 87 | 12 / 0 / 89 |
 | wieder / wider | 198 / 0 / 386 | 194 / 1* / 282 | 194 / 1* / 284 |
-| a / à | 1731 / 1* / 10664 | 1179 / 0 / 6271 | 1179 / 0 / 6730 |
+| a / à | 1680 / 1* / 10715 | 1146 / 0 / 6304 | 1146 / 0 / 6763 |
 | son / sont | 1555 / 1* / 2593 | 933 / 0 / 1576 | 934 / 0 / 1659 |
 | on / ont | 201 / 0 / 1286 | 166 / 0 / 863 | 166 / 0 / 1473 |
 | et / est | 1204 / 0 / 13903 | 789 / 0 / 7493 | 789 / 0 / 8906 |
@@ -350,19 +354,22 @@ change on any half is one spoken disfluency in the tune half without commas ("qu
 carries 800 Common Voice sentences of each half (`bench/pairs_de.txt`, `bench/pairs_fr.txt`); their test parts must stay at
 0 wrong (`ContextPairsDeFrBench.sampleHasNoWrongChange`).
 
-What it does is what the English rule does: a swipe of a pair whose words a stroke cannot tell apart (das/dass, den/denn,
-wen/wenn by the doubled letter, la/là by the accent; quelle/qu'elle, ma/m'a and ta/t'a by the apostrophe, though the French
-dictionary has no elided forms for the decoder to find) goes in as the word asked for, with the other next on the strip
+What it does is what the English rule does: a swipe of a pair whose words a stroke cannot tell apart (das/dass, den/denn
+by the doubled letter, la/là by the accent) goes in as the word asked for, with the other next on the strip
 (remembered as a fix, so a swap back is not done again); a typed word is never replaced, the word asked for is offered first
-in the middle slot ("il ma" offers "m'a", "parce quelle" offers "qu'elle"), and a slip the bar would correct into one word
+in the middle slot ("il ma" offers "m'a", "parce quelle" offers "qu'elle"; with the curly apostrophe where the word before
+has it: "qu’il ma" offers "m’a"), and a slip the bar would correct into one word
 of a pair is corrected into the one asked for. The spell checker marks the other word in German and French text as a
-grammar mistake (Android 12 and later), by the word right before only. Synthetic swipes (`PairsDeFrSwipeBench`, bundled
-model, de_qwertz and fr_azerty, the sentence context of 0.1.33, six strokes per word): on the full halves, every swipe of
-such a word right after a word of the lists, German tune 98.3 to 98.6 % top-1 (24 fixed, none broken), test 98.6 to 98.8 %
-(6 / 0, all "für wen", "gegen wen" that went in as "wenn"); French nothing changed (95.6 and 92.2 %: after a preposition
-the context already puts "la" first). On the repository's sample, every swipe of a pair word, German test 88.5 to 88.6 %
-(6 / 0), the rest unchanged. The sentence context already picks most of
-these words right, so the gain for swipes is small; for typing it is the middle slot, and for the spell checker the marks.
+grammar mistake (Android 12 and later), by the word right before only, with the curly apostrophe in text written with
+it. wen/wenn (by the doubled letter) and quelle/qu'elle, ma/m'a, ta/t'a (by the apostrophe) are for typed words only:
+"für wenn du Zeit hast" and "Frag dich selbst wen" showed the swipe too sure, and the French dictionary has no elided form
+for a stroke to find. Synthetic swipes (`PairsDeFrSwipeBench`, bundled
+model, de_qwertz and fr_azerty, the sentence context of 0.1.33, six strokes per word), on the full halves, every swipe of
+das/dass, den/denn and la/là right after a word of the lists: nothing changes (German 98.6 and 98.8 % top-1, French 99.6
+and 99.6 %, none fixed, none broken), as the sentence context already puts the article first after a preposition. Before
+the review cut wen/wenn from swipes, all of the swipe gain was "für wen" and "gegen wen" (24 swipes on the German tune
+half, 6 on the test half). So the swipe part is a guard that has nothing to do on these sentences; the gain is for typing
+(the middle slot) and in the spell checker (the marks).
 
 ### Light grammar (after 0.1.30)
 
@@ -516,7 +523,7 @@ three).
   column of "German and French"): das/dass and den/denn are only ever put back to the article, and "dass" after a verb
   ("ich glaube das") is never judged, as "das" fits there too. Their lists were chosen on written text (Common Voice,
   treebanks); chat was only imitated by taking the commas out. The French dictionary has no elided forms (m'a, t'a,
-  qu'elle), so a swipe never offers them and only the bar and the spell checker do.
+  qu'elle), so those pairs are for typed words only; so is wen/wenn, which chat uses loosely ("für wenn du Zeit hast").
 
 ## What to check on a real phone
 

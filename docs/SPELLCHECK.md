@@ -47,9 +47,10 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
   every answer is the one 0.1.30 gave (`SpellSentencesOffGoldenTest`, against outputs recorded from tag v0.1.30).
   In German and French text (after 0.1.33), with *Also das/dass, a/à and the like* on as well: the German and French pairs the
   word right before decides ("Il à dit" -> "a", "Ils son partis" -> "sont", "Quant a moi" -> "à", "Il ma dit" -> "m'a",
-  "für dass Kind" -> "das", "schon seid Montag" -> "seit"; the lists are in docs/AUTOCORRECT.md, "German and French"),
+  "für dass Kind" -> "das", "ist seid Montag" -> "seit"; the lists are in docs/AUTOCORRECT.md, "German and French"),
   never after a word joined to the one before by a hyphen ("Dit-il à sa sœur"), nor for a word in capitals, nor across a
-  comma; no grammar rule and no word after is read there (`SentenceCheck.checkPairs`). On the full test halves of
+  comma; no grammar rule and no word after is read there (`SentenceCheck.checkPairs`). A word with an apostrophe is given
+  with the curly one in text written with only curly ones ("qu’il ma" -> "m’a"). On the full test halves of
   docs/AUTOCORRECT.md (22631 German, 54712 French sentences, as written and without commas) it marks no right word, apart
   from three mistakes of the source text it puts right ("sur là mer"). Off, every answer for German and French text is the
   one 0.1.33 gave (`SpellSentencesDeFrOffGoldenTest`, against outputs recorded from tag v0.1.33).

@@ -5,8 +5,8 @@ import java.util.Locale
 /**
  * "Fix it's/its-like pairs by the sentence": words a swipe or a typist mixes up with another word, where the word right before
  * says which one is meant. Pure rules on fixed word lists (no word pairs, nothing learned is read); English ([applies], [PAIRS]),
- * and after 0.1.33 German and French with lists of their own ([appliesMore], [PAIRS_DE], [PAIRS_FR]; "Also in German and
- * French", below). Off (the setting), none of this is read and the keyboard works exactly as 0.1.30 (0.1.33 for German and
+ * and after 0.1.33 German and French with lists of their own ([appliesMore], [PAIRS_DE], [PAIRS_FR]; "Also das/dass, a/à
+ * and the like", below). Off (the setting), none of this is read and the keyboard works exactly as 0.1.30 (0.1.33 for German and
  * French). "its" / "it's" has its own rule and setting
  * ([ApostropheTwins]).
  *
@@ -198,13 +198,14 @@ object ContextPairs {
         Pair("das", "dass", firstAfter = DE_PREPOSITIONS, secondAfter = emptySet(), swipe = true),
         // "für den Abend"; never "denn" after "was", "ist", "es" ("Was den Preis angeht", "ist den ganzen Tag")
         Pair("den", "denn", firstAfter = DE_PREPOSITIONS + setOf("von", "bei", "seit", "ohne"), secondAfter = emptySet(), swipe = true),
-        // "für wen", "selbst wenn"; not "auch", "nur", "immer", "aber", "als" ("aber wen interessiert das", "als wen?"), nor
-        // "ohne" ("ohne Wenn und Aber")
-        Pair("wen", "wenn", firstAfter = setOf("für", "gegen"), secondAfter = setOf("selbst", "außer", "insbesondere"), swipe = true),
-        // "schon seit", "ist seit"; never "seid" after "ihr" ("der ihr seit 1991 angehört"), "und" or "das" ("das seid ihr")
+        // "gegen wen", "außer wenn"; typed only. Not "für" (chat writes "für wenn du Zeit hast"), "selbst" ("Frag dich selbst
+        // wen"), "auch", "nur", "immer", "aber", "als" ("aber wen interessiert das", "als wen?"), nor "ohne" ("ohne Wenn und Aber")
+        Pair("wen", "wenn", firstAfter = setOf("gegen"), secondAfter = setOf("außer", "insbesondere"), swipe = false),
+        // "ist seit", "lebt seit"; never "seid" after "ihr" ("der ihr seit 1991 angehört"), "und" or "das" ("das seid ihr"), nor
+        // after a word that puts the verb second: "schon", "bereits", "erst", "nur" ("Nur seid vorsichtig.", "Erst seid ihr dran.")
         Pair(
             "seid", "seit", firstAfter = emptySet(),
-            secondAfter = setOf("schon", "bereits", "erst", "ist", "sind", "bin", "war", "wird", "wurde", "nur", "existiert", "lebt", "gehört"),
+            secondAfter = setOf("ist", "sind", "bin", "war", "wird", "wurde", "existiert", "lebt", "gehört"),
             swipe = false,
         ),
         // "immer wieder", "nie wieder"; never "wider" ("das Für und Wider", "wider Willen" follow no word of the list)
@@ -213,8 +214,9 @@ object ContextPairs {
 
     val PAIRS_FR: List<Pair> = listOf(
         // "il a", "il y a", "quant à"; not "elle", "qui", "ça", "cela" ("pour elle à", "un club qui à l'époque", "ajoute ça à"),
-        // nor "grâce", "suite", "né", "commence" ("sa grâce a", "la suite a été", "tout être né a droit", "ce qui commence a")
-        Pair("a", "à", firstAfter = FR_SUBJECTS + setOf("y", "n'y", "qu'elle"), secondAfter = setOf("quant", "face", "située", "situé", "situés", "situées"), swipe = false),
+        // nor "grâce", "suite", "né", "commence", "face" ("sa grâce a", "la suite a été", "tout être né a droit", "ce qui
+        // commence a", "La face a changé.")
+        Pair("a", "à", firstAfter = FR_SUBJECTS + setOf("y", "n'y", "qu'elle"), secondAfter = setOf("quant", "située", "situé", "situés", "situées"), swipe = false),
         // "de son", "ils sont"; not "ce", "qui", "en" ("ce son", "à qui son père", "en son temps")
         Pair("son", "sont", firstAfter = FR_PREPOSITIONS, secondAfter = setOf("ils", "elles", "qu'ils", "qu'elles", "ne", "se", "y"), swipe = false),
         // "si on", "ils ont"; not "quand", "comme", "où", "puis", "comment" ("quand ont eu lieu", "puis ont mangé")
@@ -227,14 +229,15 @@ object ContextPairs {
         // "à la", "dans la"; never "là" (typed with its accent on purpose: "par là", "de là", "et là")
         Pair("la", "là", firstAfter = setOf("à", "dans", "sur", "pour", "avec", "sous", "contre", "chez", "sans", "entre", "malgré", "selon", "parmi", "durant"), secondAfter = emptySet(), swipe = true),
         // "de quelle", "parce qu'elle"; not "dit", "pense", "crois", "faut", "avant", "telle", "bien", "alors", "pour" ("il m'a dit
-        // quelle heure", "avant quelle date", "telle quelle", "bien quelle que soit", "pour qu'elle")
-        Pair("quelle", "qu'elle", firstAfter = setOf("de", "dans", "à", "sur", "avec", "par", "n'importe"), secondAfter = setOf("parce", "ce"), swipe = true),
+        // quelle heure", "avant quelle date", "telle quelle", "bien quelle que soit", "pour qu'elle"). Typed only, as "ma" / "m'a"
+        // and "ta" / "t'a": the dictionary has no elided forms, so a swipe never offers the other word
+        Pair("quelle", "qu'elle", firstAfter = setOf("de", "dans", "à", "sur", "avec", "par", "n'importe"), secondAfter = setOf("parce", "ce"), swipe = false),
         // "un peu", "il peut"; not "petit", "fort", "bien", "ce", "qui", "elle", "ça" ("le petit peut venir", "ce peu de temps",
         // "qui peu à peu", "pour elle, peu importe")
         Pair("peu", "peut", firstAfter = setOf("un", "très", "trop", "si", "quelque", "à", "qu'un"), secondAfter = FR_SUBJECTS + setOf("ne", "se"), swipe = false),
         // "de ma", "il m'a"; not "qui", "ça", "elle" ("à qui ma mère", "c'est ça ma belle")
-        Pair("ma", "m'a", firstAfter = FR_PREPOSITIONS, secondAfter = FR_SUBJECTS + setOf("ne"), swipe = true),
-        Pair("ta", "t'a", firstAfter = FR_PREPOSITIONS, secondAfter = FR_SUBJECTS + setOf("ne"), swipe = true),
+        Pair("ma", "m'a", firstAfter = FR_PREPOSITIONS, secondAfter = FR_SUBJECTS + setOf("ne"), swipe = false),
+        Pair("ta", "t'a", firstAfter = FR_PREPOSITIONS, secondAfter = FR_SUBJECTS + setOf("ne"), swipe = false),
     )
 
     private val BY_WORD_DE: Map<String, Pair> = HashMap<String, Pair>().also { m -> for (p in PAIRS_DE) { m[p.first] = p; m[p.second] = p } }
@@ -251,7 +254,12 @@ object ContextPairs {
         else -> emptyList()
     }
 
-    private fun isLanguage(language: String, code: String) = language == code || language.startsWith("$code-") || language.startsWith("${code}_")
+    /** [language] is [code] or [code] with a region or a layout after "-" or "_" ("fr", "fr-CA", "fr_azerty"); allocates nothing. */
+    private fun isLanguage(language: String, code: String): Boolean {
+        val n = code.length
+        if (!language.startsWith(code)) return false
+        return language.length == n || language[n] == '-' || language[n] == '_'
+    }
 
     private fun byWordOf(language: String): Map<String, Pair>? = when {
         isLanguage(language, "de") -> BY_WORD_DE

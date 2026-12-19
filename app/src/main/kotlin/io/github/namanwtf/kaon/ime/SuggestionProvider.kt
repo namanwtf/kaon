@@ -196,8 +196,8 @@ interface SuggestionProvider {
      * [previous] (the word right before, only spaces between; null otherwise) asks for first, where it is among [words]
      * ("I think we're", "to lose"; [io.github.namanwtf.kaon.prediction.ContextPairs]). English layouts only, and with several
      * languages mixed ([mix]) only while the words before ([sentence], last last) make the layout's language the likeliest;
-     * never where the user took this change back before (a reverted fix of the best word into that one). With [more] ("Also in
-     * German and French") German and French layouts too, by their own lists, unless [glued] (the word before is joined to the
+     * never where the user took this change back before (a reverted fix of the best word into that one). With [more] ("Also
+     * das/dass, a/à and the like") German and French layouts too, by their own lists, unless [glued] (the word before is joined to the
      * one before it by a hyphen: "dit-il"). Otherwise [words] unchanged. Never reads a file or waits.
      */
     fun swipePairs(
