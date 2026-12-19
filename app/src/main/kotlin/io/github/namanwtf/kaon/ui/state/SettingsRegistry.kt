@@ -7,6 +7,7 @@ import io.github.namanwtf.kaon.ui.state.registry.comfortSettings
 import io.github.namanwtf.kaon.ui.state.registry.emojiSettings
 import io.github.namanwtf.kaon.ui.state.registry.gesturesSettings
 import io.github.namanwtf.kaon.ui.state.registry.languagesSettings
+import io.github.namanwtf.kaon.ui.state.registry.layoutEditorSettings
 import io.github.namanwtf.kaon.ui.state.registry.learnedSettings
 import io.github.namanwtf.kaon.ui.state.registry.pageEntries
 import io.github.namanwtf.kaon.ui.state.registry.privacySettings
@@ -71,6 +72,8 @@ object SettingsRegistry {
             shortcutsSettings,
             //
             translationSettings,
+            //
+            layoutEditorSettings,
         ).flatten()
     }
 

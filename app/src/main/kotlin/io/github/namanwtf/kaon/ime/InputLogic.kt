@@ -1034,7 +1034,7 @@ class InputLogic(
         val after = ed.textAfter(1)
         if (after.isNotEmpty() && TextUtil.isWordCodePoint(Character.codePointAt(after, 0), false)) return
         // on a layout added after 0.1.30 a joiner between two letters is inside the word (ক্‌ষ), on every other one as before
-        val joiners = languageId in AddedLayouts.AFTER_0_1_30
+        val joiners = AddedLayouts.isAdded(languageId)
         if (joiners && TextUtil.isJoiner(after.toString())) return
         val word = TextUtil.trailingWord(ed.textBefore(WORD_LOOKBACK), joiners = joiners)
         if (word.isEmpty()) return

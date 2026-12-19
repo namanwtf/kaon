@@ -33,9 +33,7 @@ import kotlinx.coroutines.withContext
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
 import io.github.namanwtf.kaon.gestures.GestureSensitivity
-import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.BigScreenWidth
-import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -380,7 +378,7 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
             RowDivider()
             // with one layout the space bar shows no name unless the one-layout globe is on (Languages): the switch would do nothing
             val context = LocalContext.current
-            val repo = remember { LayoutRepository(AssetLayoutSource(context.assets)) }
+            val repo = remember { io.github.namanwtf.kaon.keyboard.custom.UserLayouts.repository(context) }
             val enabled = model.read { enabledLayouts }
             val usable = remember(enabled) { enabled.mapNotNull { repo.getOrNull(it) }.count { it.isLetterPage } }
             val nameShown = model.read { languageKeyShown(usable) }

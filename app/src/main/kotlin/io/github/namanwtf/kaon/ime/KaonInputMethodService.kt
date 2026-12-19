@@ -50,7 +50,9 @@ import io.github.namanwtf.kaon.ime.swipe.SwipeContextSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
 import io.github.namanwtf.kaon.BuildConfig
 import io.github.namanwtf.kaon.R
-import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
+import io.github.namanwtf.kaon.keyboard.custom.CustomLayoutIds
+import io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore
+import io.github.namanwtf.kaon.keyboard.custom.UserLayouts
 import io.github.namanwtf.kaon.keyboard.BigScreenFrame
 import io.github.namanwtf.kaon.keyboard.BigScreenWidth
 import io.github.namanwtf.kaon.keyboard.FloatPlace
@@ -287,7 +289,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             prefs = KaonPrefs.from(this)
             prefs.migrate() // settings stored by an older version, brought up to date once
         }
-        repo = LayoutRepository(AssetLayoutSource(assets))
+        // the built-in layouts and the user's own (before the unlock a custom layout reads as its base layout)
+        repo = LayoutRepository(UserLayouts.source(this))
+        customLayoutsSeen = CustomLayoutStore.version
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
         provider = SafeSuggestionProvider(if (locked) SuggestionProviders.beforeUnlock(this) else SuggestionProviders.factory(this))
@@ -375,6 +379,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // where the letters of the word being typed were tapped, for spatial auto-correct (memory only, one word at a time)
         WordTaps().also { touch.wordTaps = it; logic.wordTaps = it }
         prefs.addListener(prefListener)
+        CustomLayoutStore.listeners.add(customLayoutsListener)
         chipsDeclared = InlineAutofill.declared(this)
         if (chipsDeclared) chipThemeCache = SystemPalette.resolve(this, prefs)
     }
@@ -386,6 +391,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         mainHandler.removeCallbacks(cancelHeldKeys)
         emoji.release()
         prefs.removeListener(prefListener)
+        CustomLayoutStore.listeners.remove(customLayoutsListener)
         ownReady?.let { r -> ownStore?.listeners?.remove(r) }
         ownReady = null
         mainHandler.removeCallbacks(applyRunnable)
@@ -660,6 +666,30 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** [LanguagePacks.version] when the keyboard last looked (see onStartInputView). */
     private var packsSeen = LanguagePacks.version
 
+    /** [CustomLayoutStore.version] when the layouts were last read (see [customLayoutsChanged]). */
+    private var customLayoutsSeen = CustomLayoutStore.version
+
+    /** A layout of the user's own was saved or deleted (on the settings' thread): the keyboard follows on its own thread. */
+    private val customLayoutsListener: () -> Unit = {
+        mainHandler.post {
+            if (!destroyed && CustomLayoutStore.version != customLayoutsSeen) {
+                customLayoutsChanged()
+                refreshLayout()
+                updateSwipe()
+            }
+        }
+    }
+
+    /**
+     * Reads the layouts again after a layout of the user's own was saved or deleted: the open one is drawn from its new file
+     * (a deleted one as its base layout until the settings move to the base). Never called for whoever makes none.
+     */
+    private fun customLayoutsChanged() {
+        customLayoutsSeen = CustomLayoutStore.version
+        repo.invalidate()
+        session.setLanguage(session.languageId)
+    }
+
     // ---- the notice for a language whose pack is not on the phone (see PackNotice) ----
 
     /** Made on the first layout that needs a pack, never for whoever uses only the layouts of 0.1.30. */
@@ -679,7 +709,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private fun offerPackNotice() {
         hidePackNotice()
-        val layout = session.languageId
+        // a custom layout needs its base layout's pack
+        val layout = CustomLayoutIds.baseOf(session.languageId)
         if (!PackNotice.mayNeedPack(layout) || beforeUnlock || !inputViewStarted) return
         if (dictation.ui.phase != DictationPhase.IDLE || profile.isPassword || profile.layer != LayerKind.LETTERS) return
         if (dictationStatusShown) return // words of an interrupted dictation, or a notice about them, keep the strip's line
@@ -757,6 +788,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             packsSeen = LanguagePacks.version
             emoji.release()
         }
+        // a layout of the user's own was saved or deleted in Settings, Languages: the layouts are read again (never for whoever
+        // makes none)
+        if (CustomLayoutStore.version != customLayoutsSeen) customLayoutsChanged()
         val freshInfo = info == null || info !== lastEditorInfo
         lastEditorInfo = info
         // the user id of this field's app, read now with its editor info (a later read could be of another app bound meanwhile)
@@ -1067,6 +1101,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
         val id = newSubtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY)
         if (id.isEmpty() || id == session.languageId) return
+        // a custom layout is announced as its base layout's subtype (it has none of its own): that is not a change of language
+        if (id == CustomLayoutIds.baseOf(session.languageId)) return
         // the system answering an earlier request of ours (see [announceLanguage]) with a language we have already left
         if (SystemClock.uptimeMillis() - announcedAt < ANNOUNCE_WINDOW_MS) return
         // a layout of a language added after 0.1.30 that the user has not switched on: the system chose it, not the user
@@ -1558,10 +1594,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swallow {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager ?: return@swallow
             val own = imm.inputMethodList.firstOrNull { it.packageName == packageName } ?: return@swallow
-            if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == layoutId) return@swallow
+            // a custom layout has no subtype of its own: its base layout's stands for it
+            val subtypeId = CustomLayoutIds.baseOf(layoutId)
+            if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) return@swallow
             for (i in 0 until own.subtypeCount) {
                 val subtype = own.getSubtypeAt(i)
-                if (subtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == layoutId) {
+                if (subtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) {
                     switchInputMethod(own.id, subtype)
                     return@swallow
                 }

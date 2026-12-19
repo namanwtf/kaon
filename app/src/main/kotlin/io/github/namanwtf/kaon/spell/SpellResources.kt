@@ -6,7 +6,6 @@ import android.os.Looper
 import io.github.namanwtf.kaon.directboot.AppStorage
 import io.github.namanwtf.kaon.ime.KaonPrediction
 import io.github.namanwtf.kaon.ime.KdicDictionaries
-import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.KeyboardLayout
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
@@ -277,7 +276,8 @@ class SpellResources internal constructor(
                         Settings(p.enabledLayouts, p.spellAcceptLearned, p.pairsBySentence, p.lightGrammar)
                     }
                 },
-                layouts = LayoutRepository(AssetLayoutSource(app.assets)),
+                // the keys next to each other of the layout in use, a layout of the user's own too (its base before the unlock)
+                layouts = io.github.namanwtf.kaon.keyboard.custom.UserLayouts.repository(app),
                 idle = timer,
             )
         }

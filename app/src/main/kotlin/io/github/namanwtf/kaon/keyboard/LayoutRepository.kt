@@ -31,9 +31,17 @@ class LayoutRepository(private val source: LayoutSource) {
     private val parsed = HashMap<String, KeyboardLayout>()
     private val derived = HashMap<String, KeyboardLayout>()
 
+    private var languageIdsRead: List<String>? = null
+
     /** Ids of the language (letters) layouts, in file name order. */
-    val languageIds: List<String> by lazy {
-        source.ids().filter { id -> runCatching { get(id).isLetterPage }.getOrDefault(false) }
+    val languageIds: List<String>
+        get() = languageIdsRead ?: source.ids().filter { id -> runCatching { get(id).isLetterPage }.getOrDefault(false) }.also { languageIdsRead = it }
+
+    /** Forgets every layout read so far: the next request reads the source again (the user saved or deleted a layout of their own). */
+    fun invalidate() {
+        parsed.clear()
+        derived.clear()
+        languageIdsRead = null
     }
 
     fun get(id: String): KeyboardLayout = parsed.getOrPut(id) {

@@ -32,9 +32,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.Transliteration
-import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
-import io.github.namanwtf.kaon.keyboard.LayoutRepository
+import io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore
+import io.github.namanwtf.kaon.keyboard.custom.UserLayouts
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.components.ActionRow
 import io.github.namanwtf.kaon.ui.components.AnchoredSection
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.KaonTextButton
@@ -52,11 +53,11 @@ import io.github.namanwtf.kaon.ui.state.LayoutSelection
 import io.github.namanwtf.kaon.ui.state.NoLanguagePacks
 import io.github.namanwtf.kaon.ui.state.PackState
 
-/** The shipped language layouts as (id, display name), read from the layout assets. */
+/** The language layouts as (id, display name): the shipped ones (the layout assets) and the user's own (none: exactly the shipped ones). */
 @Composable
 fun rememberLanguageLayouts(): List<Pair<String, String>> {
     val context = LocalContext.current
-    return remember { LayoutRepository(AssetLayoutSource(context.assets)).languages() }
+    return remember(CustomLayoutStore.version) { UserLayouts.repository(context).languages() }
 }
 
 /** True if the switches of "Hindi (Latin → देवनागरी)" are shown: one of the [enabled] layouts is that layout. */
@@ -74,6 +75,8 @@ fun LanguagesScreen(
     /** A layout in use whose pack the keyboard's notice asked for: its confirmation opens (once; [onPackRequestShown]). */
     packRequest: String? = null,
     onPackRequestShown: () -> Unit = {},
+    /** Opens Your own layouts (the layout editor). */
+    onOpenCustomLayouts: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     DisposableEffect(packs) {
@@ -154,6 +157,10 @@ fun LanguagesScreen(
             }
         }
         AppLanguageSection(model)
+        // the layout editor: a screen of its own (docs/MULTILANGUAGE.md, "Your own layouts")
+        SettingsGroup {
+            ActionRow(stringResource(R.string.ui_cl_title), stringResource(R.string.ui_cl_open_summary), onOpenCustomLayouts)
+        }
 
         val more = selection.disabled
         if (more.isNotEmpty()) {

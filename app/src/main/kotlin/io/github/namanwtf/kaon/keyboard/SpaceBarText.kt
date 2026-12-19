@@ -24,12 +24,16 @@ class SpaceBarText(val language: String, val variant: String, val layoutName: St
         /** Layout words: a bracket that names one of these (or is all capitals, like QWERTY, ЙЦУКЕН, БДС) is a layout, not a region. */
         private val LAYOUT_WORDS = setOf("dvorak", "colemak", "workman", "bepo", "bépo", "neo", "inscript", "standard", "phonetic", "abnt2", "jcuken")
 
+        private const val CUSTOM_WORD = "custom"
+
         private fun isLayoutWord(bracket: String): Boolean {
             val first = bracket.substringBefore(',').trim()
             if (first.isEmpty()) return false
             // "Hindi (Latin → देवनागरी)": typed in Latin letters, written in another script, a way of typing the language
             if (first.startsWith(TRANSLIT_BRACKET, ignoreCase = true)) return true
             if (first.lowercase() in LAYOUT_WORDS) return true
+            // the name a layout of the user's own gets at first, "English (Custom)", "English (Custom 2)" (no built-in name says so)
+            if (first.lowercase().trimEnd { it.isDigit() || it == ' ' } == CUSTOM_WORD) return true
             return first.any { it.isLetter() } && first.all { !it.isLetter() || it.isUpperCase() }
         }
 
