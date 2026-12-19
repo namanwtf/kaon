@@ -242,6 +242,85 @@ class KeyboardPolicy(unittest.TestCase):
                 A: {NS}resource(0x01010025)=@0x7f150004
 """
 
+    def swipe(self, tree):
+        return pc.swipe_provider_problems(tree)
+
+    def test_the_swipe_export_provider_passes_the_provider_checks(self):
+        problems, refs = self.swipe(keyboard_tree(extra=self.SWIPE_EXPORT))
+        self.assertEqual([], problems)
+        self.assertEqual(["@0x7f150004"], refs)
+
+    def test_a_look_alike_swipe_export_provider_in_another_package_fails(self):
+        for name in ("com.evil.ime.swipe.SwipeExportProvider", "evilio.github.namanwtf.kaon.ime.swipe.SwipeExportProvider",
+                     "io.github.namanwtf.kaon.ime.swipe.SwipeExportProvider2"):
+            tree = keyboard_tree(extra=self.SWIPE_EXPORT.replace('"io.github.namanwtf.kaon.ime.swipe.SwipeExportProvider"', f'"{name}"'))
+            problems = self.problems(tree)
+            self.assertTrue(any("unexpected provider" in p and name in p for p in problems), (name, problems))
+
+    def test_a_provider_without_a_name_fails(self):
+        line = f'            A: {NS}name(0x01010003)="io.github.namanwtf.kaon.ime.swipe.SwipeExportProvider" (Raw: "x")\n'
+        self.assertIn(line, self.SWIPE_EXPORT)
+        problems = self.problems(keyboard_tree(extra=self.SWIPE_EXPORT.replace(line, "")))
+        self.assertTrue(any("(no name)" in p for p in problems), problems)
+
+    def test_the_swipe_export_authority_must_be_the_application_id_and_swipes(self):
+        for other in ("io.github.namanwtf.kaon.files", "com.other.swipes", "io.github.namanwtf.kaon.swipes.x"):
+            problems, _ = self.swipe(keyboard_tree(extra=self.SWIPE_EXPORT.replace('"io.github.namanwtf.kaon.swipes"', f'"{other}"')))
+            self.assertTrue(any("authority" in p for p in problems), (other, problems))
+
+    def test_the_swipe_export_provider_sets_no_permission_or_process(self):
+        for attr, rid in (("readPermission", "0x01010007"), ("writePermission", "0x01010008"), ("permission", "0x01010006"), ("process", "0x01010011")):
+            extra = self.SWIPE_EXPORT.replace(f"            A: {NS}grantUriPermissions", f'            A: {NS}{attr}({rid})="x.y" (Raw: "x.y")\n            A: {NS}grantUriPermissions')
+            problems, _ = self.swipe(keyboard_tree(extra=extra))
+            self.assertTrue(any(attr in p for p in problems), (attr, problems))
+
+    def test_other_meta_data_under_the_swipe_export_provider_fails(self):
+        more = self.SWIPE_EXPORT + (f"              E: meta-data (line=78)\n"
+                                    f'                A: {NS}name(0x01010003)="something.Else" (Raw: "x")\n'
+                                    f'                A: {NS}value(0x01010024)="x" (Raw: "x")\n')
+        problems, _ = self.swipe(keyboard_tree(extra=more))
+        self.assertTrue(any("exactly one meta-data" in p for p in problems), problems)
+        renamed = self.SWIPE_EXPORT.replace('"android.support.FILE_PROVIDER_PATHS"', '"androidx.startup"')
+        problems, refs = self.swipe(keyboard_tree(extra=renamed))
+        self.assertTrue(problems)
+        self.assertEqual([], refs)
+        no_resource = self.SWIPE_EXPORT.replace(f"                A: {NS}resource(0x01010025)=@0x7f150004\n", "")
+        problems, refs = self.swipe(keyboard_tree(extra=no_resource))
+        self.assertTrue(any("names no resource" in p for p in problems), problems)
+
+    PATHS_OK = ('E: paths (line=3)\n'
+                '  E: cache-path (line=4)\n'
+                '    A: name="swipes" (Raw: "swipes")\n'
+                '    A: path="swipe-export/" (Raw: "swipe-export/")\n')
+    PATHS_RESOURCES = ('resource 0x7f150004 xml/swipe_export_paths\n'
+                       '      () (file) res/Xy.xml type=XML\n')
+
+    def test_the_shipped_paths_file_passes(self):
+        self.assertEqual([], pc.file_provider_paths_problems(self.PATHS_OK))
+        read = lambda p: self.PATHS_OK if p == "res/Xy.xml" else None
+        self.assertEqual([], pc.swipe_paths_problems(self.PATHS_RESOURCES, ["@0x7f150004"], read))
+
+    def test_a_broad_or_extra_path_fails(self):
+        files_all = '  E: files-path (line=5)\n    A: name="all" (Raw: "all")\n    A: path="." (Raw: ".")\n'
+        second = '  E: cache-path (line=5)\n    A: name="more" (Raw: "more")\n    A: path="swipe-export/" (Raw: "swipe-export/")\n'
+        broad = (
+            self.PATHS_OK.replace("cache-path", "root-path"),
+            self.PATHS_OK.replace("cache-path", "files-path").replace('"swipe-export/"', '"."'),
+            self.PATHS_OK.replace('"swipe-export/"', '"."'),
+            self.PATHS_OK.replace('"swipe-export/"', '"/"'),
+            self.PATHS_OK.replace("cache-path", "external-cache-path"),
+            self.PATHS_OK + files_all,
+            self.PATHS_OK + second,
+            "E: paths (line=3)\n",
+            "",
+        )
+        for tree in broad:
+            self.assertTrue(pc.file_provider_paths_problems(tree), tree)
+
+    def test_a_missing_paths_resource_fails(self):
+        self.assertTrue(pc.swipe_paths_problems(self.PATHS_RESOURCES, ["@0x7f150009"], lambda p: self.PATHS_OK))
+        self.assertTrue(pc.swipe_paths_problems(self.PATHS_RESOURCES, ["@0x7f150004"], lambda p: None))
+
     def test_the_swipe_export_provider_is_allowed_and_its_meta_data_is_no_initializer(self):
         self.assertEqual([], self.problems(keyboard_tree(extra=self.SWIPE_EXPORT)))
 

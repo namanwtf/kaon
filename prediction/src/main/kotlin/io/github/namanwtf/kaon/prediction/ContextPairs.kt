@@ -210,8 +210,8 @@ object ContextPairs {
     /**
      * "Let the next word fix a swiped pair": true if [next], the word that came right after a swiped word this rule changed
      * from [plain] to [fixed] ([reorder]), says [plain] was meant after all. Only the word after can tell these apart:
-     *  - a contraction the word after rules out (the spell checker's rule, [SentenceCheck.contractionRuledOutBy]): "think
-     *    I'll of me", "think he'll exists", "maybe she'll scripting";
+     *  - a contraction the word after rules out, by fixed lists only ([SentenceCheck.contractionRuledOutStrictly]): "think
+     *    I'll of me", "think he'll exists", "now we'll known" (never by a word's ending: "I'll bring", "she'll string" stay);
      *  - joined by a hyphen ([hyphen]), the same word again: "a loose-lose situation" (a doubled compound).
      * Nothing else: the rule's word stays.
      */
@@ -220,7 +220,7 @@ object ContextPairs {
         val p = clean(plain)
         val pair = pairOf(p) ?: return false
         if (!pair.swipe || pair.other(p) != f) return false
-        return if (hyphen) clean(next) == p else SentenceCheck.contractionRuledOutBy(f, next)
+        return if (hyphen) clean(next) == p else SentenceCheck.contractionRuledOutStrictly(f, next)
     }
 
     /** Lower case, straight apostrophe, without the punctuation that may close a word. */

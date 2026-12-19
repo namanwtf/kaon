@@ -95,6 +95,13 @@ object SettingsBackup {
     )
 
     /**
+     * Switches a restore never turns on: "Record my swipes to improve swipe typing" (it keeps the shape of swiped words on the
+     * phone: only a tap in its own settings turns it on). A file that has it on leaves it as it is (counted as skipped); a file
+     * that has it off, or does not mention it, turns it off.
+     */
+    val NEVER_RESTORED_ON: Set<String> = setOf(K.SWIPE_RECORD)
+
+    /**
      * Keys of [KaonPrefs.Keys.ALL] that are never written to a file and never read from one: where the floating keyboard is
      * and how big. They are in this phone's screen's terms and mean nothing on another screen, and they are not a choice made
      * in the settings but where a finger left the panel. A restore leaves them as they are (and skips them in a file).
@@ -164,6 +171,10 @@ object SettingsBackup {
             val value = if (key in KaonPrefs.Keys.ALL) check(key, settings.opt(key), layouts) else null
             if (value == null) skipped++ else accepted[key] = value
         }
+        // a switch only its own settings turn on stays as it is when the file has it on
+        val leftAsIs = NEVER_RESTORED_ON.filter { accepted[it] == true }.toSet()
+        for (key in leftAsIs) accepted.remove(key)
+        skipped += leftAsIs.size
         // the language the keyboard opens in must be one of the languages in use once restored (the file's, or the default)
         val enabled = ((accepted[K.ENABLED_LAYOUTS] as? String) ?: KaonPrefs.Defaults.ENABLED_LAYOUTS).split(',')
         val current = accepted[K.CURRENT_LAYOUT] as? String
@@ -185,7 +196,7 @@ object SettingsBackup {
                 // not in the file: back to the default, so the settings are as they were saved. The exceptions: a privacy
                 // switch stays as it is, and so does a theme photo (the file never names one, so the theme in use stays)
                 // where the floating keyboard is stays where it is (NOT_SAVED)
-                null -> if (key !in KEEP_WHEN_MISSING && key !in NOT_SAVED && !(key == K.KEYBOARD_THEME && skippedPhoto(settings))) editor.remove(key)
+                null -> if (key !in KEEP_WHEN_MISSING && key !in NOT_SAVED && key !in leftAsIs && !(key == K.KEYBOARD_THEME && skippedPhoto(settings))) editor.remove(key)
             }
         }
         editor.putInt(KaonPrefs.PREFS_VERSION, KaonPrefs.CURRENT_PREFS_VERSION)

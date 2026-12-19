@@ -9,11 +9,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * "Let the next word fix a swiped pair" off is Kaon 0.1.33: the text, the bar (with the word a space puts in marked) and what
- * is learned, after every step of sentences where a swiped pair word (ill/I'll, hell/he'll, shell/she'll, well/we'll, id/I'd,
- * were/we're, lose/loose, then/than) is followed by a typed or swiped word, compared with what the code of tag v0.1.33 gave
- * for the same steps (`word_after_off_0133.txt`, recorded by running this test on that code with KAON_WORD_AFTER_GOLDEN_RECORD
- * set to the file to write, and the line that turns the switch off taken out: 0.1.33 has no such switch).
+ * "Let the next word fix a swiped pair" off is Kaon 0.1.33: the text and the bar (with the word a space puts in marked) after
+ * every step of sentences where a swiped pair word (ill/I'll, hell/he'll, shell/she'll, well/we'll, id/I'd, were/we're,
+ * lose/loose, then/than) is followed by a typed or swiped word, and what is learned at the end (the steps taken again in a new
+ * field and the field ended, so that what counts once seen twice shows), compared with what the code of v0.1.33 (53c13f20)
+ * gave for the same steps (`word_after_off_0133.txt`, recorded on a checkout of that commit with only this harness copied in:
+ * `cases`, `run` without the line that sets the switch, which 0.1.33 does not have, and `learned`, writing to the file named
+ * by KAON_WORD_AFTER_GOLDEN_RECORD).
  */
 class WordAfterOffGoldenTest {
 
@@ -50,6 +52,18 @@ class WordAfterOffGoldenTest {
             listOf("T:I think ", "S:ill,I'll,i'll", "{1}", "T:of "),
             listOf("T:I think ", "S:ill,I'll,i'll", "<", "T:ill of "),
             listOf("T:maybe ", "S:shell,she'll,shall", "T:scripting is fun "),
+            // right contractions before a verb (ending in -ing or -ed or not) stay
+            listOf("T:I think ", "S:ill,I'll,i'll", "T:bring snacks "),
+            listOf("T:I think ", "S:ill,I'll,i'll", "T:swing by "),
+            listOf("T:I think ", "S:ill,I'll,i'll", "T:string it "),
+            listOf("T:I think ", "S:ill,I'll,i'll", "T:embed it "),
+            listOf("T:I think ", "S:ill,I'll,i'll", "S:bring,being,brings", "T:snacks "),
+            listOf("T:I guess ", "S:id,I'd,is", "T:bring it "),
+            listOf("T:maybe ", "S:shell,she'll,shall", "T:bring it "),
+            listOf("T:I hope ", "S:well,we'll,wel", "T:bring it "),
+            listOf("T:I think ", "S:hell,he'll,help", "T:string it "),
+            listOf("T:I hope ", "S:well,we'll,wel", "T:need it "),
+            listOf("T:I think ", "S:ill,I'll,i'll", "T:number them "),
         )) {
             out += Case("sentence|${s.joinToString("/")}", listOf("en_qwerty"), false, false, s)
         }
@@ -68,14 +82,33 @@ class WordAfterOffGoldenTest {
         k.logic.config.pairsWordAfter = on
         k.field()
         val lines = ArrayList<String>()
-        for (step in c.steps) {
+        fun step(step: String) {
             if (step.startsWith("S:")) k.logic.onSwipeWords(step.substring(2).split(',')) else k.type(step.removePrefix("T:"))
-            val bar = k.bar.joinToString(" ") { (if (it.autoCorrect) "*" else "") + it.text }
-            lines += "${c.name} || $step || ${k.text.replace("\n", "\\n")} || $bar"
         }
-        val d = k.store.dictionary("en")
-        lines += "${c.name} || learned || ${d.wordCount} ${d.bigramTotal} ${d.learnedWords()}"
+        for (st in c.steps) {
+            step(st)
+            val bar = k.bar.joinToString(" ") { (if (it.autoCorrect) "*" else "") + it.text }
+            lines += "${c.name} || $st || ${k.text.replace("\n", "\\n")} || $bar"
+        }
+        // what was learned, made visible: a dictionary word and a word pair count only once seen twice, so the field ends, the
+        // same steps are taken once more in a new field, and the field ends again before the learned data is read
+        k.field()
+        for (st in c.steps) step(st)
+        k.field()
+        lines += "${c.name} || learned || ${learned(k, c)}"
         return lines
+    }
+
+    /** The learned data of every language of [c]: counts, learned words, and the learned followers of each word of its steps. */
+    private fun learned(k: HabitsKeyboard, c: Case): String {
+        val words = c.steps.flatMap { it.drop(2).split(Regex("[^\\p{L}'’]+")) }.map { it.lowercase() }.filter { it.isNotEmpty() }.distinct().sorted()
+        return c.enabled.map { io.github.namanwtf.kaon.ime.KdicDictionaries.languageOf(it) }.distinct().joinToString(" | ") { lang ->
+            val d = k.store.dictionary(lang)
+            val followers = words.mapNotNull { w ->
+                d.followersOf(w, 8).takeIf { it.isNotEmpty() }?.joinToString(",", "$w>") { (f, x) -> "$f:" + "%.3f".format(java.util.Locale.ROOT, x) }
+            }
+            "$lang ${d.wordCount} ${d.bigramTotal} ${d.learnedWords()} ${d.revertedPairs()} $followers"
+        }
     }
 
     private fun recorded(): List<List<String>> {
@@ -105,7 +138,8 @@ class WordAfterOffGoldenTest {
         assertEquals("don't think ill of me", last("T:don't think ", "S:ill,I'll,i'll", "T:of me"))
         assertEquals("do you think hell exists? ", last("T:do you think ", "S:hell,he'll,help", "S:exists,exist,exits", "T:? "))
         assertEquals("it was a lose-lose situation ", last("T:it was a ", "S:lose,loose,love", "T:-", "S:lose,loose,love", "S:situation,situations,station"))
-        assertEquals("maybe shell scripting is fun ", last("T:maybe ", "S:shell,she'll,shall", "T:scripting is fun "))
+        // a word's ending is no reason (only words on fixed lists are): "scripting" leaves "she'll" as the rule made it
+        assertEquals("maybe she'll scripting is fun ", last("T:maybe ", "S:shell,she'll,shall", "T:scripting is fun "))
         // right contractions stay
         assertEquals("I think I'll call you ", last("T:I think ", "S:ill,I'll,i'll", "S:call,cell,all", "T:you "))
         assertEquals("maybe she'll be fine ", last("T:maybe ", "S:shell,she'll,shall", "T:be fine "))
@@ -113,6 +147,109 @@ class WordAfterOffGoldenTest {
         // a word the user chose stays: swapped on the strip, or typed again after a backspace
         assertEquals("I think I'll of ", last("T:I think ", "S:ill,I'll,i'll", "{1}", "{0}", "T:of "))
         assertEquals("I think ill of ", last("T:I think ", "S:ill,I'll,i'll", "<", "T:ill of "))
+    }
+
+    private fun keyboard(on: Boolean = true, initial: String = ""): HabitsKeyboard {
+        val k = HabitsKeyboard(store = PredictionTestSupport.store())
+        k.logic.config.fixApostrophes = true
+        k.logic.config.fixApostrophesSwipe = true
+        k.logic.config.twinsBySentence = true
+        k.logic.config.pairsBySentence = true
+        k.logic.config.lightGrammar = true
+        k.logic.config.pairsWordAfter = on
+        k.field(initial = initial)
+        return k
+    }
+
+    private fun HabitsKeyboard.swiped(words: String): HabitsKeyboard = also { it.logic.onSwipeWords(words.split(',')) }
+
+    @Test
+    fun rightContractionsBeforeAVerbStayAsTyped() {
+        val cases = listOf(
+            Triple("I think ", "ill,I'll,i'll", listOf("bring snacks ", "swing by ", "string it ", "embed it ", "bring ", "need it ", "number them ", "script it ")),
+            Triple("I guess ", "id,I'd,is", listOf("bring it ", "need it ")),
+            Triple("maybe ", "shell,she'll,shall", listOf("bring it ", "string it ", "scripting ")),
+            Triple("I hope ", "well,we'll,wel", listOf("bring it ", "embed it ")),
+            Triple("I think ", "hell,he'll,help", listOf("string it ", "bring it ")),
+        )
+        var contractions = 0
+        for ((before, swipe, nexts) in cases) for (next in nexts) {
+            val k = keyboard().type(before).swiped(swipe)
+            val after = k.text
+            if ('\'' in after) contractions++
+            assertEquals(after + next, k.type(next).text, "$before[$swipe] $next")
+            // and swiped
+            val s = keyboard().type(before).swiped(swipe)
+            val word = next.trim().split(' ').first()
+            assertEquals(after + "$word ", s.swiped("$word,${word}s,${word}er").text, "$before[$swipe] swiped $word")
+        }
+        assertTrue(contractions >= 10, "the pairs rule made the contractions these sentences are about: $contractions")
+    }
+
+    @Test
+    fun theWordAfterJudgesOnlyTheSwipedWordWhereItWasPut() {
+        // the cursor moved to the same contraction elsewhere: neither is touched
+        val k = keyboard(initial = "so I'll \nI think ")
+        k.swiped("ill,I'll,i'll")
+        assertEquals("so I'll \nI think I'll ", k.text)
+        k.editor.userMovesCursor(8)
+        k.logic.onSelectionUpdate(8, 8, -1, -1)
+        k.type("of ")
+        assertEquals("so I'll of \nI think I'll ", k.text)
+        // away and back to the swiped word: no longer judged either
+        val back = keyboard().type("don't think ").swiped("ill,I'll,i'll")
+        val end = back.text.length
+        back.editor.userMovesCursor(3)
+        back.logic.onSelectionUpdate(3, 3, -1, -1)
+        back.editor.userMovesCursor(end)
+        back.logic.onSelectionUpdate(end, end, -1, -1)
+        assertEquals("don't think I'll of ", back.type("of ").text)
+        // a paste, an emoji or a new line in between: not the word after
+        val paste = keyboard().type("don't think ").swiped("ill,I'll,i'll")
+        paste.logic.pasteText("")
+        paste.logic.pasteText("x")
+        paste.type("<of ")
+        assertEquals("don't think I'll of ", paste.text)
+        val emoji = keyboard().type("don't think ").swiped("ill,I'll,i'll")
+        emoji.logic.insertEmoji("🙂")
+        emoji.type("<of ")
+        assertTrue(emoji.text.contains("I'll"), emoji.text)
+        // another language in between
+        val lang = keyboard().type("don't think ").swiped("ill,I'll,i'll")
+        lang.logic.languageId = "de_qwertz"
+        lang.logic.languageId = "en_qwerty"
+        assertEquals("don't think I'll of ", lang.type("of ").text)
+    }
+
+    @Test
+    fun backspaceRightAfterAWordPutBackRestoresTheContraction() {
+        val k = keyboard().type("don't think ").swiped("ill,I'll,i'll").type("of ")
+        assertEquals("don't think ill of ", k.text)
+        assertEquals("don't think I'll of ", k.type("<").text)
+        assertEquals("don't think I'll of", k.type("<").text, "only the first backspace")
+        // swiped word after: the same
+        val s = keyboard().type("do you think ").swiped("hell,he'll,help").swiped("exists,exist,exits")
+        assertEquals("do you think hell exists ", s.text)
+        assertEquals("do you think he'll exists ", s.type("<").text)
+        // not once something else was typed
+        val t = keyboard().type("don't think ").swiped("ill,I'll,i'll").type("of me ")
+        assertEquals("don't think ill of me", t.type("<").text)
+    }
+
+    @Test
+    fun learningFollowsTheWordAsItEndsUp() {
+        fun followers(on: Boolean, script: (HabitsKeyboard) -> Unit): List<String> {
+            val k = keyboard(on)
+            repeat(2) { script(k); k.field() }
+            return k.store.dictionary("en").followersOf("think").map { it.first.lowercase() }
+        }
+        val putBack: (HabitsKeyboard) -> Unit = { it.type("don't think ").swiped("ill,I'll,i'll").type("of me ") }
+        assertTrue("i'll" in followers(false, putBack), "off: what 0.1.33 learned")
+        assertFalse("i'll" in followers(true, putBack), "on: the contraction put back is not learned after \"think\"")
+        val restored: (HabitsKeyboard) -> Unit = { it.type("don't think ").swiped("ill,I'll,i'll").type("of <me ") }
+        assertTrue("i'll" in followers(true, restored), "restored by backspace: learned again")
+        val kept: (HabitsKeyboard) -> Unit = { it.type("I think ").swiped("ill,I'll,i'll").type("bring it ") }
+        assertTrue("i'll" in followers(true, kept), "a contraction kept is learned as before")
     }
 
     @Test

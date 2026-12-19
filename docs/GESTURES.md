@@ -361,29 +361,46 @@ and the word the user kept. Never the text around the word, the app, the time of
 
 **The word kept** (`SwipeRecorder`, told by `InputLogic` through `SwipeOutcomes`):
 
-- the swiped word stays (the next word starts, the field is left): that word, or the word picked on the strip in its place;
-- backspace takes the swiped word back: the next word finished there (typed, picked or swiped) is the word meant, recorded for
-  that stroke and up to three strokes taken back before it at the same place (the misses are what is worth recording);
-- the word is deleted by a gesture or edited, or the field ends after a backspace: nothing is recorded.
+- the swiped word stays (the next word starts, the field is left): that word, or the word picked on the strip in its place, or
+  the word *Let the next word fix a swiped pair* put back (and the contraction again if backspace restored it). It is written
+  only once the next word is finished (or the field ends), so the record has the word as it ended up;
+- backspace takes the swiped word back: the next word finished where the swiped word started (typed, picked or swiped), within
+  30 seconds, is the word meant, recorded for that stroke and up to three strokes taken back before it at the same place (the
+  misses are what is worth recording);
+- anything else: nothing is recorded. The word deleted by a gesture or edited; the cursor moved (a tap into the word, or
+  anywhere) or text before it deleted (a backspace into the word before) while the swipe waits; a paste, an emoji, a shortcut,
+  a personal detail, dictation or a new line after a backspace; the field ends after a backspace; too late;
+- only plain words: letters (with their marks), apostrophes and hyphens, at most 40 characters, and nothing that looks like a
+  code or a key (`SwipeRecorder.keepable`).
 
 **Where it is never recorded.** Password fields (any variation), incognito fields and fields that ask for no personalised
-learning, "Never learn" (Kaon's own incognito), fields that ask for no suggestions, email, web address, phone, postal address
-and person-name fields (anything but plain text: `PersonalField.TEXT`), "Hindi (Latin to Devanagari)" (its words are not the
-letters swiped), while the lock screen is up (a reply typed over it), and before the first unlock after a restart (the
-keyboard then builds no recorder at all, and the store opens nothing: `AppStorage`).
+learning, "Never learn" (Kaon's own incognito), fields that ask for no suggestions, fields that declare themselves as email,
+web address, phone, postal address or person-name fields (anything but plain text: `PersonalField.TEXT`; a field that does not
+say what it is counts as plain text), "Hindi (Latin to Devanagari)" (its words are not the letters swiped), while the lock
+screen is up (a reply typed over it: checked when the stroke comes and again when it is written), and before the first unlock
+after a restart (the keyboard then builds no recorder at all, and the store opens nothing: `AppStorage`). Whether the field may
+be recorded is asked again when a swipe is written, so turning on "Never learn" drops a swipe still waiting. A settings file
+restored never turns the switch on (`SettingsBackup.NEVER_RESTORED_ON`). While the switch is off the keyboard does nothing for
+it at all (no stroke is passed on, nothing is looked up).
 
 **Storage.** `no_backup/swipes/swipes-new.jsonl` and `swipes-old.jsonl` in the app's private, credential-encrypted storage:
 never in a backup or a device transfer, gone when the app is uninstalled or its data cleared. Kept plain (not sealed by the
 vault like the learned words): the file holds single swiped words without context, and it is written on a background thread
 one line at a time. Capped at about the last 2000 swipes and 4 MB: when the newer file holds half of either limit, the older
 file is deleted and the newer one takes its place (between half and all of the limit is kept, the newest always). The settings
-show how many swipes are kept and their size; *Delete recorded swipes* removes both files (and a file made for sharing), and so
-does *Clear learned words* (Settings, Privacy). Turning the switch off keeps what is stored until it is deleted.
+show how many swipes are kept and their size; *Delete recorded swipes* removes both files (and every file made for sharing,
+after taking back the access an app was granted to it), and so does *Clear learned words* (Settings, Privacy). A swipe still
+held by the keyboard, or waiting for the writer, when they are deleted is not written after (`SwipeRecordStore.generation`).
+Turning the switch off keeps what is stored until it is deleted. A line cut short (the phone turned off mid-write) is ended
+before the next swipe is written, so the next one starts a line of its own.
 
-**Share.** *Share recorded swipes* writes one file, `cache/swipe-export/kaon-swipes.jsonl`, and offers it to the app the user
-picks in Android's share sheet, with read access for that share only (`SwipeExportProvider`, a `FileProvider` that is not
-exported and serves nothing but that folder; tools/privacy_check.py holds it to that). The file is replaced at each share and
-deleted with the swipes.
+**Share.** *Share recorded swipes* writes one file in `cache/swipe-export/`, under a new random name each time
+(`kaon-swipes-<24 hex digits>.jsonl`, offered as `kaon-swipes.jsonl`), and offers it to the app the user picks in Android's share
+sheet, with read access for that share only (`SwipeExportProvider`, a `FileProvider` that is not exported and serves nothing but
+that folder). Every earlier file is deleted first; the file itself is deleted 10 minutes later (while the screen stays open, or
+when the screen is next shown), and with the swipes. tools/privacy_check.py holds the provider to that: its full class name, the
+authority `<application id>.swipes`, no permission or process of its own, one meta-data (`FILE_PROVIDER_PATHS`) whose file
+serves exactly one `<cache-path path="swipe-export/">`.
 
 **Format** (`SwipeRecords`, version 1; one JSON object per line, UTF-8). The first line is the header
 `{"format":"kaon-swipes","version":1}`; then one line per swipe, oldest first:

@@ -11,6 +11,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Where "Record my swipes to improve swipe typing" keeps the swipes: two files of [SwipeRecords] lines in the app's private
@@ -33,6 +34,13 @@ class SwipeRecordStore(
     private val lock = Any()
     private var newerCount = -1
     private var olderCount = 0
+    private val deletions = AtomicInteger()
+
+    /**
+     * Goes up with every [clear]: a swipe handed over before (still held by the recorder, or waiting for the writer) is not
+     * written after the delete.
+     */
+    val generation: Int get() = deletions.get()
 
     /** How many swipes are kept and how many bytes they take. */
     data class Summary(val swipes: Int, val bytes: Long)
@@ -40,17 +48,19 @@ class SwipeRecordStore(
     private fun newer(d: File = dir()) = File(d, NEWER)
     private fun older(d: File = dir()) = File(d, OLDER)
 
-    /** Keeps [record] (in the background). */
+    /** Keeps [record] (in the background), unless every swipe is deleted before it is written. */
     fun add(record: SwipeRecord) {
         val line = SwipeRecords.encode(record)
+        val gen = deletions.get()
         try {
-            executor.execute { addNow(line) }
+            executor.execute { addNow(line, gen) }
         } catch (_: RejectedExecutionException) {
             // shutting down: this one swipe is not kept
         }
     }
 
-    private fun addNow(line: String) = synchronized(lock) {
+    private fun addNow(line: String, gen: Int) = synchronized(lock) {
+        if (gen != deletions.get()) return@synchronized // deleted since
         try {
             val d = dir()
             if (!d.isDirectory && !d.mkdirs()) return@synchronized
@@ -64,7 +74,9 @@ class SwipeRecordStore(
                 olderCount = if (o.exists()) newerCount else 0
                 newerCount = 0
             }
-            n.appendBytes(bytes + '\n'.code.toByte())
+            // a line cut short (the phone turned off mid-write) is ended first: this swipe starts a line of its own
+            val cut = n.length() > 0 && java.io.RandomAccessFile(n, "r").use { f -> f.seek(f.length() - 1); f.read() != '\n'.code }
+            n.appendBytes((if (cut) byteArrayOf('\n'.code.toByte()) else ByteArray(0)) + bytes + '\n'.code.toByte())
             newerCount++
         } catch (_: IOException) {
             newerCount = -1 // counted again next time
@@ -123,14 +135,20 @@ class SwipeRecordStore(
         newerCount + olderCount
     }
 
-    /** Deletes every kept swipe (and a file made for sharing). Not on the main thread. */
-    fun clear(context: Context? = null) = synchronized(lock) {
-        val d = dir()
-        newer(d).delete()
-        older(d).delete()
-        newerCount = 0
-        olderCount = 0
-        context?.let { exportFile(it).delete() }
+    /**
+     * Deletes every kept swipe, and every file made for sharing (the access an app was granted to one is taken back first).
+     * Not on the main thread.
+     */
+    fun clear(context: Context? = null) {
+        deletions.incrementAndGet() // first: nothing handed over before is written after
+        synchronized(lock) {
+            val d = dir()
+            newer(d).delete()
+            older(d).delete()
+            newerCount = 0
+            olderCount = 0
+            context?.let { deleteExports(it, revoke = true) }
+        }
     }
 
     companion object {
@@ -147,11 +165,45 @@ class SwipeRecordStore(
         /** The folder of the file made for sharing, under the cache folder (the only folder the share provider serves). */
         const val EXPORT_FOLDER = "swipe-export"
 
-        /** The name of the shared file. */
+        /** The name the shared file is offered under. */
         const val EXPORT_NAME = "kaon-swipes.jsonl"
 
-        /** The file [exportTo] writes for the share sheet: replaced at each share, deleted with [clear]. */
-        fun exportFile(context: Context): File = File(File(AppStorage.cacheDir(context), EXPORT_FOLDER), EXPORT_NAME)
+        /** How long a file made for sharing is kept: it is deleted when the screen is next shown after that ([deleteExports]). */
+        const val EXPORT_KEEP_MS = 10L * 60 * 1000
+
+        private fun exportDir(context: Context) = File(AppStorage.cacheDir(context), EXPORT_FOLDER)
+
+        /**
+         * A new file for [exportTo] to write for the share sheet, under a name no one can guess (so an access granted for an
+         * earlier share never reaches it); every earlier one is deleted first.
+         */
+        fun newExportFile(context: Context): File {
+            deleteExports(context, revoke = true)
+            val rnd = ByteArray(12).also { java.security.SecureRandom().nextBytes(it) }
+            val name = "kaon-swipes-" + rnd.joinToString("") { "%02x".format(it.toInt() and 0xff) } + ".jsonl"
+            return File(exportDir(context), name)
+        }
+
+        /**
+         * Deletes the files made for sharing: all of them, or ([olderThanMs]) those made longer ago than that. With [revoke], an
+         * access granted to another app for one is taken back first. Not on the main thread.
+         */
+        fun deleteExports(context: Context, revoke: Boolean = false, olderThanMs: Long = 0, now: Long = System.currentTimeMillis()) {
+            val files = exportDir(context).listFiles().orEmpty()
+            for (f in files) {
+                if (olderThanMs > 0 && now - f.lastModified() < olderThanMs) continue
+                if (revoke) {
+                    try {
+                        val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + SwipeExportProvider.SUFFIX, f)
+                        context.revokeUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    } catch (_: IllegalArgumentException) {
+                        // not a file the provider serves: nothing was granted
+                    } catch (_: SecurityException) {
+                    }
+                }
+                f.delete()
+            }
+        }
 
         @Volatile
         private var shared: SwipeRecordStore? = null

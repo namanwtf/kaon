@@ -800,10 +800,12 @@ scoring is saturated on real strokes; nothing of it changed.
 The three wrong sentences left by the pairs ("don't think ill of me", "do you think hell exists", "a lose-lose situation")
 need the word after, which a swipe does not have when it goes in. *Let the next word fix a swiped pair* (`pairs_word_after`,
 on) acts when it comes: a swiped word the pairs rule changed goes back to the decoder's word when the next word rules the
-change out, a contraction before a word that never follows one (the spell checker's list, `SentenceCheck.contractionRuledOutBy`:
-"of", "is", "exists", "yeah" after "he'll", an -ing word after a will contraction...) or the same word again after a hyphen.
-Only the rule's own change is undone: a word the user swapped on the strip or typed is never touched, nor a word the decoder
-itself put first. `PairsSwipeBench`, the same strokes, with the word written after as the next word:
+change out, a contraction before a word on fixed lists that never follows one (`SentenceCheck.contractionRuledOutStrictly`:
+"of", "is", "exists", "and", "yeah" after "he'll", "worth" or a participle in -n after a will contraction...; never a word by
+its ending, unlike the spell checker's rule, since "I'll bring", "she'll string", "we'll embed" are right) or the same word
+again after a hyphen. Only the rule's own change is undone, only for the swiped word where it was put (a cursor move, a paste,
+an emoji, a new line or another language in between ends it), and the first backspace after puts the contraction back (learned
+again). A word the user swapped on the strip or typed is never touched, nor a word the decoder itself put first. `PairsSwipeBench`, the same strokes, with the word written after as the next word:
 
 | set | swipes of pair words | top-1, pairs alone / with the word after | fixed / broken | human-like strokes, pairs alone / with the word after |
 |---|---|---|---|---|
@@ -812,10 +814,20 @@ itself put first. `PairsSwipeBench`, the same strokes, with the word written aft
 | right sentences added after the reviews | 410 | 64.9 / 69.8 % | 20 / 0 | 52.7 / 57.6 % (205) |
 | repository corpora | 2 680 | 87.5 / 87.5 % | 0 / 0 | 76.9 / 76.9 % (1 340) |
 
-So the review set is now above 0.1.30 (65.9 %), and every swipe the pairs broke there is fixed, nothing else moves. The rule
+So the review set is now above 0.1.30 (65.9 %), and every swipe the pairs broke there is fixed, nothing else moves. "Broken"
+counts only what these sentences hold, and they hold no contraction before a verb ending in -ing or -ed: a first version of
+the rule, which also took any word of more than four letters ending in -ing (after a will or would contraction) or -ed (after
+a will contraction) as a sign, gave the same table but put back "I think I'll bring", "I guess I'd bring", "maybe she'll bring",
+"I hope we'll bring", "I think he'll string" (wrong, and nothing to undo it then). Of the 60 035 words of the English
+dictionary, 8 923 end so; 1 153 of them are not a shorter word plus -ing or -ed, and among those, read by hand from the most
+frequent, 13 are base verbs: bring, spring, swing, cling, fling, sling, string, sting, wring, embed, shred, outbid, bobsled.
+The rule now reads the fixed lists only (none of the 13 is on them; "number", "card" and "script", nouns that are also verbs,
+are left out too), the table above is the same with it, and those sentences are tests. The rule
 reads two short word lists when a word goes in, nothing when there is no swiped pair word before it: no decode time. Off,
-the keyboard is exactly 0.1.33: `WordAfterOffGoldenTest` compares the text, the bar and what is learned after each of 8 146
-steps (a pair word swiped after twelve beginnings and followed by eighteen kinds of next word, careful auto-correct and several
-languages at once included) with what the code of v0.1.33 gave; on, every step that differs differs only by a pair word put
-back.
+the keyboard is exactly 0.1.33: `WordAfterOffGoldenTest` compares the text and the bar after each of 6 157 steps of 2 034
+cases (a pair word swiped after twelve beginnings and followed by eighteen kinds of next word, careful auto-correct and several
+languages at once included, and right contractions before a verb), and what is learned at the end of each case (its steps are
+taken a second time in a new field and the field ended before the learned data is read, so that word pairs, which count once
+seen twice, show: no case learns nothing), with what the code of v0.1.33 gave; on, every step that differs differs only by a
+pair word put back.
 

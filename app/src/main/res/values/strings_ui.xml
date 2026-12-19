@@ -78,14 +78,14 @@
     <string name="ui_swipe_long_words">Better long words</string>
     <string name="ui_swipe_long_words_summary">For a long word of seven keys or more, what the swipe model reads from your finger counts more against how common a word is, so complaints is no longer read as complaint. Off, swipes are matched as in Kaon 0.1.27.</string>
     <string name="ui_swipe_record">Record my swipes to improve swipe typing</string>
-    <string name="ui_swipe_record_summary">Keeps the shape of each swipe and the word you finally kept, so you can share them to help tune swipe typing. Stays on this phone: nothing is sent anywhere unless you tap Share. Never in password, incognito or private fields, nor in email, phone, address or name fields. Keeps about the last 2000 swipes.</string>
+    <string name="ui_swipe_record_summary">Keeps the shape of each swipe and the word you finally kept, so you can share them to help tune swipe typing. Stays on this phone: nothing is sent anywhere unless you tap Share. Never in password, incognito or private fields, nor in fields marked as email, phone, address or name fields. Keeps about the last 2000 swipes.</string>
     <string name="ui_swipe_record_count_none">No swipes recorded</string>
     <plurals name="ui_swipe_record_count_some">
         <item quantity="one">%1$d swipe recorded (%2$s)</item>
         <item quantity="other">%1$d swipes recorded (%2$s)</item>
     </plurals>
     <string name="ui_swipe_record_share">Share recorded swipes</string>
-    <string name="ui_swipe_record_share_summary">Sends one file through the app you pick. It holds the swiped words and the shape of each swipe, not the text around them.</string>
+    <string name="ui_swipe_record_share_summary">Sends one file through the app you pick. It holds the swiped words and the shape of each swipe, not the text around them, and is deleted from Kaon 10 minutes later.</string>
     <string name="ui_swipe_record_share_title">Share recorded swipes</string>
     <string name="ui_swipe_record_delete">Delete recorded swipes</string>
     <string name="ui_swipe_record_delete_confirm_title">Delete recorded swipes?</string>
@@ -267,7 +267,7 @@
     <string name="ui_priv_learned_intro_unavailable">Kaon remembers the words you use so it can suggest them. Clearing, exporting and importing them is not available in this build yet.</string>
     <string name="ui_priv_learned_count">Learned words: %1$d</string>
     <string name="ui_priv_clear">Clear learned words</string>
-    <string name="ui_priv_clear_summary">Forget everything Kaon has learned, including your recent emoji and skin tones. That covers words, word pairs, the corrections you undid, the words you typed lately, and email addresses, phone numbers and addresses, and the language remembered for each app. Your typing totals are kept.</string>
+    <string name="ui_priv_clear_summary">Forget everything Kaon has learned, including your recent emoji and skin tones. That covers words, word pairs, the corrections you undid, the words you typed lately, and email addresses, phone numbers and addresses, the language remembered for each app, and the swipes you recorded to improve swipe typing. Your typing totals are kept.</string>
     <string name="ui_priv_clear_confirm_title">Clear learned words?</string>
     <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing: words, word pairs, the corrections you undid, email addresses, phone numbers and addresses, your recent emoji and chosen skin tones, the language remembered for each app, and the swipes recorded to improve swipe typing. It cannot be undone.</string>
     <string name="ui_priv_clear_confirm_yes">Clear</string>

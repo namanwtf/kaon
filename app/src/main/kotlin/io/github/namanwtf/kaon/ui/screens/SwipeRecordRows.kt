@@ -8,6 +8,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,13 +26,15 @@ import io.github.namanwtf.kaon.ime.swipe.SwipeRecordStore
 import io.github.namanwtf.kaon.ui.components.ActionRow
 import io.github.namanwtf.kaon.ui.components.RowDivider
 import io.github.namanwtf.kaon.ui.state.LocalLoadContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
  * Under "Record my swipes to improve swipe typing": how many swipes are kept, Share (one file, through the share sheet, only on
  * the user's tap) and Delete (after a confirmation). Shown whatever the setting, so swipes kept earlier can still be deleted.
- * The files are read and written off the main thread.
+ * The files are read and written off the main thread. A file made for a share has a new random name each time, replaces the
+ * one before, and is deleted after [SwipeRecordStore.EXPORT_KEEP_MS] (or with the swipes).
  */
 @Composable
 internal fun SwipeRecordRows() {
@@ -41,6 +44,8 @@ internal fun SwipeRecordRows() {
     val scope = rememberCoroutineScope()
     var version by remember { mutableIntStateOf(0) }
     var confirmDelete by remember { mutableStateOf(false) }
+    // a file made for an earlier share is deleted once it is old enough for the app it went to to have read it
+    LaunchedEffect(Unit) { withContext(load) { runCatching { SwipeRecordStore.deleteExports(app, olderThanMs = SwipeRecordStore.EXPORT_KEEP_MS) } } }
     val summary by produceState<SwipeRecordStore.Summary?>(null, version) {
         value = withContext(load) { runCatching { SwipeRecordStore.get(app).summary() }.getOrNull() }
     }
@@ -58,12 +63,17 @@ internal fun SwipeRecordRows() {
             scope.launch {
                 val file = withContext(load) {
                     runCatching {
-                        val out = SwipeRecordStore.exportFile(app)
+                        val out = SwipeRecordStore.newExportFile(app)
                         if (SwipeRecordStore.get(app).exportTo(out) > 0) out else null
                     }.getOrNull()
                 }
                 if (file != null) share(context, file)
                 version++
+                if (file != null) {
+                    // and deleted after a while even if this screen stays open
+                    delay(SwipeRecordStore.EXPORT_KEEP_MS)
+                    withContext(load) { runCatching { SwipeRecordStore.deleteExports(app, olderThanMs = SwipeRecordStore.EXPORT_KEEP_MS - 1000) } }
+                }
             }
         },
         enabled = count > 0,

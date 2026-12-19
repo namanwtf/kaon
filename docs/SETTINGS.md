@@ -105,9 +105,11 @@ typing is off): off, every stroke is matched exactly as in 0.1.27 (`SwipeEngine.
 independent: all off is the matching of 0.1.22. After them comes "Record my swipes to improve swipe typing"
 (`gestures.swipe_record`, `swipe_record`, **off**; dimmed while swipe typing is off): on, each swipe's stroke, the letter keys
 and the word finally kept are written to the app's private no-backup storage, about the last 2000 swipes, never in a password,
-incognito, no-learning, no-suggestion or personal-detail field and never before the first unlock; under it, *Share recorded
-swipes* (one file through Android's share sheet, only on the user's tap; shows how many swipes are kept and their size) and
-*Delete recorded swipes* (after a confirmation). Off, nothing is held or written. Format and replay tool: docs/GESTURES.md,
+incognito, no-learning or no-suggestion field, a field that declares itself as a personal-detail field (email, phone, web
+address, postal address, person name), over the lock screen or before the first unlock; under it, *Share recorded swipes* (one
+file through Android's share sheet, only on the user's tap, under a new random name each time, deleted 10 minutes later; shows
+how many swipes are kept and their size) and *Delete recorded swipes* (after a confirmation). Off, nothing is held or written.
+A settings file restored never turns it on (one that has it off turns it off). Format and replay tool: docs/GESTURES.md,
 "Recorded swipes"; privacy: docs/PRIVACY.md.
 The Typing screen has, after "Also for swiped words", "Pick its or it's by the sentence" (`typing.its_by_sentence`,
 `its_by_sentence`, on; never dimmed, as it acts on typed words too): on an English layout, a swiped "it's" goes in as "its"
@@ -128,11 +130,13 @@ answers too (`SpellSentencesOffGoldenTest`), both against outputs recorded from 
 docs/SPELLCHECK.md).
 Under the first comes "Let the next word fix a swiped pair" (`typing.pairs_word_after`, `pairs_word_after`, on; dimmed while
 the pairs switch or swipe typing is off): a swiped word the pairs rule changed goes back to the word as swiped when the word
-right after rules the change out: a contraction before a word that never follows one ("think I'll of me" becomes "think ill
-of me", "do you think he'll exists" becomes "hell exists", "maybe she'll scripting" becomes "shell scripting"; the spell
-checker's list, `SentenceCheck.contractionRuledOutBy`), or the same word again after a hyphen ("a loose-lose" becomes "a
-lose-lose"). A word the user swapped on the strip or typed is never changed; what the swipe taught is taken back as for a swap
-on the strip. Off, typed and swiped words, the bar and what is learned are exactly as in 0.1.33 (`WordAfterOffGoldenTest`,
+right after rules the change out: a contraction before a word on fixed lists that never follows one ("think I'll of me"
+becomes "think ill of me", "do you think he'll exists" becomes "hell exists", "now we'll known" becomes "well known";
+`SentenceCheck.contractionRuledOutStrictly`: never by a word's ending, so "I'll bring", "she'll string", "we'll embed" stay),
+or the same word again after a hyphen ("a loose-lose" becomes "a lose-lose"). Only the swiped word itself, where it was put:
+the cursor moving, a paste, an emoji, a new line or another language in between ends it. The first backspace right after puts
+the contraction back. A word the user swapped on the strip or typed is never changed; what the swipe taught is taken back as
+for a swap on the strip, and learned again if backspace restores it. Off, typed and swiped words, the bar and what is learned are exactly as in 0.1.33 (`WordAfterOffGoldenTest`,
 against outputs recorded from the code of v0.1.33).
 The Languages screen has, after the language-mix group, a group *Latin letters → Indian scripts* (until 0.1.30 named
 *Hindi (Latin → देवनागरी)*) with two switches that act only on the layouts that type Latin letters and write an Indian script

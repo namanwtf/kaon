@@ -108,6 +108,8 @@ class SwipeRecordingTest {
         val second = swipe("world")
         assertEquals(listOf(first), records.map { it.word })
         k.type("x")
+        assertEquals(listOf(first), records.map { it.word }, "the next word is not finished yet: the word after may still put it back")
+        k.type(" ")
         assertEquals(listOf(first, second), records.map { it.word })
         val r = records[0]
         assertEquals("en_qwerty", r.layoutId)
@@ -146,7 +148,7 @@ class SwipeRecordingTest {
         swipe("these")
         k.type("<")
         val meant = swipe("three")
-        k.type("x")
+        k.type("x ")
         assertEquals(listOf(meant, meant, meant), records.map { it.word })
     }
 
@@ -268,7 +270,7 @@ class SwipeRecordingTest {
         k.logic.swipeOutcomes = SwipeRecorder { recorded += it; store.add(it) }.also { it.enabled = true; rewire(it) }
         swipe("hello")
         swipe("world")
-        k.type("x")
+        k.type("x ")
         val out = File(dir, "out.jsonl")
         assertEquals(2, store.exportTo(out))
         val lines = out.readLines()
@@ -279,6 +281,211 @@ class SwipeRecordingTest {
             val back = assertNotNull(SwipeRecords.decode(line))
             assertEquals(SwipeRecords.encode(recorded[i]), SwipeRecords.encode(back), "round trip")
         }
+    }
+
+    // ---- what follows a swipe decides its word, and only where the swiped word was ----
+
+    private var now = 0L
+    private val fake = ArrayList<SwipeRecord>()
+    private var recordableNow = true
+    private var gen = 0
+    private val clocked = SwipeRecorder(clock = { now }, recordableNow = { recordableNow && k.logic.swipeRecordable }, generation = { gen }) { fake += it }
+
+    /** Hands [clocked] a small stroke, then [words] to the typing logic as a swipe's words (best first). */
+    private fun fakeSwipe(vararg words: String) {
+        val l = io.github.namanwtf.kaon.swipe.SwipeLayout("abc".toCharArray(), floatArrayOf(0.2f, 0.5f, 0.8f), floatArrayOf(0.5f, 0.5f, 0.5f), 0f, 0f, 300f, 100f, 100f)
+        clocked.onStroke(floatArrayOf(60f, 150f, 240f), floatArrayOf(50f, 50f, 50f), longArrayOf(5, 25, 45), 3, l, "en_qwerty", "en", words.toList())
+        k.logic.onSwipeWords(words.toList())
+    }
+
+    private fun useClocked(pairs: Boolean = false) {
+        clocked.enabled = true
+        k.logic.swipeOutcomes = clocked
+        if (pairs) {
+            k.logic.config.pairsBySentence = true
+            k.logic.config.pairsWordAfter = true
+            k.logic.config.lightGrammar = true
+            k.logic.config.fixApostrophes = true
+            k.logic.config.fixApostrophesSwipe = true
+        }
+        k.field()
+    }
+
+    private fun moveCursor(to: Int) {
+        k.editor.userMovesCursor(to)
+        k.logic.onSelectionUpdate(to, to, -1, -1)
+    }
+
+    @Test
+    fun aSwipeTakenBackThenABackspaceIntoTheWordBeforeIsNotRecordedWithThatWord() {
+        useClocked()
+        k.type("Zarina ")
+        fakeSwipe("hello", "help")
+        k.type("<") // takes the swipe back
+        k.type("<") // and into "Zarina": the word reopened is not the word meant
+        k.type(" ")
+        k.field()
+        assertTrue(fake.isEmpty(), "${fake.map { it.word }}")
+    }
+
+    @Test
+    fun aSwipeTakenBackThenMoreDeletedIsNotRecordedWithTheNextWord() {
+        useClocked()
+        k.type("I was ")
+        fakeSwipe("hello", "help")
+        k.type("<<<<<<")
+        k.type("sad ")
+        assertTrue(fake.isEmpty(), "${fake.map { it.word }}")
+        assertFalse("ssad" in k.text)
+    }
+
+    @Test
+    fun aSwipeTakenBackThenTheCursorMovedIsNotRecorded() {
+        useClocked()
+        k.type("one two ")
+        fakeSwipe("hello", "help")
+        k.type("<")
+        moveCursor(3)
+        k.type(" yellow ")
+        k.field()
+        assertTrue(fake.isEmpty(), "${fake.map { it.word }}")
+        // nor does a swipe there take the stroke taken back
+        k.type("one two ")
+        fakeSwipe("hello", "help")
+        k.type("<")
+        moveCursor(3)
+        fakeSwipe("world", "word")
+        k.type(" x ")
+        assertEquals(listOf("world"), fake.map { it.word }, "only the new stroke, with its own word")
+    }
+
+    @Test
+    fun aSwipeTakenBackAndTypedTooLateIsNotRecorded() {
+        useClocked()
+        fakeSwipe("hello", "help")
+        k.type("<")
+        now += SwipeRecorder.UNDO_WINDOW_MS + 1
+        k.type("yellow ")
+        assertTrue(fake.isEmpty(), "${fake.map { it.word }}")
+        fakeSwipe("hello", "help")
+        k.type("<")
+        now += SwipeRecorder.UNDO_WINDOW_MS - 1
+        k.type("yellow ")
+        assertEquals(listOf("yellow"), fake.map { it.word })
+    }
+
+    @Test
+    fun aSwipeTakenBackThenAPasteOrANewLineIsNotRecorded() {
+        useClocked()
+        fakeSwipe("hello", "help")
+        k.type("<")
+        k.logic.pasteText("pasted ")
+        k.type("yellow ")
+        fakeSwipe("hello", "help")
+        k.type("<")
+        k.type("|yellow ")
+        k.field()
+        assertTrue(fake.isEmpty(), "${fake.map { it.word }}")
+    }
+
+    @Test
+    fun aSwipedWordEditedAfterTheCursorWentIntoItIsNotRecorded() {
+        useClocked()
+        fakeSwipe("hello", "help")
+        moveCursor(4) // into "hello"
+        k.type("<p")
+        k.type(" ")
+        k.field()
+        assertTrue(fake.isEmpty(), "${fake.map { it.word }}")
+        // and a word kept (a mark typed after it), then edited before the next word is finished
+        fakeSwipe("hello", "help")
+        k.type(",")
+        moveCursor(3)
+        k.type("<")
+        k.field()
+        assertTrue(fake.isEmpty(), "${fake.map { it.word }}")
+    }
+
+    @Test
+    fun aSwipedPairWordPutBackByTheWordAfterIsRecordedAsItEndsUp() {
+        useClocked(pairs = true)
+        k.type("don't think ")
+        fakeSwipe("ill", "I'll", "i'll")
+        assertTrue(k.text.endsWith("I'll "), k.text)
+        k.type("of me ")
+        assertEquals("don't think ill of me ", k.text)
+        k.field()
+        assertEquals(listOf("ill"), fake.map { it.word }, "the word as it ended up, not the contraction")
+        // put back, then restored by backspace: the contraction
+        fake.clear()
+        k.type("don't think ")
+        fakeSwipe("ill", "I'll", "i'll")
+        k.type("of ")
+        assertEquals("don't think ill of ", k.text)
+        k.type("<")
+        assertEquals("don't think I'll of ", k.text)
+        k.type("me ")
+        k.field()
+        assertEquals(listOf("I'll"), fake.map { it.word })
+    }
+
+    @Test
+    fun aSwipeOverTheLockScreenOrAfterNeverLearnIsNotRecorded() {
+        useClocked()
+        recordableNow = false // the lock screen is up when the stroke comes
+        fakeSwipe("hello", "help")
+        recordableNow = true
+        fakeSwipe("world", "word")
+        k.type("x ")
+        assertEquals(listOf("world"), fake.map { it.word })
+        // "Never learn" turned on before the word is written: nothing
+        fake.clear()
+        fakeSwipe("hello", "help")
+        k.logic.config.incognitoForce = true
+        fakeSwipe("world", "word")
+        k.type("x ")
+        k.field()
+        k.logic.config.incognitoForce = false
+        assertTrue(fake.isEmpty(), "${fake.map { it.word }}")
+    }
+
+    @Test
+    fun swipesHeldWhenEverySwipeIsDeletedAreNotWrittenAfter() {
+        useClocked()
+        fakeSwipe("hello", "help")
+        gen++ // Delete
+        fakeSwipe("world", "word")
+        k.type("x ")
+        assertEquals(listOf("world"), fake.map { it.word })
+        // and the store drops what waited for its writer
+        val dir = PredictionTestSupport.tempDir()
+        val queued = ArrayList<Runnable>()
+        val store = SwipeRecordStore({ dir }, Executor { queued += it })
+        store.add(sample())
+        store.clear()
+        queued.forEach { it.run() }
+        assertEquals(0, store.summary().swipes)
+        assertTrue(store.generation > 0)
+    }
+
+    @Test
+    fun onlyPlainWordsAreRecorded() {
+        for (w in listOf("hello", "I'll", "I’m", "lose-lose", "naïve", "नमस्ते")) assertTrue(SwipeRecorder.keepable(w), w)
+        for (w in listOf("", "abc123", "x@y.z", "4711", "a".repeat(SwipeRecorder.MAX_WORD + 1), "two words", "-", "'")) {
+            assertFalse(SwipeRecorder.keepable(w), w)
+        }
+    }
+
+    @Test
+    fun aLineCutShortIsEndedBeforeTheNextSwipe() {
+        val dir = PredictionTestSupport.tempDir()
+        File(dir, "swipes-new.jsonl").writeText(SwipeRecords.encode(sample()) + "\n{\"format\":\"kaon-swip")
+        val store = SwipeRecordStore({ dir }, Executor { it.run() })
+        store.add(sample().copyWord("after"))
+        val lines = File(dir, "swipes-new.jsonl").readLines()
+        assertEquals(3, lines.size, "$lines")
+        assertEquals("after", assertNotNull(SwipeRecords.decode(lines.last())).word)
+        assertEquals(null, SwipeRecords.decode(lines[1]))
     }
 
     private fun rewire(r: SwipeRecorder) {
