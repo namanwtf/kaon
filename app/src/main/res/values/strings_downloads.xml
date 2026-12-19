@@ -33,6 +33,8 @@
     <string name="ui_pack_delete">Delete</string>
     <!-- a pack downloaded from an older release, without a file a newer release added (the next-word table): it types as before -->
     <string name="ui_pack_update">New for this language: %1$s, %2$s to download</string>
+    <string name="ui_pack_update_not_published">New for this language: %1$s, not available yet</string>
+    <string name="ui_pack_update_failed">New for this language: %1$s; the download stopped. %2$s</string>
     <string name="ui_pack_section">Downloaded languages</string>
     <string name="ui_pack_delete_title">Delete %1$s?</string>
     <string name="ui_pack_delete_body">Frees %1$s. Its layouts stay, and type without suggestions until you download it again.</string>

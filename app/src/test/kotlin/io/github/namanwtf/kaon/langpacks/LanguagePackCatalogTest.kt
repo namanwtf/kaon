@@ -84,6 +84,26 @@ class LanguagePackCatalogTest {
         }
     }
 
+    /**
+     * Every file of the first release may come from there while the catalog's own release is not published (its `fallback`
+     * line, docs/UPDATES.md "Language packs from the first release"), with the same pin; a file added later never does.
+     */
+    @Test
+    fun everyFileOfTheFirstReleaseCanComeFromThereAndNothingElse() {
+        val first = File(repo, "tools/downloads/manifests/language-packs-1.tsv").readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.associateBy { it[0] }
+        for (f in catalog.packs.flatMap { it.files }) {
+            val old = first[f.name]
+            if (old != null && old[1] == f.sha256 && old[2].toLong() == f.bytes) {
+                assertEquals(LanguagePackCatalog.FIRST_RELEASE, catalog.fallbackFor(f), f.name)
+            } else {
+                assertEquals(null, catalog.fallbackFor(f), f.name)
+            }
+        }
+        assertEquals(first.keys, catalog.fallbacks.keys)
+        assertTrue(catalog.packs.flatMap { it.files }.filter { it.kind == PackFileKind.NEXT_WORDS }.none { catalog.fallbackFor(it) != null })
+    }
+
     /** Every pack whose dictionary has a next-word table carries it (`<lang>.kdp`, from language-packs-2 on). */
     @Test
     fun everyPackCarriesTheNextWordTableOfItsDictionary() {

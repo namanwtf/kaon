@@ -101,7 +101,8 @@ Right under it (after 0.1.33), "Next-word suggestions in downloaded languages" (
 `next_word_pack_languages`, on; greyed out while suggestions are off): the next-word tables of the language packs (`<lang>.kdp`,
 downloaded with a pack from language-packs-2 on, docs/MULTILANGUAGE.md "Next-word tables of the language packs") are read
 with their dictionaries. Off, a pack's dictionary is read without its table, exactly as 0.1.33 read it; the languages of the
-APK are not touched either way. Switching it drops the held dictionaries of the packs (`LanguagePacks.changed`) so the next
+APK are not touched either way. Off, a new download leaves the table out and a pack without it is not offered it as an update
+(docs/UPDATES.md). Switching it lets go of every dictionary and table the keyboard holds (`LanguagePacks.changed`) so the next
 field reads them again. With "from the new language data" off the packs' pairs are left out too, as every language's but
 English's and Hinglish's.
 The swipe typing card of Gestures and swipe has, after "Sharper swipe matching" (`gestures.swipe_sharper`, `swipe_sharper`, on;
@@ -139,8 +140,10 @@ Devanagari".
 After them (after 0.1.33), a group *Vietnamese* with "Telex" (`languages.vietnamese_telex`, `vietnamese_telex`, off), shown
 only while the Vietnamese layout (`vi_qwerty`) is in use (search finds it either way): letters typed after a word put its
 marks and tones on it (aa â, aw ă, ee ê, oo ô, ow ơ, uw and w ư, dd đ; s f r x j the tones, z none; the same key again takes
-it back). Off, every key types its own letter, exactly as 0.1.33. Only tapped letters on that layout; swiped words are the
-dictionary's (docs/MULTILANGUAGE.md, "Vietnamese Telex").
+it back; a d typed later in a word starting with d makes that d đ). A word of another language in use whose keys Telex changed
+ends as typed when that word is the more frequent one ("this" stays "this", "sex" gives sẽ). Off, every key types its own
+letter, exactly as 0.1.33. Only tapped letters on that layout, and not in password, email, web address or no-suggestion
+fields; swiped words are the dictionary's (docs/MULTILANGUAGE.md, "Vietnamese Telex").
 
 ## Choosing and ordering the toolbar's buttons
 

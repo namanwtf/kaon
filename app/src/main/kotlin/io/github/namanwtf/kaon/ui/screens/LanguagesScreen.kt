@@ -119,6 +119,8 @@ fun LanguagesScreen(
                         null -> null
                         is PackState.Ready -> if (pack.readyFor(id)) {
                             stringResource(R.string.ui_pack_stored, packParts(pack.kinds - s.missing.toSet()).replaceFirstChar { it.uppercase() }, mbText(s.bytes))
+                        } else if (s.notPublished) {
+                            stringResource(R.string.ui_pack_not_published, packName(pack.id))
                         } else {
                             stringResource(R.string.ui_pack_missing_in_use, packPartText(pack))
                         }
@@ -208,16 +210,29 @@ fun LanguagesScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            // downloaded from an older release: what a newer one added (the next-word table), on a tap
+                            // downloaded from an older release: what a newer one added (the next-word table), on a tap; or that the
+                            // last try found it not published yet, or stopped
                             if (ready.update > 0) {
+                                val error = ready.error
                                 Text(
-                                    stringResource(R.string.ui_pack_update, packParts(ready.missing), mbText(ready.update)),
+                                    when {
+                                        error != null -> stringResource(R.string.ui_pack_update_failed, packParts(ready.missing), errorText(error))
+                                        ready.notPublished -> stringResource(R.string.ui_pack_update_not_published, packParts(ready.missing))
+                                        else -> stringResource(R.string.ui_pack_update, packParts(ready.missing), mbText(ready.update))
+                                    },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
-                        if (ready.update > 0 && !packs.busy) KaonTextButton(stringResource(R.string.ui_pack_download), { packs.download(pack.id, null) })
+                        if (ready.update > 0 && !packs.busy) {
+                            val label = when {
+                                ready.error != null -> R.string.ui_upd_try_again
+                                ready.notPublished -> R.string.ui_translate_check_again
+                                else -> R.string.ui_pack_download
+                            }
+                            KaonTextButton(stringResource(label), { packs.download(pack.id, null) })
+                        }
                         KaonTextButton(stringResource(R.string.ui_pack_delete), { confirmDelete = pack.id })
                     }
                 }

@@ -117,6 +117,7 @@ def lines(tag=None):
         "release\t" + tag,
         HEADER,
     ]
+    pins = []
     for pack in PACKS:
         code, layouts = pack[0], pack[1]
         for kind, path in files_of(pack):
@@ -124,15 +125,36 @@ def lines(tag=None):
                 raw = f.read()
             packed = compress(raw)
             name = os.path.basename(path) + ".gz"
+            pins.append((name, sha256(packed), len(packed)))
             out.append("\t".join([code, ",".join(layouts), kind, name, sha256(packed), str(len(packed)), sha256(raw),
                                   str(len(raw)), path]))
+    out += fallback_lines(tag, pins)
+    return out
+
+
+def fallback_lines(tag, pins):
+    """The files the app may also fetch from the first release, while its own is not published (docs/UPDATES.md, "Language
+    packs from the first release"): every file whose name, SHA-256 and size are exactly those of the first release's manifest
+    (tools/downloads/manifests/language-packs-1.tsv, which never changes). The pins stay the ones above; a new file (a next-word
+    table) or one that changed never comes from the first release."""
+    if tag == FIRST_TAG:
+        return []
+    manifest = os.path.join(ROOT, "tools", "downloads", "manifests", FIRST_TAG + ".tsv")
+    with open(manifest, encoding="utf-8") as f:
+        first = {tuple(l.split("\t")[:3]) for l in f.read().splitlines() if l and not l.startswith("#")}
+    out = ["# fallback\trelease\tname\tsha256\tbytes: these files are byte for byte the first release's"]
+    seen = set()
+    for name, sha, size in pins:
+        if name not in seen and (name, sha, str(size)) in first:
+            seen.add(name)
+            out.append("\t".join(["fallback", FIRST_TAG, name, sha, str(size)]))
     return out
 
 
 def parse(text):
     rows = []
     for line in text.splitlines():
-        if not line or line.startswith("#") or line.startswith("release\t"):
+        if not line or line.startswith("#") or line.startswith("release\t") or line.startswith("fallback\t"):
             continue
         m = LINE.match(line)
         if not m:

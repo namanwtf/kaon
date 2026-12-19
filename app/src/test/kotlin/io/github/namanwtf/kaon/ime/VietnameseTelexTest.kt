@@ -52,19 +52,27 @@ class VietnameseTelexTest {
 
     // the switch, on the layout
 
+    /** Keeps the keys when they are a word of the fake other language, more frequent than Telex's word in the fake Vietnamese. */
+    private val english = mapOf("this" to 218, "is" to 226, "was" to 218, "best" to 187, "boss" to 152, "yes" to 176, "with" to 219, "sex" to 167)
+    private val vietnamese = mapOf("thí" to 167, "í" to 117, "bét" to 111, "sẽ" to 211)
+    private val asked = ArrayList<Pair<String, String>>()
     private val provider = object : SuggestionProvider {
         override fun suggest(request: SuggestionRequest): List<Candidate> = emptyList()
+        override fun telexKeepsKeys(keys: String, word: String, languageId: String): Boolean {
+            asked += keys to word
+            return (english[keys] ?: -1) > (vietnamese[word] ?: 0)
+        }
     }
     private val logic = InputLogic(provider, object : InputLogic.Listener {
         override fun onSuggestions(candidates: List<Candidate>) {}
         override fun onAutoShift(shift: AutoShift) {}
     }) { 10_000L }
-    private val ed = FakeTextEditor()
+    private var ed = FakeTextEditor()
 
-    private fun typeOn(layout: String, keys: String, on: Boolean): String {
+    private fun typeOn(layout: String, keys: String, on: Boolean, type: Int = InputType.TYPE_CLASS_TEXT): String {
         logic.config.vietnameseTelex = on
         logic.languageId = layout
-        logic.startInput(ed, InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_UNSPECIFIED, null, 0))
+        logic.startInput(ed, InputProfile.from(type, EditorInfo.IME_ACTION_UNSPECIFIED, null, 0))
         for (c in keys) if (c == ' ') logic.onSpace() else logic.onText(c.toString())
         return ed.dump()
     }
@@ -87,5 +95,78 @@ class VietnameseTelexTest {
     @Test
     fun theCroatianLayoutKeepsItsLetters() {
         assertEquals("[dd|]", typeOn("hr_qwertz", "dd", on = true))
+    }
+
+    @Test
+    fun theKeysOfTheWordAreKnownOnlyForTheWordTypedFromItsStart() {
+        val t = VietnameseTelex()
+        var w = ""
+        for (c in "thiss") w = t.type(w, c.toString())
+        assertEquals("this", w, "an undo")
+        assertEquals("thiss", t.keysOf(w))
+        assertEquals(null, t.keysOf("thi"), "another word")
+        val u = VietnameseTelex()
+        assertEquals("tiê", u.type("tie", "e"))
+        assertEquals(null, u.keysOf("tiê"), "not typed from its first letter here")
+    }
+
+    @Test
+    fun aWordOfAnotherLanguageInUseEndsAsTyped() {
+        // the probes: English words Telex would change, more frequent in English than what Telex makes of them in Vietnamese
+        for ((keys, telexWord) in listOf("this" to "thí", "is" to "í", "was" to "ứa", "best" to "bét", "yes" to "ýe", "with" to "ưith")) {
+            assertEquals("[$telexWord|]", typeOn("vi_qwerty", keys, on = true), keys)
+            logic.onSpace()
+            assertEquals("$keys |", ed.dump(), keys)
+            ed = FakeTextEditor()
+        }
+        // a more frequent Vietnamese word stays: sex gives sẽ
+        assertEquals("[sẽ|]", typeOn("vi_qwerty", "sex", on = true))
+        logic.onSpace()
+        assertEquals("sẽ |", ed.dump())
+    }
+
+    @Test
+    fun backspaceRightAfterBringsTheTelexWordBackAndItStays() {
+        typeOn("vi_qwerty", "this", on = true)
+        logic.onSpace()
+        assertEquals("this |", ed.dump())
+        logic.onDelete(0)
+        assertEquals("[thí|]", ed.dump())
+        logic.onSpace()
+        assertEquals("thí |", ed.dump(), "the word the user brought back is not given back again")
+    }
+
+    @Test
+    fun vietnameseWordsStayVietnamese() {
+        for ((keys, want) in listOf(
+            "vieetj" to "việt", "nguowif" to "người", "hoaf" to "hòa", "thuyr" to "thủy", "tosan" to "toán", "khuyeens" to "khuyến",
+            "quys" to "quý", "gif" to "gì", "giaf" to "già", "ddoongf" to "đồng", "hoawjc" to "hoặc", "muwa" to "mưa",
+        )) {
+            typeOn("vi_qwerty", keys, on = true)
+            logic.onSpace()
+            assertEquals("$want |", ed.dump(), keys)
+            ed = FakeTextEditor()
+        }
+    }
+
+    @Test
+    fun offTheProviderIsNeverAskedAndNothingIsGivenBack() {
+        typeOn("vi_qwerty", "this", on = false)
+        logic.onSpace()
+        assertEquals("this |", ed.dump())
+        assertEquals(emptyList(), asked)
+    }
+
+    @Test
+    fun telexIsOffInFieldsWithoutAWordOnTheStrip() {
+        for (type in listOf(
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+        )) {
+            ed = FakeTextEditor()
+            assertEquals("vieetj|", typeOn("vi_qwerty", "vieetj", on = true, type = type), "$type")
+        }
     }
 }

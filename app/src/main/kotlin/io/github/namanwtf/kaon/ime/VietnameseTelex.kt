@@ -5,7 +5,8 @@ package io.github.namanwtf.kaon.ime
  * (`KaonPrefs.Keys.VIETNAMESE_TELEX`, off by default: the layout then types exactly as in 0.1.33). Letters typed after the
  * word being typed change it (docs/MULTILANGUAGE.md, "Vietnamese Telex"):
  *
- *  * `aa` â, `ee` ê, `oo` ô, `aw` ă, `ow` ơ, `uw` ư, `uow` ươ, `dd` đ (the word's first letter), `w` alone ư;
+ *  * `aa` â, `ee` ê, `oo` ô, `aw` ă, `ow` ơ, `uw` ư, `uow` ươ, `w` alone ư; `d` typed anywhere in a word that starts with d makes
+ *    that first letter đ (`ddi` and `did` both give đi, as in Unikey);
  *  * the tones: `s` sắc (á), `f` huyền (à), `r` hỏi (ả), `x` ngã (ã), `j` nặng (ạ), `z` takes the tone away. A tone goes where
  *    Vietnamese puts it (on the vowel with a mark, ơ in ươ, the middle of three vowels, the second of two before a final
  *    consonant, else the first: hòa, thủy, toán) and moves there again as letters follow (`tosan` toán);
@@ -14,12 +15,17 @@ package io.github.namanwtf.kaon.ime
  *
  * A change happens only while the word can be a Vietnamese syllable (initial consonants, vowels, one of the final consonants c,
  * ch, m, n, ng, nh, p, t): "string" or "facebook" stay as typed. Swiped words are not touched (they come from the dictionary,
- * already with their marks). One instance per keyboard; it remembers only the word it produced last, to know when a key repeats.
+ * already with their marks). One instance per keyboard; it remembers only the word it produced last, to know when a key repeats,
+ * and the keys typed for it ([keysOf]), so that a word typed in another language can be given back as typed when it ends
+ * (`InputLogic`, with `SuggestionProvider.telexKeepsKeys`).
  */
 class VietnameseTelex {
     private var forWord: String? = null
     private var last: Step? = null
     private var frozen = false
+
+    /** The keys typed for [forWord] since its first letter; null when the word was not typed from its start here. */
+    private var keys: StringBuilder? = null
 
     private class Step(val before: String, val key: Char, val after: String)
 
@@ -30,11 +36,16 @@ class VietnameseTelex {
         if (word != forWord) {
             last = null
             frozen = false
+            keys = if (word.isEmpty()) StringBuilder() else null
         }
+        keys?.append(key)
         val out = next(word, key)
         forWord = out
         return out
     }
+
+    /** The keys typed for [word] when it is the word produced last, typed from its first letter; else null. */
+    fun keysOf(word: String): String? = if (word.isNotEmpty() && word == forWord) keys?.toString() else null
 
     private fun next(word: String, key: String): String {
         if (key.length != 1 || !key[0].isLetter() || frozen) return word + key

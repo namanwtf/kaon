@@ -248,8 +248,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
         // Kaon's incognito switch changed (the toolbar, the settings): the spell checker follows at once, in this field too
         if (key == null || key == KaonPrefs.Keys.INCOGNITO_FORCE) updateSpellCheckGate()
-        // "Next-word suggestions in the languages of the packs" switched: the packs' dictionaries are read again, with their pairs
-        // or without (LanguagePacks.dictionarySource); nothing for whoever never added a language of the packs
+        // "Next-word suggestions in downloaded languages" switched: LanguagePacks.changed() lets go of every dictionary and table
+        // the keyboard holds (those of the APK's languages too), so the next question reads them again, the packs' with their
+        // pairs or without (LanguagePacks.dictionarySource); the switch only changes what the packs' languages read
         if ((key == null || key == KaonPrefs.Keys.NEXT_WORD_PACK_LANGUAGES) && !beforeUnlock && prefs.nextWordPackLanguages != packPairsSeen) {
             packPairsSeen = prefs.nextWordPackLanguages
             LanguagePacks.changed()
@@ -703,7 +704,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         packNoticeEdits = logic.edits
         // not published yet: said calmly, with no button (a download could not work); typing takes it away
         val label = if (packNotices.unpublished(catalog.release, now)) null else getString(R.string.pack_notice_download)
-        packNoticeStatus = VoiceStripStatus(packNotices.text(this, layout, pack, catalog.release, now), transcript = false, actionLabel = label)
+        val text = packNotices.text(this, layout, pack, catalog.release, now, missingBytes = LanguagePacks.missingBytes(this, pack))
+        packNoticeStatus = VoiceStripStatus(text, transcript = false, actionLabel = label)
         strip?.setVoiceStatus(packNoticeStatus)
         updateStrip()
     }

@@ -148,7 +148,8 @@ class LanguagePacksControllerTest {
         assertEquals(1, changes, "the keyboard is told")
         assertEquals(4, requested.size, "$requested")
         assertTrue(requested.all { it.startsWith("https://github.com/namanwtf/kaon/releases/download/language-packs-1/") }, "$requested")
-        assertEquals(catalog.pack("bn")!!.files.map { it.name }, seen.toList(), "the progress names each file")
+        // what the layout needs first (InScript: the dictionary and emoji names), then the Latin-letters files
+        assertEquals(listOf("bn.kdic.gz", "names_bn.txt.gz", "bn.tsv.gz", "bn.rules.gz"), seen.toList(), "the progress names each file")
         for (f in catalog.pack("bn")!!.files) {
             assertTrue(File(store.root, f.localName).readBytes().contentEquals(files[f.name]!!.second), f.name)
             assertEquals(f.unpackedSha256, hex(File(store.root, f.localName).readBytes()))

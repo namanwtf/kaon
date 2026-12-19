@@ -622,7 +622,7 @@ typed as each letter is tapped (`InputLogic.typeWordChar`, only on `vi_qwerty`):
 | aa, ee, oo | â, ê, ô | s, f, r, x, j | sắc á, huyền à, hỏi ả, ngã ã, nặng ạ |
 | aw, ow, uw | ă, ơ, ư | z | no tone |
 | uow (uo + w) | ươ | w alone (tw) | ư (tư) |
-| dd (the word's first letter) | đ | the same key again | undoes it: aaa aa, ass as, ddd dd, ww w |
+| d after a first d (dd, or later: did) | đ as the first letter | the same key again | undoes it: aaa aa, ass as, ddd dd, ww w |
 
 A tone goes on the vowel Vietnamese puts it on, the old way most text and the dictionary use: on the vowel with a mark (ơ of ươ),
 the middle of three vowels, the second of two before a final consonant, else the first (hòa, thủy, toán, người); it moves as
@@ -632,6 +632,20 @@ it can be one Vietnamese syllable (initial consonants from b, c, ch, d, đ, g, g
 r, s, t, th, tr, v, x; at most three vowels; a final from c, ch, m, n, ng, nh, p, t): "string", "street", "facebook" stay as
 typed (`VietnameseTelexTest`). The letters keep their case (VIEETJ: VIỆT). The word's tap positions are forgotten when a key
 changes it (the corrections then use the keys' centres for that word); suggestions and corrections read the rewritten word.
+
+Telex is off where Kaon makes no word on the strip: password, email, web address and no-suggestion fields type every letter
+as itself (the field is typed letter by letter, without a word being composed, so nothing can rewrite it), with Telex on or off.
+
+**Words of another language.** When a word Telex changed ends (a space or punctuation), it ends as typed if the keys are a
+word of another language in use more frequent there than Telex's word is in Vietnamese, where a word the Vietnamese dictionary
+lacks counts as 0 (`SuggestionProvider.telexKeepsKeys`, `InputLogic.finishWord`): with English in use, "this", "is", "was",
+"best", "boss", "yes" and "with" stay English (thí, í, ứa, bét, bos, ýe and ưith otherwise), while "sex", "cos" and "car" still
+give sẽ, có and cả, the more frequent Vietnamese words. A backspace right after brings Telex's word back, as after a correction,
+and a word typed again after that is left alone. Only dictionaries already in memory count (the languages typed at once with
+Vietnamese, on by default, or held for Careful or spatial auto-correct); nothing is read for it. The frequencies decide, so a
+pair where the Vietnamese word is the more frequent keeps it: "dad" gives đa (a common word), and with English in use "been"
+gives English been rather than bên. Measured on the held-out sentences (`cv_vi.txt`, `cv_en.txt`): 0.3 % of Vietnamese words
+would come out as English and 0.1 % of English words still change (most often "car").
 
 **Swipe** is not rewritten, by choice: a swiped word is a dictionary word and already has its marks (the decoder folds every
 toned vowel onto its key, so one path stands for ma, má, mà, mả, mã, mạ and the strip offers them; above). Feeding a swipe
@@ -739,7 +753,12 @@ the 78 distinct files of the release are 8.6 MB (`language-packs-1`: 54 files, 5
 (`LanguagePack.neededFor`: the next-word table never, a Latin-letters table only on a Latin-letters layout). Settings, Languages,
 *Downloaded languages* then says "New for this language: next-word table, 0.3 MB to download" with Download, which fetches only
 the missing files from the new release (`PackUpdateTest`); nothing is fetched by itself. Adding Malayalam's or Punjabi's new
-Latin-letters layout over such a pack downloads their table first, as adding any language does.
+Latin-letters layout over such a pack downloads their table first, as adding any language does. While `language-packs-2` is
+not published, a file it adds is "not available yet": noted on the pack's row with Check again, never an error, and the pack
+keeps typing; the files `language-packs-1` carries byte for byte come from there (docs/UPDATES.md, "Language packs from the
+first release"), so a new language downloads and types as in 0.1.33 without its next-word table. With "Next-word suggestions in
+downloaded languages" off the table is neither downloaded nor offered. Deleting Croatian, Bosnian or Serbian in Latin letters
+keeps their shared dictionary while another of them can still type with it (`LanguagePackStore.remove`).
 The **layouts stay in the APK** (a few KB each), so every language is still listed in Settings, Languages.
 
 **Adding a language waits for its pack.** Tapping a new language in Settings, Languages, *More layouts* opens a confirmation
@@ -792,5 +811,5 @@ too. Deleting a pack keeps its layouts on, typing as a plain keyboard.
 notices of the dictionaries and the emoji names and prints the `gh release create language-packs-2 --prerelease
 --latest=false` command; `--run`, or the *Publish downloads* workflow (docs/UPDATES.md), publishes and checks every file
 back against the pins. The tag is the catalog's `release` line; a pin that changes needs a new tag and its manifest (CI's
-`downloads.py check`, docs/UPDATES.md). Until the release exists, Download says language downloads are not available yet and the language
-is not added.
+`downloads.py check`, docs/UPDATES.md). Until the release exists (and `language-packs-1` neither, for a file it carries), Download
+says language downloads are not available yet and the language is not added.

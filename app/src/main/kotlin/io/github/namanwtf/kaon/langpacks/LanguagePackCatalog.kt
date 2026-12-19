@@ -81,7 +81,23 @@ class LanguagePackCatalog(
     val packs: List<LanguagePack>,
     /** The release that carries the files (`language-packs-N`, the catalog's `release` line): new pins need a new tag. */
     val release: String = FIRST_RELEASE,
+    /**
+     * The files an earlier release carries byte for byte (the catalog's `fallback` lines, by release name): while [release] is
+     * not published, such a file may come from there instead ([fallbackFor]). CI checks each against that release's manifest.
+     */
+    val fallbacks: Map<String, Fallback> = emptyMap(),
 ) {
+    /** A `fallback` line: the file [name] is also in the release [release], with this SHA-256 and size. */
+    data class Fallback(val release: String, val name: String, val sha256: String, val bytes: Long)
+
+    /**
+     * The earlier release [file] may also be fetched from, or null: only when its `fallback` line pins exactly the file's own
+     * SHA-256 and size (a file a newer release added or changed, such as a next-word table, never has one). The bytes are checked
+     * against the same pin wherever they come from.
+     */
+    fun fallbackFor(file: PackFile): String? =
+        fallbacks[file.name]?.takeIf { it.sha256 == file.sha256 && it.bytes == file.bytes && it.release != release }?.release
+
     private val byLayout: Map<String, LanguagePack> = packs.flatMap { p -> p.layouts.map { it to p } }.toMap()
     private val byLocalName: Map<String, PackFile> = packs.flatMap { it.files }.associateBy { it.localName }
 
@@ -110,13 +126,15 @@ class LanguagePackCatalog(
 
         /**
          * Reads the catalog's lines (`pack layouts kind name sha256 bytes unpacked_sha256 unpacked_bytes path`, tab separated;
-         * `#` starts a comment), and its one `release<TAB>language-packs-N` line. A malformed line is an error: the file is part
+         * `#` starts a comment), its one `release<TAB>language-packs-N` line, and its `fallback<TAB>release<TAB>name<TAB>sha256<TAB>bytes`
+         * lines. A malformed line is an error: the file is part
          * of the build, and a test reads it.
          */
         fun parse(input: InputStream): LanguagePackCatalog {
             val files = LinkedHashMap<String, MutableList<PackFile>>()
             val layouts = HashMap<String, List<String>>()
             val releases = ArrayList<String>()
+            val fallbacks = LinkedHashMap<String, Fallback>()
             input.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
                 val line = raw.trimEnd('\r')
                 if (line.isBlank() || line.startsWith("#")) return@forEachLine
@@ -124,6 +142,13 @@ class LanguagePackCatalog(
                 if (f[0] == "release") {
                     require(f.size == 2 && RELEASE.matches(f[1])) { "bad release line: $line" }
                     releases += f[1]
+                    return@forEachLine
+                }
+                if (f[0] == "fallback") {
+                    require(f.size == 5 && RELEASE.matches(f[1]) && NAME.matches(f[2]) && PIN.matches(f[3])) { "bad fallback line: $line" }
+                    val bytes = f[4].toLong()
+                    require(bytes > 0 && f[2] !in fallbacks) { "bad fallback line: $line" }
+                    fallbacks[f[2]] = Fallback(f[1], f[2], f[3], bytes)
                     return@forEachLine
                 }
                 require(f.size == 9) { "pack line has ${f.size} fields: $line" }
@@ -148,7 +173,10 @@ class LanguagePackCatalog(
             }
             require(packs.flatMap { it.layouts }.let { it.size == it.toSet().size }) { "a layout is in two packs" }
             require(releases.size == 1) { "the catalog needs one release line, has ${releases.size}" }
-            return LanguagePackCatalog(packs, releases[0])
+            val names = packs.flatMap { it.files }.map { it.name }.toSet()
+            require(fallbacks.keys.all { it in names }) { "a fallback line names a file the catalog does not pin" }
+            require(fallbacks.values.none { it.release == releases[0] }) { "a fallback to the catalog's own release" }
+            return LanguagePackCatalog(packs, releases[0], fallbacks)
         }
     }
 }
@@ -204,11 +232,14 @@ class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
 
     /**
      * Deletes the files of [id], with their notes and partial downloads, except a file another pack on the phone still uses
-     * (Croatian's dictionary while Bosnian stays), or one of the packs in [keep] needs (one being downloaded).
+     * (Croatian's dictionary while Bosnian stays), or one of the packs in [keep] needs (one being downloaded). Another pack counts
+     * as on the phone when it can be typed with ([usable]): a pack of an older release, without a file a newer one added (the
+     * next-word table), still uses the dictionary it shares.
      */
     fun remove(id: String, keep: Set<String> = emptySet()): Boolean {
         val pack = catalog.pack(id) ?: return true
-        val kept = catalog.packs.filter { it.id != id && (installed(it.id) || it.id in keep) }.flatMap { it.files }.map { it.localName }.toSet()
+        val kept = catalog.packs.filter { other -> other.id != id && (other.id in keep || usable(other.id)) }
+            .flatMap { it.files }.map { it.localName }.toSet()
         var ok = true
         for (f in pack.files) {
             if (f.localName in kept) continue

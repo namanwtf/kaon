@@ -72,6 +72,16 @@ object LanguagePacks {
         return pack.neededFor(layoutId).all { it.localName in have }
     }
 
+    /**
+     * Bytes a download of [pack] would fetch now: its files not on the phone (a pack of an older release lacks only what a newer
+     * one added), without the next-word table while "Next-word suggestions in downloaded languages" is off.
+     */
+    fun missingBytes(context: Context, pack: LanguagePack): Long {
+        val have = files(context)
+        val tables = KaonPrefs.from(context.applicationContext).nextWordPackLanguages
+        return pack.files.filter { it.localName !in have && (tables || it.kind != PackFileKind.NEXT_WORDS) }.distinctBy { it.localName }.sumOf { it.bytes }
+    }
+
     /** Tells the keyboard's holders of dictionaries and tables to let them go when a pack comes or goes. */
     fun addListener(listener: () -> Unit) {
         listeners += listener

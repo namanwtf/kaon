@@ -253,6 +253,13 @@ interface SuggestionProvider {
     fun knowsWord(word: String, languageId: String): Boolean = false
 
     /**
+     * Telex (the Vietnamese layout, `VietnameseTelex`): whether the word ends as the keys typed for it ([keys]) instead of what
+     * Telex made of them ([word]), because [keys] is a word of another language in use, more frequent there than [word] is in
+     * the layout's language. Asked on the main thread when a word Telex changed ends: never reads a file.
+     */
+    fun telexKeepsKeys(keys: String, word: String, languageId: String): Boolean = false
+
+    /**
      * With "Type in several languages at once" ([SuggestionRequest.mixLanguages]): the language (a dictionary code such as
      * "fr") the sentence is in at the cursor, as the last request judged it from the words before it. Null when only one
      * language is typed (the setting off, or no other language to mix): the layout's.

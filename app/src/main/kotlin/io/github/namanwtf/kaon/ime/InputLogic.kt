@@ -2130,12 +2130,19 @@ class InputLogic(
                 return
             }
         }
-        var out = completion ?: typed
+        // Telex changed a word of another language in use ("this" thí): it ends as typed, and backspace right after brings the
+        // Telex word back, as after a correction
+        val telexKeys = if (completion == null && config.vietnameseTelex && VietnameseTelex.isLayout(languageId) && typed != rejectedWord) {
+            telex.keysOf(typed)?.takeIf { it != typed && provider.telexKeepsKeys(it, typed, languageId) }
+        } else {
+            null
+        }
+        var out = completion ?: telexKeys ?: typed
         val rejected = rejectedWord
         val rejectedAs = rejectedCorrection
         // a word with a joiner (ক্‌ষ, only on the layouts added after 0.1.30) is spelled so on purpose: the dictionaries have
         // no joiners, so a correction would only take it out
-        if (allowCorrection && spaceChangesWords && profile.autoCorrect && typed != rejectedWord && !TextUtil.hasJoiner(typed)) {
+        if (telexKeys == null && allowCorrection && spaceChangesWords && profile.autoCorrect && typed != rejectedWord && !TextUtil.hasJoiner(typed)) {
             // (an expansion goes in on a space only, above; a shortcut is never corrected into another word)
             val fix = candidates.firstOrNull { it.autoCorrect && it.kind != CandidateKind.SHORTCUT }
             // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence, and before a

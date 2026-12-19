@@ -15,14 +15,24 @@ sealed interface PackState {
 
     /**
      * On the phone and verified; [bytes] is the room it takes. A pack of an older release types as before and lacks the files a
-     * newer one added ([missing], e.g. the next-word table): [update] bytes to download them.
+     * newer one added ([missing], e.g. the next-word table): [update] bytes to download them. The last try to get them found
+     * them not published yet ([notPublished]) or stopped on [error]; the pack stays usable either way.
      */
-    data class Ready(val bytes: Long, val update: Long = 0, val missing: List<PackFileKind> = emptyList()) : PackState
+    data class Ready(
+        val bytes: Long,
+        val update: Long = 0,
+        val missing: List<PackFileKind> = emptyList(),
+        val notPublished: Boolean = false,
+        val error: UpdateError? = null,
+    ) : PackState
 
     /** The last download stopped: [error] says why. The language was not added. */
     data class Failed(val error: UpdateError) : PackState
 
-    /** The release answered "not found" for the pack's first file: the packs are not published yet. Nothing was added. */
+    /**
+     * The release answered "not found" for a file the pack cannot do without, before a byte arrived (and the first release,
+     * for a file it carries too): the packs are not published yet. Nothing was added.
+     */
     data object NotPublished : PackState
 }
 

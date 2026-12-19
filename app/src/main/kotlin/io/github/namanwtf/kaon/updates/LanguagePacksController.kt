@@ -12,6 +12,7 @@ import io.github.namanwtf.kaon.langpacks.LanguagePack
 import io.github.namanwtf.kaon.langpacks.LanguagePackStore
 import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.langpacks.PackFile
+import io.github.namanwtf.kaon.langpacks.PackFileKind
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
 import io.github.namanwtf.kaon.ui.state.PackRow
@@ -55,6 +56,11 @@ class LanguagePacksController(
      * keyboard's notice (ime/PackNotice) then says "not available yet" instead of offering a download that cannot work.
      */
     private val onPublished: (String?) -> Unit = {},
+    /**
+     * "Next-word suggestions in downloaded languages" (`KaonPrefs.nextWordPackLanguages`): off, a pack's next-word table is
+     * neither downloaded nor offered as an update.
+     */
+    private val nextWords: () -> Boolean = { true },
 ) : LanguagePacksHost {
 
     private val catalog = store.catalog
@@ -84,10 +90,18 @@ class LanguagePacksController(
 
     private fun readAll(): Map<String, PackState> = catalog.packs.associate { p -> p.id to stateOf(p.id) }
 
-    /** On the phone: ready, with what a newer release added and the pack lacks; else missing. */
+    /** The files of [pack] the user gets: all of them, but the next-word table only while its switch is on ([nextWords]). */
+    private fun wanted(pack: LanguagePack): List<PackFile> {
+        val tables = nextWords()
+        return pack.files.filter { tables || it.kind != PackFileKind.NEXT_WORDS }
+    }
+
+    /** On the phone: ready, with what a newer release added and the pack lacks (of the [wanted] files); else missing. */
     private fun stateOf(id: String): PackState {
+        val pack = catalog.pack(id) ?: return PackState.Missing
         if (!store.usable(id)) return PackState.Missing
-        val missing = store.missing(id)
+        val want = wanted(pack).toSet()
+        val missing = store.missing(id).filter { it in want }
         return PackState.Ready(store.bytesOnDisk(id), missing.sumOf { it.bytes }, missing.map { it.kind }.distinct())
     }
 
@@ -95,14 +109,21 @@ class LanguagePacksController(
         for ((id, s) in read) {
             val now = states[id]
             if (now is PackState.Downloading || now is PackState.Failed || now is PackState.NotPublished) continue
-            states[id] = s
+            // what the last try said about the missing files stays while they are still the missing ones
+            states[id] = if (now is PackState.Ready && s is PackState.Ready && s.missing == now.missing && s.missing.isNotEmpty()) {
+                s.copy(notPublished = now.notPublished, error = now.error)
+            } else {
+                s
+            }
         }
         publish()
     }
 
     private fun publish() {
         packs = catalog.packs.map {
-            PackRow(it.id, it.layouts, it.kinds, it.files.size, it.downloadBytes, it.diskBytes, states[it.id] ?: PackState.Missing)
+            val want = wanted(it)
+            PackRow(it.id, it.layouts, want.map { f -> f.kind }.distinct(), want.size, want.sumOf { f -> f.bytes }, want.sumOf { f -> f.unpackedBytes },
+                states[it.id] ?: PackState.Missing)
         }
     }
 
@@ -116,65 +137,98 @@ class LanguagePacksController(
         val t = CancelToken()
         token = t
         downloading = id
-        val files = pack.files.map(::modelFile)
+        val want = wanted(pack)
+        // the files the layout asked for cannot do without (a Latin-letters layout: its table), else those of every layout;
+        // the rest (the next-word table, the Latin-letters files for another layout) only adds and may be missing
+        val required = (if (thenAdd != null && thenAdd in pack.layouts) pack.neededFor(thenAdd) else pack.core).filter { it in want }
+        val optional = want - required.toSet()
         // a pack already there but for what a newer release added: only that is downloaded (the downloader skips the rest)
-        val total = (states[id] as? PackState.Ready)?.update?.takeIf { it > 0 } ?: pack.downloadBytes
+        val total = (states[id] as? PackState.Ready)?.update?.takeIf { it > 0 } ?: want.sumOf { it.bytes }
         states[id] = PackState.Downloading(0, total)
         publish()
         background.execute {
             synchronized(lock) { active = id }
             try {
-                fetch(id, pack, files, total, t, thenAdd)
+                fetch(id, pack, required, optional, total, t, thenAdd)
             } finally {
                 synchronized(lock) { active = null }
             }
         }
     }
 
-    /** The download of [pack], on [background]: every file, then [thenAdd] switched on once all are on the phone and verified. */
-    private fun fetch(id: String, pack: LanguagePack, files: List<ModelFile>, total: Long, t: CancelToken, thenAdd: String?) {
-        val d = downloader(store.root, files)
-        // the pack's first file asked for first: a 404 for it means the release is not there yet
-        val fromTheStart = d.missing().firstOrNull()?.name == files.first().name
+    /**
+     * The download of [pack], on [background]: the [required] files, then each [optional] one, then [thenAdd] switched on once
+     * the required ones are on the phone and verified. A "not found" for a required file before a byte arrived means the release
+     * is not published yet ([PackState.NotPublished]; a pack that was usable stays [PackState.Ready], with the note); for an
+     * optional file it is only noted ([PackState.Ready.notPublished]) and the rest goes on.
+     */
+    private fun fetch(id: String, pack: LanguagePack, required: List<PackFile>, optional: List<PackFile>, total: Long, t: CancelToken, thenAdd: String?) {
         var arrived = false
         var file: String? = null
         var shown = -1L
-        val result: PackState = try {
-            d.download(t, onFile = { f ->
-                file = f.name
-                val name = f.name
-                onMain { if (token === t) { states[id] = PackState.Downloading((states[id] as? PackState.Downloading)?.done ?: 0, total, name); publish() } }
-            }) { done, _ ->
-                if (done > 0) arrived = true
-                val all = done.coerceAtMost(total)
-                val permille = if (total > 0) all * 1000 / total else 0
-                if (permille != shown) {
-                    shown = permille
-                    val name = file
-                    onMain { if (token === t) { states[id] = PackState.Downloading(all, total, name); publish() } }
-                }
+        var base = 0L
+        var optionalNotPublished = false
+        val onFile: (ModelFile) -> Unit = { f ->
+            file = f.name
+            val name = f.name
+            onMain { if (token === t) { states[id] = PackState.Downloading((states[id] as? PackState.Downloading)?.done ?: 0, total, name); publish() } }
+        }
+        val progress: (Long, Long) -> Unit = { done, _ ->
+            if (done > 0) arrived = true
+            val all = (base + done).coerceAtMost(total)
+            val permille = if (total > 0) all * 1000 / total else 0
+            if (permille != shown) {
+                shown = permille
+                val name = file
+                onMain { if (token === t) { states[id] = PackState.Downloading(all, total, name); publish() } }
             }
-            if (store.installed(id)) stateOf(id) else PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
+        }
+        val result: PackState = try {
+            val d = downloader(store.root, required.map(::modelFile))
+            val todo = d.missing().sumOf { it.approxBytes }
+            d.download(t, onFile, progress)
+            base += todo
+            for (f in optional) {
+                val one = downloader(store.root, listOf(modelFile(f)))
+                if (one.missing().isEmpty()) continue
+                try {
+                    one.download(t, onFile, progress)
+                } catch (e: UpdateException) {
+                    // a file only a newer release has, which is not published yet: the pack types without it
+                    if (e.error.kind != ErrorKind.HTTP || e.error.detail != "404") throw e
+                    optionalNotPublished = true
+                }
+                base += f.bytes
+            }
+            if (store.usable(id) && required.all(store::inPlace)) {
+                (stateOf(id) as? PackState.Ready)?.copy(notPublished = optionalNotPublished) ?: PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
+            } else {
+                PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
+            }
         } catch (e: UpdateException) {
+            val usable = stateOf(id) as? PackState.Ready
             when {
-                e.error.kind == ErrorKind.CANCELLED -> PackState.Missing
-                TranslationModelsController.notPublished(e.error, fromTheStart, arrived) -> PackState.NotPublished
-                else -> PackState.Failed(e.error)
+                e.error.kind == ErrorKind.CANCELLED -> usable ?: PackState.Missing
+                TranslationModelsController.notPublished(e.error, true, arrived) -> usable?.copy(notPublished = true) ?: PackState.NotPublished
+                else -> usable?.copy(error = e.error) ?: PackState.Failed(e.error)
             }
         } catch (e: Throwable) {
-            PackState.Failed(UpdateError(if (t.isCancelled) ErrorKind.CANCELLED else ErrorKind.STORAGE, e.javaClass.simpleName))
+            val error = UpdateError(if (t.isCancelled) ErrorKind.CANCELLED else ErrorKind.STORAGE, e.javaClass.simpleName)
+            (stateOf(id) as? PackState.Ready)?.copy(error = error) ?: PackState.Failed(error)
         }
-        if (result is PackState.Ready) runCatching(onChanged)
-        if (result is PackState.Ready) runCatching { onPublished(null) }
-        if (result is PackState.NotPublished) runCatching { onPublished(catalog.release) }
+        val came = result is PackState.Ready && result.error == null && required.all(store::inPlace)
+        // the keyboard lets go of what it read once the pack it can type with changed (not for a refused, unusable download)
+        if (result is PackState.Ready && arrived) runCatching(onChanged)
+        if (came) runCatching { onPublished(null) }
+        if (result is PackState.NotPublished || (result is PackState.Ready && result.notPublished && !came)) runCatching { onPublished(catalog.release) }
         onMain {
             if (token === t) {
                 token = null
                 downloading = null
                 states[id] = if (result is PackState.Failed && result.error.kind == ErrorKind.CANCELLED) PackState.Missing else result
                 publish()
-                // only now, with every file on the phone and verified, is the language added
-                if (result is PackState.Ready && thenAdd != null && thenAdd in pack.layouts) runCatching { addLayout(thenAdd) }
+                // only now, with every file it needs on the phone and verified, is the layout added
+                if (came && thenAdd != null && thenAdd in pack.layouts) runCatching { addLayout(thenAdd) }
             }
         }
     }
@@ -209,10 +263,14 @@ class LanguagePacksController(
     }
 
     override fun dismiss(id: String) {
-        if (states[id] is PackState.Failed || states[id] is PackState.NotPublished) {
+        val s = states[id]
+        if (s is PackState.Failed || s is PackState.NotPublished) {
             states[id] = PackState.Missing
             publish()
             refresh()
+        } else if (s is PackState.Ready && (s.notPublished || s.error != null)) {
+            states[id] = s.copy(notPublished = false, error = null)
+            publish()
         }
     }
 
@@ -242,16 +300,22 @@ class LanguagePacksController(
             val main = Handler(Looper.getMainLooper())
             val prefs = KaonPrefs.from(app)
             val store = LanguagePacks.store(app)
-            val release = store.catalog.release
+            val catalog = store.catalog
+            val release = catalog.release
+            val pins = catalog.packs.flatMap { it.files }.associateBy { it.name }
             return LanguagePacksController(
                 store = store,
-                downloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, { LanguagePackSource.url(release, it) }) },
+                downloader = { dir, files ->
+                    ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, { LanguagePackSource.url(release, it) },
+                        fallbackUrl = { name -> pins[name]?.let(catalog::fallbackFor)?.let { LanguagePackSource.url(it, name) } })
+                },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-language-packs").apply { isDaemon = true } },
                 disk = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-language-files").apply { isDaemon = true } },
                 onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
                 addLayout = { layout -> if (layout !in prefs.enabledLayouts) prefs.enabledLayouts = prefs.enabledLayouts + layout },
                 onChanged = LanguagePacks::changed,
                 onPublished = { PackNotice.from(app, BuildConfig.VERSION_CODE).markUnpublished(it) },
+                nextWords = { prefs.nextWordPackLanguages },
             )
         }
     }

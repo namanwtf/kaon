@@ -59,6 +59,43 @@ class ManifestTest(unittest.TestCase):
                 self.assertIsNone(downloads.compare(kind, tag, pins, f.read()), kind)
 
 
+class FallbackTest(unittest.TestCase):
+    """The language packs' `fallback` lines: files the app may fetch from language-packs-1 while its own release is not
+    published, each exactly (name, SHA-256, bytes) a file of that release's manifest and pinned so in the catalog."""
+
+    LP1 = [l.split("\t") for l in open(downloads.manifest_path("language-packs-1"), encoding="utf-8").read().splitlines()
+           if l and not l.startswith("#")]
+
+    def test_the_real_fallbacks_are_files_of_the_first_release(self):
+        tag, pins, fallbacks = downloads.read_catalog_fallbacks("packs")
+        self.assertNotEqual("language-packs-1", tag)
+        self.assertTrue(fallbacks)
+        self.assertEqual([], downloads.check_fallbacks("packs", tag, pins, fallbacks))
+        names = {f[1] for f in fallbacks}
+        self.assertFalse(any(n.endswith(".kdp.gz") for n in names), "a next-word table is new: never from the first release")
+        self.assertNotIn("ml.tsv.gz", names)
+        self.assertNotIn("pa.rules.gz", names)
+        self.assertEqual({l[0] for l in self.LP1}, names, "every file of the first release that kept its pin")
+
+    def test_a_pin_other_than_the_manifest_fails(self):
+        name, sha, size = self.LP1[0][0], self.LP1[0][1], int(self.LP1[0][2])
+        pins = [(name, B, size)]
+        problems = downloads.check_fallbacks("packs", "language-packs-2", pins, [("language-packs-1", name, B, size)])
+        self.assertTrue(any("manifest" in p for p in problems), problems)
+        problems = downloads.check_fallbacks("packs", "language-packs-2", [(name, sha, size)], [("language-packs-1", name, sha, size + 1)])
+        self.assertTrue(problems)
+
+    def test_a_fallback_to_its_own_release_or_one_without_manifest_fails(self):
+        self.assertTrue(downloads.check_fallbacks("packs", "language-packs-2", [], [("language-packs-2", "x.gz", A, 1)]))
+        self.assertTrue(downloads.check_fallbacks("packs", "language-packs-2", [], [("language-packs-9", "x.gz", A, 1)]))
+
+    def test_malformed_fallback_lines_fail(self):
+        for line in ("fallback\tlanguage-packs-1\tx.gz\t%s" % A, "fallback\ttranslate-models-1\tx.gz\t%s\t1" % A,
+                     "fallback\tlanguage-packs-1\tx.gz\tnope\t1"):
+            with self.assertRaises(SystemExit, msg=line):
+                downloads.read_catalog_fallbacks("packs", "release\tlanguage-packs-2\n" + line + "\n")
+
+
 class VerifyTest(unittest.TestCase):
     """The check both publish jobs run on the prepared files: every pin exactly, the release's extras, nothing else."""
 

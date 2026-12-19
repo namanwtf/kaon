@@ -1274,6 +1274,26 @@ class KdicSuggestionProvider(
         return m.members.drop(1).any { knowsInLanguage(word, languageId, it.language) }
     }
 
+    /**
+     * Telex on the Vietnamese layout: [keys] (what was typed) is a word of another language held next to the layout's (typed at
+     * once, or kept for Careful or spatial auto-correct), more frequent there than [word] (what Telex made of the keys) is in the
+     * layout's language, where a word it lacks counts as 0. Only dictionaries in memory count: nothing is read here.
+     */
+    override fun telexKeepsKeys(keys: String, word: String, languageId: String): Boolean {
+        val lang = KdicDictionaries.languageOf(languageId)
+        val own = heldDictionary(languageId, lang) ?: return false
+        val mine = own.frequency(word.lowercase(own.locale)).coerceAtLeast(0)
+        val others = LinkedHashSet<KdicDictionary>()
+        active?.takeIf { it.language == lang }?.let { a ->
+            a.mixed?.members?.drop(1)?.forEach { others += it.dictionary }
+            others += a.others
+        }
+        for (code in enabled) {
+            if (KdicDictionaries.languageOf(code) != lang) dictionaries.peekOther(code)?.let { others += it }
+        }
+        return others.any { it !== own && it.frequency(keys.lowercase(it.locale)) > mine }
+    }
+
     private fun knowsInLanguage(word: String, languageId: String, lang: String): Boolean {
         val dict = heldDictionary(languageId, lang) ?: return false
         val w = learnable(word, lang, dict)
@@ -1357,14 +1377,21 @@ class KdicSuggestionProvider(
         store.release()
     }
 
+    /** The layout of the last field start or letters page ([preload]): a queued load for another one is stale and skipped. */
+    @Volatile
+    private var preloadFor: String? = null
+
     private fun preload(layoutId: String) {
+        preloadFor = layoutId
         // what was read or learned since (a file read in the background once the phone was unlocked), before deciding whether
         // the engine ready is the right one: a field start or relayout then builds the one with it at once
         refreshTyped(read = false)
+        // (tests, tools: every question loads on the calling thread; nothing runs in the background to race with it)
+        if (loadOnCaller) return
         if (!dictionaries.isAvailable(layoutId)) return
         // (the learned data of a language that joins the mix only once typed is read first, in the background, even when an
         // engine is ready: whether that language is in decides which engine is the right one)
-        if (!loadOnCaller && !typedUnread() && ready(layoutId) != null) return // nothing to do: the next question is answered at once
+        if (!typedUnread() && ready(layoutId) != null) return // nothing to do: the next question is answered at once
         val queued = KdicDictionaries.languageOf(layoutId)
         val gen: Int
         val ex: ExecutorService
@@ -1378,6 +1405,8 @@ class KdicSuggestionProvider(
             ex.execute {
                 try {
                     if (gen != generation) return@execute // released since it was queued: nothing to load for nobody
+                    // another layout came since (a quick switch): loading this one now would replace the one in use
+                    if (preloadFor?.let { KdicDictionaries.languageOf(it) } != queued) return@execute
                     refreshTyped(read = true)
                     val had = ready(layoutId)
                     val a = ensure(layoutId)
