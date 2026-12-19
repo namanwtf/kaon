@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.ref }}${{ inputs.hunt }}
   cancel-in-progress: true
 
 jobs:
