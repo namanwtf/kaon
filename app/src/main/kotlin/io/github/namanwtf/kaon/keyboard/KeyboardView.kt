@@ -288,7 +288,7 @@ class KeyboardView(context: Context) : View(context) {
         val popupSettings = load(R.drawable.ic_tb_settings)
         val popupEmoji = load(R.drawable.ic_tb_emoji)
         val popupKeyboards = load(R.drawable.ic_key_globe)
-        val popupClipboard = load(R.drawable.ic_tb_clipboard)
+        val popupClipboard by lazy(LazyThreadSafetyMode.NONE) { load(R.drawable.ic_tb_clipboard) } // only with the clipboard history on
         val special = listOf(shift, shiftFilled, backspace, globe, exit, emoji)
         val accent = listOf(enter, go, search, send, next, previous, done)
         val onAccent = listOf(capsLock)

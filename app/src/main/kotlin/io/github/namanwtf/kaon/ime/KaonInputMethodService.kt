@@ -401,7 +401,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         updateKeepScreenOn()
         translateBar.release()
         clipPanelOpen = false
-        clipHistory?.let { it.listener = null; it.release() }
+        clipPanel?.clear()
+        clipCapture.clear() // the clips of this visit were never sealed: they go with the keyboard
+        clipHistory?.let { it.listener = null; it.release(clipKeepMs()) }
         clipHistory = null
         swipe.release()
         provider.release()
@@ -875,12 +877,18 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.invalidate()
         updateSwipe()
         swipe.warmUp()
-        if (!restart) lookAtClipboard() // the clipboard history: the same one look as the chip's, where it is on
+        // the one look at the clipboard, for the copied-text chip and the clipboard history (where it is on): when a new field
+        // starts; and, for the history, a restart that changed the field (a web page's sign-in form going from its user name
+        // to its password box) or made it private, so that a password copied for it is never kept (see ClipCapture)
+        if (!restart) {
+            hideClip()
+            lookAtClipboard(offerChip = true)
+        } else if (!packNoticeSameField || !clipFieldAllowed()) {
+            lookAtClipboard(offerChip = false)
+        }
         when {
-            !restart -> offerClip()
-            // a restart that changed what the field is (a password shown or hidden, incognito): the chip only where it may be
-            clipOffer != null && !clipAllowedHere() -> hideClip()
-            clipOffer != null -> clipEdits = logic.edits
+            restart && clipOffer != null && !clipAllowedHere() -> hideClip() // a restart that made the field private: the chip goes
+            restart && clipOffer != null -> clipEdits = logic.edits
         }
         showClip()
         commitHeld()
@@ -1040,7 +1048,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         translateBar.release() // nor any text in the translation bar; the translation service is let go
         hideClip() // the copied text is not kept while the keyboard is hidden
         closeClipboardPanel()
-        clipHistory?.release() // nor the clipboard history's clips in memory (they stay sealed in their file)
+        endClipVisit() // the clipboard history: this visit's clips are sealed now, or dropped
+        clipHistory?.release(clipKeepMs()) // and no clip stays in memory (expired ones leave the file)
         editing.hidden() // nor the undo history
         swipe.hide()
         // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
@@ -1858,6 +1867,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** The screen went off: the dictation is interrupted, and no offer stays drawn over the lock screen. */
     private fun dictationScreenOff() {
         interruptDictation()
+        // the clipboard history is never shown over the lock screen: the panel closes, the button follows (see clipHistoryAllowedHere)
+        closeClipboardPanel()
+        applyToolbar()
         if (held != null && heldOfferShown != null) {
             heldOfferPutAway = true // back when a field starts or the keyboard is shown again, once the phone is unlocked
             renderDictation(dictation.ui)
@@ -2555,12 +2567,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun clipAllowedHere(): Boolean =
         prefs.clipboardSuggest && profile.layer == LayerKind.LETTERS && !profile.isPassword && !profile.noSuggestions && logic.learningAllowed
 
-    /** A new field starts: look at the clipboard once, where [clipAllowedHere]. */
-    private fun offerClip() {
-        hideClip()
-        if (!clipAllowedHere()) return
+    /** What a field start's look at the clipboard ([lookAtClipboard]) read for the chip: offered now. */
+    private fun offerClip(look: ClipLook, now: Long) {
+        val offer = ClipboardChip.offerOf(look, now) ?: return
         val field = lastField
-        val offer = ClipboardChip.read(this) { stamp -> stamp == clipDoneStamp || (stamp == clipOfferedStamp && field in clipOfferedFields) } ?: return
         clipOffer = offer
         if (offer.timestamp != clipOfferedStamp) {
             clipOfferedStamp = offer.timestamp
@@ -2630,36 +2640,80 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         return store
     }
 
+    /** A field where clips may be taken and offered: not a password field, and one that may learn (not incognito, by the app's flag or Kaon's switch, nor asking for no suggestions). */
+    private fun clipFieldAllowed(): Boolean = !profile.isPassword && logic.learningAllowed
+
+    /** The user or profile (a work profile is one) of the app whose field the keyboard is in; null: unknown. */
+    private fun clipUser(): Int? = lastBindingUid?.let { it / ClipHistoryRules.PER_USER_RANGE }
+
     /**
-     * Whether the history may be shown and filled in this field: the setting on, after the first unlock, not a password field,
-     * and a field that may learn (not incognito, by the app's flag or Kaon's switch, and not asking for no suggestions).
+     * Whether the history may be shown and filled in this field: the setting on, after the first unlock, [clipFieldAllowed],
+     * the field's user known, and the phone not locked (never over the lock screen, as the personal chips).
      */
     private fun clipHistoryAllowedHere(): Boolean =
-        !beforeUnlock && prefs.clipboardHistory && !profile.isPassword && logic.learningAllowed
+        !beforeUnlock && prefs.clipboardHistory && clipFieldAllowed() && clipUser() != null && !screenLocked()
 
     /**
-     * One look at the clipboard for the history (a field starts, the panel opens): see [ClipCapture] for what is kept. In a
-     * private field only the clip's time stamp is looked at, and that clip is never kept.
+     * The one look at the clipboard ([ClipboardChip.look]), when a field starts or the history's panel opens: the copied-text
+     * chip's offer where [offerChip] and [clipAllowedHere], and the clipboard history where it is on (see [ClipCapture] for
+     * what it keeps). While the phone is locked the history does not look; in a private field it reads no text, only the clip's
+     * time stamp, and drops this visit's clips.
      */
-    private fun lookAtClipboard() {
-        if (beforeUnlock || !prefs.clipboardHistory) return
-        val store = clipHistoryStore() ?: return
+    private fun lookAtClipboard(offerChip: Boolean) {
+        val chip = offerChip && clipAllowedHere()
+        val on = !beforeUnlock && prefs.clipboardHistory
+        val privateHere = on && !clipFieldAllowed()
+        val user = clipUser()
+        val history = on && user != null && !screenLocked()
+        if (!chip && !history) {
+            if (privateHere) clipCapture.privateField(0L)
+            return
+        }
+        val now = System.currentTimeMillis()
+        val field = lastField
         val keepMs = clipKeepMs()
-        clipCapture.look(
-            read = { wanted -> ClipboardChip.readIf(this, wanted) },
-            fieldAllowed = clipHistoryAllowedHere(),
-            keepMs = keepMs,
-            keep = { text, at, stamp -> store.add(text, at, stamp, keepMs) },
-            forget = { store.forgetStamp(it) },
-        )
+        var chipWants = false
+        var historyWants = false
+        val look = ClipboardChip.look(this) { f ->
+            chipWants = chip && ClipboardChip.wants(f, now) { s -> s == clipDoneStamp || (s == clipOfferedStamp && field in clipOfferedFields) }
+            historyWants = history && !privateHere && user != null && clipCapture.consider(f, keepMs, user)
+            chipWants || historyWants
+        }
+        if (history) {
+            val store = clipHistoryStore()
+            if (privateHere) {
+                val stamp = look?.facts?.stamp ?: 0L
+                clipCapture.privateField(stamp)
+                if (stamp != 0L) store?.forgetStamp(stamp) // a clip kept before goes: it is probably about to be pasted here
+            } else if (historyWants) {
+                clipCapture.take(look?.text)
+            }
+            if (offerChip) store?.refresh(keepMs) // expired clips leave the file now, not on a timer
+        }
+        if (chipWants && look != null) offerClip(look, now)
     }
 
-    /** The setting went off: the history goes (its file too, whether or not this keyboard opened it). */
+    /**
+     * The keyboard is hidden: the visit is over. Its clips are sealed into the history, the newest only if it is still on the
+     * clipboard (one time stamp is read, no text): a password manager clearing the clipboard is a sign that it was a password.
+     */
+    private fun endClipVisit() {
+        if (clipCapture.visit.isEmpty()) return
+        val keep = clipCapture.endVisit(ClipboardChip.stampNow(this))
+        if (keep.isNotEmpty()) clipHistoryStore()?.keep(keep, clipKeepMs())
+    }
+
+    /** The setting went off: the history goes (its file too, whether or not this keyboard opened it), and so do the clips in memory. */
     private fun forgetClipHistory() {
         closeClipboardPanel()
-        val store = clipHistory ?: ClipboardHistoryStore.forApp(this, enabled = { false }, deliver = { r -> mainHandler.post(r) })
-        store.deleteAll()
-        clipHistory?.listener = null
+        clipCapture.clear()
+        val store = clipHistory
+        if (store != null) {
+            store.listener = null
+            store.deleteAll()
+        } else {
+            ClipboardHistoryStore.deleteHistory(this)
+        }
         clipHistory = null
     }
 
@@ -2687,25 +2741,31 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (emoji.mode != EmojiController.Mode.CLOSED) emoji.closeAll()
         editing.closePanel()
         clipPanelOpen = true
-        lookAtClipboard() // what was copied since the field started
+        lookAtClipboard(offerChip = false) // what was copied since the field started
         store.refresh(clipKeepMs()) // expired clips go now, not on a timer
         renderClipboard()
     }
 
+    /** The panel closes, and lets go of the clips it showed. */
     private fun closeClipboardPanel() {
+        clipPanel?.clear()
         if (!clipPanelOpen) return
         clipPanelOpen = false
         renderClipboard()
     }
 
-    /** Shows the history's panel in place of the keys while it is open, with the clips as the store last said. */
+    /** Shows the history's panel in place of the keys while it is open: the kept clips as the store last said, and this visit's. */
     private fun renderClipboard() {
         editing.clipboardOpen = clipPanelOpen
         refreshToolbar()
         val cp = clipPanel ?: return
         val kv = keyboardView ?: return
         val on = clipPanelOpen
-        if (on) cp.show(ClipHistoryRules.ordered(clipHistory?.clips.orEmpty()))
+        if (on) {
+            val store = clipHistory
+            val clips = clipUser()?.let { ClipHistoryRules.forPanel(store?.clips.orEmpty(), clipCapture.visit, it) }.orEmpty()
+            cp.show(clips, settled = store?.ready == true)
+        }
         if (on == (cp.visibility == View.VISIBLE)) return
         if (on) kv.cancelTouches()
         cp.visibility = if (on) View.VISIBLE else View.GONE
@@ -2715,7 +2775,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private inner class ClipPanelListener : ClipboardPanelView.Listener {
         override fun onPaste(clip: HistoryClip) {
             closeClipboardPanel()
-            if (!clipHistoryAllowedHere() || searching) return
+            if (!clipHistoryAllowedHere() || clip.user != clipUser() || searching) return
             dictation.onUserTyped()
             logic.pasteText(clip.text) // pasted text is never shown to the provider: never learned
             refreshUndo()
@@ -2728,11 +2788,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
 
         override fun onDelete(clip: HistoryClip) {
+            clipCapture.drop(clip)
             clipHistory?.remove(clip)
+            renderClipboard()
         }
 
         override fun onClearAll() {
+            clipCapture.drop(null)
             clipHistory?.clearUnpinned()
+            renderClipboard()
             clipPanel?.announceForAccessibility(getString(R.string.clip_history_cleared))
         }
 

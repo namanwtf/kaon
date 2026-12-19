@@ -6,6 +6,9 @@ import android.content.Context
 /** What a clip's description says, before any of its text is read: its time stamp, whether it is text, whether it is marked sensitive. */
 class ClipFacts(val stamp: Long, val text: Boolean, val sensitive: Boolean)
 
+/** What one look at the clipboard found: the clip's [facts], and its [text] when the caller asked for it (null otherwise). */
+class ClipLook(val facts: ClipFacts, val text: String?)
+
 /**
  * Text copied a moment ago, offered on the strip. [text] is pasted on a tap; [hidden]: it looks private (the app that copied
  * it marked it sensitive, or it looks like a password, a one-time code, a card or account number or a key), so the chip shows
@@ -26,9 +29,10 @@ class ClipOffer(val text: String, val hidden: Boolean, val ageMs: Long, val time
  * The one place Kaon reads the clipboard (see "What Kaon does in the background"). Gboard and SwiftKey offer what was just
  * copied when the keyboard opens; Kaon does the same, with these limits:
  *
- *  - it is read only when the keyboard's input view starts for a field ([read], called by the keyboard on the main thread),
+ *  - it is read only when the keyboard's input view starts for a field ([look], called by the keyboard on the main thread),
  *    never in the background: no clipboard listener, nothing while the keyboard is hidden. The keyboard keeps one timer while
- *    the chip shows, to take it away when its minute is over;
+ *    the chip shows, to take it away when its minute is over. (The clipboard history, off by default, also looks when its
+ *    panel opens, and reads one time stamp, no text, as the keyboard is hidden: [stampNow].);
  *  - the clip's description is asked first: only a text clip copied within [WINDOW_MS], that the user has not pasted from the
  *    chip or dismissed and that was not already offered in this field, goes on to be read. Older text, other kinds of clip and
  *    a clip already dealt with are never read. Reading the text copies the whole clip from the system into the keyboard's memory (Android has no way to
@@ -62,31 +66,18 @@ object ClipboardChip {
      * already offered in this field), which is then not read at all. Any failure (the system refuses, a broken clip) is no offer.
      */
     fun read(context: Context, now: Long = System.currentTimeMillis(), dealtWith: (Long) -> Boolean = { false }): ClipOffer? {
-        val cm = context.getSystemService(ClipboardManager::class.java) ?: return null
-        return try {
-            val description = cm.primaryClipDescription ?: return null
-            val stamp = description.timestamp
-            if (!fresh(stamp, now) || dealtWith(stamp)) return null
-            if (!description.hasMimeType("text/*")) return null
-            val sensitive = description.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true
-            val clip = cm.primaryClip ?: return null
-            if (clip.itemCount < 1) return null
-            val text = clip.getItemAt(0).text ?: return null
-            offer(text, sensitive, now - stamp, stamp)
-        } catch (_: SecurityException) {
-            null
-        } catch (_: RuntimeException) {
-            null
-        }
+        var wanted = false
+        val look = look(context) { f -> wants(f, now, dealtWith).also { wanted = it } } ?: return null
+        return if (wanted) offerOf(look, now) else null
     }
 
     /**
-     * For the clipboard history (see [ClipCapture], "Keep a clipboard history", off by default): the same one look at the
-     * primary clip, at the same moments (an input view starting for a field) or when the user opens the history's panel, never
-     * in the background. Its description is read first and handed to [wanted] (time stamp, text or not, marked sensitive); only
-     * when [wanted] says yes is the text read, and returned. Nothing is kept here. Any failure is null.
+     * The one look at the primary clip, made by the keyboard when an input view starts for a field (for this chip and, where it
+     * is on, the clipboard history: see [ClipCapture]) or when the user opens the history's panel, never in the background. Its
+     * description is read first and handed to [wantText] (time stamp, text or not, marked sensitive); only when [wantText] says
+     * yes is the text of a text clip read. Null when there is no clip or on any failure.
      */
-    fun readIf(context: Context, wanted: (ClipFacts) -> Boolean): String? {
+    fun look(context: Context, wantText: (ClipFacts) -> Boolean): ClipLook? {
         val cm = context.getSystemService(ClipboardManager::class.java) ?: return null
         return try {
             val description = cm.primaryClipDescription ?: return null
@@ -95,17 +86,33 @@ object ClipboardChip {
                 text = description.hasMimeType("text/*"),
                 sensitive = description.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true,
             )
-            if (!wanted(facts) || !facts.text || facts.sensitive) return null
-            val clip = cm.primaryClip ?: return null
-            if (clip.itemCount < 1) return null
-            val text = clip.getItemAt(0).text ?: return null
-            if (text.length > ClipHistoryRules.MAX_CHARS) null else text.toString()
+            if (!wantText(facts) || !facts.text) return ClipLook(facts, null)
+            val clip = cm.primaryClip ?: return ClipLook(facts, null)
+            val text = if (clip.itemCount < 1) null else clip.getItemAt(0).text
+            ClipLook(facts, text?.takeIf { it.length <= MAX_CHARS }?.toString())
         } catch (_: SecurityException) {
             null
         } catch (_: RuntimeException) {
             null
         }
     }
+
+    /**
+     * The time stamp of the clip on the clipboard now, from its description only (no text): for the clipboard history when the
+     * keyboard is hidden, to know whether the visit's newest clip is still there. Null when there is none or on any failure.
+     */
+    fun stampNow(context: Context): Long? = try {
+        context.getSystemService(ClipboardManager::class.java)?.primaryClipDescription?.timestamp
+    } catch (_: RuntimeException) {
+        null
+    }
+
+    /** The chip wants the text of [f]: a text clip, [fresh], not [dealtWith]. */
+    fun wants(f: ClipFacts, now: Long, dealtWith: (Long) -> Boolean): Boolean = f.text && fresh(f.stamp, now) && !dealtWith(f.stamp)
+
+    /** The offer for what [look] read, or null. */
+    fun offerOf(look: ClipLook, now: Long): ClipOffer? =
+        look.text?.let { offer(it, look.facts.sensitive, now - look.facts.stamp, look.facts.stamp) }
 
     /** A clip with [timestamp] is recent enough at [now]: copied less than [WINDOW_MS] ago (and not in the future). */
     fun fresh(timestamp: Long, now: Long): Boolean = timestamp > 0L && now - timestamp in 0L until WINDOW_MS

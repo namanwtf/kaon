@@ -258,6 +258,9 @@ object SettingsBackup {
             val items = ToolbarChoice.parse(v)
             if (items.isEmpty() && v.any { it != ',' && !it.isWhitespace() }) null else ToolbarChoice.format(items)
         }
+        // "Keep a clipboard history" is only ever turned on by the user's own tap: a file may turn it off, never on (nor is it
+        // written on)
+        K.CLIPBOARD_HISTORY -> (value as? Boolean)?.takeIf { !it }
         else -> value as? Boolean
     }
 

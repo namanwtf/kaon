@@ -39,7 +39,8 @@ import kotlin.test.assertTrue
 
 /**
  * The clipboard history in the real service: off by default and then exactly 0.1.33 (no button, no panel, no file, the comma
- * of before); on, what is copied is kept, sealed, and pasted from the panel; never from private fields nor before the unlock;
+ * of before); on, what is copied is held for the visit, sealed when the keyboard is hidden, and pasted from the panel; never
+ * from private fields (also reached by an input restart), over the lock screen, across users, nor before the unlock;
  * switched off, deleted.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -75,6 +76,7 @@ class ClipboardHistoryServiceTest {
     @After
     fun tearDown() {
         locked(false)
+        keyguard(false)
         ClipboardHistoryStore.testWorker = null
         AppStorage.strict = strictBefore
         AppStorage.resetForTests()
@@ -88,15 +90,48 @@ class ClipboardHistoryServiceTest {
         AppStorage.resetForTests()
     }
 
+    private fun keyguard(on: Boolean) {
+        val k = shadowOf(app.getSystemService(android.app.KeyguardManager::class.java))
+        k.setIsDeviceLocked(on)
+        k.setKeyguardLocked(on)
+    }
+
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun startService(inputType: Int = InputType.TYPE_CLASS_TEXT) {
+    private fun startService(inputType: Int = InputType.TYPE_CLASS_TEXT, uid: Int? = OWNER_APP) {
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         root = service.onCreateInputView() as ViewGroup
+        bind(uid)
         field(inputType)
     }
 
-    private fun field(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 1, imeOptions: Int = 0) {
+    /** The app the keyboard is bound to (InputMethodService.getCurrentInputBinding), with its user id; null: none known. */
+    private fun bind(uid: Int?) {
+        val binding = uid?.let { android.view.inputmethod.InputBinding(null, null, it, 1234) }
+        var c: Class<*>? = service.javaClass
+        while (c != null) {
+            for (f in c.declaredFields) {
+                if (f.name == "mInputBinding" && f.type == android.view.inputmethod.InputBinding::class.java) {
+                    f.isAccessible = true
+                    f.set(service, binding)
+                    return
+                }
+            }
+            c = c.superclass
+        }
+        error("no mInputBinding field to set")
+    }
+
+    /** The keyboard is hidden (the visit ends), then shown again in a new field. */
+    private fun hideAndShow(fieldId: Int) {
+        service.onFinishInputView(true)
+        service.onWindowHidden()
+        idle()
+        service.onWindowShown()
+        field(fieldId = fieldId)
+    }
+
+    private fun field(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 1, imeOptions: Int = 0, restarting: Boolean = false) {
         val c = BaseInputConnection(root, true)
         ic = c
         var k: Class<*>? = service.javaClass
@@ -108,10 +143,12 @@ class ClipboardHistoryServiceTest {
             k = k.superclass
         }
         val info = EditorInfo().apply { this.inputType = inputType; this.fieldId = fieldId; this.imeOptions = imeOptions; packageName = "chat.app" }
-        service.onStartInput(info, false)
-        service.onStartInputView(info, false)
+        service.onStartInput(info, restarting)
+        service.onStartInputView(info, restarting)
         idle()
     }
+
+    private fun shown(): List<String> = clipPanel?.clipsShown.orEmpty().map { it.text }
 
     private val clipboard get() = app.getSystemService(ClipboardManager::class.java)
     private var copies = 0
@@ -148,8 +185,10 @@ class ClipboardHistoryServiceTest {
         field(fieldId = 2)
         copy("another note")
         field(fieldId = 3)
+        hideAndShow(fieldId = 4)
         assertFalse(historyFile.exists(), "nothing is kept")
         assertFalse(historyFile.parentFile!!.exists(), "not even the folder")
+        assertNull(clipPanel)
     }
 
     @Test
@@ -160,7 +199,9 @@ class ClipboardHistoryServiceTest {
         val button = assertNotNull(clipboardButton(), "a Clipboard button on the toolbar")
         assertEquals(app.getString(io.github.namanwtf.kaon.R.string.toolbar_clipboard), button.label)
         assertTrue(PopupActions.CLIPBOARD in commaActions(), "and on the comma's long press")
-        assertTrue(historyFile.isFile)
+        assertFalse(historyFile.exists(), "held in memory while the keyboard is shown")
+        hideAndShow(fieldId = 2)
+        assertTrue(historyFile.isFile, "sealed when the keyboard was hidden")
         assertTrue(SealedFormat.isSealed(historyFile.readBytes()))
         assertFalse("station" in String(historyFile.readBytes(), Charsets.ISO_8859_1))
         // copied while the keyboard is open: seen when the panel opens
@@ -200,6 +241,176 @@ class ClipboardHistoryServiceTest {
         panel.listener!!.onClose()
         idle()
         assertEquals(View.VISIBLE, keyboard.visibility)
+        assertTrue(panel.clipsShown.isEmpty(), "a closed panel holds no clip")
+    }
+
+    @Test
+    fun theClipsLeaveMemoryWhenThePanelClosesTheKeyboardHidesOrTheSwitchGoesOff() {
+        prefs.clipboardHistory = true
+        copy("meet at the station")
+        startService()
+        openPanel()
+        val panel = assertNotNull(clipPanel)
+        assertEquals(listOf("meet at the station"), shown())
+        service.onFinishInputView(true)
+        service.onWindowHidden()
+        idle()
+        assertTrue(panel.clipsShown.isEmpty(), "hidden")
+        assertEquals(0, ((panel.getChildAt(1) as ViewGroup).getChildAt(0) as ViewGroup).childCount, "no row left")
+        service.onWindowShown()
+        field(fieldId = 2)
+        openPanel()
+        assertEquals(listOf("meet at the station"), shown(), "read back from its file")
+        panel.setTheme(io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes.kaonDark())
+        prefs.clipboardHistory = false
+        idle()
+        assertTrue(panel.clipsShown.isEmpty(), "switched off")
+        panel.setTheme(io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes.kaonDark())
+        assertTrue(panel.clipsShown.isEmpty(), "a new theme brings nothing back")
+    }
+
+    @Test
+    fun aClipClearedFromTheClipboardBeforeTheKeyboardHidesIsNotKept() {
+        prefs.clipboardHistory = true
+        copy("pa55 word from a manager")
+        startService()
+        openPanel()
+        assertEquals(listOf("pa55 word from a manager"), shown(), "offered while the keyboard is up")
+        clipPanel!!.listener!!.onClose()
+        clipboard.clearPrimaryClip() // the manager's timer
+        service.onFinishInputView(true)
+        service.onWindowHidden()
+        idle()
+        assertFalse(historyFile.exists(), "a clip the clipboard lost is never sealed")
+        service.onWindowShown()
+        field(fieldId = 2)
+        openPanel()
+        assertTrue(shown().isEmpty())
+    }
+
+    @Test
+    fun anInputRestartIntoAPasswordBoxDropsTheClipCopiedForIt() {
+        prefs.clipboardHistory = true
+        startService()
+        // a web page's sign-in form: the user name box, then the same view restarts its input for the password box
+        copy("pa55 word from a manager")
+        field(fieldId = 2)
+        openPanel()
+        assertEquals(listOf("pa55 word from a manager"), shown())
+        clipPanel!!.listener!!.onClose()
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, fieldId = 2, restarting = true)
+        assertNull(clipboardButton())
+        field(fieldId = 2, restarting = true)
+        hideAndShow(fieldId = 3)
+        val sealed = ClipboardHistoryStore.forApp(app, { true }) { it.run() }
+        sealed.refresh(3_600_000L)
+        assertTrue(sealed.clips.isEmpty(), "never sealed (the file holds only its time stamp, not to take it again)")
+        openPanel()
+        assertTrue(shown().isEmpty())
+    }
+
+    @Test
+    fun aKeptClipGoesWhenARestartedFieldIsPrivateAndARestartInTheSameFieldReadsNothing() {
+        prefs.clipboardHistory = true
+        copy("meet at the station")
+        startService()
+        hideAndShow(fieldId = 2)
+        assertTrue(historyFile.isFile)
+        // the same field restarting (an app re-reading its state): no new look
+        copy("copied meanwhile", agoMs = 1_000)
+        field(fieldId = 2, restarting = true)
+        openPanel()
+        assertEquals(listOf("copied meanwhile", "meet at the station"), shown(), "seen only when the panel opened")
+        clipPanel!!.listener!!.onClose()
+        // the restart makes the field private (incognito): the clip on the clipboard now goes, from the visit and the file
+        copy("meet at the station") // the same text copied again: a new clip
+        field(fieldId = 2)
+        field(InputType.TYPE_CLASS_TEXT, fieldId = 2, imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, restarting = true)
+        field(fieldId = 2, restarting = true)
+        hideAndShow(fieldId = 4)
+        openPanel()
+        assertEquals(listOf("meet at the station"), shown(), "the old clip of that text stays; the visit's clips went")
+    }
+
+    @Test
+    fun aKeptClipOnTheClipboardWhenARestartBringsAPasswordBoxGoes() {
+        prefs.clipboardHistory = true
+        copy("meet at the station")
+        startService()
+        hideAndShow(fieldId = 2)
+        assertTrue(historyFile.isFile)
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, fieldId = 2, restarting = true)
+        field(fieldId = 2, restarting = true)
+        openPanel()
+        assertTrue(shown().isEmpty(), "probably about to be pasted into that password box")
+        clipPanel!!.listener!!.onClose()
+        hideAndShow(fieldId = 3)
+        openPanel()
+        assertTrue(shown().isEmpty(), "and gone from the file")
+    }
+
+    @Test
+    fun neverOverTheLockScreen() {
+        prefs.clipboardHistory = true
+        copy("meet at the station")
+        startService()
+        openPanel()
+        assertEquals(View.VISIBLE, clipPanel!!.visibility)
+        // the screen goes off: the panel closes, and lets go of its clips
+        keyguard(true)
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(false)
+        (root as io.github.namanwtf.kaon.keyboard.BigScreenFrame).onScreenStateChanged(View.SCREEN_STATE_OFF)
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(io.github.namanwtf.kaon.keyboard.BigScreenFrame.SCREEN_OFF_CONFIRM_MS + 10))
+        assertEquals(View.GONE, clipPanel!!.visibility)
+        assertTrue(clipPanel!!.clipsShown.isEmpty())
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(true)
+        // a field over the lock screen (a reply from a notification): no button, no comma entry, no panel, nothing taken
+        copy("copied while locked", agoMs = 1_000)
+        field(fieldId = 2)
+        assertNull(clipboardButton())
+        assertFalse(PopupActions.CLIPBOARD in commaActions())
+        service.onPopupAction(PopupActions.CLIPBOARD)
+        idle()
+        assertTrue(clipPanel!!.visibility != View.VISIBLE)
+        // a stale panel's paste does nothing while locked
+        clipPanel!!.listener!!.onPaste(HistoryClip("meet at the station", 1, 1, 0))
+        idle()
+        assertEquals("", ic!!.getTextBeforeCursor(100, 0).toString())
+        keyguard(false)
+        field(fieldId = 3)
+        openPanel()
+        assertEquals(listOf("copied while locked", "meet at the station"), shown(), "taken once unlocked")
+    }
+
+    @Test
+    fun aClipIsOfferedOnlyToTheUserOrProfileItWasCopiedIn() {
+        prefs.clipboardHistory = true
+        copy("personal note")
+        startService()
+        hideAndShow(fieldId = 2)
+        // a work profile's app (user 10)
+        bind(10 * 100_000 + 123)
+        field(fieldId = 3)
+        openPanel()
+        assertTrue(shown().isEmpty(), "the personal clip is not offered in the work profile")
+        clipPanel!!.listener!!.onPaste(HistoryClip("personal note", 1, 1, 0))
+        idle()
+        assertEquals("", ic!!.getTextBeforeCursor(100, 0).toString(), "nor pasted there")
+        copy("work note", agoMs = 1_000)
+        field(fieldId = 4)
+        openPanel()
+        assertEquals(listOf("work note"), shown())
+        clipPanel!!.listener!!.onClose()
+        hideAndShow(fieldId = 5)
+        bind(OWNER_APP)
+        field(fieldId = 6)
+        openPanel()
+        assertEquals(listOf("personal note"), shown())
+        // an app of unknown user: no history at all
+        clipPanel!!.listener!!.onClose()
+        bind(null)
+        field(fieldId = 7)
+        assertNull(clipboardButton())
     }
 
     @Test
@@ -235,6 +446,7 @@ class ClipboardHistoryServiceTest {
         clipPanel!!.listener!!.onClose()
         copy("kept for now")
         field(fieldId = 10)
+        hideAndShow(fieldId = 13)
         assertTrue(historyFile.isFile)
         field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, fieldId = 11)
         field(fieldId = 12)
@@ -247,10 +459,12 @@ class ClipboardHistoryServiceTest {
         prefs.clipboardHistory = true
         copy("meet at the station")
         startService()
+        hideAndShow(fieldId = 4)
         assertTrue(historyFile.isFile)
         prefs.clipboardHistory = false
         idle()
         assertFalse(historyFile.exists(), "deleted at once")
+        assertFalse(historyFile.parentFile!!.exists(), "and its folder")
         assertNull(clipboardButton())
         field(fieldId = 2)
         assertFalse(historyFile.exists())
@@ -273,7 +487,14 @@ class ClipboardHistoryServiceTest {
         assertFalse(PopupActions.CLIPBOARD in commaActions())
         assertNull(clipPanel)
         assertTrue(AppStorage.lockedAccesses.isEmpty(), "${AppStorage.lockedAccesses}")
+        service.onWindowHidden()
+        idle()
         locked(false)
         assertFalse(historyFile.exists())
+    }
+
+    private companion object {
+        /** An app of the phone's owner (user 0). */
+        const val OWNER_APP = 10_123
     }
 }

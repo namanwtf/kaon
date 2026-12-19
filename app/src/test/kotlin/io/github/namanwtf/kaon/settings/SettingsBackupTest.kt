@@ -277,11 +277,29 @@ class SettingsBackupTest {
         assertFalse(prefs.sound, "an ordinary setting goes back to its default")
         assertEquals(120, prefs.keyLabelSize)
         // every key kept is a real switch
-        for (key in SettingsBackup.KEEP_WHEN_MISSING) assertTrue(key in KaonPrefs.Keys.ALL && SettingsBackup.check(key, true, layouts) == true, key)
+        // (the clipboard history's switch is taken only off from a file: see below)
+        for (key in SettingsBackup.KEEP_WHEN_MISSING) {
+            assertTrue(key in KaonPrefs.Keys.ALL && SettingsBackup.check(key, false, layouts) == false, key)
+            if (key != K.CLIPBOARD_HISTORY) assertTrue(SettingsBackup.check(key, true, layouts) == true, key)
+        }
         // a file that sets them is followed
         SettingsBackup.restore(file("""{"incognito_force": false, "learn_personal": true}"""), raw, layouts)
         assertFalse(prefs.incognitoForce)
         assertTrue(prefs.learnPersonal)
+    }
+
+    @Test fun aFileNeverTurnsTheClipboardHistoryOn() {
+        // on in a file (hand-made, or another phone's): not followed, and the switch stays as it is
+        val r = SettingsBackup.restore(file("""{"clipboard_history": true, "key_label_size": 120}"""), raw, layouts)
+        assertEquals(SettingsBackup.Result.Restored(1, 1), r, "skipped")
+        assertFalse(prefs.clipboardHistory)
+        // on here: a save does not write it, a restore leaves it on, and a file may turn it off
+        prefs.clipboardHistory = true
+        assertFalse(JSONObject(SettingsBackup.save(raw)).getJSONObject("settings").has(K.CLIPBOARD_HISTORY))
+        SettingsBackup.restore(file("""{"clipboard_history": true}"""), raw, layouts)
+        assertTrue(prefs.clipboardHistory)
+        SettingsBackup.restore(file("""{"clipboard_history": false}"""), raw, layouts)
+        assertFalse(prefs.clipboardHistory)
     }
 
     @Test fun aDeeplyNestedFileIsNotReadAndChangesNothing() {

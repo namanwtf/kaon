@@ -180,8 +180,10 @@ against reality:
 - no shipped source (comments removed; the removal knows strings, so a string like `"*/*"` does not hide the lines after it) matches the patterns behind each "Kaon does not ..." sentence (alarms and jobs, wake locks,
   changing or watching the clipboard, notifications, accessibility, boot, own services, analytics); the clipboard is read in one file
   only, `app/.../ime/ClipboardChip.kt` (by path), which asks how old the clip is before it reads the text, and the keyboard calls it
-  in one place, when an input view starts for a new field (the copied-text chip, "Show recently copied text" in Privacy), and the
-  clipboard history (off by default) in one other place, `lookAtClipboard`, when a field starts and when its panel opens (`tools/privacy_check.py`
+  in one place, `lookAtClipboard`: when an input view starts for a new field (the copied-text chip, "Show recently copied text" in
+  Privacy, and the clipboard history, off by default), and for the history only on an input restart that changed the field or
+  made it private and when its panel opens; the history also reads one time stamp (no text) as the keyboard is hidden,
+  `endClipVisit`, only when it took clips while shown (`tools/privacy_check.py`
   also fails an APK whose own classes change or watch the clipboard); the only receivers registered while running are the one
   waiting for an install result (`app/.../updates/ApkInstaller.kt`, by path) and the keyboard's wait for the first unlock after a
   restart (`app/.../ime/KaonInputMethodService.kt`: `ACTION_USER_UNLOCKED` only, not exported); (that the keyboard has no network code is pinned by `NetworkIsolationTest` in `:updater` and by `tools/privacy_check.py`);
@@ -323,19 +325,29 @@ The message says how many settings were restored and how many entries of the fil
 | Keep a clipboard history | Privacy, under Spell checker: accept my learned words (`privacy.clipboard_history`) | `clipboard_history` | off | off: no clip is ever kept or read for it, no Clipboard button, no comma entry, no panel view; the keyboard is that of 0.1.33. Switching it off deletes the history |
 | Forget unpinned clips after | Privacy, under Keep a clipboard history, shown while it is on (`privacy.clipboard_history_keep`) | `clipboard_history_keep` | `1h` | 15 min (`15m`), 1 hour (`1h`), 1 day (`1d`); an unknown value reads as `1h` |
 
-- On: the text Kaon sees on the clipboard at its two moments (an input view starting for a field, as the copied-text chip,
-  and the Clipboard panel opening) is kept, sealed with the learned words' key in `no_backup/clipboard/history.sealed`, and
-  the panel lists it: a **Clipboard** button at the end of the toolbar (before Translate; where the toolbar is shown, which
+- On: the text Kaon sees on the clipboard while the keyboard is in use (an input view starting for a field, as the copied-text
+  chip; an input restart that changed the field; the Clipboard panel opening) is held in memory while the keyboard is shown,
+  then sealed with the learned words' key in `no_backup/clipboard/history.sealed` when it is hidden, unless a private field
+  came meanwhile (a password box reached by a new field or by an input restart drops what was taken) or the newest clip left
+  the clipboard (a password manager clearing it). Never over the lock screen (no look, no button or entry, no panel; an open
+  panel closes when the screen goes off), never across Android users or profiles (each clip is offered only in apps of the
+  user or work profile it was taken in), and never text the history's own filter takes for a password: a recovery phrase, a
+  generated passphrase, a code in two digit groups, a word with 9 or more digits in a row, a short word mixing letters and
+  digits. The panel lists the clips: a **Clipboard** button at the end of the toolbar (before Translate; where the toolbar is shown, which
   is its own switch, off by default) and a **Clipboard** entry on the comma's long press (with *Settings on the comma*, on by
   default). Tap a clip to paste it (never learned), pin it, delete it, or *Clear all* (the unpinned ones). What is never kept,
   what is in the file and why, and what Android allows: [PRIVACY.md](PRIVACY.md#clipboard-history).
 - Off, and every way it goes off (the switch, Reset all settings, a restored settings file, read by the keyboard as a setting
   change and by the settings after each of those even when the keyboard is not running: `ClipboardHistoryStore.forgetIfOff`):
-  the file is deleted at once; a file found while the switch is off is deleted wherever the store looks.
-- A privacy switch: a settings file that leaves it out does not change it (`SettingsBackup.KEEP_WHEN_MISSING`); the time is a
+  the file and its folder are deleted at once (on the history's one thread, after any work queued before), the panel lets go of
+  its rows and the clips held in memory go; a file found while the switch is off is deleted wherever the store looks. The
+  panel also lets go of its rows when it closes and when the keyboard is hidden, and the store of its clips.
+- A privacy switch: a settings file that leaves it out does not change it (`SettingsBackup.KEEP_WHEN_MISSING`), and a file
+  may switch it off but never on (`SettingsBackup.check`; it is not written to a file while on); the time is a
   choice (`SettingsBackup.CHOICES`). Neither is copied for before the first unlock (the history is never read or kept then).
   New keys with nothing to migrate (`PreferenceCompatibilityTest`). Tested by `ClipboardHistoryTest`,
-  `ClipboardHistoryServiceTest`, `BackgroundFactsTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
+  `ClipboardHistoryServiceTest`, `BackgroundFactsTest`, `SettingsBackupTest`, `PrefControlsRenderTest`, `SettingsRegistryTest`
+  and `SettingsIndexTest`.
 
 ## Pairs by the sentence and light grammar
 

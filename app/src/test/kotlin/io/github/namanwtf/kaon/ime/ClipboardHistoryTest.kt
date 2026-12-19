@@ -22,14 +22,16 @@ class ClipboardHistoryTest {
     private val hour = 3_600_000L
     private var now = 1_800_000_000_000L
 
+    private fun clip(text: String, at: Long, stamp: Long, user: Int = 0, pinned: Boolean = false) = HistoryClip(text, at, stamp, user, pinned)
+
     // ---- the rules ----
 
     @Test
     fun unpinnedClipsExpireAndPinnedOnesNever() {
-        val fresh = HistoryClip("fresh", now - hour + 1, 1)
-        val old = HistoryClip("old", now - hour, 2)
-        val pinnedOld = HistoryClip("kept", now - 400 * hour, 3, pinned = true)
-        val future = HistoryClip("future", now + 2 * ClipHistoryRules.FUTURE_SLACK_MS, 4)
+        val fresh = clip("fresh", now - hour + 1, 1)
+        val old = clip("old", now - hour, 2)
+        val pinnedOld = clip("kept", now - 400 * hour, 3, pinned = true)
+        val future = clip("future", now + 2 * ClipHistoryRules.FUTURE_SLACK_MS, 4)
         assertEquals(listOf(fresh, pinnedOld), ClipHistoryRules.prune(listOf(fresh, old, pinnedOld, future), now, hour))
         assertFalse(ClipHistoryRules.expired(pinnedOld, now, ClipHistoryRules.keepMs(ClipHistoryRules.KEEP_15M)))
         assertTrue(ClipHistoryRules.expired(future, now, hour), "dated in the future (the clock was set back): gone")
@@ -46,8 +48,8 @@ class ClipboardHistoryTest {
 
     @Test
     fun theCountIsCappedTheOldestUnpinnedGoingFirst() {
-        var list = listOf(HistoryClip("pin", now, 999, pinned = true))
-        for (i in 1..ClipHistoryRules.MAX_UNPINNED + 5) list = ClipHistoryRules.add(list, HistoryClip("clip $i", now, i.toLong()), now, hour)
+        var list = listOf(clip("pin", now, 999, pinned = true))
+        for (i in 1..ClipHistoryRules.MAX_UNPINNED + 5) list = ClipHistoryRules.add(list, clip("clip $i", now, i.toLong()), now, hour)
         assertEquals(ClipHistoryRules.MAX_UNPINNED, list.count { !it.pinned })
         assertTrue(list.any { it.pinned }, "the pinned clip stays")
         assertEquals("clip ${ClipHistoryRules.MAX_UNPINNED + 5}", list.first().text, "newest first")
@@ -57,12 +59,22 @@ class ClipboardHistoryTest {
 
     @Test
     fun theSameTextIsKeptOnceFirstAndStaysPinned() {
-        val list = listOf(HistoryClip("a", now - 10, 1, pinned = true), HistoryClip("b", now - 5, 2))
-        val after = ClipHistoryRules.add(list, HistoryClip("a", now, 3), now, hour)
+        val list = listOf(clip("a", now - 10, 1, pinned = true), clip("b", now - 5, 2))
+        val after = ClipHistoryRules.add(list, clip("a", now, 3), now, hour)
         assertEquals(listOf("a", "b"), after.map { it.text })
         assertTrue(after.first().pinned)
         assertEquals(3, after.first().stamp)
-        assertEquals(listOf("a", "c"), ClipHistoryRules.ordered(listOf(HistoryClip("c", now, 4), HistoryClip("a", now, 5, pinned = true))).map { it.text })
+        // the same text of another user (a work profile) is another clip
+        assertEquals(3, ClipHistoryRules.add(after, clip("a", now, 4, user = 10), now, hour).size)
+    }
+
+    @Test
+    fun thePanelShowsPinnedThenThisVisitThenTheRestOfOneUserOnly() {
+        val kept = listOf(clip("old", now - 9, 1), clip("pin", now - 50, 2, pinned = true), clip("work", now - 1, 3, user = 10))
+        val visit = listOf(clip("new", now, 4), clip("old", now - 9, 1))
+        assertEquals(listOf("pin", "new", "old"), ClipHistoryRules.forPanel(kept, visit, 0).map { it.text })
+        assertEquals(listOf("work"), ClipHistoryRules.forPanel(kept, visit, 10).map { it.text }, "a work profile's clips stay there")
+        assertTrue(ClipHistoryRules.forPanel(kept, visit, 11).isEmpty())
     }
 
     @Test
@@ -74,80 +86,129 @@ class ClipboardHistoryTest {
         }
     }
 
+    @Test
+    fun theHistoryRefusesWhatLooksLikeAPasswordFromAManagerThatDoesNotSaySo() {
+        val refused = mapOf(
+            "seed phrase" to "abandon ability able about above absent absorb abstract absurd abuse access accident",
+            "24 words" to List(24) { "word" }.joinToString(" "),
+            "passphrase" to "unworldly-drone-crisp",
+            "underscores" to "correct_horse_battery_staple",
+            "dots" to "tiger.lamp.orbit",
+            "digits in it" to "Unworldly-Drone3-Crisp",
+            "code 3+3" to "123 456",
+            "code with a dash" to "123-456",
+            "code 4+4" to "1234 5678",
+            "long digits" to "123456789",
+            "account" to "ACC00012345678",
+            "phone in one run" to "+14155550132",
+            "short mixed" to "hunter22",
+            "short mixed 2" to "sunshine1",
+        )
+        for ((why, s) in refused) {
+            assertTrue(ClipHistoryRules.looksPrivate(s), why)
+            assertFalse(ClipHistoryRules.storable(s), why)
+        }
+        val kept = listOf(
+            "Can you send me the report by Friday?",
+            "221B Baker Street, London NW1 6XE",
+            "https://example.com/status/12345678901234",
+            "www.example.co.uk",
+            "someone123456789@example.com",
+            "+1 415 555 0132", // a phone number written with spaces is kept
+            "0151 2345 6789",
+            "report.final.pdf",
+            "hello",
+            "Kaon",
+            "eleven words in lower case are still only a plain sentence",
+        )
+        for (s in kept) assertTrue(ClipHistoryRules.storable(s), s)
+    }
+
     // ---- the format ----
 
     @Test
     fun theFormatKeepsEveryCharacterAndSkipsBrokenLines() {
-        val clips = listOf(HistoryClip("two\nlines\tand a \\ tab\r", 5, 6, pinned = true), HistoryClip("плюс 😀", 7, 0))
+        val clips = listOf(clip("two\nlines\tand a \\ tab\r", 5, 6, user = 10, pinned = true), clip("плюс 😀", 7, 0))
         val decoded = ClipHistoryFormat.decode(ClipHistoryFormat.encode(clips, listOf(42L)))
-        assertEquals(clips, decoded.clips)
+        assertEquals(clips.map { listOf(it.text, it.copiedAt, it.stamp, it.user, it.pinned) }, decoded.clips.map { listOf(it.text, it.copiedAt, it.stamp, it.user, it.pinned) })
         assertEquals(listOf(42L), decoded.gone)
-        val broken = ClipHistoryFormat.HEADER + "\nC\tU\tx\t1\tbad\nnonsense\nC\tU\t1\t2\tgood\n"
+        val broken = ClipHistoryFormat.HEADER + "\nC\tU\tx\t1\t0\tbad\nnonsense\nC\tU\t1\t2\tz\tbad user\nC\tU\t1\t2\t0\tgood\n"
         assertEquals(listOf("good"), ClipHistoryFormat.decode(broken.toByteArray()).clips.map { it.text })
         assertTrue(runCatching { ClipHistoryFormat.decode("hello".toByteArray()) }.isFailure)
     }
 
     // ---- what a look at the clipboard keeps ----
 
-    private class Kept(val text: String, val at: Long, val stamp: Long)
-
-    private fun look(
-        capture: ClipCapture,
-        facts: ClipFacts,
-        text: String,
-        fieldAllowed: Boolean = true,
-        kept: MutableList<Kept> = ArrayList(),
-        forgot: MutableList<Long> = ArrayList(),
-        textRead: BooleanArray = BooleanArray(1),
-    ): ClipCapture.Outcome = capture.look(
-        read = { wanted -> if (wanted(facts) && facts.text && !facts.sensitive) text.also { textRead[0] = true } else null },
-        fieldAllowed = fieldAllowed,
-        keepMs = hour,
-        keep = { t, at, s -> kept += Kept(t, at, s) },
-        forget = { forgot += it },
-    )
+    /** One look in a field that is not private: whether the text was read (asked for), and the visit after it. */
+    private fun look(c: ClipCapture, facts: ClipFacts, text: String, user: Int = 0): Boolean {
+        val wanted = c.consider(facts, hour, user)
+        if (wanted) c.take(if (facts.text) text else null)
+        return wanted
+    }
 
     @Test
-    fun aRecentTextClipIsKeptWithItsOwnTimeAndReadOnce() {
+    fun aRecentTextClipIsHeldForTheVisitWithItsOwnTimeAndReadOnce() {
         val c = ClipCapture { now }
-        val kept = ArrayList<Kept>()
-        val read = BooleanArray(1)
-        assertEquals(ClipCapture.Outcome.KEPT, look(c, ClipFacts(now - 1_000, true, false), "hello there", kept = kept, textRead = read))
-        assertEquals(now - 1_000, kept.single().at)
-        assertEquals("hello there", kept.single().text)
-        read[0] = false
-        assertEquals(ClipCapture.Outcome.SEEN, look(c, ClipFacts(now - 1_000, true, false), "hello there", kept = kept, textRead = read))
-        assertFalse(read[0], "a clip seen once is not read again")
-        assertEquals(1, kept.size)
+        assertTrue(look(c, ClipFacts(now - 1_000, true, false), "hello there"))
+        assertEquals(now - 1_000, c.visit.single().copiedAt)
+        assertEquals("hello there", c.visit.single().text)
+        assertFalse(look(c, ClipFacts(now - 1_000, true, false), "hello there"), "a clip seen once is not read again")
+        assertEquals(1, c.visit.size)
     }
 
     @Test
     fun sensitiveOldOrNonTextClipsAreNeverReadNorKept() {
         val c = ClipCapture { now }
-        val kept = ArrayList<Kept>()
-        val read = BooleanArray(1)
-        assertEquals(ClipCapture.Outcome.SENSITIVE, look(c, ClipFacts(now - 1_000, true, true), "pass phrase words", kept = kept, textRead = read))
-        assertEquals(ClipCapture.Outcome.TOO_OLD, look(c, ClipFacts(now - hour, true, false), "old", kept = kept, textRead = read))
-        assertEquals(ClipCapture.Outcome.NOT_TEXT, look(c, ClipFacts(now - 2_000, false, false), "picture", kept = kept, textRead = read))
-        assertFalse(read[0], "the text of none of them was read")
-        assertEquals(ClipCapture.Outcome.NOT_STORABLE, look(c, ClipFacts(now - 3_000, true, false), "Tr0ub4dor&3", kept = kept))
-        assertTrue(kept.isEmpty())
-        // a sensitive clip stays refused, also in a field where it could be read
-        assertEquals(ClipCapture.Outcome.REFUSED, look(c, ClipFacts(now - 1_000, true, false), "pass phrase words", kept = kept))
+        assertFalse(look(c, ClipFacts(now - 1_000, true, true), "pass phrase words"))
+        assertFalse(look(c, ClipFacts(now - hour, true, false), "old"))
+        assertFalse(look(c, ClipFacts(now - 2_000, false, false), "picture"))
+        assertTrue(look(c, ClipFacts(now - 3_000, true, false), "Tr0ub4dor&3"), "read, then found not storable")
+        assertTrue(c.visit.isEmpty())
+        // a sensitive clip stays refused
+        assertFalse(look(c, ClipFacts(now - 1_000, true, false), "pass phrase words"))
     }
 
     @Test
-    fun inAPrivateFieldNothingIsReadAndTheClipIsNeverKeptLater() {
+    fun aPrivateFieldDropsTheVisitAndItsClipIsNeverKeptLater() {
         val c = ClipCapture { now }
-        val kept = ArrayList<Kept>()
-        val forgot = ArrayList<Long>()
-        val read = BooleanArray(1)
+        look(c, ClipFacts(now - 5_000, true, false), "my user name")
         val facts = ClipFacts(now - 1_000, true, false)
-        assertEquals(ClipCapture.Outcome.PRIVATE_FIELD, look(c, facts, "my password words", fieldAllowed = false, kept = kept, forgot = forgot, textRead = read))
-        assertFalse(read[0])
-        assertEquals(listOf(now - 1_000), forgot, "taken out of the history if it was there")
-        assertEquals(ClipCapture.Outcome.REFUSED, look(c, facts, "my password words", fieldAllowed = true, kept = kept))
-        assertTrue(kept.isEmpty())
+        look(c, facts, "my password words")
+        assertEquals(2, c.visit.size)
+        c.privateField(facts.stamp)
+        assertTrue(c.visit.isEmpty(), "nothing of a visit in which a private field came is kept")
+        assertFalse(look(c, facts, "my password words"))
+        assertTrue(c.endVisit(facts.stamp).isEmpty())
+    }
+
+    @Test
+    fun aVisitIsKeptWhenItEndsOnlyIfItsNewestClipIsStillOnTheClipboard() {
+        val c = ClipCapture { now }
+        look(c, ClipFacts(now - 5_000, true, false), "first note")
+        look(c, ClipFacts(now - 1_000, true, false), "second note")
+        assertEquals(listOf("first note", "second note"), c.endVisit(now - 1_000).map { it.text }, "oldest first")
+        assertTrue(c.visit.isEmpty())
+        look(c, ClipFacts(now - 900, true, false), "third note")
+        look(c, ClipFacts(now - 800, true, false), "cleared soon")
+        // the clipboard was cleared (a password manager's timer): the newest is dropped; the one it replaced is kept
+        assertEquals(listOf("third note"), c.endVisit(null).map { it.text })
+        look(c, ClipFacts(now - 700, true, false), "replaced")
+        assertTrue(c.endVisit(now - 1).isEmpty(), "something else is on the clipboard now")
+    }
+
+    @Test
+    fun deletedOrClearedVisitClipsDoNotComeBack() {
+        val c = ClipCapture { now }
+        val f = ClipFacts(now - 1_000, true, false)
+        look(c, f, "a note")
+        c.drop(c.visit.single())
+        assertTrue(c.visit.isEmpty())
+        assertFalse(look(c, f, "a note"))
+        look(c, ClipFacts(now - 900, true, false), "another")
+        c.drop(null)
+        assertTrue(c.visit.isEmpty())
+        look(c, ClipFacts(now - 800, true, false), "work note", user = 10)
+        assertEquals(10, c.visit.single().user, "tagged with the field's user")
     }
 
     // ---- the store ----
@@ -159,11 +220,13 @@ class ClipboardHistoryTest {
 
     private fun store(s: Sealer = sealer) = ClipboardHistoryStore({ file }, { s }, { enabled }, { it.run() }, direct) { now }
 
+    private fun ClipboardHistoryStore.add(text: String, at: Long, stamp: Long) = keep(listOf(clip(text, at, stamp)), hour)
+
     @Test
     fun theFileIsEncryptedAtRestAndReadBack() {
         val st = store()
-        st.add("meet at the station", now - 1_000, 11, hour)
-        st.add("second note", now - 500, 12, hour)
+        st.add("meet at the station", now - 1_000, 11)
+        st.add("second note", now - 500, 12)
         assertEquals(listOf("second note", "meet at the station"), st.clips.map { it.text })
         val bytes = file.readBytes()
         assertTrue(SealedFormat.isSealed(bytes), "sealed")
@@ -175,7 +238,7 @@ class ClipboardHistoryTest {
         again.refresh(hour)
         assertEquals(listOf("second note", "meet at the station"), again.clips.map { it.text })
         // a plain file put in its place is not taken for the history: it is deleted
-        file.writeText(ClipHistoryFormat.HEADER + "\nC\tU\t${now}\t1\tplanted\n")
+        file.writeText(ClipHistoryFormat.HEADER + "\nC\tU\t${now}\t1\t0\tplanted\n")
         val third = store()
         third.refresh(hour)
         assertTrue(third.clips.isEmpty())
@@ -183,13 +246,13 @@ class ClipboardHistoryTest {
     }
 
     @Test
-    fun expiryIsCheckedWhenThePanelOpensAndPinnedClipsSurviveIt() {
+    fun expiryIsCheckedLazilyAndPinnedClipsSurviveIt() {
         val st = store()
-        st.add("note", now - 1_000, 1, hour)
-        st.add("pin me", now - 900, 2, hour)
+        st.add("note", now - 1_000, 1)
+        st.add("pin me", now - 900, 2)
         st.setPinned(st.clips.first { it.text == "pin me" }, true, hour)
         now += 2 * hour
-        // nothing on a timer: the list changes when the panel opens
+        // nothing on a timer: the list changes when the panel opens or a field starts
         assertEquals(2, st.clips.size)
         st.refresh(hour)
         assertEquals(listOf("pin me"), st.clips.map { it.text })
@@ -202,34 +265,57 @@ class ClipboardHistoryTest {
     }
 
     @Test
+    fun hidingTheKeyboardTakesExpiredClipsOutOfTheFile() {
+        val st = store()
+        st.add("note", now - 1_000, 1)
+        assertTrue(file.exists())
+        now += 2 * hour
+        st.release(hour)
+        assertFalse(file.exists(), "expired at the hide: the file goes (nothing else in it)")
+    }
+
+    @Test
     fun deletedClearedAndPrivateFieldClipsDoNotComeBack() {
         val st = store()
-        st.add("one", now - 3, 1, hour)
-        st.add("two", now - 2, 2, hour)
-        st.add("three", now - 1, 3, hour)
+        st.add("one", now - 3, 1)
+        st.add("two", now - 2, 2)
+        st.add("three", now - 1, 3)
         st.setPinned(st.clips.first { it.text == "three" }, true, hour)
         st.remove(st.clips.first { it.text == "one" })
-        st.add("one", now - 3, 1, hour) // the same clip seen again (after a restart of the keyboard)
+        st.add("one", now - 3, 1) // the same clip seen again (after a restart of the keyboard)
         assertFalse(st.clips.any { it.text == "one" })
         st.clearUnpinned()
         assertEquals(listOf("three"), st.clips.map { it.text }, "Clear all keeps the pinned clips")
-        st.add("two", now - 2, 2, hour)
+        st.add("two", now - 2, 2)
         assertEquals(listOf("three"), st.clips.map { it.text })
-        st.add("four", now, 4, hour)
+        st.add("four", now, 4)
         st.forgetStamp(4)
         assertEquals(listOf("three"), st.clips.map { it.text })
         // and all of that is remembered in the file
         val again = store()
-        again.add("four", now, 4, hour)
+        again.add("four", now, 4)
         assertEquals(listOf("three"), again.clips.map { it.text })
+    }
+
+    @Test
+    fun anOlderCopyOfAClipStillFindsIt() {
+        val st = store()
+        st.add("note", now - 3, 1)
+        val shown = st.clips.single()
+        st.setPinned(shown, true, hour) // the panel's copy is now stale
+        st.remove(shown)
+        assertTrue(st.clips.isEmpty(), "matched by its time stamp, text and user, not as the same object")
+        // pinning a clip of the visit (not kept yet) keeps it
+        st.setPinned(clip("visit clip", now, 9), true, hour)
+        assertTrue(st.clips.single().pinned)
     }
 
     @Test
     fun atMostTenArePinned() {
         val st = store()
-        for (i in 1..ClipHistoryRules.MAX_PINNED + 1) st.add("clip $i", now - i, i.toLong(), hour)
+        for (i in 1..ClipHistoryRules.MAX_PINNED + 1) st.add("clip $i", now - i, i.toLong())
         var refused = 0
-        for (c in st.clips.toList()) st.setPinned(st.clips.first { it.text == c.text }, true, hour) { refused++ }
+        for (c in st.clips.toList()) st.setPinned(c, true, hour) { refused++ }
         assertEquals(ClipHistoryRules.MAX_PINNED, st.clips.count { it.pinned })
         assertEquals(1, refused)
     }
@@ -237,18 +323,19 @@ class ClipboardHistoryTest {
     @Test
     fun switchedOffEverythingIsDeletedAndNothingIsKept() {
         val st = store()
-        st.add("note", now - 1, 1, hour)
+        st.add("note", now - 1, 1)
         assertTrue(file.exists())
         enabled = false
         st.deleteAll()
         assertFalse(file.exists())
+        assertFalse(file.parentFile!!.exists(), "nor its folder")
         assertTrue(st.clips.isEmpty())
-        st.add("another", now, 2, hour)
+        st.add("another", now, 2)
         assertFalse(file.exists(), "nothing is written while off")
         assertTrue(st.clips.isEmpty())
         // a file left from before (the switch went off while the keyboard was not running) is deleted when looked at
         enabled = true
-        store().add("x note", now, 3, hour)
+        store().add("x note", now, 3)
         assertTrue(file.exists())
         enabled = false
         store().refresh(hour)
@@ -257,14 +344,15 @@ class ClipboardHistoryTest {
 
     @Test
     fun aFileThatCannotBeOpenedNowIsNeverWrittenOver() {
-        store().add("precious", now - 1, 1, hour)
+        store().add("precious", now - 1, 1)
         val before = file.readBytes()
         val failing = object : Sealer {
             override fun seal(plain: ByteArray, label: String): ByteArray = throw VaultUnavailable("no")
             override fun open(sealed: ByteArray, label: String): ByteArray = throw VaultUnavailable("no")
         }
         val st = store(failing)
-        st.add("new", now, 2, hour)
+        st.add("new", now, 2)
+        st.release(hour)
         assertContentEquals(before, file.readBytes())
         val back = store()
         back.refresh(hour)
@@ -274,9 +362,9 @@ class ClipboardHistoryTest {
     @Test
     fun releaseForgetsTheClipsInMemory() {
         val st = store()
-        st.add("note", now - 1, 1, hour)
+        st.add("note", now - 1, 1)
         assertTrue(st.ready)
-        st.release()
+        st.release(hour)
         assertTrue(st.clips.isEmpty())
         assertFalse(st.ready)
         st.refresh(hour)

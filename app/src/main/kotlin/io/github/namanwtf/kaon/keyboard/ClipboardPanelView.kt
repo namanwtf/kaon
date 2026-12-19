@@ -55,6 +55,7 @@ class ClipboardPanelView(context: Context) : LinearLayout(context) {
     private val scroll = ScrollView(context)
     private val empty = TextView(context)
     private var shown: List<HistoryClip> = emptyList()
+    private var settled = false
 
     init {
         orientation = VERTICAL
@@ -87,22 +88,35 @@ class ClipboardPanelView(context: Context) : LinearLayout(context) {
     fun setTheme(t: KeyboardTheme) {
         theme = t
         applyTheme()
-        show(shown, force = true)
+        show(shown, settled, force = true)
     }
 
-    /** Shows [clips] in this order (see [io.github.namanwtf.kaon.ime.ClipHistoryRules.ordered]). */
-    fun show(clips: List<HistoryClip>, force: Boolean = false) {
-        if (!force && clips == shown && list.childCount > 0) return
+    /**
+     * Shows [clips] in this order (see [io.github.namanwtf.kaon.ime.ClipHistoryRules.forPanel]). [settled]: the kept clips were
+     * read; until then an empty list shows nothing rather than "Nothing yet".
+     */
+    fun show(clips: List<HistoryClip>, settled: Boolean, force: Boolean = false) {
+        if (!force && clips == shown && settled == this.settled && list.childCount > 0) return
         shown = clips
+        this.settled = settled
         list.removeAllViews()
         clear.isEnabled = clips.any { !it.pinned }
         clear.alpha = if (clear.isEnabled) 1f else DISABLED
         if (clips.isEmpty()) {
+            if (!settled) return
             empty.setTextColor(theme.stripText)
             list.addView(empty, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return
         }
         for (c in clips) list.addView(row(c))
+    }
+
+    /** Lets go of the clips shown (the panel closes, the keyboard is hidden, the history is switched off). */
+    fun clear() {
+        if (shown.isEmpty() && list.childCount == 0) return
+        shown = emptyList()
+        settled = false
+        list.removeAllViews()
     }
 
     /** The clips shown; for tests. */

@@ -252,9 +252,10 @@ disk. Nothing watches the clipboard, and there is no clipboard history unless yo
   Privacy switches it off.
 * **Clipboard history, if you want it.** *Keep a clipboard history* in Privacy (off by default) keeps what you copy for an
   hour (or 15 minutes, or a day), encrypted on the phone, and a Clipboard button (toolbar, or the comma's long press) lists
-  it to paste, pin or delete. Kaon still only looks at the clipboard when the keyboard opens and when you open that list,
-  never in the background. Never text marked sensitive or that looks like a password or code, never in password or
-  incognito fields, never before the first unlock, never learned; text only. Switching it off deletes it
+  it to paste, pin or delete. Kaon still only looks at the clipboard while the keyboard is in use (a field opens, that list
+  opens), never in the background, and seals what it took only when the keyboard hides. Never text marked sensitive or
+  that looks like a password, passphrase or code, never in password or incognito fields, never over the lock screen or
+  across work profiles, never before the first unlock, never learned; text only. Switching it off deletes it
   ([docs/PRIVACY.md](docs/PRIVACY.md#clipboard-history)).
 * **On the lock screen after a restart.** Before you unlock the phone for the first time after a restart, Kaon works with
   your languages, theme, key height, vibration and key sound, from a copy of those look and layout settings only, kept in the small storage Android

@@ -169,15 +169,23 @@ Settings, Updates, *What's downloaded* lists every downloaded part with its size
 *Keep a clipboard history* (Settings, Privacy) is **off by default**; off, the keyboard is exactly that of 0.1.33: no clip is
 read for it, nothing is kept, there is no Clipboard button or comma entry and no panel view. On, the keyboard keeps a short
 list of what you copied, to paste again from its Clipboard panel (the toolbar's Clipboard button, or the comma's long press).
+A settings file can switch it off but never on: only your own tap turns it on (a saved file does not name it when it is on).
 
-**When Kaon sees the clipboard.** Only at two moments, both while the keyboard is on screen and you are using it: when its
-input view starts for a field (the same single look as the copied-text chip, in `ClipboardChip.kt`), and when you open the
-Clipboard panel. There is no clipboard listener, no background service, no job or timer, and no new permission; nothing is
-read while the keyboard is hidden. So a clip is kept only if it is still on the clipboard at one of those moments: copy two
-things in a row in another app and only the second is seen. This is what the platform allows and what Kaon chooses to use of
-it, on the versions Kaon supports (Android 8.0, API 26, and later):
+**When Kaon sees the clipboard.** Only while the keyboard is on screen and you are using it:
 
-- Android 8 and 9 let any app read the clipboard at any time, and to listen to it; Kaon does neither outside the two moments.
+- when its input view starts for a new field: one look, shared with the copied-text chip (`ClipboardChip.look`);
+- when the input restarts for a field that changed (another box of the same web page, a sign-in form's password box) or
+  became private: for the history only, so that a password copied for that box is never kept;
+- when you open the Clipboard panel;
+- as the keyboard is hidden: the time stamp of the clip on the clipboard (a number, no text), only if clips were taken while it
+  was shown (see below).
+
+There is no clipboard listener, no background service, no job or timer, and no new permission; nothing is read while the
+keyboard is hidden, and nothing while the phone is locked (below). So a clip is kept only if it is still on the clipboard at
+one of those moments: copy two things in a row in another app and only the second is seen. This is what the platform allows
+and what Kaon chooses to use of it, on the versions Kaon supports (Android 8.0, API 26, and later):
+
+- Android 8 and 9 let any app read the clipboard at any time, and to listen to it; Kaon does neither outside those moments.
 - From Android 10 only the app in focus and the keyboard in use (the default input method) may read it at all; Kaon reads it
   only as above, as the keyboard in use.
 - From Android 12 the system shows a "pasted from your clipboard" notice when an app reads a clip another app copied; the
@@ -185,15 +193,36 @@ it, on the versions Kaon supports (Android 8.0, API 26, and later):
 - From Android 13 an app that copies something private can mark it sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`); password
   managers set the same extra on older versions too, and Kaon honours it on every version.
 
+**Held in memory until the keyboard is hidden.** What is taken while the keyboard is shown is held in memory only (and offered
+in the panel); it is sealed into the file when the keyboard is hidden, and only if no private field came in the meantime and
+the newest clip is still on the clipboard. A password manager that does not mark its clips sensitive is the main risk: copy a
+password, tap the user name box (the clip is taken), then the password box (a private field: everything taken in this visit
+is dropped, and that clip is never taken again); or the manager clears the clipboard after a while (the newest clip is gone
+when the keyboard hides: dropped). A clip replaced by a newer copy before the keyboard hides is kept with it. The end of an
+input alone does not seal anything: in an app, moving from the user name box to the password box ends one input and starts
+the next, and the password box must be seen first.
+
 **What is never kept.**
 
 - A clip marked sensitive by the app that copied it (its text is not even read), and anything that is not text.
 - Anything while the keyboard is in a password field, an incognito field (the app's `IME_FLAG_NO_PERSONALIZED_LEARNING` or
-  Kaon's own *Never learn*) or a field that asks for no suggestions: only the clip's time stamp is looked at there, that clip
-  is never kept afterwards, and if it was kept before it is taken out (unless you pinned it): a clip on the clipboard when the
-  keyboard opens in a password field is most likely that password.
+  Kaon's own *Never learn*) or a field that asks for no suggestions, reached by a new field or by an input restart: only the
+  clip's time stamp is looked at there, that clip is never kept afterwards, what this visit took is dropped, and if that clip
+  was kept before it is taken out (unless you pinned it): a clip on the clipboard when the keyboard opens in a password field
+  is most likely that password.
 - Text that looks like a password, a one-time code, a card or account number or a key (the chip's `looksSecret` rule), blank
   text, and text longer than 4,000 characters (Android has no way to ask a clip's size first: it is read, then dropped).
+- And, stricter than the chip, the whole clip being: 12 to 24 lowercase words (a recovery phrase); 3 or more words joined by
+  `-`, `_` or `.` with no space (a generated passphrase such as `unworldly-drone-crisp`; a dotted name ending in a part of at
+  most 3 letters, such as `example.co.uk` or `report.pdf`, is kept); a code in two groups of 3 or 4 digits (`123 456`,
+  `123-456`, `1234 5678`); one word with a run of 9 or more digits (an account number; a phone number written in one run such
+  as `+14155550132` too); one word of 6 to 12 characters mixing letters and digits (`hunter22`). Web and email addresses,
+  sentences, street addresses, a single word and a phone number written with spaces (`+1 415 555 0132`) are kept. Some
+  harmless text is refused by these rules (an identifier such as `my_variable_name`, a product code such as `covid19`):
+  better a clip missing than a password kept.
+- Anything while the phone is locked, after the first unlock too (the keyguard is shown or the device is locked, the same
+  rule as the personal chips): no look at the clipboard for the history, no Clipboard button or comma entry, the panel does
+  not open and a paste from it does nothing, and an open panel closes when the screen goes off.
 - Anything before the first unlock after a restart: the history lives in credential-encrypted storage, which the keyboard
   never opens then ([below](#before-the-first-unlock-after-a-restart)); no look at the clipboard is made for it, and there is
   no Clipboard button or entry.
@@ -201,25 +230,34 @@ it, on the versions Kaon supports (Android 8.0, API 26, and later):
   revoke or delete at any moment, and keeping one would mean copying the picture into Kaon's storage; that is neither simple
   nor safe, so it is left out.
 
+**Users and work profiles.** Each clip is tagged with the Android user or profile of the app the keyboard was in when it was
+taken (from that app's user id, as held dictation does), and is shown and pasted only in apps of that same user or profile: a
+clip copied in the personal profile is not offered in the work profile, nor the other way round. In an app whose user is not
+known, there is no history at all.
+
 **How it is kept.** One file, `no_backup/clipboard/history.sealed`, sealed exactly like the learned words (AES-256-GCM with
 the data key that the Keystore key wraps, label `clipboard`; [How it is encrypted](#how-it-is-encrypted)): never on the disk
 in plain text, and a plain file put in its place is deleted, not read. `no_backup` is never part of a backup or a
-device-to-device transfer, and the key never leaves the phone. The file is read when first needed (a clip comes or the
-panel opens) on a background thread that ends when idle, and the clips leave memory when the keyboard hides. At most 20
-unpinned clips (the oldest goes first) and 10 pinned ones. An unpinned clip expires 1 hour after it was copied (or 15
-minutes, or 1 day: *Forget unpinned clips after*); expiry is checked when a clip comes and when the panel opens, never on a
-timer, so an expired clip may stay in the sealed file until then, but is never shown. Pinned clips never expire; unpinning
-one starts its time again. A deleted clip (or one cleared with *Clear all*, which keeps pinned clips) does not come back
-while it is still on the clipboard: its time stamp, a number, is remembered in the same file until it would have expired
-anyway.
+device-to-device transfer, and the key never leaves the phone. The file is read when first needed on one background thread
+for the whole app that ends when idle (so switching off, on and off again is done in that order). At most 20 unpinned clips
+(the oldest goes first) and 10 pinned ones. An unpinned clip expires 1 hour after it was copied (or 15 minutes, or 1 day:
+*Forget unpinned clips after*); expiry is checked when a field starts, the panel opens, clips come and the keyboard is hidden,
+never on a timer, so an expired clip may stay in the sealed file until the next of those, but is never shown. Pinned clips
+never expire; unpinning one starts its time again. A deleted clip (or one cleared with *Clear all*, which keeps pinned clips)
+does not come back while it is still on the clipboard: its time stamp, a number, is remembered in the same file until it would
+have expired anyway.
+
+**In memory.** The clips leave memory when the keyboard is hidden: the store lets them go, and the panel drops its rows (it
+also does when it closes, and when the switch goes off). The clips taken in a visit that were not sealed go when the keyboard
+stops.
 
 **What is done with it.** The panel is never shown in password, incognito or no-suggestion fields (the button and the
 comma entry are not there, and an open panel closes when the field becomes one). A pasted clip is written into the field as
 pasted text: it is never shown to the suggestions and never learned as words. Nothing of it is logged or sent anywhere.
 
-**Deleting it.** Switching the setting off deletes the file at once, whichever way it goes off (the switch, Reset all
-settings, a restored settings file), also when the keyboard is not running; *Clear all* and Delete in the panel remove clips
-one by one. Uninstalling Kaon removes it with the rest of the app's storage.
+**Deleting it.** Switching the setting off deletes the file and its folder at once, whichever way it goes off (the switch,
+Reset all settings, a restored settings file), also when the keyboard is not running; *Clear all* and Delete in the panel
+remove clips one by one. Uninstalling Kaon removes it with the rest of the app's storage.
 
 ## Before the first unlock after a restart
 
