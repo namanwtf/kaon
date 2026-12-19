@@ -80,7 +80,7 @@ class ClipboardHistoryServiceTest {
         AppStorage.resetForTests()
         BeforeUnlock.resetForTests()
         SuggestionProviders.factory = { KaonPrediction.suggestionProvider(it) }
-        runCatching { ClipboardHistoryStore.deleteFile(app) }
+        runCatching { ClipboardHistoryStore.deleteHistory(app) }
     }
 
     private fun locked(on: Boolean) {

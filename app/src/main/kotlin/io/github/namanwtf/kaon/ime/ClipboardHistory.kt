@@ -343,7 +343,7 @@ class ClipboardHistoryStore(
         }
 
         /** Deletes the file (the settings, when the switch goes off; off the main thread). */
-        fun deleteFile(context: Context) {
+        fun deleteHistory(context: Context) {
             val f = fileOf(context)
             f.delete()
             File(f.parentFile, f.name + ".tmp").delete()
@@ -355,7 +355,7 @@ class ClipboardHistoryStore(
          * the keyboard is not running then (off the main thread).
          */
         fun forgetIfOff(context: Context, prefs: io.github.namanwtf.kaon.settings.KaonPrefs) {
-            if (!prefs.clipboardHistory) deleteFile(context)
+            if (!prefs.clipboardHistory) deleteHistory(context)
         }
 
         /** One background thread, started when there is work and ended after a few idle seconds. */
