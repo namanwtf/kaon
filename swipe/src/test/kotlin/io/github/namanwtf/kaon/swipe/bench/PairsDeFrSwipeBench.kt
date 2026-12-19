@@ -16,7 +16,7 @@ import java.io.File
 import kotlin.test.Test
 
 /**
- * "Also in German and French" ([ContextPairs.reorder] with a language) on swipes of the words of whole German and French
+ * "Also das/dass, a/à and the like" ([ContextPairs.reorder] with a language) on swipes of the words of whole German and French
  * sentences: the repository's sample (`bench/pairs_de.txt`, `bench/pairs_fr.txt`, tune and test parts; with
  * KAON_PAIRS_CORPUS_DIR every sentence of each full half `tools/bench/make_pairs_sample.py --out` wrote, there only the words
  * the rule speaks for: elsewhere it changes nothing), each word of a pair a stroke cannot tell from its other word swiped with seeded synthetic strokes on the language's

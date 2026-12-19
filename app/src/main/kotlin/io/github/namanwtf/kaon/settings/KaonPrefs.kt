@@ -148,7 +148,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val PAIRS_BY_SENTENCE = "pairs_by_sentence"
 
         /**
-         * Boolean (after 0.1.33). "Also in German and French" under "Fix it's/its-like pairs by the sentence": the pairs by the sentence
+         * Boolean (after 0.1.33). "Also das/dass, a/à and the like" under "Fix it's/its-like pairs by the sentence": the pairs by the sentence
          * on German and French layouts and in the spell checker for German and French text, by their own lists (a/à, son/sont,
          * on/ont, et/est, ce/se, la/là, quelle/qu'elle, peu/peut, ma/m'a, ta/t'a; das/dass, den/denn, wen/wenn, seid/seit,
          * wieder/wider), read only with [PAIRS_BY_SENTENCE] on. On by default; off, those layouts and that text are exactly as
@@ -887,7 +887,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(Keys.PAIRS_BY_SENTENCE, Defaults.PAIRS_BY_SENTENCE)
         set(v) = put(Keys.PAIRS_BY_SENTENCE, v)
 
-    /** "Also in German and French" under "Fix it's/its-like pairs by the sentence" ([Keys.PAIRS_DE_FR]). */
+    /** "Also das/dass, a/à and the like" under "Fix it's/its-like pairs by the sentence" ([Keys.PAIRS_DE_FR]). */
     var pairsDeFr: Boolean
         get() = prefs.getBoolean(Keys.PAIRS_DE_FR, Defaults.PAIRS_DE_FR)
         set(v) = put(Keys.PAIRS_DE_FR, v)

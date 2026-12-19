@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Measures "Also in German and French" ([ContextPairs.PAIRS_DE], [ContextPairs.PAIRS_FR]) on text written as it should be:
+ * Measures "Also das/dass, a/à and the like" ([ContextPairs.PAIRS_DE], [ContextPairs.PAIRS_FR]) on text written as it should be:
  * the repository's sample (`bench/pairs_de.txt`, `bench/pairs_fr.txt`: Common Voice, a tune and a test part), or with
  * KAON_PAIRS_CORPUS_DIR the full halves `tools/bench/make_pairs_sample.py --out` wrote (Common Voice and Universal
  * Dependencies). Each text is read as written and with its commas taken out (as chat is written: "ich glaube dass").

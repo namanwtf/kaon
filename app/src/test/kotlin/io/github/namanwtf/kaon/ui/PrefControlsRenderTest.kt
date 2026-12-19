@@ -571,7 +571,7 @@ class PrefControlsRenderTest {
         assertTrue(g.top >= d.bottom - 1f && g.top - d.bottom < d.height, "the grammar under German and French: $d, $g")
     }
 
-    /** "Also in German and French": right under the pairs, on at first, a click stores it, dimmed while the pairs are off. */
+    /** "Also das/dass, a/à and the like": right under the pairs, on at first, a click stores it, dimmed while the pairs are off. */
     @Test
     fun theGermanAndFrenchPairsSwitchIsOnAtFirstAndDimmedWhileThePairsAreOff() {
         assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.PAIRS_DE_FR && it.route == Route.TYPING })

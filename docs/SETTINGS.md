@@ -120,7 +120,7 @@ of, a small i, alot, the pairs, and your welcome, their is, me to as a sentence 
 typed and swiped words, the bar and what is learned are exactly as in 0.1.30 (`PairsOffGoldenTest`), and the spell checker's
 answers too (`SpellSentencesOffGoldenTest`), both against outputs recorded from tag v0.1.30 (docs/AUTOCORRECT.md,
 docs/SPELLCHECK.md).
-Between the two sits "Also in German and French" (`typing.pairs_de_fr`, `pairs_de_fr`, on, after 0.1.33; dimmed while the
+Between the two sits "Also das/dass, a/à and the like" (`typing.pairs_de_fr`, `pairs_de_fr`, on, after 0.1.33; dimmed while the
 pairs are off, as it then does nothing): the same pairs by the sentence on German and French layouts and in the spell checker
 for German and French text, with lists of their own (das/dass, den/denn, wen/wenn, seid/seit, wieder/wider; a/à, son/sont,
 on/ont, et/est, ce/se, la/là, quelle/qu'elle, peu/peut, ma/m'a, ta/t'a). It is a switch of its own, not a widening of the
@@ -328,8 +328,8 @@ The message says how many settings were restored and how many entries of the fil
 | Setting | Screen | Key | Default | Off / 0.1.30 |
 |---|---|---|---|---|
 | Fix it's/its-like pairs by the sentence | Typing, under Pick its or it's by the sentence (`typing.pairs_by_sentence`) | `pairs_by_sentence` | on | off: typed and swiped words, the bar and the spell checker as in 0.1.30 |
-| Also in German and French | Typing, under Fix it's/its-like pairs by the sentence (`typing.pairs_de_fr`) | `pairs_de_fr` | on | off: German and French layouts and the spell checker's answers for German and French text as in 0.1.33 (after 0.1.33; does nothing while the pairs are off) |
-| Light grammar fixes | Typing, under Also in German and French (`typing.light_grammar`) | `light_grammar` | on | off: "alot" stays, no "have" offered, no grammar marks from the spell checker, as in 0.1.30 |
+| Also das/dass, a/à and the like | Typing, under Fix it's/its-like pairs by the sentence (`typing.pairs_de_fr`) | `pairs_de_fr` | on | off: German and French layouts and the spell checker's answers for German and French text as in 0.1.33 (after 0.1.33; does nothing while the pairs are off) |
+| Light grammar fixes | Typing, under Also das/dass, a/à and the like (`typing.light_grammar`) | `light_grammar` | on | off: "alot" stays, no "have" offered, no grammar marks from the spell checker, as in 0.1.30 |
 
 - English layouts only; never dimmed. Read by the keyboard with its other settings (`KaonInputMethodService` sets
   `InputLogic.Config.pairsBySentence` / `lightGrammar`) and by the spell checker on each request (`SpellResources`, so it
@@ -338,7 +338,7 @@ The message says how many settings were restored and how many entries of the fil
 - New keys with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`). Tested by
   `ContextFixesTest`, `ContextFixesTypingTest`, `SpellGrammarTest`, `PairsOffGoldenTest`, `SpellSentencesOffGoldenTest`,
   `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
-- "Also in German and French" is read with "Fix it's/its-like pairs by the sentence" (`InputLogic.Config.pairsDeFr`,
+- "Also das/dass, a/à and the like" is read with "Fix it's/its-like pairs by the sentence" (`InputLogic.Config.pairsDeFr`,
   `SpellResources.Settings.deFr`) and only on German and French layouts and text; tested by `ContextPairsDeFrTest`,
   `ContextFixesDeFrTypingTest`, `PairsDeFrOffGoldenTest`, `SpellSentencesDeFrOffGoldenTest` and the same settings tests.
 

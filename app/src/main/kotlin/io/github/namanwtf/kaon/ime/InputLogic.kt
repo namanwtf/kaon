@@ -148,7 +148,7 @@ class InputLogic(
         var lightGrammar = false
 
         /**
-         * "Also in German and French" (`KaonPrefs.Keys.PAIRS_DE_FR`), read with [pairsBySentence]: the same on German and French
+         * "Also das/dass, a/à and the like" (`KaonPrefs.Keys.PAIRS_DE_FR`), read with [pairsBySentence]: the same on German and French
          * layouts, by their own lists ("il a", "quant à", "ils sont", "für das", "schon seit"). Off gives the behaviour of
          * 0.1.33 on those layouts; English layouts never read it.
          */
@@ -308,7 +308,7 @@ class InputLogic(
      */
     private var adjacentWordCache: String? = null
 
-    /** [adjacentWordCache] is joined to the word before it by a hyphen ([adjacentGlued]); read only with "Also in German and French". */
+    /** [adjacentWordCache] is joined to the word before it by a hyphen ([adjacentGlued]); read only with "Also das/dass, a/à and the like". */
     private var adjacentGluedCache = false
 
     /** The words before the caret as the last suggestion refresh read them, with no word being typed, and where the caret was. */

@@ -213,7 +213,7 @@ object SentenceCheck {
     }
 
     /**
-     * The pairs by the sentence of German and French ([ContextPairs.appliesMore], "Also in German and French"): each word of a
+     * The pairs by the sentence of German and French ([ContextPairs.appliesMore], "Also das/dass, a/à and the like"): each word of a
      * pair of [language] that the word right before (spaces only between) asks to be the other word of its pair, as a finding.
      * Not after a word joined to the one before it by a hyphen ("dit-il à"), nor for a word in capitals or one joined to more
      * of a word ("est-ce"); the word after is not read. Empty for any other language.

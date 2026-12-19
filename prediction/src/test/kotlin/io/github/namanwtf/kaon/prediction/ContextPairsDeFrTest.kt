@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** Pins the German and French pairs by the sentence ("Also in German and French", [ContextPairs.PAIRS_DE], [ContextPairs.PAIRS_FR]). */
+/** Pins the German and French pairs by the sentence ("Also das/dass, a/à and the like", [ContextPairs.PAIRS_DE], [ContextPairs.PAIRS_FR]). */
 class ContextPairsDeFrTest {
 
     private fun want(word: String, previous: String?, language: String) = ContextPairs.wanted(word, previous, language)

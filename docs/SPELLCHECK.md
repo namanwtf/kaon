@@ -45,7 +45,7 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
   stop, and only words of the shipped English dictionary count (`SentenceCheck`, prediction module: no learned word, no word
   pair, nothing of yours is read). On Android before 12, where an app cannot show a grammar mark, and with both switches off,
   every answer is the one 0.1.30 gave (`SpellSentencesOffGoldenTest`, against outputs recorded from tag v0.1.30).
-  In German and French text (after 0.1.33), with *Also in German and French* on as well: the German and French pairs the
+  In German and French text (after 0.1.33), with *Also das/dass, a/à and the like* on as well: the German and French pairs the
   word right before decides ("Il à dit" -> "a", "Ils son partis" -> "sont", "Quant a moi" -> "à", "Il ma dit" -> "m'a",
   "für dass Kind" -> "das", "schon seid Montag" -> "seit"; the lists are in docs/AUTOCORRECT.md, "German and French"),
   never after a word joined to the one before by a hyphen ("Dit-il à sa sœur"), nor for a word in capitals, nor across a

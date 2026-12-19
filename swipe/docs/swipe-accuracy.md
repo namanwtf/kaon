@@ -705,7 +705,7 @@ bar (`InputLogic.onSwipeWords` through `SuggestionProvider.swipePairs`, after th
 of a sentence, after an interjection of chat ("ok", "lol", "oh", "hey") or in a language other than English. then/than and
 affect/effect are for typed words only: their strokes differ.
 
-After 0.1.33, "Also in German and French" (`pairs_de_fr`, under it, on by default) does the same on German and French
+After 0.1.33, "Also das/dass, a/à and the like" (`pairs_de_fr`, under it, on by default) does the same on German and French
 layouts for das/dass, den/denn, wen/wenn (the doubled letter) and la/là (the accent) by their own lists ("für das", "für
 wen", "dans la"; docs/AUTOCORRECT.md, "German and French"), never after a word joined to the one before by a hyphen
 ("dit-il"). On synthetic strokes of Common Voice and treebank sentences (`PairsDeFrSwipeBench`, de_qwertz and fr_azerty,

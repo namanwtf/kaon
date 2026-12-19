@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The spell checker with "Also in German and French" off (the pairs by the sentence and the light grammar on, as by default)
+ * The spell checker with "Also das/dass, a/à and the like" off (the pairs by the sentence and the light grammar on, as by default)
  * is the spell checker of Kaon 0.1.33 for German and French text: every answer for sentences full of the German and French
  * pairs is the one the code of tag v0.1.33 gave (`spell_de_fr_off_0133.txt`, recorded by running this test on that code with
  * KAON_SPELL_DE_FR_GOLDEN_RECORD set to the file to write, and the lines marked "not in 0.1.33" taken out).

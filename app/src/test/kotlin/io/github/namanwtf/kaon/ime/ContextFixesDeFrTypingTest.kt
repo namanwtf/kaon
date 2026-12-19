@@ -6,7 +6,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * "Also in German and French" through the real typing logic and prediction (exact taps): on German and French layouts the
+ * "Also das/dass, a/à and the like" through the real typing logic and prediction (exact taps): on German and French layouts the
  * word of a pair the word before asks for is offered in the middle slot and never put in by itself, a swipe of a pair a stroke
  * cannot tell apart follows the word before; a comma, a hyphen ("dit-il"), a capital, an English layout and the switch off
  * leave everything as in 0.1.33.

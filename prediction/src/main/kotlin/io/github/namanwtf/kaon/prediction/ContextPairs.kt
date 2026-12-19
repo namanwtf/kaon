@@ -174,7 +174,7 @@ object ContextPairs {
 
     private val BY_WORD: Map<String, Pair> = HashMap<String, Pair>().also { m -> for (p in PAIRS) { m[p.first] = p; m[p.second] = p } }
 
-    // ---- German and French (after 0.1.33, "Also in German and French") ---------------------------------------------------
+    // ---- German and French (after 0.1.33, "Also das/dass, a/à and the like") ---------------------------------------------------
     //
     // The same rule, with lists of their own, chosen on Common Voice sentences (CC0) and Universal Dependencies treebanks:
     // a tune half to choose, a test half only reported, each also read with its commas taken out (as chat is written), where
@@ -240,7 +240,7 @@ object ContextPairs {
     private val BY_WORD_DE: Map<String, Pair> = HashMap<String, Pair>().also { m -> for (p in PAIRS_DE) { m[p.first] = p; m[p.second] = p } }
     private val BY_WORD_FR: Map<String, Pair> = HashMap<String, Pair>().also { m -> for (p in PAIRS_FR) { m[p.first] = p; m[p.second] = p } }
 
-    /** True for German and French: the languages "Also in German and French" is for. */
+    /** True for German and French: the languages "Also das/dass, a/à and the like" is for. */
     fun appliesMore(language: String): Boolean = byWordOf(language) != null
 
     /** The pairs of [language]: English ([PAIRS]), German ([PAIRS_DE]), French ([PAIRS_FR]); empty for any other. */

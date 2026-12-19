@@ -113,7 +113,7 @@ interface SpellLexicons {
 
 /**
  * The sentence checks the spell checker makes ([SentenceCheck]): the pairs by the sentence, the light grammar, and with
- * [deFr] ("Also in German and French", only with [pairs]) the pairs of German and French text.
+ * [deFr] ("Also das/dass, a/à and the like", only with [pairs]) the pairs of German and French text.
  */
 data class SentenceChecks(val pairs: Boolean, val grammar: Boolean, val deFr: Boolean = false) {
     val any: Boolean get() = pairs || grammar
@@ -262,7 +262,7 @@ class KaonSpellChecker(
     ): List<Placed> {
         val plan = SpellLanguages.plan(session, LATIN, enabled) ?: return placed
         val english = PredictionApplies.english(plan.main)
-        // German and French text: the pairs by their own lists, with "Also in German and French" (no grammar rules)
+        // German and French text: the pairs by their own lists, with "Also das/dass, a/à and the like" (no grammar rules)
         val more = !english && checks.pairs && checks.deFr && PredictionApplies.more(plan.main)
         if (!english && !more) return placed
         val lexicon = lexicons.lexicon(plan) ?: return placed

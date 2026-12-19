@@ -283,7 +283,7 @@ the middle slot for 53 of 58 such mistakes against 37 in 0.1.30 (tune), 48 of 54
 
 ### German and French (after 0.1.33)
 
-Settings, Typing, *Also in German and French* (`pairs_de_fr`, on by default, right under *Fix it's/its-like pairs by the
+Settings, Typing, *Also das/dass, a/à and the like* (`pairs_de_fr`, on by default, right under *Fix it's/its-like pairs by the
 sentence* and dimmed while that is off; off is exactly 0.1.33 on German and French layouts and for German and French text in
 the spell checker). The same rule as above, on German and French layouts, with lists of their own (`ContextPairs.PAIRS_DE`,
 `PAIRS_FR`); English layouts never read the switch and are unchanged (`PairsOffGoldenTest`, `SpellSentencesOffGoldenTest`).

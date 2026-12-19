@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * "Also in German and French" (under "Fix it's/its-like pairs by the sentence") off is Kaon 0.1.33 on German and French
+ * "Also das/dass, a/à and the like" (under "Fix it's/its-like pairs by the sentence") off is Kaon 0.1.33 on German and French
  * keyboards: the text, the bar (with the word a space puts in marked) and what is learned, after every step of typed and
  * swiped words of the German and French pairs (das/dass, den/denn, wen/wenn, seid/seit, wieder/wider; a/à, son/sont, on/ont,
  * et/est, ce/se, la/là, quelle/qu'elle, peu/peut, ma/m'a, ta/t'a) after the words that ask for one of them, compared with the

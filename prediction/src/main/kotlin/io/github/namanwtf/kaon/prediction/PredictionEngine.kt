@@ -599,7 +599,7 @@ class PredictionEngine(
     fun swipePairs(words: List<String>, previous: String?): List<String> = swipePairs(words, previous, more = false, glued = false)
 
     /**
-     * [swipePairs], and with [more] ("Also in German and French") the same for German and French ([ContextPairs.PAIRS_DE],
+     * [swipePairs], and with [more] ("Also das/dass, a/à and the like") the same for German and French ([ContextPairs.PAIRS_DE],
      * [ContextPairs.PAIRS_FR]), unless [glued] (the word before is joined to the one before it by a hyphen: "dit-il"). English
      * reads neither [more] nor [glued].
      */
@@ -627,7 +627,7 @@ class PredictionEngine(
     fun withSentencePairs(p: Prediction, previous: String?): Prediction = withSentencePairs(p, previous, more = false, glued = false)
 
     /**
-     * [withSentencePairs], and with [more] ("Also in German and French") the same for German and French, by their own lists
+     * [withSentencePairs], and with [more] ("Also das/dass, a/à and the like") the same for German and French, by their own lists
      * ([ContextPairs.PAIRS_DE], [ContextPairs.PAIRS_FR]): never after a word joined to the one before it by a hyphen ([glued]:
      * "dit-il à"), nor for a word typed in capitals or capitalised (only a word after a word is judged, so a capital there is
      * a name or a title: "On Et tous"). English reads neither [more] nor [glued].
