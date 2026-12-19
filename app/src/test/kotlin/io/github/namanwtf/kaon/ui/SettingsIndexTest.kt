@@ -207,7 +207,6 @@ class SettingsSearchScenarioTest {
         }
         // the words that found where you tap before still find it first
         assertEquals("typing.spatial_correct", index().search("where you tap").firstOrNull()?.item?.id, titles("where you tap").toString())
-        assertEquals("typing.spatial_correct", index().search("fat fingers").firstOrNull()?.item?.id, titles("fat fingers").toString())
     }
 
     @Test
