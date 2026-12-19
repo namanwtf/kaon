@@ -2569,7 +2569,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /** What a field start's look at the clipboard ([lookAtClipboard]) read for the chip: offered now. */
     private fun offerClip(look: ClipLook, now: Long) {
-        val offer = ClipboardChip.offerOf(look, now) ?: return
+        val offer = ClipboardChip.offerFor(look, now) ?: return
         val field = lastField
         clipOffer = offer
         if (offer.timestamp != clipOfferedStamp) {

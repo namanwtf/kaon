@@ -68,7 +68,7 @@ object ClipboardChip {
     fun read(context: Context, now: Long = System.currentTimeMillis(), dealtWith: (Long) -> Boolean = { false }): ClipOffer? {
         var wanted = false
         val look = look(context) { f -> wants(f, now, dealtWith).also { wanted = it } } ?: return null
-        return if (wanted) offerOf(look, now) else null
+        return if (wanted) offerFor(look, now) else null
     }
 
     /**
@@ -111,7 +111,7 @@ object ClipboardChip {
     fun wants(f: ClipFacts, now: Long, dealtWith: (Long) -> Boolean): Boolean = f.text && fresh(f.stamp, now) && !dealtWith(f.stamp)
 
     /** The offer for what [look] read, or null. */
-    fun offerOf(look: ClipLook, now: Long): ClipOffer? =
+    fun offerFor(look: ClipLook, now: Long): ClipOffer? =
         look.text?.let { offer(it, look.facts.sensitive, now - look.facts.stamp, look.facts.stamp) }
 
     /** A clip with [timestamp] is recent enough at [now]: copied less than [WINDOW_MS] ago (and not in the future). */
