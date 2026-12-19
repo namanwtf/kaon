@@ -33,9 +33,28 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      # Robolectric's Android jars (about 150 MB each) come from the cache, or are fetched once, one at a time and checked against
+      # their pins, before Gradle runs: the test workers fetching them in parallel were refused by Maven Central (HTTP 429).
+      - name: Robolectric's Android jars from the cache
+        id: robolectric-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-app-${{ hashFiles('tools/ci/robolectric_jars.tsv') }}
+      - name: Fetch the Robolectric jars the cache did not have
+        id: robolectric-fetch
+        if: steps.robolectric-cache.outputs.cache-hit != 'true'
+        run: tools/ci/fetch_robolectric_jars.sh app
+      - name: Keep them in the cache
+        if: steps.robolectric-cache.outputs.cache-hit != 'true' && steps.robolectric-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-app-${{ hashFiles('tools/ci/robolectric_jars.tsv') }}
       - name: Unit tests
         run: |
           tools/ci/retry_on_download_error.sh ./gradlew --no-daemon test testDebugUnitTest
+          tools/ci/fetch_robolectric_jars.sh --unlisted
           python3 -I tools/test_privacy_check.py
           python3 -I tools/test_build_emoji.py
           python3 -I tools/test_crash_patterns.py
@@ -117,8 +136,28 @@ jobs:
           key: voice-models-${{ hashFiles('tools/voice/models.sha256') }}
       - name: Fetch speech models
         run: tools/voice/fetch_models.sh
+      # Robolectric's Android jars (about 150 MB each) come from the cache, or are fetched once, one at a time and checked against
+      # their pins, before Gradle runs: the test workers fetching them in parallel were refused by Maven Central (HTTP 429).
+      - name: Robolectric's Android jars from the cache
+        id: robolectric-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-voice-${{ hashFiles('tools/ci/robolectric_jars.tsv') }}
+      - name: Fetch the Robolectric jars the cache did not have
+        id: robolectric-fetch
+        if: steps.robolectric-cache.outputs.cache-hit != 'true'
+        run: tools/ci/fetch_robolectric_jars.sh voice
+      - name: Keep them in the cache
+        if: steps.robolectric-cache.outputs.cache-hit != 'true' && steps.robolectric-fetch.outputs.complete == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-voice-${{ hashFiles('tools/ci/robolectric_jars.tsv') }}
       - name: Unit tests
-        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :voiceclient:testDebugUnitTest :voice:testDebugUnitTest
+        run: |
+          tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :voiceclient:testDebugUnitTest :voice:testDebugUnitTest
+          tools/ci/fetch_robolectric_jars.sh --unlisted
       - name: Debug APK
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :voice:assembleDebug
       - name: Privacy check (microphone only, no network permission, no network classes)
@@ -256,7 +295,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
       - name: Release APKs, split per ABI
-        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true :app:assembleRelease
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --stacktrace -Pkaon.splitAbis=true :app:assembleRelease
       - name: Every APK within its limit
         run: python3 -I tools/ci/check_apk_size.py app/build/outputs/apk/release/*.apk
 

@@ -21,6 +21,11 @@ on:
       - 'fastlane/**'
       - 'LICENSE'
   workflow_dispatch:
+    inputs:
+      hunt:
+        description: 'TEMPORARY flake hunt: run only the repeated hunt jobs'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -35,6 +40,7 @@ jobs:
   # jobs, which load it the way the app loads a downloaded engine (TranslationEngineDeviceTest).
   engine:
     name: Translation engine for the emulators (x86_64, pinned)
+    if: ${{ !inputs.hunt }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -62,6 +68,7 @@ jobs:
   emulator:
     name: Keyboard on an emulator (API 34)
     needs: engine
+    if: ${{ !inputs.hunt }}
     runs-on: ubuntu-latest
     # the last step restarts the emulator twice (tools/ci/direct_boot_e2e.sh: the keyboard before the first unlock)
     timeout-minutes: 50
@@ -126,7 +133,7 @@ jobs:
             adb logcat -c
             adb shell rm -rf /data/local/tmp/kaon-shots
             adb shell rm -f /data/local/tmp/kaon-voice-mem.txt
-            ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true -Pandroid.testInstrumentationRunnerArguments.kaonVoiceModel=true -Pandroid.testInstrumentationRunnerArguments.kaonEngine=true; status=$?; mkdir -p app/build/e2e app/build/ui-screenshots; adb pull /data/local/tmp/kaon-shots/. app/build/ui-screenshots || true; adb logcat -d -s KaonShots > app/build/ui-screenshots/screenshot-log.txt || true; adb shell cat /data/local/tmp/kaon-voice-mem.txt > app/build/e2e/voice-memory.txt || true; adb logcat -d -s KaonVoiceMem:I >> app/build/e2e/voice-memory.txt || true; echo "--- voice typing memory (VoiceModelOnDeviceTest) ---"; cat app/build/e2e/voice-memory.txt || true; echo "--- Kaon Bench cost on the emulator (BenchTimingTest) ---"; adb logcat -d -s KaonBench:I || true; echo "--- spell checker answers on the emulator (SpellCheckerDeviceTest) ---"; adb logcat -d -s KaonSpellCheck:I || true; echo "--- the downloaded translation engine (TranslationEngineDeviceTest) ---"; adb logcat -d -s KaonEngine:I KaonTranslate:I || true; if [ $status -ne 0 ]; then adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; fi; exit $status
+            ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true -Pandroid.testInstrumentationRunnerArguments.kaonVoiceModel=true -Pandroid.testInstrumentationRunnerArguments.kaonEngine=true; status=$?; mkdir -p app/build/e2e app/build/ui-screenshots; adb pull /data/local/tmp/kaon-shots/. app/build/ui-screenshots || true; adb logcat -d -s KaonShots > app/build/ui-screenshots/screenshot-log.txt || true; adb shell cat /data/local/tmp/kaon-voice-mem.txt > app/build/e2e/voice-memory.txt || true; adb logcat -d -s KaonVoiceMem:I >> app/build/e2e/voice-memory.txt || true; echo "--- voice typing memory (VoiceModelOnDeviceTest) ---"; cat app/build/e2e/voice-memory.txt || true; echo "--- Kaon Bench cost on the emulator (BenchTimingTest) ---"; adb logcat -d -s KaonBench:I || true; echo "--- spell checker answers on the emulator (SpellCheckerDeviceTest) ---"; adb logcat -d -s KaonSpellCheck:I || true; echo "--- the downloaded translation engine (TranslationEngineDeviceTest) ---"; adb logcat -d -s KaonEngine:I KaonTranslate:I || true; if [ $status -ne 0 ]; then python3 -I tools/ci/print_test_failures.py app/build/outputs/androidTest-results/connected; adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; fi; exit $status
             tools/ci/direct_boot_e2e.sh "$(ls app/build/outputs/apk/debug/*.apk | head -1)" app/build/e2e/direct-boot
 
       - name: Upload test reports
@@ -160,6 +167,7 @@ jobs:
   minified:
     name: Minified build, first run (${{ matrix.name }})
     needs: engine
+    if: ${{ !inputs.hunt }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -228,7 +236,7 @@ jobs:
 
       # split per ABI like the release workflow does: the x86_64 APK is what the emulator installs
       - name: Build the minified QA APKs
-        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true -Pkaon.abis=x86_64 -Pkaon.qaSwipeDefault=${{ matrix.swipe == 'off' && 'false' || 'true' }} :app:assembleQa
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --stacktrace -Pkaon.splitAbis=true -Pkaon.abis=x86_64 -Pkaon.qaSwipeDefault=${{ matrix.swipe == 'off' && 'false' || 'true' }} :app:assembleQa
 
       # the downloaded engine calls its Java side by name: R8 must have kept it (a static check of the minified APK's dex against
       # the JNI symbols of the pinned library; the load itself is TranslationEngineDeviceTest's, on the debug build below)
@@ -259,7 +267,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            KAON_SWIPE_DEFAULT=${{ matrix.swipe || 'on' }} tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/e2e-minified; smoke=$?; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.NativeVoiceTest,io.github.namanwtf.kaon.e2e.TranslationEngineDeviceTest${{ matrix.extra_tests }} -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true -Pandroid.testInstrumentationRunnerArguments.kaonEngine=true; native=$?; echo "--- the downloaded translation engine (TranslationEngineDeviceTest) ---"; adb logcat -d -s KaonEngine:I KaonTranslate:I || true; mkdir -p app/build/e2e-minified; cp -r app/build/outputs/androidTest-results app/build/e2e-minified/native-voice-results 2>/dev/null || true; adb pull /data/local/tmp/kaon-shots/. app/build/e2e-minified/shots 2>/dev/null || true; echo "smoke=$smoke native=$native"; if [ $smoke -ne 0 ]; then exit $smoke; fi; exit $native
+            KAON_SWIPE_DEFAULT=${{ matrix.swipe || 'on' }} tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/e2e-minified; smoke=$?; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.NativeVoiceTest,io.github.namanwtf.kaon.e2e.TranslationEngineDeviceTest${{ matrix.extra_tests }} -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true -Pandroid.testInstrumentationRunnerArguments.kaonEngine=true; native=$?; echo "--- the downloaded translation engine (TranslationEngineDeviceTest) ---"; adb logcat -d -s KaonEngine:I KaonTranslate:I || true; mkdir -p app/build/e2e-minified; cp -r app/build/outputs/androidTest-results app/build/e2e-minified/native-voice-results 2>/dev/null || true; adb pull /data/local/tmp/kaon-shots/. app/build/e2e-minified/shots 2>/dev/null || true; echo "smoke=$smoke native=$native"; if [ $native -ne 0 ]; then python3 -I tools/ci/print_test_failures.py app/build/outputs/androidTest-results/connected; fi; if [ $smoke -ne 0 ]; then exit $smoke; fi; exit $native
 
       - name: Upload the log
         if: always()
@@ -269,3 +277,96 @@ jobs:
           path: app/build/e2e-minified
           if-no-files-found: ignore
           retention-days: 7
+
+  # TEMPORARY (flake hunt, removed before merging): the minified smoke test on API 36 with 16 KB pages, three times on each of six
+  # fresh emulators, to catch "scenario 2: the app process is gone" with the new explanation in the log.
+  hunt-16k:
+    name: Hunt 16 KB (${{ matrix.shard }})
+    if: ${{ inputs.hunt }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Build the minified QA APK
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --stacktrace -Pkaon.splitAbis=true -Pkaon.abis=x86_64 -Pkaon.qaSwipeDefault=true :app:assembleQa
+      - name: Run it three times on an emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            fails=0; for i in 1 2 3; do echo "=== hunt round $i"; KAON_SWIPE_DEFAULT=on tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/hunt/$i || fails=$((fails + 1)); done; echo "hunt: $fails of 3 rounds failed"; exit $fails
+
+  # TEMPORARY (flake hunt, removed before merging): the keyboard tests that failed now and then, right after the emulator booted
+  # and again warm, on eight fresh emulators, with the device context printed for every failure.
+  hunt-instrumented:
+    name: Hunt instrumented (${{ matrix.shard }})
+    if: ${{ inputs.hunt }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Build the app and test APKs
+        run: ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Emulator tests, twice
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb shell settings put secure show_ime_with_hard_keyboard 1
+            fails=0; for i in 1 2; do echo "=== hunt round $i (uptime $(adb shell cat /proc/uptime))"; rm -rf app/build/outputs/androidTest-results; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.EditingKeysTest,io.github.namanwtf.kaon.e2e.EmojiPanelTest,io.github.namanwtf.kaon.e2e.NewDefaultsTest,io.github.namanwtf.kaon.e2e.StatsTest,io.github.namanwtf.kaon.e2e.TypingTest || { fails=$((fails + 1)); python3 -I tools/ci/print_test_failures.py app/build/outputs/androidTest-results/connected; }; done; echo "hunt: $fails of 2 rounds failed"; exit $fails

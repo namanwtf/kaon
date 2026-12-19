@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.testing.EditorTestActivity
 import org.junit.After
+import org.junit.Rule
 
 /**
  * Base of the keyboard tests. A subclass declares its own `@get:Rule val ime = ImeRule { ... }` with the settings it
@@ -17,6 +18,10 @@ abstract class KeyboardTestBase {
     protected val instrumentation = InstrumentationRegistry.getInstrumentation()
     protected val context get() = instrumentation.targetContext
     protected val prefs get() = KaonPrefs.from(context)
+
+    /** A failure carries what the device was doing (windows, input and ANR log lines): see [DeviceContextOnFailure]. */
+    @get:Rule(order = 1000)
+    val deviceContext = DeviceContextOnFailure()
 
     private val scenarios = ArrayList<ActivityScenario<EditorTestActivity>>()
 
