@@ -264,7 +264,9 @@ class InputLogic(
      * A word [revertPairBefore] put back: the text now ends with [now] (the word as swiped, the word after and what followed
      * it) where it read [was]. The first backspace right after puts [was] back ([restorePair]).
      */
-    private class PairRevert(val now: String, val was: String, val fixed: String, val plain: String)
+    private class PairRevert(
+        val now: String, val was: String, val fixed: String, val plain: String, val sep: String, val next: String, val swiped: Boolean,
+    )
     private var pairRevert: PairRevert? = null
 
     /** Forgets [pairBack] and [pairRevert]: the cursor moved, or something other than the word after went into the text. */
@@ -317,7 +319,7 @@ class InputLogic(
      * (the caller learns [next] without the word before), so the next backspace can restore the contraction with nothing
      * wrong learned ([restorePair]). Returns true if it did. [pairBack] is used up either way.
      */
-    private fun revertPairBefore(ed: TextEditor, next: String, tail: String): Boolean {
+    private fun revertPairBefore(ed: TextEditor, next: String, tail: String, swiped: Boolean = false): Boolean {
         val pb = pairBack ?: return false
         pairBack = null
         pairRevert = null
@@ -342,7 +344,7 @@ class InputLogic(
             ed.commitText(now)
             if (learns) provider.onSwipeWordReplaced(pb.fixed, learnedPrevious(ed.textBefore(WORD_LOOKBACK), now.length), languageId)
             swipeOutcomes?.swipeRelabeled(pb.fixed, plain)
-            pairRevert = PairRevert(now, seg, pb.fixed, plain)
+            pairRevert = PairRevert(now, seg, pb.fixed, plain, sep, next, swiped)
             previousWordsCache = null
             contextWords = null
             return true
@@ -353,7 +355,8 @@ class InputLogic(
     /**
      * Backspace right after [revertPairBefore] put a swiped word back: the contraction comes back instead of a character being
      * deleted, and learned again. True if it did. The text must still end with what the revert left (a space or a mark typed
-     * after it allowed). In an [TextEditor.batch]; the caller refreshes the strip.
+     * after it allowed). When the word after was swiped and is still the swipe a backspace takes back, that word goes too, in
+     * the same step. In an [TextEditor.batch]; the caller refreshes the strip.
      */
     private fun restorePair(ed: TextEditor): Boolean {
         val pr = pairRevert ?: return false
@@ -364,6 +367,26 @@ class InputLogic(
             text.endsWith(pr.now) -> ""
             text.length > pr.now.length && text.dropLast(1).endsWith(pr.now) && !TextUtil.isWordCodePoint(text.last().code, false) -> text.takeLast(1)
             else -> return false
+        }
+        val sw = swipeCommit
+        if (pr.swiped && after.isEmpty() && sw != null && sw.word == pr.next) {
+            // the word after was swiped and is still the swipe backspace takes back: it goes, as any swipe would, and the
+            // contraction comes back in the same step ("do you think hell exists " to "do you think he'll ")
+            ed.deleteSurroundingText(pr.now.length, 0)
+            val back = pr.fixed + pr.sep
+            ed.commitText(back)
+            if (learns) provider.onSwipeWordCommitted(pr.fixed, learnedPrevious(ed.textBefore(WORD_LOOKBACK), back.length), languageId)
+            swipeOutcomes?.swipeRelabeled(pr.plain, pr.fixed)
+            swipeOutcomes?.swipeUndone(startOf(ed, 0)) // the word typed or swiped next in its place is the word meant
+            dropSwipe()
+            counter?.swipeUndone(sw.word)
+            // and the word that comes next may judge the contraction again
+            if (config.pairsWordAfter) pairBack = PairBack(pr.fixed, pr.plain, startOf(ed, back.length, needed = true))
+            lastAutoCorrect = null
+            lastDictation = null
+            previousWordsCache = null
+            contextWords = null
+            return true
         }
         ed.deleteSurroundingText(pr.now.length + after.length, 0)
         ed.commitText(pr.was + after)
@@ -663,6 +686,7 @@ class InputLogic(
 
     private fun typeWordChar(ed: TextEditor, text: String) {
         if (composing.isEmpty()) {
+            pairRevert = null // a new word: the backspace no longer restores a contraction put back before it
             restorePendingSpace(ed, text)
             if (ed.hasSelection()) ed.commitText("") // typing over a selection replaces it
         }
@@ -1018,6 +1042,7 @@ class InputLogic(
         ed.batch {
             lastSwipe = null // the swipe before is over, its word kept (before this one is looked at: a fix undone there counts)
             lastAutoCorrect = null
+            pairRevert = null
             lastDictation = null
             lastWordDeletion = null
             rejectedWord = null
@@ -1058,7 +1083,7 @@ class InputLogic(
             ed.commitText("$word ")
             // "Let the next word fix a swiped pair": this word may put the swiped word before it back, and may itself be put back
             // (after a word put back, this word is learned without the word before: the backspace may still restore it)
-            val learnPrevious = if (revertPairBefore(ed, word, " ")) null else previous
+            val learnPrevious = if (revertPairBefore(ed, word, " ", swiped = true)) null else previous
             val pairChanged = config.pairsWordAfter && word == paired.first() && word != swipedBest
             val at = startOf(ed, word.length + 1, needed = pairChanged || recordingSwipes)
             pairBack = if (pairChanged) PairBack(word, swipedBest, at) else null
@@ -1234,6 +1259,7 @@ class InputLogic(
         if (ed.hasSelection()) return false
         var any = false
         var deleted: WordDeletion? = null
+        forgetPairs()
         ed.batch {
             lastAutoCorrect = null
             dropSwipe() // the word goes: not kept
@@ -1275,6 +1301,7 @@ class InputLogic(
         val ed = editor ?: return false
         val d = lastWordDeletion ?: return false
         lastWordDeletion = null
+        forgetPairs()
         if (composing.isNotEmpty() || ed.hasSelection() || ed.textBefore(ANCHOR_LENGTH).toString() != d.anchor) return false
         ed.batch { ed.commitText(d.text) }
         afterEdit()
@@ -1502,6 +1529,7 @@ class InputLogic(
      * noted is forgotten here.
      */
     fun endDeleteSlide(delete: Boolean): Boolean {
+        forgetPairs()
         val state = slide
         val anchor = slideAnchor
         val n = slideSelected
@@ -1696,6 +1724,9 @@ class InputLogic(
             lastSpaceAt = NEVER
             if (composing.isNotEmpty()) finishWord(ed, "\n", allowCorrection = false)
             otherTextIn()
+            // the words kept are recorded now, before the action: a chat app that empties its field after Send reports that as
+            // an edit, which would drop them
+            swipeOutcomes?.fieldEnded()
             if (learns) listener.onTextEnded()
             val action = profile.enter
             if (action.kind == EnterKind.NEWLINE || action.actionId == 0) {
@@ -1821,6 +1852,7 @@ class InputLogic(
     }
 
     private fun pickWord(ed: TextEditor, text: String, picked: Boolean) {
+        pairRevert = null
         lastAutoCorrect = null
         lastSwipe = null
         lastDictation = null
@@ -2286,6 +2318,7 @@ class InputLogic(
 
     /** Commits the composing word, auto-correcting it if allowed and a correction exists. */
     private fun finishWord(ed: TextEditor, separator: String, allowCorrection: Boolean, completion: String? = null) {
+        pairRevert = null // another word finished: the backspace no longer restores a contraction put back before
         val typed = composing.toString()
         // (only where a correction may be made: a space a swipe or the keyboard put, not one before dictation starts)
         if (allowCorrection && separator == " " && completion == null && typed != rejectedWord && shortcuts?.expandOnSpace == true) {

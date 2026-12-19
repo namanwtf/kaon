@@ -24,17 +24,52 @@ import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.swipe.SwipeExportProvider
 import io.github.namanwtf.kaon.ime.swipe.SwipeRecordStore
 import io.github.namanwtf.kaon.ui.components.ActionRow
+import io.github.namanwtf.kaon.ui.components.PrefsModel
 import io.github.namanwtf.kaon.ui.components.RowDivider
+import io.github.namanwtf.kaon.ui.components.SwitchRow
 import io.github.namanwtf.kaon.ui.state.LocalLoadContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/**
+ * "Record my swipes to improve swipe typing". Turning it on first marks this install ([SwipeRecordStore.allowRecording]), then
+ * stores the setting; a setting that is on without the mark (it came with a device transfer, a restore or cleared data) is shown
+ * and kept off ([SwipeRecordStore.recordingOn]).
+ */
+@Composable
+internal fun SwipeRecordSwitch(model: PrefsModel, enabled: Boolean) {
+    val context = LocalContext.current
+    val app = context.applicationContext ?: context
+    val load = LocalLoadContext.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        if (model.prefs.swipeRecord && withContext(load) { runCatching { !SwipeRecordStore.get(app).recordingAllowed() }.getOrDefault(true) }) {
+            model.prefs.swipeRecord = false
+        }
+    }
+    SwitchRow(
+        title = stringResource(R.string.ui_swipe_record),
+        checked = model.read { swipeRecord },
+        onCheckedChange = { on ->
+            if (!on) {
+                model.prefs.swipeRecord = false
+            } else {
+                scope.launch {
+                    if (withContext(load) { runCatching { SwipeRecordStore.get(app).allowRecording() }.getOrDefault(false) }) model.prefs.swipeRecord = true
+                }
+            }
+        },
+        summary = stringResource(R.string.ui_swipe_record_summary),
+        enabled = enabled,
+    )
+}
 
 /**
  * Under "Record my swipes to improve swipe typing": how many swipes are kept, Share (one file, through the share sheet, only on
  * the user's tap) and Delete (after a confirmation). Shown whatever the setting, so swipes kept earlier can still be deleted.
  * The files are read and written off the main thread. A file made for a share has a new random name each time, replaces the
- * one before, and is deleted after [SwipeRecordStore.EXPORT_KEEP_MS] (or with the swipes).
+ * one before, and is deleted the next time this screen is opened once it is [SwipeRecordStore.EXPORT_KEEP_MS] old, on the next
+ * share, or with the swipes: not on a timer while the screen is open, so an app that reads it later (a draft) still can.
  */
 @Composable
 internal fun SwipeRecordRows() {
@@ -69,11 +104,6 @@ internal fun SwipeRecordRows() {
                 }
                 if (file != null) share(context, file)
                 version++
-                if (file != null) {
-                    // and deleted after a while even if this screen stays open
-                    delay(SwipeRecordStore.EXPORT_KEEP_MS)
-                    withContext(load) { runCatching { SwipeRecordStore.deleteExports(app, olderThanMs = SwipeRecordStore.EXPORT_KEEP_MS - 1000) } }
-                }
             }
         },
         enabled = count > 0,

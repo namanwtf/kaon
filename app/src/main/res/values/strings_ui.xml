@@ -85,7 +85,7 @@
         <item quantity="other">%1$d swipes recorded (%2$s)</item>
     </plurals>
     <string name="ui_swipe_record_share">Share recorded swipes</string>
-    <string name="ui_swipe_record_share_summary">Sends one file through the app you pick. It holds the swiped words and the shape of each swipe, not the text around them, and is deleted from Kaon 10 minutes later.</string>
+    <string name="ui_swipe_record_share_summary">Sends one file through the app you pick. It holds the swiped words and the shape of each swipe, not the text around them. Kaon deletes its copy the next time you open this screen (once it is 10 minutes old), when you share again, or when you tap Delete.</string>
     <string name="ui_swipe_record_share_title">Share recorded swipes</string>
     <string name="ui_swipe_record_delete">Delete recorded swipes</string>
     <string name="ui_swipe_record_delete_confirm_title">Delete recorded swipes?</string>

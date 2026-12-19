@@ -170,7 +170,11 @@ class WordAfterOffGoldenTest {
             Triple("I guess ", "id,I'd,is", listOf("bring it ", "need it ")),
             Triple("maybe ", "shell,she'll,shall", listOf("bring it ", "string it ", "scripting ")),
             Triple("I hope ", "well,we'll,wel", listOf("bring it ", "embed it ")),
-            Triple("I think ", "hell,he'll,help", listOf("string it ", "bring it ")),
+            Triple("I think ", "hell,he'll,help", listOf("string it ", "bring it ", "no longer works ", "no doubt agree ")),
+            // a "be" contraction takes "of", "and", "or"
+            Triple("I hope ", "were,we're,wee", listOf("of help ")),
+            Triple("I think ", "were,we're,wee", listOf("of the same mind ")),
+            Triple("glad ", "were,we're,wee", listOf("of use ")),
         )
         var contractions = 0
         for ((before, swipe, nexts) in cases) for (next in nexts) {
@@ -228,12 +232,50 @@ class WordAfterOffGoldenTest {
         assertEquals("don't think I'll of ", k.type("<").text)
         assertEquals("don't think I'll of", k.type("<").text, "only the first backspace")
         // swiped word after: the same
+        // a swiped word after: the first backspace takes the swipe back as usual and puts the contraction back with it
         val s = keyboard().type("do you think ").swiped("hell,he'll,help").swiped("exists,exist,exits")
         assertEquals("do you think hell exists ", s.text)
-        assertEquals("do you think he'll exists ", s.type("<").text)
+        assertEquals("do you think he'll ", s.type("<").text)
+        assertEquals("do you think he'll", s.type("<").text, "then one letter at a time, as after any word")
         // not once something else was typed
         val t = keyboard().type("don't think ").swiped("ill,I'll,i'll").type("of me ")
         assertEquals("don't think ill of me", t.type("<").text)
+    }
+
+    /** Once anything else is done after the word put back, backspace no longer restores the contraction. */
+    @Test
+    fun aRestoreWaitingDoesNotOutliveLaterEdits() {
+        fun putBack() = keyboard().type("don't think ").swiped("ill,I'll,i'll").type("of ").also { assertEquals("don't think ill of ", it.text) }
+        // the delete-word gesture, then backspace
+        val gesture = putBack()
+        gesture.type("^")
+        val afterGesture = gesture.text
+        assertEquals(afterGesture.dropLast(1), gesture.type("<").text, "plain backspace: $afterGesture")
+        assertTrue("I'll" !in gesture.text, gesture.text)
+        // the next word started (and backspaced while composing)
+        val composing = putBack().type("me")
+        assertEquals("don't think ill of m", composing.type("<").text)
+        assertEquals("don't think ill of ", composing.type("<").text)
+        assertEquals("don't think ill of", composing.type("<").text, "the restore is over once a new word started")
+        // the word after deleted, the deletion taken back, then backspace
+        val undo = putBack()
+        undo.type("^")
+        undo.logic.undoWordDeletion()
+        val back = undo.text
+        assertEquals(back.dropLast(1), undo.type("<").text, "after the undo: $back")
+        assertTrue("I'll" !in undo.text, undo.text)
+        // the word after deleted and typed again
+        val again = putBack().type("^of ")
+        assertEquals("don't think ill of ", again.text)
+        assertEquals("don't think ill of", again.type("<").text)
+    }
+
+    /** Enter (or Send) ends the chance to restore, as it ends a fix's undo. */
+    @Test
+    fun enterEndsTheRestore() {
+        val k = keyboard().type("don't think ").swiped("ill,I'll,i'll").type("of")
+        k.logic.onEnter()
+        assertTrue("I'll" !in k.type("<").text, k.text)
     }
 
     @Test

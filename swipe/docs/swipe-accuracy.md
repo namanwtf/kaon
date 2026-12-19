@@ -822,7 +822,11 @@ a will contraction) as a sign, gave the same table but put back "I think I'll br
 dictionary, 8 923 end so; 1 153 of them are not a shorter word plus -ing or -ed, and among those, read by hand from the most
 frequent, 13 are base verbs: bring, spring, swing, cling, fling, sling, string, sting, wring, embed, shred, outbid, bobsled.
 The rule now reads the fixed lists only (none of the 13 is on them; "number", "card" and "script", nouns that are also verbs,
-are left out too), the table above is the same with it, and those sentences are tests. The rule
+are left out too), the table above is the same with it, and those sentences are tests. A later review found right
+contractions the lists still put back: "of", "and", "or" after we're, you're, they're ("I hope we're of help", "glad we're of
+use", "we're of the same mind") and "no", "yes" after he'll ("he'll no longer", "he'll no doubt"; "hell no" says hell only with
+the sentence's end after it, which comes after the word is judged). Those are left out now, the table is the same with that
+too (re-run on the same strokes), and those sentences are tests as well. The rule
 reads two short word lists when a word goes in, nothing when there is no swiped pair word before it: no decode time. Off,
 the keyboard is exactly 0.1.33: `WordAfterOffGoldenTest` compares the text and the bar after each of 6 157 steps of 2 034
 cases (a pair word swiped after twelve beginnings and followed by eighteen kinds of next word, careful auto-correct and several

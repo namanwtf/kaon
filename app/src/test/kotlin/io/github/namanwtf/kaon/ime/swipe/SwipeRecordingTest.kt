@@ -430,6 +430,63 @@ class SwipeRecordingTest {
     }
 
     @Test
+    fun theLastSwipedWordBeforeSendIsRecorded() {
+        useClocked()
+        fakeSwipe("hello", "help")
+        fakeSwipe("world", "word")
+        k.logic.onEnter()
+        // the chat app empties its field after Send: reported as the cursor moving
+        moveCursor(0)
+        k.field()
+        assertEquals(listOf("hello", "world"), fake.map { it.word })
+    }
+
+    @Test
+    fun aSwipedWordAfterAWordPutBackTakenBackWaitsForTheWordMeant() {
+        useClocked(pairs = true)
+        k.type("do you think ")
+        fakeSwipe("hell", "he'll", "help")
+        fakeSwipe("exists", "exist", "exits")
+        assertEquals("do you think hell exists ", k.text)
+        k.type("<")
+        assertEquals("do you think he'll ", k.text, "the swipe taken back, and the contraction with it")
+        k.type("exist ")
+        k.field()
+        assertEquals(listOf("exist", "he'll"), fake.map { it.word }.sorted(), "the contraction as it ended up, the stroke with the word meant")
+    }
+
+    @Test
+    fun recordingNeedsTheMarkOfThisInstall() {
+        val dir = PredictionTestSupport.tempDir()
+        val folder = File(dir, SwipeRecordStore.FOLDER)
+        val store = SwipeRecordStore({ folder }, Executor { it.run() })
+        assertFalse(store.recordingAllowed(), "not turned on here")
+        // the setting came on with a transfer, a restore or cleared data: off, and turned off
+        var turnedOff = 0
+        assertFalse(store.recordingOn(true) { turnedOff++ })
+        assertEquals(1, turnedOff)
+        assertFalse(store.recordingOn(false) { turnedOff++ })
+        assertEquals(1, turnedOff, "a setting that is off is left alone")
+        // turned on here
+        assertTrue(store.allowRecording())
+        assertTrue(store.recordingAllowed())
+        assertTrue(store.recordingOn(true) { turnedOff++ })
+        assertEquals(1, turnedOff)
+        // Delete keeps it; the mark is not a swipe, and is never in what is shared
+        store.add(sample())
+        store.clear()
+        assertTrue(store.recordingAllowed())
+        assertEquals(SwipeRecordStore.Summary(0, 0), store.summary())
+        store.add(sample())
+        val out = File(dir, "out.jsonl")
+        assertEquals(1, store.exportTo(out))
+        assertEquals(2, out.readLines().size)
+        // the next start of the keyboard sees it; another install (a new folder) does not
+        assertTrue(SwipeRecordStore({ folder }, Executor { it.run() }).recordingAllowed())
+        assertFalse(SwipeRecordStore({ File(PredictionTestSupport.tempDir(), SwipeRecordStore.FOLDER) }, Executor { it.run() }).recordingAllowed())
+    }
+
+    @Test
     fun aSwipeOverTheLockScreenOrAfterNeverLearnIsNotRecorded() {
         useClocked()
         recordableNow = false // the lock screen is up when the stroke comes

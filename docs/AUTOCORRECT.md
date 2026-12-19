@@ -276,7 +276,9 @@ when the word after rules the rule's change out, by fixed word lists only ("thin
 sets unchanged (swipe/docs/swipe-accuracy.md). The bench's sentences hold no contraction before a verb ending in -ing or -ed,
 so they could not show that a first version, which also took any longer word ending so as a sign, turned right contractions
 into words ("I'll bring", "I'd bring", "she'll bring", "we'll bring", "he'll string"); it now reads the lists only, those
-sentences are tests (`WordAfterOffGoldenTest`), and the numbers above are the same with it. Before the review the
+sentences are tests (`WordAfterOffGoldenTest`), and the numbers above are the same with it. Nor do "of", "and", "or" rule
+out we're, you're, they're ("glad we're of use"), nor "no", "yes" he'll ("he'll no longer", "he'll no doubt"): tests too, and
+the bench's numbers are the same with that. Before the review the
 numbers were 71.5 % (201 / 0), 76.5 % (209 / 0) and 88.6 % (29 / 0): the difference is the plain words ("was ill", "your
 id"), given up so that a right contraction is never turned into a word. People's strokes (FUTO, Wikipedia-like sentences
 with the apostrophes taken out, so almost no contractions): before the review no swipe changed on the test split (top-1 with

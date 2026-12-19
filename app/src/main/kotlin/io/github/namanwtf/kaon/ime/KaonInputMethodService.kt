@@ -361,7 +361,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
                     !overLock && logic.swipeRecordable
                 },
                 generation = { store.generation },
-            ) { r -> store.add(r) }.also { it.enabled = prefs.swipeRecord }
+            ) { r -> store.add(r) }.also { it.enabled = recordingOn(store) }
         }
         swipeRecorder = recorder
         logic.swipeOutcomes = recorder
@@ -1449,9 +1449,16 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.classicMatching = !prefs.swipeSharper
         swipe.shortWords = prefs.swipeShortWords
         swipe.longWords = prefs.swipeLongWords
-        swipeRecorder?.enabled = prefs.swipeRecord // the setting alone (a panel over the letters keeps what is held)
+        // the setting alone (a panel over the letters keeps what is held), if it was turned on in this install
+        swipeRecorder?.let { it.enabled = recordingOn(SwipeRecordStore.get(this)) }
         logic.keepSwipeContext = swipe.allowed && swipe.contextAllowed // with swipe typing off, no work per key for it
     }
+
+    /**
+     * "Record my swipes" is on, and was turned on in this install ([SwipeRecordStore.recordingOn]): a setting that came with a
+     * device transfer, a restore or cleared data counts as off and is turned off. Only after the first unlock.
+     */
+    private fun recordingOn(store: SwipeRecordStore): Boolean = store.recordingOn(prefs.swipeRecord) { prefs.swipeRecord = false }
 
     private fun refreshLayout() {
         val kv = keyboardView ?: return

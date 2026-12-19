@@ -258,7 +258,7 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_swipe_long_words, KaonPrefs::swipeLongWords, summary = R.string.ui_swipe_long_words_summary, enabled = model.read { swipeTyping })
             RowDivider()
-            PrefSwitchRow(model, R.string.ui_swipe_record, KaonPrefs::swipeRecord, summary = R.string.ui_swipe_record_summary, enabled = model.read { swipeTyping })
+            SwipeRecordSwitch(model, enabled = model.read { swipeTyping })
             SwipeRecordRows()
         }
         // Where the neural swipe model is off on this phone (see NeuralGuard) say so plainly, and without alarm.

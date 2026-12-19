@@ -317,6 +317,42 @@ class KeyboardPolicy(unittest.TestCase):
         for tree in broad:
             self.assertTrue(pc.file_provider_paths_problems(tree), tree)
 
+    def test_a_namespaced_path_fails(self):
+        ns = self.PATHS_OK.replace('    A: path="swipe-export/"', f'    A: {NS}path(0x01010000)="swipe-export/"')
+        self.assertNotEqual(ns, self.PATHS_OK)
+        self.assertTrue(pc.file_provider_paths_problems(ns))
+        both = self.PATHS_OK + f'    A: {NS}path(0x01010000)="." (Raw: ".")\n'
+        self.assertTrue(pc.file_provider_paths_problems(both))
+
+    def test_every_configuration_of_the_paths_file_is_checked(self):
+        dump = ('resource 0x7f150004 xml/swipe_export_paths\n'
+                '      () (file) res/Xy.xml type=XML\n'
+                '      v24 (file) res/Xz.xml type=XML\n')
+        self.assertEqual(["res/Xy.xml", "res/Xz.xml"], pc.resource_files(dump, "@0x7f150004"))
+        root = self.PATHS_OK.replace("cache-path", "root-path")
+        trees = {"res/Xy.xml": self.PATHS_OK, "res/Xz.xml": root}
+        problems = pc.swipe_paths_problems(dump, ["@0x7f150004"], trees.get)
+        self.assertTrue(any("res/Xz.xml" in p for p in problems), problems)
+        self.assertEqual([], pc.swipe_paths_problems(dump, ["@0x7f150004"], lambda p: self.PATHS_OK))
+
+    def test_the_look_for_a_file_stops_at_the_next_resource(self):
+        dump = ('resource 0x7f150004 xml/swipe_export_paths\n'
+                '      () @0x7f150005\n'
+                '    resource 0x7f150005 xml/decoy\n'
+                '      () (file) res/xml/decoy.xml type=XML\n')
+        self.assertEqual([], pc.resource_files(dump, "@0x7f150004"))
+        self.assertIsNone(pc.resource_file(dump, "@0x7f150004"))
+        problems = pc.swipe_paths_problems(dump, ["@0x7f150004"], lambda p: self.PATHS_OK)
+        self.assertTrue(any("could not find" in p for p in problems), problems)
+
+    def test_exported_as_a_resource_reference_counts_as_exported(self):
+        tree = keyboard_tree(extra=self.SWIPE_EXPORT.replace("exported(0x01010010)=false", "exported(0x01010010)=@0x7f050001"))
+        problems = self.problems(tree)
+        self.assertTrue(any("must not be exported" in p for p in problems), problems)
+        comps = [("service", "io.github.namanwtf.kaon.translation.TranslationService", {"directBootAware": "@0x7f050002"})]
+        self.assertTrue(pc.direct_boot_problems(comps, {}))
+        self.assertTrue(pc.direct_boot_problems([], {"defaultToDeviceProtectedStorage": "@0x7f050003"}))
+
     def test_a_missing_paths_resource_fails(self):
         self.assertTrue(pc.swipe_paths_problems(self.PATHS_RESOURCES, ["@0x7f150009"], lambda p: self.PATHS_OK))
         self.assertTrue(pc.swipe_paths_problems(self.PATHS_RESOURCES, ["@0x7f150004"], lambda p: None))

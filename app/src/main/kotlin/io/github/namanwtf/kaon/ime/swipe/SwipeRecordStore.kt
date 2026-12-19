@@ -48,6 +48,49 @@ class SwipeRecordStore(
     private fun newer(d: File = dir()) = File(d, NEWER)
     private fun older(d: File = dir()) = File(d, OLDER)
 
+    @Volatile
+    private var allowedSeen = false
+
+    /**
+     * Whether recording was turned on in this install: the setting alone is not enough, because a device-to-device transfer, a
+     * restore or an old settings file can bring `swipe_record = true` along. The mark is an empty file next to the swipes (in
+     * `no_backup`, so it never travels), made by [allowRecording] when the user turns the switch on here, and kept by [clear].
+     * Reads the folder once (then remembers a yes); not before the first unlock.
+     */
+    fun recordingAllowed(): Boolean {
+        if (allowedSeen) return true
+        val ok = try {
+            File(dir(), ALLOWED).isFile
+        } catch (_: SecurityException) {
+            false
+        }
+        if (ok) allowedSeen = true
+        return ok
+    }
+
+    /** Makes the mark [recordingAllowed] looks for: called when the user turns recording on. Returns whether it is there. */
+    fun allowRecording(): Boolean = try {
+        val d = dir()
+        if (!d.isDirectory) d.mkdirs()
+        val f = File(d, ALLOWED)
+        (f.isFile || f.createNewFile()).also { if (it) allowedSeen = true }
+    } catch (_: IOException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+
+    /**
+     * Whether swipes are recorded: the setting is on ([wanted]) and was turned on in this install. A setting that is on
+     * without the mark (it came with a transfer, a restore or cleared data) counts as off and is turned off ([turnOff]).
+     */
+    fun recordingOn(wanted: Boolean, turnOff: () -> Unit): Boolean {
+        if (!wanted) return false
+        if (recordingAllowed()) return true
+        turnOff()
+        return false
+    }
+
     /** Keeps [record] (in the background), unless every swipe is deleted before it is written. */
     fun add(record: SwipeRecord) {
         val line = SwipeRecords.encode(record)
@@ -137,7 +180,7 @@ class SwipeRecordStore(
 
     /**
      * Deletes every kept swipe, and every file made for sharing (the access an app was granted to one is taken back first).
-     * Not on the main thread.
+     * The mark of [allowRecording] stays: recording stays on if it was. Not on the main thread.
      */
     fun clear(context: Context? = null) {
         deletions.incrementAndGet() // first: nothing handed over before is written after
@@ -161,6 +204,7 @@ class SwipeRecordStore(
         const val FOLDER = "swipes"
         private const val NEWER = "swipes-new.jsonl"
         private const val OLDER = "swipes-old.jsonl"
+        private const val ALLOWED = "recording-allowed"
 
         /** The folder of the file made for sharing, under the cache folder (the only folder the share provider serves). */
         const val EXPORT_FOLDER = "swipe-export"
@@ -168,7 +212,10 @@ class SwipeRecordStore(
         /** The name the shared file is offered under. */
         const val EXPORT_NAME = "kaon-swipes.jsonl"
 
-        /** How long a file made for sharing is kept: it is deleted when the screen is next shown after that ([deleteExports]). */
+        /**
+         * How long a file made for sharing is kept at least: it is deleted the next time the screen is opened after that, on the
+         * next share, or with the swipes ([deleteExports]), so an app that reads it later (a draft, an upload) still can.
+         */
         const val EXPORT_KEEP_MS = 10L * 60 * 1000
 
         private fun exportDir(context: Context) = File(AppStorage.cacheDir(context), EXPORT_FOLDER)

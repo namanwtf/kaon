@@ -203,6 +203,16 @@ earlier version. With "Faster held backspace" on (`faster_backspace`, off by def
 every 85 ms for 6 deletes, easing linearly to 35 ms over the next 20 deletes (about 2 s after touch), never faster.
 (`BackspaceRepeat`, `BackspaceRepeatTest`.)
 
+## Backspace after a swiped pair word put back
+
+When *Let the next word fix a swiped pair* put a swiped word back ("think I'll of" became "think ill of"), the first tap of
+backspace right after puts the contraction back ("think I'll of "). If the word after was swiped too ("do you think hell
+exists "), that first backspace takes that swipe back as usual and puts the contraction back with it ("do you think he'll "),
+and the next backspace deletes one letter, as after any swipe taken back. The chance ends with anything else: Enter or Send
+(as it ends the undo of a fix), a new word started or finished, the delete-word gesture or the backspace slide, an undone word
+deletion, the cursor moving, a paste, an emoji, dictation or another language. Then backspace deletes one character
+(`WordAfterOffGoldenTest`).
+
 ## Slide left from backspace
 
 On by default (`gesture_backspace_slide`, 0.1.7). The finger goes down on delete: as always, that deletes one character at
@@ -361,9 +371,10 @@ and the word the user kept. Never the text around the word, the app, the time of
 
 **The word kept** (`SwipeRecorder`, told by `InputLogic` through `SwipeOutcomes`):
 
-- the swiped word stays (the next word starts, the field is left): that word, or the word picked on the strip in its place, or
+- the swiped word stays (the next word starts, Enter or Send, the field is left): that word, or the word picked on the strip in its place, or
   the word *Let the next word fix a swiped pair* put back (and the contraction again if backspace restored it). It is written
-  only once the next word is finished (or the field ends), so the record has the word as it ended up;
+  only once the next word is finished (or Enter or Send is tapped, or the field ends), so the record has the word as it ended
+  up; written before the action, so a chat app that empties its field after Send does not lose the last swiped word;
 - backspace takes the swiped word back: the next word finished where the swiped word started (typed, picked or swiped), within
   30 seconds, is the word meant, recorded for that stroke and up to three strokes taken back before it at the same place (the
   misses are what is worth recording);
@@ -380,7 +391,10 @@ say what it is counts as plain text), "Hindi (Latin to Devanagari)" (its words a
 screen is up (a reply typed over it: checked when the stroke comes and again when it is written), and before the first unlock
 after a restart (the keyboard then builds no recorder at all, and the store opens nothing: `AppStorage`). Whether the field may
 be recorded is asked again when a swipe is written, so turning on "Never learn" drops a swipe still waiting. A settings file
-restored never turns the switch on (`SettingsBackup.NEVER_RESTORED_ON`). While the switch is off the keyboard does nothing for
+restored never turns the switch on (`SettingsBackup.NEVER_RESTORED_ON`), and the switch counts only where it was turned on in
+this install: turning it on makes an empty mark, `no_backup/swipes/recording-allowed` (never in a backup or a transfer, kept by
+Delete); a setting that is on without it (brought by a device-to-device transfer, a restore or cleared data) counts as off and
+is turned off (`SwipeRecordStore.recordingOn`). While the switch is off the keyboard does nothing for
 it at all (no stroke is passed on, nothing is looked up).
 
 **Storage.** `no_backup/swipes/swipes-new.jsonl` and `swipes-old.jsonl` in the app's private, credential-encrypted storage:
@@ -397,8 +411,9 @@ before the next swipe is written, so the next one starts a line of its own.
 **Share.** *Share recorded swipes* writes one file in `cache/swipe-export/`, under a new random name each time
 (`kaon-swipes-<24 hex digits>.jsonl`, offered as `kaon-swipes.jsonl`), and offers it to the app the user picks in Android's share
 sheet, with read access for that share only (`SwipeExportProvider`, a `FileProvider` that is not exported and serves nothing but
-that folder). Every earlier file is deleted first; the file itself is deleted 10 minutes later (while the screen stays open, or
-when the screen is next shown), and with the swipes. tools/privacy_check.py holds the provider to that: its full class name, the
+that folder). Every earlier file is deleted first; the file itself is kept for the app it went to (which may read it later, a
+draft for instance) and deleted the next time the screen is opened once it is 10 minutes old, at the next share, or with the
+swipes (no timer runs while the screen is open). tools/privacy_check.py holds the provider to that: its full class name, the
 authority `<application id>.swipes`, no permission or process of its own, one meta-data (`FILE_PROVIDER_PATHS`) whose file
 serves exactly one `<cache-path path="swipe-export/">`.
 

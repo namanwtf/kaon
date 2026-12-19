@@ -247,7 +247,7 @@ def keyboard_problems(components, debug=False):
             allowed[k] = allowed.get(k, ()) + v
     problems = component_problems(components, allowed, "the keyboard", required=KEYBOARD_REQUIRED_COMPONENTS)
     for kind, name, attrs in components:
-        if name.endswith(KEYBOARD_NOT_EXPORTED) and _is_true(attrs.get("exported", "false")):
+        if name.endswith(KEYBOARD_NOT_EXPORTED) and _maybe_true(attrs.get("exported", "false")):
             problems.append(f"{kind} must not be exported: {name}")
         if kind == "service" and name.endswith(KEYBOARD_SPELL_CHECKER) and attrs.get("permission", "").strip('"') != SPELL_CHECKER_PERMISSION:
             problems.append(f"the spell checker must be guarded by {SPELL_CHECKER_PERMISSION}: {name}")
@@ -348,13 +348,19 @@ def file_provider_paths_problems(xmltree):
                 current = {"tag": tag, "path": None}
                 entries.append(current)
             continue
-        a = re.match(r"^\s*A: (?:http://schemas\.android\.com/apk/res/android:)?([A-Za-z0-9_.:-]+?)(?:\(0x[0-9a-f]+\))?=(.*)$", line)
-        if a and current is not None and a.group(1) == "path":
-            value = a.group(2)
+        a = re.match(r"^\s*A: (http://schemas\.android\.com/apk/res/android:)?([A-Za-z0-9_.:-]+?)(?:\(0x[0-9a-f]+\))?=(.*)$", line)
+        if a and current is not None and a.group(2) == "path":
+            if a.group(1):
+                # FileProvider reads only the plain `path`: an android:path is ignored, and alone it would serve the whole root
+                current["android_path"] = True
+                continue
+            value = a.group(3)
             q = re.match(r'^"(.*?)"(?: \(Raw:.*)?$', value)
             current["path"] = q.group(1) if q else value
     if not saw_paths:
         return ["the swipe export provider's paths file has no <paths>"]
+    if any(e.get("android_path") for e in entries):
+        return ['the swipe export provider\'s paths file uses android:path, which FileProvider ignores: write path="swipe-export/"']
     if [(e["tag"], e["path"]) for e in entries] != [SWIPE_EXPORT_PATH]:
         shown = ", ".join(f'<{e["tag"]} path="{e["path"]}">' for e in entries) or "nothing"
         return [f'the swipe export provider must serve only <cache-path path="swipe-export/">, not {shown}']
@@ -366,12 +372,16 @@ def swipe_paths_problems(resources_dump, refs, read_tree):
     (a file path to the text of its xmltree, or None), checked by file_provider_paths_problems."""
     problems = []
     for ref in refs:
-        path = resource_file(resources_dump, ref)
-        tree = read_tree(path) if path else None
-        if not tree:
+        paths = resource_files(resources_dump, ref)
+        if not paths:
             problems.append(f"could not find the swipe export provider's paths file {ref}")
-            continue
-        problems += file_provider_paths_problems(tree)
+        # every configuration's file: Android may pick any of them (res/xml-v24/... on a newer phone)
+        for path in paths:
+            tree = read_tree(path)
+            if not tree:
+                problems.append(f"could not read the swipe export provider's paths file {path} ({ref})")
+                continue
+            problems += [f"{p} ({path})" for p in file_provider_paths_problems(tree)]
     return problems
 
 
@@ -394,12 +404,18 @@ def direct_boot_problems(components, app_attrs):
     "Before the first unlock"). No other component may, and the app may not move its storage to device-protected storage."""
     problems = []
     for kind, name, attrs in components:
-        if _is_true(attrs.get("directBootAware", "false")) and not (kind == "service" and name.endswith(KEYBOARD_IME)):
+        if _maybe_true(attrs.get("directBootAware", "false")) and not (kind == "service" and name.endswith(KEYBOARD_IME)):
             problems.append(f"only the keyboard service may be directBootAware, not {kind} {name}")
     for attr in ("directBootAware", "defaultToDeviceProtectedStorage"):
-        if _is_true(app_attrs.get(attr, "false")):
+        if _maybe_true(app_attrs.get(attr, "false")):
             problems.append(f"android:{attr} must not be set on the application")
     return problems
+
+
+def _maybe_true(value):
+    """For a switch that must be off (exported, directBootAware...): true, or a resource reference (`@0x7f050001`, a
+    `@bool/...` whose value can differ by configuration), which is taken as true so that it fails."""
+    return _is_true(value) or value.strip().strip('"').startswith("@")
 
 
 def _is_true(value):
@@ -590,19 +606,30 @@ def cleartext_problems(app_attrs):
     return problems
 
 
-def resource_file(resources_dump, resource_ref):
-    """The file of a resource reference (`@0x7f0c0001`) from the text of `aapt2 dump resources`, or None."""
+def resource_files(resources_dump, resource_ref):
+    """Every file of a resource reference (`@0x7f0c0001`), one per configuration (`()`, `v24`, `night`...), from the text of
+    `aapt2 dump resources`; only the lines of that resource count (the look stops at the next resource, type or package), so a
+    resource that is an alias of another has no file here."""
     wanted = resource_ref.lstrip("@")
     lines = resources_dump.splitlines()
     for i, line in enumerate(lines):
-        m = re.match(r"^\s*resource (0x[0-9a-f]+) ", line)
+        m = re.match(r"^\s*resource (0x[0-9a-f]+)(?:\s|$)", line)
         if m and m.group(1) == wanted:
-            for follow in lines[i + 1:i + 4]:
+            files = []
+            for follow in lines[i + 1:]:
+                if re.match(r"^\s*(?:resource|type|package) ", follow):
+                    break
                 f = re.search(r"\(file\) (\S+) type=XML", follow)
                 if f:
-                    return f.group(1)
-            return None
-    return None
+                    files.append(f.group(1))
+            return files
+    return []
+
+
+def resource_file(resources_dump, resource_ref):
+    """The file of a resource reference (`@0x7f0c0001`) from the text of `aapt2 dump resources` (its first configuration's), or None."""
+    files = resource_files(resources_dump, resource_ref)
+    return files[0] if files else None
 
 
 def network_security_config_problems(xmltree):
