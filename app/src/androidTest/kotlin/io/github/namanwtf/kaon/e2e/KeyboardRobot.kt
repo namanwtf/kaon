@@ -69,6 +69,7 @@ class KeyboardRobot(
         var previous = found
         var stable: Rect
         val deadline = SystemClock.uptimeMillis() + Waits.SLOW_TIMEOUT_MS
+        val moves = ArrayList<String>()
         while (true) {
             var since = SystemClock.uptimeMillis()
             stable = Waits.poll("the keyboard to stop moving", Waits.DEFAULT_TIMEOUT_MS) {
@@ -92,12 +93,19 @@ class KeyboardRobot(
             }
             val after = visibleBounds()
             if (after == stable) break
-            TouchInjector.note("robot: the keyboard moved from $stable to $after while the field settled")
-            if (SystemClock.uptimeMillis() > deadline) {
-                throw AssertionError("the keyboard kept moving: $stable, then $after\n" + Waits.inputViewHistory())
+            moves += "from $stable to $after"
+            TouchInjector.note("robot: the keyboard moved from $stable to $after after the field had settled")
+            // once (a relayout as the field gets its new connection) is waited out and reported; a keyboard that keeps
+            // jumping once the field is settled is a bug of its own, and fails here rather than in whatever is typed next
+            if (moves.size > MAX_MOVES_AFTER_SETTLE || SystemClock.uptimeMillis() > deadline) {
+                throw AssertionError(
+                    "the keyboard moved ${moves.size} times after the field had settled (at most $MAX_MOVES_AFTER_SETTLE " +
+                        "are waited out): ${moves.joinToString("; ")}\n" + Waits.inputViewHistory(),
+                )
             }
             if (after != null) previous = after
         }
+        if (moves.isNotEmpty()) RobotReport.keyboardMoved(moves)
         // the first frames after the window appears are where auto-capitalisation and the layout settle
         Waits.frames(2)
         TouchInjector.note("robot: the keyboard is at $stable, taps are computed from there")
@@ -291,6 +299,9 @@ class KeyboardRobot(
 
         /** How long the field's input view must have stayed started before a test touches the keys. */
         private const val SETTLE_MS = 300L
+
+        /** Moves of the keyboard after the field has settled that [awaitKeyboard] waits out (each one reported). */
+        private const val MAX_MOVES_AFTER_SETTLE = 2
         const val PAD_TOP_DP = 4f
         const val PAD_BOTTOM_DP = 6f
 

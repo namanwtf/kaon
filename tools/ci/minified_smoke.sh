@@ -42,7 +42,9 @@ crashed() {
 # again while the stop finishes, and its death is logged after the stop returns (a fixed 3 s was not always enough: a process
 # started and ended that way, "has died: cch+5 CEM", was once logged after the clear and read as a crash). Wait until the
 # app's process has stayed the same (or absent) for 3 checks a second apart, at most 20 s, then clear every buffer (the
-# events buffer too, where am_proc_died is), so the crash check sees only what happens after.
+# events buffer too, where am_proc_died is), so the crash check sees only what happens after. If it never settles, what the
+# log held is kept (<output dir>/unsettled-N.txt) and a warning printed before the clear: that log is what would explain it.
+unsettled=0
 settle_and_clear_log() {
   local last="-" now same=0
   for _ in $(seq 1 20); do
@@ -51,6 +53,11 @@ settle_and_clear_log() {
     if [ "$now" = "$last" ]; then same=$((same + 1)); else same=0; last="$now"; fi
     [ "$same" -ge 2 ] && break
   done
+  if [ "$same" -lt 2 ]; then
+    unsettled=$((unsettled + 1))
+    adb logcat -d -b all -v threadtime > "$out/unsettled-$unsettled.txt" 2>&1 || true
+    echo "::warning::the app's process did not settle in 20 s after a force-stop (last pids: ${now:-none}); the log is kept in $out/unsettled-$unsettled.txt before it is cleared"
+  fi
   adb logcat -b all -c
 }
 

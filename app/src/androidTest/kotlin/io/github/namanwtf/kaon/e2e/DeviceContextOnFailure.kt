@@ -6,6 +6,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.InputViewEvents
+import org.junit.internal.AssumptionViolatedException
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
@@ -23,8 +24,11 @@ class DeviceContextOnFailure : TestRule {
 
     override fun apply(base: Statement, description: Description): Statement = object : Statement() {
         override fun evaluate() {
+            RobotReport.currentTest = "${description.testClass?.simpleName}.${description.methodName}"
             try {
                 base.evaluate()
+            } catch (skipped: AssumptionViolatedException) {
+                throw skipped // a skipped test (an assumption not met, org.junit.AssumptionViolatedException included) is no failure
             } catch (failure: Throwable) {
                 runCatching { failure.addSuppressed(DeviceContext(describe())) }
                 throw failure

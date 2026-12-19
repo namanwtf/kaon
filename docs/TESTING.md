@@ -173,7 +173,8 @@ something, a default setting nobody tests) therefore need their own check: the `
   starts, activity and keyboard changes of the log, the dead process's own last lines, the emulator's free memory and memory
   pressure, and which keyboard and window have the focus. After each `am force-stop` it waits until the app's process has
   stayed the same for three checks a second apart before it clears the log: the system starts the keyboard again during the
-  stop, and the death of that short-lived process, logged late, once failed a run as a crash.
+  stop, and the death of that short-lived process, logged late, once failed a run as a crash. If it has not settled after
+  20 s it clears the log all the same, but first keeps it (`unsettled-N.txt` in the artifacts) and prints a warning.
   The log is uploaded as the `minified-e2e-<api>-<target>-swipe-<on|off>` artifacts. The Java detection was proven on a throwaway branch
   with a deliberate uncaught Error; the native patterns are unit tested against realistic log lines
   (`python3 -I tools/test_crash_patterns.py`, samples in `tools/ci/samples/`, run in `ci.yml`), not against a real
@@ -215,11 +216,13 @@ something, a default setting nobody tests) therefore need their own check: the `
 * Robolectric's Android jars (about 150 MB each, one per SDK the tests run on) are fetched by the `build` and `voice` jobs
   before the unit tests, one at a time, with retries and a second mirror, checked against the SHA-512 pinned in
   `tools/ci/robolectric_jars.tsv`, and kept in the Actions cache (keyed on that file). Robolectric then finds them in
-  `~/.m2` and downloads nothing: before, every test worker downloaded its own copy at once, and Maven Central answered
+  `~/.m2` and downloads nothing (a jar restored from the cache is checked against its pin too, every run, and fetched
+  again if it is not the pinned one): before, every test worker downloaded its own copy at once, and Maven Central answered
   with HTTP 429. When a Robolectric version or a test's `@Config(sdk = ...)` changes, add the jar to the list: the unit test
   step warns about any jar in that folder that is not listed. A failed fetch is a warning; the tests then download as before.
-* `tools/ci/retry_on_download_error.sh` runs a Gradle step again only when the log shows a refused download (HTTP 429, 502,
-  503 or 504, or Robolectric's fetcher failing), up to four runs, 60, 120 and 240 s apart. Gradle itself tries a failed
+* `tools/ci/retry_on_download_error.sh` runs a Gradle step again only when Gradle's failure summary names a refused
+  download (HTTP 429, 502, 503 or 504, "Could not resolve/download/GET"), or says tests failed and every failed test failed in
+  Robolectric's jar fetcher; a download error logged anywhere else does not count. Up to four runs, 60, 120 and 240 s apart. Gradle itself tries a failed
   dependency download up to 8 times, 1 s apart at first and doubling (`gradle.properties`).
 * Gradle runs with a 4 GB heap: packaging an APK after R8 in the same build ran out of 2 GB now and then
   (`OutOfMemoryError` in `ApkFlinger`, which reads each large asset into memory). The minified and size builds run with
@@ -227,7 +230,10 @@ something, a default setting nobody tests) therefore need their own check: the `
 * The robot reads the keyboard's bounds again once the field has settled, and waits for them to hold still again if they
   moved: a new connection given to the field just after the keyboard appears can lay it out again (once, for a moment,
   without the navigation bar's inset), and taps computed from the earlier bounds landed a row low or on the navigation bar
-  (home: the test app left, and the next touch was refused as going to another app's window).
+  (home: the test app left, and the next touch was refused as going to another app's window). Each move is a warning in
+  the job log even when the test passes (`RobotReport`, through `/data/local/tmp/kaon-robot-report.txt`), and a keyboard
+  that moves more than twice after the field has settled fails the test, with the moves in the message. A skipped test
+  (an assumption not met) is not a failure: no device context is recorded for it.
 
 Some flakes were the keyboard's own bugs, fixed in the app: a dictionary load that finished just as the keyboard asked
 again (the bar shown or hidden moves the keys, so the engine built meanwhile is out of date) dropped that question as

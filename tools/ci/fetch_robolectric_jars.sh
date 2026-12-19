@@ -5,9 +5,9 @@
 # usage: tools/ci/fetch_robolectric_jars.sh <job>      fetch the jars tools/ci/robolectric_jars.tsv lists for <job> (app, voice)
 #        tools/ci/fetch_robolectric_jars.sh --unlisted  warn about jars in the repository that the list does not have
 #
-# A jar already there with the pinned SHA-512 is kept. A missing one is fetched from Maven Central, one at a time, waiting
-# and trying again when the server refuses (HTTP 429 and the like, honouring Retry-After), then from Google's mirror of Maven
-# Central; it is moved into place only once its SHA-512 is the pinned one, so either mirror is as good. Writes complete=true
+# A jar already there (restored from the cache) is checked: with the pinned SHA-512 it is kept, otherwise removed. A missing
+# one is fetched from Maven Central, one at a time, waiting and trying again when the server refuses (HTTP 429 and the like,
+# honouring Retry-After), then from Google's mirror of Maven Central; it is moved into place only once its SHA-512 is the pinned one, so either mirror is as good. Writes complete=true
 # or complete=false to $GITHUB_OUTPUT (when set): the cache is saved only when every jar is in place. A jar that could not be
 # fetched is a warning, not a failure: Robolectric still tries to fetch it itself when a test needs it.
 set -uo pipefail
@@ -33,9 +33,14 @@ while IFS=$'\t' read -r version sha jobs; do
   [[ ",$jobs," == *",$job,"* ]] || continue
   dir="$repo/$version"
   jar="$dir/android-all-instrumented-$version.jar"
-  if [ -f "$jar" ] && [ "$(sha512sum "$jar" | cut -d' ' -f1)" = "$sha" ]; then
-    echo "[robolectric] $version: cached"
-    continue
+  if [ -f "$jar" ]; then
+    if [ "$(sha512sum "$jar" | cut -d' ' -f1)" = "$sha" ]; then
+      echo "[robolectric] $version: cached, SHA-512 as pinned"
+      continue
+    fi
+    # (restored from the Actions cache, or left by an earlier run): never handed to the tests unless it is the pinned jar
+    echo "::warning::Robolectric's android-all-instrumented $version in the local repository is not the pinned jar: removed, fetched again"
+    rm -f "$jar" "$jar.sha512"
   fi
   mkdir -p "$dir"
   tmp="$jar.part"

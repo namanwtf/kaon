@@ -41,9 +41,9 @@ jobs:
         with:
           path: ~/.m2/repository/org/robolectric/android-all-instrumented
           key: robolectric-app-${{ hashFiles('tools/ci/robolectric_jars.tsv') }}
-      - name: Fetch the Robolectric jars the cache did not have
+      # always: a restored jar is checked against its pin too (and fetched again if it is not the pinned one)
+      - name: Check the Robolectric jars against their pins, fetch the missing ones
         id: robolectric-fetch
-        if: steps.robolectric-cache.outputs.cache-hit != 'true'
         run: tools/ci/fetch_robolectric_jars.sh app
       - name: Keep them in the cache
         if: steps.robolectric-cache.outputs.cache-hit != 'true' && steps.robolectric-fetch.outputs.complete == 'true'
@@ -144,9 +144,9 @@ jobs:
         with:
           path: ~/.m2/repository/org/robolectric/android-all-instrumented
           key: robolectric-voice-${{ hashFiles('tools/ci/robolectric_jars.tsv') }}
-      - name: Fetch the Robolectric jars the cache did not have
+      # always: a restored jar is checked against its pin too (and fetched again if it is not the pinned one)
+      - name: Check the Robolectric jars against their pins, fetch the missing ones
         id: robolectric-fetch
-        if: steps.robolectric-cache.outputs.cache-hit != 'true'
         run: tools/ci/fetch_robolectric_jars.sh voice
       - name: Keep them in the cache
         if: steps.robolectric-cache.outputs.cache-hit != 'true' && steps.robolectric-fetch.outputs.complete == 'true'
