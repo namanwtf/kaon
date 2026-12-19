@@ -51,7 +51,7 @@ internal object InputViewEvents {
     @PublishedApi
     @Synchronized
     internal fun addTouch(line: String) {
-        touches.addLast("${SystemClock.uptimeMillis()} $line")
+        touches.addLast("${uptimeMs()} $line")
         while (touches.size > TOUCHES_KEPT) touches.removeFirst()
     }
 
@@ -72,10 +72,16 @@ internal object InputViewEvents {
     @PublishedApi
     @Synchronized
     internal fun addState(line: String) {
-        states.addLast("${SystemClock.uptimeMillis()} $line")
+        states.addLast("${uptimeMs()} $line")
         while (states.size > TOUCHES_KEPT) states.removeFirst()
     }
 
     @Synchronized
     fun recentStates(): String = states.joinToString("\n")
+
+    /**
+     * The uptime clock (both read CLOCK_MONOTONIC on Android, so the times line up with a MotionEvent's), readable in the
+     * plain JVM unit tests too, where the code that notes runs but android.os.SystemClock is only a stub that throws.
+     */
+    private fun uptimeMs(): Long = System.nanoTime() / 1_000_000L
 }

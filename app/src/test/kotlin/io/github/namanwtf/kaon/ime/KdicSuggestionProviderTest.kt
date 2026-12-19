@@ -240,6 +240,42 @@ class KdicSuggestionProviderTest {
     }
 
     @Test
+    fun askedAgainTheMomentItIsToldTheKeyboardGetsTheRebuildForTheKeysLaidOutDuringTheLoad() {
+        val base = PredictionTestSupport.keys("en_qwerty")
+        // the keyboard laid out again while the load runs (the field restarted): the engine is built with the old keys
+        val relaid = LetterKeyGeometry(base.letters.reversed(), base.left, base.top, base.right, base.bottom, base.viewWidth, base.viewHeight, base.layoutId)
+        var keyboard: KdicSuggestionProvider? = null
+        var relayouts = 0
+        val source = object : DictionarySource {
+            override fun has(language: String) = PredictionTestSupport.source.has(language)
+            override fun open(language: String): java.io.InputStream {
+                if (language == "en" && relayouts++ == 0) keyboard?.onLetterKeys(relaid)
+                return PredictionTestSupport.source.open(language)
+            }
+        }
+        val ex = Held()
+        val k = KdicSuggestionProvider(KdicDictionaries(source), store, loadOnCaller = false, executorFactory = { ex })
+        keyboard = k
+        var loads = 0
+        val offered = ArrayList<Int>()
+        // told, the keyboard asks again at once: on a phone the main thread can get there before the load is marked over
+        k.setReadyListener {
+            loads++
+            offered += k.suggest(request("th")).size
+        }
+        try {
+            k.onEnabledLanguages(listOf("en_qwerty"))
+            k.onLetterKeys(base)
+            ex.runAll()
+            assertEquals(2, loads, "the question asked on being told starts the load with the keys on screen ($offered)")
+            assertTrue(offered.last() > 1, "words once it is built: $offered")
+            assertEquals(0, ex.tasks.size)
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
     fun anotherLayoutsStaleEngineIsNotRebuiltWhileTheUserTypesOnThisOne() {
         var keyboard: KdicSuggestionProvider? = null
         // the switch to German comes while the English load runs: English's engine lands built for keys no longer on screen

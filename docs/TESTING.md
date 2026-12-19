@@ -224,6 +224,15 @@ something, a default setting nobody tests) therefore need their own check: the `
 * Gradle runs with a 4 GB heap: packaging an APK after R8 in the same build ran out of 2 GB now and then
   (`OutOfMemoryError` in `ApkFlinger`, which reads each large asset into memory). The minified and size builds run with
   `--stacktrace`, so a packaging failure names its cause.
+* The robot reads the keyboard's bounds again once the field has settled, and waits for them to hold still again if they
+  moved: a new connection given to the field just after the keyboard appears can lay it out again (once, for a moment,
+  without the navigation bar's inset), and taps computed from the earlier bounds landed a row low or on the navigation bar
+  (home: the test app left, and the next touch was refused as going to another app's window).
+
+Some flakes were the keyboard's own bugs, fixed in the app: a dictionary load that finished just as the keyboard asked
+again (the bar shown or hidden moves the keys, so the engine built meanwhile is out of date) dropped that question as
+"loading already", and the bar stayed empty until the next key: the empty bar with the emoji panel open in
+`NewDefaultsTest`. The load is now marked over before the keyboard is told, and `KdicSuggestionProviderTest` covers it.
 
 ## Gesture tests
 

@@ -1369,7 +1369,10 @@ class KdicSuggestionProvider(
         val gen: Int
         val ex: ExecutorService
         synchronized(stateLock) {
-            if (loading == queued) return
+            if (loading == queued) {
+                InputViewEvents.state { "dictionary load asked for while it runs ($queued)" }
+                return
+            }
             loading = queued
             gen = generation
             ex = executor ?: executorFactory().also { executor = it }
@@ -1377,6 +1380,7 @@ class KdicSuggestionProvider(
         InputViewEvents.state { "dictionary load queued ($queued)" }
         try {
             ex.execute {
+                var over = false
                 try {
                     if (gen != generation) {
                         InputViewEvents.state { "dictionary load dropped: released since" }
@@ -1393,12 +1397,18 @@ class KdicSuggestionProvider(
                             else -> "the keyboard is told"
                         }
                     }
+                    // marked over before the keyboard is told: told, it asks again at once (on the main thread), and if the
+                    // engine is already out of date (the keys laid out again while it was built) that question has to start the
+                    // next load. Marked over after, it could come first and be dropped as "loading already", and the bar stayed
+                    // empty until the next key (the words at the start of a field never came while the emoji panel was open)
+                    synchronized(stateLock) { if (gen == generation && loading == queued) loading = null }
+                    over = true
                     if (a != null && a !== had && gen == generation) readyListener?.run()
                 } catch (t: Throwable) {
                     InputViewEvents.state { "dictionary load failed: ${t.javaClass.simpleName}" }
                     // the first suggest() will try again
                 } finally {
-                    synchronized(stateLock) { if (gen == generation && loading == queued) loading = null }
+                    if (!over) synchronized(stateLock) { if (gen == generation && loading == queued) loading = null }
                 }
             }
         } catch (_: RejectedExecutionException) {
