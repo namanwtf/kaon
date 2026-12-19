@@ -8,7 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,11 +18,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -49,7 +48,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -89,6 +87,8 @@ import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.components.SwitchRow
 import io.github.namanwtf.kaon.ui.state.LocalLoadContext
 import java.text.Normalizer
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -135,33 +135,31 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
     var saved by remember { mutableStateOf<List<Pair<String, LayoutDraft>>>(emptyList()) }
     LaunchedEffect(reloads) {
         val known = bases
-        val (b, s) = withContext(load) {
+        scope.background(load, {
             val b = known ?: runCatching { LayoutRepository(assets).let { r -> r.languages().map { r.get(it.first) } } }.getOrDefault(emptyList())
             b to runCatching { store?.list() }.getOrNull().orEmpty()
+        }) {
+            bases = it.first
+            saved = it.second
         }
-        bases = b
-        saved = s
     }
     var editing by rememberSaveable(stateSaver = EditingSaver) { mutableStateOf<Editing?>(null) }
     var note by remember { mutableStateOf<Note?>(null) }
     var pickBase by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf<String?>(null) }
-    var exportText by rememberSaveable { mutableStateOf<String?>(null) }
+    // the text and the file name of a layout being saved to a file
+    var export by rememberSaveable { mutableStateOf<List<String>?>(null) }
     var saving by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-        val text = exportText
-        exportText = null
-        if (uri != null && text != null) scope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()); true } }.getOrNull() == true
-            }
-            note = Note(if (ok) R.string.ui_cl_file_saved else R.string.ui_cl_write_failed)
-        }
+        val (text, file) = export ?: return@rememberLauncherForActivityResult
+        export = null
+        if (uri != null) scope.background(Dispatchers.IO, {
+            runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()); true } }.getOrNull() == true
+        }) { ok -> note = if (ok) Note(R.string.ui_own_saved, file) else Note(R.string.ui_own_failed) }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
-            val result = withContext(Dispatchers.IO) { readLayoutFile(context, uri, bases.orEmpty().map { it.id }.toSet()) }
+        if (uri != null) scope.background(Dispatchers.IO, { readLayoutFile(context, uri, bases.orEmpty().map { it.id }.toSet()) }) { result ->
             if (result is LayoutFile.Result.Read) {
                 note = null
                 editing = Editing(null, result.draft, result.draft)
@@ -191,12 +189,11 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
                     // one save at a time: a second tap cannot make a second copy
                     saving = true
                     val draft = current.draft.renamed(current.draft.name.trim())
-                    scope.launch {
-                        val id = withContext(Dispatchers.IO) { runCatching { store?.save(draft, current.id) }.getOrNull() }
+                    scope.background(Dispatchers.IO, { runCatching { store?.save(draft, current.id) }.getOrNull() }) { id ->
                         note = when {
-                            id != null -> Note(R.string.ui_cl_saved)
+                            id != null -> Note(R.string.ui_own_saved, draft.name)
                             current.id == null && saved.size >= LayoutLimits.MAX_LAYOUTS -> Note(R.string.ui_cl_too_many, LayoutLimits.MAX_LAYOUTS)
-                            else -> Note(R.string.ui_cl_write_failed)
+                            else -> Note(R.string.ui_own_failed)
                         }
                         if (id != null) {
                             editing = null
@@ -216,10 +213,12 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
         BodyNote(stringResource(R.string.ui_cl_intro))
         if (saved.isNotEmpty()) {
             val enabled = model.read { enabledLayouts }
+            val inUse = stringResource(R.string.ui_lang_in_use)
             SettingsGroup {
                 saved.forEachIndexed { index, (id, draft) ->
                     if (index > 0) RowDivider()
-                    SavedLayoutRow(draft.name, names[draft.base] ?: draft.base, id in enabled) { action ->
+                    val base = names[draft.base] ?: draft.base
+                    SavedLayoutRow(draft.name, if (id in enabled) "$base · $inUse" else base) { action ->
                         when (action) {
                             EDIT -> editing = Editing(id, draft, draft)
                             SHARE -> runCatching {
@@ -229,8 +228,9 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
                                 context.startActivity(Intent.createChooser(send, null))
                             }
                             SAVE_FILE -> {
-                                exportText = LayoutFile.write(draft)
-                                runCatching { exportLauncher.launch(fileName(draft.name)) }
+                                val file = fileName(draft.name)
+                                export = arrayListOf(LayoutFile.write(draft), file)
+                                runCatching { exportLauncher.launch(file) }
                             }
                             else -> confirmDelete = id
                         }
@@ -246,11 +246,11 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
             // any type: a file sent by mail or chat often loses its type on the way
             ActionRow(stringResource(R.string.ui_cl_import), null, { runCatching { importLauncher.launch(arrayOf("text/plain", "*/*")) } })
         }
-        note?.let { n -> BodyNote(stringResource(n.text, *n.args), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        note?.let { n -> Notice(stringResource(n.text, *n.args)) }
     }
 
     if (pickBase) {
-        LayoutDialog(R.string.ui_cl_pick_base, onDismiss = { pickBase = false }, text = {
+        LayoutDialog(R.string.ui_cl_new, onDismiss = { pickBase = false }, text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 for (b in bases.orEmpty()) {
                     Text(
@@ -260,13 +260,12 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
                             .fillMaxWidth()
                             .clickable(role = Role.Button) {
                                 pickBase = false
-                                scope.launch {
-                                    val text = withContext(Dispatchers.IO) { assets.read(b.id) } ?: return@launch
-                                    val language = SpaceBarText.languageOf(b.name)
-                                    val name = newName(language, saved.map { it.second.name }.toSet()) { res.getString(R.string.ui_cl_default_name, it) }
-                                    val draft = runCatching { LayoutDraft.copyOf(b.id, text, name) }.getOrNull() ?: return@launch
-                                    note = null
-                                    editing = Editing(null, draft, draft)
+                                val name = newName(SpaceBarText.languageOf(b.name), saved.map { it.second.name }.toSet()) { res.getString(R.string.ui_cl_default_name, it) }
+                                scope.background(Dispatchers.IO, { assets.read(b.id)?.let { runCatching { LayoutDraft.copyOf(b.id, it, name) }.getOrNull() } }) { draft ->
+                                    if (draft != null) {
+                                        note = null
+                                        editing = Editing(null, draft, draft)
+                                    }
                                 }
                             }
                             .heightIn(min = 48.dp)
@@ -282,27 +281,27 @@ fun CustomLayoutsScreen(model: PrefsModel, onBack: () -> Unit) {
         if (draft == null) {
             confirmDelete = null
         } else {
-            LayoutDialog(
-                res.getString(R.string.ui_cl_delete_title, draft.name),
-                body = res.getString(R.string.ui_cl_delete_body, names[draft.base] ?: draft.base),
-                yes = R.string.key_delete,
-                onDismiss = { confirmDelete = null },
-            ) {
+            LayoutDialog(res.getString(R.string.ui_pack_delete_title, draft.name), yes = R.string.key_delete, onDismiss = { confirmDelete = null }) {
                 confirmDelete = null
-                scope.launch {
-                    withContext(Dispatchers.IO) { runCatching { UserLayouts.delete(context, model.prefs, id) } }
-                    reloads++
-                }
+                scope.background(Dispatchers.IO, { runCatching { UserLayouts.delete(context, model.prefs, id) } }) { reloads++ }
             }
         }
     }
 }
 
-/** A dialog with a title, a text or [text], Cancel and (with [onYes]) a button [yes]. */
+/** Runs [work] on [on], then gives its result to [done] on the main thread: every file this screen reads or writes goes through here. */
+private fun <T> CoroutineScope.background(on: CoroutineContext, work: () -> T, done: (T) -> Unit) {
+    launch { done(withContext(on) { work() }) }
+}
+
+/** A message that TalkBack reads when it appears. */
+@Composable
+private fun Notice(text: String) = BodyNote(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+
+/** A dialog with a title, [text] or none, Cancel and (with [onYes]) a button [yes]. */
 @Composable
 private fun LayoutDialog(
     title: Any,
-    body: String? = null,
     yes: Int = 0,
     onDismiss: () -> Unit,
     text: (@Composable () -> Unit)? = null,
@@ -311,7 +310,7 @@ private fun LayoutDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (title is Int) stringResource(title) else title.toString()) },
-        text = text ?: body?.let { { Text(it) } },
+        text = text,
         confirmButton = { if (onYes != null) TextButton(onClick = onYes) { Text(stringResource(yes)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) } },
     )
@@ -348,14 +347,13 @@ private fun Buttons(actions: List<Pair<Int, Int>>, onAction: (Int) -> Unit) {
     }
 }
 
-private val SAVED_ACTIONS = listOf(R.string.ui_cl_edit to EDIT, R.string.ui_cl_share to SHARE, R.string.ui_cl_save_file to SAVE_FILE, R.string.key_delete to DELETE)
+private val SAVED_ACTIONS = listOf(R.string.toolbar_edit to EDIT, R.string.ui_cl_share to SHARE, R.string.ui_cl_save_file to SAVE_FILE, R.string.key_delete to DELETE)
 
 @Composable
-private fun SavedLayoutRow(name: String, madeFrom: String, inUse: Boolean, onAction: (Int) -> Unit) {
+private fun SavedLayoutRow(name: String, about: String, onAction: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
         Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        Text(stringResource(R.string.ui_cl_made_from, madeFrom), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (inUse) Text(stringResource(R.string.ui_cl_in_use), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Buttons(SAVED_ACTIONS, onAction)
     }
 }
@@ -471,7 +469,7 @@ private fun LayoutEditor(
         }
         if (problems.isNotEmpty()) {
             Callout(
-                (listOf(res.getString(R.string.ui_cl_problems)) + problems.take(6).map { "• " + problemText(res, it) }).joinToString("\n"),
+                problems.take(6).joinToString("\n") { "• " + problemText(res, it) },
                 container = MaterialTheme.colorScheme.errorContainer,
                 content = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -503,64 +501,38 @@ internal fun positionOf(layout: KeyboardLayout, key: KeyDef): Pair<Int, Int>? {
     return null
 }
 
-/** A row's keys as buttons; [onTap] gets the key's index, [ADD_TO_ROW] or [REMOVE_ROW]. */
+/** A row's keys as chips; [onTap] gets the key's index, [ADD_TO_ROW] or [REMOVE_ROW]. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RowEditor(index: Int, row: List<DraftKey>, selected: Int?, onTap: (Int) -> Unit) {
     val res = LocalResources.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.ui_cl_row, index + 1), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            row.forEachIndexed { k, key -> KeyChip(chipLabel(key), keyName(res, key), selected == k) { onTap(k) } }
-            if (row.count { it.kind != DraftKind.GAP } < LayoutLimits.MAX_KEYS_PER_ROW) {
-                KeyChip("+", res.getString(R.string.ui_cl_add_key), false) { onTap(ADD_TO_ROW) }
-            }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            row.forEachIndexed { k, key -> FilterChip(selected = selected == k, onClick = { onTap(k) }, label = { Text(keyName(res, key)) }) }
         }
-        if (row.none { it.kind.isSpecial }) KaonTextButton(stringResource(R.string.ui_cl_remove_row, index + 1), { onTap(REMOVE_ROW) })
+        Buttons(
+            buildList {
+                if (row.count { it.kind != DraftKind.GAP } < LayoutLimits.MAX_KEYS_PER_ROW) add(R.string.ui_cl_add_key to ADD_TO_ROW)
+                if (row.none { it.kind.isSpecial }) add(R.string.ui_learned_remove to REMOVE_ROW)
+            },
+            onTap,
+        )
     }
 }
 
-@Composable
-private fun KeyChip(label: String, description: String, selected: Boolean, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(10.dp)
-    Box(
-        Modifier
-            .widthIn(min = 40.dp)
-            .heightIn(min = 48.dp)
-            .background(if (selected) scheme.primaryContainer else scheme.surfaceContainerHigh, shape)
-            .border(if (selected) 2.dp else 0.dp, if (selected) scheme.primary else scheme.surfaceContainerHigh, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics {
-                contentDescription = description
-                this.selected = selected
-            }
-            .padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = MaterialTheme.typography.titleMedium, color = if (selected) scheme.onPrimaryContainer else scheme.onSurface)
-    }
-}
-
-/** What each [DraftKind] is called (TalkBack, the key editor, problems), in the kinds' order. */
+/** What each [DraftKind] is called (its chip, TalkBack, the key editor, problems), in the kinds' order. */
 private val KIND_NAMES = intArrayOf(
     R.string.ui_cl_character, R.string.ui_cl_key_gap, R.string.key_shift, R.string.key_delete, R.string.key_enter,
     R.string.key_space, R.string.key_language, R.string.key_comma, R.string.key_period, R.string.key_symbols,
 )
 
-/** What the button of each [DraftKind] shows when it has no character of its own, in the kinds' order. */
-private val KIND_LABELS = arrayOf("?", "·", "⇧", "⌫", "⏎", "␣", "◍", ",", ".", "?123")
-
-/** The text on the button of a key: its character (a lone mark on a dotted circle), or the sign of its kind. */
-private fun chipLabel(key: DraftKey): String = when {
-    key.main.isEmpty() || key.kind.isSpecial && key.kind != DraftKind.COMMA && key.kind != DraftKind.PERIOD -> KIND_LABELS[key.kind.ordinal]
+/** What a key is called: its character (a lone mark on a dotted circle), or the name of its kind. */
+private fun keyName(res: Resources, key: DraftKey): String = when {
+    key.main.isEmpty() || key.kind.isSpecial && key.kind != DraftKind.COMMA && key.kind != DraftKind.PERIOD -> res.getString(KIND_NAMES[key.kind.ordinal])
     DraftTokens.isMark(key.main.codePointAt(0)) -> "\u25CC" + key.main
     else -> key.main
 }
-
-/** What a key is called: its character, or the name of its kind. */
-private fun keyName(res: Resources, key: DraftKey): String =
-    if (key.kind == DraftKind.CHARACTER && key.main.isNotEmpty()) key.main else res.getString(KIND_NAMES[key.kind.ordinal])
 
 /** What the user types is kept in its composed form (é as one character), as the keyboard types it. */
 private fun composed(s: String): String = Normalizer.normalize(s.trim(), Normalizer.Form.NFC)
@@ -586,7 +558,6 @@ private fun KeyEditor(res: Resources, row: Int, index: Int, key: DraftKey, rowFu
                 onChange(key.copy(popups = text.split(' ', '\t').map { composed(it) }.filter { it.isNotEmpty() }))
             }
         }
-        if (key.kind.isSpecial) BodyNote(stringResource(R.string.ui_cl_special_note))
         Text(res.getString(R.string.ui_cl_width, DraftTokens.number(key.effectiveWidth)), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface)
         Buttons(
             buildList {
@@ -594,7 +565,7 @@ private fun KeyEditor(res: Resources, row: Int, index: Int, key: DraftKey, rowFu
                 add(R.string.ui_cl_wider to WIDER)
                 add(R.string.ui_cl_move_left to LEFT)
                 add(R.string.ui_cl_move_right to RIGHT)
-                if (!key.kind.isSpecial) add(R.string.ui_cl_remove_key to REMOVE)
+                if (!key.kind.isSpecial) add(R.string.ui_learned_remove to REMOVE)
                 if (!rowFull) {
                     add(R.string.ui_cl_add_key to ADD_KEY)
                     add(R.string.ui_cl_add_gap to ADD_GAP)
@@ -637,8 +608,7 @@ private fun problemText(res: Resources, p: LayoutProblem): String {
         LayoutProblem.Kind.NAME -> res.getString(R.string.ui_cl_p_name, LayoutLimits.MAX_NAME_LENGTH)
         LayoutProblem.Kind.LAYOUT -> res.getString(R.string.ui_cl_p_layout, LayoutLimits.MAX_ROWS, LayoutLimits.MAX_KEYS)
         LayoutProblem.Kind.ROW -> res.getString(R.string.ui_cl_p_row, p.row + 1, LayoutLimits.MAX_KEYS_PER_ROW, LayoutLimits.MAX_ROW_WIDTH.toInt())
-        LayoutProblem.Kind.KEY -> res.getString(R.string.ui_cl_p_key, key)
-        LayoutProblem.Kind.DUPLICATE -> res.getString(R.string.ui_cl_p_duplicate, key)
+        LayoutProblem.Kind.KEY, LayoutProblem.Kind.DUPLICATE -> res.getString(R.string.ui_cl_p_key, key)
         LayoutProblem.Kind.SPECIAL -> res.getString(R.string.ui_cl_p_special, res.getString(KIND_NAMES[(p.what ?: DraftKind.SPACE).ordinal]))
     }
 }

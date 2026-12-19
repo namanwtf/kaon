@@ -131,8 +131,8 @@ class CustomLayoutsScreenTest {
         // a second tap while the first is saving makes no second copy
         runCatching { rule.onNodeWithText(s(R.string.ui_own_save)).performClick() }
         // the file is written off the main thread
-        rule.waitUntil(10_000) { rule.onAllNodesWithText(s(R.string.ui_cl_saved), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
-        rule.waitUntil(10_000) { rule.onAllNodesWithText(s(R.string.ui_cl_made_from, "English (QWERTY)")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText(s(R.string.ui_own_saved, "My English"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("English (QWERTY)").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("My English").assertExists()
         val saved = CustomLayoutStore.of(context)!!.list()
         assertEquals(listOf("en_qwerty_custom1"), saved.map { it.first })

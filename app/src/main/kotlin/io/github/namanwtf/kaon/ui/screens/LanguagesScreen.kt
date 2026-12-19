@@ -159,7 +159,7 @@ fun LanguagesScreen(
         AppLanguageSection(model)
         // the layout editor: a screen of its own (docs/MULTILANGUAGE.md, "Your own layouts")
         SettingsGroup {
-            ActionRow(stringResource(R.string.ui_cl_title), stringResource(R.string.ui_cl_open_summary), onOpenCustomLayouts)
+            ActionRow(stringResource(R.string.ui_cl_title), null, onOpenCustomLayouts)
         }
 
         val more = selection.disabled
