@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.1.34
+
+Your own keyboard layouts, a private clipboard history, better corrections for German and French, smarter swipe pairs,
+more next-word suggestions, Telex for Vietnamese and fewer slips fixed wrongly when you type fast. Everything that worked
+in 0.1.33 still works. Each new behaviour has a switch, and turning it off brings back 0.1.33 exactly. The two new
+features that keep something on the phone (the clipboard history and the swipe recorder) are off until you turn them on.
+As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by the emulators in CI, and by
+typing tests on a computer.
+
+### New
+
+- **Your own layouts** (Settings › Languages and layouts › Your own layouts). Copy any language layout and change its
+  keys: what a key types, with shift and on a long press, its width and place, extra keys and gaps, a number row, and
+  the layout's name. A live preview shows the real keyboard as you edit. Suggestions, swipe and the spell checker work
+  on your layout as on the one you copied. Share a layout as text or save it to a file, and import one you are given.
+  An imported file is checked strictly and never runs anything. With no layout of your own, the keyboard is exactly
+  that of 0.1.33.
+- **Clipboard history** (Settings › Privacy › Keep a clipboard history, off by default). When it is on, text you copy is
+  kept, encrypted on the phone, and a Clipboard button on the toolbar lets you paste it again or pin it. Unpinned clips
+  are forgotten after an hour (or the time you pick). Nothing is kept from password fields, incognito fields, apps that
+  mark a copy as private, or text that looks like a password, a code or a card number. It is never shown over the lock
+  screen, never learned from and never put in a settings file. Turning it off deletes the history.
+- **Record my swipes** (Settings › Gestures, off by default). Keeps the swipes you make, on the phone only, so you can
+  share them to help improve swipe typing. Never in password or incognito fields. Share and Delete are under the switch.
+- **Better suggestions** (Settings › Typing, optional download for each language). A next-word model (0.4 to 4.4 MB) for English, German,
+  French, Spanish, Italian or Portuguese that suggests the next word from the two words before it. Nothing changes until you download one.
+- **Telex typing for Vietnamese** (Settings › Languages, off by default). Type "aa" for â, "dd" for đ, and s, f, r, x, j
+  for the tones, as Telex keyboards do. Kaon puts the letters back if what you typed was an English word.
+- **Latin-letter layouts for Malayalam and Punjabi**: type in Latin letters and get Malayalam or Gurmukhi script.
+
+### Changed
+
+- **German and French pairs by the sentence** (Settings › Typing, on). Kaon now picks das or dass, den or denn, a or à,
+  et or est, la or là and similar pairs by the words around them, as it already did for English its and it's. The spell
+  checker does the same for German and French text. Off: German and French typing is exactly that of 0.1.33.
+- **The next word can fix a swiped pair** (Settings › Typing, on). If Kaon changed a swiped word to a contraction and the
+  word you swipe next rules it out ("think I'll of me"), it changes it back ("think ill of me"). One backspace puts the
+  contraction back.
+- **Next-word suggestions in downloaded languages** (Settings › Typing, on). The language packs now include next-word
+  tables, so the languages added after 0.1.30 suggest the next word too. A pack you already have offers the new table
+  in Settings › Languages.
+- **Catch slips when typing quickly** (Settings › Typing, on; works with "Use where you tap"). When you type fast and
+  hit a key next to the one you meant, Kaon corrects a few more slips. In English, French, Spanish, Italian and
+  Portuguese it also splits two words joined by a missed space. Two-letter words are never touched by it, so Hinglish
+  "ke" stays "ke". In our typing tests, in 30 languages and language mixes including Hinglish, it never changed a
+  correctly typed word more often than with the switch off. Off: correction is exactly that of 0.1.33.
+
+### Fixed
+
+- A dictionary that was still loading could replace the one in use after a quick switch between layouts.
+- Several rarely failing tests in CI are steadier, and failures now leave a clear record.
+
+### Downloads
+
+- The language packs move to a new release, `language-packs-2`, which adds the next-word tables. Until it is published,
+  packs still download from `language-packs-1`; only the new tables say they are not available yet.
+- The "Better suggestions" models come from a new release, `prediction-packs-1`. Until it is published, Settings says
+  they are not available yet.
+
 ## 0.1.33
 
 A stop button while you dictate, the screen kept on while you speak, and a smaller app: the app is back to the size of
