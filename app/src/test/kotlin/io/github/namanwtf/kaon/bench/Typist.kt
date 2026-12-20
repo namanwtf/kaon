@@ -19,6 +19,7 @@ import io.github.namanwtf.kaon.keyboard.touch.WordTaps
 import io.github.namanwtf.kaon.gesture.NoFlickWords
 import io.github.namanwtf.kaon.ime.KdicFlickPredictor
 import io.github.namanwtf.kaon.prediction.KdicDictionary
+import io.github.namanwtf.kaon.prediction.KdlmModel
 import io.github.namanwtf.kaon.prediction.MixConfig
 import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -63,6 +64,8 @@ class Typist(
     private val pairsBySentence: Boolean = KaonPrefs.Defaults.PAIRS_BY_SENTENCE,
     /** "Light grammar fixes" (on by default): off measures exactly the corrections of 0.1.30. */
     private val lightGrammar: Boolean = KaonPrefs.Defaults.LIGHT_GRAMMAR,
+    /** The "Better suggestions" downloads on the phone ([KdicSuggestionProvider]'s models): none by default, as a new install. */
+    private val models: (String) -> KdlmModel? = { null },
 ) {
     /** CPU time of each key while [timing] is on and [wholeKey] asked for it: the typing logic, the bar, flick words, emoji. */
     val keyNanos = ArrayList<Long>()
@@ -81,15 +84,22 @@ class Typist(
 
     /** CPU time of every [SuggestionProvider.suggest] call while [timing] is on, in nanoseconds. */
     val suggestNanos = ArrayList<Long>()
+
+    /** Bytes allocated on the heap by every [SuggestionProvider.suggest] call while [timing] is on (HotSpot only, else 0). */
+    val suggestBytes = ArrayList<Long>()
+    private val allocation = cpu as? com.sun.management.ThreadMXBean
+    private fun allocated(): Long = allocation?.currentThreadAllocatedBytes ?: 0L
     var timing = false
 
     /** A provider that times the questions the keyboard asks on every key. */
     private inner class Timed(val d: KdicSuggestionProvider) : SuggestionProvider by d {
         override fun suggest(request: SuggestionRequest): List<Candidate> {
             if (!timing) return d.suggest(request)
+            val a0 = allocated()
             val t0 = now()
             val r = d.suggest(request)
             suggestNanos += now() - t0
+            suggestBytes += allocated() - a0
             return r
         }
     }
@@ -102,7 +112,7 @@ class Typist(
         constructor(corpus: BenchCorpus) : this(corpus.layoutId, corpus.locale, corpus.enabled)
 
         val editor = FakeTextEditor()
-        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config, mixConfig = mixConfig))
+        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config, mixConfig = mixConfig, models = models))
         private val listener = object : InputLogic.Listener {
             override fun onSuggestions(candidates: List<Candidate>) {}
             override fun onAutoShift(shift: AutoShift) {}

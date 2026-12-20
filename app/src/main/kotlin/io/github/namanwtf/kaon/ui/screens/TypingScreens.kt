@@ -60,11 +60,19 @@ import io.github.namanwtf.kaon.ui.components.SwitchRow
 import io.github.namanwtf.kaon.ui.state.ThemeChoice
 import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.state.GestureKind
+import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
+import io.github.namanwtf.kaon.ui.state.NoLanguagePacks
 import io.github.namanwtf.kaon.ui.state.SettingGroups
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 
 @Composable
-fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () -> Unit) {
+fun TypingScreen(
+    model: PrefsModel,
+    onOpenOwnWords: () -> Unit = {},
+    /** The "Better suggestions" downloads (docs/PREDICTION_PACKS.md); the app passes the real ones, previews and tests none. */
+    predictions: LanguagePacksHost = NoLanguagePacks,
+    onBack: () -> Unit,
+) {
     SettingsScaffold(stringResource(R.string.ui_typing_title), onBack) {
         SectionTitle(stringResource(R.string.ui_typing_section_help))
         SettingsGroup {
@@ -106,6 +114,7 @@ fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () 
             RowDivider()
             PrefSwitchRow(model, R.string.ui_smart_punct, KaonPrefs::smartPunctuation, summary = R.string.ui_smart_punct_summary)
         }
+        BetterSuggestionsSection(model, predictions)
         SectionTitle(stringResource(R.string.ui_learning_section))
         SettingsGroup { LearningRows(model) }
         // the words and shortcuts the user adds by hand: their own screen (a list, an editor), linked from here

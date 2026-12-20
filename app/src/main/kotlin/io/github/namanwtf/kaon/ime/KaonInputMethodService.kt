@@ -69,6 +69,7 @@ import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.EditingPanelView
 import io.github.namanwtf.kaon.langpacks.LanguagePacks
+import io.github.namanwtf.kaon.langpacks.PredictionPacks
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiCategory
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiController
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiHooks
@@ -1044,6 +1045,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // not while the keyboard is on screen: dropping them then would only make the next key wait for a reload
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && !inputViewStarted) {
             provider.release()
+            PredictionPacks.release()
             personalStore?.release()
             logic.releaseFlickWords()
             emoji.release()

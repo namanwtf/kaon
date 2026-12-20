@@ -109,6 +109,18 @@ object LanguagePackSource {
     }
 }
 
+/** Where the "Better suggestions" downloads come from (docs/PREDICTION_PACKS.md): their own releases, never the language packs'. */
+object PredictionPackSource {
+    /** The tags this source's releases have (`prediction-packs-N`): the app's catalog (assets/predictionpacks.tsv) names one. */
+    val TAG = Regex("prediction-packs-[1-9][0-9]{0,3}")
+
+    /** The file [name] of the release [tag] (one of [TAG]; anything else is refused, never put into a link). */
+    fun url(tag: String, name: String): String {
+        require(TAG.matches(tag)) { "not a release of this source: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
+}
+
 /**
  * Downloads model files (voice typing's, translation's) into [dir], on a tap, on the caller's (background) thread.
  *

@@ -125,6 +125,8 @@ fun SettingsApp(
     translation: () -> TranslationHost = { NoTranslation },
     /** Settings, Languages' language packs, made when that screen first opens (the app passes the real one). */
     languagePacks: () -> LanguagePacksHost = { NoLanguagePacks },
+    /** Settings, Typing's "Better suggestions" downloads, made when that screen first opens (the app passes the real one). */
+    predictionPacks: () -> LanguagePacksHost = { NoLanguagePacks },
     /** Settings, Updates' list of what was downloaded, made when that screen first opens (the app passes the real one). */
     downloads: () -> DownloadsHost = { NoDownloads },
     /**
@@ -247,7 +249,7 @@ fun SettingsApp(
                         onSkip = ::leaveOnboarding,
                         onFinish = ::leaveOnboarding,
                     )
-                    Route.TYPING -> TypingScreen(model, onOpenOwnWords = { nav = nav.push(Route.OWN_WORDS) }) { nav = nav.pop() }
+                    Route.TYPING -> TypingScreen(model, onOpenOwnWords = { nav = nav.push(Route.OWN_WORDS) }, predictions = remember(predictionPacks) { predictionPacks() }) { nav = nav.pop() }
                     Route.OWN_WORDS -> OwnWordsScreen(model, learned) { nav = nav.pop() }
                     Route.GESTURES -> GesturesScreen(model) { nav = nav.pop() }
                     Route.APPEARANCE -> AppearanceScreen(model, onOpenThemes = { nav = nav.push(Route.THEMES) }) { nav = nav.pop() }

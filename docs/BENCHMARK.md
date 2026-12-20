@@ -554,6 +554,26 @@ section of the language's dictionary.
   with the dictionaries of 0.1.15 and the same samples (drawn again for this version: one sentence per near-duplicate, and
   none that a counted line contains).
 
+## Better suggestions (optional download)
+
+The optional next-word models ([PREDICTION_PACKS.md](PREDICTION_PACKS.md): a trigram model per language, 0.4 to 4.2 MB to
+download, never in the APK) measured on the same held-out samples by `PredictionPackBench`
+(`./gradlew :app:testDebugUnitTest --tests '*PredictionPackBench*' -Pkaon.benchPacks=run`), without → with the model:
+
+| text | next top-1 | next top-3 | KSR |
+|---|---|---|---|
+| English, Kaon's chat and prose | 14.3 → 15.7 | 27.1 → 28.0 | 40.2 → 40.9 |
+| English, Common Voice | 10.4 → 13.7 | 21.0 → 24.1 | 34.6 → 36.2 |
+| German | 6.2 → 9.8 | 13.6 → 17.0 | 32.4 → 34.0 |
+| French | 7.5 → 10.7 | 14.7 → 19.0 | 29.8 → 31.6 |
+| Spanish | 14.2 → 19.4 | 24.8 → 31.9 | 33.2 → 36.9 |
+| Italian | 9.6 → 15.4 | 18.8 → 26.4 | 31.9 → 36.1 |
+| Portuguese | 10.4 → 12.3 | 20.0 → 23.3 | 33.4 → 34.9 |
+
+The rest of this page is measured without a model (a new install), as before. The bar's time per key grows by 14 to 31 µs
+at the median (JVM) and its allocations by 2 to 3.4 kB per key; completions after 2 letters gain 0.4 to 3.1 points top-1;
+auto-correct is within 0.05 points of WER either way, false corrections unchanged.
+
 ## Swipe: strokes drawn by people
 
 The swipe rows above come from synthetic strokes. To measure strokes drawn by people, the repository has a bench that replays

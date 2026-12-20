@@ -30,6 +30,9 @@ sealed interface DownloadItem {
     /** The translation engine of this phone's ABI. */
     data class Engine(val abi: String, override val bytes: Long, override val release: String = "") : DownloadItem
 
+    /** A "Better suggestions" next-word model of one language (docs/PREDICTION_PACKS.md): its language (`en`). */
+    data class Prediction(val id: String, override val bytes: Long, override val release: String = "") : DownloadItem
+
     /** Voice typing's speech model (its two files). */
     data class Speech(override val bytes: Long, override val release: String = io.github.namanwtf.kaon.updater.VoiceModelSource.TAG) : DownloadItem
 }

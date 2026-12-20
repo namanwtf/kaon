@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ime
 
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.prediction.KdicDictionary
+import io.github.namanwtf.kaon.prediction.KdlmModel
 import io.github.namanwtf.kaon.prediction.KeyCentre
 import io.github.namanwtf.kaon.prediction.KeyNeighbours
 import io.github.namanwtf.kaon.prediction.LanguageMix
@@ -62,6 +63,14 @@ class KdicSuggestionProvider(
     private val config: PredictionConfig = PredictionConfig(),
     /** The tuning of the language mix (the bench's tuning runs try others). */
     private val mixConfig: MixConfig = MixConfig(),
+    /**
+     * The "Better suggestions" download of a dictionary language ([KdlmModel], docs/PREDICTION_PACKS.md), or null: asked on the
+     * loading thread when an engine is built. None (the default, and for whoever never downloaded one) is exactly as before.
+     */
+    private val models: (String) -> KdlmModel? = { null },
+    /** Changes when a "Better suggestions" download comes or goes: the engines are built again on the next question. */
+    private val modelsVersion: () -> Int = { 0 },
+    /** Kept last: callers pass it as a trailing lambda. */
     private val executorFactory: () -> ExecutorService = {
         Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-dict").apply { isDaemon = true } }
     },
@@ -87,6 +96,10 @@ class KdicSuggestionProvider(
         val mixed: Mixed? = null,
         /** The "Next-word suggestions from the new language data" setting this was built with (every language of [mixed] follows it). */
         val nextWordData: Boolean = true,
+        /** The next-word model the engines use ([models]; only with [nextWordData]), or null. */
+        val model: KdlmModel? = null,
+        /** [modelsVersion] when this was built. */
+        val modelsVersion: Int = 0,
     ) {
         /**
          * The engine of 0.1.5: no guards, no memory of undone corrections, no recent-word boost, no other languages. Used while
@@ -95,7 +108,7 @@ class KdicSuggestionProvider(
          * sure from changing a word of one of them.
          */
         val plain: PredictionEngine by lazy {
-            PredictionEngine(listOf(dictionary), user, keys, config.copy(slipGuards = false, honourReverted = false), spatialGuards = others)
+            PredictionEngine(listOf(dictionary), user, keys, config.copy(slipGuards = false, honourReverted = false), spatialGuards = others, model = model)
         }
     }
 
@@ -439,7 +452,9 @@ class KdicSuggestionProvider(
 
         val previous = request.previousWords.lastOrNull()
             ?.let { Elision.content(it, a.language) }?.takeIf { it.isNotEmpty() }
-        if (typed.isEmpty()) return nextWords(if (request.careful) a.engine else a.plain, request, previous, max)
+        // the words before in the sentence, for a next-word model (only read with one)
+        val context = if (a.model != null) modelContext(request.previousWords, a.language) else null
+        if (typed.isEmpty()) return nextWords(if (request.careful) a.engine else a.plain, request, previous, max, context)
         if (typed.any { it.isDigit() }) return emptyList()
 
         val parts = Elision.split(typed, a.language)
@@ -450,7 +465,7 @@ class KdicSuggestionProvider(
         val engine = if (request.careful) a.engine else a.plain
         // where the letters were tapped, when the keyboard knows (the part after an elided article starts later)
         val atStart = request.previousWords.isEmpty()
-        var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length)
+        var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length, context)
         // "Fix missing apostrophes" (English and Hinglish only): before the habits, so the user's own corrections still win
         if (request.fixApostrophes && head.isEmpty()) prediction = engine.withMissingApostrophes(prediction, request.previousWords)
         // "Pick its or it's by the sentence" (English only): after "of", "it's" leaves the middle slot for a typed "its"; the word
@@ -474,6 +489,19 @@ class KdicSuggestionProvider(
             if (out.size >= max) break
             val kind = if (s.kind == SuggestionKind.CORRECTION) CandidateKind.CORRECTION else CandidateKind.COMPLETION
             out += Candidate(head + s.text, kind, autoCorrect = auto != null && s.text == auto.text)
+        }
+        return out
+    }
+
+    /**
+     * The words before the one typed in its sentence as a next-word model reads them: the last two of [previousWords], each
+     * without an elision head ("l'homme" is "homme"); a word left empty by that (a lone "l'") ends the context there.
+     */
+    private fun modelContext(previousWords: List<String>, language: String): List<String> {
+        val out = ArrayList<String>(2)
+        for (w in previousWords.takeLast(2)) {
+            val c = Elision.content(w, language)
+            if (c.isEmpty()) out.clear() else out += c
         }
         return out
     }
@@ -830,10 +858,12 @@ class KdicSuggestionProvider(
      * with the pairs as a bonus, never a word of the never-unprompted list), so the strip is not left half empty. Not in
      * incognito fields: those keep exactly what the word pairs give.
      */
-    private fun nextWords(engine: PredictionEngine, request: SuggestionRequest, previous: String?, max: Int): List<Candidate> {
+    private fun nextWords(
+        engine: PredictionEngine, request: SuggestionRequest, previous: String?, max: Int, context: List<String>? = null,
+    ): List<Candidate> {
         // at the start of a sentence capitalised only where the keyboard would capitalise the sentence itself
         val caps = request.capitaliseSentenceStart
-        val pairs = engine.nextWords(previous, max, capitalise = caps, names = learnNames)
+        val pairs = engine.nextWords(previous, max, capitalise = caps, names = learnNames, context = context)
         if (pairs.size >= max || request.incognito) return pairs.map { Candidate(it.text, CandidateKind.NEXT_WORD) }
         val out = ArrayList<Candidate>(max)
         for (s in pairs) out += Candidate(s.text, CandidateKind.NEXT_WORD)
@@ -1409,6 +1439,7 @@ class KdicSuggestionProvider(
         val a = active
         return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.source &&
             a.pairs == KdicDictionaries.usesNewPairs(lang, nextWordData) && a.othersSig == othersPlan(lang).signature &&
+            a.modelsVersion == modelsVersion() &&
             // the other languages of a mix read their pairs by the setting too, whatever the layout's language does (English)
             (a.mixed == null || a.nextWordData == nextWordData)
         ) a else null
@@ -1440,7 +1471,10 @@ class KdicSuggestionProvider(
             refreshTyped(read = true)
             val others = othersPlan(lang)
             val otherDictionaries = dictionaries.getOthers(lang, others.codes) // a few ms each, on the loading thread
-            val engine = PredictionEngine(listOf(dict), user, nb, config, session, otherDictionaries)
+            // the "Better suggestions" download, if it is on the phone (mapped, not read: a few ms), and only with the new pair data
+            val version = modelsVersion()
+            val model = if (on) runCatching { models(lang) }.getOrNull()?.takeIf { it.language == dict.language } else null
+            val engine = PredictionEngine(listOf(dict), user, nb, config, session, otherDictionaries, model = model)
             val mixed = if (others.partners.isEmpty()) null else buildMix(lang, dict, user, nb, engine, others.partners, otherDictionaries, on)
             val built = Active(
                 lang, source, pairs, dict, nb,
@@ -1451,6 +1485,8 @@ class KdicSuggestionProvider(
                 otherDictionaries,
                 mixed,
                 on,
+                model,
+                version,
             )
             if (mixed != null) {
                 // the layout's member shares the engines of the Active (the plain one is built on first use)

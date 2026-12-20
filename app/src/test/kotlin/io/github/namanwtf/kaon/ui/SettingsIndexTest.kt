@@ -402,6 +402,14 @@ class SettingsSearchScenarioTest {
         assertTrue(index().search("download language").any { it.item.id == "translation.languages" }, titles("download language").toString())
     }
 
+    /** The "Better suggestions" downloads (docs/PREDICTION_PACKS.md): found by their title and the words people use. */
+    @Test
+    fun betterSuggestionsIsFoundByTheWordsPeopleUse() {
+        for (q in listOf("better suggestions", "prediction pack", "better predictions", "next-word model")) {
+            assertTrue(index().search(q).take(3).any { it.item.id == "typing.better_suggestions" }, "$q: ${titles(q)}")
+        }
+    }
+
     @Test
     fun theWhileDictatingSwitchesAreFoundByTheWordsPeopleUse() {
         for (q in listOf("stop button", "recording indicator", "stop dictating")) {

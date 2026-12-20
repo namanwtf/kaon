@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.ui.state.DownloadItem
 import io.github.namanwtf.kaon.ui.state.DownloadsHost
 import io.github.namanwtf.kaon.ui.state.LanguageModelState
 import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
+import io.github.namanwtf.kaon.ui.state.NoLanguagePacks
 import io.github.namanwtf.kaon.ui.state.PackState
 import io.github.namanwtf.kaon.ui.state.SpeechModelHost
 import io.github.namanwtf.kaon.ui.state.SpeechModelState
@@ -12,7 +13,7 @@ import io.github.namanwtf.kaon.ui.state.TranslationHost
 
 /**
  * Everything Kaon downloaded and keeps (Settings, Updates, "What's downloaded"; docs/UPDATES.md): the language packs, the
- * translation languages and engine, and voice typing's speech model, read from the controllers that downloaded them (their
+ * translation languages and engine, voice typing's speech model and the "Better suggestions" models, read from the controllers that downloaded them (their
  * Compose state, so the list follows a download or a deletion made elsewhere). Delete goes to the same controllers. Nothing
  * here goes online.
  */
@@ -20,10 +21,12 @@ class DownloadsList(
     private val packs: LanguagePacksHost,
     private val translation: TranslationHost,
     private val speech: SpeechModelHost?,
+    /** The "Better suggestions" models (docs/PREDICTION_PACKS.md); none in tests that do not ask. */
+    private val predictions: LanguagePacksHost = NoLanguagePacks,
 ) : DownloadsHost {
 
     constructor(context: Context, speech: SpeechModelHost?) :
-        this(LanguagePacksController.get(context), TranslationModelsController.get(context), speech)
+        this(LanguagePacksController.get(context), TranslationModelsController.get(context), speech, LanguagePacksController.predictions(context))
 
     override val items: List<DownloadItem>
         get() {
@@ -48,6 +51,10 @@ class DownloadsList(
             }
             engine?.let { out += DownloadItem.Engine(it.abi, it.diskBytes, it.release) }
             (speech?.state as? SpeechModelState.Ready)?.let { out += DownloadItem.Speech(it.bytes) }
+            for (p in predictions.packs) {
+                val s = p.state
+                if (s is PackState.Ready) out += DownloadItem.Prediction(p.id, s.bytes, predictions.release)
+            }
             return out
         }
 
@@ -57,6 +64,7 @@ class DownloadsList(
             is DownloadItem.Translation -> translation.remove(item.code)
             is DownloadItem.Engine -> translation.removeEngine()
             is DownloadItem.Speech -> speech?.remove()
+            is DownloadItem.Prediction -> predictions.remove(item.id)
         }
     }
 
@@ -64,5 +72,6 @@ class DownloadsList(
         packs.refresh()
         translation.refresh()
         speech?.refresh()
+        predictions.refresh()
     }
 }

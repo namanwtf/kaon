@@ -74,11 +74,14 @@ jobs:
       - name: Rebuild every dictionary and compare
         run: |
           python -m pip install --quiet -r tools/dicts/requirements.txt
-          cd tools/dicts && python test_fetch_ngrams.py && python build_dicts.py --check && python build_translit.py --check && python build_translit_indic.py --check
+          cd tools/dicts && python test_fetch_ngrams.py && python test_build_prediction_packs.py && python build_dicts.py --check && python build_translit.py --check && python build_translit_indic.py --check
       # The language packs' catalog (assets/langpacks.tsv) pins exactly the files just checked, compressed as the release its
       # release line names carries them (docs/MULTILANGUAGE.md, "Language packs").
       - name: Language pack pins match the files
         run: python3 -I tools/dicts/language_packs.py --check
+      # the "Better suggestions" catalog (assets/predictionpacks.tsv) pins exactly the committed models (tools/dicts/predpacks/)
+      - name: Prediction pack catalog matches its files
+        run: python3 -I tools/dicts/prediction_packs.py --check
       # Every download catalog (language packs, translation models, engine) pins exactly the files its release tag's manifest
       # lists, no manifest of main was changed, and a release already published carries those files: a pin changed without a
       # new tag fails here (docs/UPDATES.md, "Publishing the downloads").

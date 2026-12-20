@@ -2,3 +2,4 @@ wordfreq==3.1.1
 regex
 symspellpy==6.10.2
 pyspellchecker==0.9.1
+numpy

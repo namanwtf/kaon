@@ -39,6 +39,7 @@ trusts only the system certificate authorities):
 | Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip) from the fixed release `translate-models-1`; a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | The same tap, for the first language only (or after the engine was deleted) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-1` | the same hosts |
 | Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, Latin-letters table and rules, emoji names; 2 to 4 files, gzip) from the fixed release `language-packs-1` | the same hosts |
+| Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-1` | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
 are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
@@ -57,13 +58,14 @@ The translation models are accepted the same way, against the SHA-256 of the cat
 unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that is never marked latest too. So are
 `translate-engine-1` (the engine, against `engine.tsv`, see [TRANSLATE.md](TRANSLATE.md), "The engine is a download") and
 `language-packs-1` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
-[MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs").
+[MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs") and `prediction-packs-1` (the "Better suggestions" models, against
+`app/src/main/assets/predictionpacks.tsv`, see [PREDICTION_PACKS.md](PREDICTION_PACKS.md)).
 
 ## What's downloaded
 
 Settings, Updates ends with *What's downloaded*: every file group Kaon downloaded on a tap, each with its size on the phone,
 where it came from (the release and whose files they are) and Delete: the language packs, the translation languages, the
-translation engine and voice typing's speech model. With nothing downloaded it says so. Deleting there is the same as
+translation engine, voice typing's speech model and the "Better suggestions" models. With nothing downloaded it says so. Deleting there is the same as
 deleting from the screen the download was made on (a language pack's layouts stay and type without its data; the last
 translation language takes the engine with it).
 
@@ -72,12 +74,12 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 
 ## Publishing the downloads (owner)
 
-The four releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`translate-models-1`, `translate-engine-1` and `language-packs-1`. The last three are made by the **Publish downloads**
+The five releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
+`translate-models-1`, `translate-engine-1`, `language-packs-1` and `prediction-packs-1`. The last four are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
-2. Pick what to publish (models, packs or engine) and run it. It always uses `main`, and the release tag is the one the
+2. Pick what to publish (models, packs, engine or prediction) and run it. It always uses `main`, and the release tag is the one the
    catalog on `main` names on its `release` line.
 
 The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
@@ -85,8 +87,9 @@ The workflow has two jobs, so that nothing but the repository's own small checke
 * **build** (`contents: read`, and the token is not even kept in git's config; its output, the tag, reaches the next job's
   scripts only through an environment variable) checks out `main` and runs the prepare script
   without `--run`: `tools/translate/publish_models.sh` (the 66 model files, fetched from Mozilla's bucket on
-  storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository)
-  or `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK). Each checks every file against the pins
+  storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository),
+  `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK) or `tools/dicts/publish_prediction_packs.sh`
+  (the "Better suggestions" models, committed compressed in `tools/dicts/predpacks/`). Each checks every file against the pins
   compiled into the app; `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
   the release's notes and licences, and the folder is handed on as an artifact.
 * **publish** (`contents: write`) runs nothing the build made: it checks out `main` again and downloads the artifact, drops
@@ -101,8 +104,8 @@ command; with `--run` (signed in with `gh`) it publishes from that computer.
 
 ### A release is never changed: pins, tags and manifests
 
-The three catalogs compiled into the app (`translate/.../models.tsv`, `translate/.../engine.tsv`, `app/src/main/assets/
-langpacks.tsv`) each start with a `release<TAB><tag>` line: the release the app asks for those files. A published release is
+The four catalogs compiled into the app (`translate/.../models.tsv`, `translate/.../engine.tsv`, `app/src/main/assets/
+langpacks.tsv`, `app/src/main/assets/predictionpacks.tsv`) each start with a `release<TAB><tag>` line: the release the app asks for those files. A published release is
 never changed, because phones of every build that names it download from it. So a changed pin needs a new tag
 (`translate-models-2`, ...):
 
@@ -112,6 +115,7 @@ never changed, because phones of every build that names it download from it. So 
   manifest (a pin changed with the same tag fails), no manifest `main` has may change or go, and a release already published
   must carry exactly those files (by name, size and GitHub's SHA-256 digest) and be a pre-release.
 * To change the files: give the catalog a new tag (`language_packs.py --write --release language-packs-2`,
+  `prediction_packs.py --write --release prediction-packs-2`,
   `make_catalog.py --release translate-models-2`, or the engine's line by hand), run `downloads.py write-manifest KIND`,
   merge, then run the Publish downloads workflow for it.
 
