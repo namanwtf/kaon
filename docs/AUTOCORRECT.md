@@ -408,7 +408,9 @@ after auto-correct, off -> on (%); false corrections, right words changed, off -
 Over all 35 lines the WER sum falls from 273.13 to 262.59 (en+de+fr 155.45 -> 150.04, es+it+pt 117.68 -> 112.55); the
 mistyped words fixed at n2 rise from 55 to 59 % (French, Spanish) and from 69 to 71 % (Common Voice English). No right
 word is changed that 0.1.33 left, in any language at any level (about 66 000 right words typed under noise, words split in
-two counted). The version first proposed fell to 186 with 10 more right words changed (counted before the split fix).
+two counted). The version first proposed fell to 186 with 10 more right words changed (counted before the split fix). On
+the emulator head-to-head ([BENCHMARK.md](BENCHMARK.md), run 50573820961) Kaon's committed WER at n2 goes from 12.1 to
+11.6 % (n1 0.6 and n3 4.9 % unchanged) with the same false corrections as 0.1.33 at every level.
 
 **Cross-language check** (`KAON_NOISE_SET=cross`, clean and n1): the held-out text of 24 languages the bench does not tune
 on, each on its first layout, and text of one language typed with another's layout and dictionary ("en<es": Spanish

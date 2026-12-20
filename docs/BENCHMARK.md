@@ -766,8 +766,8 @@ primary source by the vendor or the project.
   swipe-1 test split, 89.4 % top-1; "Swipe: strokes drawn by people").
 * **Against other keyboards on an emulator** ("Head-to-head" below): ahead on small slips and on the strip. Re-run with
   0.1.33 (where you tap now judged), Kaon is ahead of AOSP and behind HeliBoard under heavier noise (n2 committed WER
-  12.1 % against AOSP 14.3 % and HeliBoard 5.8 %; n3 4.9 % against 3.4 / 2.1 %); 0.1.8 had 16.0 % and 8.9 %. *Stronger
-  correction for fast typing* (after 0.1.33, [AUTOCORRECT.md](AUTOCORRECT.md)) takes n2 to 9.6 % with no more false
+  12.1 % against AOSP 14.3 % and HeliBoard 5.8 %; n3 4.9 % against 3.4 / 2.1 %); 0.1.8 had 16.0 % and 8.9 %. *Catch
+  slips when typing quickly* (after 0.1.33, [AUTOCORRECT.md](AUTOCORRECT.md)) takes n2 to 11.6 % with no more false
   corrections; n3 stays at 4.9 % there.
 * **Cost**: well under a millisecond of desktop CPU per key at p50, a few ms to load a language; a phone needs its own numbers
   (E2E log line, and a real phone).
@@ -929,14 +929,17 @@ text p50 134 ms (AOSP 145, HeliBoard 178, not comparable, see below). AnySoftKey
 | n2: words mistyped / committed WER / false corrections | 31.1 / **12.1** / 0.8 % | 36.6 / 14.3 / 0.4 % | 33.3 / **5.8** / 0.0 % | 30.0 / 31.4 / 2.0 % |
 | n3: words mistyped / committed WER / false corrections | 8.9 / **4.9** / 0.0 % | 12.3 / 3.4 / 0.0 % | 14.4 / **2.1** / 0.0 % | 17.2 / 17.8 / 0.7 % |
 
-**With *Catch slips when typing quickly* (branch `autocorrect-noise`, 2026-12-19).** Run
-[50538427593](https://github.com/namanwtf/kaon/actions/runs/50538427593), Kaon at `1465fac6`, the same sentences and taps
-(Kaon's typing job; the other keyboards are not changed by it). n2 committed WER 12.1 -> 9.6 % (mistyped words fixed 63 ->
-71 %), n1 0.6 -> 0.6 %, n3 4.9 -> 4.9 %; false corrections the same as 0.1.33's at every level (clean 0.0, n1 0.6, n2 0.8,
-n3 0.0 %); the strip and keystroke savings unchanged. So the gap to HeliBoard at n2 narrows from 6.3 to 3.9 points; at n3
-(the thumb offset) nothing moved on the emulator, although the JVM bench's n3 falls by a third (from 2.3 to 1.6 % on
-Common Voice English, [AUTOCORRECT.md](AUTOCORRECT.md)): with about 330 words per level a word is 0.3 point, and the 16
-words still wrong at n3 are left for a closer look.
+**With *Catch slips when typing quickly* (branch `autocorrect-noise`, 2026-12-20).** Run
+[50573820961](https://github.com/namanwtf/kaon/actions/runs/50573820961), Kaon at `0965dc39`, the same sentences and taps
+(Kaon's typing job; the other keyboards are not changed by it). n2 committed WER 12.1 -> 11.6 % (mistyped words fixed 63 ->
+64 %), n1 0.6 -> 0.6 %, n3 4.9 -> 4.9 %; false corrections the same as 0.1.33's at every level (clean 0.0, n1 0.6, n2 0.8,
+n3 0.0 %); the strip unchanged and keystroke savings 41.6 %. The version first proposed (run
+[50538427593](https://github.com/namanwtf/kaon/actions/runs/50538427593), `1465fac6`) reached 9.6 % at n2, but a review
+found right words it changed that this bench does not type (names, one-letter words, Hinglish and German words split in
+two, rare words next to a frequent one); the setting now corrects only into a word that goes with the word before it, which
+keeps about a third of that gain ([AUTOCORRECT.md](AUTOCORRECT.md)). With about 330 words per level a word is 0.3 point.
+In this run the swipe part of Kaon's other job stopped at its first stroke (the emulator refused the injected touch event);
+swiping is not touched by the setting, and the run before measured it at 93.3 % (60 words).
 
 What Kaon can learn (ideas only, nothing here is copied from the other keyboards):
 
