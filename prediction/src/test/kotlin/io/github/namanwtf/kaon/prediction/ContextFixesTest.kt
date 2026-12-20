@@ -233,4 +233,25 @@ class ContextFixesTest {
         assertFalse(ContextPairs.applies("fr"))
         assertFalse(ContextPairs.applies("hi_latn"))
     }
+    /** The strict rule (the keyboard putting a swiped word back): fixed lists only, and not where a right contraction goes on. */
+    @Test
+    fun theStrictRuleLeavesRightContractionsAlone() {
+        assertTrue(SentenceCheck.contractionRuledOutStrictly("i'll", "of"))
+        assertTrue(SentenceCheck.contractionRuledOutStrictly("he'll", "exists"))
+        assertTrue(SentenceCheck.contractionRuledOutStrictly("he'll", "yeah"))
+        assertTrue(SentenceCheck.contractionRuledOutStrictly("he'll", "broke"))
+        assertTrue(SentenceCheck.contractionRuledOutStrictly("we're", "is"))
+        // a "be" contraction takes "of", "and", "or"; a will contraction does not
+        for (n in listOf("of", "and", "or")) {
+            assertFalse(SentenceCheck.contractionRuledOutStrictly("we're", n), n)
+            assertFalse(SentenceCheck.contractionRuledOutStrictly("you're", n), n)
+            assertFalse(SentenceCheck.contractionRuledOutStrictly("they're", n), n)
+        }
+        assertTrue(SentenceCheck.contractionRuledOutStrictly("i'll", "and"))
+        // "he'll no longer", "he'll no doubt": "hell no" needs the sentence's end, which comes after the word is judged
+        assertFalse(SentenceCheck.contractionRuledOutStrictly("he'll", "no"))
+        assertFalse(SentenceCheck.contractionRuledOutStrictly("he'll", "yes"))
+        assertFalse(SentenceCheck.contractionRuledOutStrictly("i'll", "bring"))
+        assertFalse(SentenceCheck.contractionRuledOutStrictly("ill", "of"))
+    }
 }

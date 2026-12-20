@@ -275,7 +275,8 @@ class SettingsRegistryTest {
         // right under "Pick its or it's by the sentence", in this order
         assertEquals(typing.indexOf("typing.its_by_sentence") + 1, typing.indexOf("typing.pairs_by_sentence"), "$typing")
         assertEquals(typing.indexOf("typing.pairs_by_sentence") + 1, typing.indexOf("typing.pairs_de_fr"), "$typing")
-        assertEquals(typing.indexOf("typing.pairs_de_fr") + 1, typing.indexOf("typing.light_grammar"), "$typing")
+        // with "Let the next word fix a swiped pair" (after 0.1.33) between them, as it belongs to the pairs
+        assertEquals(typing.indexOf("typing.pairs_de_fr") + 2, typing.indexOf("typing.light_grammar"), "$typing")
     }
 
     @Test
@@ -392,5 +393,30 @@ class SettingsRegistryTest {
         assertEquals(voice.indexOf("voice.auto_language") + 1, voice.indexOf("voice.stop_button"), "$voice")
         assertEquals(voice.indexOf("voice.stop_button") + 1, voice.indexOf("voice.keep_screen_on"), "$voice")
         assertEquals(voice.indexOf("voice.keep_screen_on") + 1, voice.indexOf("voice.keep_interrupted"), "$voice")
+    }
+
+    @Test
+    fun recordSwipesIsAGesturesSwitchRightAfterLongWords() {
+        val e = assertNotNull(SettingsRegistry.byId("gestures.swipe_record"), "the setting is gone from the registry")
+        assertEquals(KaonPrefs.Keys.SWIPE_RECORD, e.prefKey)
+        assertEquals(Route.GESTURES, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("phone" in summary && "password" in summary, "the description says it stays on the phone and where it never records: $summary")
+        val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
+        assertEquals(gestures.indexOf("gestures.swipe_long_words") + 1, gestures.indexOf("gestures.swipe_record"), "$gestures")
+    }
+
+    @Test
+    fun theNextWordSwitchIsATypingSwitchRightAfterThePairs() {
+        val e = assertNotNull(SettingsRegistry.byId("typing.pairs_word_after"), "the setting is gone from the registry")
+        assertEquals(KaonPrefs.Keys.PAIRS_WORD_AFTER, e.prefKey)
+        assertEquals(Route.TYPING, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("0.1.33" in summary, "the description says what off does: $summary")
+        val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
+        // after the German and French pairs (after 0.1.33), which come right after the pairs
+        assertEquals(typing.indexOf("typing.pairs_de_fr") + 1, typing.indexOf("typing.pairs_word_after"), "$typing")
     }
 }

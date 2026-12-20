@@ -36,6 +36,8 @@
     <string name="ui_bg_c_settings_what">The screens you are looking at. They run only while they are open.</string>
     <string name="ui_bg_c_voice_setup">Voice typing setup</string>
     <string name="ui_bg_c_voice_setup_what">A small screen that the keyboard opens when you tap the mic key before voice typing is set up: it asks for the microphone and offers the speech model download. Only Kaon can open it, and it runs only while it is open.</string>
+    <string name="ui_bg_c_swipe_export">Sharing recorded swipes</string>
+    <string name="ui_bg_c_swipe_export_what">Only when you tap Share under Record my swipes, it lets the one app you pick in the share sheet read the file of your recorded swipes, for that share. No other app can open it, and it does nothing else.</string>
     <string name="ui_bg_c_startup">Start-up helper</string>
     <string name="ui_bg_c_startup_what">Comes with a library. When Kaon starts it runs one task, which installs a speed-up file shipped inside the app. It does not use the network.</string>
     <string name="ui_bg_c_profile">Speed-up installer</string>

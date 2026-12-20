@@ -119,6 +119,15 @@ class BackgroundFactsTest {
     }
 
     @Test
+    fun theSwipeSharingProviderIsNotExportedAndGrantsAccessPerShare() {
+        val provider = info(PackageManager.GET_PROVIDERS).providers!!.single { it.name.endsWith(".ime.swipe.SwipeExportProvider") }
+        assertTrue(!provider.exported, "only the app picked in the share sheet may read the file, through a grant")
+        assertTrue(provider.grantUriPermissions)
+        assertEquals(context.packageName + io.github.namanwtf.kaon.ime.swipe.SwipeExportProvider.SUFFIX, provider.authority)
+        assertTrue(!provider.directBootAware)
+    }
+
+    @Test
     fun theSpeedUpReceiverNeedsASystemOnlyPermissionAndIsNotStartedAtBoot() {
         val receiver = info(PackageManager.GET_RECEIVERS).receivers!!.single { it.name.endsWith("ProfileInstallReceiver") }
         assertEquals("android.permission.DUMP", receiver.permission)

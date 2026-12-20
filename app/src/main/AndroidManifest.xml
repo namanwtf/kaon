@@ -108,6 +108,19 @@
             android:exported="false"
             android:process=":translate" />
 
+        <!-- "Record my swipes to improve swipe typing" (off by default): Share in Settings, Gestures and swipe hands the file of
+             recorded swipes to the app the user picks in the share sheet. Not exported; it serves only cache/swipe-export/ and
+             only to that app, for that share (docs/PRIVACY.md, "Recorded swipes"). Not directBootAware. -->
+        <provider
+            android:name=".ime.swipe.SwipeExportProvider"
+            android:authorities="${applicationId}.swipes"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/swipe_export_paths" />
+        </provider>
+
         <!-- androidx start-up runs the initializers its libraries declare at every process start. Two of them are
              not wanted: EmojiCompat can ask a system font provider for a downloadable emoji font (the keyboard
              never needs a downloadable font, and draws emoji with the system font), and ProcessLifecycle only exists to

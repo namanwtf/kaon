@@ -149,6 +149,18 @@ object SentenceCheck {
         "number", "card", "script", "scripts",
     )
 
+    /** Words of [NOT_AFTER_CONTRACTION] that are verbs too ("I'll number them"): not used by [contractionRuledOutStrictly]. */
+    private val ALSO_VERBS = setOf("number", "card", "script")
+
+    /** Words of [NOT_AFTER_CONTRACTION] that follow a "be" contraction ("we're of the same mind"): not for we're, you're, they're. */
+    private val BE_TAKES = setOf("of", "and", "or")
+
+    /**
+     * Words of [NOT_AFTER_HELL] that may follow "he'll" ("he'll no longer", "he'll no doubt"): only a sentence's end right after
+     * them says "hell" ("hell no."), and the strict rule judges the word after before anything follows it, so it leaves them out.
+     */
+    private val HELL_ONLY_AT_THE_END = setOf("no", "yes")
+
     /** Words that never follow "he'll": "so hell yeah", "and then hell broke loose". */
     private val NOT_AFTER_HELL = setOf("yeah", "yes", "no", "nah", "broke", "breaks", "freezes", "froze")
 
@@ -235,9 +247,16 @@ object SentenceCheck {
     }
 
     /** True if [want], a contraction, cannot stand before [next] (the word after, joined by spaces), so the plain word was meant. */
-    private fun nextSaysPlain(want: String, next: Word?): Boolean {
-        if ('\'' !in want || next == null) return false
-        val n = LightGrammar.clean(next.text)
+    private fun nextSaysPlain(want: String, next: Word?): Boolean = next != null && contractionRuledOutBy(want, next.text)
+
+    /**
+     * True if [want], a contraction ("he'll", lower case, straight apostrophe), cannot stand before [next], the word right after
+     * it (joined by spaces): the plain word ("hell") was meant. The spell checker's rule, also used by the keyboard to put back
+     * a swiped word the word after rules out ("Let the next word fix a swiped pair").
+     */
+    fun contractionRuledOutBy(want: String, next: String): Boolean {
+        if ('\'' !in want) return false
+        val n = LightGrammar.clean(next)
         // "we'll going" is never right, "we're going" is: only a will / would contraction is ruled out by an -ing word
         val will = want.endsWith("'ll")
         val willOrWould = will || want.endsWith("'d")
@@ -246,6 +265,24 @@ object SentenceCheck {
         // "well worth it", "well maintained", "well known": a will contraction takes a verb, never "worth" or a participle
         // (not "I'd": "I'd tried", "I'd known" are right; nor "-eed": "we'll need")
         return will && (n == "worth" || n in PARTICIPLES_N || (n.length > 4 && n.endsWith("ed") && !n.endsWith("eed")))
+    }
+
+    /**
+     * The strict form of [contractionRuledOutBy], for the keyboard putting back a swiped word by the word after it ("Let the next
+     * word fix a swiped pair"), where a wrong call changes a right word: only words on the fixed lists, never a word by its
+     * ending ("I'll bring", "she'll string", "we'll embed" are right), and not the nouns that are also verbs ("I'll number them",
+     * "I'll script it"), not "of", "and", "or" after a "be" contraction ("we're of help"), nor "no", "yes" after "he'll" ("he'll no
+     * longer"). "think I'll of me", "think he'll exists", "so he'll yeah", "now we'll known".
+     */
+    fun contractionRuledOutStrictly(want: String, next: String): Boolean {
+        if ('\'' !in want) return false
+        val n = LightGrammar.clean(next)
+        // a "be" contraction takes "of", "and", "or" ("we're of help", "glad we're of use", "you're and always will be")
+        val be = want.endsWith("'re")
+        if (n in NOT_AFTER_CONTRACTION && n !in ALSO_VERBS && !(be && n in BE_TAKES)) return true
+        // "he'll no longer", "he'll no doubt": not "no" or "yes", which only say "hell" at a sentence's end ("hell no.")
+        if (want == "he'll" && n in NOT_AFTER_HELL && n !in HELL_ONLY_AT_THE_END) return true
+        return want.endsWith("'ll") && (n == "worth" || n in PARTICIPLES_N)
     }
 
     /** "your" / "their" / "there" / "to" by the word after them. */

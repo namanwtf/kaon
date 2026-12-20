@@ -98,6 +98,8 @@ fun TypingScreen(
             // the same for German and French: dimmed while the pairs are off (it then does nothing)
             PrefSwitchRow(model, R.string.ui_pairs_de_fr, KaonPrefs::pairsDeFr, summary = R.string.ui_pairs_de_fr_summary, enabled = model.read { pairsBySentence })
             RowDivider()
+            PrefSwitchRow(model, R.string.ui_pairs_word_after, KaonPrefs::pairsWordAfter, summary = R.string.ui_pairs_word_after_summary, enabled = model.read { pairsBySentence && swipeTyping })
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_light_grammar, KaonPrefs::lightGrammar, summary = R.string.ui_light_grammar_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_suggestions, KaonPrefs::suggestions, summary = R.string.ui_suggestions_summary)
@@ -267,6 +269,9 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_swipe_short_words, KaonPrefs::swipeShortWords, summary = R.string.ui_swipe_short_words_summary, enabled = model.read { swipeTyping })
             RowDivider()
             PrefSwitchRow(model, R.string.ui_swipe_long_words, KaonPrefs::swipeLongWords, summary = R.string.ui_swipe_long_words_summary, enabled = model.read { swipeTyping })
+            RowDivider()
+            SwipeRecordSwitch(model, enabled = model.read { swipeTyping })
+            SwipeRecordRows()
         }
         // Where the neural swipe model is off on this phone (see NeuralGuard) say so plainly, and without alarm.
         val appContext = LocalContext.current.applicationContext

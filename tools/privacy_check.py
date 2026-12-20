@@ -30,8 +30,10 @@ Checks, per APK:
     receivers (boot or otherwise), no providers, no other services, and no foreground-service types;
   * for the keyboard, the manifest declares exactly: the input method service, the spell checker service (guarded by
     BIND_TEXT_SERVICE), the settings activity, voice typing's setup activity (which must not be exported), androidx start-up's
-    provider (with the profile installer as its only initializer) and the profile install receiver, and nothing else (--debug adds the debug-only test and tooling
-    activities of the debug build); no component of either APK has a foreground-service type;
+    provider (with the profile installer as its only initializer), the profile install receiver, and the file provider that
+    hands recorded swipes to the share sheet on the user's tap (which must not be exported and must grant access per share
+    only: docs/GESTURES.md, "Recorded swipes"), and nothing else (--debug adds the debug-only test and tooling activities of
+    the debug build); no component of either APK has a foreground-service type;
   * only the keyboard's input method service is android:directBootAware (it runs before the first unlock after a restart,
     with nothing of the app's credential-encrypted storage, see docs/PRIVACY.md), and the application sets neither
     directBootAware nor defaultToDeviceProtectedStorage;
@@ -97,10 +99,18 @@ KEYBOARD_SPELL_CHECKER = ".spell.KaonSpellCheckerService"
 SPELL_CHECKER_PERMISSION = "android.permission.BIND_TEXT_SERVICE"
 # Offline translation's engine (docs/TRANSLATE.md): a bound service in its own process, allowed, not required, never exported.
 KEYBOARD_TRANSLATION = ".translation.TranslationService"
+# "Record my swipes to improve swipe typing" (docs/GESTURES.md, "Recorded swipes"): a FileProvider that serves only the file
+# made when the user taps Share, to the app picked in the share sheet, for that share (grantUriPermissions). Never exported.
+# Matched by its full class name (never a look-alike in another package), with the authority ${applicationId}.swipes, no
+# permission or process of its own, and one meta-data: FILE_PROVIDER_PATHS, a file of exactly one <cache-path path="swipe-export/">.
+KEYBOARD_SWIPE_EXPORT = "io.github.namanwtf.kaon.ime.swipe.SwipeExportProvider"
+SWIPE_EXPORT_AUTHORITY_SUFFIX = ".swipes"
+FILE_PROVIDER_PATHS = "android.support.FILE_PROVIDER_PATHS"
+SWIPE_EXPORT_PATH = ("cache-path", "swipe-export/")
 KEYBOARD_COMPONENTS = {
     "service": (KEYBOARD_IME, KEYBOARD_SPELL_CHECKER, KEYBOARD_TRANSLATION),
     "activity": (".ui.SettingsActivity", ".ui.VoiceSetupActivity"),
-    "provider": ("androidx.startup.InitializationProvider",),
+    "provider": ("androidx.startup.InitializationProvider", KEYBOARD_SWIPE_EXPORT),
     "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
 }
 # What a keyboard APK cannot work without: the input method service and the settings screen that enables it. The start-up
@@ -110,7 +120,7 @@ KEYBOARD_REQUIRED_COMPONENTS = {
     "activity": (".ui.SettingsActivity",),
 }
 # Components of the keyboard that only Kaon itself may start.
-KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION)
+KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION, KEYBOARD_SWIPE_EXPORT)
 # Added by the debug build only (--debug): the bare editor of the emulator tests, Compose's preview host and the
 # empty activity of ui-test-manifest.
 KEYBOARD_DEBUG_COMPONENTS = {
@@ -213,7 +223,8 @@ def component_problems(components, allowed_components=None, what="the voice add-
     seen = set()
     for kind, name, attrs in components:
         allowed = allowed_components.get(kind, ())
-        match = next((tail for tail in allowed if name.endswith(tail)), None)
+        # ".x.Y" is a class of the app (any package the build gives it); a full name must be that class exactly
+        match = next((tail for tail in allowed if (name.endswith(tail) if tail.startswith(".") else name == tail)), None)
         if match is None:
             problems.append(f"unexpected {kind} in {what}: {name or '(no name)'}")
             continue
@@ -236,11 +247,155 @@ def keyboard_problems(components, debug=False):
             allowed[k] = allowed.get(k, ()) + v
     problems = component_problems(components, allowed, "the keyboard", required=KEYBOARD_REQUIRED_COMPONENTS)
     for kind, name, attrs in components:
-        if name.endswith(KEYBOARD_NOT_EXPORTED) and _is_true(attrs.get("exported", "false")):
+        if name.endswith(KEYBOARD_NOT_EXPORTED) and _maybe_true(attrs.get("exported", "false")):
             problems.append(f"{kind} must not be exported: {name}")
         if kind == "service" and name.endswith(KEYBOARD_SPELL_CHECKER) and attrs.get("permission", "").strip('"') != SPELL_CHECKER_PERMISSION:
             problems.append(f"the spell checker must be guarded by {SPELL_CHECKER_PERMISSION}: {name}")
+        if kind == "provider" and name.endswith(KEYBOARD_SWIPE_EXPORT) and not _is_true(attrs.get("grantUriPermissions", "false")):
+            problems.append(f"the swipe export provider must grant access per share (grantUriPermissions): {name}")
     return problems
+
+
+def manifest_package(xmltree):
+    """The package (application id) of the manifest in the text of `aapt2 dump xmltree`, or None."""
+    m = re.search(r'^\s*A: package="([^"]+)"', xmltree, re.M)
+    return m.group(1) if m else None
+
+
+def parse_providers(xmltree):
+    """Every <provider> of the text of `aapt2 dump xmltree --file AndroidManifest.xml`: (android:name, {other android
+    attributes}, [{attributes of each <meta-data> child}])."""
+    providers = []
+    cur = None
+    meta = None
+    in_provider = None
+    for line in xmltree.splitlines():
+        m = re.match(r"^(\s*)E: (\S+)", line)
+        if m:
+            indent, tag = len(m.group(1)), m.group(2)
+            meta = None
+            if in_provider is not None and indent <= in_provider:
+                in_provider, cur = None, None
+            if tag == "provider":
+                cur = {"name": "", "attrs": {}, "meta": []}
+                providers.append(cur)
+                in_provider = indent
+            elif tag == "meta-data" and cur is not None:
+                meta = {}
+                cur["meta"].append(meta)
+            elif cur is not None and in_provider is not None and indent > in_provider:
+                cur.setdefault("children", []).append(tag)
+            continue
+        a = re.match(r"^\s*A: (?:http://schemas\.android\.com/apk/res/android:)?([A-Za-z0-9_.:-]+?)(?:\(0x[0-9a-f]+\))?=(.*)$", line)
+        if not a or cur is None:
+            continue
+        value = a.group(2)
+        q = re.match(r'^"(.*?)"(?: \(Raw:.*)?$', value)
+        value = q.group(1) if q else value
+        if meta is not None:
+            meta[a.group(1)] = value
+        elif a.group(1) == "name":
+            cur["name"] = value
+        else:
+            cur["attrs"][a.group(1)] = value
+    return [(p["name"], p["attrs"], p["meta"], p.get("children", [])) for p in providers]
+
+
+def swipe_provider_problems(xmltree):
+    """Problems with the swipe export provider (if there is one), and the resource references of its paths file: the authority
+    must be the application id + ".swipes", no permission, readPermission, writePermission or process, and exactly one
+    meta-data, android.support.FILE_PROVIDER_PATHS with a resource. (Not exported and granting per share: keyboard_problems.)"""
+    problems, refs = [], []
+    package = manifest_package(xmltree)
+    for name, attrs, meta, children in parse_providers(xmltree):
+        if name != KEYBOARD_SWIPE_EXPORT:
+            continue
+        want = f"{package}{SWIPE_EXPORT_AUTHORITY_SUFFIX}" if package else None
+        if attrs.get("authorities") != want:
+            problems.append(f"the swipe export provider's authority must be {want}: {attrs.get('authorities')}")
+        for attr in ("permission", "readPermission", "writePermission", "process"):
+            if attr in attrs:
+                problems.append(f"the swipe export provider must not set android:{attr}")
+        other = [c for c in children if c != "meta-data"]
+        if other:
+            problems.append(f"the swipe export provider may hold only its paths meta-data, not {other}")
+        if len(meta) != 1 or meta[0].get("name") != FILE_PROVIDER_PATHS:
+            problems.append(f"the swipe export provider must have exactly one meta-data, {FILE_PROVIDER_PATHS}: {[m.get('name') for m in meta]}")
+        for m in meta:
+            if m.get("name") == FILE_PROVIDER_PATHS:
+                ref = str(m.get("resource", ""))
+                if ref.startswith("@"):
+                    refs.append(ref)
+                else:
+                    problems.append(f"the swipe export provider's {FILE_PROVIDER_PATHS} names no resource")
+    return problems, refs
+
+
+def file_provider_paths_problems(xmltree):
+    """Problems with the text of `aapt2 dump xmltree` of the swipe export provider's paths file: it must serve exactly one
+    folder, <cache-path path="swipe-export/">, and nothing else (no root-path, files-path, external path, second entry)."""
+    entries = []
+    current = None
+    saw_paths = False
+    for line in xmltree.splitlines():
+        m = re.match(r"^\s*E: (\S+)", line)
+        if m:
+            tag = m.group(1)
+            if tag == "paths":
+                saw_paths = True
+                current = None
+            else:
+                current = {"tag": tag, "path": None}
+                entries.append(current)
+            continue
+        a = re.match(r"^\s*A: (http://schemas\.android\.com/apk/res/android:)?([A-Za-z0-9_.:-]+?)(?:\(0x[0-9a-f]+\))?=(.*)$", line)
+        if a and current is not None and a.group(2) == "path":
+            if a.group(1):
+                # FileProvider reads only the plain `path`: an android:path is ignored, and alone it would serve the whole root
+                current["android_path"] = True
+                continue
+            value = a.group(3)
+            q = re.match(r'^"(.*?)"(?: \(Raw:.*)?$', value)
+            current["path"] = q.group(1) if q else value
+    if not saw_paths:
+        return ["the swipe export provider's paths file has no <paths>"]
+    if any(e.get("android_path") for e in entries):
+        return ['the swipe export provider\'s paths file uses android:path, which FileProvider ignores: write path="swipe-export/"']
+    if [(e["tag"], e["path"]) for e in entries] != [SWIPE_EXPORT_PATH]:
+        shown = ", ".join(f'<{e["tag"]} path="{e["path"]}">' for e in entries) or "nothing"
+        return [f'the swipe export provider must serve only <cache-path path="swipe-export/">, not {shown}']
+    return []
+
+
+def swipe_paths_problems(resources_dump, refs, read_tree):
+    """The paths file of each reference in [refs], found in the text of `aapt2 dump resources` and read with [read_tree]
+    (a file path to the text of its xmltree, or None), checked by file_provider_paths_problems."""
+    problems = []
+    for ref in refs:
+        paths = resource_files(resources_dump, ref)
+        if not paths:
+            problems.append(f"could not find the swipe export provider's paths file {ref}")
+        # every configuration's file: Android may pick any of them (res/xml-v24/... on a newer phone)
+        for path in paths:
+            tree = read_tree(path)
+            if not tree:
+                problems.append(f"could not read the swipe export provider's paths file {path} ({ref})")
+                continue
+            problems += [f"{p} ({path})" for p in file_provider_paths_problems(tree)]
+    return problems
+
+
+def swipe_export_problems(aapt2, apk, xmltree):
+    problems, refs = swipe_provider_problems(xmltree)
+    if not refs:
+        return problems
+    dump = subprocess.run([aapt2, "dump", "resources", apk], capture_output=True, text=True, check=True).stdout
+
+    def read(path):
+        t = subprocess.run([aapt2, "dump", "xmltree", "--file", path, apk], capture_output=True, text=True)
+        return t.stdout if t.returncode == 0 else None
+
+    return problems + swipe_paths_problems(dump, refs, read)
 
 
 def direct_boot_problems(components, app_attrs):
@@ -249,12 +404,18 @@ def direct_boot_problems(components, app_attrs):
     "Before the first unlock"). No other component may, and the app may not move its storage to device-protected storage."""
     problems = []
     for kind, name, attrs in components:
-        if _is_true(attrs.get("directBootAware", "false")) and not (kind == "service" and name.endswith(KEYBOARD_IME)):
+        if _maybe_true(attrs.get("directBootAware", "false")) and not (kind == "service" and name.endswith(KEYBOARD_IME)):
             problems.append(f"only the keyboard service may be directBootAware, not {kind} {name}")
     for attr in ("directBootAware", "defaultToDeviceProtectedStorage"):
-        if _is_true(app_attrs.get(attr, "false")):
+        if _maybe_true(app_attrs.get(attr, "false")):
             problems.append(f"android:{attr} must not be set on the application")
     return problems
+
+
+def _maybe_true(value):
+    """For a switch that must be off (exported, directBootAware...): true, or a resource reference (`@0x7f050001`, a
+    `@bool/...` whose value can differ by configuration), which is taken as true so that it fails."""
+    return _is_true(value) or value.strip().strip('"').startswith("@")
 
 
 def _is_true(value):
@@ -268,12 +429,14 @@ def _indent(line):
 
 
 def parse_application(xmltree):
-    """Returns (android attributes of <application>, android:name of every <meta-data> of the <provider> elements)
-    from the text of `aapt2 dump xmltree --file AndroidManifest.xml`."""
+    """Returns (android attributes of <application>, android:name of every <meta-data> of androidx start-up's provider, which
+    are its initializers) from the text of `aapt2 dump xmltree --file AndroidManifest.xml`. Another provider's meta-data (the
+    swipe export provider's FILE_PROVIDER_PATHS) is not an initializer."""
     attrs = {}
     initializers = []
-    section = None  # "application" | "provider-meta" | None
+    section = None  # "application" | "provider" | "provider-meta" | None
     in_provider = None  # indentation of the provider element
+    provider_name = None
     for line in xmltree.splitlines():
         m = re.match(r"^(\s*)E: (\S+)", line)
         if m:
@@ -283,9 +446,10 @@ def parse_application(xmltree):
             if tag == "application":
                 section = "application"
             elif tag == "provider":
-                section, in_provider = None, indent
+                section, in_provider, provider_name = "provider", indent, None
             elif tag == "meta-data" and in_provider is not None and indent > in_provider:
-                section = "provider-meta"
+                # aapt2 prints a provider's attributes before its children: its name is known here
+                section = "provider-meta" if provider_name is None or provider_name.endswith("InitializationProvider") else None
             else:
                 section = None
             continue
@@ -297,6 +461,8 @@ def parse_application(xmltree):
         value = q.group(1) if q else value
         if section == "application":
             attrs[a.group(1)] = value
+        elif section == "provider" and a.group(1) == "name":
+            provider_name = value
         elif section == "provider-meta" and a.group(1) == "name":
             initializers.append(value)
     return attrs, initializers
@@ -440,19 +606,30 @@ def cleartext_problems(app_attrs):
     return problems
 
 
-def resource_file(resources_dump, resource_ref):
-    """The file of a resource reference (`@0x7f0c0001`) from the text of `aapt2 dump resources`, or None."""
+def resource_files(resources_dump, resource_ref):
+    """Every file of a resource reference (`@0x7f0c0001`), one per configuration (`()`, `v24`, `night`...), from the text of
+    `aapt2 dump resources`; only the lines of that resource count (the look stops at the next resource, type or package), so a
+    resource that is an alias of another has no file here."""
     wanted = resource_ref.lstrip("@")
     lines = resources_dump.splitlines()
     for i, line in enumerate(lines):
-        m = re.match(r"^\s*resource (0x[0-9a-f]+) ", line)
+        m = re.match(r"^\s*resource (0x[0-9a-f]+)(?:\s|$)", line)
         if m and m.group(1) == wanted:
-            for follow in lines[i + 1:i + 4]:
+            files = []
+            for follow in lines[i + 1:]:
+                if re.match(r"^\s*(?:resource|type|package) ", follow):
+                    break
                 f = re.search(r"\(file\) (\S+) type=XML", follow)
                 if f:
-                    return f.group(1)
-            return None
-    return None
+                    files.append(f.group(1))
+            return files
+    return []
+
+
+def resource_file(resources_dump, resource_ref):
+    """The file of a resource reference (`@0x7f0c0001`) from the text of `aapt2 dump resources` (its first configuration's), or None."""
+    files = resource_files(resources_dump, resource_ref)
+    return files[0] if files else None
 
 
 def network_security_config_problems(xmltree):
@@ -676,6 +853,7 @@ def main():
             problems += keyboard_problems(components, debug=args.debug)
             problems += initializer_problems(initializers)
             problems += direct_boot_problems(components, app_attrs)
+            problems += swipe_export_problems(aapt2, apk, manifest)
         if args.updater:
             problems += cleartext_problems(app_attrs)
             problems += network_config_problems(aapt2, apk, app_attrs)

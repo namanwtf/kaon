@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one folder SwipeExportProvider serves: the file of recorded swipes made when the user taps Share. -->
+<paths>
+    <cache-path name="swipes" path="swipe-export/" />
+</paths>

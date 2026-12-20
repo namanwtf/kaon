@@ -426,6 +426,24 @@ class SettingsSearchScenarioTest {
         // the words that found the voice switches before still find them first
         assertEquals("voice.quiet_speech", index().search("hear quieter speech").firstOrNull()?.item?.id, titles("hear quieter speech").toString())
     }
+
+    @Test
+    fun recordingSwipesFindsTheRecordSwitch() {
+        for (q in listOf("record swipes", "record my swipes", "share swipes", "export swipes", "swipe data")) {
+            assertEquals("gestures.swipe_record", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("delete swipes").any { it.item.id == "gestures.swipe_record" }, titles("delete swipes").toString())
+        assertEquals("gestures.swipe_long_words", index().search("long words").firstOrNull()?.item?.id, titles("long words").toString())
+    }
+
+    @Test
+    fun theWordAfterFindsTheNextWordSwitch() {
+        for (q in listOf("fix the word before", "following word", "swiped pair")) {
+            assertEquals("typing.pairs_word_after", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertEquals("typing.pairs_by_sentence", index().search("lose or loose").firstOrNull()?.item?.id, titles("lose or loose").toString())
+    }
+
 }
 
 

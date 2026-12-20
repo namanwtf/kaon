@@ -284,6 +284,24 @@ class SettingsBackupTest {
         assertTrue(prefs.learnPersonal)
     }
 
+    @Test fun recordingSwipesIsNeverTurnedOnByARestore() {
+        assertEquals(setOf(K.SWIPE_RECORD), SettingsBackup.NEVER_RESTORED_ON)
+        assertFalse(prefs.swipeRecord)
+        val r = SettingsBackup.restore(file("""{"swipe_record": true, "key_sound": true}"""), raw, layouts)
+        assertEquals(SettingsBackup.Result.Restored(applied = 1, skipped = 1), r)
+        assertFalse(prefs.swipeRecord, "off stays off")
+        assertTrue(prefs.sound)
+        // on (turned on here) stays on with such a file; a file that has it off, or not at all, turns it off
+        prefs.swipeRecord = true
+        SettingsBackup.restore(file("""{"swipe_record": true}"""), raw, layouts)
+        assertTrue(prefs.swipeRecord)
+        SettingsBackup.restore(file("""{"swipe_record": false}"""), raw, layouts)
+        assertFalse(prefs.swipeRecord)
+        prefs.swipeRecord = true
+        SettingsBackup.restore(file("""{"key_sound": true}"""), raw, layouts)
+        assertFalse(prefs.swipeRecord)
+    }
+
     @Test fun aDeeplyNestedFileIsNotReadAndChangesNothing() {
         prefs.sound = true
         val before = raw.all
