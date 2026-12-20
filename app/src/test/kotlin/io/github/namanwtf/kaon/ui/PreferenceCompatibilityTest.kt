@@ -1270,6 +1270,7 @@ class PreferenceCompatibilityTest {
         file.edit().clear().commit()
     }
 
+    /**
      * Keys new after 0.1.33 (added, never changed later): the packs' next-word tables (on: a pack with its table suggests next
      * words; off is 0.1.33, as is a pack without its table) and Telex on the Vietnamese layout (off: 0.1.33).
      */
