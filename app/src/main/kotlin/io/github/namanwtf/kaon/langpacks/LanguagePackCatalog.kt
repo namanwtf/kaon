@@ -39,7 +39,7 @@ enum class PackFlavor(val asset: String, val firstRelease: String, internal val 
     LANGUAGE(
         "langpacks.tsv", "language-packs-1", Regex("language-packs-[1-9][0-9]{0,3}"),
         Regex("app/src/main/assets/(dicts|translit|emoji)/[A-Za-z0-9._-]+"), false,
-        setOf(PackFileKind.DICTIONARY, PackFileKind.TRANSLIT, PackFileKind.RULES, PackFileKind.EMOJI),
+        setOf(PackFileKind.DICTIONARY, PackFileKind.NEXT_WORDS, PackFileKind.TRANSLIT, PackFileKind.RULES, PackFileKind.EMOJI),
     ),
     PREDICTION(
         "predictionpacks.tsv", "prediction-packs-1", Regex("prediction-packs-[1-9][0-9]{0,3}"),

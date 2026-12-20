@@ -569,7 +569,10 @@ class PrefControlsRenderTest {
         val p2 = rule.onNode(pairs).fetchSemanticsNode().boundsInRoot
         assertTrue(p.top >= its.bottom - 1f && p.top - its.bottom < its.height, "under its or it's: $its, $p")
         assertTrue(d.top >= p2.bottom - 1f && d.top - p2.bottom < p2.height, "German and French under the pairs: $p2, $d")
-        assertTrue(g.top >= d.bottom - 1f && g.top - d.bottom < d.height, "the grammar under German and French: $d, $g")
+        // with "Let the next word fix a swiped pair" (after 0.1.33) between German and French and the grammar
+        val w = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_pairs_word_after)).fetchSemanticsNode().boundsInRoot
+        assertTrue(w.top >= d.bottom - 1f && w.top - d.bottom < d.height, "the swiped pair under German and French: $d, $w")
+        assertTrue(g.top >= w.bottom - 1f && g.top - w.bottom < w.height, "the grammar under the swiped pair: $w, $g")
     }
 
     /** "Also das/dass, a/à and the like": right under the pairs, on at first, a click stores it, dimmed while the pairs are off. */
