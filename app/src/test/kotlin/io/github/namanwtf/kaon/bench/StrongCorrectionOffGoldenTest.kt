@@ -8,7 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * "Stronger correction for fast typing" off is Kaon 0.1.33: sentences of six languages typed with heavy simulated noise
+ * "Catch slips when typing quickly" off is Kaon 0.1.33: sentences of six languages typed with heavy simulated noise
  * ([NoiseTyping]: the bench's n2 taps, and level x with missed and extra letters, swaps and missed spaces), plus hand-made
  * sentences with missed spaces, slipped names and short words typed in the middle of the keys; for each, what was typed, the
  * text the field ends with and the bar (the word a space puts in marked with *) at the end of every word. Compared with what

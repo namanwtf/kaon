@@ -42,8 +42,8 @@
     <string name="ui_auto_correct_summary">Fix misspelt words when you type a space or punctuation.</string>
     <string name="ui_spatial_correct">Use where you tap to correct words</string>
     <string name="ui_spatial_correct_summary">Auto-correct also looks at where your finger landed on each key, so a tap on the edge between two keys can become either letter. Used only for the word you are typing, never stored. Off, Kaon corrects by the letters alone, as in 0.1.9.</string>
-    <string name="ui_strong_correct">Stronger correction for fast typing</string>
-    <string name="ui_strong_correct_summary">Fixes words with several slipped letters, names and one- or two-letter words when where you tapped shows the slip, and puts back a missed space (ofthe becomes of the). Off, Kaon corrects as in 0.1.33.</string>
+    <string name="ui_strong_correct">Catch slips when typing quickly</string>
+    <string name="ui_strong_correct_summary">Fixes slips when where you tapped shows them and the word goes with the one before it, and puts back a missed space (ofthe becomes of the), with Use where you tap on. Off, Kaon corrects as in 0.1.33.</string>
     <string name="ui_suggestions">Suggestions</string>
     <string name="ui_suggestions_summary">Show word suggestions above the keys.</string>
     <string name="ui_next_word_data">Next-word suggestions from the new language data</string>

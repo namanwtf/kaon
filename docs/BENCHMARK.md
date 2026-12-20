@@ -929,7 +929,7 @@ text p50 134 ms (AOSP 145, HeliBoard 178, not comparable, see below). AnySoftKey
 | n2: words mistyped / committed WER / false corrections | 31.1 / **12.1** / 0.8 % | 36.6 / 14.3 / 0.4 % | 33.3 / **5.8** / 0.0 % | 30.0 / 31.4 / 2.0 % |
 | n3: words mistyped / committed WER / false corrections | 8.9 / **4.9** / 0.0 % | 12.3 / 3.4 / 0.0 % | 14.4 / **2.1** / 0.0 % | 17.2 / 17.8 / 0.7 % |
 
-**With *Stronger correction for fast typing* (branch `autocorrect-noise`, 2026-12-19).** Run
+**With *Catch slips when typing quickly* (branch `autocorrect-noise`, 2026-12-19).** Run
 [50538427593](https://github.com/namanwtf/kaon/actions/runs/50538427593), Kaon at `1465fac6`, the same sentences and taps
 (Kaon's typing job; the other keyboards are not changed by it). n2 committed WER 12.1 -> 9.6 % (mistyped words fixed 63 ->
 71 %), n1 0.6 -> 0.6 %, n3 4.9 -> 4.9 %; false corrections the same as 0.1.33's at every level (clean 0.0, n1 0.6, n2 0.8,

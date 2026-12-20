@@ -6,7 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * "Stronger correction for fast typing" through the typing logic, on the shipped English dictionary: a missed space is put back
+ * "Catch slips when typing quickly" through the typing logic, on the shipped English dictionary: a missed space is put back
  * on space as two words, backspace right after brings the typed letters back, and the two words are learned one by one (never
  * "of the" as one word). Off, the typed letters stay, as in 0.1.33.
  */

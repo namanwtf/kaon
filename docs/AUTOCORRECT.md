@@ -304,110 +304,163 @@ the 54 right sentences of the reviews marked, and no change to any of the right 
 exact taps (`ContextTypingBench`): "have" is in the middle slot for every "should of" (3 of 3 tune, 4 of 4 test; 0.1.30
 none), "alot" becomes "a lot", and no right sentence is typed differently from 0.1.30.
 
-## Stronger correction for fast typing (after 0.1.33)
+## Catch slips when typing quickly (after 0.1.33)
 
-**Stronger correction for fast typing** (Settings, Typing, under *Use where you tap to correct words*; on by default,
-dimmed while *Auto-correct* is off) adds corrections only where the rules above make none, so it never takes one away and
-never changes a word those rules would have changed differently. Off, every word is corrected exactly as in 0.1.33:
-`StrongCorrectionOffGoldenTest` types 374 lines (30 sentences of each of six languages at n2 and at level x below, and 14
-hand-written sentences with exact taps) and compares them with what 0.1.33 typed (`app/src/test/resources/strong/strong_off_0133.txt`,
-recorded at tag v0.1.33).
+**Catch slips when typing quickly** (Settings, Typing, under *Use where you tap to correct words*; on by default,
+dimmed while *Auto-correct* or *Use where you tap* is off) adds corrections only where the rules above make none, so it never
+takes one away and never changes a word those rules would have changed differently. It works from where each letter was
+tapped, so it does nothing while *Use where you tap* is off (the switch keeps its own value). Off, every word is corrected
+exactly as in 0.1.33: `StrongCorrectionOffGoldenTest` types 374 lines (30 sentences of each of six languages at n2 and at
+level x below, and 14 hand-written sentences with exact taps) and compares them with what 0.1.33 typed
+(`app/src/test/resources/strong/strong_off_0133.txt`, recorded at tag v0.1.33).
+
+The priority is that a word typed right is never changed. Every correction it adds needs the dictionary's word pairs to know
+the correction after the word before it, and a slip needs the taps to show it.
 
 **What it adds** (`PredictionEngine.decideStrong`; every number is in `StrongCorrection`). Never for a word of another
-enabled language, a learned word, a word in capitals or mixed case, or a word that ends in an apostrophe.
+enabled language, a learned word, a word in capitals or mixed case, a word that ends in an apostrophe, a capitalised word
+(a name, mostly; also at the start of a sentence) or a one-letter word.
 
 * **A slip the taps show.** The best candidate changes letters only where the taps support it: every changed letter was
-  tapped near the key it becomes (spatial cost at most 0.5 each, about a third of a key from the shared edge), and no
-  letter only gains or loses an accent. Then the candidate needs a lead of 0.5 over the next one (instead of 1.0), may be
-  as rare as Zipf 2.5 (instead of 3.8) and may cost 1.6 times the edit budget. This is what fixes words with two or three
-  slipped letters, and rarer words ("malugnant" to "malignant").
-* **Two-letter words** ("js" to "is"): when the changed letters together cost at most 0.25 and the word is at least Zipf 4.5.
-* **Capitalised words.** 0.1.33 never corrects a capitalised word inside a sentence (a name, mostly; in German every noun).
-  Here it may, when exactly one letter changes, tapped within 0.35 of its key, into a word of Zipf 3.0 or more ("Gwrman"
-  to "German"). A name typed in the middle of its keys is left alone.
-* **One-letter words** ("O" or "U" for "I", "s" for "a"): a one-letter word of the language at least Zipf 6, tapped within
-  0.25 of its key, for a letter that is no word (or one at least 3 Zipf rarer). A capital inside a sentence is taken for an
-  initial ("Jesse L. Lasky") and only becomes a word that is itself written with a capital ("I"); chat shorthand such as "u"
-  stays while *Leave chat shorthand as you type it* is on (the default).
-* **A rare real word for a very frequent one** the taps support (both letters' costs as above): a typed word of Zipf 4.0 or
-  less, a correction at least 3 Zipf more frequent (so Zipf 7 for a word of 4) and at least 4.5.
-* **A missed space.** A word that is no word but two frequent words run together ("ofthe" to "of the"), each of Zipf 4 or
-  more, one of them Zipf 6 or more, that the dictionary's word pairs know as a pair, and that beats the best single word by
-  1 (log10, with the missing space costed as a missed letter). A letter of the bottom row tapped low, towards the space bar,
-  may be the space itself ("germanbunity" to "german unity"). An unknown compound of ordinary words ("dataset") and German
-  compounds (no known pair) stay as typed. The two words are learned one by one, never as one word with a space, and
-  backspace right after brings the typed letters back as for any correction.
+  tapped near the key it becomes (spatial cost at most 0.3 each), and no letter only gains or loses an accent. Then the
+  candidate needs a lead of 0.5 over the next one (instead of 1.0), may be as rare as Zipf 3.4 (instead of 3.8) and may cost
+  1.6 times the edit budget, and it must be a known pair after the word before it ("I think og the": "think of"). Never at
+  the start of a text, where there is no word before. A two-letter word ("js" to "is" after "it") needs the changed letters
+  to cost at most 0.25 together and a word of Zipf 4.5 or more.
+* **A rare real word for a very frequent one** the taps support (as above): a typed word of Zipf 4.0 or less, a correction
+  at least 3 Zipf more frequent (and at least 4.5) that is a known pair after the word before it, and never when the pairs
+  know the typed word after that word. "Friend or foe" stays: there is no "or for".
+* **A missed space**, only in English, French, Spanish, Italian and Portuguese, and only when no other enabled language is
+  outside that list (Hindi in Latin letters writes "hogaya" for "ho gaya" as one word; German writes participles such as
+  "nachkommendes" that are no "nachkommen des"; Slovenian "zatone" is no "zato ne"). A word that is no word but two frequent
+  words run together ("I think ofthe" to "of the"), each of Zipf 4 or more, one of them Zipf 6 or more, that the
+  dictionary's word pairs know as a pair, whose first word is a known pair after the word before it (so never at the start
+  of a text, and Spanish "disfrutaron muchas" typed with only English enabled is no "much as"), and that beats the best
+  single word by 1 (log10, with the missing space costed as a missed letter).
+  A letter of the bottom row tapped at least 0.35 of a key below where this user taps that key ("Learn how you type"'s
+  centre, or the key's centre before anything is learned) may be the space itself ("germanbunity" to "german unity"); a
+  habit of tapping low is no space. An unknown compound of ordinary words ("dataset") stays as typed. The two words are
+  learned one by one, never as one word with a space, and backspace right after brings the typed letters back as for any
+  correction.
 
 It stores nothing new: what is learned is what typing those words always taught, and the taps are the ones *Use where you
 tap* already holds for the word being typed.
 
+**The review of the first version.** The version first proposed (branch `autocorrect-noise` at `a82121f1`) also corrected
+capitalised words inside a sentence and one-letter words, put back missed spaces in every language, and corrected without
+the word pairs. A review found right words it changed: Hinglish "hogaya" to "ho gaya" (also on the English layout with
+Hinglish enabled), German participles ("nachkommendes" to "nachkommen des"), Slovenian "zatone" to "zato ne", "O negative"
+to "I negative", "the letter s" to "a", "J. S. Bach" to "A.", "press q" to "a", names ("Gita" to "Vita", "Dara" to "Data",
+"Uma" to "Una"), "friend or foe" to "for", "tor browser" to "for", "use npm" to "bpm", "the dojo" to "soho", Spanish "de von"
+to "de con". Those rules were removed or narrowed as above, and every one of those sentences is a test
+(`StrongCorrectionReviewTest`: typed on the key centres and again with each letter tapped 0.4 of a key towards the wrong
+word's letter, on must end as off; `StrongCorrectionTest` for the engine).
+
 **How the numbers were chosen.** On the tuning split only (300 Common Voice sentences per language,
 `prediction/src/test/resources/bench/tune_cv_<lang>.txt`, never the held-out text), with `NoiseBench`
 (`app/src/test/kotlin/io/github/namanwtf/kaon/bench/NoiseBench.kt`, `KAON_NOISE_SET=tune`, a grid file per run). Sum of the
-committed word error rate (%) over clean, n1, n2, n3 and x, and of the false corrections (right words changed, %), over
-English, German and French, then Spanish, Italian and Portuguese (the last three only from the fourth line on):
+committed word error rate (%) over clean, n1, n2, n3 and x, over English, German and French, then Spanish, Italian and
+Portuguese, and where right words were changed more often than off (corpus, level and how many more):
 
-| setting | WER sum en+de+fr | false corrections | WER sum es+it+pt | false corrections |
-|---|---|---|---|---|
-| off (0.1.33) | 135.81 | 1.68 | 112.84 | 1.22 |
-| first try: lead 0.7, Zipf 3.0, taps' support optional | 105.14 | 2.32 | | |
-| ... lead 0.5 / 0.9 | 101.78 / 108.54 | 2.55 / 1.94 | | |
-| only with the taps' support | 106.03 | 1.75 | | |
-| ... and one-letter words | 105.49 | 1.75 | 83.57 | 1.36 |
-| ... lead 0.5, Zipf 2.5 | 98.40 | 1.89 | | |
-| ... taps within 0.5 (names too) | 95.01 | 2.20 | 75.58 | 1.54 |
-| ... names within 0.35 and Zipf 3.0 | 98.58 | 1.93 | 77.78 | 1.43 |
-| ... and a real word up to Zipf 3.5 | 95.61 | 1.93 | 73.64 | 1.43 |
-| ... names with one letter changed | 99.35 | 1.86 | 75.90 | 1.34 |
-| **... and a real word up to Zipf 4.0 (chosen)** | **95.10** | **1.86** | **73.20** | **1.34** |
-| ... a real word up to 4.5 / 5.0 | 94.90 / 94.86 | 1.86 / 1.86 | 72.69 / 72.43 | 1.34 / 1.34 |
-| ... names with two letters changed | 91.94 | 1.93 | 71.21 | 1.34 |
-| ... words the taps do not support with 1.3 times the budget | 97.65 | 1.93 | 77.23 | 2.04 |
+| setting | WER sum en+de+fr | WER sum es+it+pt | more right words changed than off |
+|---|---|---|---|
+| off (0.1.33) | 136.08 | 113.11 | (it changes 60 of 64 963 right words) |
+| no names, no one-letter words, spaces only in the five languages | 108.45 | 85.09 | de n3 +2, fr n1 +2, es x +1, pt n1 +1 |
+| ... rarest correction Zipf 3.0 / 3.3 / 3.4 / 3.8 | 111.49 / 113.80 / 114.95 / 119.12 | 87.53 / 90.24 / 91.33 / 98.14 | z 3.4: de n3 +2, fr n1 +1, pt n1 +1 |
+| ... (Zipf 3.4) a real word only from 3 letters / no real words | 121.15 / 123.76 | 99.93 / 100.91 | the same |
+| ... no capitalised word at the start of a sentence | 115.94 | 92.17 | de n3 +1, fr n1 +1, pt n1 +1 |
+| ... and taps within 0.35 / 0.3 / 0.25 | 116.79 / 117.43 / 118.41 | 93.70 / 94.28 / 95.37 | pt n1 +1 / none / none |
+| ... (0.3) a real word of 3 letters or more only into a known pair | 118.97 | 94.62 | none |
+| ... every correction only into a known pair | 130.09 | 106.87 | none |
+| ... and taps within 0.5, or 0.4 with a lead of 0.3 | 129.90 / 130.02 | 106.75 / 106.73 | none |
+| **... (0.3) and a missed space only after a word its first word goes with (chosen)** | **131.10** | **107.48** | **none (en x -1)** |
 
-Names were held to one changed letter at a cost of 3 to 4 points of the WER sum: the false corrections the looser rule
-adds are names typed right ("Humpe" to "Humor", "Defoe" to "Error"), the complaint people make most about auto-correct.
-After the table, one bug was fixed: an accent put in or taken out counted as a change the taps supported ("dallé" to
-"dalle" in clean typing); it no longer does.
+The rows with taps within 0.3 change no more right words than off in these six languages, but the cross-language check
+below (words of a language that is not enabled, and languages the bench does not tune on) found more: without the word
+pairs, 1 to 6 more at n1 in 10 of the 30 sets (bg, is, lv, nb, sl +1; English typed with Spanish or Italian +1; French typed
+with English +3, German typed with English +6), all from a slip correction or a two-letter real word ("Je" to "He" in French
+typed on English, "ni" to "no" in Latvian, "duftet" to "dufter", "jadri" to "jadro", "sie" to "sir"). Asking every
+correction for a known pair removed all of them and kept about a third of the gain. Then the bench was found to skip a
+sentence whose word count the correction changed, so a right word split in two was never counted; counted now (the longest
+common run of words, typed and put in), it showed Spanish typed with English "muchas" becoming "much as" (+4), which the
+missed space's own word pair does not stop: the first word must also go with the word before it, so never at the start of a
+text. The rows above that line were counted before the fix; it changes no WER and, on the chosen setting, no count but en x.
+The bottom-row space: 0.2 and 0.35 of a key give the same numbers here (never trusting a low tap costs 0.6 and 0.4); 0.35
+was chosen to stay clear of the n3 thumb offset (0.21 of a key down).
 
 **Results (held-out bench text).** `NoiseBench` with `KAON_NOISE_SET=heldout`: the bench's held-out text (Kaon's English
 replay set and the Common Voice samples of `kaonBench`), each sentence typed once per level with the same seed for off and
 on. Levels: clean (every letter in the middle of its key), n1, n2, n3 ([BENCHMARK.md](BENCHMARK.md)) and x: n2 plus the slips a
 tap model does not make (per letter: 1 % left out, 1 % swapped with the next, 1 % an extra tap, 0.5 % a bottom-row letter
 typed as a space; per space: 1.5 % not registered, 1.5 % tapped high onto the letter above the space bar). Word error rate
-after auto-correct, off -> on (%); false corrections, right words changed, off -> on (count of right words in brackets):
+after auto-correct, off -> on (%); false corrections, right words changed, off -> on (count):
 
 | corpus | clean | n1 | n2 | n3 | x | false corrections (clean, n1, n2, n3, x) |
 |---|---|---|---|---|---|---|
-| en (Kaon text) | 0.00 -> 0.00 | 0.30 -> 0.26 | 6.69 -> 4.33 | 1.67 -> 1.03 | 14.92 -> 12.94 | 0 0 0 0 0 -> the same |
-| en (Common Voice) | 0.03 -> 0.03 | 0.83 -> 0.51 | 9.07 -> 5.26 | 2.26 -> 1.57 | 18.62 -> 15.39 | 1 1 0 1 0 -> the same |
-| de | 0.09 -> 0.09 | 2.74 -> 1.66 | 21.13 -> 12.85 | 5.81 -> 2.71 | 30.60 -> 23.14 | 3 3 0 1 2 -> 3 3 1 2 2 |
-| fr | 0.24 -> 0.24 | 1.68 -> 1.10 | 13.29 -> 8.45 | 3.35 -> 2.23 | 22.13 -> 17.10 | 8 5 2 7 3 -> the same |
-| es | 0.16 -> 0.16 | 1.44 -> 0.70 | 14.94 -> 6.88 | 3.58 -> 1.60 | 24.22 -> 17.82 | 5 4 2 5 1 -> 5 5 2 7 1 |
-| it | 0.07 -> 0.07 | 1.38 -> 0.69 | 13.49 -> 7.50 | 3.06 -> 1.58 | 23.92 -> 19.05 | 2 2 2 3 0 -> 2 2 4 4 2 |
-| pt | 0.08 -> 0.08 | 0.79 -> 0.43 | 9.68 -> 4.90 | 2.96 -> 1.26 | 17.91 -> 13.20 | 2 2 0 2 0 -> the same |
+| en (Kaon text) | 0.00 -> 0.00 | 0.30 -> 0.26 | 6.69 -> 6.39 | 1.67 -> 1.59 | 14.92 -> 14.36 | 0 0 0 0 0 -> the same |
+| en (Common Voice) | 0.03 -> 0.03 | 0.83 -> 0.83 | 9.07 -> 8.61 | 2.26 -> 2.20 | 18.62 -> 18.14 | 1 1 0 1 0 -> the same |
+| de | 0.09 -> 0.09 | 2.74 -> 2.68 | 21.13 -> 20.76 | 5.81 -> 5.81 | 30.60 -> 30.03 | 3 3 0 1 3 -> the same |
+| fr | 0.24 -> 0.24 | 1.68 -> 1.59 | 13.29 -> 12.16 | 3.35 -> 3.17 | 22.13 -> 21.10 | 8 5 2 7 4 -> the same |
+| es | 0.16 -> 0.16 | 1.44 -> 1.22 | 14.94 -> 13.86 | 3.58 -> 3.20 | 24.22 -> 23.23 | 5 4 2 5 3 -> the same |
+| it | 0.07 -> 0.07 | 1.38 -> 1.35 | 13.49 -> 13.06 | 3.06 -> 2.99 | 23.92 -> 23.49 | 2 2 2 3 1 -> the same |
+| pt | 0.08 -> 0.08 | 0.79 -> 0.75 | 9.68 -> 9.17 | 2.96 -> 2.49 | 17.91 -> 17.43 | 2 2 0 2 1 -> the same |
 
-Over all 35 lines the WER sum falls from 272.48 to 186.17 (en+de+fr 155.09 -> 110.53, es+it+pt 117.39 -> 75.64); the
-mistyped words fixed at n2 rise from 51 to 70 % (German) and from 69 to 82 % (Common Voice English). Clean typing is
-unchanged in every language. 10 more right words are changed, all in German, Spanish and Italian under noise, out of about
-63 000 right words typed under noise: words the dictionaries do not have, typed with a slip-like tap, that become the
-frequent word one key away ("notorische" to "motorische", "von" to "con" in a Spanish sentence, "argentati" to "argentato",
-"Puja" to "Puma"). English, French and Portuguese change no more right words than 0.1.33.
+Over all 35 lines the WER sum falls from 273.13 to 262.59 (en+de+fr 155.45 -> 150.04, es+it+pt 117.68 -> 112.55); the
+mistyped words fixed at n2 rise from 55 to 59 % (French, Spanish) and from 69 to 71 % (Common Voice English). No right
+word is changed that 0.1.33 left, in any language at any level (about 66 000 right words typed under noise, words split in
+two counted). The version first proposed fell to 186 with 10 more right words changed (counted before the split fix).
 
-What is left: real-word errors (a slip that spells another real word, 2.3 to 3.8 % of the words at n2: "sound" for
-"round") stay unless the typed word is rare; at level x, words split by a stray space ("o n") and two words joined by a
-tap that missed the space bar into a letter not on the bottom row stay as typed.
+**Cross-language check** (`KAON_NOISE_SET=cross`, clean and n1): the held-out text of 24 languages the bench does not tune
+on, each on its first layout, and text of one language typed with another's layout and dictionary ("en<es": Spanish
+sentences on English, whose words are all right and none English). Right words changed, off -> on:
+
+| text | right words at n1 | clean | n1 | WER at n1 (%) |
+|---|---|---|---|---|
+| ar | 1579 | 10 -> 10 | 9 -> 9 | 2.52 -> 2.46 |
+| bg | 2676 | 45 -> 45 | 45 -> 45 | 4.46 -> 4.46 |
+| ca | 2988 | 3 -> 3 | 4 -> 4 | 1.21 -> 1.17 |
+| cs | 2326 | 4 -> 4 | 3 -> 3 | 1.33 -> 1.33 |
+| da | 2545 | 16 -> 16 | 17 -> 17 | 3.25 -> 3.14 |
+| el | 840 | 1 -> 1 | 1 -> 1 | 0.47 -> 0.35 |
+| fi | 1968 | 21 -> 21 | 22 -> 22 | 3.80 -> 3.80 |
+| he | 823 | 5 -> 5 | 8 -> 8 | 2.25 -> 2.25 |
+| hi | 1999 | 14 -> 14 | 12 -> 12 | 1.84 -> 1.79 |
+| hu | 2257 | 9 -> 9 | 6 -> 6 | 3.75 -> 3.67 |
+| id | 1973 | 1 -> 1 | 1 -> 1 | 0.79 -> 0.79 |
+| is | 2703 | 9 -> 9 | 10 -> 10 | 3.23 -> 3.19 |
+| lt | 1983 | 8 -> 8 | 6 -> 6 | 1.88 -> 1.88 |
+| lv | 1889 | 11 -> 11 | 13 -> 13 | 1.95 -> 1.80 |
+| nb | 2716 | 4 -> 4 | 3 -> 3 | 2.56 -> 2.46 |
+| nl | 2748 | 1 -> 1 | 0 -> 0 | 1.33 -> 1.19 |
+| pl | 2327 | 1 -> 1 | 2 -> 2 | 1.29 -> 1.25 |
+| ro | 2131 | 2 -> 2 | 2 -> 2 | 1.32 -> 1.32 |
+| ru | 2525 | 8 -> 8 | 6 -> 6 | 1.99 -> 1.96 |
+| sk | 2389 | 16 -> 16 | 15 -> 15 | 2.34 -> 2.30 |
+| sl | 2394 | 12 -> 12 | 14 -> 14 | 1.62 -> 1.54 |
+| sv | 2291 | 1 -> 1 | 2 -> 2 | 2.69 -> 2.65 |
+| tr | 2200 | 11 -> 11 | 11 -> 11 | 5.13 -> 5.09 |
+| uk | 1951 | 7 -> 7 | 7 -> 7 | 3.72 -> 3.58 |
+| en<es | 3023 | 132 -> 132 | 131 -> 131 | 7.20 -> 7.20 |
+| en<fr | 3192 | 135 -> 135 | 135 -> 135 | 6.59 -> 6.59 |
+| en<de | 3196 | 344 -> 344 | 304 -> 304 | 12.85 -> 12.85 |
+| de<en | 3301 | 27 -> 27 | 22 -> 22 | 4.43 -> 4.43 |
+| es<en | 3367 | 32 -> 32 | 27 -> 27 | 3.29 -> 3.29 |
+| it<en | 3383 | 34 -> 34 | 27 -> 27 | 2.97 -> 2.97 |
+
+No more right words are changed in any of the 30 at either level; the word error rate falls a little in the 24 languages
+(n1 sum over all 30: 94.05 -> 92.75 %) and does not move in the six out-of-dictionary sets, where every correction would
+change a right word.
 
 **Cost.** The bar's question per key on the desktop JVM, same machine and run, off -> on (p50 / p95, µs, at n2): en Kaon text
-82 / 759 -> 80 / 748, en Common Voice 84 / 854 -> 85 / 854, de 111 / 989 -> 115 / 1000, fr 97 / 931 -> 98 / 936, es 150 /
-995 -> 154 / 997, it 145 / 899 -> 149 / 912, pt 114 / 1034 -> 119 / 1062. The extra work runs only for a word that 0.1.33
-would not correct, and is a few dictionary lookups (the missed space: two per split point); no table, model or download is
-added and nothing new is held in memory.
+79 / 735 -> 80 / 751, en Common Voice 85 / 864 -> 85 / 868, de 111 / 991 -> 111 / 998, fr 96 / 921 -> 99 / 951, es 146 /
+983 -> 145 / 985, it 141 / 903 -> 143 / 907, pt 113 / 1035 -> 114 / 1046. The
+extra work runs only for a word that 0.1.33 would not correct, and is a few dictionary lookups (the missed space: two per
+split point; the word pairs: one or two); no table, model or download is added and nothing new is held in memory.
 
 **Limits.** Simulated taps again: the gain is measured with a generic finger, and level x's rates are a guess, not
-measured from people. A capitalised word with two slips stays as typed. A word missing from the dictionaries and typed with
-a tap near another key can now become the frequent word one key away a little more often (the 10 words above); turning
-the setting off brings back 0.1.33's rules exactly. A real phone needs checking: fast two-thumb typing, names, and words of a
-second language that is not enabled.
+measured from people. The gain is small: the known-pair rule leaves a slip after a word whose pairs the dictionary does not
+hold, at the start of a text and in a capitalised word. Turning the setting off brings back 0.1.33's rules exactly. A real
+phone needs checking: fast two-thumb typing, names, and words of a second language that is not enabled.
 
 ## Outside the keyboard: Android's spell checker
 

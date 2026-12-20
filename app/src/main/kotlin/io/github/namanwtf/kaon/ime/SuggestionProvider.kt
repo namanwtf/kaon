@@ -71,7 +71,7 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  *   asked for is offered there ([io.github.namanwtf.kaon.prediction.ContextPairs]). False is 0.1.30
  * @property lightGrammar "Light grammar fixes" is on: on an English layout "alot" becomes "a lot" and "have" is offered for an
  *   "of" after "should" ([io.github.namanwtf.kaon.prediction.LightGrammar]). False is 0.1.30
- * @property strongCorrection "Stronger correction for fast typing" is on: the engine's [io.github.namanwtf.kaon.prediction.StrongCorrection]
+ * @property strongCorrection "Catch slips when typing quickly" is on: the engine's [io.github.namanwtf.kaon.prediction.StrongCorrection]
  *   rules (several slips judged by their taps, a missed space). False is 0.1.33
  */
 data class SuggestionRequest(

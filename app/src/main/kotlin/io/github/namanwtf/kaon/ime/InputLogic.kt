@@ -102,9 +102,9 @@ class InputLogic(
         var spatialCorrection = true
 
         /**
-         * "Stronger correction for fast typing" (`KaonPrefs.Keys.STRONG_CORRECTION`): a word typed with several slips, a missed
-         * space and the like are corrected from where the letters were tapped ([SuggestionRequest.strongCorrection]). Off gives
-         * the behaviour of 0.1.33.
+         * "Catch slips when typing quickly" (`KaonPrefs.Keys.STRONG_CORRECTION`): a word typed with several slips, a missed
+         * space and the like are corrected from where the letters were tapped ([SuggestionRequest.strongCorrection]); it acts
+         * only while [spatialCorrection] is on too. Off gives the behaviour of 0.1.33.
          */
         var strongCorrection = false
 
@@ -973,12 +973,15 @@ class InputLogic(
         provider.onWordCommitted("lot", a, languageId)
     }
 
+    /** "Catch slips when typing quickly" works from where the letters were tapped: off while *Use where you tap* is off. */
+    private fun strongCorrection(): Boolean = config.strongCorrection && config.spatialCorrection
+
     /**
-     * True if [out] is two words that "Stronger correction for fast typing" put in for [typed]: the space was missed ("ofthe") or
+     * True if [out] is two words that "Catch slips when typing quickly" put in for [typed]: the space was missed ("ofthe") or
      * landed on a letter of the bottom row ("germanbunity").
      */
     private fun isSplit(typed: String, out: String): Boolean {
-        if (!config.strongCorrection || typed.indexOf(' ') >= 0) return false
+        if (!strongCorrection() || typed.indexOf(' ') >= 0) return false
         val at = out.indexOf(' ')
         if (at <= 0 || at != out.lastIndexOf(' ') || at == out.length - 1) return false
         val joined = out.substring(0, at) + out.substring(at + 1)
@@ -2275,7 +2278,7 @@ class InputLogic(
             capitaliseSentenceStart = config.autoCapitalise && smartText && profile.inputType and SENTENCE_CAPS != 0,
             taps = if (config.spatialCorrection && typed.isNotEmpty()) wordTaps?.evidence else null,
             spatial = config.spatialCorrection && wordTaps != null,
-            strongCorrection = config.strongCorrection,
+            strongCorrection = strongCorrection(),
             shorthand = config.chatShorthand,
             learnCorrections = ownCorrections,
             mixLanguages = config.mixLanguages,

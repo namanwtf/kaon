@@ -11,14 +11,15 @@ import java.util.Random
 import kotlin.test.Test
 
 /**
- * Auto-correct under heavy typing noise, off ("Stronger correction for fast typing" off, exactly 0.1.33) against on, per language
- * and noise level, with the false corrections counted as carefully as the fixes (docs/AUTOCORRECT.md, "Stronger correction for
- * fast typing"). Measurement only; skipped unless KAON_NOISE_BENCH names an output directory:
+ * Auto-correct under heavy typing noise, off ("Catch slips when typing quickly" off, exactly 0.1.33) against on, per language
+ * and noise level, with the false corrections counted as carefully as the fixes (docs/AUTOCORRECT.md, "Catch slips when typing
+ * quickly"). Measurement only; skipped unless KAON_NOISE_BENCH names an output directory:
  *
  *     KAON_NOISE_BENCH=out KAON_NOISE_SET=tune ./gradlew :app:testDebugUnitTest --tests 'io.github.namanwtf.kaon.bench.NoiseBench'
  *
- * KAON_NOISE_SET: `tune` (the tuning split, used to choose every parameter) or `heldout` (the bench's held-out text, measured
- * only). KAON_NOISE_LANGS (en,de,fr,es,it,pt), KAON_NOISE_MODES (off,on), KAON_NOISE_LEVELS (clean,n1,n2,n3,x),
+ * KAON_NOISE_SET: `tune` (the tuning split, used to choose every parameter), `heldout` (the bench's held-out text, measured
+ * only) or `cross` (KAON_NOISE_LANGS then names held-out texts of any language, typed on its first layout, or "en<es": Spanish
+ * text typed with the English layout and dictionary, whose words are all right and none English). KAON_NOISE_LANGS (en,de,fr,es,it,pt), KAON_NOISE_MODES (off,on), KAON_NOISE_LEVELS (clean,n1,n2,n3,x),
  * KAON_NOISE_LIMIT (sentences per corpus, 0 = all), KAON_NOISE_EXAMPLES (words printed per kind of miss), KAON_NOISE_GRID (a
  * file of `name key=value ...` lines: each is an "on" mode with those [PredictionConfig] values, see [configFrom]).
  *
@@ -99,9 +100,6 @@ class NoiseBench {
         return PredictionConfig(strong = b.copy(
             slipMinZipf = p["minzipf"] ?: b.slipMinZipf,
             margin = p["margin"] ?: b.margin,
-            nameTapMax = p["nametapmax"] ?: b.nameTapMax,
-            nameMaxChanges = p["namechanges"]?.toInt() ?: b.nameMaxChanges,
-            nameMinZipf = p["nameminzipf"] ?: b.nameMinZipf,
             budgetScale = p["budget"] ?: b.budgetScale,
             tapMax = p["tapmax"] ?: b.tapMax,
             shortSure = p["shortsure"] ?: b.shortSure,
@@ -110,6 +108,9 @@ class NoiseBench {
             spaceMinZipf = p["spacezipf"] ?: b.spaceMinZipf,
             spaceCommonZipf = p["spacecommon"] ?: b.spaceCommonZipf,
             spaceMargin = p["spacemargin"] ?: b.spaceMargin,
+            spaceLow = p["spacelow"] ?: b.spaceLow,
+            needsPair = p["pair"]?.let { it > 0f } ?: b.needsPair,
+            spaceNeedsPrevious = p["spaceprev"]?.let { it > 0f } ?: b.spaceNeedsPrevious,
         ))
     }
 
@@ -117,6 +118,19 @@ class NoiseBench {
         val layouts = mapOf("en" to "en_qwerty", "de" to "de_qwertz", "fr" to "fr_azerty", "es" to "es_qwerty", "it" to "it_qwerty", "pt" to "pt_qwerty")
         val locales = mapOf("en" to "en-US", "de" to "de-DE", "fr" to "fr-FR", "es" to "es-ES", "it" to "it-IT", "pt" to "pt-PT")
         val out = ArrayList<BenchCorpus>()
+        if (set == "cross") {
+            // other languages' held-out text on their own layouts ("ca"), and one language's text typed with another's layout and
+            // dictionary ("en<es": Spanish words are no English words), to count what changes words that are right
+            fun layoutOf(l: String) = layouts[l] ?: File("src/main/assets/layouts").list()!!.filter { it.startsWith("${l}_") && it.endsWith(".layout") }
+                .minOrNull()?.removeSuffix(".layout")
+            for (id in langs) {
+                val typedOn = id.substringBefore('<')
+                val text = id.substringAfter('<')
+                val layout = layoutOf(typedOn) ?: continue
+                out += BenchCorpus(id, layout, locales[typedOn] ?: typedOn, "$text text on $layout", BenchText.lines("bench/cv_$text.txt"))
+            }
+            return out
+        }
         for (l in langs) {
             val layout = layouts[l] ?: continue
             if (set == "tune") {
@@ -183,6 +197,20 @@ class NoiseBench {
                 r.typedWrongWords += wordDistance(want, got)
                 r.committedWrongWords += wordDistance(want, outW)
                 show("unaligned", "[$s] typed [$typed] -> [${f.text}]")
+                // a word typed right that the output no longer has (a missed space put back inside it, "muchas" -> "much as")
+                // is a right word changed too: matched by the longest common subsequence of the words, typed and put in
+                val typedOk = matched(want, got)
+                val outOk = matched(want, outW)
+                for (j in want.indices) if (typedOk[j]) {
+                    r.typedRight++
+                    val oov = !dict.contains(want[j].lowercase(dict.locale))
+                    if (oov) r.oovRight++
+                    if (!outOk[j]) {
+                        r.broken++
+                        if (oov) r.oovBroken++
+                        show("broken", "${want[j]} -> (unaligned)  in [$s] -> [${f.text}]")
+                    }
+                }
                 continue
             }
             r.aligned++
@@ -222,6 +250,25 @@ class NoiseBench {
     }
 
     private fun out(words: List<String>, j: Int) = words[j]
+
+    /** Which words of [a] a longest common subsequence with [b] keeps (case aside). */
+    private fun matched(a: List<String>, b: List<String>): BooleanArray {
+        val l = Array(a.size + 1) { IntArray(b.size + 1) }
+        for (i in a.indices.reversed()) for (j in b.indices.reversed()) {
+            l[i][j] = if (BenchText.same(a[i], b[j])) l[i + 1][j + 1] + 1 else maxOf(l[i + 1][j], l[i][j + 1])
+        }
+        val out = BooleanArray(a.size)
+        var i = 0
+        var j = 0
+        while (i < a.size && j < b.size) {
+            when {
+                BenchText.same(a[i], b[j]) -> { out[i] = true; i++; j++ }
+                l[i + 1][j] >= l[i][j + 1] -> i++
+                else -> j++
+            }
+        }
+        return out
+    }
 
     /** Word-level edit distance, case aside. */
     private fun wordDistance(a: List<String>, b: List<String>): Int {

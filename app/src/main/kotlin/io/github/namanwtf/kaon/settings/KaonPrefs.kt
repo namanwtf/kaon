@@ -112,10 +112,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SPATIAL_CORRECTION = "spatial_correction"
 
         /**
-         * Boolean (after 0.1.33). "Stronger correction for fast typing": a word with several slipped letters is judged by where
-         * each letter was tapped, a missed space between two words ("ofthe", "ofvthe") is put back, and a correction is made
-         * only when the touches and the words together are sure enough (docs/AUTOCORRECT.md, "Stronger correction for fast
-         * typing"). On by default; off corrects exactly as 0.1.33.
+         * Boolean (after 0.1.33). "Catch slips when typing quickly": a word with several slipped letters is corrected when
+         * where each letter was tapped shows the slips and the correction is a known pair after the word before it, and in
+         * English, French, Spanish, Italian and Portuguese a missed space between two words ("ofthe", "ofvthe") is put back
+         * (docs/AUTOCORRECT.md, "Catch slips when typing quickly"). It acts only while [SPATIAL_CORRECTION] is on. On by
+         * default; off corrects exactly as 0.1.33.
          */
         const val STRONG_CORRECTION = "strong_correction"
 
@@ -617,7 +618,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          * language and noise level, stay level (held-out 1.32 -> 1.28 %), a few rise by up to 0.11 point (docs/AUTOCORRECT.md).
          */
         const val SPATIAL_CORRECTION = true
-        /** On: fixes more of the slips of fast typing at no more false corrections (off is 0.1.33; docs/AUTOCORRECT.md). */
+        /**
+         * On: fixes more of the slips of fast typing (held-out bench, WER sum 273.1 -> 262.6) and, as measured in
+         * docs/AUTOCORRECT.md, changes no right word that 0.1.33 leaves (off is 0.1.33).
+         */
         const val STRONG_CORRECTION = true
         const val SUGGESTIONS = true
         const val DOUBLE_SPACE_PERIOD = true
@@ -1068,7 +1072,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(Keys.SPATIAL_CORRECTION, Defaults.SPATIAL_CORRECTION)
         set(v) = put(Keys.SPATIAL_CORRECTION, v)
 
-    /** "Stronger correction for fast typing" ([Keys.STRONG_CORRECTION]). */
+    /** "Catch slips when typing quickly" ([Keys.STRONG_CORRECTION]). */
     var strongCorrection: Boolean
         get() = prefs.getBoolean(Keys.STRONG_CORRECTION, Defaults.STRONG_CORRECTION)
         set(v) = put(Keys.STRONG_CORRECTION, v)

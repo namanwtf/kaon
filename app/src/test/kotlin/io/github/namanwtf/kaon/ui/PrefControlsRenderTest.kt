@@ -523,7 +523,7 @@ class PrefControlsRenderTest {
         assertTrue(its.top >= swiped.bottom - 1f && its.top - swiped.bottom < swiped.height, "under the swiped words' switch: $swiped, $its")
     }
 
-    /** "Stronger correction for fast typing": under "Use where you tap", on at first, dimmed while auto-correct is off. */
+    /** "Catch slips when typing quickly": under "Use where you tap", on at first, dimmed while auto-correct or "Use where you tap" is off. */
     @Test
     fun theStrongCorrectionSwitchIsUnderWhereYouTap() {
         assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.STRONG_CORRECTION && it.route == Route.TYPING })
@@ -550,6 +550,14 @@ class PrefControlsRenderTest {
         rule.waitForIdle()
         rule.onNode(strong).assertIsNotEnabled()
         prefs.autoCorrect = true
+        rule.waitForIdle()
+        rule.onNode(strong).assertIsEnabled().assertIsOn()
+        // and while "Use where you tap" is off: it works from where the letters were tapped
+        prefs.spatialCorrection = false
+        rule.waitForIdle()
+        rule.onNode(strong).assertIsNotEnabled()
+        assertEquals(true, prefs.strongCorrection, "the choice itself is kept")
+        prefs.spatialCorrection = true
         rule.waitForIdle()
         rule.onNode(strong).assertIsEnabled().assertIsOn()
     }

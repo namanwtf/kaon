@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ui
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ui.state.Route
 import io.github.namanwtf.kaon.ui.state.SearchIndexSource
 import io.github.namanwtf.kaon.ui.state.SearchItem
@@ -202,11 +203,39 @@ class SettingsSearchScenarioTest {
 
     @Test
     fun fastTypingFindsTheStrongCorrectionSwitch() {
-        for (q in listOf("stronger correction", "fast typing", "missed space", "words run together", "several typos")) {
+        for (q in listOf("stronger correction", "fast typing", "missed space", "words run together", "several typos", "catch slips")) {
             assertEquals("typing.strong_correct", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
         }
         // the words that found where you tap before still find it first
         assertEquals("typing.spatial_correct", index().search("where you tap").firstOrNull()?.item?.id, titles("where you tap").toString())
+    }
+
+    /**
+     * "Catch slips when typing quickly" takes no first place it did not ask for: every word of its title, summary and
+     * synonyms, and the searches that found the correction settings before it, still find first what they found before it
+     * existed; it is still among the results for "correction".
+     */
+    @Test
+    fun theStrongCorrectionSwitchTakesNoOneElsesFirstPlace() {
+        val before = SearchIndexSource.buildIndex(
+            SettingsRegistry.entries.filter { it.id != "typing.strong_correct" }, { context.getString(it) },
+            io.github.namanwtf.kaon.ui.state.SearchEnv(35, true, context), emptyList(),
+        )
+        val now = index()
+        val own = setOf("stronger correction", "fast typing", "typing fast", "missed space", "words run together", "several typos", "joined words", "aggressive autocorrect", "stronger autocorrect", "catch slips", "slips", "fast", "type fast", "quickly", "typing quickly", "stronger", "slipped", "missed")
+        val texts = listOf(R.string.ui_strong_correct, R.string.ui_strong_correct_summary, R.string.ui_kw_strong_correct).map { context.getString(it) }
+        val words = texts.flatMap { t -> t.lowercase().split(Regex("[^\\p{L}0-9]+")).filter { it.length > 1 } } +
+            texts.last().split(',').map { it.trim().lowercase() } +
+            listOf("sloppy typing", "correction", "autocorrect", "auto correct", "typos", "typo", "space bar", "spelling", "fat fingers", "wrong key", "space", "tap", "fix", "more", "fits", "works", "french", "english", "spanish", "italian", "portuguese")
+        val moved = ArrayList<String>()
+        for (q in words.distinct()) {
+            if (q in own) continue
+            val was = before.search(q).firstOrNull()?.item?.id ?: continue
+            val got = now.search(q).firstOrNull()?.item?.id
+            if (was != got) moved += "$q: $was -> $got"
+        }
+        assertEquals(emptyList(), moved)
+        assertTrue(now.search("correction").any { it.item.id == "typing.strong_correct" }, titles("correction").toString())
     }
 
     @Test
