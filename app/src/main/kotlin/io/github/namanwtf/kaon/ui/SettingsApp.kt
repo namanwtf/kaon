@@ -256,7 +256,9 @@ fun SettingsApp(
                     Route.THEMES -> ThemesScreen(model) { nav = nav.pop() }
                     Route.LANGUAGES -> LanguagesScreen(
                         model, remember(languagePacks) { languagePacks() }, packRequest = packRequest, onPackRequestShown = onPackRequestShown,
+                        onOpenCustomLayouts = { nav = nav.push(Route.CUSTOM_LAYOUTS) },
                     ) { nav = nav.pop() }
+                    Route.CUSTOM_LAYOUTS -> io.github.namanwtf.kaon.ui.screens.CustomLayoutsScreen(model) { nav = nav.pop() }
                     Route.VOICE -> VoiceScreen(
                         model = model,
                         state = voiceState,

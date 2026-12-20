@@ -113,6 +113,7 @@ class PrefControlsRenderTest {
                 Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}, {})
                 Route.ABOUT -> AboutScreen("1", {}, {}, {}) {}
                 Route.TRANSLATION -> io.github.namanwtf.kaon.ui.screens.TranslationScreen(model, io.github.namanwtf.kaon.ui.state.NoTranslation) {}
+                Route.CUSTOM_LAYOUTS -> io.github.namanwtf.kaon.ui.screens.CustomLayoutsScreen(model) {}
                 else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")
             }
         }
@@ -151,7 +152,7 @@ class PrefControlsRenderTest {
             val sliders = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo)).fetchSemanticsNodes()
                 .mapNotNull { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.firstOrNull() }
             for (name in switches + sliders) if (name !in known) unregistered += "$route: '$name'"
-            assertTrue(switches.size + sliders.size > 0 || route == Route.ABOUT || route == Route.PRIVACY, "$route: found no switch or slider, so the check proves nothing")
+            assertTrue(switches.size + sliders.size > 0 || route == Route.ABOUT || route == Route.PRIVACY || route == Route.CUSTOM_LAYOUTS, "$route: found no switch or slider, so the check proves nothing")
         }
         assertTrue(unregistered.isEmpty(), "rows on a screen with no line in SettingsRegistry (they cannot be found by search): $unregistered")
     }

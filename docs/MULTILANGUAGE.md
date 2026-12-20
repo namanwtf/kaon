@@ -825,3 +825,106 @@ notices of the dictionaries and the emoji names and prints the `gh release creat
 back against the pins. The tag is the catalog's `release` line; a pin that changes needs a new tag and its manifest (CI's
 `downloads.py check`, docs/UPDATES.md). Until the release exists (and `language-packs-1` neither, for a file it carries), Download
 says language downloads are not available yet and the language is not added.
+
+## Your own layouts
+
+Status: built. Settings > Languages and layouts > **Your own layouts** (`ui/screens/CustomLayoutsScreen.kt`, the model in
+`keyboard/custom/`). No setting: nothing changes until the user saves a layout, and the layouts that come with Kaon are never
+changed. With no layout of their own a user's keyboard is exactly that of 0.1.33: the layout source is the APK's assets plus a
+folder that does not exist (`UserLayoutSourceTest.withNoCustomLayoutTheLayoutsAreExactlyTheBuiltInOnes` compares every
+language, field kind and number row with the assets alone), and every built-in id is its own base.
+
+**What can be edited.** A new layout is a copy of any built-in language layout (its *base*). In the editor the user changes a
+key's character, its character with shift (InScript keeps a second letter there), its long-press characters (a top-row digit
+written first stays the key's corner hint), its width and its place in the row; adds and removes character keys and gaps in a
+row; adds a row (above the space bar's) or removes one that has no special key; adds or removes a number row (a row of the
+base's digits on top; the digits leave the long press of the keys below, as with Kaon's own Number row setting, which then
+adds no second one); and renames it. The special keys (shift, delete, enter, space, globe, comma, full stop, symbols) stay:
+they can be moved and resized, not removed. A live preview at the top is the real keyboard view with the user's theme and key
+size; a tap on one of its keys selects that key for editing.
+
+**What it keeps from its base.** Its id is `<base>_custom<N>` (`CustomLayoutIds`: "en_qwerty_custom1", N from 1 to 99), and
+everything that reads a language from a layout id reads its first part: the dictionary, suggestions and auto-correct, the
+typed-in-several-languages mix, next words, learned words (shared with the base's language), emoji names, the casing locale,
+spell checking, voice typing's language and transliteration (a copy of "Hindi (Latin → देवनागरी)" still writes Devanagari).
+The rules that name whole ids ask for the base (`CustomLayoutIds.baseOf`): no automatic capital on InScript and Georgian, the
+joiners of the languages added after 0.1.30, the language pack a base needs, its notice and the Languages page's download
+gate (`LanguagePackCatalog.packOf` reads the base), and the system's keyboard subtype
+(a custom layout is announced as its base's subtype, and that subtype's answer does not switch it back to the base). The
+locale, script, writing direction, digits and "ABC" label are the base's; a file cannot set them. The space bar names the
+base's language always, whatever the user calls the layout; when another enabled layout is of the same language, the user's
+own name is the small second part ("English · My English"), as for built-in layouts. The space bar setting that shows the
+full layout name shows the user's own name.
+
+**What follows its own keys.** Swipe typing reads the key rectangles of the layout on screen (`LetterKeyGeometry`, published by
+the keyboard view), so it uses the edited geometry: a moved, added or wider letter is where the finger goes
+(`CustomLayoutKeyboardTest.swipeTypingGetsTheKeysOfTheCustomLayout`). The same holds for the spatial auto-correct and the
+learned touch model (`TouchKeys`, per layout id), and for the spell checker's "keys next to each other", which reads the layout
+in use, and reads it again after a layout is saved or deleted (`SpellResources`, on `CustomLayoutStore.version`). A letter that is not in the base's language (a "ŋ" added to English) types, but the dictionary has no word with it:
+suggestions stay those of the base language. Swipe typing needs at least 10 single-letter keys (as before).
+
+**Rules** (`LayoutRules`, checked on every edit; Save stays off while one fails, and a stored file that fails one is not used):
+a name of 1 to 40 characters; 1 to 6 rows, none empty; at most 14 keys per row and 80 in all; a row at most 16 key widths wide,
+and the space bar's row at least 2; a character key 0.5 to 3 wide, a special key 0.5 to 8, a gap 0.1 to 3 (widths are plain
+decimals such as `1.5`); a character key types one character with at most 4 combining marks; at most 24 long-press entries of
+up to 8 characters each; at least one letter, no letter twice (compared after Unicode NFC, so an accent typed as one code point
+or as letter plus mark is the same letter, and in lower case); space, delete, enter
+and symbols always, shift and the globe where the base has them, no special key twice. Allowed characters: letters, marks,
+digits, punctuation and symbols, and the zero-width joiner and non-joiner; never control or format characters (a direction
+override), white space, private-use, unassigned or lone surrogate code points, nor characters that show nothing (the Hangul
+fillers U+115F, U+1160, U+3164 and U+FFA0, the blank Braille pattern U+2800, the grapheme joiner U+034F, variation selectors
+and the like). The editor writes what is typed in NFC. At most 20 layouts are kept. In split mode the space row is clamped so
+no key gets a negative width (`SplitLayouts.fitted`).
+
+**The file.** Each layout is one small UTF-8 text file (`LayoutFile`), kept in `files/layouts/<id>.layout` (credential-encrypted
+storage, like everything else the user makes), and the same text is what Share sends and Save to a file writes (`.txt`):
+
+```
+# Kaon keyboard layout (format: docs/MULTILANGUAGE.md, "Your own layouts")
+kaon-layout: 1
+name: My English
+base: en_qwerty
+---
+q[1] w[2] e[3éèêëē] r[4] t[5] y[6ýÿ] u[7ùúûüū] i[8ìíîïī] o[9óòôöõœø] p[0]
+{gap:0.5} a[àáâäæãåā] s[ßśš] d f g h j k l[ł] {gap:0.5}
+{shift}*1.5 z[žźż] x c[çćč] v b n[ñń] m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}
+```
+
+The headers are exactly `kaon-layout` (the format version, 1), `name` and `base` (a built-in language layout of this version).
+The rows use the key syntax of `assets/layouts/*.layout` (see `LayoutParser`): `x` a character key, `x^X` with its shifted
+character, `x[abc]` with long-press characters (`{.com}` for an entry of several characters), `*1.5` a width, `\` before
+`{ } [ ] * ^ \ #` to make them keys, `{gap:0.5}` empty space, and the special keys `{shift}` `{delete}` `{enter}` `{space}`
+`{lang}` `{comma}` `{period}` (`{comma:،}` for another character) and `{layer:symbols}`. Lines starting with `#` are comments.
+
+**Import is strict** (`LayoutFile.read`): only a file the user picks with the system's file picker, read off the main thread;
+at most 16 KB (the rest of a longer one is not read), valid UTF-8, no control character but tab and line ends, at most 64
+lines of at most 2000 characters, only the three headers once each, a known base, at most 6 rows of at most 28 tokens, and only
+the keys listed above (no `{text:...}` key, no other page, no `kind`, `locale`, `dir` or `digits` header). Anything else refuses
+the whole file with one of three messages: not a Kaon layout, made by a newer Kaon (a newer format
+or an unknown base), or the number of the first line that cannot be read. A file that reads opens in the editor, where the rules apply before it can be saved. Nothing
+in a file is ever run: it becomes key labels and the characters keys type. Export is the user's tap only: Share hands the text
+to the app the user picks from the system's share sheet, Save to a file writes where they pick; nothing is sent otherwise.
+
+**Before the first unlock after a restart** the folder cannot be read (`AppStorage`), as with every other thing the user made:
+a custom layout in use reads as its base layout under its own id (`UserLayoutSource`), so the lock screen types the base
+layout in the same language, and opens nothing of the credential-encrypted storage (`CustomLayoutKeyboardTest`). Once the phone
+is unlocked the keyboard is built again in full, with the custom layout. The copy of the layout settings kept for before the
+unlock (`BeforeUnlock`) holds only the ids, as before; the layouts themselves are never copied there.
+
+**Deleting** a layout puts its base where it was in the languages in use (or simply removes it when the base is in use too) and
+opens the base if it was open (`CustomLayoutIds.afterDelete`). A custom id that is still named somewhere (the language
+remembered for an app, a settings file from another phone) reads as its base layout; a settings file restores a custom id only
+on a phone that has that layout. A deleted layout's number is not given to a new layout of the same base until all 99 are
+used (an empty `<id>.deleted` marker stays in the folder), so a language remembered for an app never opens another layout.
+
+**Changes reach the keyboard** at once: the store tells the keyboard (`CustomLayoutStore.listeners`), which reads its layouts
+again (`LayoutRepository.invalidate`) and redraws; a keyboard that was not running reads them when the next field starts
+(`CustomLayoutStore.version`). Files are read only when a layout is opened or listed (at most 16 KB each); nothing runs in the
+background, and nothing is held in memory beyond the parsed layout the keyboard shows anyway.
+
+Limits: a custom layout is not in the settings file (it is a file of its own: share it or save it), and the system's keyboard
+picker lists the base language for it. Tests: `CustomLayoutModelTest` (ids, the key syntax on every shipped layout, edits,
+number row, every rule), `LayoutFileTest` (the format and every import limit), `UserLayoutSourceTest` (off is exact, fallbacks,
+store), `CustomLayoutKeyboardTest` (swipe geometry, the service, edit and delete, before the unlock), `CustomLayoutsScreenTest`
+(registration, search, Languages, the editor refusing a broken layout).

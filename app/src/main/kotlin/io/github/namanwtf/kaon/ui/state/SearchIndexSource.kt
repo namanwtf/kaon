@@ -1,8 +1,6 @@
 package io.github.namanwtf.kaon.ui.state
 
 import android.content.Context
-import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
-import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,7 +22,7 @@ class SearchIndexSource(private val build: () -> SettingsIndex) {
         fun forContext(context: Context, voiceAvailable: Boolean): SearchIndexSource {
             val app = context.applicationContext
             return SearchIndexSource {
-                val layouts = runCatching { LayoutRepository(AssetLayoutSource(app.assets)).languages() }.getOrDefault(emptyList())
+                val layouts = runCatching { io.github.namanwtf.kaon.keyboard.custom.UserLayouts.repository(app).languages() }.getOrDefault(emptyList())
                 buildIndex(SettingsRegistry.entries, { app.getString(it) }, SearchEnv(android.os.Build.VERSION.SDK_INT, voiceAvailable, app), layouts)
             }
         }

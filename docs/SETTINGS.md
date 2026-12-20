@@ -420,6 +420,18 @@ The message says how many settings were restored and how many entries of the fil
   migrate (`PreferenceCompatibilityTest`, map `voice0132`). Tested by `StopButtonTest`, `VoiceWhileDictatingServiceTest`,
   `DictationControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
 
+## Your own layouts (no setting)
+
+Settings, Languages, **Your own layouts** (`Route.CUSTOM_LAYOUTS`, `ui/screens/CustomLayoutsScreen.kt`): the layout editor,
+docs/MULTILANGUAGE.md, "Your own layouts". It adds **no preference**: the layouts are files in `files/layouts/`, so there is no
+default to turn off and with no layout of the user's own the keyboard is that of 0.1.33. A saved layout is listed among the
+languages (its id `<base>_custom<N>` goes into `enabled_layouts` and `current_layout` like any layout's, and into the copy kept
+for before the first unlock, where it reads as its base). Registry lines: the page `page.custom_layouts` and the actions
+`layouteditor.new` and `layouteditor.import` (`registry/LayoutEditorEntries.kt`; the page's synonyms, which cover both
+actions, in `strings_search_layout_editor.xml`); Languages links to the page. The settings file carries a custom layout's id but not the
+layout: a restore keeps the id only on a phone that has that layout (the known layouts are the built-in ones and the user's
+own). Tests: `CustomLayoutsScreenTest`, `PrefControlsRenderTest`, `SettingsRegistryTest`, `SettingsIndexTest`.
+
 ## Downloads (no setting)
 
 The language packs, the translation engine and the What's downloaded list (docs/MULTILANGUAGE.md, "Language packs";

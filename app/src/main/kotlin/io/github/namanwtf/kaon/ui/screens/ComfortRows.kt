@@ -29,8 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.AppLanguages
-import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
-import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.LightMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.settings.SettingsBackup
@@ -200,7 +198,8 @@ fun SettingsBackupSection() {
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val text = readChecked(uri) ?: return@runCatching null
-                val layouts = LayoutRepository(AssetLayoutSource(context.assets)).languages().map { it.first }.toSet()
+                // the user's own layouts on this phone count as known: a settings file that uses one keeps it
+                val layouts = io.github.namanwtf.kaon.keyboard.custom.UserLayouts.repository(context).languages().map { it.first }.toSet()
                 SettingsBackup.restore(text, prefs, layouts).also { AppLanguages.forgetIfOff(context) }
             }.getOrNull()
         }

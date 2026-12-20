@@ -424,11 +424,14 @@ object SplitLayouts {
         return id
     }
 
-    /** [keys] as they are if they fit in [room] key widths, else all narrowed by the same factor to fit. */
+    /**
+     * [keys] as they are if they fit in [room] key widths, else all narrowed by the same factor to fit (never below nothing: a
+     * row narrower than two keys, which only a layout of the user's own could be, leaves no room rather than less).
+     */
     private fun fitted(keys: List<KeyDef>, room: Float): List<KeyDef> {
         val total = keys.sumOf { it.weight.toDouble() }.toFloat()
         if (total <= room + EPS || total <= 0f) return keys
-        val scale = room / total
+        val scale = room.coerceAtLeast(0f) / total
         return keys.map { if (it.type == KeyType.GAP) KeyDef.gap(it.weight * scale) else it.copy(weight = it.weight * scale) }
     }
 }

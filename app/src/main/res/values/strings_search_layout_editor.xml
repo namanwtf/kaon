@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the layout editor entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">layout editor, edit layout, custom layout, my layout, own layout, customise keys, customize keys, change keys, remap keys, key mapping, long press characters, accents, number row, keyboard layout, create layout, make layout, copy layout, import layout, load layout, layout file, shared layout, export layout, share layout</string>
+</resources>

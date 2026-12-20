@@ -254,7 +254,7 @@ class LanguagePacksController(
                 states[id] = if (result is PackState.Failed && result.error.kind == ErrorKind.CANCELLED) PackState.Missing else result
                 publish()
                 // only now, with every file it needs on the phone and verified, is the layout added
-                if (came && thenAdd != null && thenAdd in pack.layouts) runCatching { addLayout(thenAdd) }
+                if (came && thenAdd != null && io.github.namanwtf.kaon.keyboard.custom.CustomLayoutIds.baseOf(thenAdd) in pack.layouts) runCatching { addLayout(thenAdd) }
             }
         }
     }

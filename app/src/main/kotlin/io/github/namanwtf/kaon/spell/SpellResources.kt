@@ -6,7 +6,6 @@ import android.os.Looper
 import io.github.namanwtf.kaon.directboot.AppStorage
 import io.github.namanwtf.kaon.ime.KaonPrediction
 import io.github.namanwtf.kaon.ime.KdicDictionaries
-import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.KeyboardLayout
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
@@ -90,6 +89,9 @@ class SpellResources internal constructor(
     private val built = LinkedHashMap<SpellLanguages.Plan, Built>(4, 0.75f, true)
 
     private val keys = HashMap<String, KeyNeighbours>()
+
+    /** The [io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore.version] [keys] were made at: a saved edit makes them again. */
+    private var keysVersion = io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore.version
 
     private var sessions = 0
 
@@ -188,6 +190,13 @@ class SpellResources internal constructor(
     private fun neighboursFor(language: String): KeyNeighbours {
         val repo = layouts ?: return KeyNeighbours.NONE
         synchronized(keysLock) {
+            val version = io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore.version
+            if (version != keysVersion) {
+                // a layout of the user's own was saved or deleted: its keys are read again
+                keysVersion = version
+                keys.clear()
+                repo.invalidate()
+            }
             keys[language]?.let { return it }
             val enabled = settings().enabledLayouts
             val id = enabled.firstOrNull { KdicDictionaries.languageOf(it) == language && repo.getOrNull(it)?.isLetterPage == true }
@@ -280,7 +289,8 @@ class SpellResources internal constructor(
                         Settings(p.enabledLayouts, p.spellAcceptLearned, p.pairsBySentence, p.lightGrammar, p.pairsDeFr)
                     }
                 },
-                layouts = LayoutRepository(AssetLayoutSource(app.assets)),
+                // the keys next to each other of the layout in use, a layout of the user's own too (its base before the unlock)
+                layouts = io.github.namanwtf.kaon.keyboard.custom.UserLayouts.repository(app),
                 idle = timer,
             )
         }

@@ -16,11 +16,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.namanwtf.kaon.R
-import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.LayerKind
-import io.github.namanwtf.kaon.keyboard.LayoutRepository
+import io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore
+import io.github.namanwtf.kaon.keyboard.custom.UserLayouts
 import io.github.namanwtf.kaon.keyboard.OneHandedMode
 import io.github.namanwtf.kaon.keyboard.SpaceBarText
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
@@ -36,7 +36,8 @@ import io.github.namanwtf.kaon.ui.screens.splitVerdictHere
 @Composable
 fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val repo = remember { LayoutRepository(AssetLayoutSource(context.assets)) }
+    // the user's own layouts too: the one open may be one of them
+    val repo = remember(CustomLayoutStore.version) { UserLayouts.repository(context) }
     val description = stringResource(R.string.ui_preview_description)
     // The frame behind the keyboard takes the keyboard's own background so the corners do not flash a different colour.
     val target = model.read { SystemPalette.resolve(context, this) }
@@ -95,7 +96,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                     val text = when {
                         !languageKey -> SpaceBarText("", "", "")
                         spaceBarFullName -> SpaceBarText.full(layout)
-                        else -> SpaceBarText.of(layout, enabled)
+                        else -> SpaceBarText.of(layout, enabled) { repo.getOrNull(it)?.name }
                     }
                     if (kv.spaceLabel != text.language || kv.spaceVariant != text.variant) kv.setSpaceBar(text.language, text.variant, "")
                     val wasSplit = kv.isSplit

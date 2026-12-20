@@ -1,5 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
+import io.github.namanwtf.kaon.keyboard.custom.CustomLayoutIds
+
 /**
  * The layouts added after 0.1.30 (docs/MULTILANGUAGE.md, "The other Indian languages" and "More languages"). Each is a new
  * language the user adds in Settings, Languages: until then nothing of it may reach the keyboard, so that whoever does not add
@@ -25,8 +27,12 @@ object AddedLayouts {
         "ka_qwerty",
     )
 
-    /** The automatic shift for a sentence start on the language layout [languageId]: none on [NO_AUTO_SHIFT]. */
-    fun autoShift(languageId: String, advice: AutoShift): AutoShift = if (languageId in NO_AUTO_SHIFT) AutoShift.NONE else advice
+    /** The automatic shift for a sentence start on the language layout [languageId]: none on [NO_AUTO_SHIFT] (a custom layout as its base). */
+    fun autoShift(languageId: String, advice: AutoShift): AutoShift =
+        if (CustomLayoutIds.baseOf(languageId) in NO_AUTO_SHIFT) AutoShift.NONE else advice
+
+    /** True if [languageId] is, or is a custom layout made from, one of [AFTER_0_1_30]. */
+    fun isAdded(languageId: String): Boolean = CustomLayoutIds.baseOf(languageId) in AFTER_0_1_30
 
     /**
      * Whether the keyboard follows the system to the layout [id] of a subtype it switched to. The system may pick one of the
