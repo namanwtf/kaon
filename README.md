@@ -34,8 +34,7 @@ AnySoftKeyboard, CleverKeys and Urik. These are the things it does that they don
 <p align="center"><img src="docs/images/strip-gestures.webp" width="520" alt="A long flick up from a key: the word rises above it, then is typed into the message"></p>
 
 Each key shows a word that fits your sentence. Flick up on the key and the whole word is typed: one move instead of a tap
-on the suggestion bar or five letters. BlackBerry 10 had this idea, and its keyboard was retired in 2022. **None of the
-nine keyboards we compared does it.**
+on the suggestion bar or five letters. **None of the nine keyboards we compared does it.**
 
 ### 2. Voice typing that never leaves your phone, in many languages
 

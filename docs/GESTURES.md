@@ -1,6 +1,6 @@
 # Gestures on the keyboard
 
-The BB10-style gestures run on the `:gestures` classifier. `KeyboardGestureInterpreter` feeds it the touches of the keyboard
+The keyboard's gestures run on the `:gestures` classifier. `KeyboardGestureInterpreter` feeds it the touches of the keyboard
 view and turns its decisions into `GestureHost` calls; the input service forwards those to `InputLogic`.
 
 ## What each gesture does
