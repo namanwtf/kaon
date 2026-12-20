@@ -77,26 +77,35 @@ object ClipHistoryRules {
     private val LABEL_SPLIT = Regex("[\\s:=,;]+")
     private val SHORT_CODE = Regex("[0-9]{3,10}")
     private val CARD_LIKE = Regex("[0-9](?:[ -]?[0-9]){8,}")
-    private val HARMLESS = listOf(
+    /** Shapes that never look like a password: the history's own rules for one word let them through. */
+    private val PLAIN = listOf(
         Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[0-9:.]+Z?)?"), // an ISO date
         Regex("[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+(?::[0-9]+)?/\\S*"), // a domain with a path
+        Regex("#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})"), // a colour
+        Regex("(?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?::[0-9]{1,5})?"), // an IPv4 address
+    )
+    private val HARMLESS = PLAIN + listOf(
         Regex("(?i)[^/\\\\]+\\.(?:txt|pdf|docx?|xlsx?|pptx?|odt|csv|jpe?g|png|gif|webp|heic|svg|mp3|m4a|wav|mp4|mov|zip|apk|json|xml|html?|md|kt|java|py|js|ts|c|cpp|h|log)"), // a file name
         Regex("v?[0-9]{1,4}(?:\\.[0-9]{1,3}){1,3}(?:[-+][0-9A-Za-z.]+)?"), // a version
-        Regex("#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})"), // a colour
         Regex("[@#][A-Za-z_][A-Za-z0-9_.]{1,30}"), // a handle or a hashtag
-        Regex("(?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?::[0-9]{1,5})?"), // an IPv4 address
         Regex("(?=[^_]*_)(?=.*[0-9])[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+"), // an identifier with digits, such as x86_64
     )
 
     /**
-     * One word of a harmless shape that the chip's rule (and the history's own rules for one word) can take for a key: an ISO
-     * date, a domain with a path, a file name with a common extension, a version (v1.2.3), a colour (#FF5733), a handle or a
-     * hashtag, an IPv4 address, an identifier (x86_64). Never with something like a card number in it, never digits alone.
+     * One word of a harmless shape that the chip's rule can take for a key: an ISO date, a domain with a path, a file name with
+     * a common extension, a version (v1.2.3), a colour (#FF5733), a handle or a hashtag, an IPv4 address, an identifier
+     * (x86_64). Never with something like a card number in it, never digits alone. This overrides the chip's rule only: the
+     * history's own rules ([looksPrivate]) still apply, and let through only the shapes that never look like a password ([plain]).
      */
-    fun harmless(text: String): Boolean {
+    fun harmless(text: String): Boolean = oneWordOf(text, HARMLESS)
+
+    /** One word that never looks like a password: an ISO date, a domain with a path, a colour (#RGB, #RRGGBB), an IPv4 address. */
+    fun plain(text: String): Boolean = oneWordOf(text, PLAIN)
+
+    private fun oneWordOf(text: String, shapes: List<Regex>): Boolean {
         val s = text.trim()
         if (s.isEmpty() || SPACES.containsMatchIn(s) || s.all { it.isDigit() } || CARD_LIKE.containsMatchIn(s)) return false
-        return HARMLESS.any { it.matches(s) }
+        return shapes.any { it.matches(s) }
     }
 
     /**
@@ -108,12 +117,13 @@ object ClipHistoryRules {
      *    or a password ("PIN: 4821", "password: hunter22", "Your code is 482913");
      *  - a code in two groups of 3 or 4 digits (123 456, 123-456, 1234 5678);
      *  - one word with a run of 9 or more digits (an account number; a phone number written in one run, too);
-     *  - one word (not an email address, a web address or a [harmless] shape) that is: 3 or more words joined by `-`, `_` or `.`
+     *  - one word (not an email address, a web address or a [plain] shape) that is: 3 or more words joined by `-`, `_` or `.`
      *    (a generated passphrase such as unworldly-drone-crisp; a dotted name whose last part has at most 3 letters is kept);
      *    8 to 64 characters of 3 or more kinds (upper case, lower case, digits, others: "BlueSky!Ocean"); or 6 to 12 characters
      *    with letters and digits ("hunter22").
      * A sentence, an address, a web or email address, a phone number written with spaces and a single word ("Sunshine", even
      * "Password") are kept, and so is a passphrase of words with spaces ("correct horse battery staple"): those are the limits.
+     * Harmless words of other shapes are refused when one of these rules takes them ("v1.2.3", "x86_64", "Report_Final_v2.pdf").
      */
     fun looksPrivate(text: String): Boolean {
         val s = text.trim()
@@ -126,7 +136,7 @@ object ClipHistoryRules {
         if (SPACES.containsMatchIn(s)) return CODE_GROUPS.matches(s)
         if (EMAIL.matches(s) || "://" in s || s.startsWith("www.", ignoreCase = true)) return false
         if (CODE_GROUPS.matches(s) || LONG_DIGITS.containsMatchIn(s)) return true
-        if ('/' in s || harmless(s)) return false
+        if (plain(s)) return false
         return passwordShaped(s)
     }
 

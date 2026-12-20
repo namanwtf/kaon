@@ -224,20 +224,23 @@ the password box must be seen first.
   recovery phrase); up to 60 characters naming a PIN, password, passcode, code, OTP, CVV or Wi-Fi with something shaped like a
   code or a password (`PIN: 4821`, `password: hunter22`, `Your code is 482913`, `CVV 123`); a code in two groups of 3 or 4
   digits (`123 456`, `123-456`, `1234 5678`); one word with a run of 9 or more digits (an account number; a phone number
-  written in one run such as `+14155550132` too). And one word (not an email address, a web address or a harmless shape,
-  below) that is: 3 or more words joined by `-`, `_` or `.` (a generated passphrase such as `unworldly-drone-crisp`; a dotted
+  written in one run such as `+14155550132` too). And one word (not an email address, a web address, an ISO date, a domain
+  with a path, a colour such as `#FF5733` or an IPv4 address: shapes that never look like a password) that is: 3 or more words joined by `-`, `_` or `.` (a generated passphrase such as `unworldly-drone-crisp`; a dotted
   name whose last part has at most 3 letters, such as `example.co.uk` or `report.pdf`, is kept); 8 to 64 characters of three
   or more kinds of upper case, lower case, digits and others (`BlueSky!Ocean`, `MyP@ssword`); 6 to 12 characters mixing
   letters and digits (`hunter22`).
 - The chip's rule also hides harmless words (two kinds of characters in ten or more, say); the history keeps those of a known
   harmless shape, unless one of the rules above refuses them: an ISO date, a domain with a path, a file name with a common
-  extension, a version (`v1.2.3`), a colour (`#FF5733`), a handle or hashtag, an IPv4 address, an identifier with digits
-  (`x86_64`). Digits alone (a PIN, a code) and anything with a card-like run of digits are never kept.
+  extension, a version, a colour, a handle or hashtag, an IPv4 address, an identifier with digits. Only the date, domain with
+  a path, colour and IPv4 shapes also pass the one-word rules above; the others stay under them, because passwords take those
+  shapes too (`Summer_2024`, `P4ss_word9`, `#Passw0rd`), so `v1.2.3`, `x86_64`, `Report_Final_v2.pdf` or `@kaon_app99` are
+  refused while `report.final.pdf` is kept. Digits alone (a PIN, a code) and anything with a card-like run of digits are never
+  kept.
 - Kept, and so the limits: sentences, street addresses, web and email addresses, a phone number written with spaces, a single
   dictionary-looking word even when it is a password (`Sunshine`, `Password`), and a passphrase of words with spaces
-  (`correct horse battery staple`). Some harmless text is refused (an identifier without digits such as `my_variable_name`,
-  a product or promo code such as `SAVE20`, `Hello-World`, `McDonald's`, "Zip code 94110"): better a clip missing than a
-  password kept.
+  (`correct horse battery staple`). Some harmless text is refused (an identifier such as `my_variable_name` or `x86_64`, a
+  version such as `v1.2.3`, a file name such as `Report_Final_v2.pdf`, a handle such as `@kaon_app99`, a product or promo
+  code such as `SAVE20`, `Hello-World`, `McDonald's`, "Zip code 94110"): better a clip missing than a password kept.
 - Anything while the phone is locked, after the first unlock too (the keyguard is shown or the device is locked, the same
   rule as the personal chips): no look at the clipboard for the history, no Clipboard button or comma entry, the panel does
   not open, and paste, pin, delete and clear all from it do nothing; an open panel closes when the screen goes off, and when

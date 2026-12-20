@@ -146,25 +146,32 @@ class ClipboardHistoryTest {
     }
 
     @Test
-    fun harmlessShapesTheChipTakesForKeysAreKeptButNeverDigitsAloneOrCards() {
-        val harmless = listOf(
-            "2024-12-19", "2024-12-19T10:30:00Z", "example.com/a/b?id=7", "Report_Final_v2.pdf", "IMG_20241219_103000.jpg",
-            "v1.2.3", "1.10.2-beta1", "#FF5733", "#fff", "@kaon_app99", "#Throwback2024", "192.168.100.200", "10.0.0.1:8080",
-            "x86_64", "arm64_v8a",
+    fun harmlessShapesOverrideOnlyTheChipsRuleAndOnlyPlainOnesTheHistorysOwn() {
+        // never like a password: kept, though the chip's rule hides some of them
+        val kept = listOf(
+            "2024-12-19", "2024-12-19T10:30:00Z", "192.168.1.1:8080", "192.168.100.200", "example.com/page2",
+            "example.com/a/b?id=7", "#FF5733", "#fff", "report.final.pdf",
         )
-        for (s in harmless) {
+        for (s in kept) {
             assertTrue(ClipHistoryRules.harmless(s), s)
             assertTrue(ClipHistoryRules.storable(s), s)
         }
-        val still = listOf(
-            "48213907", // digits alone: a code
-            "4821",
-            "example.com/4111-1111-1111-1111", // a card in a path
-            "BlueSky!Ocean",
-            "MyP@ssword",
-            "my_variable_name", // an identifier with no digits reads as a passphrase: a limit
+        for (s in listOf("2024-12-19", "192.168.1.1:8080", "example.com/page2", "#FF5733")) assertTrue(ClipHistoryRules.plain(s), s)
+        // harmless to the chip, but still under the history's own rules for one word: refused (passwords take these shapes)
+        val refused = listOf(
+            "Summer_2024", "Welcome_123", "P4ss_word9", "#Passw0rd", // identifier and hashtag shapes
+            "v1.2.3", "1.10.2-beta1", "x86_64", "arm64_v8a", "Report_Final_v2.pdf", "@kaon_app99", "#Throwback2024", // limits
         )
-        for (s in still) assertFalse(ClipHistoryRules.storable(s), s)
+        for (s in refused) {
+            assertFalse(ClipHistoryRules.plain(s), s)
+            assertTrue(ClipHistoryRules.looksPrivate(s), s)
+            assertFalse(ClipHistoryRules.storable(s), s)
+        }
+        assertTrue(ClipHistoryRules.harmless("Summer_2024") && ClipHistoryRules.harmless("v1.2.3"), "harmless to the chip's rule only")
+        // never digits alone, never a card
+        for (s in listOf("48213907", "4821", "example.com/4111-1111-1111-1111", "BlueSky!Ocean", "MyP@ssword", "my_variable_name")) {
+            assertFalse(ClipHistoryRules.storable(s), s)
+        }
     }
 
     // ---- the format ----

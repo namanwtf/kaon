@@ -336,8 +336,9 @@ The message says how many settings were restored and how many entries of the fil
   panel closes when the screen goes off or the phone is found locked), never across Android users or profiles (each clip is offered only in apps of the
   user or work profile it was taken in), and never text the history's own filter takes for a password: a recovery phrase, a
   generated passphrase, a code in two digit groups, a word with 9 or more digits in a row, a short word mixing letters and
-  digits, a word of three kinds of characters, a list of backup codes, a short labelled secret ("PIN: 4821"); harmless shapes
-  the chip's rule hides (dates, file names, versions, colours, handles, IPv4 addresses) are kept
+  digits, a word of three kinds of characters, a list of backup codes, a short labelled secret ("PIN: 4821"); dates, domains
+  with paths, colours and IPv4 addresses are kept though the chip's rule hides some (versions, identifiers, handles and file
+  names with mixed characters stay under the history's rules: passwords take those shapes)
   ([PRIVACY.md](PRIVACY.md#clipboard-history) lists the rules and their limits). The panel lists the clips: a **Clipboard** button at the end of the toolbar (before Translate; where the toolbar is shown, which
   is its own switch, off by default) and a **Clipboard** entry on the comma's long press (with *Settings on the comma*, on by
   default). Tap a clip to paste it (never learned), pin it, delete it, or *Clear all* (the unpinned ones). What is never kept,
