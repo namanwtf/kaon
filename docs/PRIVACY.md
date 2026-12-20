@@ -196,14 +196,18 @@ and what Kaon chooses to use of it, on the versions Kaon supports (Android 8.0, 
 - From Android 13 an app that copies something private can mark it sensitive (`ClipDescription.EXTRA_IS_SENSITIVE`); password
   managers set the same extra on older versions too, and Kaon honours it on every version.
 
-**Held in memory until the keyboard is hidden.** What is taken while the keyboard is shown is held in memory only (and offered
-in the panel); it is sealed into the file when the keyboard is hidden, and only if no private field came in the meantime and
-the newest clip is still on the clipboard. A password manager that does not mark its clips sensitive is the main risk: copy a
-password, tap the user name box (the clip is taken), then the password box (a private field: everything taken in this visit
-is dropped, and that clip is never taken again); or the manager clears the clipboard after a while (the newest clip is gone
-when the keyboard hides: dropped). A clip replaced by a newer copy before the keyboard hides is kept with it. The end of an
-input alone does not seal anything: in an app, moving from the user name box to the password box ends one input and starts
-the next, and the password box must be seen first.
+**Held in memory until it is safe to keep.** What is taken while the keyboard is shown is held in memory only (and offered
+in the panel). When the keyboard is hidden, the clips that a newer copy replaced are sealed into the file, provided no private
+field came in the meantime; the newest clip, if it is still on the clipboard, waits in memory until the next field starts,
+whether the keyboard is shown in it or not (Android tells the keyboard about every field, also one typed into with a hardware
+keyboard or a password manager's own keyboard). If that field is not private, the clip is sealed then; if it is a password,
+incognito or no-suggestions field, the clip is dropped and never taken again. If the newest clip is gone from the clipboard
+when the keyboard hides (a password manager clearing it after a while), it is dropped. After a clip was sealed that way, the
+next private field to start, shown or not, takes it out of the file again while it may still be on the clipboard (until a
+newer copy is seen), without reading the clipboard. A password manager that does not mark its clips sensitive is the main
+risk this answers: copy a password, tap the user name box (the clip is taken), then the password box. The end of an input
+alone seals nothing: in an app, moving from the user name box to the password box ends one input and starts the next, and
+the password box must be seen first.
 
 **What is never kept.**
 
@@ -215,17 +219,29 @@ the next, and the password box must be seen first.
   is most likely that password.
 - Text that looks like a password, a one-time code, a card or account number or a key (the chip's `looksSecret` rule), blank
   text, and text longer than 4,000 characters (Android has no way to ask a clip's size first: it is read, then dropped).
-- And, stricter than the chip, the whole clip being: 12 to 24 lowercase words (a recovery phrase); 3 or more words joined by
-  `-`, `_` or `.` with no space (a generated passphrase such as `unworldly-drone-crisp`; a dotted name ending in a part of at
-  most 3 letters, such as `example.co.uk` or `report.pdf`, is kept); a code in two groups of 3 or 4 digits (`123 456`,
-  `123-456`, `1234 5678`); one word with a run of 9 or more digits (an account number; a phone number written in one run such
-  as `+14155550132` too); one word of 6 to 12 characters mixing letters and digits (`hunter22`). Web and email addresses,
-  sentences, street addresses, a single word and a phone number written with spaces (`+1 415 555 0132`) are kept. Some
-  harmless text is refused by these rules (an identifier such as `my_variable_name`, a product code such as `covid19`):
-  better a clip missing than a password kept.
+- And, stricter than the chip, the history's own filter: lines that are all codes (a list of backup codes: digit groups, 4 to
+  10 digits, `xxxx-yyyy`, list numbers allowed); 12 to 24 words of letters only in any case, list numbers left out (a
+  recovery phrase); up to 60 characters naming a PIN, password, passcode, code, OTP, CVV or Wi-Fi with something shaped like a
+  code or a password (`PIN: 4821`, `password: hunter22`, `Your code is 482913`, `CVV 123`); a code in two groups of 3 or 4
+  digits (`123 456`, `123-456`, `1234 5678`); one word with a run of 9 or more digits (an account number; a phone number
+  written in one run such as `+14155550132` too). And one word (not an email address, a web address or a harmless shape,
+  below) that is: 3 or more words joined by `-`, `_` or `.` (a generated passphrase such as `unworldly-drone-crisp`; a dotted
+  name whose last part has at most 3 letters, such as `example.co.uk` or `report.pdf`, is kept); 8 to 64 characters of three
+  or more kinds of upper case, lower case, digits and others (`BlueSky!Ocean`, `MyP@ssword`); 6 to 12 characters mixing
+  letters and digits (`hunter22`).
+- The chip's rule also hides harmless words (two kinds of characters in ten or more, say); the history keeps those of a known
+  harmless shape, unless one of the rules above refuses them: an ISO date, a domain with a path, a file name with a common
+  extension, a version (`v1.2.3`), a colour (`#FF5733`), a handle or hashtag, an IPv4 address, an identifier with digits
+  (`x86_64`). Digits alone (a PIN, a code) and anything with a card-like run of digits are never kept.
+- Kept, and so the limits: sentences, street addresses, web and email addresses, a phone number written with spaces, a single
+  dictionary-looking word even when it is a password (`Sunshine`, `Password`), and a passphrase of words with spaces
+  (`correct horse battery staple`). Some harmless text is refused (an identifier without digits such as `my_variable_name`,
+  a product or promo code such as `SAVE20`, `Hello-World`, `McDonald's`, "Zip code 94110"): better a clip missing than a
+  password kept.
 - Anything while the phone is locked, after the first unlock too (the keyguard is shown or the device is locked, the same
   rule as the personal chips): no look at the clipboard for the history, no Clipboard button or comma entry, the panel does
-  not open and a paste from it does nothing, and an open panel closes when the screen goes off.
+  not open, and paste, pin, delete and clear all from it do nothing; an open panel closes when the screen goes off, and when
+  the phone is found locked without the screen going off (as the panel draws or a button in it is tapped).
 - Anything before the first unlock after a restart: the history lives in credential-encrypted storage, which the keyboard
   never opens then ([below](#before-the-first-unlock-after-a-restart)); no look at the clipboard is made for it, and there is
   no Clipboard button or entry.
@@ -241,11 +257,13 @@ known, there is no history at all.
 **How it is kept.** One file, `no_backup/clipboard/history.sealed`, sealed exactly like the learned words (AES-256-GCM with
 the data key that the Keystore key wraps, label `clipboard`; [How it is encrypted](#how-it-is-encrypted)): never on the disk
 in plain text, and a plain file put in its place is deleted, not read. `no_backup` is never part of a backup or a
-device-to-device transfer, and the key never leaves the phone. The file is read when first needed on one background thread
-for the whole app that ends when idle (so switching off, on and off again is done in that order). At most 20 unpinned clips
-(the oldest goes first) and 10 pinned ones. An unpinned clip expires 1 hour after it was copied (or 15 minutes, or 1 day:
-*Forget unpinned clips after*); expiry is checked when a field starts, the panel opens, clips come and the keyboard is hidden,
-never on a timer, so an expired clip may stay in the sealed file until the next of those, but is never shown. Pinned clips
+device-to-device transfer, and the key never leaves the phone. The file is opened (decrypted) only when it is needed: when the
+panel opens, when clips are sealed into it, and when a private field takes a clip out of it; never just because the keyboard
+is shown. All of that runs on one background thread for the whole app that ends when idle (so switching off, on and off again
+is done in that order). At most 20 unpinned clips (the oldest goes first) and 10 pinned ones. An unpinned clip expires 1 hour
+after it was copied (or 15 minutes, or 1 day: *Forget unpinned clips after*); expiry is applied whenever the file is opened
+and again when the keyboard is hidden after it was, never on a timer, so an expired clip may stay in the sealed file until the
+file is next opened, but is never shown. Pinned clips
 never expire; unpinning one starts its time again. A deleted clip (or one cleared with *Clear all*, which keeps pinned clips)
 does not come back while it is still on the clipboard: its time stamp, a number, is remembered in the same file until it would
 have expired anyway.

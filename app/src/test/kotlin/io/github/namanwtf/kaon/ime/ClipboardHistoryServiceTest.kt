@@ -386,6 +386,73 @@ class ClipboardHistoryServiceTest {
         assertFalse(prefs.clipboardHistory)
     }
 
+    /** A field that gets only onStartInput: the keyboard is not shown in it (a hardware keyboard, a password manager's own). */
+    private fun startOnly(inputType: Int, fieldId: Int) {
+        service.onStartInput(EditorInfo().apply { this.inputType = inputType; this.fieldId = fieldId; packageName = "chat.app" }, false)
+        idle()
+        service.onFinishInput()
+    }
+
+    private fun sealedClips(): List<String> {
+        val st = ClipboardHistoryStore.forApp(app, { true }) { it.run() }
+        st.refresh(3_600_000L)
+        return st.clips.map { it.text }
+    }
+
+    @Test
+    fun aClipCopiedForAPasswordBoxTheKeyboardIsNotShownInIsNeverKept() {
+        turnOn()
+        copy("BlueSky Ocean seven")
+        startService() // the user name box: taken
+        service.onFinishInputView(true)
+        service.onWindowHidden()
+        idle()
+        assertFalse(historyFile.exists(), "the newest clip of a visit waits in memory for the next field")
+        startOnly(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, fieldId = 2)
+        assertTrue(sealedClips().isEmpty(), "the password box started: dropped, never sealed")
+        service.onWindowShown()
+        field(fieldId = 3)
+        openPanel()
+        assertTrue(shown().isEmpty(), "and never taken again")
+    }
+
+    @Test
+    fun aClipKeptAtTheNextFieldIsForgottenWhenAPasswordBoxStartsWithoutTheKeyboard() {
+        turnOn()
+        copy("BlueSky Ocean seven")
+        startService()
+        service.onFinishInputView(true)
+        service.onWindowHidden()
+        idle()
+        startOnly(InputType.TYPE_CLASS_TEXT, fieldId = 2) // another box, not private: kept now
+        assertEquals(listOf("BlueSky Ocean seven"), sealedClips())
+        startOnly(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, fieldId = 3)
+        assertTrue(sealedClips().isEmpty(), "it may still be on the clipboard for that box: forgotten, no clipboard read")
+    }
+
+    @Test
+    fun lockedWithThePanelOpenAndNoScreenOffItClosesAndDoesNothing() {
+        turnOn()
+        copy("meet at the station")
+        startService()
+        openPanel()
+        val panel = assertNotNull(clipPanel)
+        val clip = panel.clipsShown.single()
+        keyguard(true)
+        panel.listener!!.onPin(clip, true)
+        idle()
+        assertEquals(View.GONE, panel.visibility)
+        assertTrue(panel.clipsShown.isEmpty())
+        panel.listener!!.onDelete(clip)
+        panel.listener!!.onClearAll()
+        idle()
+        keyguard(false)
+        field(fieldId = 2)
+        openPanel()
+        assertEquals(listOf("meet at the station"), shown(), "not deleted")
+        assertFalse(clipPanel!!.clipsShown.single().pinned, "not pinned")
+    }
+
     @Test
     fun neverOverTheLockScreen() {
         turnOn()

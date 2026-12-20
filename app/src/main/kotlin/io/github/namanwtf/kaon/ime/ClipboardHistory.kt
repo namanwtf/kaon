@@ -59,47 +59,97 @@ object ClipHistoryRules {
     }
 
     /**
-     * Whether [text] may be kept at all: not blank, not too long, nothing the copied-text chip hides
-     * ([ClipboardChip.looksSecret]) and nothing [looksPrivate].
+     * Whether [text] may be kept at all: not blank, not too long, nothing [looksPrivate], and nothing the copied-text chip hides
+     * ([ClipboardChip.looksSecret]) unless it is one of the harmless shapes that rule takes for a key ([harmless]).
      */
     fun storable(text: String): Boolean =
-        text.isNotBlank() && text.length <= MAX_CHARS && !ClipboardChip.looksSecret(text) && !looksPrivate(text)
+        text.isNotBlank() && text.length <= MAX_CHARS && !looksPrivate(text) && (!ClipboardChip.looksSecret(text) || harmless(text))
 
     private val SPACES = Regex("\\s+")
     private val SEED_WORD = Regex("[a-z]+")
+    private val LIST_NUMBER = Regex("[0-9]{1,2}[.)]?")
     private val PASS_PART = Regex("[A-Za-z]{2,}[0-9]*")
     private val CODE_GROUPS = Regex("[0-9]{3}[ -][0-9]{3}|[0-9]{4}[ -][0-9]{4}")
     private val LONG_DIGITS = Regex("[0-9]{9,}")
+    private val CODE_LINE = Regex("(?:[0-9]{1,2}[.)]\\s*)?(?:[0-9]{4,10}|[0-9]{3,5}(?:[ -][0-9]{3,5})+|[A-Za-z0-9]{4,5}-[A-Za-z0-9]{4,5})")
+    private val EMAIL = Regex("[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}")
+    private val LABEL = Regex("(?i)\\b(pin|password|passcode|passwort|code|otp|cvv|wi-?fi)\\b")
+    private val LABEL_SPLIT = Regex("[\\s:=,;]+")
+    private val SHORT_CODE = Regex("[0-9]{3,10}")
+    private val CARD_LIKE = Regex("[0-9](?:[ -]?[0-9]){8,}")
+    private val HARMLESS = listOf(
+        Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T[0-9:.]+Z?)?"), // an ISO date
+        Regex("[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+(?::[0-9]+)?/\\S*"), // a domain with a path
+        Regex("(?i)[^/\\\\]+\\.(?:txt|pdf|docx?|xlsx?|pptx?|odt|csv|jpe?g|png|gif|webp|heic|svg|mp3|m4a|wav|mp4|mov|zip|apk|json|xml|html?|md|kt|java|py|js|ts|c|cpp|h|log)"), // a file name
+        Regex("v?[0-9]{1,4}(?:\\.[0-9]{1,3}){1,3}(?:[-+][0-9A-Za-z.]+)?"), // a version
+        Regex("#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})"), // a colour
+        Regex("[@#][A-Za-z_][A-Za-z0-9_.]{1,30}"), // a handle or a hashtag
+        Regex("(?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?::[0-9]{1,5})?"), // an IPv4 address
+        Regex("(?=[^_]*_)(?=.*[0-9])[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+"), // an identifier with digits, such as x86_64
+    )
+
+    /**
+     * One word of a harmless shape that the chip's rule (and the history's own rules for one word) can take for a key: an ISO
+     * date, a domain with a path, a file name with a common extension, a version (v1.2.3), a colour (#FF5733), a handle or a
+     * hashtag, an IPv4 address, an identifier (x86_64). Never with something like a card number in it, never digits alone.
+     */
+    fun harmless(text: String): Boolean {
+        val s = text.trim()
+        if (s.isEmpty() || SPACES.containsMatchIn(s) || s.all { it.isDigit() } || CARD_LIKE.containsMatchIn(s)) return false
+        return HARMLESS.any { it.matches(s) }
+    }
 
     /**
      * The history's own filter, stricter than the chip's (a kept clip lasts; a chip lasts a minute), against passwords from
-     * managers that do not mark their clips sensitive. The whole clip (trimmed) is:
-     *  - 12 to 24 lowercase words (a wallet's recovery phrase);
-     *  - 3 or more words joined by `-`, `_` or `.` with no space (a generated passphrase such as unworldly-drone-crisp; a
-     *    dotted name whose last part has at most 3 letters, such as a web or file name, is kept);
+     * managers that do not mark their clips sensitive. Never kept:
+     *  - lines that are all codes (a list of backup codes: digit groups, 4 to 10 digits, xxxx-yyyy), list numbers allowed;
+     *  - 12 to 24 words of letters only, in any case, list numbers left out (a wallet's recovery phrase);
+     *  - up to 60 characters that name a pin, password, passcode, code, otp, cvv or wifi and hold something shaped like a code
+     *    or a password ("PIN: 4821", "password: hunter22", "Your code is 482913");
      *  - a code in two groups of 3 or 4 digits (123 456, 123-456, 1234 5678);
      *  - one word with a run of 9 or more digits (an account number; a phone number written in one run, too);
-     *  - one word of 6 to 12 characters with letters and digits (hunter22, sunshine1).
-     * A sentence, an address, a web or email address, a phone number written with spaces and a single word are kept.
+     *  - one word (not an email address, a web address or a [harmless] shape) that is: 3 or more words joined by `-`, `_` or `.`
+     *    (a generated passphrase such as unworldly-drone-crisp; a dotted name whose last part has at most 3 letters is kept);
+     *    8 to 64 characters of 3 or more kinds (upper case, lower case, digits, others: "BlueSky!Ocean"); or 6 to 12 characters
+     *    with letters and digits ("hunter22").
+     * A sentence, an address, a web or email address, a phone number written with spaces and a single word ("Sunshine", even
+     * "Password") are kept, and so is a passphrase of words with spaces ("correct horse battery staple"): those are the limits.
      */
     fun looksPrivate(text: String): Boolean {
         val s = text.trim()
         if (s.isEmpty()) return false
-        if (SPACES.containsMatchIn(s)) {
-            val words = s.split(SPACES)
-            return (words.size in 12..24 && words.all { SEED_WORD.matches(it) }) || CODE_GROUPS.matches(s)
-        }
-        if ("://" in s || '@' in s || s.startsWith("www.", ignoreCase = true)) return false
+        val lines = s.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.size >= 2 && lines.all { l -> CODE_LINE.matches(l) && l.any { it.isDigit() } }) return true
+        val words = s.split(SPACES).filter { !LIST_NUMBER.matches(it) }
+        if (words.size in 12..24 && words.all { SEED_WORD.matches(it.lowercase()) }) return true
+        if (s.length <= 60 && LABEL.containsMatchIn(s) && s.split(LABEL_SPLIT).any { t -> !LABEL.matches(t) && secretToken(t) }) return true
+        if (SPACES.containsMatchIn(s)) return CODE_GROUPS.matches(s)
+        if (EMAIL.matches(s) || "://" in s || s.startsWith("www.", ignoreCase = true)) return false
         if (CODE_GROUPS.matches(s) || LONG_DIGITS.containsMatchIn(s)) return true
-        if ('/' in s) return false
+        if ('/' in s || harmless(s)) return false
+        return passwordShaped(s)
+    }
+
+    /** One word shaped like a passphrase or a password (see [looksPrivate]). */
+    private fun passwordShaped(s: String): Boolean {
         for (sep in charArrayOf('-', '_', '.')) {
             val parts = s.split(sep)
             if (parts.size < 3 || !parts.all { PASS_PART.matches(it) }) continue
             if (sep == '.' && parts.last().length <= 3) continue
             return true
         }
+        var kinds = 0
+        if (s.any { it.isUpperCase() }) kinds++
+        if (s.any { it.isLowerCase() }) kinds++
+        if (s.any { it.isDigit() }) kinds++
+        if (s.any { !it.isLetterOrDigit() }) kinds++
+        if (s.length in 8..64 && kinds >= 3) return true
         return s.length in 6..12 && s.any { it.isLetter() } && s.any { it.isDigit() } && ':' !in s
     }
+
+    /** A word after a label such as "PIN:": digits (3 to 10), or shaped like a password or a key. */
+    private fun secretToken(t: String): Boolean =
+        t.isNotEmpty() && (SHORT_CODE.matches(t) || passwordShaped(t) || ClipboardChip.looksSecret(t))
 
     /** An unpinned clip copied [keepMs] or more ago, or dated in the future. Pinned clips never expire. */
     fun expired(clip: HistoryClip, now: Long, keepMs: Long): Boolean =
@@ -215,9 +265,10 @@ object ClipHistoryFormat {
  *
  *  - The keyboard calls it on its main thread; all the work (the file, the key) is done on one background thread for the whole
  *    app that ends when idle ([sharedWorker]: a switch turned off, on and off again is done in that order), and what changed
- *    comes back through [deliver] into [clips] and [listener]. Nothing runs on a timer: expired clips go when a field starts,
- *    the panel opens, clips come or the keyboard is hidden ([refresh], [keep], [release]).
- *  - The file is read when first needed and the clips leave memory when the keyboard is hidden ([release]).
+ *    comes back through [deliver] into [clips] and [listener]. Nothing runs on a timer: expired clips go whenever the file is
+ *    opened, and when the keyboard is hidden after it was ([release]).
+ *  - The file is opened only when needed (the panel opens, clips are kept, a private field takes one out), never because the
+ *    keyboard is shown, and the clips leave memory when the keyboard is hidden ([release]).
  *  - With the setting off ([enabled] false) nothing is read or kept, and the file is deleted wherever the store looks at it.
  *  - A file that can never be opened (damaged, its key gone) is deleted: the history starts empty. A file that cannot be opened
  *    now (the Keystore failed) is never written over in this visit.
@@ -496,9 +547,10 @@ class ClipboardHistoryStore(
 
 /**
  * Decides, at one look at the clipboard ([ClipboardChip.look]), whether the clip goes into the history, and holds the clips of
- * this visit (the keyboard shown until it is hidden) in memory only: they are sealed into the file when the visit ends
- * ([endVisit]) without a private field coming in it and with the newest still on the clipboard (a password manager that clears
- * it after a while is a sign that it was a password). The text is read only when it may be kept; a clip seen once is not read
+ * this visit (the keyboard shown until it is hidden) in memory only. When the visit ends ([endVisit]) without a private field
+ * coming in it, the clips a newer copy replaced are sealed into the file; the newest, if it is still on the clipboard (a
+ * password manager that clears it after a while is a sign that it was a password), waits in memory until the next field starts,
+ * shown or not, and is sealed then only if that field is not private ([openStart], [privateStart]). The text is read only when it may be kept; a clip seen once is not read
  * again. Never kept:
  *  - anything seen in a private field (a password, incognito (the app's flag or Kaon's switch) or no-suggestions field): that
  *    clip is remembered as never to be kept, and the clips of the visit are dropped ([privateField]);
@@ -511,11 +563,16 @@ class ClipCapture(private val now: () -> Long = System::currentTimeMillis) {
     private val seen = ArrayDeque<Long>()
     private val refused = ArrayDeque<Long>()
     private val pending = ArrayList<HistoryClip>()
+    private var probation: HistoryClip? = null
+    private var sealedOnClipboard = 0L
     private var wanted: ClipFacts? = null
     private var wantedUser = 0
 
-    /** The clips taken in this visit, newest first: in memory only. */
-    val visit: List<HistoryClip> get() = pending
+    /**
+     * The clips held in memory, newest first: those taken in this visit, then the newest of the last visit, waiting for the
+     * next field to start ([openStart], [privateStart]).
+     */
+    val visit: List<HistoryClip> get() = probation?.let { pending + it } ?: pending
 
     /**
      * A look in a field that is not private found the clip [f] (user [user]): whether its text is wanted, to be [take]n.
@@ -523,6 +580,7 @@ class ClipCapture(private val now: () -> Long = System::currentTimeMillis) {
      */
     fun consider(f: ClipFacts, keepMs: Long, user: Int): Boolean {
         wanted = null
+        if (f.stamp != sealedOnClipboard) sealedOnClipboard = 0L // something else was copied since
         if (f.stamp != 0L && (f.stamp in refused || f.stamp in seen)) return false
         if (f.sensitive) {
             remember(refused, f.stamp)
@@ -547,32 +605,74 @@ class ClipCapture(private val now: () -> Long = System::currentTimeMillis) {
         while (pending.size > ClipHistoryRules.MAX_UNPINNED) pending.removeAt(pending.size - 1)
     }
 
-    /** A private field came: the clip on the clipboard ([stamp], 0 for none or unknown) is never kept, nor is this visit's. */
+    /**
+     * A private field came: the clip on the clipboard ([stamp], 0 for none or unknown) is never kept, nor is anything held in
+     * memory (this visit's clips, the last visit's newest).
+     */
     fun privateField(stamp: Long) {
         wanted = null
         remember(refused, stamp)
+        probation?.let { remember(refused, it.stamp) }
+        probation = null
         pending.clear()
     }
 
     /**
-     * The visit is over (the keyboard is hidden): the clips to keep, oldest first, and none held any more. [current] is the time
-     * stamp of the clip on the clipboard now (null: none): the newest clip of the visit is kept only if it is still there.
+     * The visit is over (the keyboard is hidden): the clips to keep now, oldest first. [current] is the time stamp of the clip on
+     * the clipboard now (null: none). The newest clip of the visit, if it is still there, waits in memory for the next field to
+     * start ([openStart], [privateStart]): a password copied for a box the keyboard is not shown in (a hardware keyboard, a
+     * password manager's own) is dropped then. The others were replaced by it: they are kept now.
      */
     fun endVisit(current: Long?): List<HistoryClip> {
-        val out = pending.filterIndexed { i, c -> i > 0 || c.stamp == current }.reversed()
+        val out = ArrayList<HistoryClip>()
+        probation?.let { out += it } // waited through a whole visit with no private field
+        probation = null
+        pending.drop(1).reversed().forEach { out += it }
+        pending.firstOrNull()?.takeIf { it.stamp == current }?.let { probation = it }
         pending.clear()
+        if (out.isNotEmpty() && probation == null) sealedOnClipboard = 0L
         return out
+    }
+
+    /**
+     * A field that is not private starts (with the keyboard shown or not): the last visit's newest clip, if it waits, is to be
+     * kept now. Its stamp is remembered (in memory) while it is on the clipboard, for [privateStart].
+     */
+    fun openStart(): HistoryClip? {
+        val c = probation ?: return null
+        probation = null
+        sealedOnClipboard = c.stamp
+        return c
+    }
+
+    /**
+     * A private field starts (with the keyboard shown or not, so with no look at the clipboard): what is held in memory goes,
+     * and the stamp of a clip kept by [openStart] that may still be on the clipboard is returned (0: none), to be forgotten.
+     */
+    fun privateStart(): Long {
+        privateField(0L)
+        val stamp = sealedOnClipboard
+        sealedOnClipboard = 0L
+        return stamp
     }
 
     /** The user deleted [clip] (or cleared it, [clip] null: every clip of the visit): it does not come back. */
     fun drop(clip: HistoryClip?) {
         pending.removeAll { c -> (clip == null || c.same(clip)).also { if (it) remember(refused, c.stamp) } }
+        probation?.let { p ->
+            if (clip == null || p.same(clip)) {
+                remember(refused, p.stamp)
+                probation = null
+            }
+        }
     }
 
-    /** The setting went off, or the keyboard ends: the visit's clips go. */
+    /** The setting went off, or the keyboard ends: the clips held in memory go. */
     fun clear() {
         wanted = null
         pending.clear()
+        probation = null
+        sealedOnClipboard = 0L
     }
 
     private fun remember(q: ArrayDeque<Long>, stamp: Long) {

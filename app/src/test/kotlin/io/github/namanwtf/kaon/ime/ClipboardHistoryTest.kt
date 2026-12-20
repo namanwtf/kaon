@@ -91,6 +91,9 @@ class ClipboardHistoryTest {
         val refused = mapOf(
             "seed phrase" to "abandon ability able about above absent absorb abstract absurd abuse access accident",
             "24 words" to List(24) { "word" }.joinToString(" "),
+            "seed phrase in capitals" to "Abandon Ability Able About Above Absent Absorb Abstract Absurd Abuse Access Accident",
+            "numbered seed phrase" to (1..12).joinToString(" ") { "$it. word" },
+            "numbered seed phrase on lines" to (1..18).joinToString("\n") { "$it) word" },
             "passphrase" to "unworldly-drone-crisp",
             "underscores" to "correct_horse_battery_staple",
             "dots" to "tiger.lamp.orbit",
@@ -103,6 +106,17 @@ class ClipboardHistoryTest {
             "phone in one run" to "+14155550132",
             "short mixed" to "hunter22",
             "short mixed 2" to "sunshine1",
+            "three kinds" to "BlueSky!Ocean",
+            "an at sign is not an email" to "MyP@ssword",
+            "backup codes" to "1234-5678\n2345-6789\n3456-7890",
+            "backup codes, numbered" to "1. 48213 99120\n2. 10293 88412",
+            "backup codes, letters" to "a1b2c-12345\nzz9yx-67890",
+            "pin" to "PIN: 4821",
+            "password" to "password: hunter22",
+            "wifi" to "WiFi: Gr33nH0use",
+            "code" to "Your code is 482913",
+            "cvv" to "CVV 123",
+            "passwort" to "Passwort = Sommer2024",
         )
         for ((why, s) in refused) {
             assertTrue(ClipHistoryRules.looksPrivate(s), why)
@@ -114,14 +128,43 @@ class ClipboardHistoryTest {
             "https://example.com/status/12345678901234",
             "www.example.co.uk",
             "someone123456789@example.com",
+            "first.last@example.org",
             "+1 415 555 0132", // a phone number written with spaces is kept
             "0151 2345 6789",
             "report.final.pdf",
             "hello",
             "Kaon",
+            "Sunshine", // one dictionary-looking word: a limit
+            "Password",
+            "correct horse battery staple", // words with spaces: a limit
+            "I forgot my password again",
+            "The wifi password is on the fridge",
             "eleven words in lower case are still only a plain sentence",
+            "two lines\nof plain text",
         )
         for (s in kept) assertTrue(ClipHistoryRules.storable(s), s)
+    }
+
+    @Test
+    fun harmlessShapesTheChipTakesForKeysAreKeptButNeverDigitsAloneOrCards() {
+        val harmless = listOf(
+            "2024-12-19", "2024-12-19T10:30:00Z", "example.com/a/b?id=7", "Report_Final_v2.pdf", "IMG_20241219_103000.jpg",
+            "v1.2.3", "1.10.2-beta1", "#FF5733", "#fff", "@kaon_app99", "#Throwback2024", "192.168.100.200", "10.0.0.1:8080",
+            "x86_64", "arm64_v8a",
+        )
+        for (s in harmless) {
+            assertTrue(ClipHistoryRules.harmless(s), s)
+            assertTrue(ClipHistoryRules.storable(s), s)
+        }
+        val still = listOf(
+            "48213907", // digits alone: a code
+            "4821",
+            "example.com/4111-1111-1111-1111", // a card in a path
+            "BlueSky!Ocean",
+            "MyP@ssword",
+            "my_variable_name", // an identifier with no digits reads as a passphrase: a limit
+        )
+        for (s in still) assertFalse(ClipHistoryRules.storable(s), s)
     }
 
     // ---- the format ----
@@ -182,18 +225,41 @@ class ClipboardHistoryTest {
     }
 
     @Test
-    fun aVisitIsKeptWhenItEndsOnlyIfItsNewestClipIsStillOnTheClipboard() {
+    fun aVisitIsKeptWhenItEndsAndItsNewestClipAfterTheNextFieldStartsIfThatIsNotPrivate() {
         val c = ClipCapture { now }
         look(c, ClipFacts(now - 5_000, true, false), "first note")
         look(c, ClipFacts(now - 1_000, true, false), "second note")
-        assertEquals(listOf("first note", "second note"), c.endVisit(now - 1_000).map { it.text }, "oldest first")
+        assertEquals(listOf("first note"), c.endVisit(now - 1_000).map { it.text }, "the one the newest replaced: now")
+        assertEquals(listOf("second note"), c.visit.map { it.text }, "the newest waits in memory, offered in the panel")
+        assertEquals("second note", c.openStart()?.text, "a field that is not private starts: kept now")
         assertTrue(c.visit.isEmpty())
+        assertEquals(now - 1_000, c.privateStart(), "a private field next: the clip kept that way may be on the clipboard: forgotten")
+        assertEquals(0L, c.privateStart())
         look(c, ClipFacts(now - 900, true, false), "third note")
         look(c, ClipFacts(now - 800, true, false), "cleared soon")
         // the clipboard was cleared (a password manager's timer): the newest is dropped; the one it replaced is kept
         assertEquals(listOf("third note"), c.endVisit(null).map { it.text })
+        assertTrue(c.visit.isEmpty())
         look(c, ClipFacts(now - 700, true, false), "replaced")
         assertTrue(c.endVisit(now - 1).isEmpty(), "something else is on the clipboard now")
+    }
+
+    @Test
+    fun theNewestOfAVisitIsDroppedWhenThePasswordBoxStartsWithoutTheKeyboard() {
+        val c = ClipCapture { now }
+        val f = ClipFacts(now - 1_000, true, false)
+        look(c, f, "BlueSky Ocean seven")
+        assertTrue(c.endVisit(f.stamp).isEmpty())
+        assertEquals(0L, c.privateStart(), "nothing was kept: nothing to forget")
+        assertTrue(c.visit.isEmpty(), "dropped")
+        assertFalse(look(c, f, "BlueSky Ocean seven"), "and never taken again")
+        assertEquals(null, c.openStart())
+        // a newer copy seen means the kept one left the clipboard: a private start forgets nothing
+        look(c, ClipFacts(now - 500, true, false), "a note")
+        c.endVisit(now - 500)
+        c.openStart()
+        look(c, ClipFacts(now - 100, true, false), "a newer note")
+        assertEquals(0L, c.privateStart())
     }
 
     @Test

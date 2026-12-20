@@ -327,13 +327,18 @@ The message says how many settings were restored and how many entries of the fil
 
 - On: the text Kaon sees on the clipboard while the keyboard is in use (an input view starting for a field, as the copied-text
   chip; an input restart that changed the field; the Clipboard panel opening) is held in memory while the keyboard is shown,
-  then sealed with the learned words' key in `no_backup/clipboard/history.sealed` when it is hidden, unless a private field
-  came meanwhile (a password box reached by a new field or by an input restart drops what was taken) or the newest clip left
-  the clipboard (a password manager clearing it). Never over the lock screen (no look, no button or entry, no panel; an open
-  panel closes when the screen goes off), never across Android users or profiles (each clip is offered only in apps of the
+  then sealed with the learned words' key in `no_backup/clipboard/history.sealed`: the clips a newer copy replaced when the
+  keyboard is hidden, the newest one when the next field starts (shown or not: `onStartInput`) and is not private. A private
+  field drops what is held (a password box reached by a new field, an input restart, or a field the keyboard is not shown
+  in), and takes a clip sealed that way out of the file while it may still be on the clipboard; a newest clip that left the
+  clipboard (a password manager clearing it) is dropped. The file is decrypted only when the panel opens, clips are sealed
+  or a private field takes one out. Never over the lock screen (no look, no button or entry, no panel; an open
+  panel closes when the screen goes off or the phone is found locked), never across Android users or profiles (each clip is offered only in apps of the
   user or work profile it was taken in), and never text the history's own filter takes for a password: a recovery phrase, a
   generated passphrase, a code in two digit groups, a word with 9 or more digits in a row, a short word mixing letters and
-  digits. The panel lists the clips: a **Clipboard** button at the end of the toolbar (before Translate; where the toolbar is shown, which
+  digits, a word of three kinds of characters, a list of backup codes, a short labelled secret ("PIN: 4821"); harmless shapes
+  the chip's rule hides (dates, file names, versions, colours, handles, IPv4 addresses) are kept
+  ([PRIVACY.md](PRIVACY.md#clipboard-history) lists the rules and their limits). The panel lists the clips: a **Clipboard** button at the end of the toolbar (before Translate; where the toolbar is shown, which
   is its own switch, off by default) and a **Clipboard** entry on the comma's long press (with *Settings on the comma*, on by
   default). Tap a clip to paste it (never learned), pin it, delete it, or *Clear all* (the unpinned ones). What is never kept,
   what is in the file and why, and what Android allows: [PRIVACY.md](PRIVACY.md#clipboard-history).

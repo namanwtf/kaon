@@ -279,7 +279,7 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
                 onCheckedChange = { on ->
                     if (on) io.github.namanwtf.kaon.ime.ClipboardHistoryStore.markOn(context) // its mark first, on the history's thread
                     model.prefs.clipboardHistory = on
-                    if (!on) scope.launch(Dispatchers.IO) { runCatching { io.github.namanwtf.kaon.ime.ClipboardHistoryStore.deleteHistory(context) } }
+                    if (!on) io.github.namanwtf.kaon.ime.ClipboardHistoryStore.deleteHistory(context) // queued on the history's thread
                 },
                 summary = stringResource(R.string.ui_clipboard_history_summary),
             )

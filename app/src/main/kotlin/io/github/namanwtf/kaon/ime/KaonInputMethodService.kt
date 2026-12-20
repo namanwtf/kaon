@@ -752,6 +752,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // the spell checker answers nothing for a field where nothing may be learned (incognito, password, the incognito switch)
         fieldPrivate = orElse(true) { InputProfile.from(attribute).incognito }
         updateSpellCheckGate()
+        if (clipOn()) clipFieldStarts(attribute) // the clipboard history: what waits in memory is kept, or dropped here
     }
 
     override fun onFinishInput() {
@@ -1876,8 +1877,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun dictationScreenOff() {
         interruptDictation()
         // the clipboard history is never shown over the lock screen: the panel closes, the button follows (see clipHistoryAllowedHere)
-        closeClipboardPanel()
-        applyToolbar()
+        if (clipOn()) {
+            closeClipboardPanel()
+            applyToolbar()
+        }
         if (held != null && heldOfferShown != null) {
             heldOfferPutAway = true // back when a field starts or the keyboard is shown again, once the phone is unlocked
             renderDictation(dictation.ui)
@@ -2654,9 +2657,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun checkClipMark() {
         ClipboardHistoryStore.confirmOn(this, prefs) { ok ->
             mainHandler.post {
-                if (destroyed || ok == clipMarked) return@post
-                clipMarked = ok
-                if (!ok) forgetClipHistory()
+                val on = ok && prefs.clipboardHistory // switched off meanwhile: it stays off
+                if (destroyed || on == clipMarked) return@post
+                clipMarked = on
+                if (!on) forgetClipHistory()
                 applySettings(animateTheme = false) // the Clipboard button and the comma entry follow
             }
         }
@@ -2719,7 +2723,6 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             } else if (historyWants) {
                 clipCapture.take(look?.text)
             }
-            if (offerChip) store?.refresh(keepMs) // expired clips leave the file now, not on a timer
         }
         if (chipWants && look != null) offerClip(look, now)
     }
@@ -2732,6 +2735,30 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (clipCapture.visit.isEmpty()) return
         val keep = clipCapture.endVisit(ClipboardChip.stampNow(this))
         if (keep.isNotEmpty()) clipHistoryStore()?.keep(keep, clipKeepMs())
+    }
+
+    /**
+     * Any field starts ([onStartInput]: also one the keyboard is not shown in, a hardware keyboard's or a password manager's own,
+     * so with no look at the clipboard). Not private: the last visit's newest clip, waiting in memory, is kept now. Private (a
+     * password, incognito or no-suggestions field): it is dropped, and so is a clip kept that way if it may still be on the
+     * clipboard (see [ClipCapture.privateStart]). With the keyboard hidden, the history leaves memory again at once.
+     */
+    private fun clipFieldStarts(info: EditorInfo?) {
+        val p = orElse(null) { InputProfile.from(info) }
+        val private = p == null || p.isPassword || !InputLogic.learnsIn(p, prefs.incognitoForce)
+        val keepMs = clipKeepMs()
+        if (private) {
+            val stamp = clipCapture.privateStart()
+            if (stamp == 0L) return
+            val store = clipHistoryStore() ?: return
+            store.forgetStamp(stamp)
+            if (!isInputViewShown) store.release(keepMs)
+        } else {
+            val clip = clipCapture.openStart() ?: return
+            val store = clipHistoryStore() ?: return
+            store.keep(listOf(clip), keepMs)
+            if (!isInputViewShown) store.release(keepMs)
+        }
     }
 
     /** The setting went off: the history goes (its file too, whether or not this keyboard opened it), and so do the clips in memory. */
@@ -2788,11 +2815,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /** Shows the history's panel in place of the keys while it is open: the kept clips as the store last said, and this visit's. */
     private fun renderClipboard() {
+        if (clipPanelOpen && screenLocked()) clipPanelOpen = false // locked with the panel open (no screen-off): it closes
         editing.clipboardOpen = clipPanelOpen
         refreshToolbar()
         val cp = clipPanel ?: return
         val kv = keyboardView ?: return
         val on = clipPanelOpen
+        if (!on) cp.clear()
         if (on) {
             val store = clipHistory
             val clips = clipUser()?.let { ClipHistoryRules.forPanel(store?.clips.orEmpty(), clipCapture.visit, it) }.orEmpty()
@@ -2814,18 +2843,21 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
 
         override fun onPin(clip: HistoryClip, pinned: Boolean) {
+            if (lockedNow()) return
             clipHistory?.setPinned(clip, pinned, clipKeepMs()) {
                 android.widget.Toast.makeText(this@KaonInputMethodService, R.string.clip_history_pinned_full, android.widget.Toast.LENGTH_SHORT).show()
             }
         }
 
         override fun onDelete(clip: HistoryClip) {
+            if (lockedNow()) return
             clipCapture.drop(clip)
             clipHistory?.remove(clip)
             renderClipboard()
         }
 
         override fun onClearAll() {
+            if (lockedNow()) return
             clipCapture.drop(null)
             clipHistory?.clearUnpinned()
             renderClipboard()
@@ -2833,6 +2865,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
 
         override fun onClose() = closeClipboardPanel()
+
+        /** Locked with the panel open (no screen-off to close it): nothing is done, and the panel closes. */
+        private fun lockedNow(): Boolean {
+            if (!screenLocked()) return false
+            closeClipboardPanel()
+            return true
+        }
     }
 
     private fun onUndoChip() {
