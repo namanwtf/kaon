@@ -14,7 +14,11 @@ import kotlin.test.assertEquals
  */
 class StrongCorrectionReviewTest {
 
-    private class Case(val layout: String, val sentence: String, val word: String, val wrong: String, val enabled: List<String> = listOf(layout))
+    private class Case(
+        val layout: String, val sentence: String, val word: String, val wrong: String, val enabled: List<String> = listOf(layout),
+        /** Pushed taps also land low, as a thumb's do (the bench's n3 offset is about 0.21 of a key down). */
+        val low: Boolean = false,
+    )
 
     private fun hinglish(sentence: String, word: String, wrong: String) =
         listOf(Case("hi_latn_qwerty", sentence, word, wrong), Case("en_qwerty", sentence, word, wrong, listOf("en_qwerty", "hi_latn_qwerty")))
@@ -39,6 +43,20 @@ class StrongCorrectionReviewTest {
         add(Case("de_qwertz", "ein gestaltender Wille", "gestaltender", "gestalten der"))
         add(Case("de_qwertz", "ein ehrendes Andenken", "ehrendes", "ehren des"))
         add(Case("sl_qwertz", "sonce zatone zvečer", "zatone", "zato ne"))
+        // Hinglish two-letter words typed with only English, by a thumb: the taps low and towards a letter of an English word
+        for ((sentence, word, wrong) in listOf(
+            Triple("Eagles concert alert ke kiye location ko Pull up kare", "ke", "me"),
+            Triple("is hafte ke liye mere sabhi alarms ko display karo", "ke", "me"),
+            Triple("call ke baad milte hain", "ke", "me"),
+            Triple("unki baat ki thi", "ki", "mi"),
+            Triple("ghar ko jao", "ko", "lo"),
+            Triple("kal se shuru karte hain", "se", "we"),
+            Triple("kaam ho gaya", "ho", "go"),
+            Triple("abhi na bolo", "na", "ma"),
+            Triple("ye kya hai", "ye", "te"),
+            Triple("wo aa raha hai", "wo", "so"),
+            Triple("main hi aaunga", "hi", "ji"),
+        )) add(Case("en_qwerty", sentence, word, wrong, low = true))
         // a word of a language that is not enabled: Spanish typed with only English
         add(Case("en_qwerty", "Los dos disfrutaron muchas noches", "muchas", "much as"))
         add(Case("en_qwerty", "Muchas de estas estaciones", "Muchas", "Much as"))
@@ -79,7 +97,7 @@ class StrongCorrectionReviewTest {
         val board = typist.board(c.layout)
         val g = board.g
         val bottom = board.layout.keys.indices.filter { g.keyHeight(it) > 0f }.maxOf { g.centerY(it) }
-        val start = c.sentence.indexOf(c.word)
+        val start = Regex("(?<![\\p{L}])" + Regex.escape(c.word) + "(?![\\p{L}])").find(c.sentence)!!.range.first
         for ((i, ch) in c.sentence.withIndex()) {
             val k = if (ch.isLetter()) board.keyOf(ch.lowercaseChar().toString()) else -1
             if (k < 0) {
@@ -89,6 +107,7 @@ class StrongCorrectionReviewTest {
             var x = g.centerX(k)
             var y = g.centerY(k)
             val j = i - start
+            if (pushed && c.low) y += 0.21f * g.keyHeight(k)
             if (pushed && j in c.word.indices) {
                 if (' ' in c.wrong) {
                     if (g.centerY(k) >= bottom - 1f) y += 0.3f * g.keyHeight(k)

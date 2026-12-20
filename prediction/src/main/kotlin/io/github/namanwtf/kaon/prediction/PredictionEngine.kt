@@ -1435,7 +1435,7 @@ class PredictionEngine(
      * letter costed by where it was tapped), so what is decided here is only how sure that ranking must be to act on it.
      *
      *  * A slip the taps support ([strongSlip]): a smaller lead, a larger budget and a rarer word than [decideAutoCorrect]
-     *    asks, and a two-letter word; only into a word that is a known pair after the word before it.
+     *    asks, never in a two-letter word; only into a word that is a known pair after the word before it.
      *  * A rare real word for a much more frequent one the taps support ([strongRealWord]), the same way.
      *  * A missed space ([splitSpace]), only when the caller allows it ([strongSpace]: the languages in
      *    [StrongCorrection.SPACE_LANGUAGES] alone).
@@ -1463,7 +1463,7 @@ class PredictionEngine(
     /**
      * A slip in a word that is no word: the best candidate is a correction of the same length whose every changed letter the
      * taps support ([tapSupport]). It needs a lead of [StrongCorrection.margin], may cost [StrongCorrection.budgetScale] times
-     * the budget and be as rare as [StrongCorrection.slipMinZipf]; a two-letter word is fixed within [StrongCorrection.shortSure],
+     * the budget and be as rare as [StrongCorrection.slipMinZipf]; never a two-letter word (Hinglish "ke" is no "me"),
      * and only into a word the dictionary's word pairs know after the word before it ([StrongCorrection.needsPair]). Never a
      * capitalised word, even at the start of a sentence: a name typed right is often no word ("Kaja" is no "Naja").
      */
@@ -1478,7 +1478,9 @@ class PredictionEngine(
         // without the taps' support the rules of 0.1.33 already said no
         if (spatial.isNaN()) return null
         if (best.score - second < config.strong.margin) return null
-        if (n == 2) return best.takeIf { spatial <= config.strong.shortSure + 1e-4f && z >= config.shortWordMinZipf && pairOk(prevKey, best.word) }
+        // a two-letter word that is no word is left to the rules of 0.1.33: it is often a word of another language ("alert ke
+        // kiye" is no "alert me kiye")
+        if (n == 2) return null
         if (best.cost > config.autoCorrectBudget(n) * config.strong.budgetScale + 1e-4f) return null
         if (z < config.strong.slipMinZipf) return null
         if (!pairOk(prevKey, best.word)) return null
@@ -1544,12 +1546,14 @@ class PredictionEngine(
      * between them tapped low on the bottom row, where the finger meant the space bar ("ofvthe"). Both words must be frequent
      * ([StrongCorrection.spaceMinZipf]) and a pair the dictionary's word pairs know, and the pair, with the missed space
      * costed as a missed letter (or a slip onto the space bar), must beat the best single word by [StrongCorrection.spaceMargin]
-     * (log10). A word of a language that writes compounds ("Hausboot") is no known pair, so it is left alone.
+     * (log10). A word of a language that writes compounds ("Hausboot") is no known pair, so it is left alone. Only with the
+     * taps of the word (none for a hardware keyboard or a word reopened after a cursor move).
      */
     private fun splitSpace(typedKey: String, style: CaseStyle, ranked: List<Cand>, taps: TouchEvidence?, tapOffset: Int, prevKey: String?): Pair<Cand, String?>? {
         val dict = dictionaries.first()
         val n = typedKey.length
-        if (!dict.hasBigrams || n < 3 || typedKey.indexOf('\'') >= 0 || typedKey.indexOf('\u2019') >= 0) return null
+        // from taps only, as the rest of this setting: not for a hardware keyboard nor a word reopened after a cursor move
+        if (taps == null || !dict.hasBigrams || n < 3 || typedKey.indexOf('\'') >= 0 || typedKey.indexOf('\u2019') >= 0) return null
         var bestLog = -Float.MAX_VALUE
         var bestA = ""
         var bestB = ""

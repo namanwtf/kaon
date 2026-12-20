@@ -938,6 +938,9 @@ n3 0.0 %); the strip unchanged and keystroke savings 41.6 %. The version first p
 found right words it changed that this bench does not type (names, one-letter words, Hinglish and German words split in
 two, rare words next to a frequent one); the setting now corrects only into a word that goes with the word before it, which
 keeps about a third of that gain ([AUTOCORRECT.md](AUTOCORRECT.md)). With about 330 words per level a word is 0.3 point.
+A second review then removed two-letter slips (Hinglish "ke" became "me" with only English enabled) and asked the missed
+space for taps; this run is of the version before that and was not repeated (on the JVM bench the held-out WER sum moved
+from 262.59 to 263.46 of 0.1.33's 273.13, [AUTOCORRECT.md](AUTOCORRECT.md)).
 In this run the swipe part of Kaon's other job stopped at its first stroke (the emulator refused the injected touch event);
 swiping is not touched by the setting, and the run before measured it at 93.3 % (60 words).
 

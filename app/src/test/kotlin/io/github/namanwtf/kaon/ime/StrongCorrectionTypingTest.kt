@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
  * "of the" as one word). Off, the typed letters stay, as in 0.1.33.
  */
 class StrongCorrectionTypingTest {
-    private fun keyboard(strong: Boolean) = HabitsKeyboard().also { it.logic.config.strongCorrection = strong }.field()
+    private fun keyboard(strong: Boolean, taps: Boolean = true) = HabitsKeyboard(taps = taps).also { it.logic.config.strongCorrection = strong }.field()
 
     @Test
     fun aMissedSpaceIsPutBackOnSpace() {
@@ -21,6 +21,14 @@ class StrongCorrectionTypingTest {
         val off = keyboard(strong = false)
         off.type("I think ofthe ")
         assertEquals("I think ofthe ", off.text)
+    }
+
+    @Test
+    fun withoutTapsTheSpaceIsNotPutBack() {
+        // a hardware keyboard, or a word reopened after the cursor moved: nothing shows where the letters were tapped
+        val k = keyboard(strong = true, taps = false)
+        k.type("I think ofthe ")
+        assertEquals("I think ofthe ", k.text)
     }
 
     @Test

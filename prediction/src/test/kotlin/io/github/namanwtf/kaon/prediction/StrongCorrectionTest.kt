@@ -86,14 +86,17 @@ class StrongCorrectionTest {
     }
 
     @Test
-    fun aTwoLetterSlipNearTheEdgeIsFixed() {
-        val e = engine(dict(common, mapOf("it" to listOf("is" to 0.1))))
-        // "js": the j tapped towards the i above and to the right of it, near enough for a slip, not so near that 0.1.33's
-        // "spatially sure" rule takes it
-        val t = taps("js", mapOf(0 to (0.15f to -0.35f)))
-        assertNull(auto(e, "js", t, strong = false, previous = "it"))
-        assertEquals("is", auto(e, "js", t, strong = true, previous = "it"))
-        assertNull(auto(e, "js", taps("js"), strong = true, previous = "it"), "a j tapped in its middle stays")
+    fun aTwoLetterWordThatIsNoWordIsLeftAsIn0133() {
+        // Hinglish "ke" typed with only English, the k tapped low towards the m ("alert ke kiye"), and "js" tapped towards
+        // the i: "me" and "is" are known pairs after the word before, but a two-letter word that is no word is often a word of
+        // another language, so only the rules of 0.1.33 decide
+        val e = engine(dict(common + listOf("alert" to 4.5f, "me" to 7.0f), mapOf("alert" to listOf("me" to 0.01), "it" to listOf("is" to 0.1))))
+        for (dy in listOf(0.25f, 0.3f, 0.35f, 0.4f, 0.45f)) {
+            val ke = taps("ke", mapOf(0 to (0.1f to dy)))
+            assertEquals(auto(e, "ke", ke, strong = false, previous = "alert"), auto(e, "ke", ke, strong = true, previous = "alert"), "ke $dy")
+            val js = taps("js", mapOf(0 to (0.15f to -dy)))
+            assertEquals(auto(e, "js", js, strong = false, previous = "it"), auto(e, "js", js, strong = true, previous = "it"), "js $dy")
+        }
     }
 
     @Test
@@ -158,14 +161,16 @@ class StrongCorrectionTest {
     fun aMissedSpaceBetweenFrequentWordsIsPutBack() {
         val pairs = mapOf("think" to listOf("of" to 0.1), "of" to listOf("the" to 0.25), "the" to listOf("data" to 0.01, "german" to 0.001), "data" to listOf("set" to 0.02), "german" to listOf("unity" to 0.01))
         val e = engine(dict(common + listOf("think" to 6.0f), pairs))
-        assertNull(auto(e, "ofthe", null, strong = false, previous = "think"))
-        assertEquals("of the", auto(e, "ofthe", null, strong = true, previous = "think"))
+        assertNull(auto(e, "ofthe", taps("ofthe"), strong = false, previous = "think"))
+        assertEquals("of the", auto(e, "ofthe", taps("ofthe"), strong = true, previous = "think"))
         // only where the caller allows it (the languages of StrongCorrection.SPACE_LANGUAGES, and no other enabled)
-        assertNull(auto(e, "ofthe", null, strong = true, previous = "think", space = false))
+        assertNull(auto(e, "ofthe", taps("ofthe"), strong = true, previous = "think", space = false))
         // never at the start of a text: there is no word before for the first word to go with
-        assertNull(auto(e, "Ofthe", null, strong = true, start = true))
+        assertNull(auto(e, "Ofthe", taps("Ofthe"), strong = true, start = true))
+        // only from taps: not for a hardware keyboard or a word reopened after a cursor move
+        assertNull(auto(e, "ofthe", null, strong = true, previous = "think"))
         // an unknown compound of two ordinary words stays as typed
-        assertNull(auto(e, "dataset", null, strong = true, previous = "the"))
+        assertNull(auto(e, "dataset", taps("dataset"), strong = true, previous = "the"))
         // the space tapped high on the bottom row: the b was tapped low, towards the space bar
         val t = taps("germanbunity", mapOf(6 to (0f to 0.4f)))
         assertEquals("german unity", auto(e, "germanbunity", t, strong = true, previous = "the"))
@@ -177,10 +182,10 @@ class StrongCorrectionTest {
         // "disfrutaron muchas" typed with only English enabled: "much as" is a pair, but "disfrutaron much" is none
         val d = dict(common + listOf("much" to 6.0f, "think" to 6.0f), mapOf("much" to listOf("as" to 0.05), "think" to listOf("of" to 0.1), "of" to listOf("the" to 0.25)))
         val e = engine(d)
-        assertNull(auto(e, "muchas", null, strong = true, previous = "disfrutaron"))
-        assertNull(auto(e, "muchas", null, strong = true, start = true), "nor at the start of a text (\"Muchas de\")")
-        assertEquals("of the", auto(e, "ofthe", null, strong = true, previous = "think"))
-        assertNull(auto(e, "ofthe", null, strong = true, previous = "disfrutaron"))
+        assertNull(auto(e, "muchas", taps("muchas"), strong = true, previous = "disfrutaron"))
+        assertNull(auto(e, "muchas", taps("muchas"), strong = true, start = true), "nor at the start of a text (\"Muchas de\")")
+        assertEquals("of the", auto(e, "ofthe", taps("ofthe"), strong = true, previous = "think"))
+        assertNull(auto(e, "ofthe", taps("ofthe"), strong = true, previous = "disfrutaron"))
     }
 
     @Test
@@ -193,7 +198,7 @@ class StrongCorrectionTest {
         )) {
             val d = KdicDictionary.read(KdicWriter.write(lang, words.map { WordEntry(it.first, Math.round(it.second * 32)) }))
             val e = PredictionEngine(listOf(d), null, qwerty, PredictionConfig(slipGuards = false, honourReverted = false))
-            assertNull(auto(e, typed, null, strong = true, space = true), typed)
+            assertNull(auto(e, typed, taps(typed), strong = true, space = true), typed)
         }
     }
 

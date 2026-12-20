@@ -372,6 +372,8 @@ The message says how many settings were restored and how many entries of the fil
 - What it adds, how it was chosen and measured, and its limits: [AUTOCORRECT.md](AUTOCORRECT.md), "Catch slips when typing
   quickly". It only adds corrections where the rules of 0.1.33 make none; nothing is stored. It works from where the letters
   were tapped, so it does nothing while Use where you tap is off (the switch is then dimmed and keeps its own value).
+- The missed space is put back only in English, French, Spanish, Italian and Portuguese. The summary says "English and
+  four Romance languages": naming French there would put this switch above the French layout when searching "french".
 - A new key with nothing to migrate (`PreferenceCompatibilityTest`, map `strong0133`). Off is checked against outputs
   recorded from tag v0.1.33 (`StrongCorrectionOffGoldenTest`); tested by `StrongCorrectionTest` (prediction),
   `StrongCorrectionTypingTest`, `StrongCorrectionReviewTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and

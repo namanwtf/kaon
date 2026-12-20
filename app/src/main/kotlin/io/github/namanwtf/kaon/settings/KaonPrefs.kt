@@ -619,8 +619,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val SPATIAL_CORRECTION = true
         /**
-         * On: fixes more of the slips of fast typing (held-out bench, WER sum 273.1 -> 262.6) and, as measured in
-         * docs/AUTOCORRECT.md, changes no right word that 0.1.33 leaves (off is 0.1.33).
+         * On: fixes more of the slips of fast typing (held-out bench, WER sum 273.1 -> 263.5) and, on the bench texts and noise
+         * levels measured in docs/AUTOCORRECT.md, changes no more right words than 0.1.33 (off is 0.1.33).
          */
         const val STRONG_CORRECTION = true
         const val SUGGESTIONS = true

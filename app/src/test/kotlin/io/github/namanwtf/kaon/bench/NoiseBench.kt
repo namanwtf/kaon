@@ -19,7 +19,8 @@ import kotlin.test.Test
  *
  * KAON_NOISE_SET: `tune` (the tuning split, used to choose every parameter), `heldout` (the bench's held-out text, measured
  * only) or `cross` (KAON_NOISE_LANGS then names held-out texts of any language, typed on its first layout, or "en<es": Spanish
- * text typed with the English layout and dictionary, whose words are all right and none English). KAON_NOISE_LANGS (en,de,fr,es,it,pt), KAON_NOISE_MODES (off,on), KAON_NOISE_LEVELS (clean,n1,n2,n3,x),
+ * text typed with the English layout and dictionary, whose words are all right and none English; "en<hinglish" and
+ * "en<htop": Hinglish chat and Hinglish-TOP text typed with English only; "en+hi-latn<hinglish": with Hinglish enabled too). KAON_NOISE_LANGS (en,de,fr,es,it,pt), KAON_NOISE_MODES (off,on), KAON_NOISE_LEVELS (clean,n1,n2,n3,x),
  * KAON_NOISE_LIMIT (sentences per corpus, 0 = all), KAON_NOISE_EXAMPLES (words printed per kind of miss), KAON_NOISE_GRID (a
  * file of `name key=value ...` lines: each is an "on" mode with those [PredictionConfig] values, see [configFrom]).
  *
@@ -115,7 +116,7 @@ class NoiseBench {
     }
 
     private fun corpora(set: String, langs: List<String>): List<BenchCorpus> {
-        val layouts = mapOf("en" to "en_qwerty", "de" to "de_qwertz", "fr" to "fr_azerty", "es" to "es_qwerty", "it" to "it_qwerty", "pt" to "pt_qwerty")
+        val layouts = mapOf("en" to "en_qwerty", "de" to "de_qwertz", "fr" to "fr_azerty", "es" to "es_qwerty", "it" to "it_qwerty", "pt" to "pt_qwerty", "hi-latn" to "hi_latn_qwerty")
         val locales = mapOf("en" to "en-US", "de" to "de-DE", "fr" to "fr-FR", "es" to "es-ES", "it" to "it-IT", "pt" to "pt-PT")
         val out = ArrayList<BenchCorpus>()
         if (set == "cross") {
@@ -123,11 +124,15 @@ class NoiseBench {
             // dictionary ("en<es": Spanish words are no English words), to count what changes words that are right
             fun layoutOf(l: String) = layouts[l] ?: File("src/main/assets/layouts").list()!!.filter { it.startsWith("${l}_") && it.endsWith(".layout") }
                 .minOrNull()?.removeSuffix(".layout")
+            // "hinglish" and "htop" are Hinglish texts (the mixed chat's held-out messages, the Hinglish-TOP sample); "en+hi-latn"
+            // types on the first layout with the second language also enabled
+            val texts = mapOf("hinglish" to "bench/mixed_hinglish_eval.txt", "htop" to "bench/htop_hi-latn.txt")
             for (id in langs) {
-                val typedOn = id.substringBefore('<')
+                val on = id.substringBefore('<').split('+')
                 val text = id.substringAfter('<')
-                val layout = layoutOf(typedOn) ?: continue
-                out += BenchCorpus(id, layout, locales[typedOn] ?: typedOn, "$text text on $layout", BenchText.lines("bench/cv_$text.txt"))
+                val enabled = on.map { layoutOf(it) ?: "" }
+                if ("" in enabled) continue
+                out += BenchCorpus(id, enabled[0], locales[on[0]] ?: on[0], "$text text on $enabled", BenchText.lines(texts[text] ?: "bench/cv_$text.txt"), enabled)
             }
             return out
         }

@@ -15,7 +15,7 @@ data class StrongCorrection(
     val budgetScale: Float = 1.6f,
     /** A letter counts as tapped near the key it becomes when its spatial cost is at most this. */
     val tapMax: Float = 0.3f,
-    /** A two-letter word is corrected only when the spatial costs of its changed letters sum to at most this. */
+    /** A two-letter real word ([realMaxZipf]) is corrected only when the spatial costs of its changed letters sum to at most this. */
     val shortSure: Float = 0.25f,
     /** A typed real word at most this frequent (Zipf) may be a slip for a much more frequent one ... */
     val realMaxZipf: Float = 4.0f,
