@@ -86,7 +86,7 @@ fun LanguagesScreen(
         if (packRequest != null) {
             // only a layout that needs a pack, and only while it is not on its way or there already
             val pack = packs.packOf(packRequest)
-            if (pack != null && pack.state !is PackState.Ready && pack.state !is PackState.Downloading && !packs.busy) confirmGet = packRequest
+            if (pack != null && !pack.readyFor(packRequest) && pack.state !is PackState.Downloading && !packs.busy) confirmGet = packRequest
             onPackRequestShown()
         }
     }
@@ -117,11 +117,17 @@ fun LanguagesScreen(
                     // a layout of a language added after 0.1.30: what its pack takes, or that it types without it
                     note = when (val s = pack?.state) {
                         null -> null
-                        is PackState.Ready -> stringResource(R.string.ui_pack_stored, packParts(pack.kinds).replaceFirstChar { it.uppercase() }, mbText(s.bytes))
+                        is PackState.Ready -> if (pack.readyFor(id)) {
+                            stringResource(R.string.ui_pack_stored, packParts(pack.kinds - s.missing.toSet()).replaceFirstChar { it.uppercase() }, mbText(s.bytes))
+                        } else if (s.notPublished) {
+                            stringResource(R.string.ui_pack_not_published, packName(pack.id))
+                        } else {
+                            stringResource(R.string.ui_pack_missing_in_use, packPartText(pack))
+                        }
                         is PackState.Downloading -> downloadingText(packName(pack.id), s.file, s.done, s.total)
                         else -> stringResource(R.string.ui_pack_missing_in_use, packPartText(pack))
                     },
-                    onDownload = if (pack != null && pack.state !is PackState.Ready && pack.state !is PackState.Downloading && !packs.busy) {
+                    onDownload = if (pack != null && !pack.readyFor(id) && pack.state !is PackState.Downloading && !packs.busy) {
                         { confirmGet = id }
                     } else {
                         null
@@ -153,6 +159,13 @@ fun LanguagesScreen(
                 PrefSwitchRow(model, R.string.ui_translit_swipe, KaonPrefs::translitSwipe, summary = R.string.ui_translit_swipe_summary)
             }
         }
+        // the Vietnamese layout's Telex switch: shown only while that layout is in use (search finds it all the same)
+        if (io.github.namanwtf.kaon.ime.VietnameseTelex.LAYOUT in selection.enabled) {
+            SectionTitle(stringResource(R.string.ui_vi_heading))
+            SettingsGroup {
+                PrefSwitchRow(model, R.string.ui_vietnamese_telex, KaonPrefs::vietnameseTelex, summary = R.string.ui_vietnamese_telex_summary)
+            }
+        }
         AppLanguageSection(model)
 
         val more = selection.disabled
@@ -163,7 +176,7 @@ fun LanguagesScreen(
                     if (index > 0) RowDivider()
                     val name = names[id] ?: id
                     val pack = packs.packOf(id)
-                    if (pack == null || pack.state is PackState.Ready) {
+                    if (pack == null || pack.readyFor(id)) {
                         SwitchRow(
                             title = name,
                             checked = false,
@@ -184,7 +197,8 @@ fun LanguagesScreen(
             SettingsGroup {
                 stored.forEachIndexed { index, pack ->
                     if (index > 0) RowDivider()
-                    val bytes = (pack.state as PackState.Ready).bytes
+                    val ready = pack.state as PackState.Ready
+                    val bytes = ready.bytes
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -192,10 +206,32 @@ fun LanguagesScreen(
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(packName(pack.id), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text(
-                                stringResource(R.string.ui_pack_stored, packParts(pack.kinds).replaceFirstChar { it.uppercase() }, mbText(bytes)),
+                                stringResource(R.string.ui_pack_stored, packParts(pack.kinds - ready.missing.toSet()).replaceFirstChar { it.uppercase() }, mbText(bytes)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            // downloaded from an older release: what a newer one added (the next-word table), on a tap; or that the
+                            // last try found it not published yet, or stopped
+                            if (ready.update > 0) {
+                                val error = ready.error
+                                Text(
+                                    when {
+                                        error != null -> stringResource(R.string.ui_pack_update_failed, packParts(ready.missing), errorText(error))
+                                        ready.notPublished -> stringResource(R.string.ui_pack_update_not_published, packParts(ready.missing))
+                                        else -> stringResource(R.string.ui_pack_update, packParts(ready.missing), mbText(ready.update))
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (ready.update > 0 && !packs.busy) {
+                            val label = when {
+                                ready.error != null -> R.string.ui_upd_try_again
+                                ready.notPublished -> R.string.ui_translate_check_again
+                                else -> R.string.ui_pack_download
+                            }
+                            KaonTextButton(stringResource(label), { packs.download(pack.id, null) })
                         }
                         KaonTextButton(stringResource(R.string.ui_pack_delete), { confirmDelete = pack.id })
                     }

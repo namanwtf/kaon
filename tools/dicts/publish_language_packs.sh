@@ -14,7 +14,7 @@
 #
 # Usage: tools/dicts/publish_language_packs.sh [--dest DIR] [--run | --extras-only]
 #   --extras-only writes only the release notes and the notices into DIR, from this checkout.
-#   DIR defaults to build/language-packs-release (about 5 MB).
+#   DIR defaults to build/language-packs-release (about 9 MB).
 #
 # The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
 # second job that checks every prepared file again (tools/downloads/downloads.py verify) before uploading it.

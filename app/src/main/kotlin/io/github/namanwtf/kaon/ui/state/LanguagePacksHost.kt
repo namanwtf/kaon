@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ui.state
 
 import io.github.namanwtf.kaon.langpacks.PackFileKind
+import io.github.namanwtf.kaon.langpacks.optionalFor
 import io.github.namanwtf.kaon.updater.UpdateError
 
 /** Where a language pack is: not on the phone, downloading, on it, or what went wrong. */
@@ -12,13 +13,26 @@ sealed interface PackState {
         val fraction: Float get() = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
     }
 
-    /** On the phone and verified; [bytes] is the room it takes. */
-    data class Ready(val bytes: Long) : PackState
+    /**
+     * On the phone and verified; [bytes] is the room it takes. A pack of an older release types as before and lacks the files a
+     * newer one added ([missing], e.g. the next-word table): [update] bytes to download them. The last try to get them found
+     * them not published yet ([notPublished]) or stopped on [error]; the pack stays usable either way.
+     */
+    data class Ready(
+        val bytes: Long,
+        val update: Long = 0,
+        val missing: List<PackFileKind> = emptyList(),
+        val notPublished: Boolean = false,
+        val error: UpdateError? = null,
+    ) : PackState
 
     /** The last download stopped: [error] says why. The language was not added. */
     data class Failed(val error: UpdateError) : PackState
 
-    /** The release answered "not found" for the pack's first file: the packs are not published yet. Nothing was added. */
+    /**
+     * The release answered "not found" for a file the pack cannot do without, before a byte arrived (and the first release,
+     * for a file it carries too): the packs are not published yet. Nothing was added.
+     */
     data object NotPublished : PackState
 }
 
@@ -34,7 +48,13 @@ data class PackRow(
     val downloadBytes: Long,
     val diskBytes: Long,
     val state: PackState,
-)
+) {
+    /** The layout [layoutId] of this pack can be switched on without a download (a Latin-letters layout needs its table). */
+    fun readyFor(layoutId: String): Boolean {
+        val s = state as? PackState.Ready ?: return false
+        return s.missing.none { !it.optionalFor(layoutId) }
+    }
+}
 
 /**
  * What Settings, Languages needs from the language packs (docs/MULTILANGUAGE.md, "Language packs"). Everything happens on a

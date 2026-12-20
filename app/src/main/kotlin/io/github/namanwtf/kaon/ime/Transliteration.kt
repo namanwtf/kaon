@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * The layouts that type Latin letters and write another script: "Hindi (Latin to Devanagari)", `hi_translit_qwerty` (Hindi typed
  * in Latin letters on a QWERTY keyboard and written in Devanagari: "kya haal hai" becomes क्या हाल है), and the same for Bengali,
- * Marathi, Tamil, Telugu, Gujarati and Kannada (`bn_translit_qwerty` and so on). Opt-in like any language: nothing changes for
+ * Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam and Punjabi (`bn_translit_qwerty` and so on). Opt-in like any language: nothing changes for
  * anyone who does not add one, and Hinglish (`hi_latn_qwerty`, Hindi in Latin letters) is a separate layout that stays as it is.
  *
  * A layout's dictionary language is its first part ([KdicDictionaries.languageOf]: `hi`, `bn`, ...): the words it writes are in
@@ -42,6 +42,7 @@ object Transliteration {
     private val SCRIPTS = mapOf(
         "hi" to (0x900 to "devanagari"), "mr" to (0x900 to "devanagari"), "bn" to (0x980 to "bengali"),
         "gu" to (0xA80 to "gujarati"), "ta" to (0xB80 to "tamil"), "te" to (0xC00 to "telugu"), "kn" to (0xC80 to "kannada"),
+        "ml" to (0xD00 to "malayalam"), "pa" to (0xA00 to "gurmukhi"),
     )
 
     /** The languages that have a transliterating layout, Hindi first. */

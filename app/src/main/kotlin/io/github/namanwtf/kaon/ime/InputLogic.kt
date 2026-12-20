@@ -175,7 +175,16 @@ class InputLogic(
          * (`KaonPrefs.Keys.TRANSLIT_SWIPE`). Off: the swiped Latin word, as on the other Latin layouts.
          */
         var translitSwipe = true
+
+        /**
+         * On the Vietnamese layout only: Telex ([VietnameseTelex]: `aa` â, `dd` đ, `s` `f` `r` `x` `j` the tones, ...), from
+         * `KaonPrefs.Keys.VIETNAMESE_TELEX`. Off (the default): every letter types as itself, as in 0.1.33.
+         */
+        var vietnameseTelex = false
     }
+
+    /** What Telex remembers of the word it changed last (the Vietnamese layout, [Config.vietnameseTelex]). */
+    private val telex = VietnameseTelex()
 
     /** Where the flick-up words come from; null = none. */
     var flickPredictor: FlickPredictor? = null
@@ -703,6 +712,18 @@ class InputLogic(
         }
         spaceAutoInserted = false
         lastSpaceAt = NEVER
+        if (config.vietnameseTelex && VietnameseTelex.isLayout(languageId)) {
+            val before = composing.toString()
+            val after = telex.type(before, text)
+            if (after != before + text) {
+                // the key changed the word (a mark or a tone): its taps no longer match its letters
+                wordTaps?.clear()
+                composing.setLength(0)
+                composing.append(after)
+                ed.setComposingText(composing)
+                return
+            }
+        }
         wordTaps?.onLetter(composingGeneration, composing, text)
         composing.append(text)
         ed.setComposingText(composing)
@@ -2355,12 +2376,25 @@ class InputLogic(
                 return
             }
         }
-        var out = completion ?: typed
+        // Telex changed a word of another language in use ("this" thí): it ends as typed, and backspace right after brings the
+        // Telex word back, as after a correction. Only where a correction may be made: with auto-correct off, or on Enter, a
+        // paste or dictation, the word shown is the word that goes in
+        val telexKeys = if (completion == null && allowCorrection && spaceChangesWords && profile.autoCorrect && config.vietnameseTelex &&
+            VietnameseTelex.isLayout(languageId) && typed != rejectedWord
+        ) {
+            telex.keysOf(typed)?.takeIf {
+                it != typed && provider.telexKeepsKeys(it, typed, languageId,
+                    TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1, acrossSentences = true).lastOrNull())
+            }
+        } else {
+            null
+        }
+        var out = completion ?: telexKeys ?: typed
         val rejected = rejectedWord
         val rejectedAs = rejectedCorrection
         // a word with a joiner (ক্‌ষ, only on the layouts added after 0.1.30) is spelled so on purpose: the dictionaries have
         // no joiners, so a correction would only take it out
-        if (allowCorrection && spaceChangesWords && profile.autoCorrect && typed != rejectedWord && !TextUtil.hasJoiner(typed)) {
+        if (telexKeys == null && allowCorrection && spaceChangesWords && profile.autoCorrect && typed != rejectedWord && !TextUtil.hasJoiner(typed)) {
             // (an expansion goes in on a space only, above; a shortcut is never corrected into another word)
             val fix = candidates.firstOrNull { it.autoCorrect && it.kind != CandidateKind.SHORTCUT }
             // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence, and before a

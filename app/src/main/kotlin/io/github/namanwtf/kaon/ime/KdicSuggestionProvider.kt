@@ -1307,6 +1307,42 @@ class KdicSuggestionProvider(
         return m.members.drop(1).any { knowsInLanguage(word, languageId, it.language) }
     }
 
+    /**
+     * Telex on the Vietnamese layout: [keys] (what was typed) is a word of another language held next to the layout's (typed at
+     * once, or kept for Careful or spatial auto-correct), more frequent there than [word] (what Telex made of the keys) is in the
+     * layout's language (a word it lacks counts as 0) by [TELEX_MARGIN], about 1.5 Zipf. Right after a word of that other
+     * language ([previous], the word before, also across a sentence end: plain ASCII letters, more frequent there than in the
+     * layout's language) the bar is lower, [TELEX_AFTER_OTHER] below the Vietnamese word's frequency, so that "did" after "I"
+     * stays English while "did" alone gives đi, and a word neither language knows (a name) stays as typed. Only dictionaries in
+     * memory count: nothing is read here.
+     */
+    override fun telexKeepsKeys(keys: String, word: String, languageId: String, previous: String?): Boolean {
+        val lang = KdicDictionaries.languageOf(languageId)
+        val own = heldDictionary(languageId, lang) ?: return false
+        val others = telexOthers(lang, own)
+        if (others.isEmpty()) return false
+        fun theirs(w: String) = others.maxOf { it.frequency(w.lowercase(it.locale)) }
+        fun mine(w: String) = own.frequency(w.lowercase(own.locale)).coerceAtLeast(0)
+        val other = theirs(keys)
+        val afterOther = previous != null && previous.isNotEmpty() && previous.any { it.isLetter() } && previous.all { it in 'a'..'z' || it in 'A'..'Z' || it == '\'' } &&
+            theirs(previous) > mine(previous)
+        return other > mine(word) + if (afterOther) -TELEX_AFTER_OTHER else TELEX_MARGIN
+    }
+
+    /** The dictionaries of the other languages in memory beside [own] (the layout's language [lang]), for [telexKeepsKeys]. */
+    private fun telexOthers(lang: String, own: KdicDictionary): Set<KdicDictionary> {
+        val others = LinkedHashSet<KdicDictionary>()
+        active?.takeIf { it.language == lang }?.let { a ->
+            a.mixed?.members?.drop(1)?.forEach { others += it.dictionary }
+            others += a.others
+        }
+        for (code in enabled) {
+            if (KdicDictionaries.languageOf(code) != lang) dictionaries.peekOther(code)?.let { others += it }
+        }
+        others.remove(own)
+        return others
+    }
+
     private fun knowsInLanguage(word: String, languageId: String, lang: String): Boolean {
         val dict = heldDictionary(languageId, lang) ?: return false
         val w = learnable(word, lang, dict)
@@ -1390,14 +1426,21 @@ class KdicSuggestionProvider(
         store.release()
     }
 
+    /** The layout of the last field start or letters page ([preload]): a queued load for another one is stale and skipped. */
+    @Volatile
+    private var preloadFor: String? = null
+
     private fun preload(layoutId: String) {
+        preloadFor = layoutId
         // what was read or learned since (a file read in the background once the phone was unlocked), before deciding whether
         // the engine ready is the right one: a field start or relayout then builds the one with it at once
         refreshTyped(read = false)
+        // (tests, tools: every question loads on the calling thread; nothing runs in the background to race with it)
+        if (loadOnCaller) return
         if (!dictionaries.isAvailable(layoutId)) return
         // (the learned data of a language that joins the mix only once typed is read first, in the background, even when an
         // engine is ready: whether that language is in decides which engine is the right one)
-        if (!loadOnCaller && !typedUnread() && ready(layoutId) != null) return // nothing to do: the next question is answered at once
+        if (!typedUnread() && ready(layoutId) != null) return // nothing to do: the next question is answered at once
         val queued = KdicDictionaries.languageOf(layoutId)
         val gen: Int
         val ex: ExecutorService
@@ -1418,6 +1461,11 @@ class KdicSuggestionProvider(
                     if (gen != generation) {
                         InputViewEvents.state { "dictionary load dropped: released since" }
                         return@execute // released since it was queued: nothing to load for nobody
+                    }
+                    // another layout came since (a quick switch): loading this one now would replace the one in use
+                    if (preloadFor?.let { KdicDictionaries.languageOf(it) } != queued) {
+                        InputViewEvents.state { "dictionary load dropped: another layout since" }
+                        return@execute
                     }
                     refreshTyped(read = true)
                     val had = ready(layoutId)
@@ -1560,6 +1608,14 @@ class KdicSuggestionProvider(
          * each more costs every language a little search time.
          */
         const val MIX_EXTRA = 2
+
+        /**
+         * How much more frequent (0..255, about 32 a Zipf step) the keys must be in another language than Telex's word in
+         * Vietnamese for the keys to stay ([telexKeepsKeys]); and how far below it they may be right after a word of that
+         * language. Measured on the held-out sentences (docs/MULTILANGUAGE.md, "Vietnamese Telex").
+         */
+        const val TELEX_MARGIN = 48
+        const val TELEX_AFTER_OTHER = 32
 
         /**
          * A language the apostrophe rules are not for, whose word the typed one is, counts as likely ([apostrophesFixable]) from

@@ -30,7 +30,7 @@ val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
 // tools write and CI checks them there; tools/dicts/language_packs.py pins them in assets/langpacks.tsv), and every file the
 // catalog names is left out of the APK here. Their layouts stay in the APK, so the languages are listed in Settings.
 val languagePackFiles: List<String> = file("src/main/assets/langpacks.tsv").readLines()
-    .filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("release\t") }
+    .filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("release\t") && !it.startsWith("fallback\t") }
     .map { it.split('\t').last().substringAfterLast('/') }
     .distinct().sorted()
 
@@ -344,6 +344,8 @@ tasks.withType<Test>().configureEach {
         systemProperty("kaon.benchBaseline", (project.findProperty("kaon.benchBaseline") ?: "").toString())
         systemProperty("kaon.benchDebug", (project.findProperty("kaon.benchDebug") ?: "").toString())
         systemProperty("kaon.benchLanguages", (project.findProperty("kaon.benchLanguages") ?: "").toString())
+        // -Pkaon.benchPackPairs=false: the language packs' dictionaries without their next-word tables (the numbers before them)
+        systemProperty("kaon.benchPackPairs", (project.findProperty("kaon.benchPackPairs") ?: "").toString())
         // the commit the numbers belong to, for the report (the test itself runs no processes)
         val gitSha = providers.exec { commandLine("git", "rev-parse", "--short=12", "HEAD"); isIgnoreExitValue = true }.standardOutput.asText
         val gitStatus = providers.exec { commandLine("git", "status", "--porcelain", "--untracked-files=no"); isIgnoreExitValue = true }.standardOutput.asText

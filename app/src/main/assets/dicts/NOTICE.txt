@@ -153,11 +153,11 @@ binary format (prediction/docs/kdic-format.md).
    reduced to word counts (Unicode NFC, Malayalam chillu letters in their atomic form, joiners removed), leaving out the
    sentences of Dakshina's romanised test split; words seen fewer than three times were dropped, and then the dictionaries
    were made as for every language (the most frequent 40 000-65 000 words, digits and other scripts' letters left out).
-   Offensive words are flagged from hand-written lists (tools/dicts/offensive/<language>.extra.txt, CC0). These
-   dictionaries have no next-word table.
+   Offensive words are flagged from hand-written lists (tools/dicts/offensive/<language>.extra.txt, CC0). Their next-word
+   tables come in files of their own (source 13).
 
 11. The other Indian languages in Latin letters, written in their scripts (assets/translit/bn.tsv, mr.tsv, ta.tsv, te.tsv,
-   gu.tsv and kn.tsv, for the layouts "Bengali (Latin → বাংলা)" and so on): tables of Latin spellings and the words they stand
+   gu.tsv, kn.tsv, ml.tsv and pa.tsv, for the layouts "Bengali (Latin → বাংলা)" and so on): tables of Latin spellings and the words they stand
    for, built by tools/dicts/build_translit_indic.py from the words and frequencies of the language's dictionary (source 10)
    and the (word, spelling) counts of the Dakshina lexicons and romanised development sentences (source 6, CC BY-SA 4.0;
    tools/dicts/translit/dakshina_<language>_pairs.tsv.gz, made by tools/dicts/fetch_dakshina.py --langs). What was changed:
@@ -173,7 +173,31 @@ binary format (prediction/docs/kdic-format.md).
    (https://github.com/common-voice/common-voice, server/data, commit 607e8059), CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), counted by tools/dicts/fetch_corpus.py into
    tools/dicts/corpus/<language>.tsv.gz (changes listed in tools/dicts/corpus/README.md). Offensive words are flagged from
-   hand-written lists (tools/dicts/offensive/<language>.extra.txt, CC0). These dictionaries have no next-word table.
+   hand-written lists (tools/dicts/offensive/<language>.extra.txt, CC0). Their next-word tables come in files of their own
+   (source 13).
+
+13. Next-word tables of the languages of sources 10 and 12 (the .kdp files of the language packs, from language-packs-2 on:
+   bn, mr, ta, te, gu, kn, ml, pa, ur, vi, sh, sr, az, uz, sw, eu, gl, cy, ka, hy): counts of which word follows which, made
+   by tools/dicts/fetch_ngrams.py (the text itself is not included; sources, commits and changes in
+   tools/dicts/ngrams/README.md) from:
+   - Mozilla Common Voice sentences (https://github.com/common-voice/common-voice, server/data, commit 607e8059), CC0 1.0
+     (https://creativecommons.org/publicdomain/zero/1.0/): bn, mr, ta, te, kn, ml, pa-IN, ur, vi, hr, sr, az, uz, sw, eu,
+     gl, cy, ka, hy-AM.
+   - The native-script Wikipedia text of the Dakshina dataset (source 6, CC BY-SA 4.0; the text is from Wikipedia, itself
+     CC BY-SA): bn, gu, kn, ml, mr, pa, ta, te, ur (at most 300 000 lines each; the sentences of Dakshina's romanised test
+     split left out).
+   - Universal Dependencies treebanks (https://universaldependencies.org, https://github.com/UniversalDependencies),
+     CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/): UD_Bengali-BRU (Jannat, Rahoman, Sourov, Ferdaousi,
+     Shahzadi, Zeman), UD_Marathi-UFAL (Ravishankar), UD_Tamil-MWTT (Kengatharaiyer, Krishnamurthy, Balasubramani),
+     UD_Telugu-MTG (Rama, Vajjala), UD_Gujarati-GujTB (Mehta, Jobanputra), UD_Malayalam-UFAL (Stephen, Zeman),
+     UD_Punjabi-PunTB (Arora), UD_Vietnamese-VTB (Nguyễn Thị Lương, Hà Mỹ Linh, Lê Hồng Phương, Nguyễn Thị Minh Huyền),
+     UD_Vietnamese-TueCL (Do, Çöltekin), UD_Croatian-SET (Samardžić, Miletić, Ljubešić, Agić, Zeman), UD_Serbian-SET
+     (Samardžić, Miletić, Ljubešić), UD_Azerbaijani-TueCL (Eslami, Çöltekin), UD_Welsh-CCG (Heinecke, Tyers), UD_Uzbek-UT
+     (Akhundjanova), UD_Uzbek-UzUDT (Matlatipov, Kuriyozov), UD_Georgian-GLC (Lobzhanidze), UD_Georgian-GNC (Meurer),
+     UD_Armenian-ArmTDP and UD_Armenian-BSUT (Yavrumyan).
+   What was changed: only the sentence text was used, reduced to counts of word pairs (Serbian text written in both
+   alphabets for sh and sr), and the tables were then curated as source 7's (the lists named there, written for Kaon, CC0).
+   The tables are licensed under CC BY-SA 4.0.
 
 These dictionaries are statistical: they contain misspellings that are common in the source texts and miss many names.
 They are provided without any warranty.

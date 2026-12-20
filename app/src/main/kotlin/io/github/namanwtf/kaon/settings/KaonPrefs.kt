@@ -548,6 +548,21 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val VOICE_KEEP_INTERRUPTED = "voice_keep_interrupted"
 
+        /**
+         * Boolean (after 0.1.33), on by default. "Next-word suggestions in the languages of the packs": a language added after
+         * 0.1.30 whose pack holds its word pairs (`<language>.kdp`, language-packs-2) uses them for the strip after a space,
+         * the ranking while a word is typed, the flick-up words and the swipe's context. Off: those languages read no pairs,
+         * exactly as in 0.1.33. "Next-word suggestions from the new language data" off turns them off as well.
+         */
+        const val NEXT_WORD_PACK_LANGUAGES = "next_word_pack_languages"
+
+        /**
+         * Boolean (after 0.1.33), off by default. "Telex typing" on the Vietnamese layout (`vi_qwerty`): letters typed after a
+         * word's vowels write its marks (aa â, aw ă, dd đ, s f r x j the tones, z takes the tone off), as Telex keyboards do.
+         * Off: every key types its letter, exactly as in 0.1.33. No other layout is touched.
+         */
+        const val VIETNAMESE_TELEX = "vietnamese_telex"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -585,6 +600,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SPELL_ACCEPT_LEARNED,
             TRANSLATE_BUTTON,
             VOICE_KEEP_SCREEN_ON, VOICE_STOP_BUTTON, VOICE_KEEP_INTERRUPTED,
+            NEXT_WORD_PACK_LANGUAGES, VIETNAMESE_TELEX,
         )
     }
 
@@ -776,6 +792,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val VOICE_KEEP_SCREEN_ON = true
         const val VOICE_STOP_BUTTON = true
         const val VOICE_KEEP_INTERRUPTED = true
+
+        /** On: the pairs come only with a pack the user downloaded (language-packs-2); off reads none, as 0.1.33 did. */
+        const val NEXT_WORD_PACK_LANGUAGES = true
+
+        /** Off: the Vietnamese layout types each key's letter (0.1.33); Telex is opt-in. */
+        const val VIETNAMESE_TELEX = false
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1219,6 +1241,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var voiceKeepInterrupted: Boolean
         get() = prefs.getBoolean(Keys.VOICE_KEEP_INTERRUPTED, Defaults.VOICE_KEEP_INTERRUPTED)
         set(v) = put(Keys.VOICE_KEEP_INTERRUPTED, v)
+
+    /** "Next-word suggestions in the languages of the packs" ([Keys.NEXT_WORD_PACK_LANGUAGES]). */
+    var nextWordPackLanguages: Boolean
+        get() = prefs.getBoolean(Keys.NEXT_WORD_PACK_LANGUAGES, Defaults.NEXT_WORD_PACK_LANGUAGES)
+        set(v) = put(Keys.NEXT_WORD_PACK_LANGUAGES, v)
+
+    /** "Telex typing" on the Vietnamese layout ([Keys.VIETNAMESE_TELEX]). */
+    var vietnameseTelex: Boolean
+        get() = prefs.getBoolean(Keys.VIETNAMESE_TELEX, Defaults.VIETNAMESE_TELEX)
+        set(v) = put(Keys.VIETNAMESE_TELEX, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the

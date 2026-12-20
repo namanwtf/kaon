@@ -137,6 +137,12 @@ class ModelDownloader(
     private val files: List<ModelFile>,
     private val url: (String) -> String = VoiceModelSource::url,
     private val freeBytes: (File) -> Long = { it.usableSpace },
+    /**
+     * Where else a file may be fetched when [url] answers HTTP 404 (not found), or null: the language packs name the first
+     * release for a file it carries byte for byte, while the newer release is not published. The bytes are checked against the
+     * same pin; nothing else changes.
+     */
+    private val fallbackUrl: (String) -> String? = { null },
 ) {
     /**
      * The files not in place under their final name with a pin note ([PIN_SUFFIX]) that matches this build's pin. A file
@@ -182,8 +188,14 @@ class ModelDownloader(
             val part = partOf(file)
             onFile(file)
             try {
-                fetcher.downloadResumable(url(file.name), part, file.maxBytes, cancel, expectedBytes = file.approxBytes) { done, _ ->
-                    progress((before + done).coerceAtMost(all), all)
+                val onBytes: (Long, Long) -> Unit = { done, _ -> progress((before + done).coerceAtMost(all), all) }
+                try {
+                    fetcher.downloadResumable(url(file.name), part, file.maxBytes, cancel, expectedBytes = file.approxBytes, progress = onBytes)
+                } catch (e: UpdateException) {
+                    // not found there: the same pinned file from where else it is published, if anywhere
+                    val other = if (e.error.kind == ErrorKind.HTTP && e.error.detail == "404") fallbackUrl(file.name) else null
+                    if (other == null) throw e
+                    fetcher.downloadResumable(other, part, file.maxBytes, cancel, expectedBytes = file.approxBytes, progress = onBytes)
                 }
                 cancel.throwIfCancelled()
                 if (!sha256(part, cancel).equals(file.sha256, ignoreCase = true)) {

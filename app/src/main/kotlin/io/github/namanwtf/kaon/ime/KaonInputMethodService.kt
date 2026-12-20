@@ -254,9 +254,19 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
         // Kaon's incognito switch changed (the toolbar, the settings): the spell checker follows at once, in this field too
         if (key == null || key == KaonPrefs.Keys.INCOGNITO_FORCE) updateSpellCheckGate()
+        // "Next-word suggestions in downloaded languages" switched: LanguagePacks.changed() lets go of every dictionary and table
+        // the keyboard holds (those of the APK's languages too), so the next question reads them again, the packs' with their
+        // pairs or without (LanguagePacks.dictionarySource); the switch only changes what the packs' languages read
+        if ((key == null || key == KaonPrefs.Keys.NEXT_WORD_PACK_LANGUAGES) && !beforeUnlock && prefs.nextWordPackLanguages != packPairsSeen) {
+            packPairsSeen = prefs.nextWordPackLanguages
+            LanguagePacks.changed()
+        }
         mainHandler.removeCallbacks(applyRunnable)
         mainHandler.post(applyRunnable)
     }
+
+    /** [KaonPrefs.nextWordPackLanguages] as the packs' dictionaries were last read with it (see [prefListener]). */
+    private var packPairsSeen = KaonPrefs.Defaults.NEXT_WORD_PACK_LANGUAGES
 
     /** Whether the field of the last [onStartInput] is one where nothing may be learned (incognito, password). */
     private var fieldPrivate = false
@@ -292,6 +302,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             steppingAside = false
             prefs = KaonPrefs.from(this)
             prefs.migrate() // settings stored by an older version, brought up to date once
+            packPairsSeen = prefs.nextWordPackLanguages
         }
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
@@ -725,7 +736,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         packNoticeEdits = logic.edits
         // not published yet: said calmly, with no button (a download could not work); typing takes it away
         val label = if (packNotices.unpublished(catalog.release, now)) null else getString(R.string.pack_notice_download)
-        packNoticeStatus = VoiceStripStatus(packNotices.text(this, layout, pack, catalog.release, now), transcript = false, actionLabel = label)
+        val text = packNotices.text(this, layout, pack, catalog.release, now, missingBytes = LanguagePacks.missingBytes(this, pack))
+        packNoticeStatus = VoiceStripStatus(text, transcript = false, actionLabel = label)
         strip?.setVoiceStatus(packNoticeStatus)
         updateStrip()
     }
@@ -1202,6 +1214,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.lightGrammar = prefs.lightGrammar
         c.translitSpace = prefs.translitSpace
         c.translitSwipe = prefs.translitSwipe
+        c.vietnameseTelex = prefs.vietnameseTelex
         c.suggestions = prefs.suggestions
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation

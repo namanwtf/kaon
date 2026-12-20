@@ -470,8 +470,8 @@ way they type are untouched).
 | Telugu | `te_inscript` తెలుగు (InScript) | `te_translit_qwerty` Telugu (Latin → తెలుగు) | Wikipedia text | 65 000 | 458 KB | 80.3 % |
 | Gujarati | `gu_inscript` ગુજરાતી (InScript) | `gu_translit_qwerty` Gujarati (Latin → ગુજરાતી) | Wikipedia text | 40 000 | 237 KB | 87.1 % |
 | Kannada | `kn_inscript` ಕನ್ನಡ (InScript) | `kn_translit_qwerty` Kannada (Latin → ಕನ್ನಡ) | Wikipedia text | 65 000 | 476 KB | 79.0 % |
-| Malayalam | `ml_inscript` മലയാളം (InScript) | none | Wikipedia text | 65 000 | 545 KB | 72.5 % |
-| Punjabi (Gurmukhi) | `pa_inscript` ਪੰਜਾਬੀ (InScript) | none | Wikipedia text | 40 000 | 230 KB | 94.7 % |
+| Malayalam | `ml_inscript` മലയാളം (InScript) | `ml_translit_qwerty` Malayalam (Latin → മലയാളം) | Wikipedia text | 65 000 | 545 KB | 72.5 % |
+| Punjabi (Gurmukhi) | `pa_inscript` ਪੰਜਾਬੀ (InScript) | `pa_translit_qwerty` Punjabi (Latin → ਪੰਜਾਬੀ) | Wikipedia text | 40 000 | 230 KB | 94.7 % |
 | Urdu | `ur_standard` اردو (phonetic, right to left) | none | wordfreq | 22 188 | 111 KB | 89.4 % |
 
 "Wikipedia text": wordfreq has no list for these languages, so the words are counted in the native-script Wikipedia text that
@@ -493,13 +493,13 @@ no shift key and the rarer letters on a long press, as Arabic and Persian are; t
 do zabar, khari zabar) are on a long press of ء, drawn on a dotted circle. Every layout types at least 99.5 % of its
 dictionary's words (`IndicLayoutsTest`). The layouts are marked experimental: none was reviewed by a native speaker.
 
-**Latin letters, written in the script.** Bengali, Marathi, Tamil, Telugu, Gujarati and Kannada also have a layout like
+**Latin letters, written in the script.** Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam and Punjabi also have a layout like
 "Hindi (Latin → देवनागरी)": a QWERTY keyboard whose words are written in the language's script (`ime/Transliteration.kt`). It is
 the same engine with each language's data: a table of Latin spellings (`assets/translit/<lang>.tsv`, built by
 `tools/dicts/build_translit_indic.py` from the dictionary's words and the spellings native speakers wrote for them in
 Dakshina) and rules for a word the table lacks (`assets/translit/<lang>.rules`, read by `IndicRules`; a few lines per
 language: Bengali's typed "a" is the vowel sign া and its "o" the inherent vowel, its "y" the য-phala after a consonant ("kya" ক্যা) and য় after a vowel, Tamil's "n" is ந at the start of a word and ன
-elsewhere, a Tamil word that ends in a consonant writes its pulli). Hindi keeps its own rules (`LatinToDevanagari`); written as a
+elsewhere, a Tamil word that ends in a consonant writes its pulli, Malayalam's "zh" is ഴ and a word ending in a consonant writes its virama (the chillu forms come from the table), Punjabi's "sh", "f" and "z" are ਸ਼ ਫ਼ ਜ਼ and its final "a" and "i" are ਾ and ੀ). Hindi keeps its own rules (`LatinToDevanagari`); written as a
 rules file they give exactly the same words (`IndicTransliterationTest`). Everything said above for Hindi holds for these
 layouts: the Latin word first on the strip, a space writes the best word ("Space writes the word in the script"), backspace
 brings the Latin word back, swipes write the script ("Swipes write the script"), only words in the script are learned, with
@@ -514,21 +514,28 @@ the words of the native-script layout. Measured on 300 held-out sentences per la
 | Telugu | 2 802 | 61.7 % | 64.2 % | 62.0 % |
 | Gujarati | 4 519 | 74.5 % | 80.0 % | 73.9 % |
 | Kannada | 3 240 | 67.3 % | 68.3 % | 67.3 % |
+| Malayalam | 2 390 | 50.6 % | 52.6 % | 51.9 % |
+| Punjabi | 4 890 | 77.9 % | 82.4 % | 83.0 % |
 
 These are Wikipedia sentences (long, formal, many names), so the numbers are lower than for chat; Hindi's held-out chat
-sentences get 96 % (above), its Wikipedia ones were not measured. A lookup takes about 10 to 20 µs; a table is 1.7 to 2.5 MB
+sentences get 96 % (above), its Wikipedia ones were not measured. Malayalam is lowest: its words are long compounds, so
+a whole word's Latin spelling is less often one a native speaker wrote before. A lookup takes about 10 to 20 µs; a table is 1.7 to 2.5 MB
 of text (kept as 1.2 to 1.8 MB while its layout is in use, freed when another layout is used) and is read on a background
-thread when a field starts on its layout. Malayalam and Punjabi have no Latin-letters layout yet; Dakshina has their
-romanisations, so they can be added the same way.
+thread when a field starts on its layout. Malayalam's and Punjabi's Latin-letters layouts came later (their tables and rules
+are only in the language-packs-2 packs, see "Language packs"); a Malayalam or Punjabi pack downloaded from language-packs-1
+keeps its native-script layout and offers the two new files as an update.
 
 ### Known limits
 
-* No next-word data: these languages offer next words only from what the user has typed (as Malay and Filipino). Their text
-  has no capitals to find names by and there is no hand-written list of their sensitive words yet, so no pairs are shipped.
+* Next words come from a table in the language's pack (language-packs-2, see "Next-word tables of the language packs"), built
+  from Common Voice sentences, the Dakshina Wikipedia text and Universal Dependencies treebanks; Tamil, Kannada and Malayalam
+  gain little (their words join into long forms, so a pair repeats rarely). The scripts have no capitals to find names by:
+  pairs with a name are dropped only through the hand-written sensitive and never-next lists.
 * The dictionaries of Marathi, Telugu, Gujarati, Kannada, Malayalam and Punjabi come from Wikipedia: formal, with names and
   few chat words. Odia and Nepali are not added: wordfreq has no list for them, Common Voice has too little text (Odia about
-  5 800 sentences, Nepali about 1 100), and the Wikipedia dumps (`dumps.wikimedia.org`) and the Wikipedia dataset files on the
-  Hugging Face CDN were not reachable from the build machine.
+  5 800 sentences, Nepali about 1 100, both CC0), Odia's only treebank (UD_Odia-ODTB) is a few hundred sentences and Nepali has
+  none, Dakshina has neither, and the Wikipedia dumps (`dumps.wikimedia.org`) and the Wikipedia dataset files on the Hugging
+  Face CDN (`us.aws.cdn.hf.co`) were refused by the build machine's network (checked again for language-packs-2).
 * Offensive words are flagged from short hand-written lists; the open lists Kaon uses for other languages have none of
   these languages.
 * Emoji names: the native-script layouts have CLDR's names in their language (`assets/emoji/names_<lang>.txt`); the
@@ -585,9 +592,8 @@ words of read-aloud sentences per language, so the lists are smaller than those 
   (tko, kruh, tjedan, glazba, the Croatian month names, ...: `CROATIAN_ONLY`) are left out of the Cyrillic list. That list is
   short: other words that are only Croatian can still be suggested in Cyrillic.
 * **Vietnamese**: the tones are on a long press of the vowels (a: ă â à á ả ã ạ and the tones of ă and â; e and ê; i; o, ô and
-  ơ; u and ư; y) and đ on a long press of d. There is no Telex or VNI typing (aa → â, as → á) yet: that needs a composing
-  layer that rewrites the word while it is typed, which the keyboard does not have for Latin layouts; it is the next step for
-  Vietnamese. wordfreq's list has 10 000 words because Vietnamese writes each syllable as a word.
+  ơ; u and ư; y) and đ on a long press of d; with "Telex" on (after 0.1.33, below) letters typed after a word put them on it.
+  wordfreq's list has 10 000 words because Vietnamese writes each syllable as a word.
 * **Azerbaijani**: the national QÜERTY layout with ö ğ ı ə ç ş on their own keys; shift writes İ for i and I for ı.
 * **Uzbek** (Latin): QWERTY with an apostrophe key for oʻ, gʻ and the tutuq belgisi ʼ, which the dictionary writes as `'`
   (o'zbek). Uzbek in Cyrillic is not added.
@@ -605,6 +611,55 @@ Croatian, Bosnian and Latin Serbian 90-91 / 97 %, Serbian Cyrillic 90 / 97 %, We
 cannot tell the tones apart: ma, má, mà, mả, mã and mạ are one path). The Kaon Bench numbers of every language of 0.1.30 are
 unchanged.
 
+### Vietnamese Telex
+
+Status: built, opt-in (after 0.1.33). Settings, Languages, *Vietnamese*, "Telex" (`vietnamese_telex`, off; shown while the
+Vietnamese layout is in use). Off, the layout types exactly as in 0.1.33. On, `ime/VietnameseTelex.kt` rewrites the word being
+typed as each letter is tapped (`InputLogic.typeWordChar`, only on `vi_qwerty`):
+
+| Keys | Gives | Keys | Gives |
+|---|---|---|---|
+| aa, ee, oo | â, ê, ô | s, f, r, x, j | sắc á, huyền à, hỏi ả, ngã ã, nặng ạ |
+| aw, ow, uw | ă, ơ, ư | z | no tone |
+| uow (uo + w) | ươ | w alone (tw) | ư (tư) |
+| d after a first d (dd, or later: did) | đ as the first letter | the same key again | undoes it: aaa aa, ass as, ddd dd, ww w |
+
+A tone goes on the vowel Vietnamese puts it on, the old way most text and the dictionary use: on the vowel with a mark (ơ of ươ),
+the middle of three vowels, the second of two before a final consonant, else the first (hòa, thủy, toán, người); it moves as
+letters follow (t o s a n: tó, tóa, toán), and typing it again after other letters takes it back (hoasns: hoans). After an undo
+the rest of the word is typed as it is, so English words with doubled letters can be typed. A key changes the word only while
+it can be one Vietnamese syllable (initial consonants from b, c, ch, d, đ, g, gh, gi, h, k, kh, l, m, n, ng, ngh, nh, p, ph, qu,
+r, s, t, th, tr, v, x; at most three vowels; a final from c, ch, m, n, ng, nh, p, t): "string", "street", "facebook" stay as
+typed (`VietnameseTelexTest`). The letters keep their case (VIEETJ: VIỆT). The word's tap positions are forgotten when a key
+changes it (the corrections then use the keys' centres for that word); suggestions and corrections read the rewritten word.
+
+Telex is off where Kaon makes no word on the strip: password, email, web address and no-suggestion fields type every letter
+as itself (the field is typed letter by letter, without a word being composed, so nothing can rewrite it), with Telex on or off.
+
+**Words of another language.** When a word Telex changed ends with a space or punctuation, it ends as typed if the keys are
+a word of another language in use clearly more frequent there than Telex's word is in Vietnamese: by about 1.5 Zipf (48 on the
+dictionaries' 0 to 255 scale), where a word the Vietnamese dictionary lacks counts as 0 (`SuggestionProvider.telexKeepsKeys`,
+`InputLogic.finishWord`). Right after a word of that language (the word before, also across a sentence end but not a line
+break, in plain ASCII letters and more frequent there than in Vietnamese) the bar drops to 1 Zipf below the Vietnamese word
+(32), so a word neither dictionary knows, such as a name, stays as typed too. With English in use, "this", "is", "was",
+"best", "boss", "yes" and "with" stay English (thí, í, ứa, bét, bos, ýe and ưith otherwise); "there", "these", "did" and "been"
+stay English after an English word and give thể, thế, đi and bên alone; "sex", "cos" and "car" give sẽ, có and cả, and "dad"
+gives đa. It happens only where a correction may be made: with auto-correct off, or on Enter, a paste or dictation, the word
+shown is the word that goes in. A backspace right after brings Telex's word back, as after a correction, and a word typed
+again after that is left alone. Only dictionaries already in memory count (the languages typed at once with Vietnamese, on by
+default, or held for Careful or spatial auto-correct); nothing is read for it. Measured on the held-out sentences
+(`cv_vi.txt`, 1,785 words; `cv_en.txt`, 3,548 words; each typed one sentence after another on the Vietnamese layout with
+English in use): no Vietnamese word comes out as English, and 0.14 % of English words still change (names, sow to sơ, a lone
+w to ư). A plain comparison (keys more frequent than Telex's word) loses 0.28 % of Vietnamese words (bên to been) and changes
+1.55 % of English words (there to thể, these to thế, did to đi lead); counting the word before only within its sentence would
+leave 0.68 % (sentences that start with There, These or As).
+
+**Swipe** is not rewritten, by choice: a swiped word is a dictionary word and already has its marks (the decoder folds every
+toned vowel onto its key, so one path stands for ma, má, mà, mả, mã, mạ and the strip offers them; above). Feeding a swipe
+through Telex would read the path's letters as keys (a swipe over "viet" never contains a tone key), so Telex reads only tapped
+letters and a word is either swiped or tapped; swipe typing is the same with Telex on or off. VNI (digits for the tones) is not
+added.
+
 ### Not added
 
 * Estonian, Albanian, Kazakh, Afrikaans, Irish and Maltese: wordfreq has no list for them and Common Voice has 1 500 to
@@ -616,26 +671,106 @@ unchanged.
 
 ### Known limits
 
-* No next-word data for any of them, and no Telex/VNI for Vietnamese.
+* Their next-word tables are small where the text is (Vietnamese above all, see "Next-word tables of the language packs"), and
+  Vietnamese has Telex but no VNI.
 * Swipe on Georgian and Armenian misses the words with a shifted or long-press letter (above).
 * The Common Voice lists are small (16 000 to 44 000 words) and come from sentences written for reading aloud.
 * Offensive words are flagged from short hand-written lists (`tools/dicts/offensive/<lang>.extra.txt`).
 * Emoji names and search keywords are CLDR's in each language (`assets/emoji/names_<lang>.txt`; Croatian, Bosnian, Serbian
   and Serbian in Latin letters each have their own), in the language's pack.
 
+## Next-word tables of the language packs
+
+Status: built (language-packs-2). The 20 dictionaries of the languages added after 0.1.30 get next-word pairs and sentence
+starters like the languages of 0.1.30, built by the same tools (`tools/dicts/fetch_ngrams.py`, `tools/dicts/build_dicts.py`;
+counts in `tools/dicts/ngrams/<lang>.tsv.gz`) from freely licensed text: Common Voice sentences (CC0), the native-script
+Wikipedia text of Dakshina (CC BY-SA 4.0) for the Indian languages, and the Universal Dependencies treebanks of each language
+(CC BY-SA or CC BY; listed in `assets/dicts/NOTICE.txt`, section 13). The pairs are filtered with the same sensitive,
+never-next and never-unprompted lists, extended with hand-written entries for these languages.
+
+The table is a file of its own, `<lang>.kdp` (header "KDPS", the CRC-32 of the dictionary it belongs to, the pairs section,
+a CRC), so the dictionaries keep their language-packs-1 pins and a pack downloaded then still verifies. The keyboard reads the
+file with its dictionary, on the background thread that loads it (one read of 17 to 285 KB; the pairs then live in the
+dictionary's memory as for any built-in language). A table that does not match its dictionary, or is damaged, is left out and
+the dictionary reads as before. The switch "Next-word suggestions in downloaded languages" (Settings › Typing, on) turns the
+tables off: then the packs give exactly what 0.1.33 gave (`LanguagePackKeyboardTest.aPacksNextWordTableIsReadOnlyWhileItsSwitchIsOn`).
+
+Measured on held-out sentences that no table counted (`tools/bench/make_heldout.py`, 300 Common Voice sentences per
+language; Vietnamese 227, Serbian in Latin letters 296), without → with the table (`KaonBenchTest.languagesOnly`, the
+native-script layout of each language); the results for the languages of 0.1.30 are the same in both runs:
+
+| Language | Next word top 1 | Top 3 | Keystrokes saved | `.kdp` |
+|---|---|---|---|---|
+| Bengali | 0.6 → 8.3 % | 2.2 → 14.8 % | 27.4 → 30.9 % | 284 KB |
+| Marathi | 1.2 → 7.7 % | 5.1 → 13.0 % | 24.8 → 27.6 % | 186 KB |
+| Tamil | 0.7 → 1.8 % | 1.1 → 3.3 % | 19.9 → 20.7 % | 122 KB |
+| Telugu | 1.2 → 4.0 % | 2.1 → 7.8 % | 26.7 → 28.4 % | 144 KB |
+| Gujarati | 6.4 → 12.8 % | 10.4 → 19.6 % | 26.3 → 29.5 % | 164 KB |
+| Kannada | 1.2 → 3.2 % | 4.0 → 6.9 % | 24.4 → 25.3 % | 144 KB |
+| Malayalam | 1.3 → 3.0 % | 3.6 → 6.7 % | 22.8 → 23.7 % | 106 KB |
+| Punjabi | 4.5 → 13.6 % | 9.2 → 24.9 % | 28.8 → 33.4 % | 252 KB |
+| Urdu | 3.1 → 12.3 % | 10.6 → 24.7 % | 25.9 → 31.1 % | 225 KB |
+| Vietnamese | 1.4 → 12.1 % | 2.9 → 20.8 % | 21.6 → 32.0 % | 17 KB |
+| Croatian, Bosnian, Serbian (Latin) | 2.4 → 7.7 % | 9.2 → 15.1 % | 21.5 → 23.1 % | 38 KB |
+| Serbian (Cyrillic) | 2.6 → 7.3 % | 9.9 → 15.6 % | 20.7 → 22.5 % | 38 KB |
+| Azerbaijani | 2.9 → 12.1 % | 6.0 → 18.0 % | 33.1 → 37.4 % | 86 KB |
+| Uzbek | 0.9 → 5.9 % | 2.3 → 9.7 % | 23.9 → 26.4 % | 118 KB |
+| Swahili | 6.2 → 15.1 % | 13.9 → 25.6 % | 39.1 → 43.2 % | 107 KB |
+| Basque | 2.6 → 10.0 % | 7.9 → 18.4 % | 29.5 → 32.7 % | 66 KB |
+| Galician | 3.9 → 11.3 % | 10.9 → 21.6 % | 29.9 → 33.1 % | 118 KB |
+| Welsh | 6.7 → 14.1 % | 10.2 → 22.5 % | 31.9 → 35.4 % | 120 KB |
+| Georgian | 3.5 → 8.7 % | 4.9 → 13.7 % | 33.6 → 36.3 % | 94 KB |
+| Armenian | 2.2 → 8.2 % | 6.2 → 13.7 % | 27.1 → 29.2 % | 125 KB |
+
+Croatian, Bosnian and Serbian in Latin letters share one dictionary and one table (measured on Croatian sentences). The
+tables stay under 300 KB each and 3 MB together (`NextWordDataTest.packTablesStayWithinTheirBudget`).
+
 ## Language packs
 
 Status: built. The data of the 22 languages added after 0.1.30 (the nine Indian languages above with Urdu and Punjabi's
 InScript, and the thirteen of "More languages") is not in the APK: it made the APK 8.6 MB bigger in 0.1.31 and 0.1.32 for
-everyone, also for whoever never added one of them. Each language is a pack in Kaon's release `language-packs-1`:
+everyone, also for whoever never added one of them. Each language is a pack in Kaon's release `language-packs-2` (0.1.33
+named `language-packs-1`, which had no next-word tables and no Malayalam or Punjabi Latin-letters files):
 
 | What | Files |
 |---|---|
 | Its dictionary | `<lang>.kdic` (`sh.kdic` for Croatian, Bosnian and Serbian in Latin letters, one file for the three) |
-| Its Latin-letters table and rules | `translit/<lang>.tsv` and `<lang>.rules` (the six Indian languages with a Latin-letters layout) |
+| Its next-word table (from `language-packs-2`) | `<lang>.kdp` (`sh.kdp` for the three) |
+| Its Latin-letters table and rules | `translit/<lang>.tsv` and `<lang>.rules` (the eight Indian languages with a Latin-letters layout) |
 | Its emoji names | `emoji/names_<lang>.txt` |
 
-Each file gzip compressed. The packs are 0.06 MB (Vietnamese) to 0.71 MB (Telugu) to download, 0.2 to 3.2 MB on the phone.
+Each file gzip compressed. The packs are 0.07 MB (Vietnamese) to 0.91 MB (Bengali) to download, 0.2 to 3.3 MB on the phone;
+the 78 distinct files of the release are 8.6 MB (`language-packs-1`: 54 files, 5.8 MB).
+
+| Pack | `language-packs-1` | `language-packs-2` | Pack | `language-packs-1` | `language-packs-2` |
+|---|---|---|---|---|---|
+| bn | 664 KB | 928 KB | vi | 61 KB | 76 KB |
+| mr | 567 KB | 731 KB | hr, bs, sr-latn | 165-170 KB | 194-200 KB |
+| ta | 701 KB | 808 KB | sr | 173 KB | 203 KB |
+| te | 731 KB | 857 KB | az | 105 KB | 175 KB |
+| gu | 605 KB | 745 KB | uz | 135 KB | 239 KB |
+| kn | 686 KB | 809 KB | sw | 89 KB | 176 KB |
+| ml | 295 KB | 787 KB (with its Latin-letters table) | eu | 77 KB | 127 KB |
+| pa | 178 KB | 765 KB (with its Latin-letters table) | gl | 105 KB | 196 KB |
+| ur | 110 KB | 296 KB | cy | 91 KB | 187 KB |
+| ka | 153 KB | 229 KB | hy | 167 KB | 269 KB |
+
+**A pack downloaded from `language-packs-1`** keeps working after the update: every file of that release keeps its pin
+(`LanguagePackCatalogTest`), so its dictionary and emoji names still count as there, and a layout needs only those
+(`LanguagePack.neededFor`: the next-word table never, a Latin-letters table only on a Latin-letters layout). Settings, Languages,
+*Downloaded languages* then says "New for this language: next-word table, 0.3 MB to download" with Download, which fetches only
+the missing files from the new release (`PackUpdateTest`); nothing is fetched by itself. Adding Malayalam's or Punjabi's new
+Latin-letters layout over such a pack downloads their table first, as adding any language does. While `language-packs-2` is
+not published, a file it adds is "not available yet": noted on the pack's row with Check again, never an error, and the pack
+keeps typing; the files `language-packs-1` carries byte for byte come from there (docs/UPDATES.md, "Language packs from the
+first release"), so a new language downloads and types as in 0.1.33 without its next-word table. A Latin-letters layout of
+Malayalam or Punjabi added fresh then is "not available yet" and downloads nothing: its table, which only `language-packs-2`
+has, is asked for first, before any file of the first release. A pack that cannot type keeps nothing of a download that ends
+"not available yet" (what that download brought is deleted again). Only a failure of a file the layout needs stops a language
+being added: a next-word table that does not come (not published, a server error, the network dropping) is noted on the row
+with Try again or Check again, and the language is added and types without it. With "Next-word suggestions in
+downloaded languages" off the table is neither downloaded nor offered. Deleting Croatian, Bosnian or Serbian in Latin letters
+keeps their shared dictionary while another of them can still type with it (`LanguagePackStore.remove`).
 The **layouts stay in the APK** (a few KB each), so every language is still listed in Settings, Languages.
 
 **Adding a language waits for its pack.** Tapping a new language in Settings, Languages, *More layouts* opens a confirmation
@@ -684,9 +819,9 @@ as missing.
 size and Delete (a dictionary shared with another pack on the phone stays); Settings, Updates, *What's downloaded* lists them
 too. Deleting a pack keeps its layouts on, typing as a plain keyboard.
 
-**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the 54 distinct files with the licence
-notices of the dictionaries and the emoji names and prints the `gh release create language-packs-1 --prerelease
+**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the 78 distinct files with the licence
+notices of the dictionaries and the emoji names and prints the `gh release create language-packs-2 --prerelease
 --latest=false` command; `--run`, or the *Publish downloads* workflow (docs/UPDATES.md), publishes and checks every file
 back against the pins. The tag is the catalog's `release` line; a pin that changes needs a new tag and its manifest (CI's
-`downloads.py check`, docs/UPDATES.md). Until the release exists, Download says language downloads are not available yet and the language
-is not added.
+`downloads.py check`, docs/UPDATES.md). Until the release exists (and `language-packs-1` neither, for a file it carries), Download
+says language downloads are not available yet and the language is not added.

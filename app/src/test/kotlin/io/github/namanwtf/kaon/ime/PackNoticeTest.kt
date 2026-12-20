@@ -107,9 +107,15 @@ class PackNoticeTest {
         val name = io.github.namanwtf.kaon.ui.screens.packName("bn")
         assertEquals("$name needs a ${io.github.namanwtf.kaon.ui.screens.mbText(bn.downloadBytes)} download to write in its script", text)
         assertTrue(n.text(app, "bn_inscript", bn, catalog.release).endsWith(" download for its suggestions"))
+        // a pack partly on the phone (downloaded from an older release): the size of what is missing only
+        val missing = bn.files.filter { it.kind == io.github.namanwtf.kaon.langpacks.PackFileKind.NEXT_WORDS }.sumOf { it.bytes }
+        assertEquals(
+            "$name needs a ${io.github.namanwtf.kaon.ui.screens.mbText(missing)} download to write in its script",
+            n.text(app, "bn_translit_qwerty", bn, catalog.release, missingBytes = missing),
+        )
         n.markUnpublished(catalog.release, now = 1_000)
         assertEquals("$name's download is not available yet: it types without it for now", n.text(app, "bn_translit_qwerty", bn, catalog.release, now = 2_000))
-        assertFalse(n.unpublished("language-packs-2", now = 2_000), "a newer release is asked again")
+        assertFalse(n.unpublished("language-packs-99", now = 2_000), "a newer release is asked again")
         n.markUnpublished(null)
         assertFalse(n.unpublished(catalog.release, now = 2_000))
     }

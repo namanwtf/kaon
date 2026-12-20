@@ -19,10 +19,10 @@ class IndicTransliterationTest {
     private val resources: File = listOf("src/test/resources/translit", "prediction/src/test/resources/translit").map(::File)
         .first { it.isDirectory }
 
-    private val langs = listOf("bn", "mr", "ta", "te", "gu", "kn")
+    private val langs = listOf("bn", "mr", "ta", "te", "gu", "kn", "ml", "pa")
 
     /** The first code point of each language's Unicode block. */
-    private val blocks = mapOf("bn" to 0x980, "mr" to 0x900, "ta" to 0xB80, "te" to 0xC00, "gu" to 0xA80, "kn" to 0xC80)
+    private val blocks = mapOf("bn" to 0x980, "mr" to 0x900, "ta" to 0xB80, "te" to 0xC00, "gu" to 0xA80, "kn" to 0xC80, "ml" to 0xD00, "pa" to 0xA00)
 
     private val tables = HashMap<String, TranslitTable>()
     private fun table(lang: String) = tables.getOrPut(lang) { TranslitTable.parse(File(assets, "$lang.tsv").readBytes()) }
@@ -61,6 +61,8 @@ class IndicTransliterationTest {
             "te" to listOf("manam" to "మనం", "ela" to "ఎలా", "cheppu" to "చెప్పు", "illu" to "ఇల్లు"),
             "gu" to listOf("kem" to "કેમ", "majaama" to "મજામા", "tame" to "તમે", "aavo" to "આવો"),
             "kn" to listOf("illa" to "ಇಲ್ಲ", "banni" to "ಬನ್ನಿ", "namaskaara" to "ನಮಸ್ಕಾರ", "oota" to "ಊಟ"),
+            "ml" to listOf("illa" to "ഇല്ല", "maram" to "മരം", "vazhi" to "വഴി", "kutti" to "കുട്ടി"),
+            "pa" to listOf("ghar" to "ਘਰ", "tusi" to "ਤੁਸੀ", "kitaab" to "ਕਿਤਾਬ", "kara" to "ਕਰਾ"),
         )
         val wrong = ArrayList<String>()
         for ((lang, pairs) in cases) {
@@ -106,6 +108,8 @@ class IndicTransliterationTest {
             "te" to listOf("nenu" to "నేను", "meeru" to "మీరు", "oka" to "ఒక", "ledu" to "లేదు"),
             "gu" to listOf("che" to "છે", "ane" to "અને", "kem" to "કેમ", "tame" to "તમે"),
             "kn" to listOf("naanu" to "ನಾನು", "illa" to "ಇಲ್ಲ", "mattu" to "ಮತ್ತು", "ondu" to "ಒಂದು"),
+            "ml" to listOf("njan" to "ഞാൻ", "ente" to "എന്റെ", "alla" to "അല്ല", "oru" to "ഒരു"),
+            "pa" to listOf("hai" to "ਹੈ", "nahi" to "ਨਹੀਂ", "ate" to "ਅਤੇ", "vich" to "ਵਿੱਚ"),
         )
         for ((lang, pairs) in cases) {
             val t = translit(lang)

@@ -64,15 +64,25 @@ class PackNotice(private val store: Store, private val version: Int) {
         return now >= at && now - at < UNPUBLISHED_MS
     }
 
-    /** The notice's words for [layout], whose pack is [pack]: what it needs, how big, or that it is not available yet. */
-    fun text(context: Context, layout: String, pack: LanguagePack, release: String, now: Long = System.currentTimeMillis()): String {
+    /**
+     * The notice's words for [layout], whose pack is [pack]: what it needs, how big ([missingBytes]: what a download would fetch
+     * now, only the missing files of a pack partly on the phone), or that it is not available yet.
+     */
+    fun text(
+        context: Context,
+        layout: String,
+        pack: LanguagePack,
+        release: String,
+        now: Long = System.currentTimeMillis(),
+        missingBytes: Long = pack.downloadBytes,
+    ): String {
         val name = languageName(pack.id)
         return when {
             unpublished(release, now) -> context.getString(R.string.pack_notice_unpublished, name)
             // a Latin-letters layout writes the language's script only with its table
             layout.contains("_translit_") && PackFileKind.TRANSLIT in pack.kinds ->
-                context.getString(R.string.pack_notice_script, name, megabytes(pack.downloadBytes))
-            else -> context.getString(R.string.pack_notice_words, name, megabytes(pack.downloadBytes))
+                context.getString(R.string.pack_notice_script, name, megabytes(missingBytes))
+            else -> context.getString(R.string.pack_notice_words, name, megabytes(missingBytes))
         }
     }
 

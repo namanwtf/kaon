@@ -45,6 +45,8 @@
     <string name="ui_suggestions">Suggestions</string>
     <string name="ui_suggestions_summary">Show word suggestions above the keys.</string>
     <string name="ui_next_word_data">Next-word suggestions from the new language data</string>
+    <string name="ui_next_word_pack_languages">Next-word suggestions in downloaded languages</string>
+    <string name="ui_next_word_pack_languages_summary">Uses the next-word tables of the language packs (Bengali, Vietnamese, Welsh and the other languages you download) to suggest the next word and rank suggestions. When off, those languages suggest as in 0.1.33, without them. A pack downloaded before the tables came offers them under Downloaded languages.</string>
     <string name="ui_next_word_data_summary">Uses each language\'s word pairs to suggest the next word, rank suggestions and choose the flick-up words. When off, languages other than English and Hinglish suggest as before.</string>
     <string name="ui_double_space">Double space for a full stop</string>
     <string name="ui_double_space_summary">Tap the space bar twice to end a sentence.</string>
@@ -187,6 +189,9 @@
     <string name="ui_translit_heading">Latin letters → Indian scripts</string>
     <string name="ui_translit_space">Space writes the word in the script</string>
     <string name="ui_translit_space_summary">On the layouts that type Latin letters and write an Indian script, such as Hindi (Latin → देवनागरी), typing kya and a space writes क्या. Backspace right after brings back what you typed, and the strip always offers it as typed. Off, the word stays in Latin letters and the words in the script are on the strip to tap.</string>
+    <string name="ui_vi_heading">Vietnamese</string>
+    <string name="ui_vietnamese_telex">Telex</string>
+    <string name="ui_vietnamese_telex_summary">Type Vietnamese marks and tones with letters: aa â, aw ă, ee ê, oo ô, ow ơ, uw or w ư, dd đ; s f r x j for the five tones, z takes the tone away; the same key again takes a change back (aaa aa); a word of another language in use, such as English "this", ends as typed. Swiped words come from the dictionary as they are. When off, every key types its own letter, as in 0.1.33.</string>
     <string name="ui_translit_swipe">Swipes write the script</string>
     <string name="ui_translit_swipe_summary">On the layouts that type Latin letters and write an Indian script, such as Hindi (Latin → देवनागरी), a swiped word is written in that script (Devanagari there), with the Latin spelling on the strip to swap in. Off, swiped words stay in Latin letters.</string>
     <string name="ui_lang_move_up">Move %1$s up</string>

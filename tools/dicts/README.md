@@ -182,6 +182,10 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
      fits, the pairs section, a CRC-32). Seven of its pairs, violent or setting religion against caste, are left out
      (`DROPPED`); the test resource `next-word/hi-latn-0.1.16.pairs` keeps the section whole. `older_pairs.py --check`
      compares both files with a fresh build.
+   * **The languages of the packs** (added after 0.1.30, `LANGS_AFTER_0_1_30`): their dictionary is written without pairs
+     (so it keeps its `language-packs-1` pin) and the pairs go into `app/src/main/assets/dicts/<lang>.kdp`, the same format
+     as Hinglish's older pairs, which the language pack carries as its next-word table (docs/MULTILANGUAGE.md, "Next-word
+     tables of the language packs"). `build_dicts.py --check` compares those files too.
 8. **Write and verify**: `kdic.write_kdic` writes the file, then the independent reader `kdic.KdicFile` decodes it and
    the build asserts that every word, frequency, flag, bigram and cased form round-trips and the list is sorted.
    The module tests (`./gradlew :prediction:test`) additionally load every shipped file with the Kotlin reader, check

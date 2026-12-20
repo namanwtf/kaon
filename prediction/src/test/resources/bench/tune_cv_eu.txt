@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (eu): 300 sentences drawn at random (seed 20261209) from Common Voice eu, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Abeltzaintza ere garrantzi handikoa da.
+Abuztuaren azken asteburuan ospatzen dira.
+Ada nazioarteko estandarra bihurtu zen.
+Aintzinatik populatua izan den eremua da.
+Aipagarria da Ama Birjinaren eliza.
+Alboetako fatxadetan leiho gotiko batzuk ditu.
+Ama hizkuntza moduan, munduko bigarren hizkuntza erabiliena da, txineraren atzetik.
+Antzerki osagai nabarmena ere badu.
+Antzina nekazaritza-jarduerak ziren nagusi, gaur egun, aldiz, bizitegi-gunea da.
+Apeninoak penintsula horren ardatz nagusia dira.
+Are gehiago, zinemaratu dute haren istorio sorta hau.
+Argazki zuzendariari esker paisaia zoragarriez gozatzeko aukera dugula.
+Argazkigintza beti izan da ardatz garrantzitsua Kutxa Fundazioaren kultura-estrategian.
+Arlo horrek, hain zuzen, eman zion ospea bereziki.
+Arrantzan eragindako kalteak ere oso altuak izan dira.
+Asiako hego-ekialdean eta Ozeanian bizi dira.
+Askotan simulazio hauek batekin egiten dira.
+Astero-astero tirokatzen dute gure jendea.
+Ate nagusiaren osagaiak ere oso nabarmentzekoak dira, absidearekin batera.
+Atxilotuta, epaitua eta zigor heriotz kondena ezarri zioten.
+Atzean itsasoa ere ikusten da harkaitz bien artean.
+Aurretik, elektrotxaranga eta dantza taldeko kideak izan ziren.
+Autoa utzi dugun tokitik udaletxea ikus daiteke.
+Auzoaren izena bertan zegoen komentuari dagokio.
+Babes politiko zabala jaso zuen manifestazioak.
+Baina amorruak ez du betiko irauten, zorionez.
+Baita desagertuak suposatzen ziren eta berrikusi berri diren barietateak ere.
+Baita eskailerak igotzeko eta esertzeko arazoak ere ekarri ditzake.
+Baso, laku, ibai eta mendiek markatu zuten betirako haren poesia.
+Bata bestearen ondoan dauden giltza beltz eta zuriz osatua dago.
+Batez ere, gibel, bizkarrezur-muin, are eta garunean dago.
+Batzuetan Txinako izei izendatuak dira.
+Batzuk ibiltzen dira helikopteroarena egiten atzamarrarekin teklatuaren gainean.
+Bazoaz, film ezberdin bat izango dela kontzientzia hartuta.
+Behazun azidoen osaketa kimikoa aztertu zuen.
+Behealdean, berriz, nekazaritza eta abeltzaintzari ekiten diete.
+Behealdean, lurretik goraxeago jarritako plataforma du, erregaia bereizita geratzeko.
+Behean, apaiz honen ideologia argi ageri da.
+Behin erakusketa hau amaitu ondoren zenbait erakundek erabiltzeko utzi zen.
+Beijingo aireportura joan nahi dutenek erabili beharreko zubia da.
+Bekatu txikia hitza ere bizio txikiak adierazteko erabiltzen da.
+Belfasten, milioi erdi baino gehiago bizi dira.
+Beraz, Ahalguztiduna ez zen hil.
+Beraz, objektu pertsonal bat da.
+Bere aita izen bera zuen.
+Bere familia artearekin oso lotuta zegoen tradizioz.
+Bere garaiko gizarteari eta erlijio-borrokei buruz idatzi zuen nagusiki.
+Bere gurasoak suediar jatorrikoak ziren.
+Bere ikurra Neptuno bat izan zen.
+Beren helburuak independentzia, Katalan Herrien batasuna eta sozialismoa dira.
+Bertan luxuzko etxebizitzak eraiki ziren, baina eraikinaren egitura mantenduz.
+Bertsolaritzaren aro berria erakarri zuela esan ohi da.
+Beste batzuek aldiz, aurkakoa argudiatzen dute.
+Beste batzuen ustez soilik bere familiakoa zen.
+Beste batzuetan anexio bat izan daiteke, altxamenduak ekiditeko modu gisa.
+Beste liburuek, ipuinak izanagatik ere, autorearen estilo poetikoa nabarmena dute.
+Besteak beste, munduko hazi-ekoizle handienetarikoa da Lorategia.
+Bestela, Internet Explorer erabiltzen hasi beharko nuke.
+Bestibulu horretatik bi nasetara heltzeko eskailerak zein igogailuak daude.
+Bi disko argitaratu zituzten desegin aurretik.
+Bi leize-gorputzak zakilaren alboetan daude, pubis-hezurretik zakilaren burura.
+Bidaiatzen zuen turismo-hegazkinak talka egiterakoan hil zen.
+Bilduma osoa gordetzeko kutxa berezi bat sortu zuen argitaletxeak.
+Biztanleriaren ehuneko berrogei diabetikoak dira.
+Blokeo horrek Libiaren geroztiko politika guztia baldintzatu du.
+Bordeleko Unibertsitatean egin zituen Zuzenbideko ikasketak.
+Bost urteren buruan hil zen tuberkulosiak jota.
+Brasilgo Hezkuntza eta Kultura ministroa izan zen.
+Brontze Aroko gatzaren ustiaketaren aztarnak aurkitu dira.
+Dena dela, independentziaren aldeko mugimendua jazarpenean bizi da.
+Dena hasi zen mugitzeko askatasunaren izenean garraioa liberalizatu zutenean.
+Denbora luzean bizi izan zen Parisen.
+Diaspora zabala dute, batez ere herrialde anglosaxoietan.
+Diru-biltzeak eta kontzertuak antolatu ziren musikariaren bizitza salbatu nahian.
+Disko horren emaitza trinkoagoa da, landuagoa, ilunagoa eta astunagoa.
+Egileak ez du arazoak, gauzak, erakutsi besterik egiten.
+Egun Baionan bere izena daraman karrika bat badago.
+Egunero bere zarata pairatzen duen honek, eskubidea izan beharko luke.
+Ekialdeko Blokearen baitan ere izan ziren tirabirak.
+Ekialdeko Ozeano Atlantikoan eta mendebaldeko Mediterraneo itsasoan bizi da.
+Ekintza hauek etxebizitzen barnealdean zein bizitegi-eraikinetako eremu komunetan egin daitezke.
+Elkarteak gaixoen familiek sortu zituzten, elkarrekin laguntzeko asmoz.
+Emaitzak gauza eta prozesu onuragarriren diseinua, ekoizpena eta erabilera dira.
+Emakumea bada, enperatriza du izena.
+Emakumeen sexualitateari buruz idatzi dituen liburuengatik da, batez ere, ezaguna.
+Emea askoz txikiagoa da, eta marroi kolorekoa.
+Erabiltzaileek, gimnastika ariketak edo aurrez aurreko borroka egiten zuten.
+Erabiltzen dituen teknikak honakoak dira.
+Erakusketa ugari egin zituen Espainian zehar, bakarka eta taldeka.
+Erakusten du badagoela istorioak maskulinizatzeko joera.
+Erdi Aroaren erdialdean ideia berri eta iraultzaileak sortu ziren.
+Erdilari eta aurrelari gisa jokatu zuen.
+Erdilari nahiz defentsa postuetan jokatzen du.
+Erlijioetan Jainkoari ematen zaion ezaugarria da.
+Ermuko espiritua izeneko joera eta jarrera piztu zuen.
+Erreforma horrekin, pentsio publikoak sostengatzea errazagoa litzateke.
+Errege magoen desfilea Euskal Herriko hiriburuetan.
+Errege-erreginekin bizi izan zen erbestean, eta azkenik Parisen hil zen.
+Erreparatu besterik ez dago tximeletei.
+Erretratugile arrakastatsua ere izan zen.
+Erromatik kanpora, latinoak azpiratu zituen.
+Eskaintza tentagarria da baina ezezkoa emango dizut.
+Eskari horrekin bat gatoz gu ere.
+Eskola pribatu batzuetan gizartean aukerarik onenak zituztenak elkartzen ziren.
+Eskualdeko txapelketa garrantzitsuenak antolatzen ditu.
+Eskuarki aplikazio informatiko garatuen jabetza intelektualak bezeroari dagozkio.
+Eskulangile eta merkatari txikiak ziren.
+Espainiako Gerra Zibilaren ondoren hainbat kargu ofizial izan zituen.
+Espainiako Madril hiriburuan ere egoitza bat badu.
+Espainiaren batasuna gaztelaniarekin erlazionatzen duen hizkuntza-nazionalismoa salatu du.
+Esportazio nagusiak kakaoa eta intxaurrak dira.
+Estatua beharrezkoa da herri bat izateko?
+Estatuko hiriburu judiziala da eta Estatu Askea probintziako hiriburua, halaber.
+Euria, goizeko eguzkiaren eta emankortasunaren jainkoa zen eskandinaviar mitologian.
+Ez da jakin aitak aginduta hil zuten.
+Ez zen haien berririk gehiago izan.
+Familiak lau espezie ditu, genero bitan banaturik.
+Filmak unibertsitateko neska baten istorioa kontatzen du.
+Frantziako jatetxe mota tipikoa da, Britainiako zonaldean gehien bat.
+Frantziaren ikuspuntutik ere gerra zama handia bihurtu zen.
+Funtsean, bi galdera-mota bereizten dira: zati-galderak eta aukera-galderak.
+Gainera, hiru polizia atxilotu zituzten gertaerekin lotura zutelakoan.
+Gainera, jaiotzatik azaldu izan du euskararen normalizazioaren aldeko jarrera.
+Gaixotasun honek era askotako sintomak ditu.
+Gaizki disolbatzen dira uretan eta ez dira oso eskuragarriak.
+Garai batean, apezpikuen egoitza izan zen.
+Gas hauek asko erabiltzen ziren hainbat aplikazioetan.
+Gaur egun Euskal Ligan jokatzen du.
+Gaur egun herriko udaletxea da.
+Gaur egun, mundu osoan dago zabalduta.
+Gazteriaren jaiak, ekaineko azken asteburuan ospatzen dira.
+Geltokia Errobi ibaiaren mendebaldean dago.
+Gero atlas batean begiratu beharko dugu.
+Gero eta jende gutxiagok ikusten ditu behe mailako futbol partidak.
+Gero jeep marka aukeratu zuten Amerikako hornitzailetzat.
+Geroago ingelesek eta frantsesek kopiatu zituzten, eta azkenean itsas-armada guztiek.
+Geroxeago frogatu zen bata zein bestea, bi mekanismoak, jokatzen dutela.
+Gerra bukatu zenean, aurrez fabrikatutako etxeak egiten jardun zuen.
+Gertaera hauek populazioaren hazkuntza handia ekarri zuen.
+Gertakari honi Bolboraren konspirazioa izena ematen zaio.
+Giza Zientzietako Unibertsitate Titulua eskaintzen da bertan.
+Gobernu Irekietarako teknologiei buruz aritu dira hizlariak.
+Gogorra da arrantzalearen bizitza, udaberri eta udara aldean.
+Goialdean, ekialdeko aire-zurrustaren ordez, mendebaleko haizeek gogor jotzen dute.
+Goierriko tren geltoki nagusia da.
+Gorputz solidoetan, soinuaren hedapenak ingurunearen tentsio-egoeran aldaketak dakartza.
+Greziar mitologian, konstelazioak, zenbait beltxarga mitiko irudikatzen ditu.
+Guduaren ostean haraneko eraikin gutxik zutik iraun zuten.
+Gupida erlijio-tradizio nagusietan bertute handienen artean dago.
+Gurutze Gorriaren bitartekotasunarekin Esteban Bilbao tradizionalistarekin trukatu zuten Hendaian.
+Hainbat sari jaso zituen lan hari esker.
+Hala ere, ezin izan zuten datazio zehatzik eman.
+Hala ere, hau sasikoa zen eta ezin zuen erresuma jarauntsi.
+Halaber fiordo txikiak eta badiak daude.
+Hamar urte zituelarik Nafarroara etorri zen gurasoekin.
+Hamasei urterekin utzi egin zuen eskola.
+Handik aurrera euren adiskidetasuna sendotzen da.
+Haren eginkizuna da zaintzea Giza Eskubideen Europako Hitzarmena bete dadin.
+Haren izena hartu zuen hiriak.
+Hasieran, zura eta brontzea landu zituen.
+Hauek zilarra Filipinetatik Amerikara bidaltzen zuten.
+Hauetaz gain, beste arrazoi ugari ere badaude.
+Hauetaz gain, beste mendi hauek ere badaude mendilerro honetan.
+Hegoaldeko fatxada eraikinaren aurrealde nagusia da.
+Herbehereetako hego-mendebaldea hiru ibai hauen delta erraldoia da.
+Herri Batasunaren legebiltzarkideak ez ziren Legebiltzarrera joan.
+Heziketa ziklo nagusiak honakoak dira.
+Hilabete batzuk geroago ateratako bigarren bertsioa argitaratu egin zen.
+Hiri berria Joniar itsasoaren hurbilago zegoen.
+Hiria Babiloniarekin ere alderatu zen.
+Hiria ospetsua da bere lasto-buztinezko arkitekturarengatik.
+Hiriaren erdiguneko barrutirik jendetsuena da.
+Historian lizentziaduna da Euskal Herriko Unibertsitatean.
+Honen erakusle dira hiriaren inguruan eraikitako tenplu eta leize budistak.
+Horiei erreparatu eta pista hartuta hasiko gara bidea egiten.
+Horiek hirian zehar aurki daitezkeen burdinazko balkoietan eta antzeman daitezke.
+Horregatik hainbat serie kimiko taularen taldeekin bat datoz.
+Horregatik, material isolatzaileen funtzioa ezberdina izan daiteke dauden ingurunearen arabera.
+Horretarako, beharrezko da izakinek sorrarazten dituzten kostuak zehaztea.
+Horrez gain, egituraren kargak arintzeko fabrika elementuetan zuloak egin zituen.
+Hortik aurrera, bi urtetik behin lau astronauten taldeak bidaliko dira.
+Hosto soil txandakatuak izaten dituzte; loreak, sexu bakarrekoak.
+Hurrengo egunean, haren aurkako hainbat mezu agertu ziren herrian.
+Hurrengo urtean Literaturako Nobel Saria eman zioten.
+Hurrengo urtean talde biak jaitsi ziren bigarren mailara.
+Idazlan kooperatiboak egiteko asmatu ziren wikiak.
+Izan ere, hori baino lehen, Diana J.
+Izan ziren garai oparoagoak hemen ere.
+Jadanik, lehenbiziko kristau elkarteetan, fedearen ospakizuna eta solidaritatea eskutik zihoazen.
+Jagi-Jagi taldeko kidea izan zen.
+Jesus Mari Zabarte lehengusua du.
+Judua zenez, alde egin behar izan zuen Austriatik.
+Kable bakarreko zein bikoitzeko sistemak onartzen dira, terminal-buruekin edo gabe.
+Kanada eta Ameriketako Estatu Batuetan bizi dira.
+Kanadako aldaerak oso antzekoak dira.
+Kantuaren doinua ere gorde da.
+Kobre eta nikelezko aleazio batekin egindakoa dela esango nuke.
+Kolaboratzailea da zenbait literatur argitalpenetan, kritikari zein editore gisa.
+Komunikabideak uneoro eboluzionatzen ari dira.
+Krakovian egin zituen Arte Ederretako ikasketak.
+Kromatismo eta plastikotasun handiko konposizioa da.
+Kronikari arabiarrek ez bezala, bisigodoen parte-hartzea goraipatu zuen.
+Laborategian erabilgarriak ziren, baina kanpo-lanetan geldoak eta ez-praktikoak ziren.
+Lan hark ospetsu egin zuen nazioartean.
+Lan hauetan xehetasun handiz marraztu zituen zuhaitzetako hostoak.
+Landare ezagunak dira dekorazioan eta lorezaintzan.
+Lehen hezkuntzako eta bigarren hezkuntzako eskolak eman zituen.
+Lehen soldatarekin argazki-makina erosi zuen, eta zeregin horretara jarri zen.
+Lehen zikloan eramangarriak erabiltzen zituzten.
+Lehenbizi Zumarragako Musika Bandan tronpeta joz hasi zen.
+Lehenengoarekin, aldiz, helburua heriotza bera edo bizitza murriztea da.
+Literatur sari batzuk ere irabazi ditu.
+Londres mendebaldean, hiru bat kilometrora.
+Loreak, berriz, zuriak eta arrosak dira.
+Luis bere anaiarekin batera jokatu zuen.
+Madrilera joanda han Luis printzearen maisua eta eskultorea izendatu zuten.
+Margolan hau Madrilgo El Prado museoan da.
+Margolan honetan Herkules greziar heroia ageri da bi labar banatzen.
+Marka komertzialen barazki-zuku gehienek sodio kopuru handiak dituzte.
+Maskor txikia dute, luzatua eta bi aldeetatik irekia dena.
+Mendia uharteko barnealdean dago, iparraldean.
+Merkatalgune bat ere badu, eta auto erakuslekuak, jatetxeak eta zinema.
+Migranteen artean, beltzekiko pertzepzio positiboagoa du gizarteak.
+Mineral hau, zeramika eta kristalezko objektuak egiteko erabiltzen da.
+Moskun, garrantzi ertaineko zenbait portu daude.
+Mota hau esne behien eta abelgorrien elikaduran erabiltzen da.
+Nago proba horiek errealitatea makillatuta erakusteko balio dutela.
+Nagusiki uranioa izaten da, naturala nahiz uranio aberastua.
+Nazioarteko prentsari esker Donostiako irudi turistikoa hedatu zen.
+Nekazariak ziren lanabesen jabeak eta eurek kontrolatzen zuten produktuen salmenta.
+Nevada konderrian kokatuta dago, Arkansas estatuan.
+Nolako harremana nahi dugu beste lurraldeekin, nola trinkotu harremanak?
+Norabide bakoitzerako atea jainko batek zaintzen du.
+Norbaitek orain egingo balu horrelakorik harrigarria izango litzateke.
+Nukleoloa kromatina kondentsatu geruza batez inguratuta dago.
+Obra asko konposatu zuen, denak erlijioso arloan sortuak.
+Obra sozialetan ahitu zuen bere dirutza.
+Oihu egin omen zuen eta ikusleetako batek onartu.
+Oinarrian laukia da, ertz bakoitzean dorreak dituena.
+Oinplano laukizuzen eta lau uretako teilatua dituen eraikin dotorea da.
+Ondare hori gordetzeko Udalak museoaren ideia plazaratu zuen.
+Ondoren Kafka omentzeko izena eman zitzaion.
+Ondoren, tiroketak entzun ziren ikastetxean.
+Ondorio garrantzitsuena Alemania naziak Danimarka okupatu zuela da.
+Orduan zaldi hauek nahiko arruntak ziren.
+Orduan, txerriak Galileako itsasoan ito ziren.
+Ortografia kontuetan laguntzaile automatiko ederra izango dugu.
+Oso gutxi jakin da emakume honi buruz.
+Oso lotuta daude hezkuntzako erakundeekin eta eremu ekonomiko eta politikoekin.
+Paneletan forma geometrikoak erabiltzen dira, leku batetik bestera desberdinak.
+Parlamentaria izan zen, baina parlamentuak deuseztatzeko agindu zuen.
+Pendulua erabiliz Lurraren neurketak eta grabitatearen azterketak egin zituen.
+Pertsonaiaren hogei liburuki argitaratu zituen bakarrik.
+Poesia molde askotan taxutu zuen bere obra.
+Poliki-poliki, ordea, kolonoen ohiturak beretu eta haiekin nahastu ziren.
+Porrot honek eragin zuen koroa Yorken eskuetan geratzea.
+Prozesuan murgiltzea gustuko du, ematen duen denbora luzea izaten delarik.
+Saliar dinastiako hirugarren enperadorea izan zen.
+Sariaren helburua hirien artean ingurumen alorreko praktika onak sustatzea da.
+Sarrera mendebaldera begira dago eta bost metrotako luzera dauka.
+Sekulakoak eta bi ikusitakoak zarete.
+Senar-emazteek eta haien lagunek soilik erabiltzekoa zen.
+Senarra hil zenean, hala ere, semeak oraindik adinez txikikoak ziren.
+Siberiako bigarren hiria da biztanle kopuruari dagokionez.
+Suediako hamargarren hiri handiena da.
+Susmagarri nagusia margolari gazte bat da, hildako emakumearen maitale ezkutua.
+Tentazioa ekoiztetxearen sortzailetako bat da.
+Teorian legezko eta legez kanpoko komunikazioen artean ezberdintzeko gai da.
+Teoriari kontra egiten diotenak, ordea, zientzian oinarritzen dute beren ikuspuntua.
+Tesaliako izen bereko ibaiaren jainkoa da.
+Torneaketan bi mugimendu daude: primarioa eta elikadura-mugimendua.
+Trenbide lotune eta merkataritza-gune garrantzitsua da.
+Turismo eta nekazaritza, bereziki esneki industriak, ekonomian paper garrantzitsua dute.
+Udalerriak kultura ondasun izendaturiko sei eraikin ditu.
+Udaletxea, bake epaitegia eta gizarte arloko hainbat elkarte daude udalerrian.
+Umetatik izan zuen musikarako zaletasuna.
+Une batean, baina, dena lehertu zen.
+Unibertsitateak ez bezala, jakintzaren arlo jakin batean oinarritzen dira.
+Urte bereko azaroan bueltatu ziren.
+Urtean, probintziako herri txikiena zen.
+Urtebeteko esperientzia izan zuen berriz.
+Urteetan zehar judaismoaren batasuna bermatzeko ezinbesteko jaia izan da.
+Urtegi hauek Bilbo eta Gasteizko ur beharrizanak asetzen dituzte.
+Zaldia sendoa da eta mugimendua adierazten du.
+Zazpi seme izan zituen, hiru mutil eta lau neska.
+Zazpi urterekin hasi zen lasterketetan parte hartzen.
+Zein paper du teknologiak harreman honetan?
+Zenbait asteroide ere aurkitu zituen.
+Zenbat zibilizazio daude bertan gu bezain aurreratuak?
+Zerbitzu bakoitzak bere ardurapean dagoen eremua hartzen du.
+Zinemako filmetan ere parte hartu zuen.
+Zinemaldira hedabideak ez ezik zinema izarrak ere joaten dira.
+Zorionez, beste ontzi batek salbatu zuen bikotea.
+Zubiak Ultzama ibaia zeharkatzen du.
+Zubietan hezia, gaur egun Alavesen jokatzen du.
+Zuhaitzetan bizi dira baina batzuetan zoruan ere bizi daitezke.
+Zuk ere norbere zigilua edukitzearen garrantzia aipatu behar didazu?
+Zurtoin motza eta hosto luze zabalak ditu.
+Zurtoinaren oinean eta haren inguruan izaten ditu horiek.
+Zuzenbidean lizentziatu zen Nafarroako Unibertsitatean, eta lanbidez idazkari judiziala da.

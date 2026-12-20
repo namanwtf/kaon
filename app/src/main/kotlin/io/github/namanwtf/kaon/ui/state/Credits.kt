@@ -120,8 +120,9 @@ object Credits {
             url = "https://github.com/google-research-datasets/dakshina",
             usedFor = "How native speakers write Hindi and other Indian languages in English letters, which shaped the spellings " +
                 "of the Hinglish dictionary and of voice typing on the Hinglish keyboard, and the words the Latin-letters " +
-                "layouts of Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati and Kannada write; and its Wikipedia text, " +
-                "behind the Marathi, Telugu, Gujarati, Kannada, Malayalam and Punjabi dictionaries.",
+                "layouts of Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam and Punjabi write; and its " +
+                "Wikipedia text, behind the Marathi, Telugu, Gujarati, Kannada, Malayalam and Punjabi dictionaries and the " +
+                "next-word suggestions of the Indian languages and Urdu in the language packs.",
         ),
         Credit(
             name = "Mozilla Common Voice",

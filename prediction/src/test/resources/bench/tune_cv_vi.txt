@@ -1,0 +1,245 @@
+# Kaon Bench tuning sample (vi): 239 sentences drawn at random (seed 20261209) from Common Voice vi, UD_Vietnamese-VTB, UD_Vietnamese-TueCL, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+# Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
+# tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
+A Hội bắt đầu đi vào câu chuyện kể về thế giời bên kia
+Alo anh xăm trai phải không ạ
+Anh mơ mộng viễn vông
+Anh ta chưa kịp đáp thì do phải tránh Một xe đi ngược chiều
+Anh ta chẳng đi đâu xa cả
+Anh thật sự không nhớ là lúc nửa đêm đã bỏ đi đâu
+Anh đưa tụi tôi tới đó ngay đi
+Biết này là thảo sợ bị Cắt xít
+Biết đâu chúng ta sẽ gặp được con ở đó
+Bà dã quỳ hốt hoảng thấy rõ
+Bà tâm hóa thành một làn sương mỏng tan biến dần vào không trung
+Bà vội chạy theo và Gọi lớn
+Bà ấy cũng bị tai nạn xe ư
+Bàn lại kế hoạch rồi đi nghỉ ngơi
+Bây giờ là lúc anh phải trở lại
+Bên trong rất nhiều những ngôi nhà sàn
+Bỏ nhà bỏ cửa
+Bố của Phương khé lắc đầu rồi nói
+Bố em cũng dừng hẳn xe lại
+Bố mẹ của Thảo ái ngại nhìn mẹ con em
+Bồi hồi hoa cúc nở sao vàng trời
+Bởi giây phút làm ngơ.
+Chinh nghĩ bây giờ dù có kumanthong Giúp đỡ hay không
+Chính bản thân tạo đã phải lặn lội nhiều ngày trong rừng
+Chính lúc này trong bộ váy ngủ màu trắng
+Chú còn nói đùa
+Chúc nhân gian ai cũng phước hơn mình
+Chưa hề ghi nhớ
+Chắc là gió thổi mạnh nên là mày lạnh đấy
+Chẳng lẽ phải cả kumanthong
+Chết cả đống còn hơn sống một người: nêu cao tinh thần đoàn kết
+Chỉ cánh cửa phòng mở ra
+Chứ không lừa đảo ai bao giờ
+Con ngủ bình yên
+Con đã thêm cao
+Con được an bình
+Cuộc hội thoại bên đấy chị nghe được là nhờ Kumanthong báo hiệu
+Cuộc đời con người ai cũng phải chết
+Cây cỏ tỉnh táo
+Còn đang nghi ngờ Trinh đào mỏ đại gia
+Còn được mấy rất nhiều bánh kẹo
+Có gì thì cứ alo cho tao
+Có một tương lai
+Có ngó qua họ hàng được tí nào đâu
+Có người còn chẳng biết là có sống được không
+Có đúng là như vậy không
+Cô bé này tới số
+Cô không lời từ giã
+Cô tìm bà ấy có chuyện gì
+Cùng tình yêu ở lại...
+Cũng là để cho kumanthong có một nơi ở mới đầy đủ hơn
+Cả nhà hạnh phúc.
+Cảm xúc của Trính bây giờ rất hỗn loạn
+Cảm ơn anh đã giúp đỡ
+Cẩn thận bát hương đồ thờ cúng
+Cột thật chắc để dựng lên những căn nhà sản như bây giờ
+Của chồng, công vợ: chồng làm ra, vợ gìn giữ, đó là của chung.
+Em còn xa mãi
+Em không được tới dự
+Em liền trả lời
+Em rùng mình rồi Ngã vật ra giường
+Em á khẩu luôn không nói được câu nào
+Gió lành lạnh thổi làn mây cuối trời
+Gửi các bạn trẻ
+Hai người bạn của Trinh cúi đầu rồi nói với Bố Mẹ của Phương
+Hai quân khốn này
+Hiên đời xơ xác
+Hà lại càng bị cuốn vào câu chuyện đầy ma mị này
+Hình như là lúc đầu muốn trừ khử cái oan hồn của bà len
+Hạnh phúc chan chứa tình này ấm êm.
+Họ sợ hãi nhưng em lại như kẻ ngây
+Khi anh nghe thấy tiếng ai đang nói như tiếng của mẹ mình
+Khi bước trở vào đã thấy một người nằm im dưới sàn nhà
+Khi tận mắt chứng kiến tai nạn
+Khiến cho họ thành như vậy còn trách ai
+Khỉ cô ôm lấy Quân
+Ký ức khi mở đi qua cái cầu Nại Hà vẫn còn một chút
+Là của mùa thu cũ
+Làm sao để anh ta ở lại đây được
+Làm được như vậy thì càng tốt
+Lâu lắm rồi Chả biết nói chuyện cùng ai
+Lênh đênh mãi con đò trên bến vắng
+Lòng chợt buồn như mới thoáng chia phôi
+Lòng sao vương vấn
+Lúc đó tôi mới biết họ là dân tộc Thái
+Muốn sống tiếp phải theo lời của ta
+Mày ở nhà mày chứ theo tao làm gì
+Má anh quân vẫn không để ý đến mình
+Món quà này chỉ chút thôi tiền lẻ
+Mưa thu nức nở dòng tuôn
+Mấy ngày nay cũng đã mệt mỏi nhiều rồi
+Mắt cô sưởi ấm
+Mẹ chẳng còn gì
+Mẹ em liền kéo tay em rồi nói
+Mẹ em liền động viên
+Mọi chuyện để mẹ tính sau
+Mỗi lúc một rõ ràng
+Một mình mẹ thôi
+Một người trẻ như cô mà bi quan như vậy là không có nên
+Một vầng trăng chưa tròn!
+Nghe tiếng thở dài não ruột của cô vị khách cũng buồn theo
+Nghe trong gió một màu Đông bàng bạc
+Nghĩ rằng anh đã đang ngủ say
+Ngày thơ đi mất
+Người của em bỗng dưng lạnh toát
+Người người thì đang tấp nập đi lại
+Người xa xăm quá!-Tôi buồn lắm
+Người yếu bóng vía thì nhìn thấy mà kinh sợ
+Nhà chị đến tìm tôi có đúng không
+Như có một vật gì đó chặn ngang cổ họng
+Như mùa Đông cũng sắp đang về tới
+Như một cái xác không hồn
+Như một giấc mơ
+Nhưng do dự mãi
+Nhưng khi quay lại em lại choáng váng
+Nhưng không phải cửa phòng của cô
+Nhưng không thể nào gọi ra chuyện gì cả
+Nhưng mà ở trong phòng tao cứ thầy rờn rợn sao ấy
+Nhưng tất cả chỉ là sự vô thức
+Nhất là khi nhìn vào con búp bê đó
+Những bài thơ mừng năm mới hay nhất
+Những bài thơ tứ tuyệt hay nhất
+Những lời nói của Quân khiến cho trinh như chết lặng
+Những ngày qua Quân đã phải chịu đựng quá nhiều
+Những vừa cúii người thì ngã sắp luôn xuống sàn nhà
+Nào các bạn ơi
+Nét ngoằn ngoèo một thứ tiếng xa xăm.
+Nên bị nó lấy mạng
+Nó chỉ còn là dấu vết không hồn
+Nó còn bảo là hôm nay nó muốn con đưa đi chơi cùng
+Nó lại lủi thủi đi về nhà
+Nơi còn đó một niềm tin từ mẹ
+Nằm xuống với chiếc khăn chùm kín trong mùa hè nóng nực
+Nếu quả bốn mươi chín ngày thì muộn mất
+Nỗi đau ấy biến thành lòng dũng cảm
+Nợ em thêm một câu thơ
+Phong cách phối đồ hiện đại
+Phút gần gũi cũng như giờ chia biệt
+Phương cũng cười rồi đáp
+Phải biết sắm sửa
+Phải của một mình mình
+Phải về quán nằm nghỉ lúc nào khỏe thì đi
+Rẽ hết bụi rậm ra nhưng tất cả đều không thấy gì
+Sau khi rời khỏi bàn thờ của kuman
+Sau đó cả đoàn tiến ra ngoài xe
+Se lòng ngọn gió heo may
+Some trai liền nói tiếp
+Sông có khúc, người có lúc
+Sắp tới bốn mươi chín ngày của con bé kia
+Sửa lỗi không gõ được tiếng Việt trong Word, excel, firefox, chrome
+Sự giải thích Nhi tự tử là hoàn toàn có lý
+Sự thật mất lòng
+Sự với A Hội đi bê theo độ pha trà
+Ta cầm tay ngơ ngác giữa phố chiều
+Ta nghĩ mọi chuyện không đơn giản như vậy đâu
+Ta yêu nhịp đời rộn rã
+Tai vách mạch rừng.
+Tao lạy mày Mày đừng có dọa tao tao sợ lắm
+Tay của em cứ ôm chặt lấy Thảo
+Tham giàu phụ ngải
+Thu chưa phai vội bỡ ngỡ đông về
+Tháng Mười đêm vắng lê thê
+Tháng mười thu rải lối đi
+Tháng đầu đông cho đôi mắt đen huyền
+Thân hình thì toàn là những áo ngâm máu mà thôi
+Thì Trinh nói là muốn về nhà
+Thì anh ta lại không mảy may nhìn qua dù chỉ là một cái
+Thì bất ngờ Vị Khách nối câu
+Thì con muốn gì Mẹ cũng sẽ mua cho con
+Thôn ấy cách đây khoảng chục cây số
+Thương quãng đời sau lưng
+Thổn thức một người xa vắng...
+Thời kỳ ở Liên Xô lần thứ nhất
+Tiếc quá Bây giờ tao lại có cái hẹn rồi Chắc là phải đi
+Tiếng Nói phát ra từ trên tầng
+Tiếng mõ tụng kinh vẫn còn vang lên tới điện chính
+Tiếng đàn mưa nức nở khúc ngậm ngùi
+Trang viết chỉ toàn giấy trắng
+Trinh cũng lại gần rồi hỏi
+Trinh từ từ ngoảnh đầu lại phía sau cửa phòng của mình
+Trong một ngày vui pháo nhuộm đường
+Trong vườn đua nở sắc hoa
+Trong điện thoại Hạ liền đáp
+Trên cành cây vẫn vương vài tia nắng.
+Trình không dám nhận là ngày hôm đó
+Trời ơi con gái của tôi, sao con lại khổ như vậy chứ
+Tuyển tập thơ chủ đề thực vật cho bé mầm non
+Tôi chỉ mong là cái tâm nó an mà thôi
+Tôi vạn lần tạ lỗi và chấp nhận bị trừng phạt
+Tôi với Sự gật đầu
+Tối sáng trắng đen chẳng phân định tỏ tường
+Tốt danh hơn lành áo.
+Từ sau cái chết của con dâu bà tâm bỏ niệm kinh Phật
+Từng năm từng tháng
+Uống cốc nước rồi đặt xuống
+Và mang tà niệm về sự thống trị và quyền lực
+Vẫn không thấy trở lại
+Vậy bây giờ bà bảo chúng tôi phải làm gì
+Vậy là anh đã tỉnh táo hoàn toàn rồi
+Vậy phải xem số trời thế nào
+Vị Khách cười rồi nói
+Vừa thông minh lại vừa xinh đẹp
+Xe điên tông vào hai người đi xe máy
+Yêu nhau vạn sự chẳng nề, dẫu trăm chỗ lệch cũng kê cho bằng
+À ờ à mà không
+Ôi! Đâu hỡi? Những chiều xưa nắng đổ
+Ôm cổ gầy mắc cỡ đến mùa sau
+Ôm lòng đêm nỗi nhớ nhung
+Ông ra chợ phố
+Ông ta cũng biến rất nhanh như lúc tới
+Ăn uống xong cả đoàn lại ngồi bên nhau
+Đoàn mình chỉ còn cách năm chục cây số nữa thôi
+Đã nhiều lần ông thầy đó tìm về đây
+Đêm về sương ướt má
+Đó vẫn là trinh
+Đón bình minh những tia nắng tinh khôi
+Đông đã về tháng mười một liêu xiêu...!
+Đông đã đến từng giờ sương phủ
+Đúng rồi cô ấy
+Đăng ký Snapchat, tạo tài khoản Snapchat
+Được hé lộ bởi bộ váy sexy
+Đến lúc bạc đầu
+Đến lúc này cô mới kịp Nhìn kỹ anh chàng
+Để anh đưa em về
+Để buồn không đến gọi lời Thu xưa
+Để cho anh tới dạt dào bên Em
+Đứng trước bàn thờ trinh vui sướng nói
+Ước mong ân ái đậm say
+Bờ tre ruộng lúa và nhà cổ hấp dẫn du khách .
+Học trung học thì vừa đi học , vừa bán cà-rem , bánh mì .
+Mày đang thắc mắc không biết tụi tao từ đâu tới, phải không ?
+Mẹ cô không cảm thấy Zaosheng là nhà của mình .
+Người xung quanh ai cũng tuôn trào nước mắt ...
+Năm long bắt đầu vác neo khum người đi theo dòng nước .
+Thế nhưng tính nhân văn này chưa đủ sức thuyết phục trong cộng đồng .
+Tổng bí thư nêu hàng loạt lĩnh vực ' cần tập trung kiểm tra '
+Tức là lần đó tôi không gặp được anh Hai Địa .
+Vé bán hết vèo chỉ trong ít giờ .
+Đâu là tiềm năng ảnh hưởng lên khả năng nhìn của bệnh nhân ?

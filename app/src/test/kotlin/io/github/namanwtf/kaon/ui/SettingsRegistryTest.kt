@@ -373,6 +373,22 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun thePacksNextWordSwitchFollowsNextWordDataAndTelexIsALanguagesSwitchAndBothSayWhatOffIs() {
+        val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
+        val packs = assertNotNull(SettingsRegistry.byId("typing.next_word_pack_languages"))
+        assertEquals(KaonPrefs.Keys.NEXT_WORD_PACK_LANGUAGES, packs.prefKey)
+        assertEquals(SettingEntry.Kind.SETTING, packs.kind)
+        assertEquals(typing.indexOf("typing.next_word_data") + 1, typing.indexOf("typing.next_word_pack_languages"), "$typing")
+        assertTrue("0.1.33" in context.getString(assertNotNull(packs.summary)))
+        val telex = assertNotNull(SettingsRegistry.byId("languages.vietnamese_telex"))
+        assertEquals(KaonPrefs.Keys.VIETNAMESE_TELEX, telex.prefKey)
+        assertEquals(Route.LANGUAGES, telex.route)
+        assertEquals("Telex", context.getString(telex.title))
+        val summary = context.getString(assertNotNull(telex.summary))
+        assertTrue("0.1.33" in summary && "dd" in summary && "Swiped" in summary, summary)
+    }
+
+    @Test
     fun theWhileDictatingSwitchesAreVoiceSwitchesRightAfterDetectTheLanguageAndSayWhatOffIs() {
         val voice = entries.filter { it.route == Route.VOICE }.map { it.id }
         val ids = listOf("voice.stop_button" to KaonPrefs.Keys.VOICE_STOP_BUTTON, "voice.keep_screen_on" to KaonPrefs.Keys.VOICE_KEEP_SCREEN_ON,

@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (eu): 300 sentences drawn at random (seed 20261208) from Common Voice eu, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Abade alferra bazara, ezer egin barik bizi zintezke.
+Afrikako ekialdean eta hegoaldean bizi dira.
+Afrikako iparraldean eta Ekialde Hurbilean bizi dira.
+Aita auto istripu batean galdu zuten aldi horretan bertan.
+Aita-amak biak ere jaiotzez irlandarrak zituen.
+Aldaketa horiek guztiak Euskal Herrian ere nabaritu ziren.
+Aldi berean, egungo Amerikako bisontearen arbasotzat jotzen dute.
+Aldiz, morfologia orokor honekiko salbuespenak existitzen dira.
+Alegia, bestelako agintariak ezagutzen dituztelako, erlijio baten jarraitzaileen bereizketa.
+Alemaniar soldadu zaurituak sendatzeko herriko umeen odola darabilte lasai askoan.
+Ameriketako Estatu Batuetan ere eman zituen kontzertuak.
+Anaien arteko hainbat eztabaidengatik konpainia desagertu egin zen.
+Antzina gizonezkoek dantzatzen bazuten ere, gaur egun emakumezkoen dantza da.
+Antzinako musika zabaltzen lagundu zuen kontzertuen, irakaskuntzaren eta musika-lanen bitartez.
+Antzokia herriaren goiko partean dago, muino baten gainean.
+Antzokiaren atzealdean Domingo Unanue plaza dago.
+Argitalpen-teknikariek, dokumentu hauek aipatu, onartu edo baztertuko dituzte.
+Argitaratutako ipuin asko, emakumeen aldeko mezuak zituzten.
+Arrakasta handiko elkarlanak izan ziren hauek.
+Arte modernoaren atal bat ere badu.
+Artea ez da orain leku jakin batekoa.
+Artzain borrokalaria eta borrokalari artzaina.
+Askeagoak eta independenteagoak hazten dira hemen.
+Atzean, langile-etxeak ikusten dira eta lantegi baten tximinia.
+Autobusak trenaren tokia hartu zuen.
+Auzoko kalerik gehienak Bizkaiko mendien izenak daramatzate.
+Azaroan Nazio Batuen Erakundean aurkeztuko dute.
+Azken finean, desadostasun txikiak dira biek helburu bera duten heinean.
+Azken hamarkadetan hiriko egoera ekonomikoa asko okertu da.
+Aztarna megalitiko asko ikus daiteke Altzaniako mendilerroan.
+Baina bere itzulpenak itzal luzea izan zuen.
+Baina kasko isolatzaileak ez zuen arrakastarik izan.
+Baina kausa-ondorioa ez dago garbi.
+Baita, iparrorratzarekin orientazio datuak hartu ere.
+Baliteke hau izatea munduko kristau eliza guztien artean zaharrena.
+Batez ere fruta, nektarra eta polena jaten du.
+Batez ere generoa eta nazio identitatea landu ditu ikerketan.
+Batzuetan metatu egiten zaizkit mezuak sarrera-ontzian.
+Begien inguruko gunea, berriz, ilunagoa da.
+Behin diputatu aukeratua izan zenean, Kultura ministro izendatu zuten.
+Belazea zeharkatu eta pagadian sartuko gara berriz ere.
+Bere asmoa, finkapena, masta iristen zen tokian ezartzea zen.
+Bere barnean hainbat erretaula barroko ere badaude.
+Bere bizitzaz oso gutxi ezagutzen da.
+Bere izaera zakarrak, baina, berehala sortu zizkion arazoak agintariekin.
+Bere lan gehienak beste margolariekin batera egin zituen.
+Bere liburuak salduenen artean daude.
+Berehala herri garrantzitsua bihurtu zen, erresumako hiriburu bihurtzeraino.
+Berehala, ordea, elkarrengandik galdu eta sakabanatu egin ziren.
+Berrogei urtez Katalunian bizi izan zen.
+Bertan frankoen erregeak ohore guztiekin egin zion harrera.
+Bertan jainkoak bizi ziren; haien etxea zen.
+Bertan negarrez eta negarrez hasi zen.
+Bertan sailkatzen dira Australian bizi diren martsupial gehienak.
+Bertan, hirugarren orrian idatzi zuen, aldizkaria desagertu arte.
+Beste musika taldeetan ibili gabekoak ziren.
+Beti izango dira energia galerak, marruskaduragatik adibidez.
+Bi anaerobio mota daude: anaerobio hertsiak eta anaerobio fakultatiboak.
+Bi blokeek bizitako tentsio garaiari deritzo Gerra hotza.
+Bi dira erraldoien egun nagusiak.
+Bi eta hiru urte arteko erregealdia izan zuen.
+Bi ezaugarri horiek umekiaren eskeletoa eratzeko ehun egokia egiten dute.
+Bi ezkontza horietatik ez zuen seme-alabarik izan.
+Bi multzo nagusi bereizten dira: Kanpoko eta Barruko Hebridak.
+Bi unitateen arteko erlazioa honako hau da.
+Bideo analogikoa digitalizatu eta konprimitzeko kodifikatzaileak erabiltzen dira.
+Bigarren Mundu Gerran Suediara ihes egin behar izan zuen.
+Bigarren Mundu Gerraren ondoren guztiz hondatua geratu zen.
+Bigarren indarra, Ezker Elkartasuna alderdia izan zen zazpi eserlekurekin.
+Bihotz gizonduarekin txakur sendoak jarraitu nituen.
+Bilbon eta Anberesen egin zituen Pintura ikasketak.
+Biodibertsitatearen ikuspuntutik inguru aberatsak dira.
+Bonbardaketa orbital suntsitzaile baten ondoren, planeta osoa, hondakinetan utzi zuten.
+Bost minutuko labur bat da, eta bideoklip formatua du.
+Bost solairu dituen eraikina da.
+Botere Judizialaren Kontseilu Nagusian kontseilari moduan ere ibili da.
+Brasilen du jatorria ornamentazio landare honek.
+Burgosen, teologia irakaslea izan zen.
+Burmuin-hodiei buruzko ikerketak egin zituen.
+Buruko hainbat gaixotasunen tratamenduan praktikatzen zen.
+Dagoeneko disko bat plazaratu dute.
+Davidek igarria zion Goliati zer egosten ari zen.
+Deabruaren irudia erabiliz elizek pertsonen artean beldurra zabaldu dute.
+Dena den, indar kroaziarrek serbiarrak garaitu zituzten, baja asko eraginez.
+Dinastiaren sortzailea eta, beraz, dinastia honetako lehen faraoia izan zen.
+Dionek berak zuzendu zituen hileta-elizkizunak, baina sirakusarrek erailketa sentitu zuten.
+Dionisio lanean hasi zen bulego publiko batean.
+Diru-laguntzak badira, baina kapitalaren zati handiena guk jarri beharko genuke.
+Dirurik gabe, arazo larriak dituzte gurasoen etxean ezkontza-eginbideak betetzeko.
+Diseinatzaileak, normalean, gero eta sendoera gutxiagoko telebistak egiten saiatzen dira.
+Duero ibaiaren ibaiadar bat da, Kantauriar mendilerroan iturburua duena.
+Dukerriko historia puntu hauetan laburtu daiteke.
+Egin ezazue zuen laburpena eta gero bota lasai zuen iritzia.
+Egun euskaltegi batean irakasle lanetan ari da.
+Egun hori Euskararen Nazioarteko Eguna ere bada.
+Egun klub baten bila dabil.
+Ekonomia jarduera nagusia nekazaritza eta abeltzaintzan oinarritua da.
+Eleberriak nahiz saiakerak idatzi zituen.
+Elementu hauek lehenengo periodoan kokatzen dira, komunean dituzten ezaugarrienagatik.
+Elkarren ondoan jartzen ditu komikotasuna batetik, eta bestetik, larritasuna.
+Enbor anitzeko zuhaitza izan litekeela uste da.
+Enpresa horrek, Bartzelona inguruko herrien ur-hornikuntzaz arduratzen zen.
+Era horretan gorputzeko tenperatura mota espektro zabala eratu izan da.
+Erakunde askotan daukagu premia eta Osakidetzan ere bai.
+Erdialdeko Amerikan eta Hego Amerikaren iparraldean bizi dira.
+Erreferentzia bakarra gure ikasleek beraiek ematen ziguten.
+Erregimen berriaren biktima eta disidente asko erbestera joan ziren.
+Erresumaren aurrekariak herri anglo-saxoien inbasioa izan zen Migrazio Garaian.
+Erretiratu ondoren ere, hitzaldiak ematen jarraitu zuen hainbat unibertsitatetan.
+Erromatarrek termak erabiltzeko eraikina egin zuten handik gertu.
+Eskoziako Kopa bat eskuratu du.
+Eskualde Militarraren kapitain-jenerala izan zen.
+Eskuinean, gurutze bat dago, atzean ur-errota bat duela.
+Espainiako futbol selekzio nazionalarekin bost partidutan izan zen internazional.
+Espainiako gortean ohi zenerako oso heziketa zabala izan zuen.
+Espainiako historian aditua, Nafarroako Unibertsitatean irakaslea da.
+Eta haren karrera politikoak nabarmen gora egin zuen handik aurrera.
+Eta helburu horretarako tresna bat da Biosfera Erreserben Mundu Sarea.
+Europako hego-ekialdean, Balkanetako penintsulan eta erdialdeko Asian hazten da.
+Euskal Herrian Santa Teresa ikastetxea dute Donostian.
+Euskal Herriko iparraldean udako migratzailea baino ez da.
+Euskal mitologian oinarritzen da taldearen sormena.
+Euskara ikasteko eskaera mantentzen da?
+Euskara irakasle izana hainbat urtez.
+Existentzialismoaren aitzindaritzat hartu izan da.
+Ez nahasi izen bereko gaztelaniazko poema motarekin.
+Ez zuen jarraipen handirik izan.
+Familia burges batean jaio zen.
+Filologia Erromanikoa ikasi zuen Deustuko Unibertsitatean.
+Frantziako Ligan eta Europako Txapeldunen Kopan aritzen da.
+Frantzian gertakariak bere ezaugarri propioak izan zituen.
+Gainera, berezko figura da zerga-zuzenbidean edo zergen harremanetan.
+Gainera, hizkera propioa garatu dute.
+Gainontzekoengatik ezberdintzeko hegoak ere eman zizkion.
+Garatuen duten zentzumena usaimena da.
+Gau horrek bizitza aldatuko die.
+Gaur egun Leitzan bizi da.
+Gaur egun jauregia Elorrioko Udalarena da, eta hutsik dago.
+Gaur egun ur geza du.
+Gaur egun, Bizkaiko Foru Aldundiko ahaldun nagusia da.
+Gaur egungo Liberia errepublika da.
+Gauzak horrela, zer leku izanen du euskarak nafarren hurrengo belaunaldietan?
+Gaztetan Britainia Handira joan zen ikasketak sakontzera.
+Gaztetan Gaztelara joan eta hango gortean egon zen.
+Gehienak erabiltzailearen eta sistemaren elkarrekintzan oinarritzen dira.
+Gehienetan, familia bakarrarentzat izaten dira.
+Genero-ikuspegidun Kazetarien Nazioarteko Sariaren kide da.
+Generoak hiru espezie besterik ez ditu.
+Gero hiru urte eman zituen Alemaniako kontzentrazio-esparru batean.
+Gero produkzioa atzeratu egin zen urtean zehar izandako zenbait arazorengatik.
+Gero, urtebete bat eman zuen Saran.
+Geroago, ordea, zinemarako eta telebistarako idatzi zuen.
+Gipuzkoako Tolosa udalerrian dago plaza hau, Tolosako Alde Zaharreko bihotzean.
+Gizonen baitan dena sartzen da.
+Gogoratu; maiatzeko testu tipo berezia ikasturteko kronika zen.
+Gram tindaketak ere hainbat bakterio patogeno antzematen laguntzen du.
+Gune nagusiari Arrigorriaga deritzo, eta horrelaxe deitu zaio udalerri osoari.
+Hainbat aldizkaritan kolaborazioak egin ditu.
+Hainbat artikulu eta poema idatzi ditu Mexikoko aldizkarietan eta atzerrian.
+Hainbat modutan burutu dute arrainaren ekosistemaren arabera.
+Hainbaten ustez, etsaiek hil zuten.
+Halaber, Frantziatik igarobidea defendatzeko ere balio zuen.
+Hamaika herrialdek hartu zuten parte, aurreko edizioan baino bat gehiagok.
+Hamar bat urtez telebistan lan egin zuen.
+Handik gutxira haren senideek hainbat tiro entzun zituzten.
+Handik, Ebroren ibairatze-mailaraino ur-jauzi bat omen zegoen.
+Hankak hori kolorekoak ez izatea.
+Haren idatziek informazio ugari eman dute budismoaren lehen garaiez.
+Haren seme Leopoldo izan zen ondorengoa.
+Hasieran ezker muturreko indarrei eman zien nagusitasuna.
+Hauek dira itzal jendearen iturri moduan aipatu diren arazo batzuk.
+Hauen deklarazioekin auziaren gainontzeko saioak datorren astean itzuliko dira.
+Hego-mendebaldeko Europa eta iparraldeko Afrikan bizi da.
+Hegoaldeko Gales Berriko kolonia bihurtu zen.
+Herrialdeko portu nagusia da, eta nazioarteko aireportua du.
+Hilobia profanatu egin zuten antzinatean, metal preziatuak falta baitira.
+Hiria Perla ibaiaren deltako gune metropolitar erraldoiaren ekialdean dago.
+Hiru eguneko jaia egin ohi da asteburu batean.
+Hiru helburu proposatzen dituzte, adibidez.
+Hiru ur-masok argi eta garbi ikusten dira itsaslasterraren hegoalderanzko ibilbidean.
+Historiaurreko ehiztariek eta gerran sartuta zeuden gerlariek erabili zuten.
+Hizkuntza askotan interpretatu da, eta arrakasta handiarekin.
+Homeroren poemen arabera Zeusen alabak ziren.
+Honetaz gain bi kopa ere bai.
+Hori guztia zela eta, nahigabea nagusitu zen armadaren artean.
+Horregatik, ez du alfa izarrik, ezta beta izarrik ere.
+Horrek, munduko aurrelari onenetako izatera eraman du.
+Horrela aktibitate metabolikoa gutxitzen da eta energia aurrezten laguntzen du.
+Horrela, ez zuen feminismoaren alde egiten, hau korronte burgesa izanik.
+Horrelako ekintzak astronomoen artean ez daude oso ondo ikusita.
+Horren teoriak sozialismo demokratiko eta berritzailearen oinarri izan ziren.
+Horrez gain, helburu sinboliko edo erlijiosoa ere eduki dezake.
+Horrez gain, idazle mexikarra argazkilari trebea ere izan zen.
+Hortxe jarri zen orain dagoen gurutzea.
+Hura izango zen beraz Portugaleteko lehen markes.
+Hurrengo urtean berrogei, eta hurrengo urtean hogei aktore.
+Irabiatu etengabe ezer itsatsita ez geratzeko.
+Irinetik eta arrautza irabiatuetatik pasatu eta gero, frijitu.
+Iturri horretatik kopiatzen dute Wikipediara.
+Jarraian kontzeptu horiek ondo bereizten saiatuko gara.
+Jarraian, jokoak sailkatu eta deskribatzeko erabili ohi diren kategoriak.
+Joan Etxaide kalearen inguruan honako kale hauek daude.
+Kaltzio karbonato ustiatzen duen harrobi bat du.
+Kartzelako gaietan, zulo beltzak sortzen dira.
+Kimika fisikoaren arloan egin zuen lan gehienbat.
+Kirmen Uribe bizkaitarrak haur literaturaren arloan argitaratutako hirugarren liburua da.
+Klimari dagokionez lurralde epel euritsua da.
+Kolore bizikoak izaten dira espezie asko.
+Kolore eta lurrin egonkortasun handia du.
+Kontaktu zelularra beste zelula batean finko lotuta.
+Kontsulatua ezarri zen bere ordez.
+Kubismo estiloan egin zituen lan gehientsuenak.
+Kubo sendo handi baten itxurako eraikina da.
+Landareen genetikaren ikerketan aritu izan zen lanean.
+Laster batean asmatuko omen zituzten ordenagailuei diktatzeko sistemak.
+Latindar alfabetoa darabilten hizkuntza askok baliatzen dute.
+Laurogei urte zituen arte egunero jotzen zuen gaita.
+Lehen Mundu Gerraren ondoren kapitalismoa guztiz aldatu zen.
+Lehendabiziko partidak Portugaleteko Zubi Alde kiroldegian jokatu zuten.
+Lehenengo erakusketak Bilbon eta Madrilen egin zituen.
+Lehenengo lanak hiriko paisaiak izan ziren.
+Leninen idazkari pertsonala ere izan zen.
+Liburu hauetan ere hartu du parte.
+Lima hiriburuaren mendebaldean kokatzen da.
+Lizentziaduna zen, doktorea eta epailea.
+Lurraldean ekosistema nagusia oihan primarioa da.
+Maiatza eta abuztu bitartean loratzen da.
+Maitasunaz, giza eskubideez eta Afrikako egoeraz hitz egiten du poemetan.
+Maiteminduta, elkarrekin ibiltzen hasten dira.
+Materialek karga elektrikoa mantentzeko gaitasunari kapazitantzia deritzo.
+Merkataritza eta industriagune garrantzitsua da: ehungintza, eraikuntza mekanikoak, janari-industria, kimika-industria.
+Merkataritza-gunea lau solairuko eraikin batean dago.
+Militar prestaketa zeukan abertzale bakarrenetakoa izan zen bertan.
+Mongoliarren erregeak ere ohitura zaharrari eutsi nahi izan zion.
+Nahikoa da; tokiko informazioa erosten has daitezela.
+Naizek osorik eskaintzen du orri honetan Madrilgo Kontu Auzitegiaren sententzia.
+Naski ez dute sekulan ikusi.
+Neska arrunt bat bere buruarekin borrokan dabil egunero, segurtasun faltarengatik.
+Neurri ertaineko eta oinplano laukizuzeneko eraikin barrokoa da.
+Niregatik izango balitz, alde egingo genukeen, esan du ofizialak.
+Nork ez du ikusi ordenagailuekin oso traketsa den pertsona bat?
+Normalean, erresuma edo inperio horiek konkisten bidez sortu ziren.
+Okina ere profil honetan sar daiteke.
+Ondasunei eta zerbitzuei ekoizpen-prozesuan eransten zaizkien balioak jasotzen ditu.
+Ondorioz, Eneko Goia jeltzaleak eskuratu zuen alkatetza.
+Oporretan jabetu nintzen horretaz, Mexikon.
+Orain Liburu Zuriaren zain nago.
+Ordaintzeaz gain erabili beharko dugu.
+Orduan, mundu ilun batean sartuko da zirujaua.
+Organo-jole, klabizenbalo-jole eta konposatzaile ezaguna izan zen.
+Ornamentazio landare gisa erabiltzen dira normalean.
+Oro har, hurrengo estatu hauek hartzen dituela jotzen da.
+Orobat egiten dugu izen hori mendigunea izendatzeko agertzen denean.
+Orojaleak dira eta askotan karramarroak jaten dituzte.
+Orokorrean hiru geruza ditu, gehiago ere izan ditzakeen arren.
+Oso animalia iheskorra omen da eta bakarrik gauez harrapa daiteke.
+Oso ezagunak dira mehatxupean isurtzen duen gai kirasdunagatik.
+Oso populazio eskasa du eta errepideak ez daude bertan.
+Osora bost liburuz osaturiko bilduma.
+Peruko politika, administrazio, finantza, industria eta merkataritzagune nagusia da.
+Petroliotik eta gas naturaletik atera daiteke.
+Pisako, Turingo eta Erromako unibertsitateetako irakasle izan zen.
+Politika karrera zabal bat ere osatu zuen bere bizitzan zehar.
+Politikan zein artean oso aktiboa izan zen urte haietan.
+Portua eraiki zuten unetik gaurko itxura hartu zuen herriak.
+Programa exekutagarrietan erabiltzen da gehienbat.
+Protestanteen mehatxu eta argudioak entzun gabe.
+Santiago Bengoa ordezkatu zuen karguan.
+Semaforoa berde jarri arte itxarongo dugu.
+Soilik putzuaren goialdea da irisgarria.
+Sortutako onddo formako lainoa oso altua izan zen.
+Sozial injustizia, oso gazte zela ezagutu zuen.
+Suziri motorrek erregaia eta erregarria erabiltzen dituzte.
+Tailerrean geneukan, eta fuerte jotzen zuen, gero.
+Talde bakoitzeko lehen hirurak fase nagusira pasatzen dira.
+Taldeak badu ereserki ofizial bat.
+Taldearen egoitza eta jokalekua da.
+Tenperatura da eragile desnaturalizatzaile nagusia.
+Tesiaren planteamendua aitzindaria izan zen bere arloan.
+Titulu honek, hasiera batean, sir edo kondeen gobernariak izendatzen zituen.
+Tratamendu egokiarekin posible da krisiak kontrolatzea gaixoen portzentajea handi batean.
+Turismo eta finantza hiria bihurtu da.
+Txandaka Aralar, Aizkorri eta Murumendiko leizeetan bizi omen da.
+Txikitan irratian hasi zen abesten.
+Uda hegoaldeko hiri bateko langile-auzo marjinal batean.
+Udalerria bera bere inguruan sortu zen.
+Udaletxeko zazpi zinegotzietatik lau lortu zituen, gehiengo osoa.
+Ulertzekoa da, beraz, Baskoniak abentura honi ekitea.
+Unibertsitatean zegoela, Nikola Teslaren laguna egin zen.
+Unibertsoko indarra da, eta galaxia elkartuta mantentzen duena.
+Ur epeletan eta itsaso tropikal eta azpitropikaletan ugariak dira.
+Urte hauetan ere Europako Hezkuntza Foroaren prestakuntzan jardun du.
+Urteak pasa ahala, jarraitzaileen komunitatea handituz joan zen.
+Urtean zehar ere, bestetik, kontzertu ugari eskaintzen ditu.
+Urtebete lehenago Arabako Museoko zuzendari izendatu zuten.
+Zenbakiak urtea bukatu eta hurrengo sei hilabeteetan argitaratzen dira.
+Zero absolutua ez den tenperaturetan ere, presio hori existitzen da.
+Zortzi urtez Barakaldoko alkatea izan zen.
+Zuzenbide-karrera egin zuen literaturari lotu aurretik.
+Zuzenbidean lizentziaduna eta Enpresen Administrazioan masterduna da.

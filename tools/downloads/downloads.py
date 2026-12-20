@@ -23,9 +23,12 @@ Usage:
   downloads.py verify-release KIND       downloads every pinned file back from github.com and checks it (after publishing)
   downloads.py write-manifest KIND       writes manifests/<tag>.tsv for a new tag (refuses to change an existing one)
   downloads.py check [--base REF] [--online]
-                                         every catalog's pins are its tag's manifest; with --base, no manifest that REF
-                                         has was changed; with --online, a release that exists on GitHub has those files
+                                         every catalog's pins are its tag's manifest, and every `fallback` line of the
+                                         packs' catalog is a file of that earlier tag's manifest with the same pin; with
+                                         --base, no manifest that REF has was changed; with --online, a release that
+                                         exists on GitHub has those files
   downloads.py unpublished               the releases the catalogs name that do not exist yet on GitHub: KIND<TAB>tag
+                                         (<TAB>earlier tag, for the packs, when their fallback release is published)
 Only the standard library; the network only for verify-release, check --online and unpublished (api.github.com and
 github.com, with GITHUB_TOKEN or GH_TOKEN when set).
 """
@@ -65,18 +68,31 @@ def fail(msg):
 
 def read_catalog(kind, text=None):
     """(tag, [(name, sha256, bytes)]) of a catalog: every pinned file once, in the catalog's order."""
+    return read_catalog_fallbacks(kind, text)[:2]
+
+
+def read_catalog_fallbacks(kind, text=None):
+    """(tag, pins, fallbacks) of a catalog; fallbacks: [(tag, name, sha256, bytes)], the files of the language packs the app
+    may also fetch from an earlier release while its own is not published (`fallback` lines, docs/UPDATES.md)."""
     path, prefix, (n, s, b), _ = KINDS[kind]
     if text is None:
         with open(os.path.join(ROOT, path), encoding="utf-8") as f:
             text = f.read()
     tags = []
     files = {}
+    fallbacks = []
     for line in text.splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         f = line.split("\t")
         if f[0] == "release":
             tags.append(f[1] if len(f) == 2 else "")
+            continue
+        if f[0] == "fallback":
+            if kind != "packs" or len(f) != 5 or not re.match(r"^%s-[1-9][0-9]{0,3}$" % prefix, f[1]) or not NAME.match(f[2]) \
+                    or not PIN.match(f[3]) or not f[4].isdigit():
+                fail("%s: malformed fallback line %r" % (path, line))
+            fallbacks.append((f[1], f[2], f[3], int(f[4])))
             continue
         name, sha, size = f[n], f[s], int(f[b])
         if not NAME.match(name) or not PIN.match(sha) or size <= 0:
@@ -86,7 +102,50 @@ def read_catalog(kind, text=None):
         files[name] = (sha, size)
     if len(tags) != 1 or not re.match(r"^%s-[1-9][0-9]{0,3}$" % prefix, tags[0]):
         fail("%s: needs exactly one line 'release<TAB>%s-N', has %r" % (path, prefix, tags))
-    return tags[0], [(k, v[0], v[1]) for k, v in files.items()]
+    return tags[0], [(k, v[0], v[1]) for k, v in files.items()], fallbacks
+
+
+def check_fallbacks(kind, tag, pins, fallbacks):
+    """What is wrong with the catalog's fallback lines: each names an earlier release (a lower N of the same tag prefix) that
+    has a manifest, and a file pinned above whose name, SHA-256 and size are exactly that release's (so a phone verifies a
+    fallback file against the same pin); a file has at most one fallback line."""
+    problems = []
+    pinned = {p[0]: p for p in pins}
+    manifests = {}
+    seen = set()
+    for ftag, name, sha, size in fallbacks:
+        if name in seen:
+            problems.append("%s: fallback %s is named twice" % (kind, name))
+            continue
+        seen.add(name)
+        if ftag == tag:
+            problems.append("%s: a fallback to its own release %s" % (kind, ftag))
+            continue
+        if not earlier_release(ftag, tag):
+            problems.append("%s: fallback release %s is not earlier than %s" % (kind, ftag, tag))
+            continue
+        if ftag not in manifests:
+            mp = manifest_path(ftag)
+            if not os.path.exists(mp):
+                problems.append("%s: fallback release %s has no manifest" % (kind, ftag))
+                manifests[ftag] = None
+                continue
+            with open(mp, encoding="utf-8") as f:
+                manifests[ftag] = set(read_manifest(f.read()))
+        have = manifests[ftag]
+        if have is None:
+            continue
+        if pinned.get(name) != (name, sha, size):
+            problems.append("%s: fallback %s is not pinned so in the catalog" % (kind, name))
+        if (name, sha, size) not in have:
+            problems.append("%s: fallback %s is not exactly the file of %s's manifest" % (kind, name, ftag))
+    return problems
+
+
+def earlier_release(older, tag):
+    """Whether [older] is an earlier release of the same series as [tag]: language-packs-1 before language-packs-2."""
+    a, b = older.rpartition("-"), tag.rpartition("-")
+    return a[0] == b[0] and a[2].isdigit() and b[2].isdigit() and int(a[2]) < int(b[2])
 
 
 def manifest_path(tag):
@@ -208,7 +267,8 @@ def cmd_check(base, online):
                                capture_output=True).returncode != 0:
         fail("unknown git ref %s (fetch it first)" % base)
     for kind in KINDS:
-        tag, pins = read_catalog(kind)
+        tag, pins, fallbacks = read_catalog_fallbacks(kind)
+        problems += check_fallbacks(kind, tag, pins, fallbacks)
         path = manifest_path(tag)
         rel = os.path.relpath(path, ROOT)
         if not os.path.exists(path):
@@ -234,6 +294,17 @@ def cmd_check(base, online):
                         problems.append("%s: the published %s holds another %s than the pin" % (kind, tag, name))
                 if not rel_info.get("prerelease"):
                     problems.append("%s: %s is not a pre-release (the update check could take it for an app release)" % (kind, tag))
+            # the files the app may fetch from an earlier release: there, as pinned, once that release is published
+            for ftag in sorted({f[0] for f in fallbacks}):
+                older = release_of(ftag)
+                if older is None:
+                    continue
+                assets = {a["name"]: a for a in older.get("assets", [])}
+                for _, name, sha, size in (f for f in fallbacks if f[0] == ftag):
+                    a = assets.get(name)
+                    digest = (a or {}).get("digest") or ""
+                    if a is None or a.get("size") != size or (digest.startswith("sha256:") and digest[7:] != sha):
+                        problems.append("%s: the published %s has no %s as pinned (a fallback file)" % (kind, ftag, name))
     if base:
         for name in sorted(os.listdir(MANIFESTS)):
             rel = "tools/downloads/manifests/" + name
@@ -253,10 +324,14 @@ def cmd_check(base, online):
 
 
 def cmd_unpublished():
+    """KIND<TAB>tag for each release not published yet; for the language packs a third column names the earlier release
+    their fallback files come from when that one is published (the packs then download without the new files)."""
     for kind in KINDS:
-        tag, _ = read_catalog(kind)
+        tag, _, fallbacks = read_catalog_fallbacks(kind)
         if release_of(tag) is None:
-            print("%s\t%s" % (kind, tag))
+            older = sorted({f[0] for f in fallbacks})
+            published = [t for t in older if release_of(t) is not None]
+            print("\t".join([kind, tag] + published[:1]))
 
 
 def main():

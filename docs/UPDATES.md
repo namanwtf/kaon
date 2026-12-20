@@ -38,7 +38,8 @@ trusts only the system certificate authorities):
 | Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip) from the fixed release `translate-models-1`; a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | The same tap, for the first language only (or after the engine was deleted) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-1` | the same hosts |
-| Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, Latin-letters table and rules, emoji names; 2 to 4 files, gzip) from the fixed release `language-packs-1` | the same hosts |
+| Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, next-word table, Latin-letters table and rules, emoji names; 3 to 5 files, gzip) from the fixed release `language-packs-2`; for a file `language-packs-1` carries byte for byte, `language-packs-1` when `language-packs-2` answers "not found" (below, "Language packs from the first release") | the same hosts |
+| Download the files a newer release added to a pack already on the phone (Settings, Languages, *Downloaded languages*, Download), on a tap | `GET` of only those files (the next-word table; for Malayalam and Punjabi also the Latin-letters table and rules) from `language-packs-2` | the same hosts |
 | Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-1` | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
@@ -57,7 +58,7 @@ The translation models are accepted the same way, against the SHA-256 of the cat
 (`translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv`, see [TRANSLATE.md](TRANSLATE.md)); then they are
 unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that is never marked latest too. So are
 `translate-engine-1` (the engine, against `engine.tsv`, see [TRANSLATE.md](TRANSLATE.md), "The engine is a download") and
-`language-packs-1` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
+`language-packs-2` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
 [MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs") and `prediction-packs-1` (the "Better suggestions" models, against
 `app/src/main/assets/predictionpacks.tsv`, see [PREDICTION_PACKS.md](PREDICTION_PACKS.md)).
 
@@ -67,7 +68,9 @@ Settings, Updates ends with *What's downloaded*: every file group Kaon downloade
 where it came from (the release and whose files they are) and Delete: the language packs, the translation languages, the
 translation engine, voice typing's speech model and the "Better suggestions" models. With nothing downloaded it says so. Deleting there is the same as
 deleting from the screen the download was made on (a language pack's layouts stay and type without its data; the last
-translation language takes the engine with it).
+translation language takes the engine with it). A language pack's row names what of it is on the phone ("Bengali language
+pack (dictionary, next-word table, ...)"); one downloaded from an older release lists only the files it has, and Settings,
+Languages offers the rest.
 
 While something downloads, its row says which file is being fetched and how many megabytes of the total are done, with
 Cancel; a cancelled or refused download keeps nothing and, for a language pack, adds no language.
@@ -75,7 +78,7 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 ## Publishing the downloads (owner)
 
 The five releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`translate-models-1`, `translate-engine-1`, `language-packs-1` and `prediction-packs-1`. The last four are made by the **Publish downloads**
+`translate-models-1`, `translate-engine-1`, `language-packs-2` (after `language-packs-1`, which 0.1.33 names) and `prediction-packs-1`. The last four are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
@@ -127,7 +130,37 @@ Languages and Translation; for translation the engine's release is asked for one
 tap before the models come). After such a tap the keyboard's pack notice says "not available yet" without a button, for a
 week at most and only in the same version of Kaon, then offers Download again. Nothing else changes. The app release workflow (`release.yml`) adds a line to the
 release notes naming any download release the build asks for that does not exist yet (`downloads.py unpublished`); it never
-fails the release for it.
+fails the release for it. For the language packs, when the first release is published and the newer one is not, the line
+says the packs are partly available (from the first release).
+
+### Language packs from the first release
+
+The language packs' catalog names `language-packs-2`, but most of its files (the dictionaries, the emoji names, the six
+Latin-letters tables and rules of 0.1.32) are byte for byte those of `language-packs-1`. Each such file has a `fallback` line in
+`app/src/main/assets/langpacks.tsv` (`fallback<TAB>language-packs-1<TAB>name<TAB>sha256<TAB>bytes`, written by
+`tools/dicts/language_packs.py` from `tools/downloads/manifests/language-packs-1.tsv`, which never changes). When
+`language-packs-2` answers "not found" for such a file, the app asks `language-packs-1` for it (`ModelDownloader`'s
+`fallbackUrl`), and checks it against the same pin as always: a fallback line whose SHA-256 or size is not the file's own pin is
+refused (`LanguagePackCatalog.fallbackFor`), and CI (`downloads.py check`) fails unless every fallback line is exactly a file
+of the first release's manifest and pinned so in the catalog (with `--online`, also present in that release once published).
+A file only `language-packs-2` has (the next-word tables, Malayalam's and Punjabi's Latin-letters files) never comes from the
+first release.
+
+So the owner may publish the releases in either order, or late:
+
+* Neither published: a tap says "not available yet" and downloads nothing, as in 0.1.33.
+* Only `language-packs-1`: a pack downloads and types exactly as in 0.1.33; its next-word table (and Malayalam's or Punjabi's
+  Latin-letters files) is "not available yet", noted on the pack in Settings, Languages, with Check again, never an error.
+  Malayalam's and Punjabi's Latin-letters layouts say "not available yet" and download nothing: the files a layout needs that
+  only `language-packs-2` has are asked for first, so their "not found" comes before any file of the first release. Whether a
+  release is published is decided per file (a 404 before a byte of that file arrived), and a pack that cannot type keeps
+  nothing of a download that ends so (what it brought is deleted again).
+* `language-packs-2` published: every file comes from it; `language-packs-1` is not asked.
+
+A pack that was on the phone stays usable whatever a later tap finds: a file not published, or a download that stops, is noted
+on its row (with Check again or Try again) and the pack keeps typing. Only the files a layout needs decide whether it is added: a next-word table that
+does not come (not published, a server error, the network dropping) is noted the same way and the language is added without it. With "Next-word suggestions in downloaded languages" off,
+the next-word table is neither downloaded nor offered.
 
 ## How the download is checked
 

@@ -10,6 +10,7 @@
 
     <!-- the parts of a language pack -->
     <string name="ui_pack_part_dictionary">dictionary</string>
+    <string name="ui_pack_part_nextword">next-word table</string>
     <string name="ui_pack_part_translit">Latin-letters table</string>
     <string name="ui_pack_part_rules">Latin-letters rules</string>
     <string name="ui_pack_part_emoji">emoji names</string>
@@ -31,6 +32,10 @@
     <string name="ui_pack_not_published">%1$s: language packs are not available yet. Nothing was downloaded or added, and Kaon will not try again by itself.</string>
     <string name="ui_pack_download">Download</string>
     <string name="ui_pack_delete">Delete</string>
+    <!-- a pack downloaded from an older release, without a file a newer release added (the next-word table): it types as before -->
+    <string name="ui_pack_update">New for this language: %1$s, %2$s to download</string>
+    <string name="ui_pack_update_not_published">New for this language: %1$s, not available yet</string>
+    <string name="ui_pack_update_failed">New for this language: %1$s; the download stopped. %2$s</string>
     <string name="ui_pack_section">Downloaded languages</string>
     <string name="ui_pack_delete_title">Delete %1$s?</string>
     <string name="ui_pack_delete_body">Frees %1$s. Its layouts stay, and type without suggestions until you download it again.</string>

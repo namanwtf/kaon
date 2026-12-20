@@ -88,6 +88,9 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
 
     override fun knowsWord(word: String, languageId: String): Boolean = orElse(false) { inner.knowsWord(word, languageId) }
 
+    override fun telexKeepsKeys(keys: String, word: String, languageId: String, previous: String?): Boolean =
+        orElse(false) { inner.telexKeepsKeys(keys, word, languageId, previous) }
+
     override fun currentLanguage(): String? = orElse(null) { inner.currentLanguage() }
 
     override fun isOtherLanguageWord(word: String, previousWords: List<String>, languageId: String, finished: Boolean): Boolean =

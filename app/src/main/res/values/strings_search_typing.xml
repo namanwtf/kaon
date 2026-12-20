@@ -7,6 +7,7 @@
     <string name="ui_kw_suggestions">predictions, prediction, word bar, suggestion bar, autocomplete, complete words, next word, strip</string>
     <string name="ui_kw_next_word_data">previous word, next word, word pairs, follow, context, other languages, language data, flick words, ranking, strip</string>
     <string name="ui_kw_better_suggestions">prediction pack, next-word model, language model, download, better predictions, smarter suggestions, word prediction, completions, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">next word, word pairs, language packs, downloaded languages, bengali, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, urdu, vietnamese, croatian, bosnian, serbian, azerbaijani, uzbek, swahili, basque, galician, welsh, georgian, armenian</string>
     <string name="ui_kw_double_space">period, full stop, dot, space twice, two spaces, end sentence</string>
     <string name="ui_kw_smart_punct">punctuation, comma, commas, spacing, spaces, tidy, clean up</string>
     <string name="ui_kw_number_row">digits, numbers, numeric, top row, figures, 1234</string>

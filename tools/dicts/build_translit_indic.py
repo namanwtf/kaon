@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the tables of the "Latin letters -> native script" layouts of the Indian languages other than Hindi (Hindi's table is
-build_translit.py's): Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada (LANGS).
+build_translit.py's): Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi (LANGS).
 
     python build_translit_indic.py                  # writes ../../app/src/main/assets/translit/<lang>.tsv for every language
     python build_translit_indic.py --langs bn,ta
@@ -46,6 +46,8 @@ LANGS = {
     "te": ("Telugu", 0xC00),
     "gu": ("Gujarati", 0xA80),
     "kn": ("Kannada", 0xC80),
+    "ml": ("Malayalam", 0xD00),
+    "pa": ("Punjabi", 0xA00),
 }
 
 MAX_SPELLINGS = 4

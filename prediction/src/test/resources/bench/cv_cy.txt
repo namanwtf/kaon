@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (cy): 300 sentences drawn at random (seed 20261208) from Common Voice cy, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A chnydau grawn: gwenith, barlys a cheirch.
+Aeth hi trwy gwm dwfn tua'r Fyrnwy, dechreuais inne ddringo bryn lled serth.
+Aeth y fenyw i mewn i'r pantri.
+Am ganrifoedd roedd y boblogaeth Iddewig yn Yemen yn fychan iawn.
+Am y tro cyntaf yn hanes Canada, roedd gan bum plaid statws plaid swyddogol.
+Ar hyn o bryd mae'n westeiwr sioe siarad radio ac yn siaradwr cyhoeddus.
+Ar wahân i Falaysia, dywedir hefyd fod aelodau yn Singapore a Bali.
+Ar y dechrau dim ond dwy dudalen ym mhob rhifyn a neilltuwyd i deledu.
+Ar y llaw arall, beth os nad yw'n bosib gwella?
+Ar y pryd, roedd cryn ddyfalu ynghylch natur y rhodd.
+Ar yr un pryd, roedd hefyd yn weithgar yn Ffrynt Poblogaidd Latvia.
+Ar ôl serfio, mae'r chwaraewyr yn y rhes flaen yn symud i'w safleoedd penodedig.
+Archwiliodd a dadansoddodd luniau o diriogaeth y gelyn.
+Atebodd enwogion alwadau ffôn hefyd i helpu i gasglu rhoddion.
+Babi yn crio am newid ei glwt.
+Bachgen ifanc mewn tegan pwll nofio yn syllu i mewn i'r dwr.
+Bachgen ifanc yn cerdded drwy iard murddunnod.
+Banc masnachol yw'r hyn y cyfeirir ato'n gyffredin fel banc.
+Bu Dafydd Wigley yn Aelod Seneddol dros Gaernarfon.
+Bu Dafydd yn effro tan y bore.
+Bu bron i'r digwyddiad ddechrau rhyfel rhwng Gwlad Groeg a Thwrci.
+Bu trafferthion ariannol a gwleidyddol yn boen yn ei flynyddoedd cynnar.
+Bychan yw'r pwll parod ei ryddhau ac mae'n diffygio yn gyflym.
+Bydd dyfarnu'r fedal yn cael ei ystyried ar safon clod eithriadol.
+Bydd pob arwyneb trac yn fwyaf aml yn wahanol mewn rhyw ffordd neu'i gilydd.
+Byddaf yn eistedd ac yn gwylio hynny yn hytrach na chael dim.
+Cafodd James ei arestio a'i gyhuddo o lofruddio.
+Cafodd ei gyflogi gan dîm cenedlaethol Awstria.
+Cafodd ei ysbrydoliaeth bedagogaidd gan y Piwritaniaid.
+Cafodd sawl newid mawr arall i'w ffiniau ar hyd y blynyddoedd.
+Cafodd y dref ei hanheddu'n wreiddiol gan ffermwyr o'r Iseldiroedd.
+Cafodd y ffilm adolygiadau negyddol ar y cyfan pan gafodd ei rhyddhau.
+Caiff deiliaid y swyddi eu dewis gan yr aelodau hyn.
+Caiff unrhyw un gyflwyno enwebiad, ond ni chewchr eich enwebu eich hun.
+Cawsai ei ddefnyddio'n llai aml mewn pensaernïaeth o'r cyfnod Helenistaidd a Rhufeinig.
+Ceir hefyd siediau nwyddau mawr ac injans ac iardiau llwytho gwartheg.
+Ceir llyfrgell gymunedol yno hefyd.
+Ceisiodd teuluoedd mewn anobaith am loches mewn gwlad gyfagos.
+Chwaraeodd ambell i gêm hyfforddi'r gwanwyn cyn cael ei anfon i lawr.
+Chwaraeodd mewn dwy gêm arall yng Nghwpan y Gynghrair y tymor hwnnw.
+Cyflawnodd hyn er colli dwy gêm yn gynharach yn y tymor.
+Cyflwynir y wobr i unigolion sy'n gyfrifol am lunio a pheiriannu'r albwm buddugol.
+Cyfrol gryno am lwybrau beicio mynydd yng Ngogledd Ddwyrain Cymru.
+Cymerodd hi reolaeth dros y llwyth ar ôl ei thad.
+Cymerodd pedwar ar ddeg o geir ran yn y ras.
+Cyn hir, fe wnaeth medrau piano Chopin rhagori ar ei athro mawr ei barch.
+Cyn hynny, roedd wedi gwasanaethu am ddau dymor yn Senedd y wladwriaeth.
+Cynhelir cyfrifiad bob pum mlynedd ar Ynysoedd Cook.
+Daethom at westy a'i wyneb wedi ei guddio gan flodau.
+Dangosodd sut oedd gwneud llestr gwydr.
+Datblygodd y sillafu a'r ystyron modern yn hwyr yn y bedwaredd ganrif ar bymtheg.
+Dau ddyn yn gwylio dyn arall mewn het las galed yn gweithio.
+Defnyddia ef yn ddoeth neu byddi farw yn ffŵl.
+Defnyddir y term yn gyffredinol i gyfeirio at weithredoedd gan lywodraethau cenedlaethol.
+Defnyddiwyd y posibilrwydd hwn fel esgus ar gyfer y gamp.
+Diflannodd ei yrfa yn gyflym oherwydd alcoholiaeth a cham-drin sylweddau.
+Dilyniant i Dirgel Ddyn yw'r gyfrol.
+Dim ond tan fis Mehefin y parodd gyda'r tîm.
+Dinistria hyn gynefinoedd bywyd gwyllt.
+Disodlwyd y gweithwyr hyn bron yn gyfan gwbl gan Americanwyr Affricanaidd.
+Doedden nhw ddim wedi ei ysgrifennu i lawr ar bapur.
+Does dim dail ar y coed eto.
+Does gan yr un o'r Dirprwy Brif Weinidogion bortffolios gweinidogol.
+Drwy eu cau roedd yn torri'r cysylltiad rhwng rhannau gogleddol a deheuol y llwybr.
+Dyfernir pwyntiau arbennig hefyd ar ôl cyflawni gofynion penodol.
+Dyma'r ardal fwyaf o fangrofau ar arfordir Mecsico ar y Môr Tawel.
+Dyma'r prif ocsoasid seleniwm; y llall yw asid selenig.
+Dyma'r unig ddau isotop heliwm sefydlog.
+Dyn a dynes yn cerdded mewn tywydd oer.
+Dyn a menyw yn eistedd ar ben car wedi ei barcio.
+Dyn gwallt llwyd yn gweithio ar boster gyda symbolau tramor.
+Dyn gyda barf yn chwyth-baentio murlun.
+Dyn ifanc yn symud o'r neilltu i adael i fenyw ifanc basio heibio.
+Dyn mewn fest yn darllen y papur newydd.
+Dyn yn chwistrellu paent ar gynfas.
+Dynes yn cario bag a siaced wyrddlas.
+Dywedodd ei fod yn credu y byddai'n marw pan ddigwyddodd y ddamwain.
+Dywedodd wrth ei fam pa beth oedd wedi digwydd.
+Edrychodd y ferch fach yn syfrdan ar yr olygfa.
+Efallai bod ei deyrnasiad hir yn arwydd o lwyddiant cymharol.
+Ei arbenigedd oedd niwmismateg academaidd.
+Ei ddefnyddiau yw trin mesothelioma pliwrol a chanser yr ysgyfaint o fath celloedd mwy.
+Ei gynefin yw gweundiroedd a rhostiroedd, tywynnau a bryniau.
+Er hynny, bu ymdrechion cynnar i ynysu alcaloid gweithredol yn aflwyddiannus.
+Er mwyn codi'r bont, mae'r holl gyfarpar yn cylchdroi fel un adeiladwaith anhyblyg.
+Ers hynny, mae wedi ailwaelu ar sawl achlysur.
+Erys cyfun-rywioldeb yn fater cymdeithasol a gwleidyddol.
+Esboniodd i ni mai swyddog cyllid y llywodraeth oedd.
+Etholir Arlywydd Togo drwy bleidleisio gyda'r dull mwyafrif cymharol.
+Eto, roedd perfformwyr yn ymddangos yn y sgetshis gan ddefnyddio eu henwau eu hunain.
+Fe fydd gwaith ar adeiladwaith y prif adeilad yn dechrau o fewn yr wythnosau nesaf.
+Fe fyddai wedyn yr unig compsognathid sy'n wybyddus o gyfandir America.
+Fe rwystron ni nhw o'r Tŷ Cyngor yno.
+Fe wnaeth cloddiadau yn y parc amlygu nifer o hen gerfluniau Rhufeinig.
+Fe wnaeth hi wahanu oddi wrtho ar ôl saith mlynedd.
+Fe wnaeth rhifyn clawr caled y llyfr ddileu'r gwall hwn.
+Fe'i canfyddir yn naturiol fel y mwyn olifenid.
+Fel arfer, ceir 'henogamy' er mwyn cadw eiddo teuluol.
+Fel hyn, mae'r holl drawsnewidiadau Ewclidaidd yn dod yn driniadwy fel lluosiadau pwynt matrics.
+Fel o'r blaen, mae nifer fach o gardiau wyneb-gwag wedi'u cynnwys.
+Fel rheol bydd yn effeithio'r goes yn dilyn toriad yn y croen.
+Fel rheol, nid yw tyllfedd gwn byth yn cael ei bwyntio i gyfeiriad rhywun.
+Fel yr arwyddluniau brenhinol eraill, nid oedd y sofran yn gwisgo'r goron.
+Felly mae hyn yn amrywio o wladwriaeth i wladwriaeth.
+Ffotograffydd Cymreig oedd John Thomas.
+Ffriwch y cig moch mewn mymryn o lard nes ei fod ychydig yn frown.
+Fodd bynnag, bu iddynt gynnal profion twneli gwynt a chadarnhaodd y canlyniadau'r data.
+Fodd bynnag, mae argaeledd mewn archfarchnadoedd wedi'i gyfyngu i ganghennau mwy.
+Fodd bynnag, roedd y rhan fwyaf o'i weithiau wedi'u colli.
+Fodd bynnag, yn ddiweddar mae wedi galw am i'r ewro gael ei ddiddymu.
+Fues i ym Maracesh flwyddyn ddiwethaf.
+Gall fersiynau eraill ddangos gwybodaeth wahanol.
+Gall wmbelau fod yn syml neu'n gyfansawdd.
+Gall y broses gymhleth hon gymryd ychydig funudau yn unig.
+Gallai lefel enfawr debyg o arloesiad technolegol a buddsoddiad ariannol sicrhau hynny.
+Galw am ddim gan ac i bobl gyda chefndir o ymfudo.
+Gan ddefnyddio rhesymeg o'r fath, gellir deall dilyniant digwyddiadau daearegol yn well.
+Gellir casglu bwriad penodol o amgylchiadau.
+Gellir dileu ffeiliau fesul un, neu gellir dileu coeden gyfeiriaduron gyfan.
+Gelwir y trawiad, ond nid yw'r dyfarnwr yn nodi bod y batiwr allan.
+Grŵp rhyng-hiliol o blant yn chwarae pêl-droed mewn cymdogaeth faestrefol.
+Gwasanaethodd yn y pwyllgorau amddiffyn a diogelwch.
+Gwnaeth bedwar dwsin o recordiadau.
+Gwnaeth y pedwar cerddor gydweithrediad heb ei drefnu, ac wedyn ffurfio pedwarawd lled-reolaidd.
+Gyda'r nosweithiau ac ar ddyddiau Sul mae gwasanaeth bob hanner awr i'r naill gyfeiriad.
+Gŵr sy'n gwisgo band am ei ben yn chwarae tenis.
+Heddiw fe'u hystyrir yn arwyr diwylliant.
+Hwn oedd anheddiad cyntaf yr ardal.
+Hyd heddiw, gwelir enghraifft ddadleuol o hyrwyddo unffurfiaeth ieithyddol yn Ffrainc.
+I ddechrau, defnyddiwyd fersiynau monocrom a lliw.
+Lladdwyd y ddau deithiwr, ill dau yn beilotiaid, yn y ddamwain.
+Lledaenodd y tensiwn, gan achosi sawl ymosodiad ar gestyll ar draws y wlad.
+Lleolwyd gorsafoedd croestoriad fel rhan o rwydweithiau triongliant.
+Mae Cwpan y Byd i fenywod yn dechrau'r wythnos hon yn Ffrainc.
+Mae adweithiau hydrolysis lysis amitras yn dibynnu'n gryf ar y pH amgylcheddol.
+Mae aelodau o'r genws yn frodorol i Dde Affrica.
+Mae bechgyn yn dringo polion pren mewn afon fudr.
+Mae cadw at yr egwyddorion hyn yn gwbl wirfoddol ac nid yw'n ofyniad cyfreithiol.
+Mae cenedl ynys Bahrain yn gorwedd i'r dwyrain o'r pentir.
+Mae ci'n chwarae â phêl droed yn yr eira.
+Mae cwsmeriaid yn cynnig am eitemau neu'n talu pris penodol am gynhyrchion a gynigir.
+Mae cydletywr yn neidio ar wely ffrind mewn ymdrech i godi ofn arno.
+Mae cyfran o gerddoriaeth fwyaf ysbrydoledig Martin yn dod o'i ddegawd olaf.
+Mae dau blentyn yn cofleidio'n chwareus yn y dŵr bas.
+Mae dau fwlb golau yn hongian o flaen wyneb dynes.
+Mae dwy fenyw sy'n gwisgo cadwyni am eu gyddfau yn cydgerdded.
+Mae dyn yn gyrru peiriant fferm mewn cae.
+Mae ei dimau'n adnabyddus am eu rheolaeth wych ar y bêl.
+Mae ei economi'n seiliedig yn bennaf ar ffermio, ransio a chynhyrchu olew.
+Mae fflworin a nwyon prin weithiau yn meddu ar y gallu hwn hefyd.
+Mae ffyrdd serth iawn bob ochr i'r mynydd.
+Mae fy nheulu'n falch iawn.
+Mae gan bob gorsaf yr un set o offer.
+Mae ganddi hefyd nifer o fân fedalau o bencampwriaethau mawr.
+Mae gen i amheuaeth go gref mai ganddo ef mae'n dod.
+Mae graddfeydd eraill ac ystod gyfyngedig o fodelau awyrennau milwrol hefyd ar gael.
+Mae gweddill yr adran gyhydeddol yn weddol hydroffilig.
+Mae gwerth y farchnad dros dair gwaith hynny ar arnofiant.
+Mae gwledydd Affrica yn debygol o brofi cyfnodau o sychder.
+Mae hefyd yn aelod o'r sefydliad dan sylw.
+Mae hefyd yn rhoi adloniant bron yn gyson.
+Mae hi'n arlunydd sy'n osgoi tlysni ac yn ceisio harddwch.
+Mae hi'n byw tua ugain milltir o fan hyn.
+Mae hogyn ifanc yn chwarae ar siglen.
+Mae hyn yn cael ei weld yn gyffredin mewn rhaglenni sain.
+Mae hyn yn cael ei ystyried yn arbennig o bwysig gyda bridiau cŵn mwy.
+Mae hyn yn gadael pwythau gweladwy iawn i lawr canol y soffa.
+Mae hyn yn golygu bod rhai cyflyrau mewnbwn neu ddilyniannau yn anghyfreithlon.
+Mae iddo asgell gynffonnol mewn siâp lyra gyda bar melyn rhwng y llabedau.
+Mae lifftiau ar gael a mynediad heb risiau i'r ddau blatfform.
+Mae llawer o bobl o'r dwyrain canol yn eistedd yng nghefn lori las.
+Mae llwybr o gylch y ganolfan cyfryngau sy'n arwain ymwelwyr at y prif gyfleusterau.
+Mae logo'r orsaf yn darlunio hen locomotif stêm.
+Mae merch ifanc mewn siwmper du yn dringo clwyd dolenni cadwyn.
+Mae newid amledd y dirgryniad yn newid traw'r sain a gynhyrchir.
+Mae nifer fach o locomotifau stêm wedi'u cadw ym Mangladesh.
+Mae perthnasoldeb negyddol yn digwydd pan fydd dau unigolyn yn llai cysylltiedig na'r cyfartaledd.
+Mae pob sgema yn diffinio ei le-enw targed.
+Mae rhai pobl yn hoffi rhoi surop masarn ar eu selsig brecwast.
+Mae rhengoedd yr Elfen Forol yn unigryw yn Lluoedd Arfog Gwlad Belg.
+Mae rhywun mewn coch yn sefyll mewn lle peryglus ar gledrau.
+Mae rhywun mewn siwt arbenigol yn reidio beic modur.
+Mae tri dyn mewn gwisg filwrol yn dal gynnau.
+Mae un math o seiffer amnewid, y pad un-amser, yn eithaf arbennig.
+Mae uno genynnau yn chwarae rhan hanfodol yn esblygiad pensaernïaeth genynnau.
+Mae yna broses gyda slip ysgafn.
+Mae yna hefyd lu o ddigwyddiadau cymdeithasol, o gwisiau i gerddoriaeth fyw.
+Mae yna sawl man peryglus lle gellir cael damwain ar hyd y ffordd.
+Mae'n amser mynd i odro'r gwartheg.
+Mae'n anodd canfod pa mor gyffredin yw'r arfer hwn mewn gwirionedd.
+Mae'n arbenigo mewn cyfraith yswiriant.
+Mae'n cynnwys rhai rhywogaethau sy'n rheoffytau lithoffytig.
+Mae'n gwasanaethu anghenion proffesiynol a gwyddonol entomolegwyr a phobl mewn disgyblaethau cysylltiedig.
+Mae'n gyfrifol am ddiogelu'r gofod awyr Eifftaidd yn erbyn unrhyw ymosodiadau awyr gelyniaethus.
+Mae'n un o'r ffurfiau ysgrifenedig darllenadwy hynaf o hyd arwyddocaol yn y byd.
+Mae'n weithred ddefnyddiol o fewn calcwlws.
+Mae'r arwyneb yn fryniog, a'r ffynhonnau'n rhai dyfnion iawn.
+Mae'r band wedi ennill llawer o ddilynwyr cwlt.
+Mae'r boblogaeth ddu bron wedi'i diflanu.
+Mae'r canlynol yn dalau bras o'r rhestrau cyfredol fesul ardal.
+Mae'r ci brown yn rhedeg yn y dŵr gan lyfu ei drwyn.
+Mae'r cynrychiolwyr i'r gynhadledd yn cael eu hethol gan gynadleddau Canolfannau Cenhadu.
+Mae'r datguddiadau'n tynnu'r masgiau oddi wrth y ffrindiau agos, fel y'u gelwir.
+Mae'r ddau gyntaf yn gweithio mewn siopau brethyn.
+Mae'r ddau wedi gorffen yn ddiweddar.
+Mae'r dull hwn yn paratoi'r myfyrwyr ar gyfer eu uwch brosiectau.
+Mae'r effeithiau hyn yn rhai graddol, yn datblygu dros nifer o ddiwrnodau.
+Mae'r ffesant yna yn cymryd ei hun ormod o ddifri.
+Mae'r lle wedi newid cryn dipyn.
+Mae'r newyddiaduron yn bersonol ac yn academaidd.
+Mae'r pwysedd yn codi i uchafswm lefel.
+Mae'r rheol sgwar-ciwb hefyd yn cymhlethu'r perthnasau graddio cysylltiedig.
+Mae'r rhisom ar i fyny neu'n esgyn, ac yn aml, mae'n esgor ar ganghennau.
+Mae'r sioe yn cynnwys trafodaethau manwl sy'n helpu i yrru sgwrs wleidyddol y dydd.
+Mae'r stryd hefyd yn gyrchfan dwristiaeth anarferol.
+Mae'r tabl canlynol yn adrodd manylion tarddiad enw'r gymuned.
+Mae'r un peth yn digwydd gyda'r arfau mae'n eu defnyddio.
+Mae'r wobr, sy'n anrhydeddu rhagoriaeth mewn comics arswyd, yn cael ei chyflwyno'n flynyddol.
+Maen nhw'n gallu cael eu gweld yn aml yn torheulo ar y creigiau hyn.
+Maent hefyd yn uwch yn ystod blynyddoedd gweithgarwch smotiau haul uchel.
+Masgot Ysgol Uwchradd Caer-wynt oedd Eryrod Caer-wynt.
+Mewn gwirionedd mae'n wrthrychau.
+Mewn llythyr arall, ni wnaeth ond sylwi nad oes oren heb las.
+Mewn rhai crefftau, mae creu campwaith hefyd yn rhan o'r arholiad.
+Newidiodd demograffeg yr ardal gyda threigl amser.
+Nhw bellach yw'r unig ddistyllwyr olew lafant yng Nghymru.
+Ni ellid gweithredu'r cyfarwyddiadau o'r rhestrau storio.
+Nid chawsant eu cynllunio i wrthsefyll amddiffynfeydd gwrth-awyrennau neu frwydro yn yr awyr.
+Nid oedd unrhyw un erioed yn fwy hael na chraff.
+Nid ydym yn defnyddio llysiau mwyach, maent i gyd yn llygredig.
+Nid yw'r Is-lywydd yn perthyn i'r gangen weithredol.
+Nid yw'r amrywiaethau uchaf fel arfer yn gygnog.
+Nid yw'r tir fel arfer yn weladwy o'r basleoedd allanol.
+O dan led penodol, gall y cludwyr gwefr dwnelu drwy'r ardal disbyddu.
+O dan y gyfraith gyffredin, mae pump amrywiad ar hawliau o'r fath.
+O'r ail o'r cyhuddiadau hyn roedd yn sicr yn ddieuog.
+Ond mae'r erlynwyr cyfredol wedi gwrthdroi eu gwrthwynebiad blaenorol i'r cynnig hwn.
+Ond roedd eu harddull ac elfen eu cymeriad yn wahanol iawn.
+Parhaodd yr unbennaeth frenhinol ychydig dros un flynedd.
+Pe byddwn i wedi, efallai y gallwn i ddylanwadu ar bobl er daioni.
+Prif fwyd y siani flewog ydy coed llwyfen, poplys a helyg.
+Pwy oedd Sioned James?
+Restiwyd pedwar o ddynion.
+Rhaid i linellau olaf y ddau stanan odli â'i gilydd.
+Rheolir yr hynofedd trwy addasu faint o aer sydd yn y bledren.
+Rhywun ar fainc las o dan flanced las.
+Roedd Martha wastad yn ddirgelwch iddi hi.
+Roedd adnewidiad wedi'i negodi o fewn y clwb wedi'i gynnwys yn y contract.
+Roedd aneddiadau o ddiwedd yr Oes Efydd i'r de a'r gorllewin o'r ddinas fodern.
+Roedd e'n hollol diffuant.
+Roedd ei ddiddordeb mewn llenyddiaeth yn drech, er na enillodd fawr o arian.
+Roedd eu merch Elena yn chwaraewr tennis proffesiynol.
+Roedd ganddo grynhoydd optimeiddio a oedd yn eithaf da i gyfrifiaduron mini ei amser.
+Roedd hi wedi cael ei geni ddeg mlynedd yn ôl.
+Roedd llawer o ganeuon yn cynnwys cyfansoddiadau piano a cherddorfa allweddell.
+Roedd nifer fawr o bobl yn gwrthod arwyddo eleni.
+Roedd nifer o'r farn bod Jones wedi achosi chwyldro yn safle'r pen amddiffynnol.
+Roedd werth ei fodd â thân.
+Roedd y balŵns hyn ar gael i'r cyhoedd eu prynu.
+Roedd y rhain i gyd yn cael eu defnyddio'n aml i dargedu llongau.
+Roedd y rheilffordd yn gwasanaethu dwsinau o gilffyrdd bach.
+Roedd yn beryglus ei gael naill ai fel ffrind neu elyn.
+Roedd yn broses hir, meddai.
+Roedd yn odidog, wrth gwrs.
+Saif i'r de-ddwyrain o'r tŷ sy'n dwyn yr un enw.
+Samplwyd dŵr yr Afon Ystwyth yng Nghwm Ystwyth, Ceredigion.
+Sefydlwyd chwe thŷ yn wreiddiol.
+Sut fyddech chi'n dewis byw am dragwyddoldeb?
+Sylweddolodd y gallai'r nodweddion y gweithredir arnynt fod yn amlswyddogaethol.
+Syniadau greddfol yw syniadau sydd wedi'u gwneud gan Dduw ym meddwl unigolyn.
+Teimlwyd eu dylanwad mewn theatr, barddoniaeth, ffuglen ryddiaith.
+Torf o bobl yn cerdded ar balmant mewn dinas.
+Tywod a gloddwyd yw'r prif draffig ar y rheilffordd.
+Un o;r pethau yma achosodd iddo golli rheolaeth.
+Wedi'i osod mewn fersiwn arall o Lundain, Lloegr.
+Weithiau, roedd yn chwarae gyda phlectrwm ac weithiau gyda llithren.
+Well gen i fyw yma nag yn unman arall.
+Wrth weithredu mewn cymunedau ieuenctid, maent yn cael eu galw'n weithwyr ieuenctid cymunedol.
+Y canlyniad yw bod y tu mewn yn llawer tywyllach.
+Y mae grŵp mawr o bobl oll yn gyrru Jeeps lawr llwybr dwy lôn.
+Y mae'n nhw'n lluosocach o lawer na'r lleill.
+Y mae'r dafarn mewn lle unig, mewn pantle ar y lan.
+Y mae'r dyffryn ymysg y culaf o ddyffrynnoedd Cymru.
+Y mwyaf o ddosbarthiadau a fu mewn grŵp blwyddyn yw saith.
+Y prif arloesedd oedd crancsiafft traws-blân oedd yn gwella cydbwysedd a llyfnder.
+Ychwanegir traed a chynffon porc hallt hefyd.
+Ym meysydd gwleidyddiaeth ac addysg, roedd yn ddiwygiwr rhyddfrydig.
+Ymddangosodd eraill mewn perfformiadau wythnosol cywreiniach, ei wraig yn anad neb.
+Ymddiheurodd e'n ddiweddarach am ei sylw.
+Yn ddiweddarach cyhoeddwyd codau a llawlyfrau cyfrifiadur manwl.
+Yn ddiweddarach, dywedodd y meddygon fod yn iawn iddi berfformio.
+Yn ei dro, arweiniodd hyn at ddirywiad economaidd a diweithdra.
+Yn hynny o beth, mae ganddo nifer o deyrngedau yno.
+Yn lleoliad y cydberthynwr mae'r data yn cael eu chwarae yn ôl.
+Yn ogystal, roedd ei goes dde wedi ei thorri oddi wrth ei gorff.
+Yn y diwedd dechreuodd uno'r tiroedd yr oedd wedi'u goresgyn.
+Yn y gyfres hon, yw'r arweinydd, ond mae'n canolbwyntio'n amlwg ar hefyd.
+Yna cadarnhaodd na fyddai byth yn ildio'r Mwslimiaid.
+Yr ail am ddim rheswm gwell na'r cyntaf.
+Ystyrir bod yr ail albwm yn enghraifft lawer mwy cydlynol o sain y band.

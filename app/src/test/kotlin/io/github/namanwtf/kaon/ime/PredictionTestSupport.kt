@@ -16,6 +16,12 @@ object PredictionTestSupport {
         override fun openShorthand(): InputStream = File("src/main/assets/shorthand/shorthand.txt").inputStream()
         override fun openOlderPairs(language: String): InputStream? =
             File(dictDir, "older/$language.kdp").takeIf { it.isFile }?.inputStream()
+
+        // a language pack's next-word table, as on a phone with the pack (and its switch on); -Dkaon.benchPackPairs=false
+        // leaves them out (the bench's numbers without them)
+        override fun openPairs(language: String): InputStream? =
+            if (System.getProperty("kaon.benchPackPairs") == "false") null
+            else File(dictDir, "$language.kdp").takeIf { it.isFile }?.inputStream()
     }
 
     /** The SHA-256 of Hinglish's dictionary in 0.1.16 (its manifest.tsv), the last version before the new language data. */

@@ -60,6 +60,22 @@ object BenchText {
     )
 
     /**
+     * The languages of the language packs (docs/MULTILANGUAGE.md, "Next-word tables of the language packs"), each on its held-out
+     * sample (tools/bench/make_heldout.py), typed with its dictionary and its pack's next-word table (without it:
+     * `-Pkaon.benchPackPairs=false`). Measured only by `-Pkaon.benchLanguages=only`, not in the headline numbers.
+     */
+    fun packCorpora(): List<BenchCorpus> = PACK_LAYOUTS.map { (lang, layout) ->
+        BenchCorpus("$lang.cv", layout, lang, "$lang, held-out sample", lines("bench/cv_$lang.txt"))
+    }
+
+    val PACK_LAYOUTS: List<Pair<String, String>> = listOf(
+        "bn" to "bn_inscript", "mr" to "mr_inscript", "ta" to "ta_inscript", "te" to "te_inscript", "gu" to "gu_inscript",
+        "kn" to "kn_inscript", "ml" to "ml_inscript", "pa" to "pa_inscript", "ur" to "ur_standard", "vi" to "vi_qwerty",
+        "sh" to "hr_qwertz", "sr" to "sr_cyrillic", "az" to "az_qwerty", "uz" to "uz_qwerty", "sw" to "sw_qwerty",
+        "eu" to "eu_qwerty", "gl" to "gl_qwerty", "cy" to "cy_qwerty", "ka" to "ka_qwerty", "hy" to "hy_phonetic",
+    )
+
+    /**
      * The tuning split (docs/AUTOCORRECT.md): other Common Voice sentences of the same pools as the held-out samples, none of
      * them in the held-out text. Parameters are chosen on these; the held-out corpora above are for measuring only.
      */

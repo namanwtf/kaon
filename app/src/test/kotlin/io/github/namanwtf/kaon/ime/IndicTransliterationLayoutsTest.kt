@@ -14,7 +14,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * The Latin-letters layouts of Bengali, Marathi, Tamil, Telugu, Gujarati and Kannada (`bn_translit_qwerty` and so on): what
+ * The Latin-letters layouts of Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam and Punjabi (`bn_translit_qwerty`...): what
  * "Hindi (Latin → देवनागरी)" does for Hindi (HindiTransliterationTest), each with its own table and rules and learning into its
  * own language; Hindi and every other layout are as they were.
  */
@@ -40,6 +40,8 @@ class IndicTransliterationLayoutsTest {
         "te" to ("తెలుగు" to listOf("nenu" to "నేను", "ledu" to "లేదు", "oka" to "ఒక")),
         "gu" to ("ગુજરાતી" to listOf("che" to "છે", "ane" to "અને", "tame" to "તમે")),
         "kn" to ("ಕನ್ನಡ" to listOf("naanu" to "ನಾನು", "illa" to "ಇಲ್ಲ", "mattu" to "ಮತ್ತು")),
+        "ml" to ("മലയാളം" to listOf("njan" to "ഞാൻ", "alla" to "അല്ല", "oru" to "ഒരു")),
+        "pa" to ("ਪੰਜਾਬੀ" to listOf("hai" to "ਹੈ", "ate" to "ਅਤੇ", "vich" to "ਵਿੱਚ")),
     )
 
     private fun id(lang: String) = "${lang}_translit_qwerty"

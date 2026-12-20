@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (sw): 300 sentences drawn at random (seed 20261208) from Common Voice sw, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Agiza bidhaa kutoka China kwa bei ya kiwandani.
+Akamtoa Yesu mpendwa mwana.
+Alfa na omega, hubadiliki kamwe.
+Alianza kama mwigizaji wa watoto katika televisheni.
+Alichukua mapumziko kutoka muziki na kujihusisha kwenye majukumu kaimu na filamu kadhaa Magharibi.
+Alichwambia alimasi hupachikana makokoni kwenye ncho nrefu.
+Aliendelea kuandika juu ya maeneo mbalimbali kwenye masuala ya sayansi, teknolojia na maendeleo endelevu.
+Aliendelea kushika nafasi mbalimbali katika taasisi za elimu na idara za serikali.
+Aliendelea kuzaa naye watoto sita.
+Alijaribu kuunganisha ufalme wake mkubwa kwa kujenga barabara nyingi.
+Alikaa kwake nyumbani na kuandika vitabu.
+Alikuwa na sifa nchini, kona zote.
+Alipokuwa kijana alihamia mji wa karibu wa pwani wa Bagamoyo.
+Aliporudi alifia dini kwa kukatwa kichwa.
+Alishinda jumla ya dhahabu tatu, fedha moja, na medali mbili za shaba za Olimpiki.
+Alisomea Roma na baadaye Ugiriki.
+Alitunga ala nzuri zenye kupendeza.
+Aliuawa kwa amri ya Hitler.
+Alizaliwa Nakuru, nchini Kenya.
+Amani ni muhimu kwa maendeleo ya uchumi kila mahali.
+Amefanya michoro mingi sana.
+Amezaliwa na Mama wa Ghana na Baba wa Nigeria.
+Ana mtoto mmoja wa kike.
+Ana ndugu wawili wa kiume na mmoja wa kike.
+Anachezea timu ya taifa ya Uturuki.
+Anakumbukwa kama kiongozi na mwanzilishi wa dini ya Uyahudi.
+Apenda kukopi akiva sikuli iye hachumii akili ake.
+Aristotle alifafanua kwamba haya yanaambatana na amri na ombi.
+Asilimia kubwa ya wakazi ni maskini.
+Asiye na lake na halipo.
+Athari kuu ni nadra sana.
+Baadaye shayiri ilitumika kama fedha.
+Baadhi yao hutumia sehemu fulani tu za miili yao.
+Bahari ya Chumvi tu liko chini zaidi.
+Bao lake la kwanza alifunga dhidi ya Chelsea kwenye ligi ya mabingwa Ulaya.
+Barcelona ipo katika pwani ya Bahari ya Mediteranea.
+Basi maoni mengine kuwepo.
+Basi, Thoma alipendekeza mtazamo mpana na lenye tumaini kuhusu akili ya binadamu.
+Bogisi la nguvo huhufadhia nguvo dhechu.
+Chai bila tangavidhi hainweki.
+Chakula hukaa tumboni kwa muda wa takriban masaa matatu.
+Chanjo za kuzuia baadhi ya aina za nimonia zipo.
+Dalili za ugonjwa huu ni uvimbe kwenye shingo, mabadiliko ya sauti.
+Dereva aliyesababisha ajali amekufa lakini abiria wote wamepona.
+Dina aliendesha Chevrolet yake.
+Eneo hili liko katikati ya Hawaii na Australia.
+Familia hii hapo awali ilikuwa na wanyama wengi kiasi.
+Fanyeni bidii kila siku.
+Fitina zenu hazipandi wala hazishuki.
+Gauni lake ni jipya lapendeza.
+Geuza gari yako kwa umakini.
+Hadi leo mambo yamekuwa tofauti.
+Hakika, mwili ni mzito kuliko kivuli chake.
+Hakuna maelezo rasmi juu ya maana ya rangi hizi.
+Hakuna tawi la pili juu ya pembe zake.
+Hao wote wanaweza kuonekana wakati wa kutembelea hifadhi hii.
+Hapa kuna mbinu tofauti kufuatana na katiba ya nchi.
+Hapa waliweza kupata chakula na kuweka akiba mpya kwenye jahazi.
+Hasa alichunguza athari za kikemia ndani ya chembe hai.
+Hasa alichunguza elektroni za atomu.
+Hasa katika visiwa vingi vya Karibi, wakazi wengi leo wana asili hiyo.
+Hata hivyo, lugha imekaribia kutoweka kabisa hivi karibuni.
+Hata hivyo,matumizi mabaya ya pombe ni huhusishwa na upungufu wa mfupa.
+Hata vita inijie, bwana utanipigania.
+Hii ikiwa ni pamoja na makampuni kuungana na kuzidisha ushindani.
+Hii ilikuwa dhahiri zaidi katika ukuaji mkubwa wa mashamba ya karanga.
+Hii imekuwa jambo la kawaida katika jamii.
+Hii sio mara ya kwanza kwa Diamond kufanya kazi Kenya.
+Hispania ilikuwa na Guinea ya Ikweta, sehemu za Moroko na Sahara Magharibi.
+Historia ya mto wa pili haijulikani.
+Hivyo hii ni wizara miongoni mwa Wizara za Serikali ya Tanzania.
+Hizi ni itikadi zisizo na msingi wowote.
+Hukaa chini na hula wadudu.
+Huku makundi ya wanajihadi yenye uhusiano na Al-Qaeda na Jimbo la Kiislamu.
+Hula mimea, mizizi na pengine wadudu.
+Huruma ya ajabu kuliko zote!
+Hutoa hotuba juu ya kushirikiana kwa wingi, demokrasia, uchumi na masuala mengine ya kijamii.
+Idadi ya watu ni Waisilamu, lakini pia ina Wakatoliki na wahuishaji.
+Ikawa utafungua moyo wako aingie.
+Iko Kusini mwa nchi.
+Iko kaskazini mwa nchi.
+Ila tu viumbehai wakubwa kwenye maji si samaki bali nyangumi ambao ni mamalia.
+Ilikuwa koloni kubwa kabisa la Dola la Ujerumani.
+Ilikuwa koloni la Ufaransa halafu la Uingereza halafu la Uswidi halafu la Ufaransa tena.
+Ilikuwa ni theluthi moja ya uzito wa mwili wake.
+Imefika siku yako ya kusimuliwa.
+Imekuwa kitovu cha uchumi na biashara kwa Asia ya Kusini.
+Ina misimu miwili ya mvua, Machi hadi Mei na Septemba hadi Disemba.
+Ina vilima na ardhi tambarare.
+Inaonyesha uwezekano wa jinsi vile mtu ana maambukizi katika koo.
+Inasemekana aliuawa kwa ajili ya imani pamoja na mke wake na wengineo.
+Jamhuri ya kidemokrasia ya Kongo na Rwanda zajibizana kuhusu waasi.
+Jaribu kufanya vitu kwa namna tofauti.
+Jike huyataga mayai mawili.
+Jina limetokana na mto Zambezi.
+Jina linatokana na nywele zao laini, kama pamba.
+Joto wakati wa mlipuko inaweza kufikia sentigredi maelfu.
+Jumla ya nguruwe duniani hukadiriwa kuwa bilioni mbili.
+Kabati lake limejaa vitabu.
+Kabla ya hapo alikuwa na cheo katika ikulu.
+Kabla ya kujiunga na siasa alifundisha kwenye Chuo Kikuu cha Dar es Salaam.
+Kabla ya kula ni vyema kuomba.
+Kalamu ake ata kifiniko hakifuniki.
+Kalenda ya mwezi tupu ambayo ni muhimu hadi leo ni kalenda ya kiislamu.
+Kanuni hizo ni kanuni ya kisintaksia, kisemantiki, kiprosodi na kiuchomizi.
+Karibu nusu ya watu huishi mijini.
+Karibu spishi zote za papa wanaishi katika maji ya chumvi baharini.
+Kati yake, muhimu zaidi ni Kiarabu, ambacho ndicho lugha rasmi pamoja na Kiingereza.
+Katika Korea ya Kaskazini wananchi wa kawaida hawana nafasi ya kuangalia intaneti.
+Katika Mashariki Wajerumani walifaulu kurudisha mashambulio ya Kirusi na kuteka sehemu za Urusi.
+Katika baadhi ya makabila ana nafasi muhimu katika maamuzi ya ukoo.
+Katika historia yake, jiji hilo lilikuwa sehemu ya milki na nchi mbalimbali.
+Katika kusini ya Angola ni mpaka na Namibia.
+Katika maji hayo samaki mbalimbali wanapatikana kwa wingi.
+Katika nchi zote tatu lugha ya Kiswahili imekuwa lugha muhimu ingawa kwa daraja mbalimbali.
+Katika safari yake ya kwanza alikwenda Makka kupitia Misri, Yerusalemu na Dameski.
+Katikati kuna nembo ya njano.
+Kaunti ya marsabit ni kavu.
+Kazi yake ni kulinda mfupa laini zaidi ya ndani.
+Kevin anacheza mpira sana.
+Kigoma na Ujiji iko kando ya Ziwa Tanganyika, magharibi mwa Tanzania.
+Kihistoria ilijulikana kama mji mkuu wa dola dogo na msikiti mkubwa.
+Kikundi kiliwashusha mjini kwa magari tisa.
+Kilimo ndiyo sekta kuu.
+Kiswahili ni kigumu sana.
+Kitulizo changu ni Yesu.
+Kufuatana na uainishaji wa lugha kwa ndani zaidi, Kidagaare-Kusini iko katika kundi la Kigur.
+Kufuatana na uainishaji wa lugha kwa ndani zaidi, Kikaba-Naa iko katika kundi la Kibongo-Bagirmi.
+Kuku wa jirani amefariki.
+Kuna matoleo mengi tofauti ya hadithi.
+Kuna miezi minne ambako jotoridi iko juu ya sentigredi sifuri.
+Kuna pia Uwanja wa ndege wa kimataifa.
+Kuna siku saba kwa wiki.
+Kuna tofauti kuhusu ya namna ya kutaja nchi za Amerika ya Kilatini.
+Kundi hilo la wanamgambo lilisema kwenye mtandao wake wa mawasiliano ya simu ya maandishi .
+Kuondoka badala yake wakiruhusiwa waingie nchini humo mara kwa mara.
+Kupiga namba nje ya nchi inahitaji namba ya kimataifa.
+Kuteuliwa kuingia shuleni ni kwa mashindano huria katika mtihani.
+Kutoka utotoni kuingia utu uzima kuna mabadiliko ya haraka katika viungo, hisia na roho.
+Kutokana na nusu zake alianzisha mbingu na nchi.
+Kuwepo kwa mazingira safi ni bora kwa afya zetu.
+Kwa hiyo maiti si vema kubaki karibu na watu walio hai.
+Kwa hiyo mara nyingi si lazima kulenga ushindi dhidi ya mpinzani.
+Kwa kutengeneza madawati, meza na viti pamoja na kununua vitabu.
+Kwa kuwa tu viungo vya mwili wake.
+Kwa mara ya kwanza.
+Kwa mfano, Katibu Mkuu wa Umoja wa Mataifa.
+Kweli alijitahidi kuleta hali mpya katika Kanisa.
+Kwenye mkutano wa muungano wa wananchi kwa ajili ya mabadiliko.
+Lakini nje ya miji mikubwa hali ilikuwa tofauti.
+Lamu ilianza kustawi kushinda miaka ya nyuma.
+Lava wa jenasi tatu za visubi-kuvu huonyesha bio-uangazaji.
+Leo ni siku ya kujivinjari na kufurahia sana.
+Mabadiliko yoyote haya yanaweza kusababisha maumivu ya mgongo.
+Madaktari wanasema alikuwa na matatizo ya maumivu ya mwili.
+Madaraka yake hutegemea na katiba ya nchi.
+Maelfu ya ndege wa aina nyingine pia huonekana.
+Magharibi iko Morogoro Vijijini na upande wa mashariki wilaya inapakana na Bahari ya Hindi.
+Magonjwa ya kuambukiza yanaweza pia kuathiri wanyama.
+Majani yake hutumika pia kusafisha meno.
+Majike hawana mabawa lakini wana miguu kinyume na wadudu-gamba wengine.
+Makao makuu ya mkoa huu ni Moshi.
+Makao makuu ya wilaya ni Kilwa Masoko.
+Makao makuu yako Man.
+Makao makuu yalikuwa mjini Kajiado.
+Makao makuu yapo Mbeya mjini.
+Mamake aliwahi kuwa mwanariadha kwenye ngazi ya kitaifa.
+Maneno kufanywa na silabi.
+Mara nyingi dawa hutumiwa na binadamu kwa makusudi.
+Mdomo wake uko mjini Pangani.
+Mfano bora ni ule wa Yesu Kristo na wa mitume wake.
+Miamba hii iko hatarini kupotea.
+Michoro hii inaonyesha picha za watu, wanyama na uwindaji.
+Mifugo ilikuwa kazi ya Waafrika.
+Milia ya tatu ya juu ni sawa kabisa na bendera ya Ethiopia.
+Mji mkuu ni Ngozi.
+Mji mkuu wa Uganda, Kampala wenye takriban wakazi milioni mbili.
+Mji wa Morogoro unajulikana pia kwa klabu za mchezo wa mpira.
+Molekane alizaliwa nchini Tanzania na wazazi raia wa nchi ya Afrika Kusini.
+Mpira wa miguu ni mchezo mashuhuri sana katika nchi hizo mbili.
+Mtazamaji ni jicho moja la kushoto au la kulia.
+Mtoto huyu anaogopa usiku sana kwa kuwa kuna giza.
+Mwalimu anafundisha na wanafunzi wanaandika.
+Na njia zake mungu ni njia kamilifu.
+Na tena narudisha shukrani.
+Napoli kama mshambuliaji au winga.
+Nataka msaada kutoka kwako.
+Nchi hii ina maeneo tambarare, vilima vya chini na mito michache.
+Nchi nyingi za aina hii ni ndogo sana.
+Nchu akipekwa kochini ruhu huva na kicho nno.
+Ndani ya San Francisco Bay.
+Ndege hawa wana rangi za kijivu, kahawa na nyeupe, pengine njano pia.
+Ndio mkoa wenye watu wengi zaidi.
+Neema yako na fadhili zako.
+Ni kama pacha ya ikweta ya Dunia angani.
+Ni mji mkubwa wa sita katika nchi wa Uswidi.
+Ni moja kati ya majimbo kumi na mawili ya Uchaguzi katika Kaunti ya Kiambu.
+Ni mojawapo wa maeneo bunge manne katika Kaunti ya Kirinyaga.
+Ni muhimu kufanya hivi kila mahali, ndani na nje ya nyumba.
+Ni pana zaidi ya mamalia yoyote ya mwitu katika nchi za Magharibi.
+Ni tofauti na Pembetatu ya Kusini au Pembetatu ya Kiangazi.
+Ni tofauti na lugha ya Kimur-Pano.
+Nikapanda, na mbegu nikapanda.
+Nikitazama nyuma na mbele.
+Nina haja nawe katika kila hali.
+Nina tumaini kuwa na kesho njema.
+Nitarudi baada dakika tano.
+Nyerere alitumia Ujamaa kama msingi wa mradi wa maendeleo ya taifa.
+Nyumbani kwetu Mombasa kuna magari mengi sana.
+Nyumbani kwetu kunauzwa vyuma.
+Padhiya dhake ni ndhuri nyanyi takwenda kuninunulia nami?
+Pemba ndipo mahali pa pekee katika Afrika penye desturi hii ya mchezo wa ng'ombe.
+Pengine tofauti hizo husababisha lahaja.
+Pia alikuwa akifanya kazi ya kufundisha maigizo katika mfumo wa shule ya Chicago.
+Pia alimpa heri kwa imani yake.
+Pia amepata kuonekana katika filamu kadha wa kadha.
+Pia desturi huweza kutokea kwa mtu binafsi.
+Pia hufanywa kama kizuizi kwa kelele.
+Pia katika baadhi ya madhehebu ya Kikristo, kwa madhumuni ya ibada.
+Pia kuna wasemaji nchini Kamerun na Chad.
+Pili ni Dhamira sahihi.
+Polisi wa Zimbabwe wazuia maandamano ya upinzani.
+Pwani la Kenya ni nchi ya miji ya Waswahili hasa.
+Raisi wetu ni mzuri.
+Rangi mbalimbali pamoja zinaweza kumaanisha maneno, herufi au amri.
+Sababu yake ni ya kwamba sehemu kubwa ya bara hili lilikuwa koloni la Hispania.
+Samaki ni wengi sana.
+Sasa ni nchi mwanachama wa Umoja wa Mataifa.
+Sehemu hii ya bahari ina dhoruba nyingi na mawimbi makali.
+Sehemu kubwa ya sayari ni tambarare yenye vilima na mabonde yasiyo marefu.
+Sehemu ya mashariki iko chini ya Marekani.
+Sehemu za mashariki za Armenia zilikuwa upande wa Urusi.
+Sentimita moja huwa ni upana wa kucha ya kidole cha mtu mzima.
+Siku hizi mfereji uko chini ya serikali ya Panama.
+Siku hizi uhusiano kati ya China zote mbili ni mgumu.
+Sikukuu yake ni tarehe ya kifo chake.
+Somo la leo lina vigezo vingi mno.
+Sudan yaondoa hali ya dharura.
+Tabia ya nchi ya Tanzania hubadilika kwa nyakati tofautitofauti katika mwaka.
+Tachia kisongo iyani livodhe.
+Taifa Leo ni gazeti ambalo hutumika shuleni pia kujifunza Kiswahili nchini Kenya.
+Takriban spishi zote zinatokea Madagaska tu.
+Tangu kale anaheshimiwa na Wakatoliki, Waorthodoksi na Waorthodoksi wa Mashariki kama mtakatifu.
+Tangu kale anaheshimiwa na Wakatoliki, Waorthodoksi na wengineo kama mtakatifu mfiadini.
+Tangu kale wanaheshimiwa na Wakatoliki na Waorthodoksi kama mtakatifu mfiadini.
+Tangu kale wote wanaheshimiwa na Kanisa Katoliki na Kanisa la Kiorthodoksi kama watakatifu.
+Tangu kifo chake anaheshimiwa na Waorthodoksi na Wakatoliki kama mtakatifu.
+Tangu wakati huo hali yake ya kiafya haikuwa nzuri.
+Tangu zamani anaheshimiwa na Kanisa Katoliki na Waorthodoksi kama mtakatifu.
+Tatu kati ya hizo ni kwa kazi yake ya utayarishaji.
+Tekinolojia ya leo ina kasi sana kushinda ya kitambo.
+Tulijaribu kuzungumza na kila mmoja.
+Ukesa kwepuka kazi imalize.
+Uko katika kusini ya Uhindi.
+Ulikuwa na hospitali, shule na viwanda.
+Unaweza kujibu swali hili?
+Upande wa dini, alikuwa Mkristo wa Kanisa Katoliki.
+Upande wa dini, nchi haina dini rasmi.
+Upande wa kusini ni yabisi.
+Utachukua miaka mingapi ndo ununue gari?
+Utafiti unaonyesha kuwa kuchoma nyama kwa joto la juu kunaweza kusababisha magonjwa mbalimbali.
+Utafiti wake ni muhimu hasa katika fani ya astronomia.
+Uwanja huo una eneo kubwa ambalo halijafunikwa.
+Video yake ni imepotea.
+Vilevile aina tofauti za miti huleta kuni tofauti.
+Vilevile kinyume, kama wimbi lina masafa makubwa, marudio yake ni madogo.
+Vilevile, Ghana ni nchi inayojulikana sana katika ulimwengu wa soka.
+Viongozi wa Uislamu pia ni wanaume.
+Vita hivi vimefungua kwa Saudi Arabia mabadiliko katika sheria za ushirikiano na utawala wa Marekani.
+Viumbe fulani hutumia vimelea kwa uwindaji, au kama ulinzi.
+Wadudu hawa wana maumbo mawili.
+Wadudu ni wachache sana baharini lakini hata humo kuna spishi chache.
+Wafanyakazi wengi na ofisi nyingi za serikali zipo mjini.
+Wakala wamefikisha mizigo sehemu husika.
+Wakati wa badiliko atomi inatoa chembe nyuklia.
+Wakati wa ghasia hizo, zaidi ya watu kumi waliuawa, mamia walijeruhiwa na maelfu kukoseshwa makazi.
+Wakati wa kurudi Ufaransa alifariki.
+Wakristo karibu wote ni wa asili ya Ulaya.
+Walianzisha mifumo bora ya umwagiliaji na kilimo cha mazao mapya pia.
+Walifaulu hata kupata kibali cha Papa kwa matumizi ya Kislavoni kanisani.
+Wamelalamika kwa muda mrefu kwamba wanatendewa kama raia wa daraja la pili.
+Wanadamu wote na wanyama wanaweza kupata huu ugonjwa.
+Wanaheshimiwa na madhehebu mengi kama watakatifu.
+Wanajeshi tisa walioshtakiwa ni pamoja na luteni, kanali na mameja watatu.
+Wanatokea pia Ulaya, Asia na Amerika ya Kaskazini.
+Wapinzani walikamatwa na kufungwa.
+Watoto wachache wanaweza kuonyesha kuathiriwa na rangi za chakula na dawa za kuhifadhi.
+Watoto wameharibu mashine ya kunyolea nywele.
+Watu ni wengi kwenye mkutano.
+Watu wako wakishaona bendera, wanatoweka.
+Wendelea na kazi yako.
+Wengine wakawa maaskofu na watakatifu.
+Wewe ni nguzo yangu .
+Yeye ndiye mzaliwa wa mwisho katika familia yake.
+Yeye ni katibu mkuu wa Jumuiya ya Afrika Mashariki.
+Yeye ni maarufu zaidi katika maeneo ya vijijini ya Pakistan na nchi zingine ulimwenguni.
+Yeye ni mtu anayependa amani sana.
+Zawadi ya Mwalimu imeletwa jana.
+Zawadi ya mzee imeletwa jana.
+Zulia jekundu Beyonce aachia wimbo mpya wiki hii.

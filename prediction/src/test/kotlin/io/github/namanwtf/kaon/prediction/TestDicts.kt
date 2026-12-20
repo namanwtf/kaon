@@ -11,8 +11,19 @@ object TestDicts {
 
     fun languages(): List<String> = dir.listFiles { f -> f.extension == "kdic" }!!.map { it.nameWithoutExtension }.sorted()
 
+    /**
+     * The dictionary of [lang] as the keyboard reads it: a language pack's dictionary (no pairs of its own) with its next-word
+     * table `<lang>.kdp` when there is one.
+     */
     @Synchronized
-    fun load(lang: String): KdicDictionary = cache.getOrPut(lang) { KdicDictionary.read(File(dir, "$lang.kdic").readBytes()) }
+    fun load(lang: String): KdicDictionary = cache.getOrPut(lang) {
+        val d = KdicDictionary.read(File(dir, "$lang.kdic").readBytes())
+        val pairs = File(dir, "$lang.kdp")
+        if (!d.hasBigrams && pairs.isFile) d.withPairsFrom(pairs.readBytes()) else d
+    }
+
+    /** The dictionary file of [lang] alone, without a pack's next-word table. */
+    fun loadWithoutPackPairs(lang: String): KdicDictionary = KdicDictionary.read(File(dir, "$lang.kdic").readBytes())
 
     /** Standard QWERTY geometry: rows are staggered by 1/4 and 3/4 key. */
     val qwerty: KeyNeighbours = neighboursFromRows(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"), listOf(0f, 0.25f, 0.75f))

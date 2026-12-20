@@ -9,6 +9,13 @@ enum class PackFileKind(val id: String) {
     /** The language's `.kdic` dictionary: suggestions, corrections, swipe words, the spell checker. */
     DICTIONARY("dictionary"),
 
+    /**
+     * The dictionary's next-word table (`<lang>.kdp`, from language-packs-2 on): the word pairs that suggest the next word.
+     * Optional: without it the language types exactly as with language-packs-1 (a pack downloaded then still works, and
+     * offers it as an update in Settings, Languages).
+     */
+    NEXT_WORDS("nextword"),
+
     /** The Latin-letters table of a transliterating layout (`translit/<lang>.tsv`). */
     TRANSLIT("translit"),
 
@@ -40,8 +47,15 @@ enum class PackFlavor(val asset: String, val firstRelease: String, internal val 
     ),
 }
 
+/** Whether a layout of the pack can type without this file: the next-word table, and the Latin-letters files on any layout but a Latin-letters one. */
+fun PackFileKind.optionalFor(layoutId: String): Boolean = when (this) {
+    PackFileKind.NEXT_WORDS -> true
+    PackFileKind.TRANSLIT, PackFileKind.RULES -> !LanguagePack.isTranslitLayout(layoutId)
+    else -> false
+}
+
 /**
- * One file of a pack, as the release `language-packs-1` carries it: [name] (gzip compressed, `.gz`), the SHA-256 [sha256] and
+ * One file of a pack, as the release `language-packs-N` carries it: [name] (gzip compressed, `.gz`), the SHA-256 [sha256] and
  * size [bytes] of that compressed file (what the phone downloads and checks), and the SHA-256 and size of the file once unpacked.
  * [path] is where it is built in Kaon's repository (`app/src/main/assets/...`, left out of the APK).
  */
@@ -67,6 +81,17 @@ data class LanguagePack(val id: String, val layouts: List<String>, val files: Li
     val downloadBytes: Long get() = files.sumOf { it.bytes }
     val diskBytes: Long get() = files.sumOf { it.unpackedBytes }
     val kinds: List<PackFileKind> get() = files.map { it.kind }.distinct()
+
+    /** The files the layout [layoutId] cannot type without (every file but the optional ones, [optionalFor]). */
+    fun neededFor(layoutId: String): List<PackFile> = files.filterNot { it.kind.optionalFor(layoutId) }
+
+    /** The files every layout of the pack needs: its dictionary and emoji names (what language-packs-1 put on the phone for each). */
+    val core: List<PackFile> get() = files.filter { f -> layouts.none { f.kind.optionalFor(it) } }
+
+    companion object {
+        /** A layout that writes the language's script from Latin letters (`bn_translit_qwerty`). */
+        fun isTranslitLayout(layoutId: String): Boolean = layoutId.contains("_translit_")
+    }
 }
 
 /**
@@ -79,7 +104,23 @@ class LanguagePackCatalog(
     val release: String = FIRST_RELEASE,
     /** Which catalog this is. */
     val flavor: PackFlavor = PackFlavor.LANGUAGE,
+    /**
+     * The files an earlier release carries byte for byte (the catalog's `fallback` lines, by release name): while [release] is
+     * not published, such a file may come from there instead ([fallbackFor]). CI checks each against that release's manifest.
+     */
+    val fallbacks: Map<String, Fallback> = emptyMap(),
 ) {
+    /** A `fallback` line: the file [name] is also in the release [release], with this SHA-256 and size. */
+    data class Fallback(val release: String, val name: String, val sha256: String, val bytes: Long)
+
+    /**
+     * The earlier release [file] may also be fetched from, or null: only when its `fallback` line pins exactly the file's own
+     * SHA-256 and size (a file a newer release added or changed, such as a next-word table, never has one). The bytes are checked
+     * against the same pin wherever they come from.
+     */
+    fun fallbackFor(file: PackFile): String? =
+        fallbacks[file.name]?.takeIf { it.sha256 == file.sha256 && it.bytes == file.bytes && it.release != release }?.release
+
     private val byLayout: Map<String, LanguagePack> = packs.flatMap { p -> p.layouts.map { it to p } }.toMap()
     private val byLocalName: Map<String, PackFile> = packs.flatMap { it.files }.associateBy { it.localName }
 
@@ -106,13 +147,15 @@ class LanguagePackCatalog(
 
         /**
          * Reads the catalog's lines (`pack layouts kind name sha256 bytes unpacked_sha256 unpacked_bytes path`, tab separated;
-         * `#` starts a comment), and its one `release<TAB>language-packs-N` line. A malformed line is an error: the file is part
+         * `#` starts a comment), its one `release<TAB>language-packs-N` line, and its `fallback<TAB>release<TAB>name<TAB>sha256<TAB>bytes`
+         * lines. A malformed line is an error: the file is part
          * of the build, and a test reads it.
          */
         fun parse(input: InputStream, flavor: PackFlavor = PackFlavor.LANGUAGE): LanguagePackCatalog {
             val files = LinkedHashMap<String, MutableList<PackFile>>()
             val layouts = HashMap<String, List<String>>()
             val releases = ArrayList<String>()
+            val fallbacks = LinkedHashMap<String, Fallback>()
             input.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
                 val line = raw.trimEnd('\r')
                 if (line.isBlank() || line.startsWith("#")) return@forEachLine
@@ -120,6 +163,13 @@ class LanguagePackCatalog(
                 if (f[0] == "release") {
                     require(f.size == 2 && flavor.release.matches(f[1])) { "bad release line: $line" }
                     releases += f[1]
+                    return@forEachLine
+                }
+                if (f[0] == "fallback") {
+                    require(f.size == 5 && flavor.release.matches(f[1]) && NAME.matches(f[2]) && PIN.matches(f[3])) { "bad fallback line: $line" }
+                    val bytes = f[4].toLong()
+                    require(bytes > 0 && f[2] !in fallbacks) { "bad fallback line: $line" }
+                    fallbacks[f[2]] = Fallback(f[1], f[2], f[3], bytes)
                     return@forEachLine
                 }
                 require(f.size == 9) { "pack line has ${f.size} fields: $line" }
@@ -145,7 +195,10 @@ class LanguagePackCatalog(
             }
             require(packs.flatMap { it.layouts }.let { it.size == it.toSet().size }) { "a layout is in two packs" }
             require(releases.size == 1) { "the catalog needs one release line, has ${releases.size}" }
-            return LanguagePackCatalog(packs, releases[0], flavor)
+            val names = packs.flatMap { it.files }.map { it.name }.toSet()
+            require(fallbacks.keys.all { it in names }) { "a fallback line names a file the catalog does not pin" }
+            require(fallbacks.values.none { it.release == releases[0] }) { "a fallback to the catalog's own release" }
+            return LanguagePackCatalog(packs, releases[0], flavor, fallbacks)
         }
     }
 }
@@ -165,6 +218,15 @@ class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
 
     /** Every file of the pack [id] is on the phone, verified. */
     fun installed(id: String): Boolean = catalog.pack(id)?.files?.all(::inPlace) == true
+
+    /**
+     * The pack [id] can be typed with: its [LanguagePack.core] files are on the phone, verified (a pack of an older release, without
+     * a file a newer one added, such as the next-word table, still is).
+     */
+    fun usable(id: String): Boolean = catalog.pack(id)?.core?.all(::inPlace) == true
+
+    /** The files of [id] not on the phone (all of them for a pack never downloaded). */
+    fun missing(id: String): List<PackFile> = catalog.pack(id)?.files?.filterNot(::inPlace).orEmpty()
 
     /** The packs on the phone, in the catalog's order. */
     fun installedPacks(): List<String> = catalog.packs.filter { installed(it.id) }.map { it.id }
@@ -192,14 +254,17 @@ class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
 
     /**
      * Deletes the files of [id], with their notes and partial downloads, except a file another pack on the phone still uses
-     * (Croatian's dictionary while Bosnian stays), or one of the packs in [keep] needs (one being downloaded).
+     * (Croatian's dictionary while Bosnian stays), or one of the packs in [keep] needs (one being downloaded). Another pack counts
+     * as on the phone when it can be typed with ([usable]): a pack of an older release, without a file a newer one added (the
+     * next-word table), still uses the dictionary it shares. With [only], just those of its files (by local name).
      */
-    fun remove(id: String, keep: Set<String> = emptySet()): Boolean {
+    fun remove(id: String, keep: Set<String> = emptySet(), only: Set<String>? = null): Boolean {
         val pack = catalog.pack(id) ?: return true
-        val kept = catalog.packs.filter { it.id != id && (installed(it.id) || it.id in keep) }.flatMap { it.files }.map { it.localName }.toSet()
+        val kept = catalog.packs.filter { other -> other.id != id && (other.id in keep || usable(other.id)) }
+            .flatMap { it.files }.map { it.localName }.toSet()
         var ok = true
         for (f in pack.files) {
-            if (f.localName in kept) continue
+            if (f.localName in kept || (only != null && f.localName !in only)) continue
             for (name in listOf(f.localName, f.localName + ModelStore.NOTE_SUFFIX, f.name + PART, f.localName + TMP)) {
                 val file = File(root, name)
                 if (file.exists() && !file.delete()) ok = false

@@ -22,6 +22,13 @@ interface DictionarySource {
      * only the languages of [KdicDictionaries.OLDER_PAIRS] have them.
      */
     fun openOlderPairs(language: String): InputStream? = null
+
+    /**
+     * The next-word pairs of [language] that come in a file of their own (`<language>.kdp`, see
+     * [KdicDictionary.withPairsFrom]), or null: only a language pack has them, for a language whose dictionary has no pairs of
+     * its own (docs/MULTILANGUAGE.md, "Language packs"). [KdicDictionaries] reads them with the dictionary.
+     */
+    fun openPairs(language: String): InputStream? = null
 }
 
 /** Reads `assets/dicts/<language>.kdic` from the APK (stored uncompressed, see `noCompress` in the app's build file). */
@@ -123,7 +130,7 @@ class KdicDictionaries(private val source: DictionarySource) {
         if (!source.has(lang)) return null
         val gen = generation
         val d = try {
-            source.open(lang).use { KdicDictionary.read(it) }
+            read(lang)
         } catch (e: IOException) {
             null
         } catch (e: RuntimeException) {
@@ -140,6 +147,25 @@ class KdicDictionaries(private val source: DictionarySource) {
             }
         }
         d
+    }
+
+    /**
+     * Reads the dictionary of [lang]; one without pairs of its own gets those of its pairs file if the source has one
+     * ([DictionarySource.openPairs], a language pack's `<language>.kdp`). A pairs file that is unreadable, damaged or made for
+     * another word list is left out: the dictionary is read without it, as without the file.
+     */
+    private fun read(lang: String): KdicDictionary {
+        val d = source.open(lang).use { KdicDictionary.read(it) }
+        if (d.hasBigrams) return d
+        return try {
+            source.openPairs(lang)?.use { d.withPairsFrom(it.readBytes()) } ?: d
+        } catch (e: IOException) {
+            d
+        } catch (e: RuntimeException) {
+            d
+        } catch (e: OutOfMemoryError) {
+            d
+        }
     }
 
     /**
@@ -190,7 +216,7 @@ class KdicDictionaries(private val source: DictionarySource) {
             if (!source.has(lang)) return null
             val gen = generation
             val d = try {
-                source.open(lang).use { KdicDictionary.read(it) }
+                read(lang)
             } catch (e: IOException) {
                 null
             } catch (e: RuntimeException) {

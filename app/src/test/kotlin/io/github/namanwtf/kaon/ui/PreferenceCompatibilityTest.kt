@@ -1269,4 +1269,49 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("pairs_word_after", false))
         file.edit().clear().commit()
     }
+
+     * Keys new after 0.1.33 (added, never changed later): the packs' next-word tables (on: a pack with its table suggests next
+     * words; off is 0.1.33, as is a pack without its table) and Telex on the Vietnamese layout (off: 0.1.33).
+     */
+    private val packs0133: Map<String, Any> = linkedMapOf(
+        "next_word_pack_languages" to true,
+        "vietnamese_telex" to false,
+    )
+
+    @Test
+    fun thePackNextWordAndTelexKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132)
+        for (key in packs0133.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("next_word_pack_languages", KaonPrefs.Keys.NEXT_WORD_PACK_LANGUAGES)
+        assertEquals("vietnamese_telex", KaonPrefs.Keys.VIETNAMESE_TELEX)
+        assertEquals(packs0133["next_word_pack_languages"], KaonPrefs.Defaults.NEXT_WORD_PACK_LANGUAGES)
+        assertEquals(packs0133["vietnamese_telex"], KaonPrefs.Defaults.VIETNAMESE_TELEX)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.nextWordPackLanguages)
+        assertEquals(false, p.vietnameseTelex)
+        // the next-word switch beside it keeps its key and default
+        assertEquals(nextWordData["next_word_language_data"], p.nextWordLanguageData)
+        p.migrate()
+        assertTrue(packs0133.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putBoolean("next_word_pack_languages", false).putBoolean("vietnamese_telex", true).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.nextWordPackLanguages, "the user's own choice is kept")
+        assertEquals(true, q.vietnameseTelex, "the user's own choice is kept")
+        q.nextWordPackLanguages = true
+        q.vietnameseTelex = false
+        assertEquals(true, file.getBoolean("next_word_pack_languages", false))
+        assertEquals(false, file.getBoolean("vietnamese_telex", true))
+        file.edit().clear().commit()
+    }
 }

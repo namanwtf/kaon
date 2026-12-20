@@ -169,6 +169,42 @@ def bigram_section(ids, bigrams, starts):
     return bytes(out)
 
 
+KDP_MAGIC = b"KDPS"
+KDP_VERSION = 1
+
+
+def write_kdp(lang, kdic_bytes, bigrams=None, starts=None):
+    """A .kdp file: the word pairs and sentence starters of [lang] for the dictionary [kdic_bytes] (which has none of its own),
+    read by the keyboard with KdicDictionary.withPairsFrom. Little-endian: "KDPS", version 1, the language (length byte +
+    ASCII), the CRC-32 of the dictionary's trie section (uint32), the length of the bigram section (uint32), the section (as
+    in a KDIC file), then the CRC-32 of every byte before it (uint32)."""
+    d = KdicFile(kdic_bytes)
+    assert d.lang == lang
+    ids = {w: i for i, (w, _, _) in enumerate(d.words)}
+    section = bigram_section(ids, bigrams, starts)
+    lang_b = lang.encode("ascii")
+    out = bytearray(KDP_MAGIC) + bytes([KDP_VERSION, len(lang_b)]) + lang_b
+    out += struct.pack("<II", zlib.crc32(d.trie) & 0xFFFFFFFF, len(section)) + section
+    out += struct.pack("<I", zlib.crc32(bytes(out)) & 0xFFFFFFFF)
+    return bytes(out)
+
+
+def read_kdp(data, kdic_bytes):
+    """The bigram section of a .kdp file, checked as the keyboard checks it against the dictionary [kdic_bytes]."""
+    assert data[:4] == KDP_MAGIC and data[4] == KDP_VERSION, "not a KDPS file"
+    n = data[5]
+    lang = data[6:6 + n].decode("ascii")
+    pos = 6 + n
+    trie_crc, length = struct.unpack_from("<II", data, pos)
+    pos += 8
+    assert pos + length + 4 == len(data), "length mismatch"
+    assert struct.unpack_from("<I", data, len(data) - 4)[0] == zlib.crc32(data[:-4]) & 0xFFFFFFFF, "crc mismatch"
+    d = KdicFile(kdic_bytes)
+    assert d.lang == lang, "pairs of another language"
+    assert zlib.crc32(d.trie) & 0xFFFFFFFF == trie_crc, "pairs of another word list"
+    return data[pos:pos + length]
+
+
 class KdicFile:
     """Independent reader: decodes a whole file into python structures."""
 

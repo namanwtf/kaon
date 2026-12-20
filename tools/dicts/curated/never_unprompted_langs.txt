@@ -113,3 +113,23 @@ el: μαλάκας μαλάκα μαλάκες μουνί μουνιά πούτ�
 he: זונה זונות שרמוטה שרמוטות מניאק מזדיין לזיין זיון
 id: kontol memek ngentot entot bangsat jancok jancuk pepek lonte
 is: tussa tussan hóra hórur fokking
+# the languages added after 0.1.30 (their tables are in their language packs)
+bn: সমকামী হিজড়া হিন্দু মুসলিম মুসলমান খ্রিস্টান খ্রিষ্টান বৌদ্ধ ইহুদি
+mr: समलैंगिक तृतीयपंथी हिंदू हिन्दू मुस्लिम मुसलमान ख्रिश्चन बौद्ध जैन दलित
+ta: ஓரினச்சேர்க்கை திருநங்கை இந்து முஸ்லிம் முஸ்லீம் கிறிஸ்தவர் பௌத்தர் தலித்
+te: స్వలింగ హిజ్రా హిందూ ముస్లిం క్రైస్తవుడు దళిత
+gu: સમલૈંગિક કિન્નર હિંદુ હિન્દુ મુસ્લિમ મુસલમાન ખ્રિસ્તી દલિત
+kn: ಸಲಿಂಗ ಮಂಗಳಮುಖಿ ಹಿಂದೂ ಮುಸ್ಲಿಂ ಕ್ರಿಶ್ಚಿಯನ್ ದಲಿತ
+ml: സ്വവർഗ്ഗ ഹിജഡ ഹിന്ദു മുസ്ലിം മുസ്ലീം ക്രിസ്ത്യൻ ദളിത്
+pa: ਸਮਲਿੰਗੀ ਹਿਜੜਾ ਕਿੰਨਰ ਹਿੰਦੂ ਮੁਸਲਮਾਨ ਮੁਸਲਿਮ ਈਸਾਈ ਸਿੱਖ ਦਲਿਤ
+ur: ہیجڑا ہندو مسلمان عیسائی سکھ یہودی شیعہ سنی احمدی قادیانی
+sh: gej gejevi peder lezbijka lezbijke musliman muslimani katolik katolici pravoslavac pravoslavci židov židovi jevrej jevreji cigan cigani
+sr: геј гејеви педер лезбијка лезбијке муслиман муслимани католик католици православац православци жидов жидови јеврејин јевреји циган цигани
+az: gey homoseksual lezbiyan müsəlman xristian yəhudi erməni
+cy: hoyw lesbiad mwslim cristion iddew
+eu: gay homosexual lesbiana musulman kristau judu ijito
+gl: gai homosexual lesbiana musulmán cristián xudeu xitano xitanos
+sw: shoga msagaji mwislamu mkristo myahudi
+uz: gey musulmon xristian yahudiy
+ka: გეი ლესბოსელი მუსლიმი ქრისტიანი ებრაელი ბოშა
+hy: միասեռական լեսբուհի մուսուլման քրիստոնյա հրեա

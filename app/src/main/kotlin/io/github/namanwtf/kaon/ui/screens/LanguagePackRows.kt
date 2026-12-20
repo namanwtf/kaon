@@ -34,6 +34,7 @@ internal fun packParts(kinds: List<PackFileKind>): String {
     val words = kinds.map {
         when (it) {
             PackFileKind.DICTIONARY -> stringResource(R.string.ui_pack_part_dictionary)
+            PackFileKind.NEXT_WORDS -> stringResource(R.string.ui_pack_part_nextword)
             PackFileKind.TRANSLIT -> stringResource(R.string.ui_pack_part_translit)
             PackFileKind.RULES -> stringResource(R.string.ui_pack_part_rules)
             PackFileKind.EMOJI -> stringResource(R.string.ui_pack_part_emoji)
@@ -46,8 +47,15 @@ internal fun packParts(kinds: List<PackFileKind>): String {
 
 /** "Bengali: dictionary, ... and emoji names, 0.7 MB to download (2.7 MB on this phone), from github.com/namanwtf/kaon (...)". */
 @Composable
-internal fun packPartText(pack: PackRow): String =
-    stringResource(R.string.ui_pack_add_part, packName(pack.id), packParts(pack.kinds), mbText(pack.downloadBytes), mbText(pack.diskBytes))
+internal fun packPartText(pack: PackRow): String {
+    // a pack partly on the phone (downloaded from an older release): only what is missing comes
+    val ready = pack.state as? PackState.Ready
+    return if (ready != null && ready.update > 0) {
+        stringResource(R.string.ui_pack_add_part, packName(pack.id), packParts(ready.missing), mbText(ready.update), mbText(pack.diskBytes))
+    } else {
+        stringResource(R.string.ui_pack_add_part, packName(pack.id), packParts(pack.kinds), mbText(pack.downloadBytes), mbText(pack.diskBytes))
+    }
+}
 
 /**
  * The row of a layout whose language pack is not on the phone, under "More layouts": while its pack downloads, the file and
@@ -73,8 +81,26 @@ internal fun PackLayoutCard(name: String, layout: String, pack: PackRow, host: L
             if (!host.busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(pack.id, layout) })
             KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
         }
+        // the pack is on the phone, but not what this layout needs (a Latin-letters table a newer release added): the last try
+        // found it not published yet, or stopped
+        is PackState.Ready -> {
+            val error = s.error
+            when {
+                error != null -> AddonCard(stringResource(R.string.ui_pack_failed, name, errorText(error)), Glyph.INFO, bad, live) {
+                    if (!host.busy) KaonButton(stringResource(R.string.ui_upd_try_again), { host.download(pack.id, layout) })
+                    KaonTonalButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
+                }
+                s.notPublished -> AddonCard(stringResource(R.string.ui_pack_not_published, name), Glyph.INFO, calm, live) {
+                    if (!host.busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(pack.id, layout) })
+                    KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
+                }
+                else -> AddonCard(stringResource(R.string.ui_pack_needs_download, name) + "\n" + packPartText(pack), Glyph.GLOBE, calm, Modifier) {
+                    if (!host.busy) KaonTonalButton(stringResource(R.string.ui_pack_add_yes), onAdd)
+                }
+            }
+        }
         else -> AddonCard(
-            stringResource(R.string.ui_pack_needs_download, name) + "\n" + stringResource(R.string.ui_pack_add_part, packName(pack.id), packParts(pack.kinds), mbText(pack.downloadBytes), mbText(pack.diskBytes)),
+            stringResource(R.string.ui_pack_needs_download, name) + "\n" + packPartText(pack),
             Glyph.GLOBE, calm, Modifier,
         ) {
             if (!host.busy) KaonTonalButton(stringResource(R.string.ui_pack_add_yes), onAdd)

@@ -243,6 +243,9 @@ class TransliteratingSuggestionProvider(
         return inner.knowsWord(word, languageId)
     }
 
+    override fun telexKeepsKeys(keys: String, word: String, languageId: String, previous: String?): Boolean =
+        inner.telexKeepsKeys(keys, word, languageId, previous)
+
     // ---- everything else is [inner]'s ----
 
     override fun onInputStarted(languageId: String, incognito: Boolean) {

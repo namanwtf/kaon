@@ -1,0 +1,306 @@
+# Kaon Bench tuning sample (sh): 300 sentences drawn at random (seed 20261209) from Common Voice hr, Common Voice sr, UD_Croatian-SET, UD_Serbian-SET, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+# Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
+# tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
+A i pre toga.
+A ja ne znam.
+A ne razumem zašto.
+A šta da radim?
+A šta je to.
+Ako rečemo da ne sagriješismo, gradimo ga lažom.
+Ako stetoskop radi, poslušaj kako mi srce preskače.
+Al' l onda odluči.
+Ali ne mogu ja to.
+Bavi se isključivo poljodjelstvom.
+Beograd nema zvaničan stav o izborima.
+Bili smo na selu za vikend kod rođaka.
+Blagosiljajte one koji vas kunu.
+Cvil i lavež, kucanje i zapomaganje.
+Da jesu, čovječanstvo ne bi moglo preživjeti.
+Da vidim kako je to.
+Dajite u zajam ne nadajući se ničemu.
+Dakle, jesi li imao prilike da proučiš tekst koji sam ti dala?
+Dete će biti nepokretno do kraja života.
+Domaća industrija veoma je slaba.
+Domaći poduhvati imaju važnu ulogu u tom pogledu.
+Donesite mi bilo koje drugo pivo koje imate!
+Drugi prioritet, dodao je on, biće unapređivanje ekonomije.
+Drugi se trudiše, a vi u posao njihov uđoste.
+Duboko žalim zbog nasilja koje je obeležilo izbore.
+Fokus je bio na procjeni kvaliteta vode u toj rijeci.
+Gotovo od početka, suđenje prate prepreke i zastoji.
+Govoriti o islamskoj pozadini bilo bi preuranjeno.
+Hajde da vam pokažem svijet.
+I bilo je vreme!
+I eto tako lutahu za svojim poslom.
+I koja je to?
+I ne samo on.
+I ne znaš koliko.
+Ima ih još milijarda.
+Imamo vrlo dobru saradnju, posebno sa albanskim kolegama.
+Imaš li kakav posao?
+Ipak, nije sve tako crno.
+Iziđoše na jedno mjesto, sa kojega se vidjelo drugo brdo.
+Ja ne znam šta je to.
+Ja sam sve to.
+Jao si ga tebi, dosjeti li se istini.
+Je li vam lijepo?
+Jednoga dana shvatit ću kako komuniciraš.
+Jesi li još ondje?
+Još malo pa pola sedam.
+Kada je skuvana bacite vodu.
+Kada silazite njegovim stepenicama nećete čuti tehno muziku.
+Kako to da ne ideš na posao danas?
+Koja ti je dioptrija?
+Koji je najlakši element na Zemlji bez stabilnih izotopa?
+Koji nije od Boga ne sluša nas.
+Koliko shvaćamo, operacije još uvijek traju.
+Lijepa priča, ali trebao si sjediti i šutjeti.
+Ma ko to kaže?
+Međutim, ovom odlukom se istvoremeno produžava agonija...
+Mi smo od Boga; koji poznaje Boga sluša nas.
+Mir je veoma važan za sve.
+Mislim da je to u utorak u šest.
+Mogao si reći istinu.
+Mogla bi da uslede i nova proterivanja.
+Mora tako da bude.
+Na gradilištu su obavezni šlemovi i druga zaštitna oprema.
+Najviše mi smeta problem sa menjačem.
+Napisao sam knjigu prelijepim rukopisom.
+Naši su roditelji tako rekli.
+Ne mogu da izdržim!
+Ne mogu na svoj tulum jer je on ondje.
+Ne pišem vam nove zapovijesti.
+Ne razumem šta je sve ovo.
+Ne razumem, šta je?
+Ne to je p.
+Neke će to tumačenje zbuniti.
+Nemoj doći na sprovod.
+Neću moći prestati razmišljati o tome.
+Nije mi se dopao.
+Nikada nisam želeo ništa od drugih...
+Nisi u stanju razgovarati.
+Niti drveta zla da rađa dobar rod.
+O čemu toliko razmišljaš?
+O, što je to?
+Odgovor će dati vreme.
+Ok, onda bi možda trebao krenuti prema izlazu.
+On je jedini kandidat.
+Onda otplivaj na Kubu.
+Oni umesto toga odlaze u inostranstvo.
+Ovo je obećanje koje nam on obeća, život vječni.
+Pa odakle ti je izvetrio mozak?
+Pa onda još jače viju.
+Pa, pravo da vam kažem.
+Pahuljice su izgubile molekularni integritet.
+Parlament podržava ovu zakonodavnu promenu.
+Petina zagrebačke gasne mreže mora biti zamijenjena.
+Po tom doznajemo da smo od istine.
+Po tom poznajemo da je posljednji čas.
+Podignite oči svoje i vidite njive kako su već žute za žetvu.
+Pogledaj ovo, super je.
+Pogrešno si me shvatio.
+Polije ga mlazom one hladne vodice.
+Ponudili su mi posao.
+Popeo se on navrh stijene.
+Posadili smo pasulj i boraniju u bašti.
+Pravi navijači su taoci nasilja...
+Pred njima poče prolaziti cijeli svijet.
+Protrnuše braća od čuda.
+Pusti ga da ide, kuda bijaše nakanio.
+Rekli smo bez tenkova!
+Sasvim sigurno prirodnije od onoga što ti radiš.
+Sredstva će biti iskorištena za unapređivanje hidroelektrične opreme.
+Svjedoci kažu da je umiješano tri lica.
+Tako to biva kad nema pravila ni natjecanja.
+Takođe je preživela i užasnu tragediju.
+To je ono što želi međunarodna zajednica.
+To je pitanje kvaliteta.
+To ništa ne znači.
+To se ne može.
+Trajalo je to već neko doba.
+Turistički radnici manje su opterećeni politikom.
+Turska je saopštila da se protivi ovom planu.
+U laži su kratke noge.
+U prodavnici nema da se kupi toalet papir.
+U subotu smo išli u zoološki vrt.
+U toku je potraga širom zemlje.
+U tom slučaju, moraju se pojaviti novi kandidati.
+U visokoj čaši s limunom.
+Ukaza im se prekrasno momče u blistavu odijelu.
+Uprkos nedostacima, kaže on, postignut je važan cilj.
+Uzanovi su uporno tvrdili kako su nevini.
+Više ga poštovaše nego dosele.
+Vojska je međutim u vrlo kontroverznoj poziciji.
+Vrijeme nije bilo jedini problem na dan koncerta.
+Zagoreo mi je ručak.
+Zalud onda ispod zemlje kliju.
+Zar ne tražiš nove prijatelje?
+Zaravanka, gdje ležaše velik kamen, sav obrastao mahovinom.
+Zašto bismo to radili?
+Zašto gospa Stanka ima nadut trbuh?
+Zlatno sunce, bijeli svijet!
+Zvučna izolacija je odlična.
+Čujete li kako je napasna?
+Šanse za tako nešto su slabe.
+Šta je uzrok tome?
+Šta mislite da radite to?
+Šta vlada može da učini?
+Što je u ovom?
+Što nije u redu sa mnom?
+Što ti je to?
+Ako i predstoji široka koalicija, trenutačno nema puno pokazatelja toga.
+Ali s odgovornostima se dobro nosim.
+Ali svejedno je prihvatio posao predsjednika Europske unije.
+Ali, to ne važi samo za porodice.
+Bit će, otkrivaju, zadovoljni ostvare li i najmanji pomak u odnosu na prošlogodišnji učinak.
+Bugarska ministrica europskih integracija Meglena Kuneva.
+Cassandra je napisana u Javi i za dobar rad zahtijeva zadnju moguću inačicu JDK-a.
+Crno more zemljopisno je jedno od najizoliranijih kontinentalnih mora.
+Da li je ova dijagnoza, utvrđena tokom suđenja, zanemarena nakon izlaska iz zatvora?
+Dakle postoji jedno stvarno biće koje je neophodno, vječno, bezgranično, a to biće je Bog.
+Dakle, pod uvjetima koje predviđa zakon i maloljetnici mogu kazneno odgovarati.
+Dakle, redak se sastoji od ključa i niza trojki s podacima.
+Danas je savršen dan za razgledavanje.
+Danas radi i kao asistentica na kolegiju Projektiranje na tom studiju.
+Dapače, s puno nadanja i strahova, naš život je teži.
+Dervishi također pripisuje pad promjeni društvenih vrijednosti, posebice među profesionalcima.
+Dhimiter Bushati, ribar iz Skadra, svakog tjedna posjećuje tržnice u Podgorici ili Ulcinju.
+Direktna prodaja bila je omiljen metod u Bugarskoj.
+Direktor fotografije Fabio Ćančeti jedan je od najpoznatijih snimatelja u Italiji.
+Djelatnik na gradilištu u blizini Prištine.
+Dotaknut je i problem sanacije odlagališta otpada Viševac.
+Druže se zajedno, pjevaju, plešu... kaže Katarina Generalić, voditeljica Dječjeg folkornog ansambla.
+Esat Beriša je jedan takav primer.
+Financijski detalji navedenih sporazuma nisu otkriveni.
+Formalno prozapadnog premijera, doskora visoko pozicioniranog ekstremnog radikala, podržavaju proruski orijentisani tabloidi.
+Freske prikazuju prizore iz Kristova života, a otkrivene su prije prvoga svjetskog rata.
+Globalna kriza koja se širi stigla je do Kosova, kao i do njegovih susjeda.
+Građani tri balkanske zemlje danas mogu da slobodno putuju sa biometrijskim ličnim kartama.
+Grčka se godinama izvlačila s lažnim brojkama sve dok kriza nije eksplodirala.
+Hoće li to Grčkoj pomoći u kampanji da vrati nedostajuće kamenje Partenona?
+Hrvatska zbog toga ima najmanji radni kontingent od svih europskih zemalja.
+I sve mi nešto ta slika poznata, kao da sam je negde video.
+I vjerujem da je to ideja europske integracije.
+Iako se sloboda diljem svijeta općenito pogoršala, nekolicina balkanskih zemalja pokazuje određeni napredak.
+Imat ćete jasan uvid u situaciju na poslu.
+Ipak, nije vam laka sadašnja kriza.
+Izabranom ili onom koja je na izborima nekim čudom poražena?
+Jasno, nije sve prošlo bez ožiljaka.
+Jedan od problema je to što je mobing nekada teško definisati, a još teže dokazati.
+Jedan od problema jest to što je mobing nekada teško definirati, a još teže dokazati.
+Jesmo li stekli prednost?
+Još zanimljiviji nalaz dobijen kada je reč o promenama u ponašanju ovih miševa.
+Jurčić je međutim odbio to mesto.
+Klati se i škripi odvaljeni oluk sa krova.
+Koji se dalji koraci očekuju?
+Kontroverzni zakon povučen je pod pritiskom naroda.
+Kosor je izrazila potporu Zagreba euroatlantskim težnjama BiH.
+Kosovo je politički problem i tako s njim treba postupati.
+Kosovski predsednik Fatmir Sejdiu rekao je novinarima da će nezavisnost pokrajine garantovati stabilnost celokupnog regiona.
+Lanac kina je objasnio da će Disney zadržati uobičajeno vrijeme za objavu DVD-a.
+Mada su hrvatski politički lideri ujedinjeni u podršci pridruživanju, javno mnjenje je nešto manje jedinstveno.
+May se preselio u Dresden-Altstadt i postao urednik obiteljskog magazina Der Beobachter an der Elbe.
+Međutim, Ulemek negira bilo kakvu umešanost u ubistvo ističući da ga koriste kao žrtvenog jarca.
+Međutim, monopolistički lobi u Srbiji iznimno je snažan.
+Međutim, neki abortusi su možda rezultat tradicionalnih verovanja.
+Međutim, odluka o trenutku izvršenja operacije tek treba da bude doneta.
+Međutim, u dubljem sloju nema života.
+Međutim, vladajuća koalicija sa skepsom je reagovala na takve tvrdnje.
+Međutim, čak i sa zaprekama na putu Albanci ostaju tvrdoglavi glede demokracije.
+Mnogima je postao i ostao uzor.
+Motovunska šuma je već nekoliko desetljeća u svojevrsnoj regresiji.
+Na ovaj način u praksi je implementiran koncept RAIS-a Redundant Array of Inexpensive Servers.
+Nafta će se potom naftovodom prebacivati do Aleksandropolisa, a zatim u zapadnu Evropu.
+Naime, mnogi pametni uređaji nemaju adekvatnu zaštitu od ilegalnih upada.
+Najveći gubitaši su, pak, Banka kovanica i Croatia banka.
+Naš temeljni cilj je fizička, imovinska, građanska i pravna jednakost svih ljudi.
+Nedjeljno lansiranje, bilo je četvrto do sada za tu raketu.
+Nekoliko je pravaca za relativno brz razvoj energetike.
+Nije jasno da li taj paket sam za sebe može da izleči probleme turske ekonomije.
+Nije jasno pripada li državni udjel Srbiji ili bivšoj državnoj zajednici Srbija i Crna Gora.
+Nije slučajno Musolini zahvaljujući brzim i tačnim vozovima neko vreme bio miljenik nacije.
+Njegov poslodavac nazivao bi ga pred drugim podređenima Doktor: više to nije morao raditi sam.
+No, to je još jedna dimna zavjesa.
+Obitelji će trebati barem pet godina da vrati postojeće dugove.
+Obje stranke odbacile su ideju, a kampanja je do sada bila oštra.
+Odlika te klime, između ostalog, su mnogo hladnije zime nego u mediteranu.
+Odlučni ste i odgovorni pa će se nastaviti napredak u karijeri.
+Odsjedio je šest tjedana u zatvoru u Chemnitzu i izgubio pravo da vrši učiteljsku službu.
+Originalni brand tvrtke Perpetuum Mobile je grupa proizvoda iSite za dinamičko upravljanje internetskim sadržajima.
+Osim njih, dobrom raspoloženju pridonijele su i članice klape Lucerne, pod vodstvom gospođe Zdenke Knapić.
+Osim toga, tu ćete doznati i kako se učinkovito zaštititi.
+Ostat će u pritvoru do ročišta u četvrtak.
+Ovaj norveški spisateljski superstar naoko prepisuje tvrdo kuvani krimi roman.
+Ovoga puta bila je to Indy.
+Peres je također naglasio značaj potpore i vodstva Turske u tom procesu.
+Po čemu je to zatucani komunjarski okot obrazovaniji i pametniji?
+Policajci EULEX-a na nadzornom punktu Jarinje na granici sa Srbijom.
+Policija je za rastjerivanje demonstranata koristila suzavac i vodene topove.
+Političari u Moldaviji podijeljeni su na dvije velike skupine: proeuropski i oni orijentirani prema Moskvi.
+Posetioci posmatraju koncert na bini Balkan fjužn stejdž na ovogodišnjem EXIT-u.
+Posjetio je i vodeće kulturne i vjerske institucije Hrvata u BiH.
+Postoji li išta što je trajno?
+Potrošnja ulja je zanemariva te između propisanih intervala ulje niti jednom nije trebalo dotočiti.
+Povećava se količina udahnutog zraka.
+Povređeno je više međunarodnih pripadnika KFOR-a.
+Prema rečima eksperata, to je jedan od najstarijih mamuta u Evropi.
+Reformama je predviđena država četiriju entiteta s trima razinama vlade.
+S druge strane, dnevni list Hurriyet citira turske ribare koji spominju neadekvatno pročišćavanje otpadnih voda.
+S tim je zemljama Hrvatska u grupi niskotransparentnih nacionalnih tržišta nekretnina.
+Sada je na redu Barbara, krsno kumče bivšeg premijera i pravomoćno osuđenog kriminalca Bettina Craxija.
+Setimes: Često putujete u zemlje u regiji.
+Sjedište joj je u Ženevi u Švicarskoj.
+Sredstvo za uklanjanje hrđe rastvara hrđu, a time pruža privremenu ili trajnu zaštitu od korozije.
+Suđenje je završeno početkom aprila.
+Sve je više nogometaša među novinarima.
+Sve pušimo, mi Jobovi.
+Sve to rukovoditelji ne mogu ostvariti bez svakodnevne otvorene komunikacije sa svojim ljudima.
+Sve to se odražava na meso.
+Također, stara izreka kaže da o ukusima ne treba raspravljati.
+Taseva kaže da je Transparensi podneo zahtev Ustavnom sudu Makedonije da preispita zakonitost zaplene.
+Tek tada od napada su ga odbili drugi igrači Red Bulla.
+To je druga razina zaštite samog papira koji je specifičan za svaki apoen novčanice.
+To je najveće jezero u Hrvatskoj.
+To je vaš način života.
+To nije bio prvi Divčev sukob sa srbijanskom vladom.
+To su ratarstvo, stočarstvo, ribarstvo, maslinarstvo, vinogradarstvo.
+Trebalo je provesti deregulaciju jer je tržište samoregulirajuće.
+Trenutno je, kako se čini, Rusija taj put.
+Tu su i neodržive ljudske aktivnosti, pa se beleži drastičan pad nivoa mora.
+Tu su naravno moguće razlike u procjenama, motivirane stručnim ili političkim razlozima.
+Turska se sprema preuzeti veću ulogu na Balkanu.
+Turski premijer Recep Tayyip Erdogan.
+Tursku Republiku Severni Kipar priznaje samo Ankara.
+Tužitelji također predlažu da se Markovićevoj sudi u odsutnosti.
+U napetom prvom dijelu nadmetanje je bilo pravo muško s puno borbe oko centra.
+U obilju kritika i razočaranja, Parfene zaključuje raspravu u pozitivnom tonu.
+U oštroj su konkurenciji dokazali da je kvaliteta nadvladala kvantitetu.
+U pitanju je sistem pohranjivanja podataka sa telefona, kompjutera i drugih pametnih uređaja na internet.
+U riskantne se poslove nipošto nemojte upuštati.
+U susjedstvu se priča da je kuća prošle godine prodana nekom imućnom paru iz Zagreba.
+Ubrzo nakon postavljanja šatora utonuli smo u san.
+Ubrzo nakon toga im se pridružio i basist Mišo Hrnjak.
+Ugledni vam prijatelji pomažu, također obitelj.
+Ukupan opseg kredita još uvijek nije odlučen, dodao je Zachau.
+Umjetnikov rukopis i kolorit osnovni su pokretač u ostvarenju cjelokupne zamisli.
+Ured će također osigurati ažurirane podatke o broju albanskih emigranata i omogućavati registraciju birača.
+Usledila je privatizacija kuća, prodavnica i malih službi.
+Uz sam animirani film, zanimljiv element predstavlja i posebno kreirana verzija zarazne igre Fruit Ninja.
+Učvršćuje se ideja o jednoj državi i jednom vođi.
+Veliki broj bolesti mozga, naročito autoimunih, počiva na disfunkciji glijalnih ćelija.
+Veliki broj kršenja ljudskih prava od strane policije se i ne prijavljuje.
+Visoke cijene odnose znatan dio plaća Srba.
+Vjeruje se kako su Lukić, Pavković i Lazarević dostupni srbijanskim vlastima.
+Vodstvo u Prištini nije tajilo svoje protivljenje.
+Zagrebački studio Numen najpoznatiji je po modernom, minimalističkom pokućstvu koje prezentiraju pod markom For Use.
+Zakone sprovode ljudi, a ljudi su proizvodi sredine i društva u kome žive.
+Zastupnik Thomas Nord naglasio je kako Hrvatska predstavlja perspektivu mira za cijeli Zapadni Balkan.
+Zlostavljanje na radu postalo je raširena pojava u Srbiji.
+Znam pedera koji je podigao kredit kako bi ženi kupio koraljnocrvenu torbicu.
+Zvaničnici ministarstva odmah su evakuisani, a policija je blokirala zgradu.
+Čanak je rekao da policija nije pronašla bilo kakvu eksplozivnu napravu.
+Šefovi zemalja NATO-a na lipanjskom samitu u Istanbulu.
+Što znači biti vlasnik jednog udjela u investicijskom fondu?

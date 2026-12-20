@@ -622,6 +622,36 @@ class PrefControlsRenderTest {
         assertTrue(rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty(), "'$text' is shown")
     }
 
+    /** Telex (after 0.1.33): on the Languages screen only while the Vietnamese layout is in use, off at first; a click stores it. */
+    @Test
+    fun telexIsShownWithTheVietnameseLayoutOffAtFirstAndAClickStoresIt() {
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.LANGUAGES, rememberPrefsModel(prefs)) } }
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_vietnamese_telex))
+        assertTrue(rule.onAllNodes(row).fetchSemanticsNodes().isEmpty(), "not shown without the Vietnamese layout")
+        prefs.enabledLayouts = prefs.enabledLayouts + io.github.namanwtf.kaon.ime.VietnameseTelex.LAYOUT
+        rule.waitForIdle()
+        rule.onNode(row).performScrollTo().assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.vietnameseTelex, "the click is stored")
+    }
+
+    /** The packs' next-word switch (after 0.1.33): on the typing screen right under "from the new language data", on at first. */
+    @Test
+    fun thePacksNextWordSwitchIsUnderTheNextWordDataSwitchOnAtFirst() {
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val node = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_next_word_pack_languages)).performScrollTo().assertIsOn().assertIsEnabled()
+        val b = node.fetchSemanticsNode().boundsInRoot
+        val above = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_next_word_data)).fetchSemanticsNode().boundsInRoot
+        assertTrue(b.top >= above.bottom - 1f && b.top - above.bottom < above.height, "right under the row before: $above, $b")
+        node.performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.nextWordPackLanguages, "the click is stored")
+    }
+
     /** The three switches for while dictating (after 0.1.32): on the voice screen after "Detect the language", on at first. */
     @Test
     fun theWhileDictatingSwitchesAreOnTheVoiceScreenOnAtFirstAndAClickStoresThem() {

@@ -2,8 +2,9 @@
 """The language packs: the data of the languages added after 0.1.30, downloaded on a tap instead of shipped in the APK
 (docs/MULTILANGUAGE.md, "Language packs").
 
-A pack is what one language needs besides its layout: its dictionary (.kdic), its Latin-letters table and rules when it has a
-Latin-letters layout, and its emoji names. The files are the ones the dictionary tools build and CI checks (build_dicts.py
+A pack is what one language needs besides its layout: its dictionary (.kdic), its next-word table (.kdp, the word pairs of the
+dictionary in a file of their own, from language-packs-2 on), its Latin-letters table and rules when it has a Latin-letters
+layout, and its emoji names. The files are the ones the dictionary tools build and CI checks (build_dicts.py
 --check, build_translit_indic.py --check, tools/test_build_emoji.py); they stay where those tools write them, in
 app/src/main/assets/, and app/build.gradle.kts leaves every file named in the catalog out of the APK. The release
 language-packs-1 carries each one gzip compressed (Python's gzip, level 9, no name and no time stamp: the same bytes on any
@@ -39,16 +40,14 @@ TAG_PATTERN = re.compile(r"^language-packs-[1-9][0-9]{0,3}$")
 FIRST_TAG = "language-packs-1"
 HEADER = "# pack\tlayouts\tkind\tname\tsha256\tbytes\tunpacked_sha256\tunpacked_bytes\tpath"
 LINE = re.compile(
-    r"^([a-z]{2}(?:-latn)?)\t([a-z_,]+)\t(dictionary|translit|rules|emoji)\t([A-Za-z0-9._-]+\.gz)\t([0-9a-f]{64})\t([0-9]+)"
+    r"^([a-z]{2}(?:-latn)?)\t([a-z_,]+)\t(dictionary|nextword|translit|rules|emoji)\t([A-Za-z0-9._-]+\.gz)\t([0-9a-f]{64})\t([0-9]+)"
     r"\t([0-9a-f]{64})\t([0-9]+)\tapp/src/main/assets/(dicts|translit|emoji)/([A-Za-z0-9._-]+)$")
 
 # The layouts of the languages added after 0.1.30 (app/src/main/kotlin/.../ime/AddedLayouts.kt, which a test compares with the
 # catalog), grouped by the language the user adds. The order is the catalog's.
-INDIC_TRANSLIT = ["bn", "mr", "ta", "te", "gu", "kn"]
+INDIC_TRANSLIT = ["bn", "mr", "ta", "te", "gu", "kn", "ml", "pa"]
 PACKS = [
     *[(l, [l + "_inscript", l + "_translit_qwerty"], l, l, l) for l in INDIC_TRANSLIT],
-    ("ml", ["ml_inscript"], "ml", None, "ml"),
-    ("pa", ["pa_inscript"], "pa", None, "pa"),
     ("ur", ["ur_standard"], "ur", None, "ur"),
     ("vi", ["vi_qwerty"], "vi", None, "vi"),
     # Croatian, Bosnian and Serbian in Latin letters type with one dictionary, Serbo-Croatian (sh); each has its own emoji names
@@ -71,6 +70,9 @@ def files_of(pack):
     """(kind, path relative to the repository) of every file of a pack, in a fixed order."""
     _, _, dictionary, translit, emoji = pack
     out = [("dictionary", "app/src/main/assets/dicts/%s.kdic" % dictionary)]
+    # the next-word table, when the dictionary has one (tools/dicts/build_dicts.py writes it for the languages after 0.1.30)
+    if os.path.isfile(os.path.join(ROOT, "app/src/main/assets/dicts/%s.kdp" % dictionary)):
+        out.append(("nextword", "app/src/main/assets/dicts/%s.kdp" % dictionary))
     if translit:
         out.append(("translit", "app/src/main/assets/translit/%s.tsv" % translit))
         out.append(("rules", "app/src/main/assets/translit/%s.rules" % translit))
@@ -115,6 +117,7 @@ def lines(tag=None):
         "release\t" + tag,
         HEADER,
     ]
+    pins = []
     for pack in PACKS:
         code, layouts = pack[0], pack[1]
         for kind, path in files_of(pack):
@@ -122,15 +125,36 @@ def lines(tag=None):
                 raw = f.read()
             packed = compress(raw)
             name = os.path.basename(path) + ".gz"
+            pins.append((name, sha256(packed), len(packed)))
             out.append("\t".join([code, ",".join(layouts), kind, name, sha256(packed), str(len(packed)), sha256(raw),
                                   str(len(raw)), path]))
+    out += fallback_lines(tag, pins)
+    return out
+
+
+def fallback_lines(tag, pins):
+    """The files the app may also fetch from the first release, while its own is not published (docs/UPDATES.md, "Language
+    packs from the first release"): every file whose name, SHA-256 and size are exactly those of the first release's manifest
+    (tools/downloads/manifests/language-packs-1.tsv, which never changes). The pins stay the ones above; a new file (a next-word
+    table) or one that changed never comes from the first release."""
+    if tag == FIRST_TAG:
+        return []
+    manifest = os.path.join(ROOT, "tools", "downloads", "manifests", FIRST_TAG + ".tsv")
+    with open(manifest, encoding="utf-8") as f:
+        first = {tuple(l.split("\t")[:3]) for l in f.read().splitlines() if l and not l.startswith("#")}
+    out = ["# fallback\trelease\tname\tsha256\tbytes: these files are byte for byte the first release's"]
+    seen = set()
+    for name, sha, size in pins:
+        if name not in seen and (name, sha, str(size)) in first:
+            seen.add(name)
+            out.append("\t".join(["fallback", FIRST_TAG, name, sha, str(size)]))
     return out
 
 
 def parse(text):
     rows = []
     for line in text.splitlines():
-        if not line or line.startswith("#") or line.startswith("release\t"):
+        if not line or line.startswith("#") or line.startswith("release\t") or line.startswith("fallback\t"):
             continue
         m = LINE.match(line)
         if not m:
@@ -198,7 +222,7 @@ def extras(dest, rows=None):
         with open(os.path.join(ASSETS, src), "rb") as f, open(os.path.join(dest, name), "wb") as o:
             o.write(f.read())
     with open(os.path.join(dest, "notes.md"), "w", encoding="utf-8") as n:
-        n.write("Language packs for Kaon: the dictionaries, Latin-letters tables and emoji names of the languages added after "
+        n.write("Language packs for Kaon: the dictionaries, next-word tables, Latin-letters tables and emoji names of the languages added after "
                 "0.1.30. Not an app release: the keyboard downloads the files of one language only when the user adds it in "
                 "Settings, Languages, and keeps a file only if its SHA-256 is the one compiled into the app "
                 "(app/src/main/assets/langpacks.tsv).\n\n")

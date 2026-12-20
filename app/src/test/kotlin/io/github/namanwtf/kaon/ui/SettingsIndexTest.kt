@@ -444,6 +444,15 @@ class SettingsSearchScenarioTest {
         assertEquals("typing.pairs_by_sentence", index().search("lose or loose").firstOrNull()?.item?.id, titles("lose or loose").toString())
     }
 
+    @Test
+    fun telexAndThePacksNextWordSwitchAreFoundByTheWordsPeopleUse() {
+        for (q in listOf("telex", "vietnamese tones", "unikey")) {
+            assertEquals("languages.vietnamese_telex", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("next word downloaded languages", "welsh next word", "language packs next word")) {
+            assertEquals("typing.next_word_pack_languages", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+    }
 }
 
 
