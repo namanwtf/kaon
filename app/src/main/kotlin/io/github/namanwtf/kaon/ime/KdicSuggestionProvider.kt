@@ -457,7 +457,7 @@ class KdicSuggestionProvider(
         // right before only (none after a comma: "Come on, itz"), as for a swipe
         if (request.twinsBySentence && head.isEmpty()) prediction = engine.withTwinsBySentence(prediction, request.adjacentWord)
         // "Fix it's/its-like pairs by the sentence" and "Light grammar fixes" (English only), by the word right before, as above
-        if (request.pairsBySentence && head.isEmpty()) prediction = engine.withSentencePairs(prediction, request.adjacentWord)
+        if (request.pairsBySentence && head.isEmpty()) prediction = engine.withSentencePairs(prediction, request.adjacentWord, request.pairsDeFr, request.adjacentGlued)
         if (request.lightGrammar && head.isEmpty()) prediction = engine.withLightGrammar(prediction, request.adjacentWord)
         // the user's typing habits: their own corrections, and shorthand left as typed with its full forms offered
         val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
@@ -620,14 +620,17 @@ class KdicSuggestionProvider(
      * "Fix it's/its-like pairs by the sentence" for a swiped word, by the layout's language (English only: its engine says so),
      * only while that language is the sentence's likeliest of a mix (as for a typed word); [words] unchanged while the
      * dictionary is not loaded, for any other language, and where the user undid this very change before (a swipe swapped
-     * back on the strip: [onAutoCorrectRejected] of the decoder's word into the one put in).
+     * back on the strip: [onAutoCorrectRejected] of the decoder's word into the one put in). With [more], German and French
+     * layouts too ([PredictionEngine.swipePairs]).
      */
-    override fun swipePairs(words: List<String>, previous: String?, languageId: String, sentence: List<String>, mix: Boolean): List<String> {
+    override fun swipePairs(
+        words: List<String>, previous: String?, languageId: String, sentence: List<String>, mix: Boolean, more: Boolean, glued: Boolean,
+    ): List<String> {
         if (words.size < 2 || previous == null) return words
         val a = (if (loadOnCaller) ensure(languageId) else ready(languageId)) ?: return words
         val m = a.mixed
         if (mix && m != null && m.mix.likeliest(sharesOf(m, a.language, sentence)) != 0) return words
-        val out = a.engine.swipePairs(words, previous)
+        val out = a.engine.swipePairs(words, previous, more, glued)
         if (out === words || out.first() == words.first()) return out
         return if (a.user.isReverted(words.first(), out.first())) words else out
     }
@@ -712,7 +715,7 @@ class KdicSuggestionProvider(
         if (request.twinsBySentence && head.isEmpty()) prediction = lead.withTwinsBySentence(prediction, request.adjacentWord)
         // the pairs and the light grammar, by the layout's language (English only), while the sentence is most likely in it
         if (head.isEmpty() && top == 0) {
-            if (request.pairsBySentence) prediction = lead.withSentencePairs(prediction, request.adjacentWord)
+            if (request.pairsBySentence) prediction = lead.withSentencePairs(prediction, request.adjacentWord, request.pairsDeFr, request.adjacentGlued)
             if (request.lightGrammar) prediction = lead.withLightGrammar(prediction, request.adjacentWord)
         }
         if (forms != null || request.learnCorrections) {

@@ -148,6 +148,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val PAIRS_BY_SENTENCE = "pairs_by_sentence"
 
         /**
+         * Boolean (after 0.1.33). "Also das/dass, a/à and the like" under "Fix it's/its-like pairs by the sentence": the pairs by the sentence
+         * on German and French layouts and in the spell checker for German and French text, by their own lists (a/à, son/sont,
+         * on/ont, et/est, ce/se, la/là, quelle/qu'elle, peu/peut, ma/m'a, ta/t'a; das/dass, den/denn, wen/wenn, seid/seit,
+         * wieder/wider), read only with [PAIRS_BY_SENTENCE] on. On by default; off, those layouts and that text are exactly as
+         * in 0.1.33. English never reads it.
+         */
+        const val PAIRS_DE_FR = "pairs_de_fr"
+
+        /**
          * Boolean (after 0.1.30). "Light grammar fixes", on an English layout: "alot" becomes "a lot" on space and "have" is
          * offered for an "of" typed after "should", "could", "would"; the spell checker underlines "a" / "an" before the wrong
          * sound, a small word typed twice, "should of", a small "i" and "alot" as grammar
@@ -543,7 +552,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             FIX_APOSTROPHES,
             FIX_APOSTROPHES_SWIPE,
             ITS_BY_SENTENCE,
-            PAIRS_BY_SENTENCE, LIGHT_GRAMMAR,
+            PAIRS_BY_SENTENCE, LIGHT_GRAMMAR, PAIRS_DE_FR,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
             TOOLBAR_ITEMS, TOOLBAR_CLASSIC, GESTURE_TRACKPAD_SELECT,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
@@ -601,6 +610,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val ITS_BY_SENTENCE = true
         /** On: the other pairs follow the word before them as well (off is 0.1.30). */
         const val PAIRS_BY_SENTENCE = true
+        /** On: the German and French pairs follow the word before them too (off is 0.1.33). */
+        const val PAIRS_DE_FR = true
         /** On: "alot", "should of", "a" / "an" and the like are fixed or underlined (off is 0.1.30). */
         const val LIGHT_GRAMMAR = true
 
@@ -875,6 +886,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var pairsBySentence: Boolean
         get() = prefs.getBoolean(Keys.PAIRS_BY_SENTENCE, Defaults.PAIRS_BY_SENTENCE)
         set(v) = put(Keys.PAIRS_BY_SENTENCE, v)
+
+    /** "Also das/dass, a/à and the like" under "Fix it's/its-like pairs by the sentence" ([Keys.PAIRS_DE_FR]). */
+    var pairsDeFr: Boolean
+        get() = prefs.getBoolean(Keys.PAIRS_DE_FR, Defaults.PAIRS_DE_FR)
+        set(v) = put(Keys.PAIRS_DE_FR, v)
 
     /** "Light grammar fixes" under "Fix it's/its-like pairs by the sentence" ([Keys.LIGHT_GRAMMAR]). */
     var lightGrammar: Boolean

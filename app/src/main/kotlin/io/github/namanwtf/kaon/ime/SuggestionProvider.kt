@@ -71,6 +71,10 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  *   asked for is offered there ([io.github.namanwtf.kaon.prediction.ContextPairs]). False is 0.1.30
  * @property lightGrammar "Light grammar fixes" is on: on an English layout "alot" becomes "a lot" and "have" is offered for an
  *   "of" after "should" ([io.github.namanwtf.kaon.prediction.LightGrammar]). False is 0.1.30
+ * @property pairsDeFr with [pairsBySentence], "Also das/dass, a/à and the like" is on: the same on German and French layouts, by
+ *   their own lists ([io.github.namanwtf.kaon.prediction.ContextPairs.PAIRS_DE], `PAIRS_FR`). False is 0.1.33
+ * @property adjacentGlued [adjacentWord] is joined to the word before it by a hyphen ("dit-il "): German and French take no
+ *   pair from it (English reads it as before)
  */
 data class SuggestionRequest(
     val composing: String,
@@ -92,6 +96,8 @@ data class SuggestionRequest(
     val adjacentWord: String? = null,
     val pairsBySentence: Boolean = false,
     val lightGrammar: Boolean = false,
+    val pairsDeFr: Boolean = false,
+    val adjacentGlued: Boolean = false,
 )
 
 /**
@@ -190,10 +196,14 @@ interface SuggestionProvider {
      * [previous] (the word right before, only spaces between; null otherwise) asks for first, where it is among [words]
      * ("I think we're", "to lose"; [io.github.namanwtf.kaon.prediction.ContextPairs]). English layouts only, and with several
      * languages mixed ([mix]) only while the words before ([sentence], last last) make the layout's language the likeliest;
-     * never where the user took this change back before (a reverted fix of the best word into that one). Otherwise [words]
-     * unchanged. Never reads a file or waits.
+     * never where the user took this change back before (a reverted fix of the best word into that one). With [more] ("Also
+     * das/dass, a/à and the like") German and French layouts too, by their own lists, unless [glued] (the word before is joined to the
+     * one before it by a hyphen: "dit-il"). Otherwise [words] unchanged. Never reads a file or waits.
      */
-    fun swipePairs(words: List<String>, previous: String?, languageId: String, sentence: List<String> = emptyList(), mix: Boolean = false): List<String> = words
+    fun swipePairs(
+        words: List<String>, previous: String?, languageId: String, sentence: List<String> = emptyList(), mix: Boolean = false,
+        more: Boolean = false, glued: Boolean = false,
+    ): List<String> = words
 
     /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user

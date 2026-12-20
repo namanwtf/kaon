@@ -564,9 +564,37 @@ class PrefControlsRenderTest {
         val its = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_its_by_sentence)).performScrollTo().fetchSemanticsNode().boundsInRoot
         val p = rule.onNode(pairs).fetchSemanticsNode().boundsInRoot
         val g = rule.onNode(grammar).performScrollTo().fetchSemanticsNode().boundsInRoot
+        val d = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_pairs_de_fr)).fetchSemanticsNode().boundsInRoot
         val p2 = rule.onNode(pairs).fetchSemanticsNode().boundsInRoot
         assertTrue(p.top >= its.bottom - 1f && p.top - its.bottom < its.height, "under its or it's: $its, $p")
-        assertTrue(g.top >= p2.bottom - 1f && g.top - p2.bottom < p2.height, "under the pairs: $p2, $g")
+        assertTrue(d.top >= p2.bottom - 1f && d.top - p2.bottom < p2.height, "German and French under the pairs: $p2, $d")
+        assertTrue(g.top >= d.bottom - 1f && g.top - d.bottom < d.height, "the grammar under German and French: $d, $g")
+    }
+
+    /** "Also das/dass, a/à and the like": right under the pairs, on at first, a click stores it, dimmed while the pairs are off. */
+    @Test
+    fun theGermanAndFrenchPairsSwitchIsOnAtFirstAndDimmedWhileThePairsAreOff() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.PAIRS_DE_FR && it.route == Route.TYPING })
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        val deFr = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_pairs_de_fr), substring = true)
+        rule.onNode(deFr).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(deFr).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.pairsDeFr, "the click is stored")
+        assertEquals(true, prefs.pairsBySentence, "and only this switch changed")
+        assertEquals(true, prefs.lightGrammar, "and only this switch changed")
+        rule.onNode(deFr).assertIsOff()
+        rule.onNode(deFr).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.pairsDeFr)
+        // dimmed while the pairs are off (it then does nothing), and keeps its own value
+        prefs.pairsBySentence = false
+        rule.waitForIdle()
+        rule.onNode(deFr).assertIsNotEnabled().assertIsOn()
+        prefs.pairsBySentence = true
+        rule.waitForIdle()
+        rule.onNode(deFr).assertIsEnabled().assertIsOn()
     }
 
     /** "Translate button" on Settings, Translation: on at first, a click stores it; the languages are listed with their sizes. */

@@ -212,6 +212,28 @@ object SentenceCheck {
         return out
     }
 
+    /**
+     * The pairs by the sentence of German and French ([ContextPairs.appliesMore], "Also das/dass, a/à and the like"): each word of a
+     * pair of [language] that the word right before (spaces only between) asks to be the other word of its pair, as a finding.
+     * Not after a word joined to the one before it by a hyphen ("dit-il à"), nor for a word in capitals or one joined to more
+     * of a word ("est-ce"); the word after is not read. A word with an apostrophe ("m'a") is given with the curly one where
+     * the text has only curly ones ("qu’il m’a"). Empty for any other language.
+     */
+    fun checkPairs(text: CharSequence, words: List<Word>, language: String): List<Finding> {
+        if (!ContextPairs.appliesMore(language)) return emptyList()
+        val curly = text.indexOf('\u2019') >= 0 && text.indexOf('\'') < 0
+        val out = ArrayList<Finding>()
+        for ((i, w) in words.withIndex()) {
+            if (i == 0 || !w.joined || w.text.any { it.isUpperCase() } || partOfAWord(text, w.start, w.end)) continue
+            val p = words[i - 1]
+            if (p.start > 0 && text[p.start - 1].let { it == '-' || it == '‐' }) continue
+            val want = ContextPairs.wanted(w.text, p.text, language) ?: continue
+            if (want == LightGrammar.clean(w.text)) continue
+            out += Finding(i, i, if (curly) want.replace('\'', '\u2019') else want, "pair")
+        }
+        return out
+    }
+
     /** True if [want], a contraction, cannot stand before [next] (the word after, joined by spaces), so the plain word was meant. */
     private fun nextSaysPlain(want: String, next: Word?): Boolean {
         if ('\'' !in want || next == null) return false

@@ -1,0 +1,3078 @@
+de||T:das  || T:das  || das  || ist gebiet unternehmen
+de||T:das  || learned || 0 0 []
+de||T:dass  || T:dass  || dass  || die wir sie
+de||T:dass  || learned || 0 0 []
+de||T:den  || T:den  || den  || folgenden namen ersten
+de||T:den  || learned || 0 0 []
+de||T:denn  || T:denn  || denn  || die das je
+de||T:denn  || learned || 0 0 []
+de||T:wen  || T:wen  || wen  || die interessiert sie
+de||T:wen  || learned || 0 0 []
+de||T:wenn  || T:wenn  || wenn  || sie wir die
+de||T:wenn  || learned || 0 0 []
+de||T:seid  || T:seid  || seid  || ihr doch alle
+de||T:seid  || learned || 0 0 []
+de||T:seit  || T:seit  || seit  || der dem jahren
+de||T:seit  || learned || 0 0 []
+de||T:wieder  || T:wieder  || wieder  || in auf zu
+de||T:wieder  || learned || 0 0 []
+de||T:wider  || T:wider  || wider  || erwarten die den
+de||T:wider  || learned || 0 0 []
+de||T:dsa  || T:dsa  || das  || ist gebiet unternehmen
+de||T:dsa  || learned || 0 0 []
+de||T:wiedr  || T:wiedr  || wiedr  || die und in
+de||T:wiedr  || learned || 0 0 []
+de||T:das || T:das || das || das dass dasselbe
+de||T:das || learned || 0 0 []
+de||T:das < || T:das < || das || das dass dasselbe
+de||T:das < || learned || 0 0 []
+de||T:Das  || T:Das  || Das  || ist gebiet unternehmen
+de||T:Das  || learned || 0 0 []
+de||S:das,dass,was || S:das,dass,was || das  || das dass was
+de||S:das,dass,was || learned || 0 0 []
+de||S:dass,das,dazu || S:dass,das,dazu || dass  || dass das dazu
+de||S:dass,das,dazu || learned || 0 0 []
+de||S:denn,den,dem || S:denn,den,dem || denn  || denn den dem
+de||S:denn,den,dem || learned || 0 0 []
+de||S:den,denn,dem || S:den,denn,dem || den  || den denn dem
+de||S:den,denn,dem || learned || 0 0 []
+de||S:wenn,wen,wem || S:wenn,wen,wem || wenn  || wenn wen wem
+de||S:wenn,wen,wem || learned || 0 0 []
+de||S:wen,wenn,wem || S:wen,wenn,wem || wen  || wen wenn wem
+de||S:wen,wenn,wem || learned || 0 0 []
+de||S:seid,seit,sei || S:seid,seit,sei || seid  || seid seit sei
+de||S:seid,seit,sei || learned || 0 0 []
+de||S:wider,wieder,weder || S:wider,wieder,weder || wider  || wider wieder weder
+de||S:wider,wieder,weder || learned || 0 0 []
+de|ich |T:das  || T:ich  || ich  || möchte habe glaube
+de|ich |T:das  || T:das  || ich das  || ist gebiet unternehmen
+de|ich |T:das  || learned || 0 0 []
+de|ich |T:dass  || T:ich  || ich  || möchte habe glaube
+de|ich |T:dass  || T:dass  || ich dass  || die wir sie
+de|ich |T:dass  || learned || 0 0 []
+de|ich |T:den  || T:ich  || ich  || möchte habe glaube
+de|ich |T:den  || T:den  || ich den  || folgenden namen ersten
+de|ich |T:den  || learned || 0 0 []
+de|ich |T:denn  || T:ich  || ich  || möchte habe glaube
+de|ich |T:denn  || T:denn  || ich denn  || die das je
+de|ich |T:denn  || learned || 0 0 []
+de|ich |T:wen  || T:ich  || ich  || möchte habe glaube
+de|ich |T:wen  || T:wen  || ich wen  || die interessiert sie
+de|ich |T:wen  || learned || 0 0 []
+de|ich |T:wenn  || T:ich  || ich  || möchte habe glaube
+de|ich |T:wenn  || T:wenn  || ich wenn  || sie wir die
+de|ich |T:wenn  || learned || 0 0 []
+de|ich |T:seid  || T:ich  || ich  || möchte habe glaube
+de|ich |T:seid  || T:seid  || ich seid  || ihr doch alle
+de|ich |T:seid  || learned || 0 0 []
+de|ich |T:seit  || T:ich  || ich  || möchte habe glaube
+de|ich |T:seit  || T:seit  || ich seit  || der dem jahren
+de|ich |T:seit  || learned || 0 0 []
+de|ich |T:wieder  || T:ich  || ich  || möchte habe glaube
+de|ich |T:wieder  || T:wieder  || ich wieder  || in auf zu
+de|ich |T:wieder  || learned || 0 0 []
+de|ich |T:wider  || T:ich  || ich  || möchte habe glaube
+de|ich |T:wider  || T:wider  || ich wider  || erwarten die den
+de|ich |T:wider  || learned || 0 0 []
+de|ich |T:dsa  || T:ich  || ich  || möchte habe glaube
+de|ich |T:dsa  || T:dsa  || ich das  || ist gebiet unternehmen
+de|ich |T:dsa  || learned || 0 0 []
+de|ich |T:wiedr  || T:ich  || ich  || möchte habe glaube
+de|ich |T:wiedr  || T:wiedr  || ich wiedr  || die und in
+de|ich |T:wiedr  || learned || 0 0 []
+de|ich |T:das || T:ich  || ich  || möchte habe glaube
+de|ich |T:das || T:das || ich das || das dass dasselbe
+de|ich |T:das || learned || 0 0 []
+de|ich |T:das < || T:ich  || ich  || möchte habe glaube
+de|ich |T:das < || T:das < || ich das || das dass dasselbe
+de|ich |T:das < || learned || 0 0 []
+de|ich |T:Das  || T:ich  || ich  || möchte habe glaube
+de|ich |T:Das  || T:Das  || ich Das  || ist gebiet unternehmen
+de|ich |T:Das  || learned || 0 0 []
+de|ich |S:das,dass,was || T:ich  || ich  || möchte habe glaube
+de|ich |S:das,dass,was || S:das,dass,was || ich das  || das dass was
+de|ich |S:das,dass,was || learned || 0 0 []
+de|ich |S:dass,das,dazu || T:ich  || ich  || möchte habe glaube
+de|ich |S:dass,das,dazu || S:dass,das,dazu || ich dass  || dass das dazu
+de|ich |S:dass,das,dazu || learned || 0 0 []
+de|ich |S:denn,den,dem || T:ich  || ich  || möchte habe glaube
+de|ich |S:denn,den,dem || S:denn,den,dem || ich denn  || denn den dem
+de|ich |S:denn,den,dem || learned || 0 0 []
+de|ich |S:den,denn,dem || T:ich  || ich  || möchte habe glaube
+de|ich |S:den,denn,dem || S:den,denn,dem || ich den  || den denn dem
+de|ich |S:den,denn,dem || learned || 0 0 []
+de|ich |S:wenn,wen,wem || T:ich  || ich  || möchte habe glaube
+de|ich |S:wenn,wen,wem || S:wenn,wen,wem || ich wenn  || wenn wen wem
+de|ich |S:wenn,wen,wem || learned || 0 0 []
+de|ich |S:wen,wenn,wem || T:ich  || ich  || möchte habe glaube
+de|ich |S:wen,wenn,wem || S:wen,wenn,wem || ich wen  || wen wenn wem
+de|ich |S:wen,wenn,wem || learned || 0 0 []
+de|ich |S:seid,seit,sei || T:ich  || ich  || möchte habe glaube
+de|ich |S:seid,seit,sei || S:seid,seit,sei || ich seid  || seid seit sei
+de|ich |S:seid,seit,sei || learned || 0 0 []
+de|ich |S:wider,wieder,weder || T:ich  || ich  || möchte habe glaube
+de|ich |S:wider,wieder,weder || S:wider,wieder,weder || ich wider  || wider wieder weder
+de|ich |S:wider,wieder,weder || learned || 0 0 []
+de|für |T:das  || T:für  || für  || die den das
+de|für |T:das  || T:das  || für das  || ist gebiet unternehmen
+de|für |T:das  || learned || 0 0 []
+de|für |T:dass  || T:für  || für  || die den das
+de|für |T:dass  || T:dass  || für dass  || die wir sie
+de|für |T:dass  || learned || 0 0 []
+de|für |T:den  || T:für  || für  || die den das
+de|für |T:den  || T:den  || für den  || folgenden namen ersten
+de|für |T:den  || learned || 0 0 []
+de|für |T:denn  || T:für  || für  || die den das
+de|für |T:denn  || T:denn  || für denn  || die das je
+de|für |T:denn  || learned || 0 0 []
+de|für |T:wen  || T:für  || für  || die den das
+de|für |T:wen  || T:wen  || für wen  || die interessiert sie
+de|für |T:wen  || learned || 0 0 []
+de|für |T:wenn  || T:für  || für  || die den das
+de|für |T:wenn  || T:wenn  || für wenn  || sie wir die
+de|für |T:wenn  || learned || 0 0 []
+de|für |T:seid  || T:für  || für  || die den das
+de|für |T:seid  || T:seid  || für seid  || ihr doch alle
+de|für |T:seid  || learned || 0 0 []
+de|für |T:seit  || T:für  || für  || die den das
+de|für |T:seit  || T:seit  || für seit  || der dem jahren
+de|für |T:seit  || learned || 0 0 []
+de|für |T:wieder  || T:für  || für  || die den das
+de|für |T:wieder  || T:wieder  || für wieder  || in auf zu
+de|für |T:wieder  || learned || 0 0 []
+de|für |T:wider  || T:für  || für  || die den das
+de|für |T:wider  || T:wider  || für wider  || erwarten die den
+de|für |T:wider  || learned || 0 0 []
+de|für |T:dsa  || T:für  || für  || die den das
+de|für |T:dsa  || T:dsa  || für das  || ist gebiet unternehmen
+de|für |T:dsa  || learned || 0 0 []
+de|für |T:wiedr  || T:für  || für  || die den das
+de|für |T:wiedr  || T:wiedr  || für wiedr  || die und in
+de|für |T:wiedr  || learned || 0 0 []
+de|für |T:das || T:für  || für  || die den das
+de|für |T:das || T:das || für das || das dass dasselbe
+de|für |T:das || learned || 0 0 []
+de|für |T:das < || T:für  || für  || die den das
+de|für |T:das < || T:das < || für das || das dass dasselbe
+de|für |T:das < || learned || 0 0 []
+de|für |T:Das  || T:für  || für  || die den das
+de|für |T:Das  || T:Das  || für Das  || ist gebiet unternehmen
+de|für |T:Das  || learned || 0 0 []
+de|für |S:das,dass,was || T:für  || für  || die den das
+de|für |S:das,dass,was || S:das,dass,was || für das  || das dass was
+de|für |S:das,dass,was || learned || 0 0 []
+de|für |S:dass,das,dazu || T:für  || für  || die den das
+de|für |S:dass,das,dazu || S:dass,das,dazu || für dass  || dass das dazu
+de|für |S:dass,das,dazu || learned || 0 0 []
+de|für |S:denn,den,dem || T:für  || für  || die den das
+de|für |S:denn,den,dem || S:denn,den,dem || für denn  || denn den dem
+de|für |S:denn,den,dem || learned || 0 0 []
+de|für |S:den,denn,dem || T:für  || für  || die den das
+de|für |S:den,denn,dem || S:den,denn,dem || für den  || den denn dem
+de|für |S:den,denn,dem || learned || 0 0 []
+de|für |S:wenn,wen,wem || T:für  || für  || die den das
+de|für |S:wenn,wen,wem || S:wenn,wen,wem || für wenn  || wenn wen wem
+de|für |S:wenn,wen,wem || learned || 0 0 []
+de|für |S:wen,wenn,wem || T:für  || für  || die den das
+de|für |S:wen,wenn,wem || S:wen,wenn,wem || für wen  || wen wenn wem
+de|für |S:wen,wenn,wem || learned || 0 0 []
+de|für |S:seid,seit,sei || T:für  || für  || die den das
+de|für |S:seid,seit,sei || S:seid,seit,sei || für seid  || seid seit sei
+de|für |S:seid,seit,sei || learned || 0 0 []
+de|für |S:wider,wieder,weder || T:für  || für  || die den das
+de|für |S:wider,wieder,weder || S:wider,wieder,weder || für wider  || wider wieder weder
+de|für |S:wider,wieder,weder || learned || 0 0 []
+de|in |T:das  || T:in  || in  || der den die
+de|in |T:das  || T:das  || in das  || ist gebiet unternehmen
+de|in |T:das  || learned || 0 0 []
+de|in |T:dass  || T:in  || in  || der den die
+de|in |T:dass  || T:dass  || in dass  || die wir sie
+de|in |T:dass  || learned || 0 0 []
+de|in |T:den  || T:in  || in  || der den die
+de|in |T:den  || T:den  || in den  || folgenden namen ersten
+de|in |T:den  || learned || 0 0 []
+de|in |T:denn  || T:in  || in  || der den die
+de|in |T:denn  || T:denn  || in denn  || die das je
+de|in |T:denn  || learned || 0 0 []
+de|in |T:wen  || T:in  || in  || der den die
+de|in |T:wen  || T:wen  || in wen  || die interessiert sie
+de|in |T:wen  || learned || 0 0 []
+de|in |T:wenn  || T:in  || in  || der den die
+de|in |T:wenn  || T:wenn  || in wenn  || sie wir die
+de|in |T:wenn  || learned || 0 0 []
+de|in |T:seid  || T:in  || in  || der den die
+de|in |T:seid  || T:seid  || in seid  || ihr doch alle
+de|in |T:seid  || learned || 0 0 []
+de|in |T:seit  || T:in  || in  || der den die
+de|in |T:seit  || T:seit  || in seit  || der dem jahren
+de|in |T:seit  || learned || 0 0 []
+de|in |T:wieder  || T:in  || in  || der den die
+de|in |T:wieder  || T:wieder  || in wieder  || in auf zu
+de|in |T:wieder  || learned || 0 0 []
+de|in |T:wider  || T:in  || in  || der den die
+de|in |T:wider  || T:wider  || in wider  || erwarten die den
+de|in |T:wider  || learned || 0 0 []
+de|in |T:dsa  || T:in  || in  || der den die
+de|in |T:dsa  || T:dsa  || in das  || ist gebiet unternehmen
+de|in |T:dsa  || learned || 0 0 []
+de|in |T:wiedr  || T:in  || in  || der den die
+de|in |T:wiedr  || T:wiedr  || in wiedr  || die und in
+de|in |T:wiedr  || learned || 0 0 []
+de|in |T:das || T:in  || in  || der den die
+de|in |T:das || T:das || in das || das dass dasselbe
+de|in |T:das || learned || 0 0 []
+de|in |T:das < || T:in  || in  || der den die
+de|in |T:das < || T:das < || in das || das dass dasselbe
+de|in |T:das < || learned || 0 0 []
+de|in |T:Das  || T:in  || in  || der den die
+de|in |T:Das  || T:Das  || in Das  || ist gebiet unternehmen
+de|in |T:Das  || learned || 0 0 []
+de|in |S:das,dass,was || T:in  || in  || der den die
+de|in |S:das,dass,was || S:das,dass,was || in das  || das dass was
+de|in |S:das,dass,was || learned || 0 0 []
+de|in |S:dass,das,dazu || T:in  || in  || der den die
+de|in |S:dass,das,dazu || S:dass,das,dazu || in dass  || dass das dazu
+de|in |S:dass,das,dazu || learned || 0 0 []
+de|in |S:denn,den,dem || T:in  || in  || der den die
+de|in |S:denn,den,dem || S:denn,den,dem || in denn  || denn den dem
+de|in |S:denn,den,dem || learned || 0 0 []
+de|in |S:den,denn,dem || T:in  || in  || der den die
+de|in |S:den,denn,dem || S:den,denn,dem || in den  || den denn dem
+de|in |S:den,denn,dem || learned || 0 0 []
+de|in |S:wenn,wen,wem || T:in  || in  || der den die
+de|in |S:wenn,wen,wem || S:wenn,wen,wem || in wenn  || wenn wen wem
+de|in |S:wenn,wen,wem || learned || 0 0 []
+de|in |S:wen,wenn,wem || T:in  || in  || der den die
+de|in |S:wen,wenn,wem || S:wen,wenn,wem || in wen  || wen wenn wem
+de|in |S:wen,wenn,wem || learned || 0 0 []
+de|in |S:seid,seit,sei || T:in  || in  || der den die
+de|in |S:seid,seit,sei || S:seid,seit,sei || in seid  || seid seit sei
+de|in |S:seid,seit,sei || learned || 0 0 []
+de|in |S:wider,wieder,weder || T:in  || in  || der den die
+de|in |S:wider,wieder,weder || S:wider,wieder,weder || in wider  || wider wieder weder
+de|in |S:wider,wieder,weder || learned || 0 0 []
+de|schon |T:das  || T:schon  || schon  || in früh im
+de|schon |T:das  || T:das  || schon das  || ist gebiet unternehmen
+de|schon |T:das  || learned || 0 0 []
+de|schon |T:dass  || T:schon  || schon  || in früh im
+de|schon |T:dass  || T:dass  || schon dass  || die wir sie
+de|schon |T:dass  || learned || 0 0 []
+de|schon |T:den  || T:schon  || schon  || in früh im
+de|schon |T:den  || T:den  || schon den  || folgenden namen ersten
+de|schon |T:den  || learned || 0 0 []
+de|schon |T:denn  || T:schon  || schon  || in früh im
+de|schon |T:denn  || T:denn  || schon denn  || die das je
+de|schon |T:denn  || learned || 0 0 []
+de|schon |T:wen  || T:schon  || schon  || in früh im
+de|schon |T:wen  || T:wen  || schon wen  || die interessiert sie
+de|schon |T:wen  || learned || 0 0 []
+de|schon |T:wenn  || T:schon  || schon  || in früh im
+de|schon |T:wenn  || T:wenn  || schon wenn  || sie wir die
+de|schon |T:wenn  || learned || 0 0 []
+de|schon |T:seid  || T:schon  || schon  || in früh im
+de|schon |T:seid  || T:seid  || schon seid  || ihr doch alle
+de|schon |T:seid  || learned || 0 0 []
+de|schon |T:seit  || T:schon  || schon  || in früh im
+de|schon |T:seit  || T:seit  || schon seit  || der dem jahren
+de|schon |T:seit  || learned || 0 0 []
+de|schon |T:wieder  || T:schon  || schon  || in früh im
+de|schon |T:wieder  || T:wieder  || schon wieder  || in auf zu
+de|schon |T:wieder  || learned || 0 0 []
+de|schon |T:wider  || T:schon  || schon  || in früh im
+de|schon |T:wider  || T:wider  || schon wider  || erwarten die den
+de|schon |T:wider  || learned || 0 0 []
+de|schon |T:dsa  || T:schon  || schon  || in früh im
+de|schon |T:dsa  || T:dsa  || schon das  || ist gebiet unternehmen
+de|schon |T:dsa  || learned || 0 0 []
+de|schon |T:wiedr  || T:schon  || schon  || in früh im
+de|schon |T:wiedr  || T:wiedr  || schon wieder  || in auf zu
+de|schon |T:wiedr  || learned || 0 0 []
+de|schon |T:das || T:schon  || schon  || in früh im
+de|schon |T:das || T:das || schon das || das dass dasselbe
+de|schon |T:das || learned || 0 0 []
+de|schon |T:das < || T:schon  || schon  || in früh im
+de|schon |T:das < || T:das < || schon das || das dass dasselbe
+de|schon |T:das < || learned || 0 0 []
+de|schon |T:Das  || T:schon  || schon  || in früh im
+de|schon |T:Das  || T:Das  || schon Das  || ist gebiet unternehmen
+de|schon |T:Das  || learned || 0 0 []
+de|schon |S:das,dass,was || T:schon  || schon  || in früh im
+de|schon |S:das,dass,was || S:das,dass,was || schon das  || das dass was
+de|schon |S:das,dass,was || learned || 0 0 []
+de|schon |S:dass,das,dazu || T:schon  || schon  || in früh im
+de|schon |S:dass,das,dazu || S:dass,das,dazu || schon dass  || dass das dazu
+de|schon |S:dass,das,dazu || learned || 0 0 []
+de|schon |S:denn,den,dem || T:schon  || schon  || in früh im
+de|schon |S:denn,den,dem || S:denn,den,dem || schon denn  || denn den dem
+de|schon |S:denn,den,dem || learned || 0 0 []
+de|schon |S:den,denn,dem || T:schon  || schon  || in früh im
+de|schon |S:den,denn,dem || S:den,denn,dem || schon den  || den denn dem
+de|schon |S:den,denn,dem || learned || 0 0 []
+de|schon |S:wenn,wen,wem || T:schon  || schon  || in früh im
+de|schon |S:wenn,wen,wem || S:wenn,wen,wem || schon wenn  || wenn wen wem
+de|schon |S:wenn,wen,wem || learned || 0 0 []
+de|schon |S:wen,wenn,wem || T:schon  || schon  || in früh im
+de|schon |S:wen,wenn,wem || S:wen,wenn,wem || schon wen  || wen wenn wem
+de|schon |S:wen,wenn,wem || learned || 0 0 []
+de|schon |S:seid,seit,sei || T:schon  || schon  || in früh im
+de|schon |S:seid,seit,sei || S:seid,seit,sei || schon seid  || seid seit sei
+de|schon |S:seid,seit,sei || learned || 0 0 []
+de|schon |S:wider,wieder,weder || T:schon  || schon  || in früh im
+de|schon |S:wider,wieder,weder || S:wider,wieder,weder || schon wider  || wider wieder weder
+de|schon |S:wider,wieder,weder || learned || 0 0 []
+de|immer |T:das  || T:immer  || immer  || wieder noch mehr
+de|immer |T:das  || T:das  || immer das  || ist gebiet unternehmen
+de|immer |T:das  || learned || 0 0 []
+de|immer |T:dass  || T:immer  || immer  || wieder noch mehr
+de|immer |T:dass  || T:dass  || immer dass  || die wir sie
+de|immer |T:dass  || learned || 0 0 []
+de|immer |T:den  || T:immer  || immer  || wieder noch mehr
+de|immer |T:den  || T:den  || immer den  || folgenden namen ersten
+de|immer |T:den  || learned || 0 0 []
+de|immer |T:denn  || T:immer  || immer  || wieder noch mehr
+de|immer |T:denn  || T:denn  || immer denn  || die das je
+de|immer |T:denn  || learned || 0 0 []
+de|immer |T:wen  || T:immer  || immer  || wieder noch mehr
+de|immer |T:wen  || T:wen  || immer wen  || die interessiert sie
+de|immer |T:wen  || learned || 0 0 []
+de|immer |T:wenn  || T:immer  || immer  || wieder noch mehr
+de|immer |T:wenn  || T:wenn  || immer wenn  || sie wir die
+de|immer |T:wenn  || learned || 0 0 []
+de|immer |T:seid  || T:immer  || immer  || wieder noch mehr
+de|immer |T:seid  || T:seid  || immer seid  || ihr doch alle
+de|immer |T:seid  || learned || 0 0 []
+de|immer |T:seit  || T:immer  || immer  || wieder noch mehr
+de|immer |T:seit  || T:seit  || immer seit  || der dem jahren
+de|immer |T:seit  || learned || 0 0 []
+de|immer |T:wieder  || T:immer  || immer  || wieder noch mehr
+de|immer |T:wieder  || T:wieder  || immer wieder  || in auf zu
+de|immer |T:wieder  || learned || 0 0 []
+de|immer |T:wider  || T:immer  || immer  || wieder noch mehr
+de|immer |T:wider  || T:wider  || immer wider  || erwarten die den
+de|immer |T:wider  || learned || 0 0 []
+de|immer |T:dsa  || T:immer  || immer  || wieder noch mehr
+de|immer |T:dsa  || T:dsa  || immer das  || ist gebiet unternehmen
+de|immer |T:dsa  || learned || 0 0 []
+de|immer |T:wiedr  || T:immer  || immer  || wieder noch mehr
+de|immer |T:wiedr  || T:wiedr  || immer wieder  || in auf zu
+de|immer |T:wiedr  || learned || 0 0 []
+de|immer |T:das || T:immer  || immer  || wieder noch mehr
+de|immer |T:das || T:das || immer das || das dass dasselbe
+de|immer |T:das || learned || 0 0 []
+de|immer |T:das < || T:immer  || immer  || wieder noch mehr
+de|immer |T:das < || T:das < || immer das || das dass dasselbe
+de|immer |T:das < || learned || 0 0 []
+de|immer |T:Das  || T:immer  || immer  || wieder noch mehr
+de|immer |T:Das  || T:Das  || immer Das  || ist gebiet unternehmen
+de|immer |T:Das  || learned || 0 0 []
+de|immer |S:das,dass,was || T:immer  || immer  || wieder noch mehr
+de|immer |S:das,dass,was || S:das,dass,was || immer das  || das dass was
+de|immer |S:das,dass,was || learned || 0 0 []
+de|immer |S:dass,das,dazu || T:immer  || immer  || wieder noch mehr
+de|immer |S:dass,das,dazu || S:dass,das,dazu || immer dass  || dass das dazu
+de|immer |S:dass,das,dazu || learned || 0 0 []
+de|immer |S:denn,den,dem || T:immer  || immer  || wieder noch mehr
+de|immer |S:denn,den,dem || S:denn,den,dem || immer denn  || denn den dem
+de|immer |S:denn,den,dem || learned || 0 0 []
+de|immer |S:den,denn,dem || T:immer  || immer  || wieder noch mehr
+de|immer |S:den,denn,dem || S:den,denn,dem || immer den  || den denn dem
+de|immer |S:den,denn,dem || learned || 0 0 []
+de|immer |S:wenn,wen,wem || T:immer  || immer  || wieder noch mehr
+de|immer |S:wenn,wen,wem || S:wenn,wen,wem || immer wenn  || wenn wen wem
+de|immer |S:wenn,wen,wem || learned || 0 0 []
+de|immer |S:wen,wenn,wem || T:immer  || immer  || wieder noch mehr
+de|immer |S:wen,wenn,wem || S:wen,wenn,wem || immer wen  || wen wenn wem
+de|immer |S:wen,wenn,wem || learned || 0 0 []
+de|immer |S:seid,seit,sei || T:immer  || immer  || wieder noch mehr
+de|immer |S:seid,seit,sei || S:seid,seit,sei || immer seid  || seid seit sei
+de|immer |S:seid,seit,sei || learned || 0 0 []
+de|immer |S:wider,wieder,weder || T:immer  || immer  || wieder noch mehr
+de|immer |S:wider,wieder,weder || S:wider,wieder,weder || immer wider  || wider wieder weder
+de|immer |S:wider,wieder,weder || learned || 0 0 []
+de|selbst |T:das  || T:selbst  || selbst  || ist als die
+de|selbst |T:das  || T:das  || selbst das  || ist gebiet unternehmen
+de|selbst |T:das  || learned || 0 0 []
+de|selbst |T:dass  || T:selbst  || selbst  || ist als die
+de|selbst |T:dass  || T:dass  || selbst dass  || die wir sie
+de|selbst |T:dass  || learned || 0 0 []
+de|selbst |T:den  || T:selbst  || selbst  || ist als die
+de|selbst |T:den  || T:den  || selbst den  || folgenden namen ersten
+de|selbst |T:den  || learned || 0 0 []
+de|selbst |T:denn  || T:selbst  || selbst  || ist als die
+de|selbst |T:denn  || T:denn  || selbst denn  || die das je
+de|selbst |T:denn  || learned || 0 0 []
+de|selbst |T:wen  || T:selbst  || selbst  || ist als die
+de|selbst |T:wen  || T:wen  || selbst wen  || die interessiert sie
+de|selbst |T:wen  || learned || 0 0 []
+de|selbst |T:wenn  || T:selbst  || selbst  || ist als die
+de|selbst |T:wenn  || T:wenn  || selbst wenn  || sie wir die
+de|selbst |T:wenn  || learned || 0 0 []
+de|selbst |T:seid  || T:selbst  || selbst  || ist als die
+de|selbst |T:seid  || T:seid  || selbst seid  || ihr doch alle
+de|selbst |T:seid  || learned || 0 0 []
+de|selbst |T:seit  || T:selbst  || selbst  || ist als die
+de|selbst |T:seit  || T:seit  || selbst seit  || der dem jahren
+de|selbst |T:seit  || learned || 0 0 []
+de|selbst |T:wieder  || T:selbst  || selbst  || ist als die
+de|selbst |T:wieder  || T:wieder  || selbst wieder  || in auf zu
+de|selbst |T:wieder  || learned || 0 0 []
+de|selbst |T:wider  || T:selbst  || selbst  || ist als die
+de|selbst |T:wider  || T:wider  || selbst wider  || erwarten die den
+de|selbst |T:wider  || learned || 0 0 []
+de|selbst |T:dsa  || T:selbst  || selbst  || ist als die
+de|selbst |T:dsa  || T:dsa  || selbst das  || ist gebiet unternehmen
+de|selbst |T:dsa  || learned || 0 0 []
+de|selbst |T:wiedr  || T:selbst  || selbst  || ist als die
+de|selbst |T:wiedr  || T:wiedr  || selbst wiedr  || die und in
+de|selbst |T:wiedr  || learned || 0 0 []
+de|selbst |T:das || T:selbst  || selbst  || ist als die
+de|selbst |T:das || T:das || selbst das || das dass dasselbe
+de|selbst |T:das || learned || 0 0 []
+de|selbst |T:das < || T:selbst  || selbst  || ist als die
+de|selbst |T:das < || T:das < || selbst das || das dass dasselbe
+de|selbst |T:das < || learned || 0 0 []
+de|selbst |T:Das  || T:selbst  || selbst  || ist als die
+de|selbst |T:Das  || T:Das  || selbst Das  || ist gebiet unternehmen
+de|selbst |T:Das  || learned || 0 0 []
+de|selbst |S:das,dass,was || T:selbst  || selbst  || ist als die
+de|selbst |S:das,dass,was || S:das,dass,was || selbst das  || das dass was
+de|selbst |S:das,dass,was || learned || 0 0 []
+de|selbst |S:dass,das,dazu || T:selbst  || selbst  || ist als die
+de|selbst |S:dass,das,dazu || S:dass,das,dazu || selbst dass  || dass das dazu
+de|selbst |S:dass,das,dazu || learned || 0 0 []
+de|selbst |S:denn,den,dem || T:selbst  || selbst  || ist als die
+de|selbst |S:denn,den,dem || S:denn,den,dem || selbst denn  || denn den dem
+de|selbst |S:denn,den,dem || learned || 0 0 []
+de|selbst |S:den,denn,dem || T:selbst  || selbst  || ist als die
+de|selbst |S:den,denn,dem || S:den,denn,dem || selbst den  || den denn dem
+de|selbst |S:den,denn,dem || learned || 0 0 []
+de|selbst |S:wenn,wen,wem || T:selbst  || selbst  || ist als die
+de|selbst |S:wenn,wen,wem || S:wenn,wen,wem || selbst wenn  || wenn wen wem
+de|selbst |S:wenn,wen,wem || learned || 0 0 []
+de|selbst |S:wen,wenn,wem || T:selbst  || selbst  || ist als die
+de|selbst |S:wen,wenn,wem || S:wen,wenn,wem || selbst wen  || wen wenn wem
+de|selbst |S:wen,wenn,wem || learned || 0 0 []
+de|selbst |S:seid,seit,sei || T:selbst  || selbst  || ist als die
+de|selbst |S:seid,seit,sei || S:seid,seit,sei || selbst seid  || seid seit sei
+de|selbst |S:seid,seit,sei || learned || 0 0 []
+de|selbst |S:wider,wieder,weder || T:selbst  || selbst  || ist als die
+de|selbst |S:wider,wieder,weder || S:wider,wieder,weder || selbst wider  || wider wieder weder
+de|selbst |S:wider,wieder,weder || learned || 0 0 []
+de|gegen |T:das  || T:gegen  || gegen  || die den das
+de|gegen |T:das  || T:das  || gegen das  || ist gebiet unternehmen
+de|gegen |T:das  || learned || 0 0 []
+de|gegen |T:dass  || T:gegen  || gegen  || die den das
+de|gegen |T:dass  || T:dass  || gegen dass  || die wir sie
+de|gegen |T:dass  || learned || 0 0 []
+de|gegen |T:den  || T:gegen  || gegen  || die den das
+de|gegen |T:den  || T:den  || gegen den  || folgenden namen ersten
+de|gegen |T:den  || learned || 0 0 []
+de|gegen |T:denn  || T:gegen  || gegen  || die den das
+de|gegen |T:denn  || T:denn  || gegen denn  || die das je
+de|gegen |T:denn  || learned || 0 0 []
+de|gegen |T:wen  || T:gegen  || gegen  || die den das
+de|gegen |T:wen  || T:wen  || gegen wen  || die interessiert sie
+de|gegen |T:wen  || learned || 0 0 []
+de|gegen |T:wenn  || T:gegen  || gegen  || die den das
+de|gegen |T:wenn  || T:wenn  || gegen wenn  || sie wir die
+de|gegen |T:wenn  || learned || 0 0 []
+de|gegen |T:seid  || T:gegen  || gegen  || die den das
+de|gegen |T:seid  || T:seid  || gegen seid  || ihr doch alle
+de|gegen |T:seid  || learned || 0 0 []
+de|gegen |T:seit  || T:gegen  || gegen  || die den das
+de|gegen |T:seit  || T:seit  || gegen seit  || der dem jahren
+de|gegen |T:seit  || learned || 0 0 []
+de|gegen |T:wieder  || T:gegen  || gegen  || die den das
+de|gegen |T:wieder  || T:wieder  || gegen wieder  || in auf zu
+de|gegen |T:wieder  || learned || 0 0 []
+de|gegen |T:wider  || T:gegen  || gegen  || die den das
+de|gegen |T:wider  || T:wider  || gegen wider  || erwarten die den
+de|gegen |T:wider  || learned || 0 0 []
+de|gegen |T:dsa  || T:gegen  || gegen  || die den das
+de|gegen |T:dsa  || T:dsa  || gegen das  || ist gebiet unternehmen
+de|gegen |T:dsa  || learned || 0 0 []
+de|gegen |T:wiedr  || T:gegen  || gegen  || die den das
+de|gegen |T:wiedr  || T:wiedr  || gegen wiedr  || die und in
+de|gegen |T:wiedr  || learned || 0 0 []
+de|gegen |T:das || T:gegen  || gegen  || die den das
+de|gegen |T:das || T:das || gegen das || das dass dasselbe
+de|gegen |T:das || learned || 0 0 []
+de|gegen |T:das < || T:gegen  || gegen  || die den das
+de|gegen |T:das < || T:das < || gegen das || das dass dasselbe
+de|gegen |T:das < || learned || 0 0 []
+de|gegen |T:Das  || T:gegen  || gegen  || die den das
+de|gegen |T:Das  || T:Das  || gegen Das  || ist gebiet unternehmen
+de|gegen |T:Das  || learned || 0 0 []
+de|gegen |S:das,dass,was || T:gegen  || gegen  || die den das
+de|gegen |S:das,dass,was || S:das,dass,was || gegen das  || das dass was
+de|gegen |S:das,dass,was || learned || 0 0 []
+de|gegen |S:dass,das,dazu || T:gegen  || gegen  || die den das
+de|gegen |S:dass,das,dazu || S:dass,das,dazu || gegen dass  || dass das dazu
+de|gegen |S:dass,das,dazu || learned || 0 0 []
+de|gegen |S:denn,den,dem || T:gegen  || gegen  || die den das
+de|gegen |S:denn,den,dem || S:denn,den,dem || gegen denn  || denn den dem
+de|gegen |S:denn,den,dem || learned || 0 0 []
+de|gegen |S:den,denn,dem || T:gegen  || gegen  || die den das
+de|gegen |S:den,denn,dem || S:den,denn,dem || gegen den  || den denn dem
+de|gegen |S:den,denn,dem || learned || 0 0 []
+de|gegen |S:wenn,wen,wem || T:gegen  || gegen  || die den das
+de|gegen |S:wenn,wen,wem || S:wenn,wen,wem || gegen wenn  || wenn wen wem
+de|gegen |S:wenn,wen,wem || learned || 0 0 []
+de|gegen |S:wen,wenn,wem || T:gegen  || gegen  || die den das
+de|gegen |S:wen,wenn,wem || S:wen,wenn,wem || gegen wen  || wen wenn wem
+de|gegen |S:wen,wenn,wem || learned || 0 0 []
+de|gegen |S:seid,seit,sei || T:gegen  || gegen  || die den das
+de|gegen |S:seid,seit,sei || S:seid,seit,sei || gegen seid  || seid seit sei
+de|gegen |S:seid,seit,sei || learned || 0 0 []
+de|gegen |S:wider,wieder,weder || T:gegen  || gegen  || die den das
+de|gegen |S:wider,wieder,weder || S:wider,wieder,weder || gegen wider  || wider wieder weder
+de|gegen |S:wider,wieder,weder || learned || 0 0 []
+de|ihr |T:das  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:das  || T:das  || ihr das  || ist gebiet unternehmen
+de|ihr |T:das  || learned || 0 0 []
+de|ihr |T:dass  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:dass  || T:dass  || ihr dass  || die wir sie
+de|ihr |T:dass  || learned || 0 0 []
+de|ihr |T:den  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:den  || T:den  || ihr den  || folgenden namen ersten
+de|ihr |T:den  || learned || 0 0 []
+de|ihr |T:denn  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:denn  || T:denn  || ihr denn  || die das je
+de|ihr |T:denn  || learned || 0 0 []
+de|ihr |T:wen  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:wen  || T:wen  || ihr wen  || die interessiert sie
+de|ihr |T:wen  || learned || 0 0 []
+de|ihr |T:wenn  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:wenn  || T:wenn  || ihr wenn  || sie wir die
+de|ihr |T:wenn  || learned || 0 0 []
+de|ihr |T:seid  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:seid  || T:seid  || ihr seid  || ihr doch alle
+de|ihr |T:seid  || learned || 0 0 []
+de|ihr |T:seit  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:seit  || T:seit  || ihr seit  || der dem jahren
+de|ihr |T:seit  || learned || 0 0 []
+de|ihr |T:wieder  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:wieder  || T:wieder  || ihr wieder  || in auf zu
+de|ihr |T:wieder  || learned || 0 0 []
+de|ihr |T:wider  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:wider  || T:wider  || ihr wider  || erwarten die den
+de|ihr |T:wider  || learned || 0 0 []
+de|ihr |T:dsa  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:dsa  || T:dsa  || ihr das  || ist gebiet unternehmen
+de|ihr |T:dsa  || learned || 0 0 []
+de|ihr |T:wiedr  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:wiedr  || T:wiedr  || ihr wiedr  || die und in
+de|ihr |T:wiedr  || learned || 0 0 []
+de|ihr |T:das || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:das || T:das || ihr das || das dass dasselbe
+de|ihr |T:das || learned || 0 0 []
+de|ihr |T:das < || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:das < || T:das < || ihr das || das dass dasselbe
+de|ihr |T:das < || learned || 0 0 []
+de|ihr |T:Das  || T:ihr  || ihr  || vater leben erstes
+de|ihr |T:Das  || T:Das  || ihr Das  || ist gebiet unternehmen
+de|ihr |T:Das  || learned || 0 0 []
+de|ihr |S:das,dass,was || T:ihr  || ihr  || vater leben erstes
+de|ihr |S:das,dass,was || S:das,dass,was || ihr das  || das dass was
+de|ihr |S:das,dass,was || learned || 0 0 []
+de|ihr |S:dass,das,dazu || T:ihr  || ihr  || vater leben erstes
+de|ihr |S:dass,das,dazu || S:dass,das,dazu || ihr dass  || dass das dazu
+de|ihr |S:dass,das,dazu || learned || 0 0 []
+de|ihr |S:denn,den,dem || T:ihr  || ihr  || vater leben erstes
+de|ihr |S:denn,den,dem || S:denn,den,dem || ihr denn  || denn den dem
+de|ihr |S:denn,den,dem || learned || 0 0 []
+de|ihr |S:den,denn,dem || T:ihr  || ihr  || vater leben erstes
+de|ihr |S:den,denn,dem || S:den,denn,dem || ihr den  || den denn dem
+de|ihr |S:den,denn,dem || learned || 0 0 []
+de|ihr |S:wenn,wen,wem || T:ihr  || ihr  || vater leben erstes
+de|ihr |S:wenn,wen,wem || S:wenn,wen,wem || ihr wenn  || wenn wen wem
+de|ihr |S:wenn,wen,wem || learned || 0 0 []
+de|ihr |S:wen,wenn,wem || T:ihr  || ihr  || vater leben erstes
+de|ihr |S:wen,wenn,wem || S:wen,wenn,wem || ihr wen  || wen wenn wem
+de|ihr |S:wen,wenn,wem || learned || 0 0 []
+de|ihr |S:seid,seit,sei || T:ihr  || ihr  || vater leben erstes
+de|ihr |S:seid,seit,sei || S:seid,seit,sei || ihr seid  || seid seit sei
+de|ihr |S:seid,seit,sei || learned || 0 0 []
+de|ihr |S:wider,wieder,weder || T:ihr  || ihr  || vater leben erstes
+de|ihr |S:wider,wieder,weder || S:wider,wieder,weder || ihr wider  || wider wieder weder
+de|ihr |S:wider,wieder,weder || learned || 0 0 []
+de|Hallo, |T:das  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:das  || T:das  || Hallo, das  || ist gebiet unternehmen
+de|Hallo, |T:das  || learned || 0 0 []
+de|Hallo, |T:dass  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:dass  || T:dass  || Hallo, dass  || die wir sie
+de|Hallo, |T:dass  || learned || 0 0 []
+de|Hallo, |T:den  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:den  || T:den  || Hallo, den  || folgenden namen ersten
+de|Hallo, |T:den  || learned || 0 0 []
+de|Hallo, |T:denn  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:denn  || T:denn  || Hallo, denn  || die das je
+de|Hallo, |T:denn  || learned || 0 0 []
+de|Hallo, |T:wen  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:wen  || T:wen  || Hallo, wen  || die interessiert sie
+de|Hallo, |T:wen  || learned || 0 0 []
+de|Hallo, |T:wenn  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:wenn  || T:wenn  || Hallo, wenn  || sie wir die
+de|Hallo, |T:wenn  || learned || 0 0 []
+de|Hallo, |T:seid  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:seid  || T:seid  || Hallo, seid  || ihr doch alle
+de|Hallo, |T:seid  || learned || 0 0 []
+de|Hallo, |T:seit  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:seit  || T:seit  || Hallo, seit  || der dem jahren
+de|Hallo, |T:seit  || learned || 0 0 []
+de|Hallo, |T:wieder  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:wieder  || T:wieder  || Hallo, wieder  || in auf zu
+de|Hallo, |T:wieder  || learned || 0 0 []
+de|Hallo, |T:wider  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:wider  || T:wider  || Hallo, wider  || erwarten die den
+de|Hallo, |T:wider  || learned || 0 0 []
+de|Hallo, |T:dsa  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:dsa  || T:dsa  || Hallo, das  || ist gebiet unternehmen
+de|Hallo, |T:dsa  || learned || 0 0 []
+de|Hallo, |T:wiedr  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:wiedr  || T:wiedr  || Hallo, wiedr  || die und in
+de|Hallo, |T:wiedr  || learned || 0 0 []
+de|Hallo, |T:das || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:das || T:das || Hallo, das || das dass dasselbe
+de|Hallo, |T:das || learned || 0 0 []
+de|Hallo, |T:das < || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:das < || T:das < || Hallo, das || das dass dasselbe
+de|Hallo, |T:das < || learned || 0 0 []
+de|Hallo, |T:Das  || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |T:Das  || T:Das  || Hallo, Das  || ist gebiet unternehmen
+de|Hallo, |T:Das  || learned || 0 0 []
+de|Hallo, |S:das,dass,was || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |S:das,dass,was || S:das,dass,was || Hallo, das  || das dass was
+de|Hallo, |S:das,dass,was || learned || 0 0 []
+de|Hallo, |S:dass,das,dazu || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |S:dass,das,dazu || S:dass,das,dazu || Hallo, dass  || dass das dazu
+de|Hallo, |S:dass,das,dazu || learned || 0 0 []
+de|Hallo, |S:denn,den,dem || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |S:denn,den,dem || S:denn,den,dem || Hallo, denn  || denn den dem
+de|Hallo, |S:denn,den,dem || learned || 0 0 []
+de|Hallo, |S:den,denn,dem || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |S:den,denn,dem || S:den,denn,dem || Hallo, den  || den denn dem
+de|Hallo, |S:den,denn,dem || learned || 0 0 []
+de|Hallo, |S:wenn,wen,wem || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |S:wenn,wen,wem || S:wenn,wen,wem || Hallo, wenn  || wenn wen wem
+de|Hallo, |S:wenn,wen,wem || learned || 0 0 []
+de|Hallo, |S:wen,wenn,wem || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |S:wen,wenn,wem || S:wen,wenn,wem || Hallo, wen  || wen wenn wem
+de|Hallo, |S:wen,wenn,wem || learned || 0 0 []
+de|Hallo, |S:seid,seit,sei || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |S:seid,seit,sei || S:seid,seit,sei || Hallo, seid  || seid seit sei
+de|Hallo, |S:seid,seit,sei || learned || 0 0 []
+de|Hallo, |S:wider,wieder,weder || T:Hallo,  || Hallo,  || welt sagen meine
+de|Hallo, |S:wider,wieder,weder || S:wider,wieder,weder || Hallo, wider  || wider wieder weder
+de|Hallo, |S:wider,wieder,weder || learned || 0 0 []
+de|das ist |T:das  || T:das ist  || das ist  || die der ein
+de|das ist |T:das  || T:das  || das ist das  || ist gebiet unternehmen
+de|das ist |T:das  || learned || 0 0 []
+de|das ist |T:dass  || T:das ist  || das ist  || die der ein
+de|das ist |T:dass  || T:dass  || das ist dass  || die wir sie
+de|das ist |T:dass  || learned || 0 0 []
+de|das ist |T:den  || T:das ist  || das ist  || die der ein
+de|das ist |T:den  || T:den  || das ist den  || folgenden namen ersten
+de|das ist |T:den  || learned || 0 0 []
+de|das ist |T:denn  || T:das ist  || das ist  || die der ein
+de|das ist |T:denn  || T:denn  || das ist denn  || die das je
+de|das ist |T:denn  || learned || 0 0 []
+de|das ist |T:wen  || T:das ist  || das ist  || die der ein
+de|das ist |T:wen  || T:wen  || das ist wen  || die interessiert sie
+de|das ist |T:wen  || learned || 0 0 []
+de|das ist |T:wenn  || T:das ist  || das ist  || die der ein
+de|das ist |T:wenn  || T:wenn  || das ist wenn  || sie wir die
+de|das ist |T:wenn  || learned || 0 0 []
+de|das ist |T:seid  || T:das ist  || das ist  || die der ein
+de|das ist |T:seid  || T:seid  || das ist seid  || ihr doch alle
+de|das ist |T:seid  || learned || 0 0 []
+de|das ist |T:seit  || T:das ist  || das ist  || die der ein
+de|das ist |T:seit  || T:seit  || das ist seit  || der dem jahren
+de|das ist |T:seit  || learned || 0 0 []
+de|das ist |T:wieder  || T:das ist  || das ist  || die der ein
+de|das ist |T:wieder  || T:wieder  || das ist wieder  || in auf zu
+de|das ist |T:wieder  || learned || 0 0 []
+de|das ist |T:wider  || T:das ist  || das ist  || die der ein
+de|das ist |T:wider  || T:wider  || das ist wider  || erwarten die den
+de|das ist |T:wider  || learned || 0 0 []
+de|das ist |T:dsa  || T:das ist  || das ist  || die der ein
+de|das ist |T:dsa  || T:dsa  || das ist das  || ist gebiet unternehmen
+de|das ist |T:dsa  || learned || 0 0 []
+de|das ist |T:wiedr  || T:das ist  || das ist  || die der ein
+de|das ist |T:wiedr  || T:wiedr  || das ist wiedr  || die und in
+de|das ist |T:wiedr  || learned || 0 0 []
+de|das ist |T:das || T:das ist  || das ist  || die der ein
+de|das ist |T:das || T:das || das ist das || das dass dasselbe
+de|das ist |T:das || learned || 0 0 []
+de|das ist |T:das < || T:das ist  || das ist  || die der ein
+de|das ist |T:das < || T:das < || das ist das || das dass dasselbe
+de|das ist |T:das < || learned || 0 0 []
+de|das ist |T:Das  || T:das ist  || das ist  || die der ein
+de|das ist |T:Das  || T:Das  || das ist Das  || ist gebiet unternehmen
+de|das ist |T:Das  || learned || 0 0 []
+de|das ist |S:das,dass,was || T:das ist  || das ist  || die der ein
+de|das ist |S:das,dass,was || S:das,dass,was || das ist das  || das dass was
+de|das ist |S:das,dass,was || learned || 0 0 []
+de|das ist |S:dass,das,dazu || T:das ist  || das ist  || die der ein
+de|das ist |S:dass,das,dazu || S:dass,das,dazu || das ist dass  || dass das dazu
+de|das ist |S:dass,das,dazu || learned || 0 0 []
+de|das ist |S:denn,den,dem || T:das ist  || das ist  || die der ein
+de|das ist |S:denn,den,dem || S:denn,den,dem || das ist denn  || denn den dem
+de|das ist |S:denn,den,dem || learned || 0 0 []
+de|das ist |S:den,denn,dem || T:das ist  || das ist  || die der ein
+de|das ist |S:den,denn,dem || S:den,denn,dem || das ist den  || den denn dem
+de|das ist |S:den,denn,dem || learned || 0 0 []
+de|das ist |S:wenn,wen,wem || T:das ist  || das ist  || die der ein
+de|das ist |S:wenn,wen,wem || S:wenn,wen,wem || das ist wenn  || wenn wen wem
+de|das ist |S:wenn,wen,wem || learned || 0 0 []
+de|das ist |S:wen,wenn,wem || T:das ist  || das ist  || die der ein
+de|das ist |S:wen,wenn,wem || S:wen,wenn,wem || das ist wen  || wen wenn wem
+de|das ist |S:wen,wenn,wem || learned || 0 0 []
+de|das ist |S:seid,seit,sei || T:das ist  || das ist  || die der ein
+de|das ist |S:seid,seit,sei || S:seid,seit,sei || das ist seid  || seid seit sei
+de|das ist |S:seid,seit,sei || learned || 0 0 []
+de|das ist |S:wider,wieder,weder || T:das ist  || das ist  || die der ein
+de|das ist |S:wider,wieder,weder || S:wider,wieder,weder || das ist wider  || wider wieder weder
+de|das ist |S:wider,wieder,weder || learned || 0 0 []
+de|und |T:das  || T:und  || und  || die der das
+de|und |T:das  || T:das  || und das  || ist gebiet unternehmen
+de|und |T:das  || learned || 0 0 []
+de|und |T:dass  || T:und  || und  || die der das
+de|und |T:dass  || T:dass  || und dass  || die wir sie
+de|und |T:dass  || learned || 0 0 []
+de|und |T:den  || T:und  || und  || die der das
+de|und |T:den  || T:den  || und den  || folgenden namen ersten
+de|und |T:den  || learned || 0 0 []
+de|und |T:denn  || T:und  || und  || die der das
+de|und |T:denn  || T:denn  || und denn  || die das je
+de|und |T:denn  || learned || 0 0 []
+de|und |T:wen  || T:und  || und  || die der das
+de|und |T:wen  || T:wen  || und wen  || die interessiert sie
+de|und |T:wen  || learned || 0 0 []
+de|und |T:wenn  || T:und  || und  || die der das
+de|und |T:wenn  || T:wenn  || und wenn  || sie wir die
+de|und |T:wenn  || learned || 0 0 []
+de|und |T:seid  || T:und  || und  || die der das
+de|und |T:seid  || T:seid  || und seid  || ihr doch alle
+de|und |T:seid  || learned || 0 0 []
+de|und |T:seit  || T:und  || und  || die der das
+de|und |T:seit  || T:seit  || und seit  || der dem jahren
+de|und |T:seit  || learned || 0 0 []
+de|und |T:wieder  || T:und  || und  || die der das
+de|und |T:wieder  || T:wieder  || und wieder  || in auf zu
+de|und |T:wieder  || learned || 0 0 []
+de|und |T:wider  || T:und  || und  || die der das
+de|und |T:wider  || T:wider  || und wider  || erwarten die den
+de|und |T:wider  || learned || 0 0 []
+de|und |T:dsa  || T:und  || und  || die der das
+de|und |T:dsa  || T:dsa  || und das  || ist gebiet unternehmen
+de|und |T:dsa  || learned || 0 0 []
+de|und |T:wiedr  || T:und  || und  || die der das
+de|und |T:wiedr  || T:wiedr  || und wiedr  || die und in
+de|und |T:wiedr  || learned || 0 0 []
+de|und |T:das || T:und  || und  || die der das
+de|und |T:das || T:das || und das || das dass dasselbe
+de|und |T:das || learned || 0 0 []
+de|und |T:das < || T:und  || und  || die der das
+de|und |T:das < || T:das < || und das || das dass dasselbe
+de|und |T:das < || learned || 0 0 []
+de|und |T:Das  || T:und  || und  || die der das
+de|und |T:Das  || T:Das  || und Das  || ist gebiet unternehmen
+de|und |T:Das  || learned || 0 0 []
+de|und |S:das,dass,was || T:und  || und  || die der das
+de|und |S:das,dass,was || S:das,dass,was || und das  || das dass was
+de|und |S:das,dass,was || learned || 0 0 []
+de|und |S:dass,das,dazu || T:und  || und  || die der das
+de|und |S:dass,das,dazu || S:dass,das,dazu || und dass  || dass das dazu
+de|und |S:dass,das,dazu || learned || 0 0 []
+de|und |S:denn,den,dem || T:und  || und  || die der das
+de|und |S:denn,den,dem || S:denn,den,dem || und denn  || denn den dem
+de|und |S:denn,den,dem || learned || 0 0 []
+de|und |S:den,denn,dem || T:und  || und  || die der das
+de|und |S:den,denn,dem || S:den,denn,dem || und den  || den denn dem
+de|und |S:den,denn,dem || learned || 0 0 []
+de|und |S:wenn,wen,wem || T:und  || und  || die der das
+de|und |S:wenn,wen,wem || S:wenn,wen,wem || und wenn  || wenn wen wem
+de|und |S:wenn,wen,wem || learned || 0 0 []
+de|und |S:wen,wenn,wem || T:und  || und  || die der das
+de|und |S:wen,wenn,wem || S:wen,wenn,wem || und wen  || wen wenn wem
+de|und |S:wen,wenn,wem || learned || 0 0 []
+de|und |S:seid,seit,sei || T:und  || und  || die der das
+de|und |S:seid,seit,sei || S:seid,seit,sei || und seid  || seid seit sei
+de|und |S:seid,seit,sei || learned || 0 0 []
+de|und |S:wider,wieder,weder || T:und  || und  || die der das
+de|und |S:wider,wieder,weder || S:wider,wieder,weder || und wider  || wider wieder weder
+de|und |S:wider,wieder,weder || learned || 0 0 []
+de|es ist |T:das  || T:es ist  || es ist  || die der ein
+de|es ist |T:das  || T:das  || es ist das  || ist gebiet unternehmen
+de|es ist |T:das  || learned || 0 0 []
+de|es ist |T:dass  || T:es ist  || es ist  || die der ein
+de|es ist |T:dass  || T:dass  || es ist dass  || die wir sie
+de|es ist |T:dass  || learned || 0 0 []
+de|es ist |T:den  || T:es ist  || es ist  || die der ein
+de|es ist |T:den  || T:den  || es ist den  || folgenden namen ersten
+de|es ist |T:den  || learned || 0 0 []
+de|es ist |T:denn  || T:es ist  || es ist  || die der ein
+de|es ist |T:denn  || T:denn  || es ist denn  || die das je
+de|es ist |T:denn  || learned || 0 0 []
+de|es ist |T:wen  || T:es ist  || es ist  || die der ein
+de|es ist |T:wen  || T:wen  || es ist wen  || die interessiert sie
+de|es ist |T:wen  || learned || 0 0 []
+de|es ist |T:wenn  || T:es ist  || es ist  || die der ein
+de|es ist |T:wenn  || T:wenn  || es ist wenn  || sie wir die
+de|es ist |T:wenn  || learned || 0 0 []
+de|es ist |T:seid  || T:es ist  || es ist  || die der ein
+de|es ist |T:seid  || T:seid  || es ist seid  || ihr doch alle
+de|es ist |T:seid  || learned || 0 0 []
+de|es ist |T:seit  || T:es ist  || es ist  || die der ein
+de|es ist |T:seit  || T:seit  || es ist seit  || der dem jahren
+de|es ist |T:seit  || learned || 0 0 []
+de|es ist |T:wieder  || T:es ist  || es ist  || die der ein
+de|es ist |T:wieder  || T:wieder  || es ist wieder  || in auf zu
+de|es ist |T:wieder  || learned || 0 0 []
+de|es ist |T:wider  || T:es ist  || es ist  || die der ein
+de|es ist |T:wider  || T:wider  || es ist wider  || erwarten die den
+de|es ist |T:wider  || learned || 0 0 []
+de|es ist |T:dsa  || T:es ist  || es ist  || die der ein
+de|es ist |T:dsa  || T:dsa  || es ist das  || ist gebiet unternehmen
+de|es ist |T:dsa  || learned || 0 0 []
+de|es ist |T:wiedr  || T:es ist  || es ist  || die der ein
+de|es ist |T:wiedr  || T:wiedr  || es ist wiedr  || die und in
+de|es ist |T:wiedr  || learned || 0 0 []
+de|es ist |T:das || T:es ist  || es ist  || die der ein
+de|es ist |T:das || T:das || es ist das || das dass dasselbe
+de|es ist |T:das || learned || 0 0 []
+de|es ist |T:das < || T:es ist  || es ist  || die der ein
+de|es ist |T:das < || T:das < || es ist das || das dass dasselbe
+de|es ist |T:das < || learned || 0 0 []
+de|es ist |T:Das  || T:es ist  || es ist  || die der ein
+de|es ist |T:Das  || T:Das  || es ist Das  || ist gebiet unternehmen
+de|es ist |T:Das  || learned || 0 0 []
+de|es ist |S:das,dass,was || T:es ist  || es ist  || die der ein
+de|es ist |S:das,dass,was || S:das,dass,was || es ist das  || das dass was
+de|es ist |S:das,dass,was || learned || 0 0 []
+de|es ist |S:dass,das,dazu || T:es ist  || es ist  || die der ein
+de|es ist |S:dass,das,dazu || S:dass,das,dazu || es ist dass  || dass das dazu
+de|es ist |S:dass,das,dazu || learned || 0 0 []
+de|es ist |S:denn,den,dem || T:es ist  || es ist  || die der ein
+de|es ist |S:denn,den,dem || S:denn,den,dem || es ist denn  || denn den dem
+de|es ist |S:denn,den,dem || learned || 0 0 []
+de|es ist |S:den,denn,dem || T:es ist  || es ist  || die der ein
+de|es ist |S:den,denn,dem || S:den,denn,dem || es ist den  || den denn dem
+de|es ist |S:den,denn,dem || learned || 0 0 []
+de|es ist |S:wenn,wen,wem || T:es ist  || es ist  || die der ein
+de|es ist |S:wenn,wen,wem || S:wenn,wen,wem || es ist wenn  || wenn wen wem
+de|es ist |S:wenn,wen,wem || learned || 0 0 []
+de|es ist |S:wen,wenn,wem || T:es ist  || es ist  || die der ein
+de|es ist |S:wen,wenn,wem || S:wen,wenn,wem || es ist wen  || wen wenn wem
+de|es ist |S:wen,wenn,wem || learned || 0 0 []
+de|es ist |S:seid,seit,sei || T:es ist  || es ist  || die der ein
+de|es ist |S:seid,seit,sei || S:seid,seit,sei || es ist seid  || seid seit sei
+de|es ist |S:seid,seit,sei || learned || 0 0 []
+de|es ist |S:wider,wieder,weder || T:es ist  || es ist  || die der ein
+de|es ist |S:wider,wieder,weder || S:wider,wieder,weder || es ist wider  || wider wieder weder
+de|es ist |S:wider,wieder,weder || learned || 0 0 []
+de|mit |T:das  || T:mit  || mit  || dem der einem
+de|mit |T:das  || T:das  || mit das  || ist gebiet unternehmen
+de|mit |T:das  || learned || 0 0 []
+de|mit |T:dass  || T:mit  || mit  || dem der einem
+de|mit |T:dass  || T:dass  || mit dass  || die wir sie
+de|mit |T:dass  || learned || 0 0 []
+de|mit |T:den  || T:mit  || mit  || dem der einem
+de|mit |T:den  || T:den  || mit den  || folgenden namen ersten
+de|mit |T:den  || learned || 0 0 []
+de|mit |T:denn  || T:mit  || mit  || dem der einem
+de|mit |T:denn  || T:denn  || mit denn  || die das je
+de|mit |T:denn  || learned || 0 0 []
+de|mit |T:wen  || T:mit  || mit  || dem der einem
+de|mit |T:wen  || T:wen  || mit wen  || die interessiert sie
+de|mit |T:wen  || learned || 0 0 []
+de|mit |T:wenn  || T:mit  || mit  || dem der einem
+de|mit |T:wenn  || T:wenn  || mit wenn  || sie wir die
+de|mit |T:wenn  || learned || 0 0 []
+de|mit |T:seid  || T:mit  || mit  || dem der einem
+de|mit |T:seid  || T:seid  || mit seid  || ihr doch alle
+de|mit |T:seid  || learned || 0 0 []
+de|mit |T:seit  || T:mit  || mit  || dem der einem
+de|mit |T:seit  || T:seit  || mit seit  || der dem jahren
+de|mit |T:seit  || learned || 0 0 []
+de|mit |T:wieder  || T:mit  || mit  || dem der einem
+de|mit |T:wieder  || T:wieder  || mit wieder  || in auf zu
+de|mit |T:wieder  || learned || 0 0 []
+de|mit |T:wider  || T:mit  || mit  || dem der einem
+de|mit |T:wider  || T:wider  || mit wider  || erwarten die den
+de|mit |T:wider  || learned || 0 0 []
+de|mit |T:dsa  || T:mit  || mit  || dem der einem
+de|mit |T:dsa  || T:dsa  || mit das  || ist gebiet unternehmen
+de|mit |T:dsa  || learned || 0 0 []
+de|mit |T:wiedr  || T:mit  || mit  || dem der einem
+de|mit |T:wiedr  || T:wiedr  || mit wiedr  || die und in
+de|mit |T:wiedr  || learned || 0 0 []
+de|mit |T:das || T:mit  || mit  || dem der einem
+de|mit |T:das || T:das || mit das || das dass dasselbe
+de|mit |T:das || learned || 0 0 []
+de|mit |T:das < || T:mit  || mit  || dem der einem
+de|mit |T:das < || T:das < || mit das || das dass dasselbe
+de|mit |T:das < || learned || 0 0 []
+de|mit |T:Das  || T:mit  || mit  || dem der einem
+de|mit |T:Das  || T:Das  || mit Das  || ist gebiet unternehmen
+de|mit |T:Das  || learned || 0 0 []
+de|mit |S:das,dass,was || T:mit  || mit  || dem der einem
+de|mit |S:das,dass,was || S:das,dass,was || mit das  || das dass was
+de|mit |S:das,dass,was || learned || 0 0 []
+de|mit |S:dass,das,dazu || T:mit  || mit  || dem der einem
+de|mit |S:dass,das,dazu || S:dass,das,dazu || mit dass  || dass das dazu
+de|mit |S:dass,das,dazu || learned || 0 0 []
+de|mit |S:denn,den,dem || T:mit  || mit  || dem der einem
+de|mit |S:denn,den,dem || S:denn,den,dem || mit denn  || denn den dem
+de|mit |S:denn,den,dem || learned || 0 0 []
+de|mit |S:den,denn,dem || T:mit  || mit  || dem der einem
+de|mit |S:den,denn,dem || S:den,denn,dem || mit den  || den denn dem
+de|mit |S:den,denn,dem || learned || 0 0 []
+de|mit |S:wenn,wen,wem || T:mit  || mit  || dem der einem
+de|mit |S:wenn,wen,wem || S:wenn,wen,wem || mit wenn  || wenn wen wem
+de|mit |S:wenn,wen,wem || learned || 0 0 []
+de|mit |S:wen,wenn,wem || T:mit  || mit  || dem der einem
+de|mit |S:wen,wenn,wem || S:wen,wenn,wem || mit wen  || wen wenn wem
+de|mit |S:wen,wenn,wem || learned || 0 0 []
+de|mit |S:seid,seit,sei || T:mit  || mit  || dem der einem
+de|mit |S:seid,seit,sei || S:seid,seit,sei || mit seid  || seid seit sei
+de|mit |S:seid,seit,sei || learned || 0 0 []
+de|mit |S:wider,wieder,weder || T:mit  || mit  || dem der einem
+de|mit |S:wider,wieder,weder || S:wider,wieder,weder || mit wider  || wider wieder weder
+de|mit |S:wider,wieder,weder || learned || 0 0 []
+de|seit |T:das  || T:seit  || seit  || der dem jahren
+de|seit |T:das  || T:das  || seit das  || ist gebiet unternehmen
+de|seit |T:das  || learned || 0 0 []
+de|seit |T:dass  || T:seit  || seit  || der dem jahren
+de|seit |T:dass  || T:dass  || seit dass  || die wir sie
+de|seit |T:dass  || learned || 0 0 []
+de|seit |T:den  || T:seit  || seit  || der dem jahren
+de|seit |T:den  || T:den  || seit den  || folgenden namen ersten
+de|seit |T:den  || learned || 0 0 []
+de|seit |T:denn  || T:seit  || seit  || der dem jahren
+de|seit |T:denn  || T:denn  || seit denn  || die das je
+de|seit |T:denn  || learned || 0 0 []
+de|seit |T:wen  || T:seit  || seit  || der dem jahren
+de|seit |T:wen  || T:wen  || seit wen  || die interessiert sie
+de|seit |T:wen  || learned || 0 0 []
+de|seit |T:wenn  || T:seit  || seit  || der dem jahren
+de|seit |T:wenn  || T:wenn  || seit wenn  || sie wir die
+de|seit |T:wenn  || learned || 0 0 []
+de|seit |T:seid  || T:seit  || seit  || der dem jahren
+de|seit |T:seid  || T:seid  || seit seid  || ihr doch alle
+de|seit |T:seid  || learned || 0 0 []
+de|seit |T:seit  || T:seit  || seit  || der dem jahren
+de|seit |T:seit  || T:seit  || seit seit  || der dem jahren
+de|seit |T:seit  || learned || 0 0 []
+de|seit |T:wieder  || T:seit  || seit  || der dem jahren
+de|seit |T:wieder  || T:wieder  || seit wieder  || in auf zu
+de|seit |T:wieder  || learned || 0 0 []
+de|seit |T:wider  || T:seit  || seit  || der dem jahren
+de|seit |T:wider  || T:wider  || seit wider  || erwarten die den
+de|seit |T:wider  || learned || 0 0 []
+de|seit |T:dsa  || T:seit  || seit  || der dem jahren
+de|seit |T:dsa  || T:dsa  || seit das  || ist gebiet unternehmen
+de|seit |T:dsa  || learned || 0 0 []
+de|seit |T:wiedr  || T:seit  || seit  || der dem jahren
+de|seit |T:wiedr  || T:wiedr  || seit wiedr  || die und in
+de|seit |T:wiedr  || learned || 0 0 []
+de|seit |T:das || T:seit  || seit  || der dem jahren
+de|seit |T:das || T:das || seit das || das dass dasselbe
+de|seit |T:das || learned || 0 0 []
+de|seit |T:das < || T:seit  || seit  || der dem jahren
+de|seit |T:das < || T:das < || seit das || das dass dasselbe
+de|seit |T:das < || learned || 0 0 []
+de|seit |T:Das  || T:seit  || seit  || der dem jahren
+de|seit |T:Das  || T:Das  || seit Das  || ist gebiet unternehmen
+de|seit |T:Das  || learned || 0 0 []
+de|seit |S:das,dass,was || T:seit  || seit  || der dem jahren
+de|seit |S:das,dass,was || S:das,dass,was || seit das  || das dass was
+de|seit |S:das,dass,was || learned || 0 0 []
+de|seit |S:dass,das,dazu || T:seit  || seit  || der dem jahren
+de|seit |S:dass,das,dazu || S:dass,das,dazu || seit dass  || dass das dazu
+de|seit |S:dass,das,dazu || learned || 0 0 []
+de|seit |S:denn,den,dem || T:seit  || seit  || der dem jahren
+de|seit |S:denn,den,dem || S:denn,den,dem || seit denn  || denn den dem
+de|seit |S:denn,den,dem || learned || 0 0 []
+de|seit |S:den,denn,dem || T:seit  || seit  || der dem jahren
+de|seit |S:den,denn,dem || S:den,denn,dem || seit den  || den denn dem
+de|seit |S:den,denn,dem || learned || 0 0 []
+de|seit |S:wenn,wen,wem || T:seit  || seit  || der dem jahren
+de|seit |S:wenn,wen,wem || S:wenn,wen,wem || seit wenn  || wenn wen wem
+de|seit |S:wenn,wen,wem || learned || 0 0 []
+de|seit |S:wen,wenn,wem || T:seit  || seit  || der dem jahren
+de|seit |S:wen,wenn,wem || S:wen,wenn,wem || seit wen  || wen wenn wem
+de|seit |S:wen,wenn,wem || learned || 0 0 []
+de|seit |S:seid,seit,sei || T:seit  || seit  || der dem jahren
+de|seit |S:seid,seit,sei || S:seid,seit,sei || seit seid  || seid seit sei
+de|seit |S:seid,seit,sei || learned || 0 0 []
+de|seit |S:wider,wieder,weder || T:seit  || seit  || der dem jahren
+de|seit |S:wider,wieder,weder || S:wider,wieder,weder || seit wider  || wider wieder weder
+de|seit |S:wider,wieder,weder || learned || 0 0 []
+de|Kommst du mit |T:das  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:das  || T:das  || Kommst du mit das  || ist gebiet unternehmen
+de|Kommst du mit |T:das  || learned || 0 0 []
+de|Kommst du mit |T:dass  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:dass  || T:dass  || Kommst du mit dass  || die wir sie
+de|Kommst du mit |T:dass  || learned || 0 0 []
+de|Kommst du mit |T:den  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:den  || T:den  || Kommst du mit den  || folgenden namen ersten
+de|Kommst du mit |T:den  || learned || 0 0 []
+de|Kommst du mit |T:denn  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:denn  || T:denn  || Kommst du mit denn  || die das je
+de|Kommst du mit |T:denn  || learned || 0 0 []
+de|Kommst du mit |T:wen  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:wen  || T:wen  || Kommst du mit wen  || die interessiert sie
+de|Kommst du mit |T:wen  || learned || 0 0 []
+de|Kommst du mit |T:wenn  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:wenn  || T:wenn  || Kommst du mit wenn  || sie wir die
+de|Kommst du mit |T:wenn  || learned || 0 0 []
+de|Kommst du mit |T:seid  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:seid  || T:seid  || Kommst du mit seid  || ihr doch alle
+de|Kommst du mit |T:seid  || learned || 0 0 []
+de|Kommst du mit |T:seit  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:seit  || T:seit  || Kommst du mit seit  || der dem jahren
+de|Kommst du mit |T:seit  || learned || 0 0 []
+de|Kommst du mit |T:wieder  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:wieder  || T:wieder  || Kommst du mit wieder  || in auf zu
+de|Kommst du mit |T:wieder  || learned || 0 0 []
+de|Kommst du mit |T:wider  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:wider  || T:wider  || Kommst du mit wider  || erwarten die den
+de|Kommst du mit |T:wider  || learned || 0 0 []
+de|Kommst du mit |T:dsa  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:dsa  || T:dsa  || Kommst du mit das  || ist gebiet unternehmen
+de|Kommst du mit |T:dsa  || learned || 0 0 []
+de|Kommst du mit |T:wiedr  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:wiedr  || T:wiedr  || Kommst du mit wiedr  || die und in
+de|Kommst du mit |T:wiedr  || learned || 0 0 []
+de|Kommst du mit |T:das || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:das || T:das || Kommst du mit das || das dass dasselbe
+de|Kommst du mit |T:das || learned || 0 0 []
+de|Kommst du mit |T:das < || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:das < || T:das < || Kommst du mit das || das dass dasselbe
+de|Kommst du mit |T:das < || learned || 0 0 []
+de|Kommst du mit |T:Das  || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |T:Das  || T:Das  || Kommst du mit Das  || ist gebiet unternehmen
+de|Kommst du mit |T:Das  || learned || 0 0 []
+de|Kommst du mit |S:das,dass,was || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |S:das,dass,was || S:das,dass,was || Kommst du mit das  || das dass was
+de|Kommst du mit |S:das,dass,was || learned || 0 0 []
+de|Kommst du mit |S:dass,das,dazu || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |S:dass,das,dazu || S:dass,das,dazu || Kommst du mit dass  || dass das dazu
+de|Kommst du mit |S:dass,das,dazu || learned || 0 0 []
+de|Kommst du mit |S:denn,den,dem || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |S:denn,den,dem || S:denn,den,dem || Kommst du mit denn  || denn den dem
+de|Kommst du mit |S:denn,den,dem || learned || 0 0 []
+de|Kommst du mit |S:den,denn,dem || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |S:den,denn,dem || S:den,denn,dem || Kommst du mit den  || den denn dem
+de|Kommst du mit |S:den,denn,dem || learned || 0 0 []
+de|Kommst du mit |S:wenn,wen,wem || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |S:wenn,wen,wem || S:wenn,wen,wem || Kommst du mit wenn  || wenn wen wem
+de|Kommst du mit |S:wenn,wen,wem || learned || 0 0 []
+de|Kommst du mit |S:wen,wenn,wem || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |S:wen,wenn,wem || S:wen,wenn,wem || Kommst du mit wen  || wen wenn wem
+de|Kommst du mit |S:wen,wenn,wem || learned || 0 0 []
+de|Kommst du mit |S:seid,seit,sei || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |S:seid,seit,sei || S:seid,seit,sei || Kommst du mit seid  || seid seit sei
+de|Kommst du mit |S:seid,seit,sei || learned || 0 0 []
+de|Kommst du mit |S:wider,wieder,weder || T:Kommst du mit  || Kommst du mit  || dem der einem
+de|Kommst du mit |S:wider,wieder,weder || S:wider,wieder,weder || Kommst du mit wider  || wider wieder weder
+de|Kommst du mit |S:wider,wieder,weder || learned || 0 0 []
+fr||T:a  || T:a  || a  || été pas également
+fr||T:a  || learned || 0 0 []
+fr||T:à  || T:à  || à  || la son cette
+fr||T:à  || learned || 0 0 []
+fr||T:A  || T:A  || A  || été pas également
+fr||T:A  || learned || 0 0 []
+fr||T:son  || T:son  || son  || nom père frère
+fr||T:son  || learned || 0 0 []
+fr||T:sont  || T:sont  || sont  || des les pas
+fr||T:sont  || learned || 0 0 []
+fr||T:on  || T:on  || on  || peut y ne
+fr||T:on  || learned || 0 0 []
+fr||T:ont  || T:ont  || ont  || été pas également
+fr||T:ont  || learned || 0 0 []
+fr||T:et  || T:et  || et  || de le la
+fr||T:et  || learned || 0 0 []
+fr||T:est  || T:est  || est  || un le une
+fr||T:est  || learned || 0 0 []
+fr||T:ce  || T:ce  || ce  || dernier qui sont
+fr||T:ce  || learned || 0 0 []
+fr||T:se  || T:se  || se  || trouve rencontre situe
+fr||T:se  || learned || 0 0 []
+fr||T:la  || T:la  || la  || ville commune première
+fr||T:la  || learned || 0 0 []
+fr||T:là  || T:là  || là  || il que bas
+fr||T:là  || learned || 0 0 []
+fr||T:quelle  || T:quelle  || quelle  || est que heure
+fr||T:quelle  || learned || 0 0 []
+fr||T:qu'elle  || T:qu'elle  || qu'elle  || est a se
+fr||T:qu'elle  || learned || 0 0 []
+fr||T:peu  || T:peu  || peu  || de après à
+fr||T:peu  || learned || 0 0 []
+fr||T:peut  || T:peut  || peut  || être aussi également
+fr||T:peut  || learned || 0 0 []
+fr||T:ma  || T:ma  || ma  || fille vie mère
+fr||T:ma  || learned || 0 0 []
+fr||T:m'a  || T:m'a  || m'a  || été pas également
+fr||T:m'a  || learned || 0 0 []
+fr||T:ta  || T:ta  || ta  || sœur mère main
+fr||T:ta  || learned || 0 0 []
+fr||T:t'a  || T:t'a  || t'a  || été pas également
+fr||T:t'a  || learned || 0 0 []
+fr||T:snt  || T:snt  || snt  || de la à
+fr||T:snt  || learned || 0 0 []
+fr||T:peu || T:peu || peu || peu peut peux
+fr||T:peu || learned || 0 0 []
+fr||T:son < || T:son < || son || son sont sons
+fr||T:son < || learned || 0 0 []
+fr||S:la,là,le || S:la,là,le || la  || la là le
+fr||S:la,là,le || learned || 0 0 []
+fr||S:là,la,le || S:là,la,le || là  || là la le
+fr||S:là,la,le || learned || 0 0 []
+fr||S:ma,m'a,me || S:ma,m'a,me || ma  || ma m'a me
+fr||S:ma,m'a,me || learned || 0 0 []
+fr||S:m'a,ma,me || S:m'a,ma,me || m'a  || m'a ma me
+fr||S:m'a,ma,me || learned || 0 0 []
+fr||S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || quelle  || quelle qu'elle quelles
+fr||S:quelle,qu'elle,quelles || learned || 0 0 []
+fr||S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || qu'elle  || qu'elle quelle quelles
+fr||S:qu'elle,quelle,quelles || learned || 0 0 []
+fr||S:ta,t'a,te || S:ta,t'a,te || ta  || ta t'a te
+fr||S:ta,t'a,te || learned || 0 0 []
+fr||S:son,sont,soit || S:son,sont,soit || son  || son sont soit
+fr||S:son,sont,soit || learned || 0 0 []
+fr||S:sont,son,font || S:sont,son,font || sont  || sont son font
+fr||S:sont,son,font || learned || 0 0 []
+fr||S:peu,peut,peur || S:peu,peut,peur || peu  || peu peut peur
+fr||S:peu,peut,peur || learned || 0 0 []
+fr|il |T:a  || T:il  || il  || est a y
+fr|il |T:a  || T:a  || il a  || été pas également
+fr|il |T:a  || learned || 0 0 []
+fr|il |T:à  || T:il  || il  || est a y
+fr|il |T:à  || T:à  || il à  || la son cette
+fr|il |T:à  || learned || 0 0 []
+fr|il |T:A  || T:il  || il  || est a y
+fr|il |T:A  || T:A  || il A  || été pas également
+fr|il |T:A  || learned || 0 0 []
+fr|il |T:son  || T:il  || il  || est a y
+fr|il |T:son  || T:son  || il son  || nom père frère
+fr|il |T:son  || learned || 0 0 []
+fr|il |T:sont  || T:il  || il  || est a y
+fr|il |T:sont  || T:sont  || il sont  || des les pas
+fr|il |T:sont  || learned || 0 0 []
+fr|il |T:on  || T:il  || il  || est a y
+fr|il |T:on  || T:on  || il on  || peut y ne
+fr|il |T:on  || learned || 0 0 []
+fr|il |T:ont  || T:il  || il  || est a y
+fr|il |T:ont  || T:ont  || il ont  || été pas également
+fr|il |T:ont  || learned || 0 0 []
+fr|il |T:et  || T:il  || il  || est a y
+fr|il |T:et  || T:et  || il et  || de le la
+fr|il |T:et  || learned || 0 0 []
+fr|il |T:est  || T:il  || il  || est a y
+fr|il |T:est  || T:est  || il est  || un le une
+fr|il |T:est  || learned || 0 0 []
+fr|il |T:ce  || T:il  || il  || est a y
+fr|il |T:ce  || T:ce  || il ce  || dernier qui sont
+fr|il |T:ce  || learned || 0 0 []
+fr|il |T:se  || T:il  || il  || est a y
+fr|il |T:se  || T:se  || il se  || trouve rencontre situe
+fr|il |T:se  || learned || 0 0 []
+fr|il |T:la  || T:il  || il  || est a y
+fr|il |T:la  || T:la  || il la  || ville commune première
+fr|il |T:la  || learned || 0 0 []
+fr|il |T:là  || T:il  || il  || est a y
+fr|il |T:là  || T:là  || il là  || il que bas
+fr|il |T:là  || learned || 0 0 []
+fr|il |T:quelle  || T:il  || il  || est a y
+fr|il |T:quelle  || T:quelle  || il quelle  || est que heure
+fr|il |T:quelle  || learned || 0 0 []
+fr|il |T:qu'elle  || T:il  || il  || est a y
+fr|il |T:qu'elle  || T:qu'elle  || il qu'elle  || est a se
+fr|il |T:qu'elle  || learned || 0 0 []
+fr|il |T:peu  || T:il  || il  || est a y
+fr|il |T:peu  || T:peu  || il peu  || de après à
+fr|il |T:peu  || learned || 0 0 []
+fr|il |T:peut  || T:il  || il  || est a y
+fr|il |T:peut  || T:peut  || il peut  || être aussi également
+fr|il |T:peut  || learned || 0 0 []
+fr|il |T:ma  || T:il  || il  || est a y
+fr|il |T:ma  || T:ma  || il ma  || fille vie mère
+fr|il |T:ma  || learned || 0 0 []
+fr|il |T:m'a  || T:il  || il  || est a y
+fr|il |T:m'a  || T:m'a  || il m'a  || été pas également
+fr|il |T:m'a  || learned || 0 0 []
+fr|il |T:ta  || T:il  || il  || est a y
+fr|il |T:ta  || T:ta  || il ta  || sœur mère main
+fr|il |T:ta  || learned || 0 0 []
+fr|il |T:t'a  || T:il  || il  || est a y
+fr|il |T:t'a  || T:t'a  || il t'a  || été pas également
+fr|il |T:t'a  || learned || 0 0 []
+fr|il |T:snt  || T:il  || il  || est a y
+fr|il |T:snt  || T:snt  || il snt  || de la à
+fr|il |T:snt  || learned || 0 0 []
+fr|il |T:peu || T:il  || il  || est a y
+fr|il |T:peu || T:peu || il peu || peu peut peux
+fr|il |T:peu || learned || 0 0 []
+fr|il |T:son < || T:il  || il  || est a y
+fr|il |T:son < || T:son < || il son || son sont sons
+fr|il |T:son < || learned || 0 0 []
+fr|il |S:la,là,le || T:il  || il  || est a y
+fr|il |S:la,là,le || S:la,là,le || il la  || la là le
+fr|il |S:la,là,le || learned || 0 0 []
+fr|il |S:là,la,le || T:il  || il  || est a y
+fr|il |S:là,la,le || S:là,la,le || il là  || là la le
+fr|il |S:là,la,le || learned || 0 0 []
+fr|il |S:ma,m'a,me || T:il  || il  || est a y
+fr|il |S:ma,m'a,me || S:ma,m'a,me || il ma  || ma m'a me
+fr|il |S:ma,m'a,me || learned || 0 0 []
+fr|il |S:m'a,ma,me || T:il  || il  || est a y
+fr|il |S:m'a,ma,me || S:m'a,ma,me || il m'a  || m'a ma me
+fr|il |S:m'a,ma,me || learned || 0 0 []
+fr|il |S:quelle,qu'elle,quelles || T:il  || il  || est a y
+fr|il |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || il quelle  || quelle qu'elle quelles
+fr|il |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|il |S:qu'elle,quelle,quelles || T:il  || il  || est a y
+fr|il |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || il qu'elle  || qu'elle quelle quelles
+fr|il |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|il |S:ta,t'a,te || T:il  || il  || est a y
+fr|il |S:ta,t'a,te || S:ta,t'a,te || il ta  || ta t'a te
+fr|il |S:ta,t'a,te || learned || 0 0 []
+fr|il |S:son,sont,soit || T:il  || il  || est a y
+fr|il |S:son,sont,soit || S:son,sont,soit || il son  || son sont soit
+fr|il |S:son,sont,soit || learned || 0 0 []
+fr|il |S:sont,son,font || T:il  || il  || est a y
+fr|il |S:sont,son,font || S:sont,son,font || il sont  || sont son font
+fr|il |S:sont,son,font || learned || 0 0 []
+fr|il |S:peu,peut,peur || T:il  || il  || est a y
+fr|il |S:peu,peut,peur || S:peu,peut,peur || il peu  || peu peut peur
+fr|il |S:peu,peut,peur || learned || 0 0 []
+fr|on |T:a  || T:on  || on  || peut y ne
+fr|on |T:a  || T:a  || on a  || été pas également
+fr|on |T:a  || learned || 0 0 []
+fr|on |T:à  || T:on  || on  || peut y ne
+fr|on |T:à  || T:à  || on à  || la son cette
+fr|on |T:à  || learned || 0 0 []
+fr|on |T:A  || T:on  || on  || peut y ne
+fr|on |T:A  || T:A  || on A  || été pas également
+fr|on |T:A  || learned || 0 0 []
+fr|on |T:son  || T:on  || on  || peut y ne
+fr|on |T:son  || T:son  || on son  || nom père frère
+fr|on |T:son  || learned || 0 0 []
+fr|on |T:sont  || T:on  || on  || peut y ne
+fr|on |T:sont  || T:sont  || on sont  || des les pas
+fr|on |T:sont  || learned || 0 0 []
+fr|on |T:on  || T:on  || on  || peut y ne
+fr|on |T:on  || T:on  || on on  || peut y ne
+fr|on |T:on  || learned || 0 0 []
+fr|on |T:ont  || T:on  || on  || peut y ne
+fr|on |T:ont  || T:ont  || on ont  || été pas également
+fr|on |T:ont  || learned || 0 0 []
+fr|on |T:et  || T:on  || on  || peut y ne
+fr|on |T:et  || T:et  || on et  || de le la
+fr|on |T:et  || learned || 0 0 []
+fr|on |T:est  || T:on  || on  || peut y ne
+fr|on |T:est  || T:est  || on est  || un le une
+fr|on |T:est  || learned || 0 0 []
+fr|on |T:ce  || T:on  || on  || peut y ne
+fr|on |T:ce  || T:ce  || on ce  || dernier qui sont
+fr|on |T:ce  || learned || 0 0 []
+fr|on |T:se  || T:on  || on  || peut y ne
+fr|on |T:se  || T:se  || on se  || trouve rencontre situe
+fr|on |T:se  || learned || 0 0 []
+fr|on |T:la  || T:on  || on  || peut y ne
+fr|on |T:la  || T:la  || on la  || ville commune première
+fr|on |T:la  || learned || 0 0 []
+fr|on |T:là  || T:on  || on  || peut y ne
+fr|on |T:là  || T:là  || on là  || il que bas
+fr|on |T:là  || learned || 0 0 []
+fr|on |T:quelle  || T:on  || on  || peut y ne
+fr|on |T:quelle  || T:quelle  || on quelle  || est que heure
+fr|on |T:quelle  || learned || 0 0 []
+fr|on |T:qu'elle  || T:on  || on  || peut y ne
+fr|on |T:qu'elle  || T:qu'elle  || on qu'elle  || est a se
+fr|on |T:qu'elle  || learned || 0 0 []
+fr|on |T:peu  || T:on  || on  || peut y ne
+fr|on |T:peu  || T:peu  || on peu  || de après à
+fr|on |T:peu  || learned || 0 0 []
+fr|on |T:peut  || T:on  || on  || peut y ne
+fr|on |T:peut  || T:peut  || on peut  || être aussi également
+fr|on |T:peut  || learned || 0 0 []
+fr|on |T:ma  || T:on  || on  || peut y ne
+fr|on |T:ma  || T:ma  || on ma  || fille vie mère
+fr|on |T:ma  || learned || 0 0 []
+fr|on |T:m'a  || T:on  || on  || peut y ne
+fr|on |T:m'a  || T:m'a  || on m'a  || été pas également
+fr|on |T:m'a  || learned || 0 0 []
+fr|on |T:ta  || T:on  || on  || peut y ne
+fr|on |T:ta  || T:ta  || on ta  || sœur mère main
+fr|on |T:ta  || learned || 0 0 []
+fr|on |T:t'a  || T:on  || on  || peut y ne
+fr|on |T:t'a  || T:t'a  || on t'a  || été pas également
+fr|on |T:t'a  || learned || 0 0 []
+fr|on |T:snt  || T:on  || on  || peut y ne
+fr|on |T:snt  || T:snt  || on snt  || de la à
+fr|on |T:snt  || learned || 0 0 []
+fr|on |T:peu || T:on  || on  || peut y ne
+fr|on |T:peu || T:peu || on peu || peu peut peux
+fr|on |T:peu || learned || 0 0 []
+fr|on |T:son < || T:on  || on  || peut y ne
+fr|on |T:son < || T:son < || on son || son sont sons
+fr|on |T:son < || learned || 0 0 []
+fr|on |S:la,là,le || T:on  || on  || peut y ne
+fr|on |S:la,là,le || S:la,là,le || on la  || la là le
+fr|on |S:la,là,le || learned || 0 0 []
+fr|on |S:là,la,le || T:on  || on  || peut y ne
+fr|on |S:là,la,le || S:là,la,le || on là  || là la le
+fr|on |S:là,la,le || learned || 0 0 []
+fr|on |S:ma,m'a,me || T:on  || on  || peut y ne
+fr|on |S:ma,m'a,me || S:ma,m'a,me || on ma  || ma m'a me
+fr|on |S:ma,m'a,me || learned || 0 0 []
+fr|on |S:m'a,ma,me || T:on  || on  || peut y ne
+fr|on |S:m'a,ma,me || S:m'a,ma,me || on m'a  || m'a ma me
+fr|on |S:m'a,ma,me || learned || 0 0 []
+fr|on |S:quelle,qu'elle,quelles || T:on  || on  || peut y ne
+fr|on |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || on quelle  || quelle qu'elle quelles
+fr|on |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|on |S:qu'elle,quelle,quelles || T:on  || on  || peut y ne
+fr|on |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || on qu'elle  || qu'elle quelle quelles
+fr|on |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|on |S:ta,t'a,te || T:on  || on  || peut y ne
+fr|on |S:ta,t'a,te || S:ta,t'a,te || on ta  || ta t'a te
+fr|on |S:ta,t'a,te || learned || 0 0 []
+fr|on |S:son,sont,soit || T:on  || on  || peut y ne
+fr|on |S:son,sont,soit || S:son,sont,soit || on son  || son sont soit
+fr|on |S:son,sont,soit || learned || 0 0 []
+fr|on |S:sont,son,font || T:on  || on  || peut y ne
+fr|on |S:sont,son,font || S:sont,son,font || on sont  || sont son font
+fr|on |S:sont,son,font || learned || 0 0 []
+fr|on |S:peu,peut,peur || T:on  || on  || peut y ne
+fr|on |S:peu,peut,peur || S:peu,peut,peur || on peu  || peu peut peur
+fr|on |S:peu,peut,peur || learned || 0 0 []
+fr|y |T:a  || T:y  || y  || a est sont
+fr|y |T:a  || T:a  || y a  || été pas également
+fr|y |T:a  || learned || 0 0 []
+fr|y |T:à  || T:y  || y  || a est sont
+fr|y |T:à  || T:à  || y à  || la son cette
+fr|y |T:à  || learned || 0 0 []
+fr|y |T:A  || T:y  || y  || a est sont
+fr|y |T:A  || T:A  || y A  || été pas également
+fr|y |T:A  || learned || 0 0 []
+fr|y |T:son  || T:y  || y  || a est sont
+fr|y |T:son  || T:son  || y son  || nom père frère
+fr|y |T:son  || learned || 0 0 []
+fr|y |T:sont  || T:y  || y  || a est sont
+fr|y |T:sont  || T:sont  || y sont  || des les pas
+fr|y |T:sont  || learned || 0 0 []
+fr|y |T:on  || T:y  || y  || a est sont
+fr|y |T:on  || T:on  || y on  || peut y ne
+fr|y |T:on  || learned || 0 0 []
+fr|y |T:ont  || T:y  || y  || a est sont
+fr|y |T:ont  || T:ont  || y ont  || été pas également
+fr|y |T:ont  || learned || 0 0 []
+fr|y |T:et  || T:y  || y  || a est sont
+fr|y |T:et  || T:et  || y et  || de le la
+fr|y |T:et  || learned || 0 0 []
+fr|y |T:est  || T:y  || y  || a est sont
+fr|y |T:est  || T:est  || y est  || un le une
+fr|y |T:est  || learned || 0 0 []
+fr|y |T:ce  || T:y  || y  || a est sont
+fr|y |T:ce  || T:ce  || y ce  || dernier qui sont
+fr|y |T:ce  || learned || 0 0 []
+fr|y |T:se  || T:y  || y  || a est sont
+fr|y |T:se  || T:se  || y se  || trouve rencontre situe
+fr|y |T:se  || learned || 0 0 []
+fr|y |T:la  || T:y  || y  || a est sont
+fr|y |T:la  || T:la  || y la  || ville commune première
+fr|y |T:la  || learned || 0 0 []
+fr|y |T:là  || T:y  || y  || a est sont
+fr|y |T:là  || T:là  || y là  || il que bas
+fr|y |T:là  || learned || 0 0 []
+fr|y |T:quelle  || T:y  || y  || a est sont
+fr|y |T:quelle  || T:quelle  || y quelle  || est que heure
+fr|y |T:quelle  || learned || 0 0 []
+fr|y |T:qu'elle  || T:y  || y  || a est sont
+fr|y |T:qu'elle  || T:qu'elle  || y qu'elle  || est a se
+fr|y |T:qu'elle  || learned || 0 0 []
+fr|y |T:peu  || T:y  || y  || a est sont
+fr|y |T:peu  || T:peu  || y peu  || de après à
+fr|y |T:peu  || learned || 0 0 []
+fr|y |T:peut  || T:y  || y  || a est sont
+fr|y |T:peut  || T:peut  || y peut  || être aussi également
+fr|y |T:peut  || learned || 0 0 []
+fr|y |T:ma  || T:y  || y  || a est sont
+fr|y |T:ma  || T:ma  || y ma  || fille vie mère
+fr|y |T:ma  || learned || 0 0 []
+fr|y |T:m'a  || T:y  || y  || a est sont
+fr|y |T:m'a  || T:m'a  || y m'a  || été pas également
+fr|y |T:m'a  || learned || 0 0 []
+fr|y |T:ta  || T:y  || y  || a est sont
+fr|y |T:ta  || T:ta  || y ta  || sœur mère main
+fr|y |T:ta  || learned || 0 0 []
+fr|y |T:t'a  || T:y  || y  || a est sont
+fr|y |T:t'a  || T:t'a  || y t'a  || été pas également
+fr|y |T:t'a  || learned || 0 0 []
+fr|y |T:snt  || T:y  || y  || a est sont
+fr|y |T:snt  || T:snt  || y snt  || de la à
+fr|y |T:snt  || learned || 0 0 []
+fr|y |T:peu || T:y  || y  || a est sont
+fr|y |T:peu || T:peu || y peu || peu peut peux
+fr|y |T:peu || learned || 0 0 []
+fr|y |T:son < || T:y  || y  || a est sont
+fr|y |T:son < || T:son < || y son || son sont sons
+fr|y |T:son < || learned || 0 0 []
+fr|y |S:la,là,le || T:y  || y  || a est sont
+fr|y |S:la,là,le || S:la,là,le || y la  || la là le
+fr|y |S:la,là,le || learned || 0 0 []
+fr|y |S:là,la,le || T:y  || y  || a est sont
+fr|y |S:là,la,le || S:là,la,le || y là  || là la le
+fr|y |S:là,la,le || learned || 0 0 []
+fr|y |S:ma,m'a,me || T:y  || y  || a est sont
+fr|y |S:ma,m'a,me || S:ma,m'a,me || y ma  || ma m'a me
+fr|y |S:ma,m'a,me || learned || 0 0 []
+fr|y |S:m'a,ma,me || T:y  || y  || a est sont
+fr|y |S:m'a,ma,me || S:m'a,ma,me || y m'a  || m'a ma me
+fr|y |S:m'a,ma,me || learned || 0 0 []
+fr|y |S:quelle,qu'elle,quelles || T:y  || y  || a est sont
+fr|y |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || y quelle  || quelle qu'elle quelles
+fr|y |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|y |S:qu'elle,quelle,quelles || T:y  || y  || a est sont
+fr|y |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || y qu'elle  || qu'elle quelle quelles
+fr|y |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|y |S:ta,t'a,te || T:y  || y  || a est sont
+fr|y |S:ta,t'a,te || S:ta,t'a,te || y ta  || ta t'a te
+fr|y |S:ta,t'a,te || learned || 0 0 []
+fr|y |S:son,sont,soit || T:y  || y  || a est sont
+fr|y |S:son,sont,soit || S:son,sont,soit || y son  || son sont soit
+fr|y |S:son,sont,soit || learned || 0 0 []
+fr|y |S:sont,son,font || T:y  || y  || a est sont
+fr|y |S:sont,son,font || S:sont,son,font || y sont  || sont son font
+fr|y |S:sont,son,font || learned || 0 0 []
+fr|y |S:peu,peut,peur || T:y  || y  || a est sont
+fr|y |S:peu,peut,peur || S:peu,peut,peur || y peu  || peu peut peur
+fr|y |S:peu,peut,peur || learned || 0 0 []
+fr|quant |T:a  || T:quant  || quant  || à aux au
+fr|quant |T:a  || T:a  || quant a  || été pas également
+fr|quant |T:a  || learned || 0 0 []
+fr|quant |T:à  || T:quant  || quant  || à aux au
+fr|quant |T:à  || T:à  || quant à  || la son cette
+fr|quant |T:à  || learned || 0 0 []
+fr|quant |T:A  || T:quant  || quant  || à aux au
+fr|quant |T:A  || T:A  || quant A  || été pas également
+fr|quant |T:A  || learned || 0 0 []
+fr|quant |T:son  || T:quant  || quant  || à aux au
+fr|quant |T:son  || T:son  || quant son  || nom père frère
+fr|quant |T:son  || learned || 0 0 []
+fr|quant |T:sont  || T:quant  || quant  || à aux au
+fr|quant |T:sont  || T:sont  || quant sont  || des les pas
+fr|quant |T:sont  || learned || 0 0 []
+fr|quant |T:on  || T:quant  || quant  || à aux au
+fr|quant |T:on  || T:on  || quant on  || peut y ne
+fr|quant |T:on  || learned || 0 0 []
+fr|quant |T:ont  || T:quant  || quant  || à aux au
+fr|quant |T:ont  || T:ont  || quant ont  || été pas également
+fr|quant |T:ont  || learned || 0 0 []
+fr|quant |T:et  || T:quant  || quant  || à aux au
+fr|quant |T:et  || T:et  || quant et  || de le la
+fr|quant |T:et  || learned || 0 0 []
+fr|quant |T:est  || T:quant  || quant  || à aux au
+fr|quant |T:est  || T:est  || quant est  || un le une
+fr|quant |T:est  || learned || 0 0 []
+fr|quant |T:ce  || T:quant  || quant  || à aux au
+fr|quant |T:ce  || T:ce  || quant ce  || dernier qui sont
+fr|quant |T:ce  || learned || 0 0 []
+fr|quant |T:se  || T:quant  || quant  || à aux au
+fr|quant |T:se  || T:se  || quant se  || trouve rencontre situe
+fr|quant |T:se  || learned || 0 0 []
+fr|quant |T:la  || T:quant  || quant  || à aux au
+fr|quant |T:la  || T:la  || quant la  || ville commune première
+fr|quant |T:la  || learned || 0 0 []
+fr|quant |T:là  || T:quant  || quant  || à aux au
+fr|quant |T:là  || T:là  || quant là  || il que bas
+fr|quant |T:là  || learned || 0 0 []
+fr|quant |T:quelle  || T:quant  || quant  || à aux au
+fr|quant |T:quelle  || T:quelle  || quant quelle  || est que heure
+fr|quant |T:quelle  || learned || 0 0 []
+fr|quant |T:qu'elle  || T:quant  || quant  || à aux au
+fr|quant |T:qu'elle  || T:qu'elle  || quant qu'elle  || est a se
+fr|quant |T:qu'elle  || learned || 0 0 []
+fr|quant |T:peu  || T:quant  || quant  || à aux au
+fr|quant |T:peu  || T:peu  || quant peu  || de après à
+fr|quant |T:peu  || learned || 0 0 []
+fr|quant |T:peut  || T:quant  || quant  || à aux au
+fr|quant |T:peut  || T:peut  || quant peut  || être aussi également
+fr|quant |T:peut  || learned || 0 0 []
+fr|quant |T:ma  || T:quant  || quant  || à aux au
+fr|quant |T:ma  || T:ma  || quant ma  || fille vie mère
+fr|quant |T:ma  || learned || 0 0 []
+fr|quant |T:m'a  || T:quant  || quant  || à aux au
+fr|quant |T:m'a  || T:m'a  || quant m'a  || été pas également
+fr|quant |T:m'a  || learned || 0 0 []
+fr|quant |T:ta  || T:quant  || quant  || à aux au
+fr|quant |T:ta  || T:ta  || quant ta  || sœur mère main
+fr|quant |T:ta  || learned || 0 0 []
+fr|quant |T:t'a  || T:quant  || quant  || à aux au
+fr|quant |T:t'a  || T:t'a  || quant t'a  || été pas également
+fr|quant |T:t'a  || learned || 0 0 []
+fr|quant |T:snt  || T:quant  || quant  || à aux au
+fr|quant |T:snt  || T:snt  || quant snt  || de la à
+fr|quant |T:snt  || learned || 0 0 []
+fr|quant |T:peu || T:quant  || quant  || à aux au
+fr|quant |T:peu || T:peu || quant peu || peu peut peux
+fr|quant |T:peu || learned || 0 0 []
+fr|quant |T:son < || T:quant  || quant  || à aux au
+fr|quant |T:son < || T:son < || quant son || son sont sons
+fr|quant |T:son < || learned || 0 0 []
+fr|quant |S:la,là,le || T:quant  || quant  || à aux au
+fr|quant |S:la,là,le || S:la,là,le || quant la  || la là le
+fr|quant |S:la,là,le || learned || 0 0 []
+fr|quant |S:là,la,le || T:quant  || quant  || à aux au
+fr|quant |S:là,la,le || S:là,la,le || quant là  || là la le
+fr|quant |S:là,la,le || learned || 0 0 []
+fr|quant |S:ma,m'a,me || T:quant  || quant  || à aux au
+fr|quant |S:ma,m'a,me || S:ma,m'a,me || quant ma  || ma m'a me
+fr|quant |S:ma,m'a,me || learned || 0 0 []
+fr|quant |S:m'a,ma,me || T:quant  || quant  || à aux au
+fr|quant |S:m'a,ma,me || S:m'a,ma,me || quant m'a  || m'a ma me
+fr|quant |S:m'a,ma,me || learned || 0 0 []
+fr|quant |S:quelle,qu'elle,quelles || T:quant  || quant  || à aux au
+fr|quant |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || quant quelle  || quelle qu'elle quelles
+fr|quant |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|quant |S:qu'elle,quelle,quelles || T:quant  || quant  || à aux au
+fr|quant |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || quant qu'elle  || qu'elle quelle quelles
+fr|quant |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|quant |S:ta,t'a,te || T:quant  || quant  || à aux au
+fr|quant |S:ta,t'a,te || S:ta,t'a,te || quant ta  || ta t'a te
+fr|quant |S:ta,t'a,te || learned || 0 0 []
+fr|quant |S:son,sont,soit || T:quant  || quant  || à aux au
+fr|quant |S:son,sont,soit || S:son,sont,soit || quant son  || son sont soit
+fr|quant |S:son,sont,soit || learned || 0 0 []
+fr|quant |S:sont,son,font || T:quant  || quant  || à aux au
+fr|quant |S:sont,son,font || S:sont,son,font || quant sont  || sont son font
+fr|quant |S:sont,son,font || learned || 0 0 []
+fr|quant |S:peu,peut,peur || T:quant  || quant  || à aux au
+fr|quant |S:peu,peut,peur || S:peu,peut,peur || quant peu  || peu peut peur
+fr|quant |S:peu,peut,peur || learned || 0 0 []
+fr|dans |T:a  || T:dans  || dans  || le la les
+fr|dans |T:a  || T:a  || dans a  || été pas également
+fr|dans |T:a  || learned || 0 0 []
+fr|dans |T:à  || T:dans  || dans  || le la les
+fr|dans |T:à  || T:à  || dans à  || la son cette
+fr|dans |T:à  || learned || 0 0 []
+fr|dans |T:A  || T:dans  || dans  || le la les
+fr|dans |T:A  || T:A  || dans A  || été pas également
+fr|dans |T:A  || learned || 0 0 []
+fr|dans |T:son  || T:dans  || dans  || le la les
+fr|dans |T:son  || T:son  || dans son  || nom père frère
+fr|dans |T:son  || learned || 0 0 []
+fr|dans |T:sont  || T:dans  || dans  || le la les
+fr|dans |T:sont  || T:sont  || dans sont  || des les pas
+fr|dans |T:sont  || learned || 0 0 []
+fr|dans |T:on  || T:dans  || dans  || le la les
+fr|dans |T:on  || T:on  || dans on  || peut y ne
+fr|dans |T:on  || learned || 0 0 []
+fr|dans |T:ont  || T:dans  || dans  || le la les
+fr|dans |T:ont  || T:ont  || dans ont  || été pas également
+fr|dans |T:ont  || learned || 0 0 []
+fr|dans |T:et  || T:dans  || dans  || le la les
+fr|dans |T:et  || T:et  || dans et  || de le la
+fr|dans |T:et  || learned || 0 0 []
+fr|dans |T:est  || T:dans  || dans  || le la les
+fr|dans |T:est  || T:est  || dans est  || un le une
+fr|dans |T:est  || learned || 0 0 []
+fr|dans |T:ce  || T:dans  || dans  || le la les
+fr|dans |T:ce  || T:ce  || dans ce  || dernier qui sont
+fr|dans |T:ce  || learned || 0 0 []
+fr|dans |T:se  || T:dans  || dans  || le la les
+fr|dans |T:se  || T:se  || dans se  || trouve rencontre situe
+fr|dans |T:se  || learned || 0 0 []
+fr|dans |T:la  || T:dans  || dans  || le la les
+fr|dans |T:la  || T:la  || dans la  || ville commune première
+fr|dans |T:la  || learned || 0 0 []
+fr|dans |T:là  || T:dans  || dans  || le la les
+fr|dans |T:là  || T:là  || dans là  || il que bas
+fr|dans |T:là  || learned || 0 0 []
+fr|dans |T:quelle  || T:dans  || dans  || le la les
+fr|dans |T:quelle  || T:quelle  || dans quelle  || est que heure
+fr|dans |T:quelle  || learned || 0 0 []
+fr|dans |T:qu'elle  || T:dans  || dans  || le la les
+fr|dans |T:qu'elle  || T:qu'elle  || dans qu'elle  || est a se
+fr|dans |T:qu'elle  || learned || 0 0 []
+fr|dans |T:peu  || T:dans  || dans  || le la les
+fr|dans |T:peu  || T:peu  || dans peu  || de après à
+fr|dans |T:peu  || learned || 0 0 []
+fr|dans |T:peut  || T:dans  || dans  || le la les
+fr|dans |T:peut  || T:peut  || dans peut  || être aussi également
+fr|dans |T:peut  || learned || 0 0 []
+fr|dans |T:ma  || T:dans  || dans  || le la les
+fr|dans |T:ma  || T:ma  || dans ma  || fille vie mère
+fr|dans |T:ma  || learned || 0 0 []
+fr|dans |T:m'a  || T:dans  || dans  || le la les
+fr|dans |T:m'a  || T:m'a  || dans m'a  || été pas également
+fr|dans |T:m'a  || learned || 0 0 []
+fr|dans |T:ta  || T:dans  || dans  || le la les
+fr|dans |T:ta  || T:ta  || dans ta  || sœur mère main
+fr|dans |T:ta  || learned || 0 0 []
+fr|dans |T:t'a  || T:dans  || dans  || le la les
+fr|dans |T:t'a  || T:t'a  || dans t'a  || été pas également
+fr|dans |T:t'a  || learned || 0 0 []
+fr|dans |T:snt  || T:dans  || dans  || le la les
+fr|dans |T:snt  || T:snt  || dans snt  || de la à
+fr|dans |T:snt  || learned || 0 0 []
+fr|dans |T:peu || T:dans  || dans  || le la les
+fr|dans |T:peu || T:peu || dans peu || peu peut peux
+fr|dans |T:peu || learned || 0 0 []
+fr|dans |T:son < || T:dans  || dans  || le la les
+fr|dans |T:son < || T:son < || dans son || son sont sons
+fr|dans |T:son < || learned || 0 0 []
+fr|dans |S:la,là,le || T:dans  || dans  || le la les
+fr|dans |S:la,là,le || S:la,là,le || dans la  || la là le
+fr|dans |S:la,là,le || learned || 0 0 []
+fr|dans |S:là,la,le || T:dans  || dans  || le la les
+fr|dans |S:là,la,le || S:là,la,le || dans là  || là la le
+fr|dans |S:là,la,le || learned || 0 0 []
+fr|dans |S:ma,m'a,me || T:dans  || dans  || le la les
+fr|dans |S:ma,m'a,me || S:ma,m'a,me || dans ma  || ma m'a me
+fr|dans |S:ma,m'a,me || learned || 0 0 []
+fr|dans |S:m'a,ma,me || T:dans  || dans  || le la les
+fr|dans |S:m'a,ma,me || S:m'a,ma,me || dans m'a  || m'a ma me
+fr|dans |S:m'a,ma,me || learned || 0 0 []
+fr|dans |S:quelle,qu'elle,quelles || T:dans  || dans  || le la les
+fr|dans |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || dans quelle  || quelle qu'elle quelles
+fr|dans |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|dans |S:qu'elle,quelle,quelles || T:dans  || dans  || le la les
+fr|dans |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || dans qu'elle  || qu'elle quelle quelles
+fr|dans |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|dans |S:ta,t'a,te || T:dans  || dans  || le la les
+fr|dans |S:ta,t'a,te || S:ta,t'a,te || dans ta  || ta t'a te
+fr|dans |S:ta,t'a,te || learned || 0 0 []
+fr|dans |S:son,sont,soit || T:dans  || dans  || le la les
+fr|dans |S:son,sont,soit || S:son,sont,soit || dans son  || son sont soit
+fr|dans |S:son,sont,soit || learned || 0 0 []
+fr|dans |S:sont,son,font || T:dans  || dans  || le la les
+fr|dans |S:sont,son,font || S:sont,son,font || dans sont  || sont son font
+fr|dans |S:sont,son,font || learned || 0 0 []
+fr|dans |S:peu,peut,peur || T:dans  || dans  || le la les
+fr|dans |S:peu,peut,peur || S:peu,peut,peur || dans peu  || peu peut peur
+fr|dans |S:peu,peut,peur || learned || 0 0 []
+fr|ils |T:a  || T:ils  || ils  || sont ont se
+fr|ils |T:a  || T:a  || ils a  || été pas également
+fr|ils |T:a  || learned || 0 0 []
+fr|ils |T:à  || T:ils  || ils  || sont ont se
+fr|ils |T:à  || T:à  || ils à  || la son cette
+fr|ils |T:à  || learned || 0 0 []
+fr|ils |T:A  || T:ils  || ils  || sont ont se
+fr|ils |T:A  || T:A  || ils A  || été pas également
+fr|ils |T:A  || learned || 0 0 []
+fr|ils |T:son  || T:ils  || ils  || sont ont se
+fr|ils |T:son  || T:son  || ils son  || nom père frère
+fr|ils |T:son  || learned || 0 0 []
+fr|ils |T:sont  || T:ils  || ils  || sont ont se
+fr|ils |T:sont  || T:sont  || ils sont  || des les pas
+fr|ils |T:sont  || learned || 0 0 []
+fr|ils |T:on  || T:ils  || ils  || sont ont se
+fr|ils |T:on  || T:on  || ils on  || peut y ne
+fr|ils |T:on  || learned || 0 0 []
+fr|ils |T:ont  || T:ils  || ils  || sont ont se
+fr|ils |T:ont  || T:ont  || ils ont  || été pas également
+fr|ils |T:ont  || learned || 0 0 []
+fr|ils |T:et  || T:ils  || ils  || sont ont se
+fr|ils |T:et  || T:et  || ils et  || de le la
+fr|ils |T:et  || learned || 0 0 []
+fr|ils |T:est  || T:ils  || ils  || sont ont se
+fr|ils |T:est  || T:est  || ils est  || un le une
+fr|ils |T:est  || learned || 0 0 []
+fr|ils |T:ce  || T:ils  || ils  || sont ont se
+fr|ils |T:ce  || T:ce  || ils ce  || dernier qui sont
+fr|ils |T:ce  || learned || 0 0 []
+fr|ils |T:se  || T:ils  || ils  || sont ont se
+fr|ils |T:se  || T:se  || ils se  || trouve rencontre situe
+fr|ils |T:se  || learned || 0 0 []
+fr|ils |T:la  || T:ils  || ils  || sont ont se
+fr|ils |T:la  || T:la  || ils la  || ville commune première
+fr|ils |T:la  || learned || 0 0 []
+fr|ils |T:là  || T:ils  || ils  || sont ont se
+fr|ils |T:là  || T:là  || ils là  || il que bas
+fr|ils |T:là  || learned || 0 0 []
+fr|ils |T:quelle  || T:ils  || ils  || sont ont se
+fr|ils |T:quelle  || T:quelle  || ils quelle  || est que heure
+fr|ils |T:quelle  || learned || 0 0 []
+fr|ils |T:qu'elle  || T:ils  || ils  || sont ont se
+fr|ils |T:qu'elle  || T:qu'elle  || ils qu'elle  || est a se
+fr|ils |T:qu'elle  || learned || 0 0 []
+fr|ils |T:peu  || T:ils  || ils  || sont ont se
+fr|ils |T:peu  || T:peu  || ils peu  || de après à
+fr|ils |T:peu  || learned || 0 0 []
+fr|ils |T:peut  || T:ils  || ils  || sont ont se
+fr|ils |T:peut  || T:peut  || ils peut  || être aussi également
+fr|ils |T:peut  || learned || 0 0 []
+fr|ils |T:ma  || T:ils  || ils  || sont ont se
+fr|ils |T:ma  || T:ma  || ils ma  || fille vie mère
+fr|ils |T:ma  || learned || 0 0 []
+fr|ils |T:m'a  || T:ils  || ils  || sont ont se
+fr|ils |T:m'a  || T:m'a  || ils m'a  || été pas également
+fr|ils |T:m'a  || learned || 0 0 []
+fr|ils |T:ta  || T:ils  || ils  || sont ont se
+fr|ils |T:ta  || T:ta  || ils ta  || sœur mère main
+fr|ils |T:ta  || learned || 0 0 []
+fr|ils |T:t'a  || T:ils  || ils  || sont ont se
+fr|ils |T:t'a  || T:t'a  || ils t'a  || été pas également
+fr|ils |T:t'a  || learned || 0 0 []
+fr|ils |T:snt  || T:ils  || ils  || sont ont se
+fr|ils |T:snt  || T:snt  || ils snt  || de la à
+fr|ils |T:snt  || learned || 0 0 []
+fr|ils |T:peu || T:ils  || ils  || sont ont se
+fr|ils |T:peu || T:peu || ils peu || peu peut peux
+fr|ils |T:peu || learned || 0 0 []
+fr|ils |T:son < || T:ils  || ils  || sont ont se
+fr|ils |T:son < || T:son < || ils son || son sont sons
+fr|ils |T:son < || learned || 0 0 []
+fr|ils |S:la,là,le || T:ils  || ils  || sont ont se
+fr|ils |S:la,là,le || S:la,là,le || ils la  || la là le
+fr|ils |S:la,là,le || learned || 0 0 []
+fr|ils |S:là,la,le || T:ils  || ils  || sont ont se
+fr|ils |S:là,la,le || S:là,la,le || ils là  || là la le
+fr|ils |S:là,la,le || learned || 0 0 []
+fr|ils |S:ma,m'a,me || T:ils  || ils  || sont ont se
+fr|ils |S:ma,m'a,me || S:ma,m'a,me || ils ma  || ma m'a me
+fr|ils |S:ma,m'a,me || learned || 0 0 []
+fr|ils |S:m'a,ma,me || T:ils  || ils  || sont ont se
+fr|ils |S:m'a,ma,me || S:m'a,ma,me || ils m'a  || m'a ma me
+fr|ils |S:m'a,ma,me || learned || 0 0 []
+fr|ils |S:quelle,qu'elle,quelles || T:ils  || ils  || sont ont se
+fr|ils |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || ils quelle  || quelle qu'elle quelles
+fr|ils |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|ils |S:qu'elle,quelle,quelles || T:ils  || ils  || sont ont se
+fr|ils |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || ils qu'elle  || qu'elle quelle quelles
+fr|ils |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|ils |S:ta,t'a,te || T:ils  || ils  || sont ont se
+fr|ils |S:ta,t'a,te || S:ta,t'a,te || ils ta  || ta t'a te
+fr|ils |S:ta,t'a,te || learned || 0 0 []
+fr|ils |S:son,sont,soit || T:ils  || ils  || sont ont se
+fr|ils |S:son,sont,soit || S:son,sont,soit || ils son  || son sont soit
+fr|ils |S:son,sont,soit || learned || 0 0 []
+fr|ils |S:sont,son,font || T:ils  || ils  || sont ont se
+fr|ils |S:sont,son,font || S:sont,son,font || ils sont  || sont son font
+fr|ils |S:sont,son,font || learned || 0 0 []
+fr|ils |S:peu,peut,peur || T:ils  || ils  || sont ont se
+fr|ils |S:peu,peut,peur || S:peu,peut,peur || ils peu  || peu peut peur
+fr|ils |S:peu,peut,peur || learned || 0 0 []
+fr|si |T:a  || T:si  || si  || le vous la
+fr|si |T:a  || T:a  || si a  || été pas également
+fr|si |T:a  || learned || 0 0 []
+fr|si |T:à  || T:si  || si  || le vous la
+fr|si |T:à  || T:à  || si à  || la son cette
+fr|si |T:à  || learned || 0 0 []
+fr|si |T:A  || T:si  || si  || le vous la
+fr|si |T:A  || T:A  || si A  || été pas également
+fr|si |T:A  || learned || 0 0 []
+fr|si |T:son  || T:si  || si  || le vous la
+fr|si |T:son  || T:son  || si son  || nom père frère
+fr|si |T:son  || learned || 0 0 []
+fr|si |T:sont  || T:si  || si  || le vous la
+fr|si |T:sont  || T:sont  || si sont  || des les pas
+fr|si |T:sont  || learned || 0 0 []
+fr|si |T:on  || T:si  || si  || le vous la
+fr|si |T:on  || T:on  || si on  || peut y ne
+fr|si |T:on  || learned || 0 0 []
+fr|si |T:ont  || T:si  || si  || le vous la
+fr|si |T:ont  || T:ont  || si ont  || été pas également
+fr|si |T:ont  || learned || 0 0 []
+fr|si |T:et  || T:si  || si  || le vous la
+fr|si |T:et  || T:et  || si et  || de le la
+fr|si |T:et  || learned || 0 0 []
+fr|si |T:est  || T:si  || si  || le vous la
+fr|si |T:est  || T:est  || si est  || un le une
+fr|si |T:est  || learned || 0 0 []
+fr|si |T:ce  || T:si  || si  || le vous la
+fr|si |T:ce  || T:ce  || si ce  || dernier qui sont
+fr|si |T:ce  || learned || 0 0 []
+fr|si |T:se  || T:si  || si  || le vous la
+fr|si |T:se  || T:se  || si se  || trouve rencontre situe
+fr|si |T:se  || learned || 0 0 []
+fr|si |T:la  || T:si  || si  || le vous la
+fr|si |T:la  || T:la  || si la  || ville commune première
+fr|si |T:la  || learned || 0 0 []
+fr|si |T:là  || T:si  || si  || le vous la
+fr|si |T:là  || T:là  || si là  || il que bas
+fr|si |T:là  || learned || 0 0 []
+fr|si |T:quelle  || T:si  || si  || le vous la
+fr|si |T:quelle  || T:quelle  || si quelle  || est que heure
+fr|si |T:quelle  || learned || 0 0 []
+fr|si |T:qu'elle  || T:si  || si  || le vous la
+fr|si |T:qu'elle  || T:qu'elle  || si qu'elle  || est a se
+fr|si |T:qu'elle  || learned || 0 0 []
+fr|si |T:peu  || T:si  || si  || le vous la
+fr|si |T:peu  || T:peu  || si peu  || de après à
+fr|si |T:peu  || learned || 0 0 []
+fr|si |T:peut  || T:si  || si  || le vous la
+fr|si |T:peut  || T:peut  || si peut  || être aussi également
+fr|si |T:peut  || learned || 0 0 []
+fr|si |T:ma  || T:si  || si  || le vous la
+fr|si |T:ma  || T:ma  || si ma  || fille vie mère
+fr|si |T:ma  || learned || 0 0 []
+fr|si |T:m'a  || T:si  || si  || le vous la
+fr|si |T:m'a  || T:m'a  || si m'a  || été pas également
+fr|si |T:m'a  || learned || 0 0 []
+fr|si |T:ta  || T:si  || si  || le vous la
+fr|si |T:ta  || T:ta  || si ta  || sœur mère main
+fr|si |T:ta  || learned || 0 0 []
+fr|si |T:t'a  || T:si  || si  || le vous la
+fr|si |T:t'a  || T:t'a  || si t'a  || été pas également
+fr|si |T:t'a  || learned || 0 0 []
+fr|si |T:snt  || T:si  || si  || le vous la
+fr|si |T:snt  || T:snt  || si snt  || de la à
+fr|si |T:snt  || learned || 0 0 []
+fr|si |T:peu || T:si  || si  || le vous la
+fr|si |T:peu || T:peu || si peu || peu peut peux
+fr|si |T:peu || learned || 0 0 []
+fr|si |T:son < || T:si  || si  || le vous la
+fr|si |T:son < || T:son < || si son || son sont sons
+fr|si |T:son < || learned || 0 0 []
+fr|si |S:la,là,le || T:si  || si  || le vous la
+fr|si |S:la,là,le || S:la,là,le || si la  || la là le
+fr|si |S:la,là,le || learned || 0 0 []
+fr|si |S:là,la,le || T:si  || si  || le vous la
+fr|si |S:là,la,le || S:là,la,le || si là  || là la le
+fr|si |S:là,la,le || learned || 0 0 []
+fr|si |S:ma,m'a,me || T:si  || si  || le vous la
+fr|si |S:ma,m'a,me || S:ma,m'a,me || si ma  || ma m'a me
+fr|si |S:ma,m'a,me || learned || 0 0 []
+fr|si |S:m'a,ma,me || T:si  || si  || le vous la
+fr|si |S:m'a,ma,me || S:m'a,ma,me || si m'a  || m'a ma me
+fr|si |S:m'a,ma,me || learned || 0 0 []
+fr|si |S:quelle,qu'elle,quelles || T:si  || si  || le vous la
+fr|si |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || si quelle  || quelle qu'elle quelles
+fr|si |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|si |S:qu'elle,quelle,quelles || T:si  || si  || le vous la
+fr|si |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || si qu'elle  || qu'elle quelle quelles
+fr|si |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|si |S:ta,t'a,te || T:si  || si  || le vous la
+fr|si |S:ta,t'a,te || S:ta,t'a,te || si ta  || ta t'a te
+fr|si |S:ta,t'a,te || learned || 0 0 []
+fr|si |S:son,sont,soit || T:si  || si  || le vous la
+fr|si |S:son,sont,soit || S:son,sont,soit || si son  || son sont soit
+fr|si |S:son,sont,soit || learned || 0 0 []
+fr|si |S:sont,son,font || T:si  || si  || le vous la
+fr|si |S:sont,son,font || S:sont,son,font || si sont  || sont son font
+fr|si |S:sont,son,font || learned || 0 0 []
+fr|si |S:peu,peut,peur || T:si  || si  || le vous la
+fr|si |S:peu,peut,peur || S:peu,peut,peur || si peu  || peu peut peur
+fr|si |S:peu,peut,peur || learned || 0 0 []
+fr|de |T:a  || T:de  || de  || la son cette
+fr|de |T:a  || T:a  || de a  || été pas également
+fr|de |T:a  || learned || 0 0 []
+fr|de |T:à  || T:de  || de  || la son cette
+fr|de |T:à  || T:à  || de à  || la son cette
+fr|de |T:à  || learned || 0 0 []
+fr|de |T:A  || T:de  || de  || la son cette
+fr|de |T:A  || T:A  || de A  || été pas également
+fr|de |T:A  || learned || 0 0 []
+fr|de |T:son  || T:de  || de  || la son cette
+fr|de |T:son  || T:son  || de son  || nom père frère
+fr|de |T:son  || learned || 0 0 []
+fr|de |T:sont  || T:de  || de  || la son cette
+fr|de |T:sont  || T:sont  || de sont  || des les pas
+fr|de |T:sont  || learned || 0 0 []
+fr|de |T:on  || T:de  || de  || la son cette
+fr|de |T:on  || T:on  || de on  || peut y ne
+fr|de |T:on  || learned || 0 0 []
+fr|de |T:ont  || T:de  || de  || la son cette
+fr|de |T:ont  || T:ont  || de ont  || été pas également
+fr|de |T:ont  || learned || 0 0 []
+fr|de |T:et  || T:de  || de  || la son cette
+fr|de |T:et  || T:et  || de et  || de le la
+fr|de |T:et  || learned || 0 0 []
+fr|de |T:est  || T:de  || de  || la son cette
+fr|de |T:est  || T:est  || de est  || un le une
+fr|de |T:est  || learned || 0 0 []
+fr|de |T:ce  || T:de  || de  || la son cette
+fr|de |T:ce  || T:ce  || de ce  || dernier qui sont
+fr|de |T:ce  || learned || 0 0 []
+fr|de |T:se  || T:de  || de  || la son cette
+fr|de |T:se  || T:se  || de se  || trouve rencontre situe
+fr|de |T:se  || learned || 0 0 []
+fr|de |T:la  || T:de  || de  || la son cette
+fr|de |T:la  || T:la  || de la  || ville commune première
+fr|de |T:la  || learned || 0 0 []
+fr|de |T:là  || T:de  || de  || la son cette
+fr|de |T:là  || T:là  || de là  || il que bas
+fr|de |T:là  || learned || 0 0 []
+fr|de |T:quelle  || T:de  || de  || la son cette
+fr|de |T:quelle  || T:quelle  || de quelle  || est que heure
+fr|de |T:quelle  || learned || 0 0 []
+fr|de |T:qu'elle  || T:de  || de  || la son cette
+fr|de |T:qu'elle  || T:qu'elle  || de qu'elle  || est a se
+fr|de |T:qu'elle  || learned || 0 0 []
+fr|de |T:peu  || T:de  || de  || la son cette
+fr|de |T:peu  || T:peu  || de peu  || de après à
+fr|de |T:peu  || learned || 0 0 []
+fr|de |T:peut  || T:de  || de  || la son cette
+fr|de |T:peut  || T:peut  || de peut  || être aussi également
+fr|de |T:peut  || learned || 0 0 []
+fr|de |T:ma  || T:de  || de  || la son cette
+fr|de |T:ma  || T:ma  || de ma  || fille vie mère
+fr|de |T:ma  || learned || 0 0 []
+fr|de |T:m'a  || T:de  || de  || la son cette
+fr|de |T:m'a  || T:m'a  || de m'a  || été pas également
+fr|de |T:m'a  || learned || 0 0 []
+fr|de |T:ta  || T:de  || de  || la son cette
+fr|de |T:ta  || T:ta  || de ta  || sœur mère main
+fr|de |T:ta  || learned || 0 0 []
+fr|de |T:t'a  || T:de  || de  || la son cette
+fr|de |T:t'a  || T:t'a  || de t'a  || été pas également
+fr|de |T:t'a  || learned || 0 0 []
+fr|de |T:snt  || T:de  || de  || la son cette
+fr|de |T:snt  || T:snt  || de snt  || de la à
+fr|de |T:snt  || learned || 0 0 []
+fr|de |T:peu || T:de  || de  || la son cette
+fr|de |T:peu || T:peu || de peu || peu peut peux
+fr|de |T:peu || learned || 0 0 []
+fr|de |T:son < || T:de  || de  || la son cette
+fr|de |T:son < || T:son < || de son || son sont sons
+fr|de |T:son < || learned || 0 0 []
+fr|de |S:la,là,le || T:de  || de  || la son cette
+fr|de |S:la,là,le || S:la,là,le || de la  || la là le
+fr|de |S:la,là,le || learned || 0 0 []
+fr|de |S:là,la,le || T:de  || de  || la son cette
+fr|de |S:là,la,le || S:là,la,le || de là  || là la le
+fr|de |S:là,la,le || learned || 0 0 []
+fr|de |S:ma,m'a,me || T:de  || de  || la son cette
+fr|de |S:ma,m'a,me || S:ma,m'a,me || de ma  || ma m'a me
+fr|de |S:ma,m'a,me || learned || 0 0 []
+fr|de |S:m'a,ma,me || T:de  || de  || la son cette
+fr|de |S:m'a,ma,me || S:m'a,ma,me || de m'a  || m'a ma me
+fr|de |S:m'a,ma,me || learned || 0 0 []
+fr|de |S:quelle,qu'elle,quelles || T:de  || de  || la son cette
+fr|de |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || de quelle  || quelle qu'elle quelles
+fr|de |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|de |S:qu'elle,quelle,quelles || T:de  || de  || la son cette
+fr|de |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || de qu'elle  || qu'elle quelle quelles
+fr|de |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|de |S:ta,t'a,te || T:de  || de  || la son cette
+fr|de |S:ta,t'a,te || S:ta,t'a,te || de ta  || ta t'a te
+fr|de |S:ta,t'a,te || learned || 0 0 []
+fr|de |S:son,sont,soit || T:de  || de  || la son cette
+fr|de |S:son,sont,soit || S:son,sont,soit || de son  || son sont soit
+fr|de |S:son,sont,soit || learned || 0 0 []
+fr|de |S:sont,son,font || T:de  || de  || la son cette
+fr|de |S:sont,son,font || S:sont,son,font || de sont  || sont son font
+fr|de |S:sont,son,font || learned || 0 0 []
+fr|de |S:peu,peut,peur || T:de  || de  || la son cette
+fr|de |S:peu,peut,peur || S:peu,peut,peur || de peu  || peu peut peur
+fr|de |S:peu,peut,peur || learned || 0 0 []
+fr|un |T:a  || T:un  || un  || des grand peu
+fr|un |T:a  || T:a  || un a  || été pas également
+fr|un |T:a  || learned || 0 0 []
+fr|un |T:à  || T:un  || un  || des grand peu
+fr|un |T:à  || T:à  || un à  || la son cette
+fr|un |T:à  || learned || 0 0 []
+fr|un |T:A  || T:un  || un  || des grand peu
+fr|un |T:A  || T:A  || un A  || été pas également
+fr|un |T:A  || learned || 0 0 []
+fr|un |T:son  || T:un  || un  || des grand peu
+fr|un |T:son  || T:son  || un son  || nom père frère
+fr|un |T:son  || learned || 0 0 []
+fr|un |T:sont  || T:un  || un  || des grand peu
+fr|un |T:sont  || T:sont  || un sont  || des les pas
+fr|un |T:sont  || learned || 0 0 []
+fr|un |T:on  || T:un  || un  || des grand peu
+fr|un |T:on  || T:on  || un on  || peut y ne
+fr|un |T:on  || learned || 0 0 []
+fr|un |T:ont  || T:un  || un  || des grand peu
+fr|un |T:ont  || T:ont  || un ont  || été pas également
+fr|un |T:ont  || learned || 0 0 []
+fr|un |T:et  || T:un  || un  || des grand peu
+fr|un |T:et  || T:et  || un et  || de le la
+fr|un |T:et  || learned || 0 0 []
+fr|un |T:est  || T:un  || un  || des grand peu
+fr|un |T:est  || T:est  || un est  || un le une
+fr|un |T:est  || learned || 0 0 []
+fr|un |T:ce  || T:un  || un  || des grand peu
+fr|un |T:ce  || T:ce  || un ce  || dernier qui sont
+fr|un |T:ce  || learned || 0 0 []
+fr|un |T:se  || T:un  || un  || des grand peu
+fr|un |T:se  || T:se  || un se  || trouve rencontre situe
+fr|un |T:se  || learned || 0 0 []
+fr|un |T:la  || T:un  || un  || des grand peu
+fr|un |T:la  || T:la  || un la  || ville commune première
+fr|un |T:la  || learned || 0 0 []
+fr|un |T:là  || T:un  || un  || des grand peu
+fr|un |T:là  || T:là  || un là  || il que bas
+fr|un |T:là  || learned || 0 0 []
+fr|un |T:quelle  || T:un  || un  || des grand peu
+fr|un |T:quelle  || T:quelle  || un quelle  || est que heure
+fr|un |T:quelle  || learned || 0 0 []
+fr|un |T:qu'elle  || T:un  || un  || des grand peu
+fr|un |T:qu'elle  || T:qu'elle  || un qu'elle  || est a se
+fr|un |T:qu'elle  || learned || 0 0 []
+fr|un |T:peu  || T:un  || un  || des grand peu
+fr|un |T:peu  || T:peu  || un peu  || de après à
+fr|un |T:peu  || learned || 0 0 []
+fr|un |T:peut  || T:un  || un  || des grand peu
+fr|un |T:peut  || T:peut  || un peut  || être aussi également
+fr|un |T:peut  || learned || 0 0 []
+fr|un |T:ma  || T:un  || un  || des grand peu
+fr|un |T:ma  || T:ma  || un ma  || fille vie mère
+fr|un |T:ma  || learned || 0 0 []
+fr|un |T:m'a  || T:un  || un  || des grand peu
+fr|un |T:m'a  || T:m'a  || un m'a  || été pas également
+fr|un |T:m'a  || learned || 0 0 []
+fr|un |T:ta  || T:un  || un  || des grand peu
+fr|un |T:ta  || T:ta  || un ta  || sœur mère main
+fr|un |T:ta  || learned || 0 0 []
+fr|un |T:t'a  || T:un  || un  || des grand peu
+fr|un |T:t'a  || T:t'a  || un t'a  || été pas également
+fr|un |T:t'a  || learned || 0 0 []
+fr|un |T:snt  || T:un  || un  || des grand peu
+fr|un |T:snt  || T:snt  || un snt  || de la à
+fr|un |T:snt  || learned || 0 0 []
+fr|un |T:peu || T:un  || un  || des grand peu
+fr|un |T:peu || T:peu || un peu || peu peut peux
+fr|un |T:peu || learned || 0 0 []
+fr|un |T:son < || T:un  || un  || des grand peu
+fr|un |T:son < || T:son < || un son || son sont sons
+fr|un |T:son < || learned || 0 0 []
+fr|un |S:la,là,le || T:un  || un  || des grand peu
+fr|un |S:la,là,le || S:la,là,le || un la  || la là le
+fr|un |S:la,là,le || learned || 0 0 []
+fr|un |S:là,la,le || T:un  || un  || des grand peu
+fr|un |S:là,la,le || S:là,la,le || un là  || là la le
+fr|un |S:là,la,le || learned || 0 0 []
+fr|un |S:ma,m'a,me || T:un  || un  || des grand peu
+fr|un |S:ma,m'a,me || S:ma,m'a,me || un ma  || ma m'a me
+fr|un |S:ma,m'a,me || learned || 0 0 []
+fr|un |S:m'a,ma,me || T:un  || un  || des grand peu
+fr|un |S:m'a,ma,me || S:m'a,ma,me || un m'a  || m'a ma me
+fr|un |S:m'a,ma,me || learned || 0 0 []
+fr|un |S:quelle,qu'elle,quelles || T:un  || un  || des grand peu
+fr|un |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || un quelle  || quelle qu'elle quelles
+fr|un |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|un |S:qu'elle,quelle,quelles || T:un  || un  || des grand peu
+fr|un |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || un qu'elle  || qu'elle quelle quelles
+fr|un |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|un |S:ta,t'a,te || T:un  || un  || des grand peu
+fr|un |S:ta,t'a,te || S:ta,t'a,te || un ta  || ta t'a te
+fr|un |S:ta,t'a,te || learned || 0 0 []
+fr|un |S:son,sont,soit || T:un  || un  || des grand peu
+fr|un |S:son,sont,soit || S:son,sont,soit || un son  || son sont soit
+fr|un |S:son,sont,soit || learned || 0 0 []
+fr|un |S:sont,son,font || T:un  || un  || des grand peu
+fr|un |S:sont,son,font || S:sont,son,font || un sont  || sont son font
+fr|un |S:sont,son,font || learned || 0 0 []
+fr|un |S:peu,peut,peur || T:un  || un  || des grand peu
+fr|un |S:peu,peut,peur || S:peu,peut,peur || un peu  || peu peut peur
+fr|un |S:peu,peut,peur || learned || 0 0 []
+fr|parce |T:a  || T:parce  || parce  || que il elle
+fr|parce |T:a  || T:a  || parce a  || été pas également
+fr|parce |T:a  || learned || 0 0 []
+fr|parce |T:à  || T:parce  || parce  || que il elle
+fr|parce |T:à  || T:à  || parce à  || la son cette
+fr|parce |T:à  || learned || 0 0 []
+fr|parce |T:A  || T:parce  || parce  || que il elle
+fr|parce |T:A  || T:A  || parce A  || été pas également
+fr|parce |T:A  || learned || 0 0 []
+fr|parce |T:son  || T:parce  || parce  || que il elle
+fr|parce |T:son  || T:son  || parce son  || nom père frère
+fr|parce |T:son  || learned || 0 0 []
+fr|parce |T:sont  || T:parce  || parce  || que il elle
+fr|parce |T:sont  || T:sont  || parce sont  || des les pas
+fr|parce |T:sont  || learned || 0 0 []
+fr|parce |T:on  || T:parce  || parce  || que il elle
+fr|parce |T:on  || T:on  || parce on  || peut y ne
+fr|parce |T:on  || learned || 0 0 []
+fr|parce |T:ont  || T:parce  || parce  || que il elle
+fr|parce |T:ont  || T:ont  || parce ont  || été pas également
+fr|parce |T:ont  || learned || 0 0 []
+fr|parce |T:et  || T:parce  || parce  || que il elle
+fr|parce |T:et  || T:et  || parce et  || de le la
+fr|parce |T:et  || learned || 0 0 []
+fr|parce |T:est  || T:parce  || parce  || que il elle
+fr|parce |T:est  || T:est  || parce est  || un le une
+fr|parce |T:est  || learned || 0 0 []
+fr|parce |T:ce  || T:parce  || parce  || que il elle
+fr|parce |T:ce  || T:ce  || parce ce  || dernier qui sont
+fr|parce |T:ce  || learned || 0 0 []
+fr|parce |T:se  || T:parce  || parce  || que il elle
+fr|parce |T:se  || T:se  || parce se  || trouve rencontre situe
+fr|parce |T:se  || learned || 0 0 []
+fr|parce |T:la  || T:parce  || parce  || que il elle
+fr|parce |T:la  || T:la  || parce la  || ville commune première
+fr|parce |T:la  || learned || 0 0 []
+fr|parce |T:là  || T:parce  || parce  || que il elle
+fr|parce |T:là  || T:là  || parce là  || il que bas
+fr|parce |T:là  || learned || 0 0 []
+fr|parce |T:quelle  || T:parce  || parce  || que il elle
+fr|parce |T:quelle  || T:quelle  || parce quelle  || est que heure
+fr|parce |T:quelle  || learned || 0 0 []
+fr|parce |T:qu'elle  || T:parce  || parce  || que il elle
+fr|parce |T:qu'elle  || T:qu'elle  || parce qu'elle  || est a se
+fr|parce |T:qu'elle  || learned || 0 0 []
+fr|parce |T:peu  || T:parce  || parce  || que il elle
+fr|parce |T:peu  || T:peu  || parce peu  || de après à
+fr|parce |T:peu  || learned || 0 0 []
+fr|parce |T:peut  || T:parce  || parce  || que il elle
+fr|parce |T:peut  || T:peut  || parce peut  || être aussi également
+fr|parce |T:peut  || learned || 0 0 []
+fr|parce |T:ma  || T:parce  || parce  || que il elle
+fr|parce |T:ma  || T:ma  || parce ma  || fille vie mère
+fr|parce |T:ma  || learned || 0 0 []
+fr|parce |T:m'a  || T:parce  || parce  || que il elle
+fr|parce |T:m'a  || T:m'a  || parce m'a  || été pas également
+fr|parce |T:m'a  || learned || 0 0 []
+fr|parce |T:ta  || T:parce  || parce  || que il elle
+fr|parce |T:ta  || T:ta  || parce ta  || sœur mère main
+fr|parce |T:ta  || learned || 0 0 []
+fr|parce |T:t'a  || T:parce  || parce  || que il elle
+fr|parce |T:t'a  || T:t'a  || parce t'a  || été pas également
+fr|parce |T:t'a  || learned || 0 0 []
+fr|parce |T:snt  || T:parce  || parce  || que il elle
+fr|parce |T:snt  || T:snt  || parce snt  || de la à
+fr|parce |T:snt  || learned || 0 0 []
+fr|parce |T:peu || T:parce  || parce  || que il elle
+fr|parce |T:peu || T:peu || parce peu || peu peut peux
+fr|parce |T:peu || learned || 0 0 []
+fr|parce |T:son < || T:parce  || parce  || que il elle
+fr|parce |T:son < || T:son < || parce son || son sont sons
+fr|parce |T:son < || learned || 0 0 []
+fr|parce |S:la,là,le || T:parce  || parce  || que il elle
+fr|parce |S:la,là,le || S:la,là,le || parce la  || la là le
+fr|parce |S:la,là,le || learned || 0 0 []
+fr|parce |S:là,la,le || T:parce  || parce  || que il elle
+fr|parce |S:là,la,le || S:là,la,le || parce là  || là la le
+fr|parce |S:là,la,le || learned || 0 0 []
+fr|parce |S:ma,m'a,me || T:parce  || parce  || que il elle
+fr|parce |S:ma,m'a,me || S:ma,m'a,me || parce ma  || ma m'a me
+fr|parce |S:ma,m'a,me || learned || 0 0 []
+fr|parce |S:m'a,ma,me || T:parce  || parce  || que il elle
+fr|parce |S:m'a,ma,me || S:m'a,ma,me || parce m'a  || m'a ma me
+fr|parce |S:m'a,ma,me || learned || 0 0 []
+fr|parce |S:quelle,qu'elle,quelles || T:parce  || parce  || que il elle
+fr|parce |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || parce quelle  || quelle qu'elle quelles
+fr|parce |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|parce |S:qu'elle,quelle,quelles || T:parce  || parce  || que il elle
+fr|parce |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || parce qu'elle  || qu'elle quelle quelles
+fr|parce |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|parce |S:ta,t'a,te || T:parce  || parce  || que il elle
+fr|parce |S:ta,t'a,te || S:ta,t'a,te || parce ta  || ta t'a te
+fr|parce |S:ta,t'a,te || learned || 0 0 []
+fr|parce |S:son,sont,soit || T:parce  || parce  || que il elle
+fr|parce |S:son,sont,soit || S:son,sont,soit || parce son  || son sont soit
+fr|parce |S:son,sont,soit || learned || 0 0 []
+fr|parce |S:sont,son,font || T:parce  || parce  || que il elle
+fr|parce |S:sont,son,font || S:sont,son,font || parce sont  || sont son font
+fr|parce |S:sont,son,font || learned || 0 0 []
+fr|parce |S:peu,peut,peur || T:parce  || parce  || que il elle
+fr|parce |S:peu,peut,peur || S:peu,peut,peur || parce peu  || peu peut peur
+fr|parce |S:peu,peut,peur || learned || 0 0 []
+fr|qu'il |T:a  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:a  || T:a  || qu'il a  || été pas également
+fr|qu'il |T:a  || learned || 0 0 []
+fr|qu'il |T:à  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:à  || T:à  || qu'il à  || la son cette
+fr|qu'il |T:à  || learned || 0 0 []
+fr|qu'il |T:A  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:A  || T:A  || qu'il A  || été pas également
+fr|qu'il |T:A  || learned || 0 0 []
+fr|qu'il |T:son  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:son  || T:son  || qu'il son  || nom père frère
+fr|qu'il |T:son  || learned || 0 0 []
+fr|qu'il |T:sont  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:sont  || T:sont  || qu'il sont  || des les pas
+fr|qu'il |T:sont  || learned || 0 0 []
+fr|qu'il |T:on  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:on  || T:on  || qu'il on  || peut y ne
+fr|qu'il |T:on  || learned || 0 0 []
+fr|qu'il |T:ont  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:ont  || T:ont  || qu'il ont  || été pas également
+fr|qu'il |T:ont  || learned || 0 0 []
+fr|qu'il |T:et  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:et  || T:et  || qu'il et  || de le la
+fr|qu'il |T:et  || learned || 0 0 []
+fr|qu'il |T:est  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:est  || T:est  || qu'il est  || un le une
+fr|qu'il |T:est  || learned || 0 0 []
+fr|qu'il |T:ce  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:ce  || T:ce  || qu'il ce  || dernier qui sont
+fr|qu'il |T:ce  || learned || 0 0 []
+fr|qu'il |T:se  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:se  || T:se  || qu'il se  || trouve rencontre situe
+fr|qu'il |T:se  || learned || 0 0 []
+fr|qu'il |T:la  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:la  || T:la  || qu'il la  || ville commune première
+fr|qu'il |T:la  || learned || 0 0 []
+fr|qu'il |T:là  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:là  || T:là  || qu'il là  || il que bas
+fr|qu'il |T:là  || learned || 0 0 []
+fr|qu'il |T:quelle  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:quelle  || T:quelle  || qu'il quelle  || est que heure
+fr|qu'il |T:quelle  || learned || 0 0 []
+fr|qu'il |T:qu'elle  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:qu'elle  || T:qu'elle  || qu'il qu'elle  || est a se
+fr|qu'il |T:qu'elle  || learned || 0 0 []
+fr|qu'il |T:peu  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:peu  || T:peu  || qu'il peu  || de après à
+fr|qu'il |T:peu  || learned || 0 0 []
+fr|qu'il |T:peut  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:peut  || T:peut  || qu'il peut  || être aussi également
+fr|qu'il |T:peut  || learned || 0 0 []
+fr|qu'il |T:ma  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:ma  || T:ma  || qu'il ma  || fille vie mère
+fr|qu'il |T:ma  || learned || 0 0 []
+fr|qu'il |T:m'a  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:m'a  || T:m'a  || qu'il m'a  || été pas également
+fr|qu'il |T:m'a  || learned || 0 0 []
+fr|qu'il |T:ta  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:ta  || T:ta  || qu'il ta  || sœur mère main
+fr|qu'il |T:ta  || learned || 0 0 []
+fr|qu'il |T:t'a  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:t'a  || T:t'a  || qu'il t'a  || été pas également
+fr|qu'il |T:t'a  || learned || 0 0 []
+fr|qu'il |T:snt  || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:snt  || T:snt  || qu'il snt  || de la à
+fr|qu'il |T:snt  || learned || 0 0 []
+fr|qu'il |T:peu || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:peu || T:peu || qu'il peu || peu peut peux
+fr|qu'il |T:peu || learned || 0 0 []
+fr|qu'il |T:son < || T:qu'il  || qu'il  || est a y
+fr|qu'il |T:son < || T:son < || qu'il son || son sont sons
+fr|qu'il |T:son < || learned || 0 0 []
+fr|qu'il |S:la,là,le || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:la,là,le || S:la,là,le || qu'il la  || la là le
+fr|qu'il |S:la,là,le || learned || 0 0 []
+fr|qu'il |S:là,la,le || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:là,la,le || S:là,la,le || qu'il là  || là la le
+fr|qu'il |S:là,la,le || learned || 0 0 []
+fr|qu'il |S:ma,m'a,me || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:ma,m'a,me || S:ma,m'a,me || qu'il ma  || ma m'a me
+fr|qu'il |S:ma,m'a,me || learned || 0 0 []
+fr|qu'il |S:m'a,ma,me || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:m'a,ma,me || S:m'a,ma,me || qu'il m'a  || m'a ma me
+fr|qu'il |S:m'a,ma,me || learned || 0 0 []
+fr|qu'il |S:quelle,qu'elle,quelles || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || qu'il quelle  || quelle qu'elle quelles
+fr|qu'il |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|qu'il |S:qu'elle,quelle,quelles || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || qu'il qu'elle  || qu'elle quelle quelles
+fr|qu'il |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|qu'il |S:ta,t'a,te || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:ta,t'a,te || S:ta,t'a,te || qu'il ta  || ta t'a te
+fr|qu'il |S:ta,t'a,te || learned || 0 0 []
+fr|qu'il |S:son,sont,soit || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:son,sont,soit || S:son,sont,soit || qu'il son  || son sont soit
+fr|qu'il |S:son,sont,soit || learned || 0 0 []
+fr|qu'il |S:sont,son,font || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:sont,son,font || S:sont,son,font || qu'il sont  || sont son font
+fr|qu'il |S:sont,son,font || learned || 0 0 []
+fr|qu'il |S:peu,peut,peur || T:qu'il  || qu'il  || est a y
+fr|qu'il |S:peu,peut,peur || S:peu,peut,peur || qu'il peu  || peu peut peur
+fr|qu'il |S:peu,peut,peur || learned || 0 0 []
+fr|dit-il |T:a  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:a  || T:a  || dit-il a  || été pas également
+fr|dit-il |T:a  || learned || 0 0 []
+fr|dit-il |T:à  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:à  || T:à  || dit-il à  || la son cette
+fr|dit-il |T:à  || learned || 0 0 []
+fr|dit-il |T:A  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:A  || T:A  || dit-il A  || été pas également
+fr|dit-il |T:A  || learned || 0 0 []
+fr|dit-il |T:son  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:son  || T:son  || dit-il son  || nom père frère
+fr|dit-il |T:son  || learned || 0 0 []
+fr|dit-il |T:sont  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:sont  || T:sont  || dit-il sont  || des les pas
+fr|dit-il |T:sont  || learned || 0 0 []
+fr|dit-il |T:on  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:on  || T:on  || dit-il on  || peut y ne
+fr|dit-il |T:on  || learned || 0 0 []
+fr|dit-il |T:ont  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:ont  || T:ont  || dit-il ont  || été pas également
+fr|dit-il |T:ont  || learned || 0 0 []
+fr|dit-il |T:et  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:et  || T:et  || dit-il et  || de le la
+fr|dit-il |T:et  || learned || 0 0 []
+fr|dit-il |T:est  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:est  || T:est  || dit-il est  || un le une
+fr|dit-il |T:est  || learned || 0 0 []
+fr|dit-il |T:ce  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:ce  || T:ce  || dit-il ce  || dernier qui sont
+fr|dit-il |T:ce  || learned || 0 0 []
+fr|dit-il |T:se  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:se  || T:se  || dit-il se  || trouve rencontre situe
+fr|dit-il |T:se  || learned || 0 0 []
+fr|dit-il |T:la  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:la  || T:la  || dit-il la  || ville commune première
+fr|dit-il |T:la  || learned || 0 0 []
+fr|dit-il |T:là  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:là  || T:là  || dit-il là  || il que bas
+fr|dit-il |T:là  || learned || 0 0 []
+fr|dit-il |T:quelle  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:quelle  || T:quelle  || dit-il quelle  || est que heure
+fr|dit-il |T:quelle  || learned || 0 0 []
+fr|dit-il |T:qu'elle  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:qu'elle  || T:qu'elle  || dit-il qu'elle  || est a se
+fr|dit-il |T:qu'elle  || learned || 0 0 []
+fr|dit-il |T:peu  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:peu  || T:peu  || dit-il peu  || de après à
+fr|dit-il |T:peu  || learned || 0 0 []
+fr|dit-il |T:peut  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:peut  || T:peut  || dit-il peut  || être aussi également
+fr|dit-il |T:peut  || learned || 0 0 []
+fr|dit-il |T:ma  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:ma  || T:ma  || dit-il ma  || fille vie mère
+fr|dit-il |T:ma  || learned || 0 0 []
+fr|dit-il |T:m'a  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:m'a  || T:m'a  || dit-il m'a  || été pas également
+fr|dit-il |T:m'a  || learned || 0 0 []
+fr|dit-il |T:ta  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:ta  || T:ta  || dit-il ta  || sœur mère main
+fr|dit-il |T:ta  || learned || 0 0 []
+fr|dit-il |T:t'a  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:t'a  || T:t'a  || dit-il t'a  || été pas également
+fr|dit-il |T:t'a  || learned || 0 0 []
+fr|dit-il |T:snt  || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:snt  || T:snt  || dit-il snt  || de la à
+fr|dit-il |T:snt  || learned || 0 0 []
+fr|dit-il |T:peu || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:peu || T:peu || dit-il peu || peu peut peux
+fr|dit-il |T:peu || learned || 0 0 []
+fr|dit-il |T:son < || T:dit-il  || dit-il  || est a y
+fr|dit-il |T:son < || T:son < || dit-il son || son sont sons
+fr|dit-il |T:son < || learned || 0 0 []
+fr|dit-il |S:la,là,le || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:la,là,le || S:la,là,le || dit-il la  || la là le
+fr|dit-il |S:la,là,le || learned || 0 0 []
+fr|dit-il |S:là,la,le || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:là,la,le || S:là,la,le || dit-il là  || là la le
+fr|dit-il |S:là,la,le || learned || 0 0 []
+fr|dit-il |S:ma,m'a,me || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:ma,m'a,me || S:ma,m'a,me || dit-il ma  || ma m'a me
+fr|dit-il |S:ma,m'a,me || learned || 0 0 []
+fr|dit-il |S:m'a,ma,me || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:m'a,ma,me || S:m'a,ma,me || dit-il m'a  || m'a ma me
+fr|dit-il |S:m'a,ma,me || learned || 0 0 []
+fr|dit-il |S:quelle,qu'elle,quelles || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || dit-il quelle  || quelle qu'elle quelles
+fr|dit-il |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|dit-il |S:qu'elle,quelle,quelles || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || dit-il qu'elle  || qu'elle quelle quelles
+fr|dit-il |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|dit-il |S:ta,t'a,te || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:ta,t'a,te || S:ta,t'a,te || dit-il ta  || ta t'a te
+fr|dit-il |S:ta,t'a,te || learned || 0 0 []
+fr|dit-il |S:son,sont,soit || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:son,sont,soit || S:son,sont,soit || dit-il son  || son sont soit
+fr|dit-il |S:son,sont,soit || learned || 0 0 []
+fr|dit-il |S:sont,son,font || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:sont,son,font || S:sont,son,font || dit-il sont  || sont son font
+fr|dit-il |S:sont,son,font || learned || 0 0 []
+fr|dit-il |S:peu,peut,peur || T:dit-il  || dit-il  || est a y
+fr|dit-il |S:peu,peut,peur || S:peu,peut,peur || dit-il peu  || peu peut peur
+fr|dit-il |S:peu,peut,peur || learned || 0 0 []
+fr|Bonjour, |T:a  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:a  || T:a  || Bonjour, a  || été pas également
+fr|Bonjour, |T:a  || learned || 0 0 []
+fr|Bonjour, |T:à  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:à  || T:à  || Bonjour, à  || la son cette
+fr|Bonjour, |T:à  || learned || 0 0 []
+fr|Bonjour, |T:A  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:A  || T:A  || Bonjour, A  || été pas également
+fr|Bonjour, |T:A  || learned || 0 0 []
+fr|Bonjour, |T:son  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:son  || T:son  || Bonjour, son  || nom père frère
+fr|Bonjour, |T:son  || learned || 0 0 []
+fr|Bonjour, |T:sont  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:sont  || T:sont  || Bonjour, sont  || des les pas
+fr|Bonjour, |T:sont  || learned || 0 0 []
+fr|Bonjour, |T:on  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:on  || T:on  || Bonjour, on  || peut y ne
+fr|Bonjour, |T:on  || learned || 0 0 []
+fr|Bonjour, |T:ont  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:ont  || T:ont  || Bonjour, ont  || été pas également
+fr|Bonjour, |T:ont  || learned || 0 0 []
+fr|Bonjour, |T:et  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:et  || T:et  || Bonjour, et  || de le la
+fr|Bonjour, |T:et  || learned || 0 0 []
+fr|Bonjour, |T:est  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:est  || T:est  || Bonjour, est  || un le une
+fr|Bonjour, |T:est  || learned || 0 0 []
+fr|Bonjour, |T:ce  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:ce  || T:ce  || Bonjour, ce  || dernier qui sont
+fr|Bonjour, |T:ce  || learned || 0 0 []
+fr|Bonjour, |T:se  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:se  || T:se  || Bonjour, se  || trouve rencontre situe
+fr|Bonjour, |T:se  || learned || 0 0 []
+fr|Bonjour, |T:la  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:la  || T:la  || Bonjour, la  || ville commune première
+fr|Bonjour, |T:la  || learned || 0 0 []
+fr|Bonjour, |T:là  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:là  || T:là  || Bonjour, là  || il que bas
+fr|Bonjour, |T:là  || learned || 0 0 []
+fr|Bonjour, |T:quelle  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:quelle  || T:quelle  || Bonjour, quelle  || est que heure
+fr|Bonjour, |T:quelle  || learned || 0 0 []
+fr|Bonjour, |T:qu'elle  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:qu'elle  || T:qu'elle  || Bonjour, qu'elle  || est a se
+fr|Bonjour, |T:qu'elle  || learned || 0 0 []
+fr|Bonjour, |T:peu  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:peu  || T:peu  || Bonjour, peu  || de après à
+fr|Bonjour, |T:peu  || learned || 0 0 []
+fr|Bonjour, |T:peut  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:peut  || T:peut  || Bonjour, peut  || être aussi également
+fr|Bonjour, |T:peut  || learned || 0 0 []
+fr|Bonjour, |T:ma  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:ma  || T:ma  || Bonjour, ma  || fille vie mère
+fr|Bonjour, |T:ma  || learned || 0 0 []
+fr|Bonjour, |T:m'a  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:m'a  || T:m'a  || Bonjour, m'a  || été pas également
+fr|Bonjour, |T:m'a  || learned || 0 0 []
+fr|Bonjour, |T:ta  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:ta  || T:ta  || Bonjour, ta  || sœur mère main
+fr|Bonjour, |T:ta  || learned || 0 0 []
+fr|Bonjour, |T:t'a  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:t'a  || T:t'a  || Bonjour, t'a  || été pas également
+fr|Bonjour, |T:t'a  || learned || 0 0 []
+fr|Bonjour, |T:snt  || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:snt  || T:snt  || Bonjour, snt  || de la à
+fr|Bonjour, |T:snt  || learned || 0 0 []
+fr|Bonjour, |T:peu || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:peu || T:peu || Bonjour, peu || peu peut peux
+fr|Bonjour, |T:peu || learned || 0 0 []
+fr|Bonjour, |T:son < || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |T:son < || T:son < || Bonjour, son || son sont sons
+fr|Bonjour, |T:son < || learned || 0 0 []
+fr|Bonjour, |S:la,là,le || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:la,là,le || S:la,là,le || Bonjour, la  || la là le
+fr|Bonjour, |S:la,là,le || learned || 0 0 []
+fr|Bonjour, |S:là,la,le || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:là,la,le || S:là,la,le || Bonjour, là  || là la le
+fr|Bonjour, |S:là,la,le || learned || 0 0 []
+fr|Bonjour, |S:ma,m'a,me || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:ma,m'a,me || S:ma,m'a,me || Bonjour, ma  || ma m'a me
+fr|Bonjour, |S:ma,m'a,me || learned || 0 0 []
+fr|Bonjour, |S:m'a,ma,me || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:m'a,ma,me || S:m'a,ma,me || Bonjour, m'a  || m'a ma me
+fr|Bonjour, |S:m'a,ma,me || learned || 0 0 []
+fr|Bonjour, |S:quelle,qu'elle,quelles || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || Bonjour, quelle  || quelle qu'elle quelles
+fr|Bonjour, |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|Bonjour, |S:qu'elle,quelle,quelles || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || Bonjour, qu'elle  || qu'elle quelle quelles
+fr|Bonjour, |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|Bonjour, |S:ta,t'a,te || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:ta,t'a,te || S:ta,t'a,te || Bonjour, ta  || ta t'a te
+fr|Bonjour, |S:ta,t'a,te || learned || 0 0 []
+fr|Bonjour, |S:son,sont,soit || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:son,sont,soit || S:son,sont,soit || Bonjour, son  || son sont soit
+fr|Bonjour, |S:son,sont,soit || learned || 0 0 []
+fr|Bonjour, |S:sont,son,font || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:sont,son,font || S:sont,son,font || Bonjour, sont  || sont son font
+fr|Bonjour, |S:sont,son,font || learned || 0 0 []
+fr|Bonjour, |S:peu,peut,peur || T:Bonjour,  || Bonjour,  || monsieur je à
+fr|Bonjour, |S:peu,peut,peur || S:peu,peut,peur || Bonjour, peu  || peu peut peur
+fr|Bonjour, |S:peu,peut,peur || learned || 0 0 []
+fr|et |T:a  || T:et  || et  || de le la
+fr|et |T:a  || T:a  || et a  || été pas également
+fr|et |T:a  || learned || 0 0 []
+fr|et |T:à  || T:et  || et  || de le la
+fr|et |T:à  || T:à  || et à  || la son cette
+fr|et |T:à  || learned || 0 0 []
+fr|et |T:A  || T:et  || et  || de le la
+fr|et |T:A  || T:A  || et A  || été pas également
+fr|et |T:A  || learned || 0 0 []
+fr|et |T:son  || T:et  || et  || de le la
+fr|et |T:son  || T:son  || et son  || nom père frère
+fr|et |T:son  || learned || 0 0 []
+fr|et |T:sont  || T:et  || et  || de le la
+fr|et |T:sont  || T:sont  || et sont  || des les pas
+fr|et |T:sont  || learned || 0 0 []
+fr|et |T:on  || T:et  || et  || de le la
+fr|et |T:on  || T:on  || et on  || peut y ne
+fr|et |T:on  || learned || 0 0 []
+fr|et |T:ont  || T:et  || et  || de le la
+fr|et |T:ont  || T:ont  || et ont  || été pas également
+fr|et |T:ont  || learned || 0 0 []
+fr|et |T:et  || T:et  || et  || de le la
+fr|et |T:et  || T:et  || et et  || de le la
+fr|et |T:et  || learned || 0 0 []
+fr|et |T:est  || T:et  || et  || de le la
+fr|et |T:est  || T:est  || et est  || un le une
+fr|et |T:est  || learned || 0 0 []
+fr|et |T:ce  || T:et  || et  || de le la
+fr|et |T:ce  || T:ce  || et ce  || dernier qui sont
+fr|et |T:ce  || learned || 0 0 []
+fr|et |T:se  || T:et  || et  || de le la
+fr|et |T:se  || T:se  || et se  || trouve rencontre situe
+fr|et |T:se  || learned || 0 0 []
+fr|et |T:la  || T:et  || et  || de le la
+fr|et |T:la  || T:la  || et la  || ville commune première
+fr|et |T:la  || learned || 0 0 []
+fr|et |T:là  || T:et  || et  || de le la
+fr|et |T:là  || T:là  || et là  || il que bas
+fr|et |T:là  || learned || 0 0 []
+fr|et |T:quelle  || T:et  || et  || de le la
+fr|et |T:quelle  || T:quelle  || et quelle  || est que heure
+fr|et |T:quelle  || learned || 0 0 []
+fr|et |T:qu'elle  || T:et  || et  || de le la
+fr|et |T:qu'elle  || T:qu'elle  || et qu'elle  || est a se
+fr|et |T:qu'elle  || learned || 0 0 []
+fr|et |T:peu  || T:et  || et  || de le la
+fr|et |T:peu  || T:peu  || et peu  || de après à
+fr|et |T:peu  || learned || 0 0 []
+fr|et |T:peut  || T:et  || et  || de le la
+fr|et |T:peut  || T:peut  || et peut  || être aussi également
+fr|et |T:peut  || learned || 0 0 []
+fr|et |T:ma  || T:et  || et  || de le la
+fr|et |T:ma  || T:ma  || et ma  || fille vie mère
+fr|et |T:ma  || learned || 0 0 []
+fr|et |T:m'a  || T:et  || et  || de le la
+fr|et |T:m'a  || T:m'a  || et m'a  || été pas également
+fr|et |T:m'a  || learned || 0 0 []
+fr|et |T:ta  || T:et  || et  || de le la
+fr|et |T:ta  || T:ta  || et ta  || sœur mère main
+fr|et |T:ta  || learned || 0 0 []
+fr|et |T:t'a  || T:et  || et  || de le la
+fr|et |T:t'a  || T:t'a  || et t'a  || été pas également
+fr|et |T:t'a  || learned || 0 0 []
+fr|et |T:snt  || T:et  || et  || de le la
+fr|et |T:snt  || T:snt  || et snt  || de la à
+fr|et |T:snt  || learned || 0 0 []
+fr|et |T:peu || T:et  || et  || de le la
+fr|et |T:peu || T:peu || et peu || peu peut peux
+fr|et |T:peu || learned || 0 0 []
+fr|et |T:son < || T:et  || et  || de le la
+fr|et |T:son < || T:son < || et son || son sont sons
+fr|et |T:son < || learned || 0 0 []
+fr|et |S:la,là,le || T:et  || et  || de le la
+fr|et |S:la,là,le || S:la,là,le || et la  || la là le
+fr|et |S:la,là,le || learned || 0 0 []
+fr|et |S:là,la,le || T:et  || et  || de le la
+fr|et |S:là,la,le || S:là,la,le || et là  || là la le
+fr|et |S:là,la,le || learned || 0 0 []
+fr|et |S:ma,m'a,me || T:et  || et  || de le la
+fr|et |S:ma,m'a,me || S:ma,m'a,me || et ma  || ma m'a me
+fr|et |S:ma,m'a,me || learned || 0 0 []
+fr|et |S:m'a,ma,me || T:et  || et  || de le la
+fr|et |S:m'a,ma,me || S:m'a,ma,me || et m'a  || m'a ma me
+fr|et |S:m'a,ma,me || learned || 0 0 []
+fr|et |S:quelle,qu'elle,quelles || T:et  || et  || de le la
+fr|et |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || et quelle  || quelle qu'elle quelles
+fr|et |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|et |S:qu'elle,quelle,quelles || T:et  || et  || de le la
+fr|et |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || et qu'elle  || qu'elle quelle quelles
+fr|et |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|et |S:ta,t'a,te || T:et  || et  || de le la
+fr|et |S:ta,t'a,te || S:ta,t'a,te || et ta  || ta t'a te
+fr|et |S:ta,t'a,te || learned || 0 0 []
+fr|et |S:son,sont,soit || T:et  || et  || de le la
+fr|et |S:son,sont,soit || S:son,sont,soit || et son  || son sont soit
+fr|et |S:son,sont,soit || learned || 0 0 []
+fr|et |S:sont,son,font || T:et  || et  || de le la
+fr|et |S:sont,son,font || S:sont,son,font || et sont  || sont son font
+fr|et |S:sont,son,font || learned || 0 0 []
+fr|et |S:peu,peut,peur || T:et  || et  || de le la
+fr|et |S:peu,peut,peur || S:peu,peut,peur || et peu  || peu peut peur
+fr|et |S:peu,peut,peur || learned || 0 0 []
+fr|ne |T:a  || T:ne  || ne  || sont se peut
+fr|ne |T:a  || T:a  || ne a  || été pas également
+fr|ne |T:a  || learned || 0 0 []
+fr|ne |T:à  || T:ne  || ne  || sont se peut
+fr|ne |T:à  || T:à  || ne à  || la son cette
+fr|ne |T:à  || learned || 0 0 []
+fr|ne |T:A  || T:ne  || ne  || sont se peut
+fr|ne |T:A  || T:A  || ne A  || été pas également
+fr|ne |T:A  || learned || 0 0 []
+fr|ne |T:son  || T:ne  || ne  || sont se peut
+fr|ne |T:son  || T:son  || ne son  || nom père frère
+fr|ne |T:son  || learned || 0 0 []
+fr|ne |T:sont  || T:ne  || ne  || sont se peut
+fr|ne |T:sont  || T:sont  || ne sont  || des les pas
+fr|ne |T:sont  || learned || 0 0 []
+fr|ne |T:on  || T:ne  || ne  || sont se peut
+fr|ne |T:on  || T:on  || ne on  || peut y ne
+fr|ne |T:on  || learned || 0 0 []
+fr|ne |T:ont  || T:ne  || ne  || sont se peut
+fr|ne |T:ont  || T:ont  || ne ont  || été pas également
+fr|ne |T:ont  || learned || 0 0 []
+fr|ne |T:et  || T:ne  || ne  || sont se peut
+fr|ne |T:et  || T:et  || ne et  || de le la
+fr|ne |T:et  || learned || 0 0 []
+fr|ne |T:est  || T:ne  || ne  || sont se peut
+fr|ne |T:est  || T:est  || ne est  || un le une
+fr|ne |T:est  || learned || 0 0 []
+fr|ne |T:ce  || T:ne  || ne  || sont se peut
+fr|ne |T:ce  || T:ce  || ne ce  || dernier qui sont
+fr|ne |T:ce  || learned || 0 0 []
+fr|ne |T:se  || T:ne  || ne  || sont se peut
+fr|ne |T:se  || T:se  || ne se  || trouve rencontre situe
+fr|ne |T:se  || learned || 0 0 []
+fr|ne |T:la  || T:ne  || ne  || sont se peut
+fr|ne |T:la  || T:la  || ne la  || ville commune première
+fr|ne |T:la  || learned || 0 0 []
+fr|ne |T:là  || T:ne  || ne  || sont se peut
+fr|ne |T:là  || T:là  || ne là  || il que bas
+fr|ne |T:là  || learned || 0 0 []
+fr|ne |T:quelle  || T:ne  || ne  || sont se peut
+fr|ne |T:quelle  || T:quelle  || ne quelle  || est que heure
+fr|ne |T:quelle  || learned || 0 0 []
+fr|ne |T:qu'elle  || T:ne  || ne  || sont se peut
+fr|ne |T:qu'elle  || T:qu'elle  || ne qu'elle  || est a se
+fr|ne |T:qu'elle  || learned || 0 0 []
+fr|ne |T:peu  || T:ne  || ne  || sont se peut
+fr|ne |T:peu  || T:peu  || ne peu  || de après à
+fr|ne |T:peu  || learned || 0 0 []
+fr|ne |T:peut  || T:ne  || ne  || sont se peut
+fr|ne |T:peut  || T:peut  || ne peut  || être aussi également
+fr|ne |T:peut  || learned || 0 0 []
+fr|ne |T:ma  || T:ne  || ne  || sont se peut
+fr|ne |T:ma  || T:ma  || ne ma  || fille vie mère
+fr|ne |T:ma  || learned || 0 0 []
+fr|ne |T:m'a  || T:ne  || ne  || sont se peut
+fr|ne |T:m'a  || T:m'a  || ne m'a  || été pas également
+fr|ne |T:m'a  || learned || 0 0 []
+fr|ne |T:ta  || T:ne  || ne  || sont se peut
+fr|ne |T:ta  || T:ta  || ne ta  || sœur mère main
+fr|ne |T:ta  || learned || 0 0 []
+fr|ne |T:t'a  || T:ne  || ne  || sont se peut
+fr|ne |T:t'a  || T:t'a  || ne t'a  || été pas également
+fr|ne |T:t'a  || learned || 0 0 []
+fr|ne |T:snt  || T:ne  || ne  || sont se peut
+fr|ne |T:snt  || T:snt  || ne snt  || de la à
+fr|ne |T:snt  || learned || 0 0 []
+fr|ne |T:peu || T:ne  || ne  || sont se peut
+fr|ne |T:peu || T:peu || ne peu || peu peut peux
+fr|ne |T:peu || learned || 0 0 []
+fr|ne |T:son < || T:ne  || ne  || sont se peut
+fr|ne |T:son < || T:son < || ne son || son sont sons
+fr|ne |T:son < || learned || 0 0 []
+fr|ne |S:la,là,le || T:ne  || ne  || sont se peut
+fr|ne |S:la,là,le || S:la,là,le || ne la  || la là le
+fr|ne |S:la,là,le || learned || 0 0 []
+fr|ne |S:là,la,le || T:ne  || ne  || sont se peut
+fr|ne |S:là,la,le || S:là,la,le || ne là  || là la le
+fr|ne |S:là,la,le || learned || 0 0 []
+fr|ne |S:ma,m'a,me || T:ne  || ne  || sont se peut
+fr|ne |S:ma,m'a,me || S:ma,m'a,me || ne ma  || ma m'a me
+fr|ne |S:ma,m'a,me || learned || 0 0 []
+fr|ne |S:m'a,ma,me || T:ne  || ne  || sont se peut
+fr|ne |S:m'a,ma,me || S:m'a,ma,me || ne m'a  || m'a ma me
+fr|ne |S:m'a,ma,me || learned || 0 0 []
+fr|ne |S:quelle,qu'elle,quelles || T:ne  || ne  || sont se peut
+fr|ne |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || ne quelle  || quelle qu'elle quelles
+fr|ne |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|ne |S:qu'elle,quelle,quelles || T:ne  || ne  || sont se peut
+fr|ne |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || ne qu'elle  || qu'elle quelle quelles
+fr|ne |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|ne |S:ta,t'a,te || T:ne  || ne  || sont se peut
+fr|ne |S:ta,t'a,te || S:ta,t'a,te || ne ta  || ta t'a te
+fr|ne |S:ta,t'a,te || learned || 0 0 []
+fr|ne |S:son,sont,soit || T:ne  || ne  || sont se peut
+fr|ne |S:son,sont,soit || S:son,sont,soit || ne son  || son sont soit
+fr|ne |S:son,sont,soit || learned || 0 0 []
+fr|ne |S:sont,son,font || T:ne  || ne  || sont se peut
+fr|ne |S:sont,son,font || S:sont,son,font || ne sont  || sont son font
+fr|ne |S:sont,son,font || learned || 0 0 []
+fr|ne |S:peu,peut,peur || T:ne  || ne  || sont se peut
+fr|ne |S:peu,peut,peur || S:peu,peut,peur || ne peu  || peu peut peur
+fr|ne |S:peu,peut,peur || learned || 0 0 []
+fr|elle |T:a  || T:elle  || elle  || est a se
+fr|elle |T:a  || T:a  || elle a  || été pas également
+fr|elle |T:a  || learned || 0 0 []
+fr|elle |T:à  || T:elle  || elle  || est a se
+fr|elle |T:à  || T:à  || elle à  || la son cette
+fr|elle |T:à  || learned || 0 0 []
+fr|elle |T:A  || T:elle  || elle  || est a se
+fr|elle |T:A  || T:A  || elle A  || été pas également
+fr|elle |T:A  || learned || 0 0 []
+fr|elle |T:son  || T:elle  || elle  || est a se
+fr|elle |T:son  || T:son  || elle son  || nom père frère
+fr|elle |T:son  || learned || 0 0 []
+fr|elle |T:sont  || T:elle  || elle  || est a se
+fr|elle |T:sont  || T:sont  || elle sont  || des les pas
+fr|elle |T:sont  || learned || 0 0 []
+fr|elle |T:on  || T:elle  || elle  || est a se
+fr|elle |T:on  || T:on  || elle on  || peut y ne
+fr|elle |T:on  || learned || 0 0 []
+fr|elle |T:ont  || T:elle  || elle  || est a se
+fr|elle |T:ont  || T:ont  || elle ont  || été pas également
+fr|elle |T:ont  || learned || 0 0 []
+fr|elle |T:et  || T:elle  || elle  || est a se
+fr|elle |T:et  || T:et  || elle et  || de le la
+fr|elle |T:et  || learned || 0 0 []
+fr|elle |T:est  || T:elle  || elle  || est a se
+fr|elle |T:est  || T:est  || elle est  || un le une
+fr|elle |T:est  || learned || 0 0 []
+fr|elle |T:ce  || T:elle  || elle  || est a se
+fr|elle |T:ce  || T:ce  || elle ce  || dernier qui sont
+fr|elle |T:ce  || learned || 0 0 []
+fr|elle |T:se  || T:elle  || elle  || est a se
+fr|elle |T:se  || T:se  || elle se  || trouve rencontre situe
+fr|elle |T:se  || learned || 0 0 []
+fr|elle |T:la  || T:elle  || elle  || est a se
+fr|elle |T:la  || T:la  || elle la  || ville commune première
+fr|elle |T:la  || learned || 0 0 []
+fr|elle |T:là  || T:elle  || elle  || est a se
+fr|elle |T:là  || T:là  || elle là  || il que bas
+fr|elle |T:là  || learned || 0 0 []
+fr|elle |T:quelle  || T:elle  || elle  || est a se
+fr|elle |T:quelle  || T:quelle  || elle quelle  || est que heure
+fr|elle |T:quelle  || learned || 0 0 []
+fr|elle |T:qu'elle  || T:elle  || elle  || est a se
+fr|elle |T:qu'elle  || T:qu'elle  || elle qu'elle  || est a se
+fr|elle |T:qu'elle  || learned || 0 0 []
+fr|elle |T:peu  || T:elle  || elle  || est a se
+fr|elle |T:peu  || T:peu  || elle peu  || de après à
+fr|elle |T:peu  || learned || 0 0 []
+fr|elle |T:peut  || T:elle  || elle  || est a se
+fr|elle |T:peut  || T:peut  || elle peut  || être aussi également
+fr|elle |T:peut  || learned || 0 0 []
+fr|elle |T:ma  || T:elle  || elle  || est a se
+fr|elle |T:ma  || T:ma  || elle ma  || fille vie mère
+fr|elle |T:ma  || learned || 0 0 []
+fr|elle |T:m'a  || T:elle  || elle  || est a se
+fr|elle |T:m'a  || T:m'a  || elle m'a  || été pas également
+fr|elle |T:m'a  || learned || 0 0 []
+fr|elle |T:ta  || T:elle  || elle  || est a se
+fr|elle |T:ta  || T:ta  || elle ta  || sœur mère main
+fr|elle |T:ta  || learned || 0 0 []
+fr|elle |T:t'a  || T:elle  || elle  || est a se
+fr|elle |T:t'a  || T:t'a  || elle t'a  || été pas également
+fr|elle |T:t'a  || learned || 0 0 []
+fr|elle |T:snt  || T:elle  || elle  || est a se
+fr|elle |T:snt  || T:snt  || elle snt  || de la à
+fr|elle |T:snt  || learned || 0 0 []
+fr|elle |T:peu || T:elle  || elle  || est a se
+fr|elle |T:peu || T:peu || elle peu || peu peut peux
+fr|elle |T:peu || learned || 0 0 []
+fr|elle |T:son < || T:elle  || elle  || est a se
+fr|elle |T:son < || T:son < || elle son || son sont sons
+fr|elle |T:son < || learned || 0 0 []
+fr|elle |S:la,là,le || T:elle  || elle  || est a se
+fr|elle |S:la,là,le || S:la,là,le || elle la  || la là le
+fr|elle |S:la,là,le || learned || 0 0 []
+fr|elle |S:là,la,le || T:elle  || elle  || est a se
+fr|elle |S:là,la,le || S:là,la,le || elle là  || là la le
+fr|elle |S:là,la,le || learned || 0 0 []
+fr|elle |S:ma,m'a,me || T:elle  || elle  || est a se
+fr|elle |S:ma,m'a,me || S:ma,m'a,me || elle ma  || ma m'a me
+fr|elle |S:ma,m'a,me || learned || 0 0 []
+fr|elle |S:m'a,ma,me || T:elle  || elle  || est a se
+fr|elle |S:m'a,ma,me || S:m'a,ma,me || elle m'a  || m'a ma me
+fr|elle |S:m'a,ma,me || learned || 0 0 []
+fr|elle |S:quelle,qu'elle,quelles || T:elle  || elle  || est a se
+fr|elle |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || elle quelle  || quelle qu'elle quelles
+fr|elle |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|elle |S:qu'elle,quelle,quelles || T:elle  || elle  || est a se
+fr|elle |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || elle qu'elle  || qu'elle quelle quelles
+fr|elle |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|elle |S:ta,t'a,te || T:elle  || elle  || est a se
+fr|elle |S:ta,t'a,te || S:ta,t'a,te || elle ta  || ta t'a te
+fr|elle |S:ta,t'a,te || learned || 0 0 []
+fr|elle |S:son,sont,soit || T:elle  || elle  || est a se
+fr|elle |S:son,sont,soit || S:son,sont,soit || elle son  || son sont soit
+fr|elle |S:son,sont,soit || learned || 0 0 []
+fr|elle |S:sont,son,font || T:elle  || elle  || est a se
+fr|elle |S:sont,son,font || S:sont,son,font || elle sont  || sont son font
+fr|elle |S:sont,son,font || learned || 0 0 []
+fr|elle |S:peu,peut,peur || T:elle  || elle  || est a se
+fr|elle |S:peu,peut,peur || S:peu,peut,peur || elle peu  || peu peut peur
+fr|elle |S:peu,peut,peur || learned || 0 0 []
+fr|qui |T:a  || T:qui  || qui  || est a se
+fr|qui |T:a  || T:a  || qui a  || été pas également
+fr|qui |T:a  || learned || 0 0 []
+fr|qui |T:à  || T:qui  || qui  || est a se
+fr|qui |T:à  || T:à  || qui à  || la son cette
+fr|qui |T:à  || learned || 0 0 []
+fr|qui |T:A  || T:qui  || qui  || est a se
+fr|qui |T:A  || T:A  || qui A  || été pas également
+fr|qui |T:A  || learned || 0 0 []
+fr|qui |T:son  || T:qui  || qui  || est a se
+fr|qui |T:son  || T:son  || qui son  || nom père frère
+fr|qui |T:son  || learned || 0 0 []
+fr|qui |T:sont  || T:qui  || qui  || est a se
+fr|qui |T:sont  || T:sont  || qui sont  || des les pas
+fr|qui |T:sont  || learned || 0 0 []
+fr|qui |T:on  || T:qui  || qui  || est a se
+fr|qui |T:on  || T:on  || qui on  || peut y ne
+fr|qui |T:on  || learned || 0 0 []
+fr|qui |T:ont  || T:qui  || qui  || est a se
+fr|qui |T:ont  || T:ont  || qui ont  || été pas également
+fr|qui |T:ont  || learned || 0 0 []
+fr|qui |T:et  || T:qui  || qui  || est a se
+fr|qui |T:et  || T:et  || qui et  || de le la
+fr|qui |T:et  || learned || 0 0 []
+fr|qui |T:est  || T:qui  || qui  || est a se
+fr|qui |T:est  || T:est  || qui est  || un le une
+fr|qui |T:est  || learned || 0 0 []
+fr|qui |T:ce  || T:qui  || qui  || est a se
+fr|qui |T:ce  || T:ce  || qui ce  || dernier qui sont
+fr|qui |T:ce  || learned || 0 0 []
+fr|qui |T:se  || T:qui  || qui  || est a se
+fr|qui |T:se  || T:se  || qui se  || trouve rencontre situe
+fr|qui |T:se  || learned || 0 0 []
+fr|qui |T:la  || T:qui  || qui  || est a se
+fr|qui |T:la  || T:la  || qui la  || ville commune première
+fr|qui |T:la  || learned || 0 0 []
+fr|qui |T:là  || T:qui  || qui  || est a se
+fr|qui |T:là  || T:là  || qui là  || il que bas
+fr|qui |T:là  || learned || 0 0 []
+fr|qui |T:quelle  || T:qui  || qui  || est a se
+fr|qui |T:quelle  || T:quelle  || qui quelle  || est que heure
+fr|qui |T:quelle  || learned || 0 0 []
+fr|qui |T:qu'elle  || T:qui  || qui  || est a se
+fr|qui |T:qu'elle  || T:qu'elle  || qui qu'elle  || est a se
+fr|qui |T:qu'elle  || learned || 0 0 []
+fr|qui |T:peu  || T:qui  || qui  || est a se
+fr|qui |T:peu  || T:peu  || qui peu  || de après à
+fr|qui |T:peu  || learned || 0 0 []
+fr|qui |T:peut  || T:qui  || qui  || est a se
+fr|qui |T:peut  || T:peut  || qui peut  || être aussi également
+fr|qui |T:peut  || learned || 0 0 []
+fr|qui |T:ma  || T:qui  || qui  || est a se
+fr|qui |T:ma  || T:ma  || qui ma  || fille vie mère
+fr|qui |T:ma  || learned || 0 0 []
+fr|qui |T:m'a  || T:qui  || qui  || est a se
+fr|qui |T:m'a  || T:m'a  || qui m'a  || été pas également
+fr|qui |T:m'a  || learned || 0 0 []
+fr|qui |T:ta  || T:qui  || qui  || est a se
+fr|qui |T:ta  || T:ta  || qui ta  || sœur mère main
+fr|qui |T:ta  || learned || 0 0 []
+fr|qui |T:t'a  || T:qui  || qui  || est a se
+fr|qui |T:t'a  || T:t'a  || qui t'a  || été pas également
+fr|qui |T:t'a  || learned || 0 0 []
+fr|qui |T:snt  || T:qui  || qui  || est a se
+fr|qui |T:snt  || T:snt  || qui snt  || de la à
+fr|qui |T:snt  || learned || 0 0 []
+fr|qui |T:peu || T:qui  || qui  || est a se
+fr|qui |T:peu || T:peu || qui peu || peu peut peux
+fr|qui |T:peu || learned || 0 0 []
+fr|qui |T:son < || T:qui  || qui  || est a se
+fr|qui |T:son < || T:son < || qui son || son sont sons
+fr|qui |T:son < || learned || 0 0 []
+fr|qui |S:la,là,le || T:qui  || qui  || est a se
+fr|qui |S:la,là,le || S:la,là,le || qui la  || la là le
+fr|qui |S:la,là,le || learned || 0 0 []
+fr|qui |S:là,la,le || T:qui  || qui  || est a se
+fr|qui |S:là,la,le || S:là,la,le || qui là  || là la le
+fr|qui |S:là,la,le || learned || 0 0 []
+fr|qui |S:ma,m'a,me || T:qui  || qui  || est a se
+fr|qui |S:ma,m'a,me || S:ma,m'a,me || qui ma  || ma m'a me
+fr|qui |S:ma,m'a,me || learned || 0 0 []
+fr|qui |S:m'a,ma,me || T:qui  || qui  || est a se
+fr|qui |S:m'a,ma,me || S:m'a,ma,me || qui m'a  || m'a ma me
+fr|qui |S:m'a,ma,me || learned || 0 0 []
+fr|qui |S:quelle,qu'elle,quelles || T:qui  || qui  || est a se
+fr|qui |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || qui quelle  || quelle qu'elle quelles
+fr|qui |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|qui |S:qu'elle,quelle,quelles || T:qui  || qui  || est a se
+fr|qui |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || qui qu'elle  || qu'elle quelle quelles
+fr|qui |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|qui |S:ta,t'a,te || T:qui  || qui  || est a se
+fr|qui |S:ta,t'a,te || S:ta,t'a,te || qui ta  || ta t'a te
+fr|qui |S:ta,t'a,te || learned || 0 0 []
+fr|qui |S:son,sont,soit || T:qui  || qui  || est a se
+fr|qui |S:son,sont,soit || S:son,sont,soit || qui son  || son sont soit
+fr|qui |S:son,sont,soit || learned || 0 0 []
+fr|qui |S:sont,son,font || T:qui  || qui  || est a se
+fr|qui |S:sont,son,font || S:sont,son,font || qui sont  || sont son font
+fr|qui |S:sont,son,font || learned || 0 0 []
+fr|qui |S:peu,peut,peur || T:qui  || qui  || est a se
+fr|qui |S:peu,peut,peur || S:peu,peut,peur || qui peu  || peu peut peur
+fr|qui |S:peu,peut,peur || learned || 0 0 []
+fr|à |T:a  || T:à  || à  || la son cette
+fr|à |T:a  || T:a  || à a  || été pas également
+fr|à |T:a  || learned || 0 0 []
+fr|à |T:à  || T:à  || à  || la son cette
+fr|à |T:à  || T:à  || à à  || la son cette
+fr|à |T:à  || learned || 0 0 []
+fr|à |T:A  || T:à  || à  || la son cette
+fr|à |T:A  || T:A  || à A  || été pas également
+fr|à |T:A  || learned || 0 0 []
+fr|à |T:son  || T:à  || à  || la son cette
+fr|à |T:son  || T:son  || à son  || nom père frère
+fr|à |T:son  || learned || 0 0 []
+fr|à |T:sont  || T:à  || à  || la son cette
+fr|à |T:sont  || T:sont  || à sont  || des les pas
+fr|à |T:sont  || learned || 0 0 []
+fr|à |T:on  || T:à  || à  || la son cette
+fr|à |T:on  || T:on  || à on  || peut y ne
+fr|à |T:on  || learned || 0 0 []
+fr|à |T:ont  || T:à  || à  || la son cette
+fr|à |T:ont  || T:ont  || à ont  || été pas également
+fr|à |T:ont  || learned || 0 0 []
+fr|à |T:et  || T:à  || à  || la son cette
+fr|à |T:et  || T:et  || à et  || de le la
+fr|à |T:et  || learned || 0 0 []
+fr|à |T:est  || T:à  || à  || la son cette
+fr|à |T:est  || T:est  || à est  || un le une
+fr|à |T:est  || learned || 0 0 []
+fr|à |T:ce  || T:à  || à  || la son cette
+fr|à |T:ce  || T:ce  || à ce  || dernier qui sont
+fr|à |T:ce  || learned || 0 0 []
+fr|à |T:se  || T:à  || à  || la son cette
+fr|à |T:se  || T:se  || à se  || trouve rencontre situe
+fr|à |T:se  || learned || 0 0 []
+fr|à |T:la  || T:à  || à  || la son cette
+fr|à |T:la  || T:la  || à la  || ville commune première
+fr|à |T:la  || learned || 0 0 []
+fr|à |T:là  || T:à  || à  || la son cette
+fr|à |T:là  || T:là  || à là  || il que bas
+fr|à |T:là  || learned || 0 0 []
+fr|à |T:quelle  || T:à  || à  || la son cette
+fr|à |T:quelle  || T:quelle  || à quelle  || est que heure
+fr|à |T:quelle  || learned || 0 0 []
+fr|à |T:qu'elle  || T:à  || à  || la son cette
+fr|à |T:qu'elle  || T:qu'elle  || à qu'elle  || est a se
+fr|à |T:qu'elle  || learned || 0 0 []
+fr|à |T:peu  || T:à  || à  || la son cette
+fr|à |T:peu  || T:peu  || à peu  || de après à
+fr|à |T:peu  || learned || 0 0 []
+fr|à |T:peut  || T:à  || à  || la son cette
+fr|à |T:peut  || T:peut  || à peut  || être aussi également
+fr|à |T:peut  || learned || 0 0 []
+fr|à |T:ma  || T:à  || à  || la son cette
+fr|à |T:ma  || T:ma  || à ma  || fille vie mère
+fr|à |T:ma  || learned || 0 0 []
+fr|à |T:m'a  || T:à  || à  || la son cette
+fr|à |T:m'a  || T:m'a  || à m'a  || été pas également
+fr|à |T:m'a  || learned || 0 0 []
+fr|à |T:ta  || T:à  || à  || la son cette
+fr|à |T:ta  || T:ta  || à ta  || sœur mère main
+fr|à |T:ta  || learned || 0 0 []
+fr|à |T:t'a  || T:à  || à  || la son cette
+fr|à |T:t'a  || T:t'a  || à t'a  || été pas également
+fr|à |T:t'a  || learned || 0 0 []
+fr|à |T:snt  || T:à  || à  || la son cette
+fr|à |T:snt  || T:snt  || à snt  || de la à
+fr|à |T:snt  || learned || 0 0 []
+fr|à |T:peu || T:à  || à  || la son cette
+fr|à |T:peu || T:peu || à peu || peu peut peux
+fr|à |T:peu || learned || 0 0 []
+fr|à |T:son < || T:à  || à  || la son cette
+fr|à |T:son < || T:son < || à son || son sont sons
+fr|à |T:son < || learned || 0 0 []
+fr|à |S:la,là,le || T:à  || à  || la son cette
+fr|à |S:la,là,le || S:la,là,le || à la  || la là le
+fr|à |S:la,là,le || learned || 0 0 []
+fr|à |S:là,la,le || T:à  || à  || la son cette
+fr|à |S:là,la,le || S:là,la,le || à là  || là la le
+fr|à |S:là,la,le || learned || 0 0 []
+fr|à |S:ma,m'a,me || T:à  || à  || la son cette
+fr|à |S:ma,m'a,me || S:ma,m'a,me || à ma  || ma m'a me
+fr|à |S:ma,m'a,me || learned || 0 0 []
+fr|à |S:m'a,ma,me || T:à  || à  || la son cette
+fr|à |S:m'a,ma,me || S:m'a,ma,me || à m'a  || m'a ma me
+fr|à |S:m'a,ma,me || learned || 0 0 []
+fr|à |S:quelle,qu'elle,quelles || T:à  || à  || la son cette
+fr|à |S:quelle,qu'elle,quelles || S:quelle,qu'elle,quelles || à quelle  || quelle qu'elle quelles
+fr|à |S:quelle,qu'elle,quelles || learned || 0 0 []
+fr|à |S:qu'elle,quelle,quelles || T:à  || à  || la son cette
+fr|à |S:qu'elle,quelle,quelles || S:qu'elle,quelle,quelles || à qu'elle  || qu'elle quelle quelles
+fr|à |S:qu'elle,quelle,quelles || learned || 0 0 []
+fr|à |S:ta,t'a,te || T:à  || à  || la son cette
+fr|à |S:ta,t'a,te || S:ta,t'a,te || à ta  || ta t'a te
+fr|à |S:ta,t'a,te || learned || 0 0 []
+fr|à |S:son,sont,soit || T:à  || à  || la son cette
+fr|à |S:son,sont,soit || S:son,sont,soit || à son  || son sont soit
+fr|à |S:son,sont,soit || learned || 0 0 []
+fr|à |S:sont,son,font || T:à  || à  || la son cette
+fr|à |S:sont,son,font || S:sont,son,font || à sont  || sont son font
+fr|à |S:sont,son,font || learned || 0 0 []
+fr|à |S:peu,peut,peur || T:à  || à  || la son cette
+fr|à |S:peu,peut,peur || S:peu,peut,peur || à peu  || peu peut peur
+fr|à |S:peu,peut,peur || learned || 0 0 []
+sentence|T:Ich habe schon /T:seid /T:gestern /S:wider,wieder,weder/T:Hunger.  || T:Ich habe schon  || Ich habe schon  || in früh im
+sentence|T:Ich habe schon /T:seid /T:gestern /S:wider,wieder,weder/T:Hunger.  || T:seid  || Ich habe schon seid  || ihr doch alle
+sentence|T:Ich habe schon /T:seid /T:gestern /S:wider,wieder,weder/T:Hunger.  || T:gestern  || Ich habe schon seid gestern  || abend haben war
+sentence|T:Ich habe schon /T:seid /T:gestern /S:wider,wieder,weder/T:Hunger.  || S:wider,wieder,weder || Ich habe schon seid gestern wider  || wider wieder weder
+sentence|T:Ich habe schon /T:seid /T:gestern /S:wider,wieder,weder/T:Hunger.  || T:Hunger.  || Ich habe schon seid gestern wider Hunger.  || Die Der Das
+sentence|T:Ich habe schon /T:seid /T:gestern /S:wider,wieder,weder/T:Hunger.  || learned || 0 0 []
+sentence|T:Das ist für /S:dass,das,dazu/T:Kind  || T:Das ist für  || Das ist für  || die den das
+sentence|T:Das ist für /S:dass,das,dazu/T:Kind  || S:dass,das,dazu || Das ist für dass  || dass das dazu
+sentence|T:Das ist für /S:dass,das,dazu/T:Kind  || T:Kind  || Das ist für dass Kind  || von einer in
+sentence|T:Das ist für /S:dass,das,dazu/T:Kind  || learned || 0 0 []
+sentence|T:il /T:à /T:dit que /T:ils /T:son /T:partis.  || T:il  || il  || est a y
+sentence|T:il /T:à /T:dit que /T:ils /T:son /T:partis.  || T:à  || il à  || la son cette
+sentence|T:il /T:à /T:dit que /T:ils /T:son /T:partis.  || T:dit que  || il à dit que  || le les la
+sentence|T:il /T:à /T:dit que /T:ils /T:son /T:partis.  || T:ils  || il à dit que ils  || sont ont se
+sentence|T:il /T:à /T:dit que /T:ils /T:son /T:partis.  || T:son  || il à dit que ils son  || nom père frère
+sentence|T:il /T:à /T:dit que /T:ils /T:son /T:partis.  || T:partis.  || il à dit que ils son partis.  || Il Le La
+sentence|T:il /T:à /T:dit que /T:ils /T:son /T:partis.  || learned || 0 0 []
+sentence|T:Je pense que /S:quelle,qu'elle,quelles/T:vient  || T:Je pense que  || Je pense que  || le les la
+sentence|T:Je pense que /S:quelle,qu'elle,quelles/T:vient  || S:quelle,qu'elle,quelles || Je pense que quelle  || quelle qu'elle quelles
+sentence|T:Je pense que /S:quelle,qu'elle,quelles/T:vient  || T:vient  || Je pense que quelle vient  || de du à
+sentence|T:Je pense que /S:quelle,qu'elle,quelles/T:vient  || learned || 0 0 []
+sentence|T:si /T:ont /T:veut.  || T:si  || si  || le vous la
+sentence|T:si /T:ont /T:veut.  || T:ont  || si ont  || été pas également
+sentence|T:si /T:ont /T:veut.  || T:veut.  || si ont veut.  || Il Le La
+sentence|T:si /T:ont /T:veut.  || learned || 0 0 []
+sentence|T:il /S:ma,m'a,me/T:dit  || T:il  || il  || est a y
+sentence|T:il /S:ma,m'a,me/T:dit  || S:ma,m'a,me || il ma  || ma m'a me
+sentence|T:il /S:ma,m'a,me/T:dit  || T:dit  || il ma dit  || il le elle
+sentence|T:il /S:ma,m'a,me/T:dit  || learned || 0 0 []
+mix|de|für |T:dass  || T:für  || für  || die den das
+mix|de|für |T:dass  || T:dass  || für dass  || die wir sie
+mix|de|für |T:dass  || learned || 0 0 []
+mix|de|für |T:seid  || T:für  || für  || die den das
+mix|de|für |T:seid  || T:seid  || für seid  || ihr doch alle
+mix|de|für |T:seid  || learned || 0 0 []
+mix|de|für |S:dass,das,dazu || T:für  || für  || die den das
+mix|de|für |S:dass,das,dazu || S:dass,das,dazu || für dass  || dass das dazu
+mix|de|für |S:dass,das,dazu || learned || 0 0 []
+mix|de|für |T:were  || T:für  || für  || die den das
+mix|de|für |T:were  || T:were  || für were  || you not going
+mix|de|für |T:were  || learned || 0 0 []
+mix|de|schon |T:dass  || T:schon  || schon  || in früh im
+mix|de|schon |T:dass  || T:dass  || schon dass  || die wir sie
+mix|de|schon |T:dass  || learned || 0 0 []
+mix|de|schon |T:seid  || T:schon  || schon  || in früh im
+mix|de|schon |T:seid  || T:seid  || schon seid  || ihr doch alle
+mix|de|schon |T:seid  || learned || 0 0 []
+mix|de|schon |S:dass,das,dazu || T:schon  || schon  || in früh im
+mix|de|schon |S:dass,das,dazu || S:dass,das,dazu || schon dass  || dass das dazu
+mix|de|schon |S:dass,das,dazu || learned || 0 0 []
+mix|de|schon |T:were  || T:schon  || schon  || in früh im
+mix|de|schon |T:were  || T:were  || schon were  || you not going
+mix|de|schon |T:were  || learned || 0 0 []
+mix|de||T:dass  || T:dass  || dass  || die wir sie
+mix|de||T:dass  || learned || 0 0 []
+mix|de||T:seid  || T:seid  || seid  || ihr doch alle
+mix|de||T:seid  || learned || 0 0 []
+mix|de||S:dass,das,dazu || S:dass,das,dazu || dass  || dass das dazu
+mix|de||S:dass,das,dazu || learned || 0 0 []
+mix|de||T:were  || T:were  || were  || you not going
+mix|de||T:were  || learned || 0 0 []
+mix|fr|il |T:à  || T:il  || il  || est a y
+mix|fr|il |T:à  || T:à  || il à  || la son cette
+mix|fr|il |T:à  || learned || 0 0 []
+mix|fr|il |T:son  || T:il  || il  || est a y
+mix|fr|il |T:son  || T:son  || il son  || nom père of
+mix|fr|il |T:son  || learned || 0 0 []
+mix|fr|il |S:la,là,le || T:il  || il  || est a y
+mix|fr|il |S:la,là,le || S:la,là,le || il la  || la là le
+mix|fr|il |S:la,là,le || learned || 0 0 []
+mix|fr|il |T:were  || T:il  || il  || est a y
+mix|fr|il |T:were  || T:were  || il were  || you not going
+mix|fr|il |T:were  || learned || 0 0 []
+mix|fr|ils |T:à  || T:ils  || ils  || sont ont se
+mix|fr|ils |T:à  || T:à  || ils à  || la son cette
+mix|fr|ils |T:à  || learned || 0 0 []
+mix|fr|ils |T:son  || T:ils  || ils  || sont ont se
+mix|fr|ils |T:son  || T:son  || ils son  || nom père of
+mix|fr|ils |T:son  || learned || 0 0 []
+mix|fr|ils |S:la,là,le || T:ils  || ils  || sont ont se
+mix|fr|ils |S:la,là,le || S:la,là,le || ils la  || la là le
+mix|fr|ils |S:la,là,le || learned || 0 0 []
+mix|fr|ils |T:were  || T:ils  || ils  || sont ont se
+mix|fr|ils |T:were  || T:were  || ils were  || you not going
+mix|fr|ils |T:were  || learned || 0 0 []
+mix|fr||T:à  || T:à  || à  || la son cette
+mix|fr||T:à  || learned || 0 0 []
+mix|fr||T:son  || T:son  || son  || nom père of
+mix|fr||T:son  || learned || 0 0 []
+mix|fr||S:la,là,le || S:la,là,le || la  || la là le
+mix|fr||S:la,là,le || learned || 0 0 []
+mix|fr||T:were  || T:were  || were  || you not going
+mix|fr||T:were  || learned || 0 0 []

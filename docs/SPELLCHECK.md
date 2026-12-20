@@ -45,6 +45,15 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
   stop, and only words of the shipped English dictionary count (`SentenceCheck`, prediction module: no learned word, no word
   pair, nothing of yours is read). On Android before 12, where an app cannot show a grammar mark, and with both switches off,
   every answer is the one 0.1.30 gave (`SpellSentencesOffGoldenTest`, against outputs recorded from tag v0.1.30).
+  In German and French text (after 0.1.33), with *Also das/dass, a/à and the like* on as well: the German and French pairs the
+  word right before decides ("Il à dit" -> "a", "Ils son partis" -> "sont", "Quant a moi" -> "à", "Il ma dit" -> "m'a",
+  "für dass Kind" -> "das", "ist seid Montag" -> "seit"; the lists are in docs/AUTOCORRECT.md, "German and French"),
+  never after a word joined to the one before by a hyphen ("Dit-il à sa sœur"), nor for a word in capitals, nor across a
+  comma; no grammar rule and no word after is read there (`SentenceCheck.checkPairs`). A word with an apostrophe is given
+  with the curly one in text written with only curly ones ("qu’il ma" -> "m’a"). On the full test halves of
+  docs/AUTOCORRECT.md (22631 German, 54712 French sentences, as written and without commas) it marks no right word, apart
+  from three mistakes of the source text it puts right ("sur là mer"). Off, every answer for German and French text is the
+  one 0.1.33 gave (`SpellSentencesDeFrOffGoldenTest`, against outputs recorded from tag v0.1.33).
   On the evaluation sentences of docs/AUTOCORRECT.md, the grammar marks find 22 of 22 mistakes (tune) and 23 of 24 (test:
   "on on" is no longer marked) and mark none of the right sentences (0 of 86, and 0 of the 54 right sentences added after
   the reviews) nor any of the 3479 corpus sentences; the pairs, with each pair word of the hand-written sentences swapped for
@@ -174,7 +183,7 @@ learned-words store gained one read-only call (`UserDictionaryStore.peek`) that 
 - A capitalised word in the middle of a sentence that no dictionary has (most names) is marked, as other spell checkers do.
 - Words are corrected, never completed: a word missing its last letters ("tomorro") gets only corrections of about its own
   length.
-- Grammar is only the few rules above, in English, on Android 12 and later; anything else (agreement, tense, commas) is not
+- Grammar is only the few rules above, in English (and the pairs in German and French), on Android 12 and later; anything else (agreement, tense, commas) is not
   checked, and a word that is a typo gets no grammar mark. Apart from those rules, words are judged alone apart from the word
   before them for ranking.
 - A language picked in Android's spell checker settings that is not switched on in Kaon gets no underlines.
