@@ -196,7 +196,19 @@ class BackgroundFactsTest {
         for (bad in listOf("Thread", "Executor", "postDelayed", "Listener", "SharedPreferences", "Log.")) assertTrue(bad !in chip, "ClipboardChip uses $bad")
         // and the keyboard asks it only when an input view starts for a field
         val service = scanned(file("app/src/main/kotlin/io/github/namanwtf/kaon/ime/KaonInputMethodService.kt"))
-        assertEquals(1, Regex("ClipboardChip\\.read\\(").findAll(service).count(), "one place asks for the clipboard")
+        assertEquals(1, Regex("ClipboardChip\\.look\\(").findAll(service).count(), "one place asks for the clipboard")
+        assertEquals(0, Regex("ClipboardChip\\.read\\(").findAll(service).count())
+        val look = service.substringAfter("private fun lookAtClipboard(").substringBefore("\n    }\n")
+        assertTrue("ClipboardChip.look(" in look && "clipAllowedHere()" in look && "clipOn()" in look, look)
+        val on = service.substringAfter("private fun clipOn()").substringBefore("\n")
+        assertTrue("prefs.clipboardHistory" in on && "clipMarked" in on, on)
+        // called when a field starts (and, for the clipboard history only, on a restart that changed the field) and when the
+        // history's panel opens
+        assertEquals(4, Regex("lookAtClipboard\\(").findAll(service).count(), "defined once, called three times")
+        // and the history reads one time stamp (no text) as the keyboard is hidden, only when this visit took clips
+        assertEquals(1, Regex("ClipboardChip\\.stampNow\\(").findAll(service).count())
+        val end = service.substringAfter("private fun endClipVisit()").substringBefore("\n    }\n")
+        assertTrue("ClipboardChip.stampNow(" in end && "clipCapture.visit.isEmpty()) return" in end, end)
     }
 
     @Test

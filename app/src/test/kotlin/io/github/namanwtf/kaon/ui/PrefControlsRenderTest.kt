@@ -745,4 +745,29 @@ class PrefControlsRenderTest {
         rule.waitForIdle()
         rule.onNode(row).assertIsEnabled()
     }
+
+    /** "Keep a clipboard history" (after 0.1.33): off at first; on, its time shows (an hour), and a click stores either. */
+    @Test
+    fun theClipboardHistoryIsOffAtFirstAndItsTimeShowsWhenItIsOn() {
+        prefs.resetAll()
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.CLIPBOARD_HISTORY && it.route == Route.PRIVACY })
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.PRIVACY, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_clipboard_history)
+        val keep = context.getString(io.github.namanwtf.kaon.R.string.ui_clipboard_history_keep)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label)
+        rule.onNode(row).performScrollTo().assertIsOff().assertIsEnabled()
+        assertTrue(rule.onAllNodesWithText(keep).fetchSemanticsNodes().isEmpty(), "the time shows only when it is on")
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.clipboardHistory, "the click is stored")
+        rule.onNode(row).assertIsOn()
+        assertTrue(rule.onAllNodesWithText(keep).fetchSemanticsNodes().isNotEmpty())
+        val day = context.getString(io.github.namanwtf.kaon.R.string.ui_clip_keep_1d)
+        rule.onNode(androidx.compose.ui.test.hasText(day)).performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals("1d", prefs.clipboardHistoryKeep)
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.clipboardHistory)
+    }
 }

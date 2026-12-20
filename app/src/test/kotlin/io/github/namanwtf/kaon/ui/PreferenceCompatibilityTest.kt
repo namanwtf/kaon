@@ -1315,4 +1315,50 @@ class PreferenceCompatibilityTest {
         assertEquals(false, file.getBoolean("vietnamese_telex", true))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.33 for the clipboard history (added, never changed later). */
+    private val clipboard0133: Map<String, Any> = linkedMapOf(
+        "clipboard_history" to false,
+        "clipboard_history_keep" to "1h",
+    )
+
+    @Test
+    fun theClipboardHistoryKeysAreRegisteredOffByDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132)
+        for (key in clipboard0133.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("clipboard_history", KaonPrefs.Keys.CLIPBOARD_HISTORY)
+        assertEquals("clipboard_history_keep", KaonPrefs.Keys.CLIPBOARD_HISTORY_KEEP)
+        assertEquals(clipboard0133["clipboard_history"], KaonPrefs.Defaults.CLIPBOARD_HISTORY)
+        assertEquals(clipboard0133["clipboard_history_keep"], KaonPrefs.Defaults.CLIPBOARD_HISTORY_KEEP)
+        val p = KaonPrefs.from(context)
+        assertEquals(false, p.clipboardHistory, "off: nothing is kept, as in 0.1.33")
+        assertEquals("1h", p.clipboardHistoryKeep)
+        // the copied-text chip next to it keeps its key and default
+        assertEquals(KaonPrefs.Defaults.CLIPBOARD_SUGGEST, p.clipboardSuggest)
+        // an update finds nothing to bring up to date for them
+        p.migrate()
+        assertTrue(clipboard0133.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putBoolean("clipboard_history", true).putString("clipboard_history_keep", "1d").commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(true, q.clipboardHistory, "the user's own choice is kept")
+        assertEquals("1d", q.clipboardHistoryKeep, "the user's own choice is kept")
+        file.edit().putString("clipboard_history_keep", "forever").commit()
+        assertEquals("1h", KaonPrefs.from(context).clipboardHistoryKeep, "an unknown value reads as the default")
+        q.clipboardHistory = false
+        q.clipboardHistoryKeep = "15m"
+        assertEquals(false, file.getBoolean("clipboard_history", true))
+        assertEquals("15m", file.getString("clipboard_history_keep", null))
+        file.edit().clear().commit()
+    }
 }

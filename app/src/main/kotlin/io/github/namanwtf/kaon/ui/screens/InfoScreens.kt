@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,11 +44,13 @@ import io.github.namanwtf.kaon.ui.components.KaonButton
 import io.github.namanwtf.kaon.ui.components.KaonTonalButton
 import io.github.namanwtf.kaon.ui.components.PrefSwitchRow
 import io.github.namanwtf.kaon.ui.components.PrefsModel
+import io.github.namanwtf.kaon.ui.components.Reveal
 import io.github.namanwtf.kaon.ui.components.RowDivider
 import io.github.namanwtf.kaon.ui.components.SectionTitle
 import io.github.namanwtf.kaon.ui.components.SegmentedChoice
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
+import io.github.namanwtf.kaon.ui.components.SwitchRow
 import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.state.Credits
 import io.github.namanwtf.kaon.ui.state.DataActionResult
@@ -264,6 +267,38 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
             RowDivider()
             // what apps asking Kaon's spell checker may learn about the user's words (docs/SPELLCHECK.md): off by default
             PrefSwitchRow(model, R.string.ui_spell_accept_learned, KaonPrefs::spellAcceptLearned, summary = R.string.ui_spell_accept_learned_summary)
+        }
+        SettingsGroup {
+            // the clipboard history (off by default, docs/PRIVACY.md "Clipboard history"): switched off, it is deleted at once
+            val history = model.read { clipboardHistory }
+            // on only where it was turned on, in this install: settings carried from another phone do not turn it on here
+            LaunchedEffect(Unit) { if (history) io.github.namanwtf.kaon.ime.ClipboardHistoryStore.confirmOn(context, model.prefs) }
+            SwitchRow(
+                title = stringResource(R.string.ui_clipboard_history),
+                checked = history,
+                onCheckedChange = { on ->
+                    if (on) io.github.namanwtf.kaon.ime.ClipboardHistoryStore.markOn(context) // its mark first, on the history's thread
+                    model.prefs.clipboardHistory = on
+                    if (!on) io.github.namanwtf.kaon.ime.ClipboardHistoryStore.deleteHistory(context) // queued on the history's thread
+                },
+                summary = stringResource(R.string.ui_clipboard_history_summary),
+            )
+            Reveal(history) {
+                val keep = model.read { clipboardHistoryKeep }
+                val label = stringResource(R.string.ui_clipboard_history_keep)
+                Column(Modifier.settingAnchor(label).padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(label, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    SegmentedChoice(
+                        options = listOf(
+                            io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_15M to stringResource(R.string.ui_clip_keep_15m),
+                            io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_1H to stringResource(R.string.ui_clip_keep_1h),
+                            io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_1D to stringResource(R.string.ui_clip_keep_1d),
+                        ),
+                        selected = keep,
+                        onSelect = { model.prefs.clipboardHistoryKeep = it },
+                    )
+                }
+            }
         }
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_personal_learn, KaonPrefs::learnPersonal, summary = R.string.ui_personal_learn_summary)

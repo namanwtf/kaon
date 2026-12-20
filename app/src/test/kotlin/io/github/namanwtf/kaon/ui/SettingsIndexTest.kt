@@ -453,6 +453,14 @@ class SettingsSearchScenarioTest {
             assertEquals("typing.next_word_pack_languages", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
         }
     }
+
+    @Test
+    fun clipboardHistoryFindsItsSwitch() {
+        for (q in listOf("clipboard history", "clipboard manager", "copy history")) {
+            assertEquals("privacy.clipboard_history", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("clipboard").any { it.item.id == "privacy.clipboard_history" }, titles("clipboard").toString())
+    }
 }
 
 

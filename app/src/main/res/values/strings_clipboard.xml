@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The clipboard history ("Keep a clipboard history" in Privacy, off by default): its toolbar button and its panel -->
+    <string name="toolbar_clipboard">Clipboard</string>
+    <string name="clip_history_title">Clipboard</string>
+    <string name="clip_history_clear">Clear all</string>
+    <string name="clip_history_clear_description">Clear all clips that are not pinned</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">Nothing yet. Text you copy shows here.</string>
+    <string name="clip_history_paste_action">Paste</string>
+    <string name="clip_history_pin">Pin: %1$s</string>
+    <string name="clip_history_unpin">Unpin: %1$s</string>
+    <string name="clip_history_delete">Delete: %1$s</string>
+    <string name="clip_history_pinned_item">Pinned. %1$s</string>
+    <string name="clip_history_pinned_full">At most 10 clips can be pinned</string>
+    <string name="clip_history_cleared">Clips cleared</string>
+    <!-- Settings, Privacy -->
+    <string name="ui_clipboard_history">Keep a clipboard history</string>
+    <string name="ui_clipboard_history_summary">Text you copy is kept a while, encrypted, to paste again from the Clipboard button. Never sensitive or password-like text, password or incognito fields, or the lock screen; never learned. Text only. Switching off deletes it.</string>
+    <string name="ui_clipboard_history_keep">Forget unpinned clips after</string>
+    <string name="ui_clip_keep_15m">15 min</string>
+    <string name="ui_clip_keep_1h">1 hour</string>
+    <string name="ui_clip_keep_1d">1 day</string>
+</resources>

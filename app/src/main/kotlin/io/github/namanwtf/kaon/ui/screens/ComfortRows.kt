@@ -200,7 +200,10 @@ fun SettingsBackupSection() {
                 val text = readChecked(uri) ?: return@runCatching null
                 // the user's own layouts on this phone count as known: a settings file that uses one keeps it
                 val layouts = io.github.namanwtf.kaon.keyboard.custom.UserLayouts.repository(context).languages().map { it.first }.toSet()
-                SettingsBackup.restore(text, prefs, layouts).also { AppLanguages.forgetIfOff(context) }
+                SettingsBackup.restore(text, prefs, layouts).also {
+                    AppLanguages.forgetIfOff(context)
+                    runCatching { io.github.namanwtf.kaon.ime.ClipboardHistoryStore.forgetIfOff(context, KaonPrefs(prefs)) }
+                }
             }.getOrNull()
         }
         message = when (result) {

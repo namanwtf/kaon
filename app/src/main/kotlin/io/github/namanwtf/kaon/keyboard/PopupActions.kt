@@ -10,7 +10,10 @@ object PopupActions {
     const val EMOJI = "\uE0A2"
     const val KEYBOARDS = "\uE0A3"
 
-    val ALL = listOf(SETTINGS, EMOJI, KEYBOARDS)
+    /** The clipboard history's panel (only while "Keep a clipboard history" is on, where it may be shown). */
+    const val CLIPBOARD = "\uE0A4"
 
-    fun isAction(item: String): Boolean = item.length == 1 && item[0] in '\uE0A1'..'\uE0A3'
+    val ALL = listOf(SETTINGS, EMOJI, KEYBOARDS, CLIPBOARD)
+
+    fun isAction(item: String): Boolean = item.length == 1 && item[0] in '\uE0A1'..'\uE0A4'
 }

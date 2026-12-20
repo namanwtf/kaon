@@ -435,4 +435,22 @@ class SettingsRegistryTest {
         // after the German and French pairs (after 0.1.33), which come right after the pairs
         assertEquals(typing.indexOf("typing.pairs_de_fr") + 1, typing.indexOf("typing.pairs_word_after"), "$typing")
     }
+
+    @Test
+    fun theClipboardHistoryIsAPrivacySwitchAfterTheOthersWithItsTimeRevealedByIt() {
+        val e = assertNotNull(SettingsRegistry.byId("privacy.clipboard_history"), "the clipboard history has no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        assertEquals(Route.PRIVACY, e.route)
+        assertEquals(KaonPrefs.Keys.CLIPBOARD_HISTORY, e.prefKey)
+        assertEquals("Keep a clipboard history", context.getString(e.title))
+        val summary = context.getString(assertNotNull(e.summary))
+        for (word in listOf("encrypted", "password", "incognito", "sensitive", "never learned", "deletes")) assertTrue(word in summary, "$word: $summary")
+        assertEquals(null, e.revealedBy)
+        val keep = assertNotNull(SettingsRegistry.byId("privacy.clipboard_history_keep"))
+        assertEquals(KaonPrefs.Keys.CLIPBOARD_HISTORY_KEEP, keep.prefKey)
+        assertEquals("privacy.clipboard_history", keep.revealedBy?.parentId)
+        val ids = entries.map { it.id }
+        assertEquals(ids.indexOf("privacy.spell_accept_learned") + 1, ids.indexOf("privacy.clipboard_history"), "$ids")
+        assertEquals(ids.indexOf("privacy.clipboard_history") + 1, ids.indexOf("privacy.clipboard_history_keep"), "$ids")
+    }
 }

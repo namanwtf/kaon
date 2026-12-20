@@ -28,7 +28,7 @@ Key: **Y** yes · **N** no · **P** partly · **?** not verified
 | Split keyboard on big screens | Y, since 0.1.9 [1] | Y [19] | Y [26] | Y [33] | Y [4] | N\* [7] | Y [11] | Y [12] | N\* [13] | Y [14] |
 | Learned words encrypted on the phone | Y, since 0.1.9 [1] | ? | ? | ? | N\* [4] | N\* [7] | N\* [11] | N\* [12] | P, backups only [13] | Y [14] |
 | No background work | Y [1] | N [16][24] | N [27] | ? | P [3] | Y\* [6] | P [9][10] | Y\* [12] | ? | ? |
-| Clipboard history | N, by design [1] | Y | Y | Y | Y [2] | Y [7] | Y [11] | ? | Y [13] | Y [14] |
+| Clipboard history | P, opt-in, after 0.1.33 [1] | Y | Y | Y | Y [2] | Y [7] | Y [11] | ? | Y [13] | Y [14] |
 | Signed releases outside the app stores | Y [1] | N\* | N\* | N\* | Y [2] | Y [5] | Y [8] | P, F-Droid [12] | Y [13] | P, F-Droid [14] |
 | Updates from inside the app | Y, on tap [1] | N, Play | N, Play | N, Galaxy Store | N | N | P [10] | N | N | N |
 
@@ -68,7 +68,9 @@ Key: **Y** yes · **N** no · **P** partly · **?** not verified
 * Six of the open-source keyboards here have no `INTERNET` permission at all; Kaon holds it for updates and the speech model.
 * Gboard and SwiftKey are far more mature: more languages, proven swipe typing, typing in several languages at once.
 * HeliBoard, AnySoftKeyboard, CleverKeys and Urik suggest in more than one language at once; Kaon in one at a time.
-* Clipboard history is left out of Kaon on purpose; most others have it.
+* Kaon's clipboard history is opt-in (off by default) and sees only what is on the clipboard when the keyboard opens or its
+  panel opens, never in the background ([PRIVACY.md](PRIVACY.md#clipboard-history)): copies made in a row in another app are
+  not all caught, as the others' always-listening histories catch them; and it keeps text only.
 * Kaon is young and has had little real-phone testing, swipe typing is opt-in, and it is not on F-Droid yet.
 
 ## Sources

@@ -291,6 +291,7 @@ fun SettingsApp(
                             // the remembered apps go with the switch (off by default), read and written off the main thread
                             resetScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                                 runCatching { io.github.namanwtf.kaon.ime.AppLanguages.forgetIfOff(context, prefs) }
+                                runCatching { io.github.namanwtf.kaon.ime.ClipboardHistoryStore.forgetIfOff(context, prefs) }
                             }
                         },
                         onBack = { nav = nav.pop() },

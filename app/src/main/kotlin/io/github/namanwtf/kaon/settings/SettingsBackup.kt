@@ -78,6 +78,7 @@ object SettingsBackup {
         K.KEY_GAP to KeyGap.entries.map { it.id }.toSet(),
         K.PHOTO_BLUR to PhotoBlur.entries.map { it.id }.toSet(),
         K.LIGHT_MODE to LightMode.entries.map { it.id }.toSet(),
+        K.CLIPBOARD_HISTORY_KEEP to io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_CHOICES.toSet(),
         K.VOICE_HINDI_SCRIPT to setOf(KaonPrefs.Defaults.VOICE_SCRIPT_LATIN, KaonPrefs.Defaults.VOICE_SCRIPT_DEVANAGARI),
     )
 
@@ -91,7 +92,7 @@ object SettingsBackup {
      */
     val KEEP_WHEN_MISSING: Set<String> = setOf(
         K.INCOGNITO_FORCE, K.LEARN_TOUCH, K.LEARN_CORRECTIONS, K.LEARN_NAMES, K.LEARN_PERSONAL, K.CLIPBOARD_SUGGEST,
-        K.WORK_BEFORE_UNLOCK, K.SPELL_ACCEPT_LEARNED,
+        K.WORK_BEFORE_UNLOCK, K.SPELL_ACCEPT_LEARNED, K.CLIPBOARD_HISTORY,
     )
 
     /**
@@ -268,6 +269,9 @@ object SettingsBackup {
             val items = ToolbarChoice.parse(v)
             if (items.isEmpty() && v.any { it != ',' && !it.isWhitespace() }) null else ToolbarChoice.format(items)
         }
+        // "Keep a clipboard history" is only ever turned on by the user's own tap: a file may turn it off, never on (nor is it
+        // written on)
+        K.CLIPBOARD_HISTORY -> (value as? Boolean)?.takeIf { !it }
         else -> value as? Boolean
     }
 
