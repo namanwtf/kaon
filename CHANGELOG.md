@@ -44,7 +44,7 @@ typing tests on a computer.
 - **Catch slips when typing quickly** (Settings › Typing, on; works with "Use where you tap"). When you type fast and
   hit a key next to the one you meant, Kaon corrects a few more slips. In English, French, Spanish, Italian and
   Portuguese it also splits two words joined by a missed space. Two-letter words are never touched by it, so Hinglish
-  "ke" stays "ke". In our typing tests, in 30 languages and language mixes including Hinglish, it never changed a
+  "ke" stays "ke". In our typing tests, in more than 30 languages and language mixes including Hinglish, it never changed a
   correctly typed word more often than with the switch off. Off: correction is exactly that of 0.1.33.
 
 ### Fixed
