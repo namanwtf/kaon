@@ -60,7 +60,7 @@ class StrongCorrectionTest {
     private fun auto(
         e: PredictionEngine, typed: String, taps: TouchEvidence?, strong: Boolean, previous: String? = null, start: Boolean = false,
         space: Boolean = strong,
-    ) = e.predict(typed, previous, 3, start, taps, 0, strong, space).autoCorrect?.text
+    ) = e.predict(typed, previous, 3, start, taps, 0, strong = strong, strongSpace = space).autoCorrect?.text
 
     private val common = listOf(
         "the" to 7.7f, "of" to 7.4f, "and" to 7.4f, "to" to 7.4f, "in" to 7.3f, "is" to 7.0f, "it" to 7.0f, "for" to 7.0f,
