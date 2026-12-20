@@ -784,8 +784,11 @@ primary source by the vendor or the project.
   suggests a spatial model should.
 * **Swipe**: on par with the CleverKeys figure it comes from, on synthetic strokes and on 16 719 swipes drawn by people (FUTO
   swipe-1 test split, 89.4 % top-1; "Swipe: strokes drawn by people").
-* **Against other keyboards on an emulator** ("Head-to-head" below): ahead on small slips (n1 committed WER 0.8 %) and on
-  the strip, behind HeliBoard and AOSP under heavier noise (n2 16.0 % against 5.8 / 11.8 %, n3 8.9 % against 2.1 / 3.4 %).
+* **Against other keyboards on an emulator** ("Head-to-head" below): ahead on small slips and on the strip. Re-run with
+  0.1.33 (where you tap now judged), Kaon is ahead of AOSP and behind HeliBoard under heavier noise (n2 committed WER
+  12.1 % against AOSP 14.3 % and HeliBoard 5.8 %; n3 4.9 % against 3.4 / 2.1 %); 0.1.8 had 16.0 % and 8.9 %. *Catch
+  slips when typing quickly* (after 0.1.33, [AUTOCORRECT.md](AUTOCORRECT.md)) takes n2 to 11.6 % with no more false
+  corrections; n3 stays at 4.9 % there.
 * **Cost**: well under a millisecond of desktop CPU per key at p50, a few ms to load a language; a phone needs its own numbers
   (E2E log line, and a real phone).
 
@@ -931,6 +934,35 @@ Caveats:
   corrections" coincide with letters the harness could not read and are probably not changes it made.
 * An emulator, not a phone: injected taps, no real finger, one screen size (Pixel 6 profile). Keyboards that learn may
   learn during a run (every part has its own sentences, so no part's text has been typed before).
+
+**Re-run with 0.1.33 (2026-12-19).** Run [50523143556](https://github.com/namanwtf/kaon/actions/runs/50523143556), Kaon at
+`53c13f20` (0.1.33, which judges where each letter was tapped), the other keyboards as above; raw results on `bench-out`
+(`runs/2026-12-19-50523143556/`). Kaon's committed WER at n2 is now 12.1 % (16.0 % with 0.1.8), ahead of AOSP (14.3 %), still
+behind HeliBoard (5.8 %); at n3 4.9 % (8.9 %) against AOSP 3.4 % and HeliBoard 2.1 %; at n1 0.6 % against 2.8 and 3.1 %.
+False corrections: n1 0.6 %, n2 0.8 %, n3 0.0 % (AOSP 0.3 / 0.4 / 0.0 %, HeliBoard 0.6 / 0.0 / 0.0 %); clean typing changed
+no right word in any keyboard. The strip and the keystroke savings repeat 0.1.8's (next word 21.3 %, savings 41.6 %). Tap to
+text p50 134 ms (AOSP 145, HeliBoard 178, not comparable, see below). AnySoftKeyboard is again partial (keys not found).
+
+| metric | Kaon 0.1.33 | AOSP LatinIME 14 | HeliBoard 4.2 | FlorisBoard 0.5.2 |
+|---|---|---|---|---|
+| n1: words mistyped / committed WER / false corrections | 2.5 / 0.6 / 0.6 % | 7.0 / 2.8 / 0.3 % | 7.3 / 3.1 / 0.6 % | 3.1 / 3.1 / 0.0 % |
+| n2: words mistyped / committed WER / false corrections | 31.1 / **12.1** / 0.8 % | 36.6 / 14.3 / 0.4 % | 33.3 / **5.8** / 0.0 % | 30.0 / 31.4 / 2.0 % |
+| n3: words mistyped / committed WER / false corrections | 8.9 / **4.9** / 0.0 % | 12.3 / 3.4 / 0.0 % | 14.4 / **2.1** / 0.0 % | 17.2 / 17.8 / 0.7 % |
+
+**With *Catch slips when typing quickly* (branch `autocorrect-noise`, 2026-12-20).** Run
+[50573820961](https://github.com/namanwtf/kaon/actions/runs/50573820961), Kaon at `0965dc39`, the same sentences and taps
+(Kaon's typing job; the other keyboards are not changed by it). n2 committed WER 12.1 -> 11.6 % (mistyped words fixed 63 ->
+64 %), n1 0.6 -> 0.6 %, n3 4.9 -> 4.9 %; false corrections the same as 0.1.33's at every level (clean 0.0, n1 0.6, n2 0.8,
+n3 0.0 %); the strip unchanged and keystroke savings 41.6 %. The version first proposed (run
+[50538427593](https://github.com/namanwtf/kaon/actions/runs/50538427593), `1465fac6`) reached 9.6 % at n2, but a review
+found right words it changed that this bench does not type (names, one-letter words, Hinglish and German words split in
+two, rare words next to a frequent one); the setting now corrects only into a word that goes with the word before it, which
+keeps about a third of that gain ([AUTOCORRECT.md](AUTOCORRECT.md)). With about 330 words per level a word is 0.3 point.
+A second review then removed two-letter slips (Hinglish "ke" became "me" with only English enabled) and asked the missed
+space for taps; this run is of the version before that and was not repeated (on the JVM bench the held-out WER sum moved
+from 262.59 to 263.46 of 0.1.33's 273.13, [AUTOCORRECT.md](AUTOCORRECT.md)).
+In this run the swipe part of Kaon's other job stopped at its first stroke (the emulator refused the injected touch event);
+swiping is not touched by the setting, and the run before measured it at 93.3 % (60 words).
 
 What Kaon can learn (ideas only, nothing here is copied from the other keyboards):
 

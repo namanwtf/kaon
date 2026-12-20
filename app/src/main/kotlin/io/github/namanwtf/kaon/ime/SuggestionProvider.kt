@@ -75,6 +75,8 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  *   their own lists ([io.github.namanwtf.kaon.prediction.ContextPairs.PAIRS_DE], `PAIRS_FR`). False is 0.1.33
  * @property adjacentGlued [adjacentWord] is joined to the word before it by a hyphen ("dit-il "): German and French take no
  *   pair from it (English reads it as before)
+ * @property strongCorrection "Catch slips when typing quickly" is on: the engine's [io.github.namanwtf.kaon.prediction.StrongCorrection]
+ *   rules (several slips judged by their taps, a missed space). False is 0.1.33
  */
 data class SuggestionRequest(
     val composing: String,
@@ -98,6 +100,7 @@ data class SuggestionRequest(
     val lightGrammar: Boolean = false,
     val pairsDeFr: Boolean = false,
     val adjacentGlued: Boolean = false,
+    val strongCorrection: Boolean = false,
 )
 
 /**

@@ -4,6 +4,7 @@
     <string name="ui_kw_auto_cap">capital, capitals, capital letters, uppercase, upper case, shift, sentence, first letter, capitalise, capitalize</string>
     <string name="ui_kw_auto_correct">autocorrect, spelling, spell check, typo, typos, mistake, mistakes, fix words, replace words, correction</string>
     <string name="ui_kw_spatial_correct">where you tap, touch position, spatial, fat fingers, wrong key, near miss, key edge, sloppy typing, autocorrect, auto correct, correction</string>
+    <string name="ui_kw_strong_correct">stronger correction, fast typing, typing fast, several typos, missed space, words run together, joined words, aggressive autocorrect, stronger autocorrect, correction</string>
     <string name="ui_kw_suggestions">predictions, prediction, word bar, suggestion bar, autocomplete, complete words, next word, strip</string>
     <string name="ui_kw_next_word_data">previous word, next word, word pairs, follow, context, other languages, language data, flick words, ranking, strip</string>
     <string name="ui_kw_better_suggestions">prediction pack, next-word model, language model, download, better predictions, smarter suggestions, word prediction, completions, trigram</string>

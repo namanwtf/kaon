@@ -18,6 +18,13 @@ interface TouchEvidence {
      * other key's centre (a learned offset can do that). NaN when the letter has no known tap, or no key types [letter].
      */
     fun penalty(index: Int, letter: Char): Float
+
+    /**
+     * For a letter tapped on a key of the bottom letter row, how far below where the user taps that key the tap landed (its
+     * centre moved by *Learn how you type*'s offset, or its centre), in key heights (more than 0 is towards the space bar); NaN for any other letter or a letter without a known tap. Read only by
+     * "Catch slips when typing quickly", which takes a letter tapped low there for a space tapped high ("ofvthe").
+     */
+    fun lowInBottomRow(index: Int): Float = Float.NaN
 }
 
 /**
@@ -214,6 +221,17 @@ class TapPositions(val maxKeys: Int = 128, val maxLetters: Int = 48) : TouchEvid
         val l = logLikelihood(letter, tapX[index], tapY[index])
         if (l.isNaN()) return Float.NaN
         return t - l
+    }
+
+    override fun lowInBottomRow(index: Int): Float {
+        if (index !in 0 until count || !hasTap[index]) return Float.NaN
+        val k = bestKey(tapLetter[index], tapX[index], tapY[index])
+        if (k < 0) return Float.NaN
+        var bottom = Float.NEGATIVE_INFINITY
+        for (q in 0 until keyCount) if (keyY[q] > bottom) bottom = keyY[q]
+        if (keyY[k] < bottom - 0.25f * keyH[k]) return Float.NaN
+        // from where this user taps the key (its learned centre), so a habit of tapping low is no space
+        return (tapY[index] - meanY[k]) / keyH[k]
     }
 
     private fun logAt(k: Int, x: Float, y: Float): Float {

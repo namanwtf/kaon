@@ -13,6 +13,7 @@ import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.prediction.PredictionEngine
 import io.github.namanwtf.kaon.prediction.SessionBoost
 import io.github.namanwtf.kaon.prediction.Shorthand
+import io.github.namanwtf.kaon.prediction.StrongCorrection
 import io.github.namanwtf.kaon.prediction.Suggestion
 import io.github.namanwtf.kaon.prediction.SuggestionKind
 import io.github.namanwtf.kaon.prediction.UserDictionary
@@ -341,6 +342,17 @@ class KdicSuggestionProvider(
         return KdicDictionaries.mixPartners(languageId, enabled) { dictionaries.isAvailable(it) && mixesNow(it, typed) }
     }
 
+    /**
+     * "Catch slips when typing quickly" may put back a missed space in [language] only while it and every enabled
+     * language are languages where that was measured and words are not joined into new ones ([StrongCorrection.SPACE_LANGUAGES]):
+     * with Hinglish or German enabled, "hogaya" and "nachkommendes" stay as typed on any layout.
+     */
+    private fun strongSpace(request: SuggestionRequest, language: String): Boolean {
+        if (!request.strongCorrection || language !in StrongCorrection.SPACE_LANGUAGES) return false
+        for (l in enabled) if (l !in StrongCorrection.SPACE_LANGUAGES) return false
+        return true
+    }
+
     override fun onEnabledLanguages(languageIds: List<String>) {
         val langs = languageIds.map { KdicDictionaries.languageOf(it) }.distinct()
         if (langs == enabled) return
@@ -465,7 +477,7 @@ class KdicSuggestionProvider(
         val engine = if (request.careful) a.engine else a.plain
         // where the letters were tapped, when the keyboard knows (the part after an elided article starts later)
         val atStart = request.previousWords.isEmpty()
-        var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length, context)
+        var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length, context, request.strongCorrection, strongSpace(request, a.language))
         // "Fix missing apostrophes" (English and Hinglish only): before the habits, so the user's own corrections still win
         if (request.fixApostrophes && head.isEmpty()) prediction = engine.withMissingApostrophes(prediction, request.previousWords)
         // "Pick its or it's by the sentence" (English only): after "of", "it's" leaves the middle slot for a typed "its"; the word
@@ -700,7 +712,7 @@ class KdicSuggestionProvider(
                 results += null
                 continue
             }
-            var r = engineOf(member, request.careful).predict(word, prev, max + MIX_EXTRA, atStart, request.taps, typed.length - word.length)
+            var r = engineOf(member, request.careful).predict(word, prev, max + MIX_EXTRA, atStart, request.taps, typed.length - word.length, strong = request.strongCorrection, strongSpace = strongSpace(request, member.language))
             // chat shorthand is left as typed: a word that is shorthand of a language of the mix is never turned into another
             // word by that language ("mjhe" is not made "mujhe"); its full forms are offered only while the sentence is in it.
             // (A partner's engine never answers with a pair the user taught: those are the layout's, added below; its

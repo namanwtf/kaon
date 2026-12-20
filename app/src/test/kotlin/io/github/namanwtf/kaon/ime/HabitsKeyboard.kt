@@ -14,6 +14,8 @@ class HabitsKeyboard(
     careful: Boolean = false,
     autoCorrect: Boolean = true,
     language: String = "en_qwerty",
+    /** Also report each letter as a tap in the middle of its key, as the keyboard view does (none by default). */
+    taps: Boolean = false,
 ) {
     val provider = KdicSuggestionProvider(KdicDictionaries(PredictionTestSupport.source), store)
     var bar: List<Candidate> = emptyList()
@@ -24,6 +26,8 @@ class HabitsKeyboard(
         override fun onAutoShift(shift: AutoShift) {}
     }
     val logic = InputLogic(provider, listener) { clock }
+    private val board = if (taps) io.github.namanwtf.kaon.bench.TouchModel.Board(language) else null
+    private val wordTaps = board?.let { b -> io.github.namanwtf.kaon.keyboard.touch.WordTaps().also { it.bind(b.layout, b.g, "full", { i -> i }) } }
     var editor = FakeTextEditor()
         private set
 
@@ -35,6 +39,7 @@ class HabitsKeyboard(
         logic.config.carefulCorrection = careful
         logic.config.autoCorrect = autoCorrect
         provider.onLetterKeys(PredictionTestSupport.keys(language))
+        wordTaps?.let { logic.wordTaps = it }
     }
 
     /** A new field of [inputType] (plain text with sentence capitals by default), holding [initial] with the cursor at its end. */
@@ -65,7 +70,12 @@ class HabitsKeyboard(
                 c == '^' -> logic.deleteWord()
                 c == '|' -> logic.onEnter()
                 c == ' ' -> logic.onSpace()
-                else -> logic.onText(c.toString())
+                else -> {
+                    val b = board
+                    val k = if (b != null && c.isLetter()) b.keyOf(c.lowercaseChar().toString()) else -1
+                    if (b != null && k >= 0) wordTaps!!.onTap(k, b.g.centerX(k), b.g.centerY(k), b.g, b.layout)
+                    logic.onText(c.toString())
+                }
             }
             i++
         }

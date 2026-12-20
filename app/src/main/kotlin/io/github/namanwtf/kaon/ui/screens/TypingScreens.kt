@@ -80,6 +80,8 @@ fun TypingScreen(
             RowDivider()
             PrefSwitchRow(model, R.string.ui_spatial_correct, KaonPrefs::spatialCorrection, summary = R.string.ui_spatial_correct_summary, enabled = model.read { autoCorrect })
             RowDivider()
+            PrefSwitchRow(model, R.string.ui_strong_correct, KaonPrefs::strongCorrection, summary = R.string.ui_strong_correct_summary, enabled = model.read { autoCorrect && spatialCorrection })
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_careful_correct, KaonPrefs::carefulCorrection, summary = R.string.ui_careful_correct_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_fix_apostrophes, KaonPrefs::fixApostrophes, summary = R.string.ui_fix_apostrophes_summary)

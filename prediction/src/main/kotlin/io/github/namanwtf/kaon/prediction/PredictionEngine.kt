@@ -182,6 +182,8 @@ data class PredictionConfig(
     val spatialSureCost: Float = 0.1f,
     /** The least frequent word (Zipf scale) such a sure correction may give; others keep [autoCorrectMinZipf]. */
     val spatialSureMinZipf: Float = 2.5f,
+    /** "Catch slips when typing quickly" ([predict] with strong = true): how sure a correction must be. */
+    val strong: StrongCorrection = StrongCorrection(),
 ) {
     /** The costs of [TrieSearch.fuzzy] for letters with a known tap, made once per configuration. */
     val spatialCosts: SpatialCosts = SpatialCosts(
@@ -311,6 +313,7 @@ class PredictionEngine(
     fun predict(
         typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean, taps: TouchEvidence?, tapOffset: Int,
         context: List<String>? = null,
+        strong: Boolean = false, strongSpace: Boolean = false,
     ): Prediction {
         // dictionaries hold composed (NFC) text: "e" + combining acute must find "\u00e9"
         val composed = nfc(typed)
@@ -318,7 +321,7 @@ class PredictionEngine(
         // by the app's own keyboard layer) is the same word: look it up straight, give the answers back curly
         val curly = composed.indexOf('\u2019') >= 0 && composed.indexOf('\'') < 0
         val lookedUp = if (curly) composed.replace('\u2019', '\'') else composed
-        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart, taps, tapOffset, context)
+        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart, taps, tapOffset, context, strong, strongSpace)
         if (curly) p = p.withCurlyApostrophes()
         return if (composed == typed) p else p.copy(typed = typed)
     }
@@ -331,6 +334,7 @@ class PredictionEngine(
     private fun predictComposed(
         typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean, taps: TouchEvidence? = null, tapOffset: Int = 0,
         context: List<String>? = null,
+        strong: Boolean = false, strongSpace: Boolean = false,
     ): Prediction {
         if (max <= 0) return Prediction(typed, emptyList(), null, isValidWord(typed))
         if (typed.isEmpty()) return Prediction(typed, nextWords(previousWord, max, context = context), null, true)
@@ -431,6 +435,11 @@ class PredictionEngine(
         // taps that may make a correction sure: only for a word that is no word in any enabled language
         val sureTaps = if (taps != null && otherZipf < 0f && spells(taps, tapOffset, typedKey) && !inSpatialGuards(typed)) taps else null
         var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart, sureTaps, tapOffset) else null
+        // "Catch slips when typing quickly": only where the rules above make no correction, so it never takes one away
+        if (auto == null && strong && config.autoCorrect) {
+            val strongTaps = if (taps != null && spells(taps, tapOffset, typedKey)) taps else null
+            auto = decideStrong(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart, strongTaps, tapOffset, prevKey, strongSpace)
+        }
         // "wont" is a word too ("as was his wont"): after a possessive or "the" it is that word; "won't" stays first on the bar
         if (auto != null && auto.first.forced && typedKey == "wont" && prevKey != null && prevKey.lowercase(Locale.ROOT) in MissingApostrophes.WONT_AS_NOUN_AFTER) auto = null
         // the user undid exactly this correction before and kept their spelling: it stays a suggestion, it is not applied again
@@ -1631,6 +1640,185 @@ class PredictionEngine(
         return b to null
     }
 
+    /**
+     * "Catch slips when typing quickly" (docs/AUTOCORRECT.md): a correction the rules of [decideAutoCorrect] did not make,
+     * for a typed word that is no word of another enabled language nor learned. Noisy channel: the candidates are already
+     * ranked by frequency, sentence and how likely the slips are ([TopK]: Zipf - costWeight x edit cost, with each substituted
+     * letter costed by where it was tapped), so what is decided here is only how sure that ranking must be to act on it.
+     *
+     *  * A slip the taps support ([strongSlip]): a smaller lead, a larger budget and a rarer word than [decideAutoCorrect]
+     *    asks, never in a two-letter word; only into a word that is a known pair after the word before it.
+     *  * A rare real word for a much more frequent one the taps support ([strongRealWord]), the same way.
+     *  * A missed space ([splitSpace]), only when the caller allows it ([strongSpace]: the languages in
+     *    [StrongCorrection.SPACE_LANGUAGES] alone).
+     *
+     * A one-letter word and a capitalised word inside a sentence (a name, mostly) are left exactly as 0.1.33 leaves them; a
+     * capitalised word at the start of a sentence gets no slip correction here either.
+     */
+    private fun decideStrong(
+        typed: String, typedKey: String, style: CaseStyle, typedValid: Boolean, typedZipf: Float, otherZipf: Float, ranked: List<Cand>,
+        atSentenceStart: Boolean, taps: TouchEvidence?, tapOffset: Int, prevKey: String?, strongSpace: Boolean,
+    ): Pair<Cand, String?>? {
+        val n = typedKey.length
+        if (otherZipf >= 0f || n < 2) return null
+        if (style == CaseStyle.UPPER || style == CaseStyle.MIXED) return null
+        if (typedKey.endsWith('\'') || typedKey.endsWith('\u2019')) return null
+        if (inSpatialGuards(typed)) return null
+        // a capital inside a sentence is a name, mostly: as in 0.1.33, never corrected
+        if (style == CaseStyle.CAPITALISED && !atSentenceStart) return null
+        if (typedValid) return if (user?.isLearnedWord(typedKey) == true) null else strongRealWord(typedKey, n, typedZipf, ranked, taps, tapOffset, prevKey)?.let { it to null }
+        if (style != CaseStyle.CAPITALISED) strongSlip(typedKey, n, ranked, taps, tapOffset, prevKey)?.let { return it to null }
+        if (!strongSpace || dictionaries.first().language !in StrongCorrection.SPACE_LANGUAGES) return null
+        return splitSpace(typedKey, style, ranked, taps, tapOffset, prevKey)
+    }
+
+    /**
+     * A slip in a word that is no word: the best candidate is a correction of the same length whose every changed letter the
+     * taps support ([tapSupport]). It needs a lead of [StrongCorrection.margin], may cost [StrongCorrection.budgetScale] times
+     * the budget and be as rare as [StrongCorrection.slipMinZipf]; never a two-letter word (Hinglish "ke" is no "me"),
+     * and only into a word the dictionary's word pairs know after the word before it ([StrongCorrection.needsPair]). Never a
+     * capitalised word, even at the start of a sentence: a name typed right is often no word ("Kaja" is no "Naja").
+     */
+    private fun strongSlip(typedKey: String, n: Int, ranked: List<Cand>, taps: TouchEvidence?, tapOffset: Int, prevKey: String?): Cand? {
+        val best = ranked.firstOrNull() ?: return null
+        if (best.extra != 0 || best.cost <= 0f || best.apostropheOnly || best.eszettVariant || best.forced) return null
+        if (best.word.indexOf(' ') >= 0) return null
+        if (best.word.count { it == '\'' } < typedKey.count { it == '\'' || it == '\u2019' }) return null
+        val second = ranked.getOrNull(1)?.score ?: -Float.MAX_VALUE
+        val z = best.zipf()
+        val spatial = tapSupport(best.word, typedKey, taps, tapOffset)
+        // without the taps' support the rules of 0.1.33 already said no
+        if (spatial.isNaN()) return null
+        if (best.score - second < config.strong.margin) return null
+        // a two-letter word that is no word is left to the rules of 0.1.33: it is often a word of another language ("alert ke
+        // kiye" is no "alert me kiye")
+        if (n == 2) return null
+        if (best.cost > config.autoCorrectBudget(n) * config.strong.budgetScale + 1e-4f) return null
+        if (z < config.strong.slipMinZipf) return null
+        if (!pairOk(prevKey, best.word)) return null
+        return best
+    }
+
+    /**
+     * How [word] is supported by where the letters of [typedKey] were tapped: the summed spatial cost of the letters it changes,
+     * when it has the same length, changes at least one letter, every changed letter has a tap and each costs at most [StrongCorrection.tapMax]
+     * (tapped near the key it becomes) and no letter only gains or loses an accent; NaN otherwise.
+     */
+    private fun tapSupport(word: String, typedKey: String, taps: TouchEvidence?, tapOffset: Int): Float {
+        if (taps == null || word.length != typedKey.length) return Float.NaN
+        var spatial = 0f
+        var changed = 0
+        for (j in typedKey.indices) {
+            if (word[j] == typedKey[j]) continue
+            // an accent put in or taken out is no slip a tap explains ("dallé" is not "dalle")
+            if (Folding.fold(word[j]) == Folding.fold(typedKey[j])) return Float.NaN
+            changed++
+            val p = taps.penalty(tapOffset + j, word[j])
+            if (p.isNaN()) return Float.NaN
+            val cost = config.spatialCosts.cost(p)
+            if (cost > config.strong.tapMax + 1e-4f) return Float.NaN
+            spatial += cost
+        }
+        return if (changed > 0) spatial else Float.NaN
+    }
+
+    /**
+     * A slip that spelled a rare real word ("og" for "of"): the typed word is rarer than [StrongCorrection.realMaxZipf], the
+     * correction at least [StrongCorrection.realGap] more frequent, every letter it changes was tapped near its key (a
+     * two-letter word as near as [StrongCorrection.shortSure]), and the correction is a known pair after the word before it
+     * ([StrongCorrection.needsPair]). Never when the dictionary knows the typed word after the word before it.
+     */
+    private fun strongRealWord(typedKey: String, n: Int, typedZipf: Float, ranked: List<Cand>, taps: TouchEvidence?, tapOffset: Int, prevKey: String?): Cand? {
+        if (taps == null || typedZipf > config.strong.realMaxZipf) return null
+        if (knownPair(prevKey, typedKey)) return null
+        val best = ranked.firstOrNull() ?: return null
+        if (best.extra != 0 || best.cost <= 0f || best.apostropheOnly || best.eszettVariant || best.forced || best.dict == null) return null
+        val spatial = tapSupport(best.word, typedKey, taps, tapOffset)
+        if (spatial.isNaN() || (n == 2 && spatial > config.strong.shortSure + 1e-4f)) return null
+        val z = best.zipf()
+        if (z - typedZipf < config.strong.realGap || z < config.shortWordMinZipf) return null
+        val second = ranked.getOrNull(1)?.score ?: -Float.MAX_VALUE
+        if (best.score - maxOf(second, typedZipf) < config.strong.margin) return null
+        if (!pairOk(prevKey, best.word)) return null
+        return best
+    }
+
+    /** Whether [word] may be the correction after [prevKey]: always, or with [StrongCorrection.needsPair] only a [knownPair]. */
+    private fun pairOk(prevKey: String?, word: String): Boolean = !config.strong.needsPair || knownPair(prevKey, word)
+
+    /** Whether a dictionary's word pairs know [word] after [prevKey] (never at the start of a text: there is no word before). */
+    private fun knownPair(prevKey: String?, word: String): Boolean {
+        if (prevKey == null) return false
+        for (d in dictionaries) if (d.hasBigrams && d.pairProbability(prevKey.lowercase(d.locale), word) > 0f) return true
+        return false
+    }
+
+    /**
+     * A missed space: [typedKey] is two words of the layout's language run together ("ofthe"), or two words with the letter
+     * between them tapped low on the bottom row, where the finger meant the space bar ("ofvthe"). Both words must be frequent
+     * ([StrongCorrection.spaceMinZipf]) and a pair the dictionary's word pairs know, and the pair, with the missed space
+     * costed as a missed letter (or a slip onto the space bar), must beat the best single word by [StrongCorrection.spaceMargin]
+     * (log10). A word of a language that writes compounds ("Hausboot") is no known pair, so it is left alone. Only with the
+     * taps of the word (none for a hardware keyboard or a word reopened after a cursor move).
+     */
+    private fun splitSpace(typedKey: String, style: CaseStyle, ranked: List<Cand>, taps: TouchEvidence?, tapOffset: Int, prevKey: String?): Pair<Cand, String?>? {
+        val dict = dictionaries.first()
+        val n = typedKey.length
+        // from taps only, as the rest of this setting: not for a hardware keyboard nor a word reopened after a cursor move
+        if (taps == null || !dict.hasBigrams || n < 3 || typedKey.indexOf('\'') >= 0 || typedKey.indexOf('\u2019') >= 0) return null
+        var bestLog = -Float.MAX_VALUE
+        var bestA = ""
+        var bestB = ""
+        var bestNodeA = -1
+        var bestNodeB = -1
+        fun consider(a: String, b: String, cost: Float) {
+            val na = dict.find(a)
+            if (na < 0) return
+            val nb = dict.find(b)
+            if (nb < 0) return
+            if (dict.flagsAt(na) and WordFlags.OFFENSIVE != 0 || dict.flagsAt(nb) and WordFlags.OFFENSIVE != 0) return
+            val za = dict.freqAt(na) / 32f
+            val zb = dict.freqAt(nb) / 32f
+            if (minOf(za, zb) < config.strong.spaceMinZipf) return
+            // a space simply not there: one of the words must be among the most frequent ("ofthe", "tothe"), so an unknown
+            // compound of two ordinary words ("dataset") is left as typed
+            if (cost == config.costs.missingLetter && maxOf(za, zb) < config.strong.spaceCommonZipf) return
+            if ((a.length == 1 && za < STRONG_SPACE_SINGLE_ZIPF) || (b.length == 1 && zb < STRONG_SPACE_SINGLE_ZIPF)) return
+            val p = dict.pairProbability(a, b)
+            if (p <= 0f) return
+            // and the first word must go with the word before it ("disfrutaron muchas" is no "disfrutaron much as"), so
+            // never at the start of a text ("Muchas de" is no "Much as de")
+            if (config.strong.spaceNeedsPrevious && !knownPair(prevKey, a)) return
+            val log = (za - 9f) + log10(p) - config.costWeight * cost
+            if (log > bestLog) {
+                bestLog = log
+                bestA = a
+                bestB = b
+                bestNodeA = na
+                bestNodeB = nb
+            }
+        }
+        for (i in 1 until n) consider(typedKey.substring(0, i), typedKey.substring(i), config.costs.missingLetter)
+        if (taps != null) {
+            for (i in 1 until n - 1) {
+                val low = taps.lowInBottomRow(tapOffset + i)
+                if (low.isNaN() || low < config.strong.spaceLow) continue
+                consider(typedKey.substring(0, i), typedKey.substring(i + 1), config.costs.adjacentSubstitution)
+            }
+        }
+        if (bestNodeA < 0) return null
+        val single = ranked.firstOrNull { it.extra == 0 && it.word.indexOf(' ') < 0 }
+        if (single != null) {
+            val singleLog = (single.zipf() - 9f) - config.costWeight * single.cost
+            if (bestLog - singleLog < config.strong.spaceMargin) return null
+        }
+        val text = style.apply(dict.displayFormAt(bestNodeA, bestA), bestA, dict.locale) + " " + dict.displayFormAt(bestNodeB, bestB)
+        val c = Cand("$bestA $bestB", FORCED_SCORE, config.costs.missingLetter, 0, dict, bestNodeA, null, false).also { it.forced = true }
+        return c to text
+    }
+
+    private fun log10(x: Float): Float = Math.log10(x.toDouble()).toFloat()
+
     private fun inSpatialGuards(typed: String): Boolean {
         for (d in spatialGuards) if (d.contains(typed.lowercase(d.locale))) return true
         return false
@@ -1808,6 +1996,9 @@ class PredictionEngine(
             val t = Character.getType(c)
             return t == Character.NON_SPACING_MARK.toInt() || t == Character.COMBINING_SPACING_MARK.toInt()
         }
+
+        /** "Catch slips when typing quickly": a one-letter word of a missed space ("a", "I") must be at least this frequent (Zipf). */
+        private const val STRONG_SPACE_SINGLE_ZIPF = 6f
 
         /** Edit cost of writing "ss" for the German eszett. */
         private const val ESZETT_COST = 0.3f

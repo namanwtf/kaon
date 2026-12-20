@@ -6,7 +6,7 @@ import java.io.File
  * The held-out text of Kaon Bench (docs/BENCHMARK.md, "Text"). Every file is CC0 or public domain and none was used to tune
  * Kaon. Sentences are typed one per field; the curly apostrophe is typed as the straight one, as the key types it.
  */
-class BenchCorpus(
+data class BenchCorpus(
     /** Id used in the metric names, such as "en.kaon". */
     val id: String,
     /** The layout the text is typed on (it picks the dictionary). */
