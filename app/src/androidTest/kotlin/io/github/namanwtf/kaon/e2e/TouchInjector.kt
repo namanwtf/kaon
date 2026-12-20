@@ -85,9 +85,13 @@ class TouchInjector(private val automation: UiAutomation) {
     private fun inject(downTime: Long, eventTime: Long, action: Int, x: Float, y: Float) {
         val event = MotionEvent.obtain(downTime, eventTime, action, x, y, 0)
         event.source = InputDevice.SOURCE_TOUCHSCREEN
+        val start = SystemClock.uptimeMillis()
+        var ok = false
         try {
-            check(automation.injectInputEvent(event, true)) { "the system refused the injected touch event (action $action at $x,$y)" }
+            ok = automation.injectInputEvent(event, true)
+            check(ok) { "the system refused the injected touch event (action $action at $x,$y)" }
         } finally {
+            note("${MotionEvent.actionToString(action)} at $eventTime (${x.toInt()},${y.toInt()}): ${if (ok) "taken" else "refused"} after ${SystemClock.uptimeMillis() - start} ms")
             event.recycle()
         }
     }
@@ -95,5 +99,19 @@ class TouchInjector(private val automation: UiAutomation) {
     companion object {
         const val TAP_MS = 30L
         const val STEP_MS = 8L
+
+        private const val KEPT = 48
+        private val injected = ArrayDeque<String>()
+
+        /** Adds [line] to [recent] (the robot notes where it measured the keyboard). */
+        @Synchronized
+        fun note(line: String) {
+            injected.addLast("${SystemClock.uptimeMillis()} $line")
+            while (injected.size > KEPT) injected.removeFirst()
+        }
+
+        /** The last touch events injected, newest last, with how long the system took to take each: for failure messages. */
+        @Synchronized
+        fun recent(): String = injected.joinToString("\n")
     }
 }

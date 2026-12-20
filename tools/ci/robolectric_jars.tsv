@@ -1,0 +1,14 @@
+# The Android jars Robolectric loads for the unit tests (org.robolectric:android-all-instrumented on Maven Central), pinned by
+# SHA-512, and the CI jobs whose tests need them (app: the build job's unit tests, Robolectric 4.16.1; voice: the Voice add-on's,
+# 4.18.1). CI restores them from its cache, keyed on this file, and fetches only the missing ones before Gradle runs
+# (tools/ci/fetch_robolectric_jars.sh), so the tests never download them themselves (Maven Central answered the parallel
+# downloads of the test workers with HTTP 429). A test with an Android version not listed here still works: Robolectric
+# fetches its jar, and the unit test step warns that this file should list it. The SHA-512 is the one Maven Central publishes
+# next to the jar (<jar>.sha512).
+# version	sha512	jobs
+10-robolectric-5803371-i7	d8907eec0646ae1b71ec306cc61449c76c61a7a08eaca44eb4aa30937cfcf5dcaf7d0938cbea76b3bd85a83646b012ff499faa11cea45e32df7aff62e791951f	app
+11-robolectric-6757853-i7	686c3d5faf7772795fc28f356baf9a92dcd89dedc2f7a16720ce4eb8d7b5ee5932500c623c3028355cc13a14c855210bcba796180681a01b0a7f2a276eb5303d	app
+13-robolectric-9030017-i7	0ffcb15c867dcfd87e57b6eef601067de84d23db0e818f8ea8a6035745482a144e91eb65a7f532dd9614ce27eba67204b117b7185058c2aac074dcb26e62acc9	app
+14-robolectric-10818077-i7	7cdc0b1306e7865f1acd25a363073149654caee5b8e278c5ae37ff4724185724eff39f0b0111800b521e640bb28698d9d2e655134a801569a0f07470e7b5f455	app,voice
+15-robolectric-13954326-i7	5fc64ffccf4788154162686b3966ddd63abea8326542c465e2a7f0129fc92770d0e1e8ddcfabd7f1500e491ec02e3b4104b9e51b61fccd9cf08006c9dc02987c	app
+16-robolectric-13921718-i7	0576318b89abb0a1c9a760a61bb68ccd2d509b33164b8265d6b1fb587a4b7629e1e805b6c7f8fbefab94fc03c8db8100b1d4856a32728803c242d2677aa7ec76	app

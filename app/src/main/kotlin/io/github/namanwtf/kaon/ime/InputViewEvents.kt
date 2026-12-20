@@ -34,4 +34,54 @@ internal object InputViewEvents {
 
     @Synchronized
     fun recent(): String = events.joinToString("\n")
+
+    private const val TOUCHES_KEPT = 48
+    private val touches = ArrayDeque<String>()
+
+    /**
+     * A touch the keyboard's views were given and what they made of it ("keys down DELETE", "emoji up grid"): the kind of key
+     * or area only, never a letter or anything typed. The debug build's tests print the last few when a check fails, to tell
+     * a touch the system never delivered from one the keyboard read differently. Nothing is built or kept in other builds.
+     */
+    inline fun touch(what: () -> String) {
+        if (!BuildConfig.DEBUG) return
+        addTouch(what())
+    }
+
+    @PublishedApi
+    @Synchronized
+    internal fun addTouch(line: String) {
+        touches.addLast("${uptimeMs()} $line")
+        while (touches.size > TOUCHES_KEPT) touches.removeFirst()
+    }
+
+    @Synchronized
+    fun recentTouches(): String = touches.joinToString("\n")
+
+    private val states = ArrayDeque<String>()
+
+    /**
+     * What the keyboard did about the bar ("dictionary load queued", "bar given 3 words", "emoji panel open"): counts and
+     * states only, never a word. Printed with [recentTouches]; nothing is built or kept in other builds.
+     */
+    inline fun state(what: () -> String) {
+        if (!BuildConfig.DEBUG) return
+        addState(what())
+    }
+
+    @PublishedApi
+    @Synchronized
+    internal fun addState(line: String) {
+        states.addLast("${uptimeMs()} $line")
+        while (states.size > TOUCHES_KEPT) states.removeFirst()
+    }
+
+    @Synchronized
+    fun recentStates(): String = states.joinToString("\n")
+
+    /**
+     * The uptime clock (both read CLOCK_MONOTONIC on Android, so the times line up with a MotionEvent's), readable in the
+     * plain JVM unit tests too, where the code that notes runs but android.os.SystemClock is only a stub that throws.
+     */
+    private fun uptimeMs(): Long = System.nanoTime() / 1_000_000L
 }

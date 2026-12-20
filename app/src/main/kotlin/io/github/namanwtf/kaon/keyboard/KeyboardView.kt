@@ -33,6 +33,7 @@ import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.ime.AutoShift
 import io.github.namanwtf.kaon.ime.EnterAction
 import io.github.namanwtf.kaon.ime.EnterKind
+import io.github.namanwtf.kaon.ime.InputViewEvents
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
 
@@ -1618,6 +1619,10 @@ class KeyboardView(context: Context) : View(context) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        InputViewEvents.touch {
+            "keys ${MotionEvent.actionToString(e.action)} at ${e.eventTime}" + (if (layout == null) ", no layout" else "") +
+                (if (touchesOnHold) ", touches on hold" else "") + (if (activePointers > 0) ", $activePointers down" else "")
+        }
         if (layout == null) return false
         if (touchesOnHold) cancelAllPointers()
         when (e.actionMasked) {
@@ -1678,6 +1683,7 @@ class KeyboardView(context: Context) : View(context) {
         val restingFinger = activePointers > 0 && swipeUnderWay(t)
         var k = if (restingFinger) -1 else keyUnder(x, y)
         if (k >= l.keys.size) k = -1 // the geometry can lag behind the page for a moment
+        if (k < 0) InputViewEvents.touch { "keys down on no key" + if (restingFinger) " (a resting finger)" else "" }
         t.active = true
         t.pointerId = id
         t.keyIndex = k
@@ -1703,8 +1709,10 @@ class KeyboardView(context: Context) : View(context) {
         fillSample(t, x, y, time)
         if (touchInterpreter.onDown(sample, gestureHost) == TouchClaim.CLAIMED) {
             t.claimed = true
+            InputViewEvents.touch { "keys down ${key.type}: taken by a gesture" }
             return
         }
+        InputViewEvents.touch { "keys down ${key.type}" }
         pressKey(t, k, key)
         if (key.type == KeyType.LETTER && activePointers == 1) {
             val host = swipeHost
@@ -1966,6 +1974,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun commitKey(key: KeyDef) {
+        InputViewEvents.touch { "keys commit ${key.type}" }
         val up = shift.isUpperCase
         if (key.type == KeyType.LETTER || key.type == KeyType.TEXT || key.type == KeyType.COMMA || key.type == KeyType.PERIOD ||
             key.type == KeyType.SPACE || key.type == KeyType.ENTER
@@ -2119,6 +2128,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun cancelAllPointers() {
+        if (activePointers > 0) InputViewEvents.touch { "keys: $activePointers touches cancelled" }
         touchesOnHold = false
         for (t in trackers) if (t.active) cancelPointer(t)
         activePointers = 0

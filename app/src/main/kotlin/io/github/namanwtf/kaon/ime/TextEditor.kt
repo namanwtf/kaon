@@ -370,8 +370,9 @@ class InputConnectionEditor(
 
     private fun sendKey(code: Int, meta: Int = 0) {
         val now = System.currentTimeMillis()
-        ic.sendKeyEvent(softKeyEvent(now, KeyEvent.ACTION_DOWN, code, meta))
-        ic.sendKeyEvent(softKeyEvent(now, KeyEvent.ACTION_UP, code, meta))
+        val down = ic.sendKeyEvent(softKeyEvent(now, KeyEvent.ACTION_DOWN, code, meta))
+        val up = ic.sendKeyEvent(softKeyEvent(now, KeyEvent.ACTION_UP, code, meta))
+        InputViewEvents.state { "key event sent: ${KeyEvent.keyCodeToString(code)} (connection ${System.identityHashCode(ic)}, sent $down $up)" }
     }
 
     companion object {

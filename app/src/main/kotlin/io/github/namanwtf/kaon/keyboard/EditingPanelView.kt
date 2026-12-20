@@ -16,6 +16,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.ime.InputViewEvents
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
 
@@ -291,12 +292,14 @@ class EditingPanelView(context: Context) : View(context) {
     // ---- touch ----
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        InputViewEvents.touch { "editing ${MotionEvent.actionToString(e.action)} at ${e.eventTime}" }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = e.actionIndex
                 // a key at a time: a second finger ends the first one's key (and its repeat) and presses its own
                 removeCallbacks(repeat)
                 val k = keyAt(e.getX(i), e.getY(i))
+                InputViewEvents.touch { "editing down key $k" + if (k >= 0 && !isEnabled(k)) " (disabled)" else "" }
                 pressed = k
                 pressedPointer = e.getPointerId(i)
                 repeatCount = 0

@@ -39,10 +39,25 @@ crashed() {
 }
 
 # After a force-stop: the system binds the selected keyboard again at once, so a new process of the app can start and be ended
-# again while the stop finishes, and its death is logged after the stop returns. Let that settle, then clear every buffer
-# (the events buffer too, where am_proc_died is), so the crash check sees only what happens after.
+# again while the stop finishes, and its death is logged after the stop returns (a fixed 3 s was not always enough: a process
+# started and ended that way, "has died: cch+5 CEM", was once logged after the clear and read as a crash). Wait until the
+# app's process has stayed the same (or absent) for 3 checks a second apart, at most 20 s, then clear every buffer (the
+# events buffer too, where am_proc_died is), so the crash check sees only what happens after. If it never settles, what the
+# log held is kept (<output dir>/unsettled-N.txt) and a warning printed before the clear: that log is what would explain it.
+unsettled=0
 settle_and_clear_log() {
-  sleep 3
+  local last="-" now same=0
+  for _ in $(seq 1 20); do
+    sleep 1
+    now="$(adb shell pidof "$pkg" 2>/dev/null | tr -d '\r')"
+    if [ "$now" = "$last" ]; then same=$((same + 1)); else same=0; last="$now"; fi
+    [ "$same" -ge 2 ] && break
+  done
+  if [ "$same" -lt 2 ]; then
+    unsettled=$((unsettled + 1))
+    adb logcat -d -b all -v threadtime > "$out/unsettled-$unsettled.txt" 2>&1 || true
+    echo "::warning::the app's process did not settle in 20 s after a force-stop (last pids: ${now:-none}); the log is kept in $out/unsettled-$unsettled.txt before it is cleared"
+  fi
   adb logcat -b all -c
 }
 
@@ -76,6 +91,28 @@ read_native_maps() {
   done
   echo "[minified-smoke] adb id: $(adb shell id 2>&1 | tr -d '\r'); ro.debuggable=$(adb shell getprop ro.debuggable | tr -d '\r')" >&2
   return 1
+}
+
+# When the app's process is gone or was replaced: prints into the job log why, as far as the device can tell (the logcat files
+# are in the uploaded artifact, which is not always at hand): who killed it (lmkd, ActivityManager) or how it ended, what was on
+# screen and which keyboard was selected, the memory pressure, and the process's own last log lines. $1 = "pid:start" from before.
+explain_death() {
+  local pid="${1%%:*}" all
+  all="$(adb logcat -d -b all -v threadtime 2>/dev/null)"
+  echo "::group::[minified-smoke] why the app's process ended (pid ${pid:-?})"
+  echo "--- kills, deaths, starts, activity and keyboard changes (last 80) ---"
+  grep -E "lowmemorykiller|lmkd|killinfo|am_kill|Killing |am_proc_died|has died|Start proc|am_proc_start|ActivityTaskManager: (START|Displayed)|wm_set_resumed_activity|wm_finish_activity|wm_destroy_activity|wm_on_top_resumed_gained_called|am_focused|InputMethodManagerService|ImeTracker|ANR|not responding|Fatal signal|FATAL EXCEPTION|Abort message|tombstone" <<< "$all" | tail -80 || true
+  if [ -n "$pid" ]; then
+    echo "--- the process's own last lines (pid $pid, last 60) ---"
+    awk -v p="$pid" '$3 == p' <<< "$all" | tail -60 || true
+  fi
+  echo "--- memory ---"
+  adb shell cat /proc/meminfo 2>/dev/null | tr -d '\r' | grep -E "MemTotal|MemFree|MemAvailable|SwapTotal|SwapFree" || true
+  echo "pressure: $(adb shell cat /proc/pressure/memory 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+  echo "--- keyboard and screen now ---"
+  echo "default keyboard: $(adb shell settings get secure default_input_method 2>/dev/null | tr -d '\r')"
+  adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -E "mCurrentFocus|mFocusedApp" | head -4 || true
+  echo "::endgroup::"
 }
 
 dump_ui() {
@@ -250,8 +287,8 @@ else
   fi
 fi
 after="$(process_id)"
-if [ -z "$after" ]; then fail "scenario 1: the app process is gone"
-elif [ -n "$before" ] && [ "$before" != "$after" ]; then fail "scenario 1: the app process changed ($before -> $after): it died and was restarted"
+if [ -z "$after" ]; then fail "scenario 1: the app process is gone"; explain_death "$before"
+elif [ -n "$before" ] && [ "$before" != "$after" ]; then fail "scenario 1: the app process changed ($before -> $after): it died and was restarted"; explain_death "$before"
 else log "scenario 1: the same process all along ($after)"; fi
 adb logcat -d -b all > "$out/logcat-onboarding.txt"
 if crashed; then fail "scenario 1: crash in the log"; fi
@@ -293,8 +330,8 @@ else
   fail "scenario 2: the keyboard did not show"
 fi
 after="$(process_id)"
-if [ -z "$after" ]; then fail "scenario 2: the app process is gone"
-elif [ -n "$before" ] && [ "$before" != "$after" ]; then fail "scenario 2: the app process changed ($before -> $after): it died and was restarted"
+if [ -z "$after" ]; then fail "scenario 2: the app process is gone"; explain_death "$before"
+elif [ -n "$before" ] && [ "$before" != "$after" ]; then fail "scenario 2: the app process changed ($before -> $after): it died and was restarted"; explain_death "$before"
 else log "scenario 2: the same process all along ($after)"; fi
 adb logcat -d -b all > "$out/logcat-editor.txt"
 if crashed; then fail "scenario 2: crash in the log"; fi

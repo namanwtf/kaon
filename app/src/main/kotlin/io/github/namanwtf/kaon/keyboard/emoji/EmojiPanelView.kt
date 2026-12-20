@@ -20,6 +20,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.ime.InputViewEvents
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
 
@@ -563,6 +564,7 @@ class EmojiPanelView(context: Context) : View(context) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        InputViewEvents.touch { "emoji ${MotionEvent.actionToString(e.action)} at ${e.eventTime}" }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> down(e)
             MotionEvent.ACTION_MOVE -> move(e)
@@ -584,6 +586,7 @@ class EmojiPanelView(context: Context) : View(context) {
         pressedSection = -1
         pressedItem = -1
         region = regionAt(e.x, e.y)
+        InputViewEvents.touch { "emoji down in region $region" }
         velocity?.recycle()
         velocity = VelocityTracker.obtain().also { it.addMovement(e) }
         when (region) {

@@ -304,6 +304,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // the languages typed at once are known for sure once their dictionaries are in: the space bar changes only if they differ
         val providerReady = Runnable {
             main.post {
+                InputViewEvents.state { "suggestions ready, input view started: $inputViewStarted" }
                 if (inputViewStarted) {
                     provider.onLoadDone() // what was typed while it loaded is learned, whether or not the bar asks again
                     logic.refresh()
@@ -723,6 +724,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        InputViewEvents.state { "input started, restarting: $restarting, connection ${System.identityHashCode(currentInputConnection)}" }
         super.onStartInput(attribute, restarting)
         // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
@@ -733,6 +735,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onFinishInput() {
+        InputViewEvents.state { "input finished" }
         // the input the dictation was interrupted on is over: its words are never written by themselves into the next one
         heldInputEnded()
         super.onFinishInput()
@@ -1477,6 +1480,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // INVISIBLE, not GONE: the keyboard keeps one height from field to field (an address bar, a password field and a text
         // box would otherwise differ by a strip and make the app behind it re-layout), and a preview over a top-row key
         // has the strip's space to rise into
+        if ((sv.visibility == View.VISIBLE) != show) InputViewEvents.state { "bar ${if (show) "shown" else "hidden"}" }
         sv.visibility = if (show) View.VISIBLE else View.INVISIBLE
     }
 
@@ -2150,6 +2154,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- InputLogic.Listener ----
 
     override fun onSuggestions(candidates: List<Candidate>) {
+        if (candidates.size != givenCount) InputViewEvents.state { "bar given ${candidates.size} words" }
+        givenCount = candidates.size
         if (chipsDeclared) {
             chipGate()
             autofill.stepAside = chipsStepAside(candidates)
@@ -2162,6 +2168,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             updateStrip()
         }
     }
+
+    /** How many suggestions the bar was given last (for the debug build's test notes only). */
+    private var givenCount = -1
 
     override fun onWordFinished(typed: String, asTyped: Boolean, known: Boolean) = touch.onWordEnded(typed, asTyped, known)
 
@@ -2447,6 +2456,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val kv = keyboardView ?: return
         val mode = emoji.mode
         val panelOn = mode == EmojiController.Mode.PANEL
+        if (panelOn != (pv.visibility == View.VISIBLE)) InputViewEvents.state { "emoji panel ${if (panelOn) "open" else "closed"}" }
         pv.rtl = session.language().rtl
         // the data was freed while the keyboard was hidden (or the language changed): read it again
         if (panelOn) emoji.preload()

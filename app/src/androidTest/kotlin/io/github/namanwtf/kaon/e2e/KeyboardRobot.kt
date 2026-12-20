@@ -62,30 +62,53 @@ class KeyboardRobot(
         val found = Waits.poll("the Kaon keyboard (content description '$keyboardDescription') to appear", Waits.SLOW_TIMEOUT_MS) {
             visibleBounds()?.takeIf { it.width() > 0 && it.height() > 0 }
         }
-        // stable = the same bounds in every sample for STABLE_MS (each sample is a full accessibility tree query)
+        // stable = the same bounds in every sample for STABLE_MS (each sample is a full accessibility tree query), and still
+        // the same once the field has settled: a new connection given to the field just after the keyboard appears can lay the
+        // keyboard out again (for a moment without the navigation bar's inset, 48 dp lower), and taps computed from the bounds
+        // read before it landed on the navigation bar (home: the app left, the next touch refused) or on the wrong row
         var previous = found
-        var since = SystemClock.uptimeMillis()
-        val stable = Waits.poll("the keyboard to stop moving", Waits.DEFAULT_TIMEOUT_MS) {
-            val now = visibleBounds()
-            val t = SystemClock.uptimeMillis()
-            if (now == null || now != previous) {
-                if (now != null) previous = now
-                since = t
-                null
-            } else if (t - since >= STABLE_MS) now else null
-        }
-        // the field settled: its input view started and the system has not finished or started it again for a while (an app
-        // or the system may give the field a new connection just after the keyboard appears; keys touched across that used
-        // to be lost)
-        try {
-            Waits.until("the field's input to settle") {
-                InputViewEvents.started && SystemClock.uptimeMillis() - InputViewEvents.lastAtMs >= SETTLE_MS
+        var stable: Rect
+        val deadline = SystemClock.uptimeMillis() + Waits.SLOW_TIMEOUT_MS
+        val moves = ArrayList<String>()
+        while (true) {
+            var since = SystemClock.uptimeMillis()
+            stable = Waits.poll("the keyboard to stop moving", Waits.DEFAULT_TIMEOUT_MS) {
+                val now = visibleBounds()
+                val t = SystemClock.uptimeMillis()
+                if (now == null || now != previous) {
+                    if (now != null) previous = now
+                    since = t
+                    null
+                } else if (t - since >= STABLE_MS) now else null
             }
-        } catch (e: AssertionError) {
-            throw AssertionError(e.message + "\n" + Waits.inputViewHistory(), e)
+            // the field settled: its input view started and the system has not finished or started it again for a while (an
+            // app or the system may give the field a new connection just after the keyboard appears; keys touched across that
+            // used to be lost)
+            try {
+                Waits.until("the field's input to settle") {
+                    InputViewEvents.started && SystemClock.uptimeMillis() - InputViewEvents.lastAtMs >= SETTLE_MS
+                }
+            } catch (e: AssertionError) {
+                throw AssertionError(e.message + "\n" + Waits.inputViewHistory(), e)
+            }
+            val after = visibleBounds()
+            if (after == stable) break
+            moves += "from $stable to $after"
+            TouchInjector.note("robot: the keyboard moved from $stable to $after after the field had settled")
+            // once (a relayout as the field gets its new connection) is waited out and reported; a keyboard that keeps
+            // jumping once the field is settled is a bug of its own, and fails here rather than in whatever is typed next
+            if (moves.size > MAX_MOVES_AFTER_SETTLE || SystemClock.uptimeMillis() > deadline) {
+                throw AssertionError(
+                    "the keyboard moved ${moves.size} times after the field had settled (at most $MAX_MOVES_AFTER_SETTLE " +
+                        "are waited out): ${moves.joinToString("; ")}\n" + Waits.inputViewHistory(),
+                )
+            }
+            if (after != null) previous = after
         }
+        if (moves.isNotEmpty()) RobotReport.keyboardMoved(moves)
         // the first frames after the window appears are where auto-capitalisation and the layout settle
         Waits.frames(2)
+        TouchInjector.note("robot: the keyboard is at $stable, taps are computed from there")
         bounds = stable
         geometry = null
         return stable
@@ -276,6 +299,9 @@ class KeyboardRobot(
 
         /** How long the field's input view must have stayed started before a test touches the keys. */
         private const val SETTLE_MS = 300L
+
+        /** Moves of the keyboard after the field has settled that [awaitKeyboard] waits out (each one reported). */
+        private const val MAX_MOVES_AFTER_SETTLE = 2
         const val PAD_TOP_DP = 4f
         const val PAD_BOTTOM_DP = 6f
 
