@@ -2,6 +2,9 @@ package io.github.namanwtf.kaon.e2e
 
 import android.Manifest
 import android.app.UiAutomation
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -31,6 +34,10 @@ import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.dictation.VoiceModels
 import io.github.namanwtf.kaon.e2e.Screenshots.settle
 import io.github.namanwtf.kaon.e2e.Screenshots.step
+import io.github.namanwtf.kaon.ime.ClipboardHistoryStore
+import io.github.namanwtf.kaon.ime.Transliteration
+import io.github.namanwtf.kaon.keyboard.BigScreen
+import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.testing.EditorTestActivity
 import io.github.namanwtf.kaon.updater.CancelToken
@@ -43,8 +50,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
@@ -54,6 +65,10 @@ import kotlin.math.min
  * letters page with words and the mic on the bar, a long flick up with its word rising, emoji on the bar for "happy
  * birthday", the emoji panel, the symbols page and voice typing listening; in light and dark mode. The same test runs on a
  * phone and on a tablet-sized emulator (the unfolded inner screen of a foldable).
+ *
+ * After those, pictures with numbers of their own (so that they keep their names whatever the steps before took): Hindi typed in
+ * Latin letters and written in Devanagari, Hinglish, a gallery theme (in both modes), the clipboard history, swipe typing with
+ * its trail under the finger and the word it typed, and on a big screen the split keyboard held sideways.
  *
  * Like the other tours these are pictures, not assertions (see [ScreenshotTour]). This one has its own switch,
  * `-e kaonReadmeShots true` ([Screenshots.README_ARG]): only the manual screenshots workflow (.github/workflows/screenshots.yml)
@@ -142,6 +157,188 @@ class ReadmeScreenshotTour {
             settle(300)
         }
         if (full) step("voice typing") { voice(shots, mode, dark) }
+        // the newer pictures, numbered on their own so that each keeps its name whatever the steps above took
+        if (full) step("Hindi in Latin letters") {
+            language(Screenshots.Shots(9), "hindi-translit-$mode", Transliteration.LAYOUT_ID, HINDI, dark, capitals = false, "haan kal milte hain pakka")
+        }
+        if (full) step("Hinglish") {
+            language(Screenshots.Shots(10), "hinglish-$mode", HINGLISH_LAYOUT, HINGLISH, dark, capitals = true, "haan kal milte ha")
+        }
+        step("gallery theme") { theme(Screenshots.Shots(if (dark) 34 else 11), if (dark) DARK_THEME else LIGHT_THEME, mode, dark) }
+        if (full) step("clipboard history") { clipboard(Screenshots.Shots(12), mode, dark) }
+        if (full) step("swipe typing") { swipe(Screenshots.Shots(13), mode, dark) }
+        if (full) step("split keyboard") { split(Screenshots.Shots(15), mode, dark) }
+    }
+
+    // ---- another language ----
+
+    /**
+     * The keyboard in the layout [layoutId] (added next to English and made the current language, as the languages screen does),
+     * with [words] typed: on "Hindi (Latin → देवनागरी)" a space writes each word in Devanagari and the bar shows the last word's
+     * Devanagari words. [capitals] off opens a field without the capital at the start of a sentence (a capital letter is another
+     * sound in the Latin spelling of Hindi). English comes back afterwards.
+     */
+    private fun language(shots: Screenshots.Shots, name: String, layoutId: String, chat: Chat, dark: Boolean, capitals: Boolean, words: String) {
+        prefs.enabledLayouts = listOf(LayoutRepository.DEFAULT_LANGUAGE, layoutId)
+        prefs.currentLayout = layoutId
+        try {
+            val robot = chat(chat, dark, layoutId, capitals) ?: return
+            type(robot, words)
+            settle(1500)
+            shots.take(name)
+        } finally {
+            prefs.currentLayout = LayoutRepository.DEFAULT_LANGUAGE
+            prefs.enabledLayouts = listOf(LayoutRepository.DEFAULT_LANGUAGE)
+            settle(400)
+        }
+    }
+
+    // ---- a gallery theme ----
+
+    /** The keyboard in the gallery theme [id] (Settings, Appearance), a few words typed; the default look comes back afterwards. */
+    private fun theme(shots: Screenshots.Shots, id: String, mode: String, dark: Boolean) {
+        prefs.keyboardTheme = id
+        try {
+            val robot = chat(PICNIC, dark) ?: return
+            type(robot, "see you by the la")
+            settle(1200)
+            shots.take("theme-$id-$mode")
+        } finally {
+            prefs.keyboardTheme = KaonPrefs.Defaults.KEYBOARD_THEME
+            settle(300)
+        }
+    }
+
+    // ---- the clipboard history ----
+
+    /**
+     * "Keep a clipboard history" switched on as the settings do (its mark first, then the switch), with the toolbar so that its
+     * Clipboard button shows. Each made-up clip is put on the clipboard and a chat opened after it: the keyboard looks at the
+     * clipboard when a field starts. Then the panel is opened from the toolbar. The history is switched off (and so deleted)
+     * afterwards.
+     */
+    private fun clipboard(shots: Screenshots.Shots, mode: String, dark: Boolean) {
+        ClipboardHistoryStore.markOn(context)
+        prefs.clipboardHistory = true
+        prefs.toolbarButton = true
+        try {
+            var copiedAt = 0L
+            for (clip in CLIPS) {
+                instrumentation.runOnMainSync {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("note", clip))
+                }
+                copiedAt = SystemClock.uptimeMillis()
+                chat(CLIP_CHAT, dark) ?: return
+                settle(500)
+            }
+            // the system's own preview of a copied text goes after a few seconds
+            val left = CLIP_PREVIEW_MS - (SystemClock.uptimeMillis() - copiedAt)
+            if (left > 0) SystemClock.sleep(left)
+            val desc = context.getString(R.string.toolbar_clipboard)
+            val button = device.wait(Until.findObject(By.desc(desc)), 2500) ?: run {
+                clickDesc(R.string.toolbar_open)
+                device.wait(Until.findObject(By.desc(desc)), 5000)
+            }
+            checkNotNull(button) { "no Clipboard button on the toolbar" }.click()
+            settle(1200)
+            shots.take("clipboard-$mode")
+            clickDesc(R.string.clip_history_abc)
+            settle(300)
+        } finally {
+            prefs.toolbarButton = KaonPrefs.Defaults.TOOLBAR_BUTTON
+            prefs.clipboardHistory = false
+            settle(300)
+        }
+    }
+
+    // ---- swipe typing ----
+
+    /**
+     * Swipe typing switched on, and one finger slid slowly through the letters of [SWIPE_WORD]. A picture is taken while it
+     * moves along the last stretch (the trail behind the finger lasts a quarter of a second, and the word it would type floats
+     * above it), then it lifts and the typed word is taken. A first swipe in a chat of its own loads the swipe model, so that the
+     * pictured one is read at once. Not on a split keyboard, whose halves a swipe does not cross.
+     */
+    private fun swipe(shots: Screenshots.Shots, mode: String, dark: Boolean) {
+        prefs.swipeTyping = true
+        prefs.keyPreview = false
+        try {
+            chat(SWIPE_CHAT, dark)?.let { warm ->
+                if (splitKeys() != null) return
+                warm.swipe("this")
+                step("the first swipe") { Waits.until("the first swipe to type its word", Waits.SLOW_TIMEOUT_MS) { warm.text().isNotEmpty() } }
+            }
+            val robot = chat(SWIPE_CHAT, dark) ?: return
+            val path = ArrayList<PointF>()
+            for (ch in SWIPE_WORD) {
+                val p = robot.center(robot.indexOfText(ch.toString()))
+                if (path.lastOrNull()?.let { it.x == p.x && it.y == p.y } != true) path.add(p)
+            }
+            val stepPx = KeyboardRobot.SWIPE_STEP_DP * context.resources.displayMetrics.density
+            val finger = Finger(automation)
+            var picture: FutureTask<Bitmap?>? = null
+            var last = path.first()
+            var lifted = false
+            finger.down(last.x, last.y)
+            try {
+                for (i in 1 until path.size) {
+                    val from = path[i - 1]
+                    val to = path[i]
+                    // the picture is taken on its own thread while the finger keeps moving, so the trail is fresh in it
+                    if (i == path.size - 1) picture = FutureTask<Bitmap?> { automation.takeScreenshot() }.also { Thread(it, "kaon-swipe-shot").start() }
+                    val steps = max(1, ceil(hypot(to.x - from.x, to.y - from.y) / stepPx).toInt())
+                    for (s in 1..steps) {
+                        SystemClock.sleep(SWIPE_STEP_MS)
+                        val f = s.toFloat() / steps
+                        finger.move(from.x + (to.x - from.x) * f, from.y + (to.y - from.y) * f)
+                    }
+                    last = to
+                }
+                val held = step("the picture under the finger") { picture?.get(10, TimeUnit.SECONDS) }
+                finger.up(last.x, last.y)
+                lifted = true
+                if (held != null) shots.take("swipe-trail-$mode", held)
+            } finally {
+                if (!lifted) step("cancel the finger") { finger.cancel(last.x, last.y) }
+            }
+            step("the swiped word") { Waits.until("the swiped word", Waits.SLOW_TIMEOUT_MS) { robot.text().isNotEmpty() } }
+            settle(1200)
+            Screenshots.Shots(14).take("swipe-typed-$mode")
+        } finally {
+            prefs.swipeTyping = KaonPrefs.Defaults.SWIPE_TYPING
+            prefs.keyPreview = KaonPrefs.Defaults.KEY_PREVIEW
+        }
+    }
+
+    // ---- the split keyboard ----
+
+    /**
+     * On a big screen only: the keyboard held sideways, where "Split keyboard" (Automatic, the default) puts the letters in two
+     * halves under the thumbs. A screen that is upright is turned for this picture and turned back afterwards.
+     */
+    private fun split(shots: Screenshots.Shots, mode: String, dark: Boolean) {
+        val c = context.resources.configuration
+        if (!BigScreen.isBig(c.screenWidthDp.toFloat(), c.smallestScreenWidthDp)) return
+        val turned = device.displayWidth < device.displayHeight
+        if (turned) {
+            device.setOrientationLeft()
+            settle(1500)
+        }
+        try {
+            val robot = chat(PICNIC, dark) ?: return
+            type(robot, "see you at the lake")
+            settle(1200)
+            shots.take("split-landscape-$mode")
+        } finally {
+            if (turned) step("turn the screen back") {
+                step("close the chat") { scenario?.close() }
+                scenario = null
+                device.setOrientationNatural()
+                device.unfreezeRotation()
+                settle(1000)
+            }
+        }
     }
 
     // ---- the long flick up ----
@@ -256,18 +453,24 @@ class ReadmeScreenshotTour {
 
     private class Chat(val title: String, val subtitle: String, val messages: List<Pair<Boolean, String>>)
 
-    /** Opens the editor, dresses it as a chat and waits for the keyboard; null (logged) when it did not come up. */
-    private fun chat(chat: Chat, dark: Boolean): KeyboardRobot? {
+    /**
+     * Opens the editor, dresses it as a chat and waits for the keyboard; null (logged) when it did not come up. [language] is the
+     * layout the robot computes the keys of; [capitals] off opens a field without the capital at the start of a sentence.
+     */
+    private fun chat(chat: Chat, dark: Boolean, language: String = LayoutRepository.DEFAULT_LANGUAGE, capitals: Boolean = true): KeyboardRobot? {
         step("close the previous chat") { scenario?.close() }
         scenario = null
         spaceAt = null
         return step("open the chat") {
             val intent = Intent(ApplicationProvider.getApplicationContext(), EditorTestActivity::class.java)
-                .putExtra(EditorTestActivity.EXTRA_INPUT_TYPE, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+                .putExtra(
+                    EditorTestActivity.EXTRA_INPUT_TYPE,
+                    if (capitals) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES else InputType.TYPE_CLASS_TEXT,
+                )
             val opened = ActivityScenario.launch<EditorTestActivity>(intent)
             scenario = opened
             opened.onActivity { dress(it, chat, dark) }
-            val robot = KeyboardRobot(instrumentation, opened)
+            val robot = KeyboardRobot(instrumentation, opened, language)
             robot.awaitKeyboard()
             settle(600)
             robot.awaitKeyboard()
@@ -385,10 +588,12 @@ class ReadmeScreenshotTour {
     /**
      * Types [text] with real taps: letters where the robot computes them (the letter rows are the same with the defaults), the
      * space bar and the comma where the accessibility tree puts them, because the default bottom row (emoji key, no globe)
-     * is not the one the robot computes.
+     * is not the one the robot computes. On a split keyboard (a big screen, whose halves the robot does not compute) the letters
+     * are tapped where the accessibility tree puts them, too.
      */
     private fun type(robot: KeyboardRobot, text: String) {
         val touch = TouchInjector(automation)
+        val split = splitKeys()
         for (ch in text) {
             when (ch) {
                 ' ' -> {
@@ -399,10 +604,27 @@ class ReadmeScreenshotTour {
                     touch.tap(p.x, p.y)
                 }
                 ',' -> clickDesc(R.string.key_comma)
-                else -> robot.tapText(ch.toString())
+                else -> split?.get(ch.toString())?.let { touch.tap(it.x, it.y) } ?: robot.tapText(ch.toString())
             }
             SystemClock.sleep(40)
         }
+    }
+
+    /**
+     * The letter keys by the accessibility tree (a key's description is its letter; the left half's copy of a middle key comes
+     * first) when the keyboard is split, that is when T and Y are a gap apart; null when it is whole.
+     */
+    private fun splitKeys(): Map<String, PointF>? {
+        val keys = LinkedHashMap<String, PointF>()
+        for (node in device.findObjects(By.desc(Pattern.compile("^[A-Za-z]$")))) {
+            val b = node.visibleBounds
+            keys.putIfAbsent(node.contentDescription.lowercase(), PointF(b.exactCenterX(), b.exactCenterY()))
+        }
+        val t = keys["t"] ?: return null
+        val y = keys["y"] ?: return null
+        val gap = y.x - t.x
+        val pitch = keys["g"]?.let { g -> keys["f"]?.let { f -> g.x - f.x } } ?: return null
+        return if (gap > pitch * 1.5f) keys else null
     }
 
     private fun clickDesc(id: Int): Unit? =
@@ -440,6 +662,28 @@ class ReadmeScreenshotTour {
         private const val FLICK_STEP_MS = 16L
         private const val CUE_WAIT_MS = 220L
 
+        /** Hinglish, Hindi left in Latin letters. */
+        private const val HINGLISH_LAYOUT = "hi_latn_qwerty"
+
+        /** Soft gradients of the theme gallery: the light one and the dark one. */
+        private const val LIGHT_THEME = "dawn"
+        private const val DARK_THEME = "aurora"
+
+        /** Made-up clips for the clipboard history, oldest first (the panel shows the newest first). */
+        private val CLIPS = listOf(
+            "2 lemons, bread, strawberries, oat milk",
+            "https://example.com/picnic",
+            "Bring the blue blanket and a frisbee",
+            "Saturday 11am at the lake",
+        )
+
+        /** How long the system's preview of a copied text may stay on screen. */
+        private const val CLIP_PREVIEW_MS = 7_000L
+
+        /** The swiped word, and the time between two moves of the finger (slower than a test's swipe, so the trail shows). */
+        private const val SWIPE_WORD = "thanks"
+        private const val SWIPE_STEP_MS = 16L
+
         private val PICNIC = Chat(
             "Picnic crew", "Ana, Leo, you",
             listOf(
@@ -462,6 +706,34 @@ class ReadmeScreenshotTour {
             listOf(
                 false to "Leaving now, see you all soon",
                 true to "Same here!",
+            ),
+        )
+
+        private val HINDI = Chat(
+            "Picnic crew", "Ana, Leo, you",
+            listOf(
+                false to "कल पिकनिक पर चलें? ☀️",
+                false to "सब आ रहे हैं 🎉",
+            ),
+        )
+        private val HINGLISH = Chat(
+            "Picnic crew", "Ana, Leo, you",
+            listOf(
+                false to "Kal picnic pe chalein? ☀️",
+                false to "Sab aa rahe hain 🎉",
+            ),
+        )
+        private val CLIP_CHAT = Chat(
+            "Picnic crew", "Ana, Leo, you",
+            listOf(
+                false to "Can someone send the plan again?",
+                true to "Sure, one sec",
+            ),
+        )
+        private val SWIPE_CHAT = Chat(
+            "Leo", "online",
+            listOf(
+                false to "I'll bring the big blanket 🧺",
             ),
         )
 
