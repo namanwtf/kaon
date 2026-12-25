@@ -1,96 +1,178 @@
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Kaon" width="112">
-</p>
-
-<h1 align="center">Kaon</h1>
-
-<p align="center"><b>A private, beautiful keyboard that goes easy on your battery.</b><br>
-Voice typing that works with no internet, words you flick up to type, and nothing running in the background.</p>
-
-<p align="center">
-  <a href="https://github.com/namanwtf/kaon/releases/latest"><img alt="Download the latest APK" src="docs/images/download.svg" width="300"></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/hero-light.webp">
+    <img src="docs/images/hero-dark.webp" width="100%" alt="KAON, open-source keyboard for Android. Every word you type stays yours. Flick up a whole word, talk with no internet, write in 54 languages. Nothing leaves your phone, and nothing runs in the background. 54 languages, offline voice typing, zero background jobs, no telemetry. Shown, cropped from real emulator screenshots: a word rising above its key as it is flicked up, and a birthday cake offered on the suggestion bar for happy birthday.">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/namanwtf/kaon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/namanwtf/kaon/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue"></a>
-  <img alt="Network: only when you tap" src="https://img.shields.io/badge/network-only%20when%20you%20tap-yellow">
-  <img alt="Background work: none" src="https://img.shields.io/badge/background%20work-none-brightgreen">
+  <a href="https://github.com/namanwtf/kaon/releases/latest"><img src="docs/images/badge-download.png" height="64" alt="Download the latest APK"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/namanwtf/kaon"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="64" alt="Get it on Obtainium"></a>
+  <a href="https://github.com/namanwtf/kaon/stargazers"><img src="docs/images/badge-star.png" height="64" alt="Star Kaon on GitHub"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.webp" width="100%" alt="Four Kaon screens: a word rising above a key as you flick up, a birthday cake offered for happy birthday, voice typing listening, and the dark theme">
+  <sub><b>Free&nbsp;and&nbsp;open&nbsp;source</b> &nbsp;·&nbsp; GPL&#8209;3.0 &nbsp;·&nbsp; Android&nbsp;8+ &nbsp;·&nbsp; 54&nbsp;languages &nbsp;·&nbsp; No&nbsp;account &nbsp;·&nbsp; No&nbsp;ads &nbsp;·&nbsp; No&nbsp;telemetry</sub>
 </p>
-<p align="center"><sub>Flick up to type the word on a key &nbsp;·&nbsp; Emoji for whole phrases &nbsp;·&nbsp; Voice typing on your phone &nbsp;·&nbsp; Light, dark and pure black</sub></p>
 
-## What only Kaon does
+<br>
 
-We compared Kaon with nine keyboards: Gboard, SwiftKey, Samsung Keyboard, HeliBoard, FlorisBoard, FUTO Keyboard,
-AnySoftKeyboard, CleverKeys and Urik. These are the things it does that they don't. Sources for every claim:
-[docs/COMPARISON.md](docs/COMPARISON.md).
+**Your keyboard sees everything you write. Kaon keeps all of it on your phone.** It types whole words with one flick,
+turns your voice into text without the internet, translates offline and speaks 54 languages, while nothing runs in the
+background to drain your battery. No account, no cloud, no ads: a fast, beautiful keyboard that is entirely yours.
 
-### 1. Flick a whole word up from its key
+### Try these
 
-<p align="center"><img src="docs/images/strip-gestures.webp" width="520" alt="A long flick up from a key: the word rises above it, then is typed into the message"></p>
+```text
+"See you at"  →  flick up on t           →  "See you at the"
+"kya haal hai" on Hindi (Latin → देवनागरी)  →  क्या हाल है
+"happy birthday"                         →  🎂 🎉 on the bar
+"omw" + space                            →  "On my way!"
+Tap the mic in airplane mode, and talk   →  your words, typed
+Slide left from ⌫                        →  delete word by word
+Drag the space bar                       →  move the cursor
+```
 
-Each key shows a word that fits your sentence. Flick up on the key and the whole word is typed: one move instead of a tap
-on the suggestion bar or five letters. **None of the nine keyboards we compared does it.**
+<br>
 
-### 2. Voice typing that never leaves your phone, in many languages
+## What it does
 
-<p align="center"><img src="docs/images/strip-voice.webp" width="260" alt="Voice typing listening: the suggestion bar says Listening"></p>
+### 01 &nbsp;Whole words in one flick
 
-Tap the mic and talk. Whisper turns speech into text on your phone, and your voice is never uploaded or saved. Gboard keeps
-voice on the phone only on some Pixels and languages, and SwiftKey does not document an offline mode. **The other
-open-source keyboards we checked hand voice typing to another app or ship English only** (source-available FUTO can import
-models for other languages). Kaon uses the multilingual Whisper base model
-(one 57 MB download); accuracy varies by language.
+Every key can carry the word you are most likely to type next, picked from your sentence. **Flick up on the key and the
+whole word goes in**: one move instead of five taps. The word rises above your finger while it is down, and sliding back
+cancels. Keys with nothing likely stay empty, so a flick there just types the letter. Swipe typing, with Kaon's own
+open-source engine, is there too when you want it.
 
-### 3. Emoji for whole phrases, worked out on your phone
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plate-flick-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/plate-flick-light.webp">
+  <img src="docs/images/plate-flick-dark.webp" width="100%" alt="Three real screenshots of Kaon in a chat. First, small words under the letters: work under w, the under t, home under h. Second, a finger on t with the word the rising above the key. Third, the flick done and the word in the field.">
+</picture>
 
-<p align="center"><img src="docs/images/strip-emoji-bar.webp" width="260" alt="Typing happy birthday: a birthday cake on the suggestion bar"></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plate-swipe-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/plate-swipe-light.webp">
+  <img src="docs/images/plate-swipe-dark.webp" width="100%" alt="Two real screenshots of swipe typing in a chat: a short trail across the keys with the word Thank above the finger, then Thanks in the field with Thanked and Thames on the suggestion bar.">
+</picture>
 
-Not only words but phrases and what a sentence is about: "happy birthday" offers 🎂🎉, "good night" 😴🌙, "so tired after
-work" still offers 😴 at "work". **The other open-source keyboards we checked match one word or an emoji's name.** English only for now.
+### 02 &nbsp;Talk and translate, with no internet
 
-### 4. All of it in one open-source keyboard
+**Tap the mic and talk.** Your speech becomes text on your phone, with the multilingual Whisper model, and your voice is
+never uploaded or saved. Ums, stutters and "no, wait" corrections are tidied up for you, a stop button is always in reach,
+and the screen stays on while you speak. On the Hinglish layout it writes Hindi in Latin letters, the way you would type
+it. **Translate what you wrote, or as you type,** between the languages you pick, also entirely on the phone. Voice and each
+translation language are one-time downloads you choose.
 
-Offline voice typing, open-source swipe typing, words you flick up and phrase emoji, with no account and nothing running in
-the background, under the GPL. **We found no other keyboard with all of these.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plate-talk-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/plate-talk-light.webp">
+  <img src="docs/images/plate-talk-dark.webp" width="100%" alt="A real screenshot of Kaon listening: the suggestion bar reads Listening with a stop button, and the spoken words Running a bit late are in the field.">
+</picture>
 
-## Also in Kaon
+### 03 &nbsp;Your language, your script
 
-* 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, and no clipboard history unless you switch it on. Kaon only
-  goes online when you tap **Check for updates** or a download: the speech model for voice typing, a translation language
-  (with the translation engine when it is not on the phone), a language pack for a language added after 0.1.30, or the
-  optional "Better suggestions" next-word model of a language. CI checks
-  every build to keep it that way.
-* 🔋 **Zero background battery.** No services, scheduled jobs, alarms, wake locks or polling. The speech and swipe models are
-  in memory only while you use them. While Battery Saver is on the keyboard is lighter: no key sound, vibration, key bubbles or
-  animations.
-* 🔠 **Letters your size.** *Letter size* makes the letters on the keys bigger or smaller without changing the keys.
-* 💾 **Your settings in a file.** Save them and restore them on a new phone; nothing you typed is in it.
-* ⌫ **Fewer taps.** Slide left from backspace to delete word by word, and drag the space bar to move the cursor.
-* 📱 **Made for foldables.** A split keyboard on the unfolded inner screen, one half under each thumb, the full width on the
-  cover screen, and rebuilt in place when you fold or unfold.
-* 🌏 **63 layouts for 54 languages**, including Hindi, Hinglish (Hindi in English letters), Hindi typed in English
-  letters and written in Devanagari, and Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi and Urdu.
-  The keyboard can remember the language you use in each app.
-* 🎨 **24 themes**, every one checked for readable text: Kaon's own colours or your wallpaper's, solid colours, soft
-  gradients, high contrast, textures, or your own photo, dimmed and softened. Calm Material 3 design, pure black for OLED.
-* 🔓 **Open source** (GPL-3.0), built in public CI, with signed releases you can check yourself.
+**65 layouts for 54 languages**, each with its own dictionary and next-word suggestions. Type Hindi in English letters and
+get Devanagari: "kya haal hai" becomes क्या हाल है. The same works for Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada,
+Malayalam and Punjabi. Hinglish has a dictionary of its own, Vietnamese has Telex, and Kaon can remember which language you
+use in each app.
 
-Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder, gestures,
-voice typing and settings. It is young: every release is checked by unit tests and emulators in CI, and real-phone testing is
-just starting. The [CHANGELOG](CHANGELOG.md) says what each release changed and what has not been tried on a phone yet.
-Kaon is part of *Cosmos*, a suite of open-source Android apps, with [Atom](https://github.com/namanwtf/atom) (assistant) and
-[Orbit](https://github.com/namanwtf/orbit) (maps).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plate-languages-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/plate-languages-light.webp">
+  <img src="docs/images/plate-languages-dark.webp" width="100%" alt="Two real screenshots. In Hindi, a Latin-letter word becomes पक्का on the suggestion bar while the chat is in Devanagari. In Hinglish, the bar offers ha, hain and hai for Haan kal milte ha.">
+</picture>
 
-## Features
+### 04 &nbsp;Emoji that get the whole sentence
 
-### Typing and prediction
+"happy birthday" offers 🎂🎉, "good night" 😴🌙, and "so tired after work" still offers 😴 at "work". A full panel with
+search in your own language, recent emoji, skin tones and a tab of kaomoji `¯\_(ツ)_/¯`. All of it is worked out on the
+phone. Phrases are English for now.
 
-<p align="center"><img src="docs/images/strip-typing.webp" width="520" alt="Typing in a chat with words on the suggestion bar, and the symbols page with words to start a sentence"></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plate-emoji-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/plate-emoji-light.webp">
+  <img src="docs/images/plate-emoji-dark.webp" width="100%" alt="Two real screenshots. The suggestion bar offers a birthday cake for Happy birthday, and the emoji panel is open with search, categories and kaomoji.">
+</picture>
+
+### 05 &nbsp;Corrections that learn only for you
+
+Auto-correct reads **where your finger actually landed**, not just which key it hit, and learns how you type. It picks
+its or it's, das or dass and a or à from the sentence, and catches slips when you type fast. It learns your words and the
+names you use, **encrypted on the phone**, and you can see and delete all of it. Undo anything, add shortcuts like "omw",
+keep a private clipboard history if you want one, and use Kaon as the spell checker for your other apps.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plate-learn-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/plate-learn-light.webp">
+  <img src="docs/images/plate-learn-dark.webp" width="100%" alt="Two real screenshots. The clipboard history with three clips, each with a pin and a remove button, and the page What Kaon has learned, which explains that everything is kept on the phone, encrypted.">
+</picture>
+
+### 06 &nbsp;Make it yours
+
+**24 themes**, from soft gradients to pure black for OLED or your own photo, each checked for readable text. **Design your
+own layout** with a live preview, and share it as a file. On a foldable the keyboard **splits under your thumbs**; a
+floating keyboard goes anywhere on the screen; and every setting is one search away.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plate-yours-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/plate-yours-light.webp">
+  <img src="docs/images/plate-yours-dark.webp" width="100%" alt="Two real screenshots. The keyboard in the soft pink Dawn theme, and the Appearance settings with a live preview of the real keys.">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/plate-split-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/plate-split-light.webp">
+  <img src="docs/images/plate-split-dark.webp" width="100%" alt="A real screenshot of a tablet in landscape: the keyboard split in two halves, one under each thumb, with the suggestion bar across the top.">
+</picture>
+
+<br>
+
+## Kaon next to a typical keyboard
+
+| | A typical keyboard | Kaon |
+|---|---|---|
+| What you type | Often tied to an account and cloud features | Stays on your phone. No account, nothing to sync |
+| Voice typing | Usually sent to a server | On your phone, even in airplane mode |
+| Translation | Online | On your phone |
+| A whole word | Tap it on the suggestion bar | Flick it up from its key, or tap the bar |
+| Emoji suggestions | Match a word | Understand the phrase |
+| In the background | Sync and update jobs | Nothing at all |
+| Code | Closed | Open source, GPL-3.0, built in public CI |
+
+## Private by design
+
+| Stays on your phone | Leaves your phone only when you tap |
+|---|---|
+| Everything you type and say | An update check to GitHub, when you tap **Check for updates** |
+| Learned words, names and how you type, encrypted with a key held by Android's Keystore | A download you start: the speech model, a language pack, a translation language or a "Better suggestions" model, from Kaon's GitHub releases and checked against fingerprints built into the app |
+| Your clipboard history (off unless you turn it on), encrypted | |
+| Your settings, and the file you export them to | |
+
+No telemetry, no analytics, no crash reports, no account and no Kaon server. All network code sits in one module the
+keyboard cannot reach, and CI reads every finished APK to keep it that way. Every line is here to read.
+
+## Zero battery in the background
+
+No services, scheduled jobs, alarms, boot receivers, wake locks or polling: when the keyboard is hidden, Kaon does
+nothing. The speech, swipe and translation models are in memory only while you use them. With Battery Saver on, Kaon gets
+lighter still: no key sound, vibration, key bubbles or animations.
+
+## You stay in control
+
+- **Nothing changes behind your back.** Every new feature has a switch, and turning it off brings back the previous
+  release exactly.
+- **See and delete what Kaon learned**, word by word or all at once. *Never learn* turns learning off, and nothing is ever
+  learned in password or incognito fields.
+- **Every gesture has its own switch**, and *Gesture sensitivity* makes them lighter or firmer.
+- **Your settings in a file** to restore on a new phone; nothing you typed is in it.
+- **Updates only when you tap**, only signed with the same key, and never a downgrade.
+
+## Every feature, in detail
+
+<details>
+<summary><b>Typing and prediction</b></summary>
 
 Suggestions as you type, next-word predictions when you have not started a word, auto-correct, automatic capitals and smart
 punctuation. Kaon learns words you use that are not in its dictionary, the names you type after the same words, where your
@@ -124,7 +206,10 @@ still match (on Android 11 those keep the service's own list). Android draws the
 never sees what they hold. Off, your autofill service shows its own list under the field, as before, a moment later
 (Android now asks Kaon first). Text shortcuts, above, are on.
 
-### Gestures
+</details>
+
+<details>
+<summary><b>Gestures</b></summary>
 
 Each key can show a word that fits the sentence. **Flick up** on the key to type it, or flick a long way toward the
 suggestion bar with your thumb; the word rises above the key while your finger is down, and sliding back cancels.
@@ -135,7 +220,10 @@ the cursor. Swipe left to delete a word is there too, off until you switch it on
 Put a second finger down while you drag the space bar (or hold shift and drag it) to **select text** instead.
 Every gesture has its own switch, and *Gesture sensitivity* makes them lighter or firmer. Details: [docs/GESTURES.md](docs/GESTURES.md).
 
-### Editing
+</details>
+
+<details>
+<summary><b>Editing</b></summary>
 
 **Undo and redo** for everything you type, a word, a run of backspaces, a correction, a pick or a paste at a time, kept in
 memory for the field you are in and never in password fields. The toolbar (*Show toolbar button*) gets **editing keys** in
@@ -143,9 +231,10 @@ place of the letters: arrows, Home and End, select, select word, select all, cop
 You choose and order the toolbar's buttons, including paste, one-handed mode and incognito; *Classic toolbar* keeps the toolbar of
 0.1.16. Details: [docs/EMOJI.md](docs/EMOJI.md), [docs/GESTURES.md](docs/GESTURES.md).
 
-### Emoji
+</details>
 
-<p align="center"><img src="docs/images/strip-emoji-panel.webp" width="260" alt="The emoji panel with categories and search"></p>
+<details>
+<summary><b>Emoji</b></summary>
 
 An emoji key on the bottom row opens a panel with categories, search, recent emoji, remembered skin tones and a kaomoji tab
 of faces made of letters (`(^‿^)`, `¯\_(ツ)_/¯`), grouped by feeling. Search finds emoji in the keyboard's language too, in
@@ -155,7 +244,10 @@ such as rain or coffee keeps its emoji for a few more words of the sentence, and
 suggestions* brings back the stricter rules of 0.1.6. The emoji data is in the app; nothing goes online. Phrases and topics are
 English only for now. Details: [docs/EMOJI.md](docs/EMOJI.md).
 
-### Voice typing
+</details>
+
+<details>
+<summary><b>Voice typing</b></summary>
 
 Tap the mic at the end of the suggestion bar and talk. Speech is turned into text on your phone by
 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (the multilingual Whisper base model), and fillers, stutters and
@@ -164,25 +256,27 @@ model once, about 57 MB, from Kaon's GitHub release; each file is checked agains
 loaded only while you dictate. *Hear quieter speech* (on by default) lets you talk with the phone further away. Details:
 [docs/VOICE.md](docs/VOICE.md).
 
-### Languages
+</details>
 
-63 keyboard layouts for 54 languages, each with its own word list: English (QWERTY and Dvorak), most European languages,
+<details>
+<summary><b>Languages</b></summary>
+
+65 keyboard layouts for 54 languages, each with its own word list: English (QWERTY and Dvorak), most European languages,
 Russian, Ukrainian, Bulgarian, Greek, Turkish, Arabic, Hebrew, Hindi (InScript), Hinglish (Hindi in English letters), Indonesian,
 Malay and Filipino, and (experimental, opt-in) Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam and Punjabi on
 InScript and Urdu on a phonetic layout; also experimental: Vietnamese, Croatian, Bosnian, Serbian (Cyrillic and Latin),
 Azerbaijani, Uzbek, Swahili, Basque, Galician, Welsh, Georgian and Armenian. **Hindi (Latin → देवनागरी)** is Hindi typed in English letters on QWERTY and written in Devanagari:
 "kya haal hai" gives क्या हाल है, the word as typed stays on the bar, and backspace after a space brings it back; swipe works
 too. It is opt-in (add the layout) and works offline; details in [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md). Bengali,
-Marathi, Tamil, Telugu, Gujarati and Kannada have the same kind of layout ("Tamil (Latin → தமிழ்)" and so on). Accents
+Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam and Punjabi have the same kind of layout ("Tamil (Latin → தமிழ்)" and so on). Accents
 are on long press. With one layout there is no globe key; with more, the globe and the space bar switch between them. Many
 of the newer layouts and the Hinglish and Latin-to-Devanagari word lists have not yet been checked by native speakers. Plans
 for typing in two languages at once: [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md).
 
-### Big screens and foldables
+</details>
 
-<p align="center">
-  <img src="docs/images/tablet-light.webp" width="640" alt="On a tablet-sized screen the keyboard is narrower and centred">
-</p>
+<details>
+<summary><b>Big screens and foldables</b></summary>
 
 On the unfolded inner screen of a foldable, and a tablet held sideways, the letters split into two halves, one under each
 thumb (*Split keyboard*: Automatic). G and V are on both halves, each half has its own space key, and swipe typing works across
@@ -198,31 +292,38 @@ key height, and tap its dock button to put it back. The app keeps the whole scre
 Position and size are remembered for portrait and landscape and stay on screen after a rotation or a fold. Split and
 one-handed mode wait while it floats and come back when docked.
 
-### Themes
+</details>
 
-<p align="center"><img src="docs/images/strip-themes.webp" width="100%" alt="Six Kaon themes: Dawn, Aurora, a bright photo, Starlight, Linen and a dark photo"></p>
+<details>
+<summary><b>Themes</b></summary>
 
 24 themes in eight families: Kaon's own and your wallpaper's colours, solid colours, soft gradients, black, high contrast,
 textures drawn in code, and your own photo, dimmed and softened, with light or dark keys chosen from the photo itself. Key
 borders, corners and the gap between keys can be changed. Every theme is checked so its text stays readable. With no theme
 chosen, Kaon looks as it always has. Details: [docs/THEMES.md](docs/THEMES.md).
 
-### Settings
+</details>
 
-<p align="center"><img src="docs/images/strip-settings.webp" width="520" alt="Kaon's settings home screen, and searching the settings for dark"></p>
+<details>
+<summary><b>Settings</b></summary>
 
 A settings app with search, a theme gallery drawn as live keyboards ([docs/THEMES.md](docs/THEMES.md)), key height,
 one-handed mode, a number row, vibration and sound, a page that explains what Kaon does in the background, and *Typing stats*: plain totals such as words typed and taps
 saved, kept on your phone and never the words themselves ([docs/STATS.md](docs/STATS.md)). When a release changes a default,
 there is a setting that brings the old behaviour back.
 
-### Updates
+</details>
+
+<details>
+<summary><b>Updates</b></summary>
 
 Settings, Updates checks GitHub for a newer release when you tap, then downloads it, checks it and hands it to Android's
 installer on two more taps. It only accepts a release signed with the same key as the installed app, and never a downgrade.
 Nothing is checked on its own unless you switch on *Check when Kaon settings opens*. Details: [docs/UPDATES.md](docs/UPDATES.md).
 
-## Privacy and permissions
+</details>
+
+## Permissions
 
 Kaon asks for four permissions and nothing else: no contacts, location, camera, storage or notifications.
 
@@ -232,6 +333,9 @@ Kaon asks for four permissions and nothing else: no contacts, location, camera, 
 | `RECORD_AUDIO` | Voice typing | Only while you dictate, with the keyboard on screen. Android asks the first time you tap the mic, never before. It stops when you tap again, switch fields, close the keyboard or turn the screen off |
 | `REQUEST_INSTALL_PACKAGES` | Hand a downloaded update to Android's installer | Only after you tap **Install**; Android asks you to confirm |
 | `VIBRATE` | A small buzz on key press | While you type, if *Vibrate on key press* is on |
+
+<details>
+<summary><b>Everything about privacy: learning, copied text, the lock screen, and how it is enforced</b></summary>
 
 **Never collected or sent:** what you type, what you say, your learned words, your settings, your contacts, or any device or
 account identifier. GitHub sees your IP address and the time of a request, as any website does. Audio is never written to
@@ -271,7 +375,10 @@ disk. Nothing watches the clipboard, and there is no clipboard history unless yo
   `tools/privacy_check.py`, which reads the finished APK), not by Android itself. Why the permission was added in 0.1.3, and the
   trade-off: [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Battery
+</details>
+
+<details>
+<summary><b>Battery, in detail</b></summary>
 
 * No background service, scheduled job, alarm, boot receiver, wake lock or polling (CI fails a build that adds a foreground
   service or a wake-lock permission).
@@ -286,7 +393,85 @@ disk. Nothing watches the clipboard, and there is no clipboard history unless yo
 
 Battery use has not been measured on a real phone yet.
 
-## Install
+</details>
+
+## Honest limits
+
+* **Not yet tried on many real phones.** Each release is checked by unit tests and emulators; how gestures feel, battery use,
+  voice typing's speed and distance, and folding with the keyboard open still need real hardware. The
+  [CHANGELOG](CHANGELOG.md) lists what is unverified for each release.
+* **Swipe typing is opt-in** until it has been confirmed on real phones. On a phone whose processor the neural model is not
+  trusted with, or where it crashed once, the simpler decoder is used and the settings say so.
+* **One language at a time** for suggestions; other enabled languages only protect their words from auto-correct.
+* **Voice typing uses the small base model**, so accuracy is lower than larger models, especially with accents and noise. On the
+  Hinglish layout it writes Hindi in Latin letters as you would type it (or in Devanagari, in Settings); the spelling follows
+  the Hinglish dictionary, and a sentence spoken mostly in Hindi is sometimes written in English instead.
+* The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
+* **Some downloads are on their way.** Translation languages, the newest language packs and the "Better suggestions"
+  models download from releases that are being published; until one is, Settings says it is not available yet.
+
+<details>
+<summary><b>More limits</b></summary>
+
+* **Autofill chips on the bar** have only been checked with stand-in chips, not on a phone with a real autofill service.
+  Because Kaon declares them, Android asks Kaon first for every field an autofill service fills, even with the setting off,
+  and the service's own list waits for Kaon's answer (normally a few milliseconds), so with the setting off the list comes as
+  before, a moment later. In a message, Android matches the
+  service's entries against the whole text of the field, so chips come mostly while you type at its start
+  ([docs/PRIVACY.md](docs/PRIVACY.md)).
+* **The floating keyboard** has been tested on the emulator; how apps take a keyboard that reports no insets, and the panel
+  on foldables and with TalkBack, still need checking on real phones.
+* **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
+  the thumbs, still need checking on the phone itself.
+
+</details>
+
+Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/issues); see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What's new
+
+**0.1.35, the current release**
+
+- **The keyboard stays clear of the navigation bar** when dark mode switches on or off while it is open (Android 15 and later).
+- **The small number in a key's corner stays inside the key,** however round the corners are.
+- A new look for this page, with fresh pictures of the real keyboard.
+
+<details>
+<summary><b>Earlier: 0.1.34</b></summary>
+
+- **Your own layouts:** copy any layout and change its keys, widths and rows with a live preview; share it as a file.
+- **Clipboard history,** if you want one: encrypted on the phone, off until you turn it on, never from password fields.
+- **German and French by the sentence:** das or dass, a or à, et or est, picked from the words around them.
+- **Catch slips when typing fast,** and two words joined by a missed space split again.
+- **Better suggestions:** optional next-word models for English, German, French, Spanish, Italian and Portuguese.
+- **Telex for Vietnamese,** and Latin-letter layouts for Malayalam and Punjabi.
+
+</details>
+
+<details>
+<summary><b>Earlier: 0.1.33</b></summary>
+
+- A stop button while you dictate, the screen kept on while you speak, and a smaller app, back to the size of 0.1.30.
+
+</details>
+
+<details>
+<summary><b>Earlier: 0.1.32</b></summary>
+
+- Twenty-one more languages, each off until you add it in Settings › Languages.
+
+</details>
+
+<details>
+<summary><b>Earlier: 0.1.31</b></summary>
+
+- Words like "were" and "we're" picked by the sentence, a few common grammar slips fixed, and offline translation.
+
+</details>
+
+Every release, with what changed and what is still unverified: [CHANGELOG.md](CHANGELOG.md).
+
+## Install in 3 steps
 
 1. Download `kaon-<version>-arm64-v8a.apk` from the [latest release](https://github.com/namanwtf/kaon/releases/latest). Almost
    every phone from the last years needs this one. There are also `armeabi-v7a` (older 32-bit phones), `x86_64` and
@@ -312,7 +497,13 @@ signed with another certificate.
 keeps your settings and learned words. If you still have Kaon 0.1.0 to 0.1.2 (or the very first 0.1.3), uninstall it once
 first: those were signed with an older key.
 
-## Project structure
+## For developers
+
+Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder,
+gestures, voice typing and settings. Every release is checked by unit tests and emulators in CI; real-phone testing is just
+starting, and the [CHANGELOG](CHANGELOG.md) says what each release changed and what has not been tried on a phone yet.
+
+### Project structure
 
 | Module | What it is |
 |---|---|
@@ -350,31 +541,7 @@ flowchart LR
 
 Why Kaon is built the way it is, decision by decision: [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Documentation
-
-| File | What it covers |
-|---|---|
-| [docs/COMPARISON.md](docs/COMPARISON.md) | Kaon next to nine other keyboards, with sources for every cell |
-| [docs/BENCHMARK.md](docs/BENCHMARK.md) | Kaon Bench: prediction, auto-correct, swipe and cost measured on held-out text, and Kaon typed on side by side with AOSP, HeliBoard and FlorisBoard |
-| [docs/AUTOCORRECT.md](docs/AUTOCORRECT.md) | Auto-correct that reads where each letter was tapped: how it works, how it was tuned, what it gains |
-| [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md) | Keyboard width on tablets and foldables, key sizes, and the space bar |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | The decisions taken while building Kaon, and why |
-| [docs/EMOJI.md](docs/EMOJI.md) | The emoji panel and suggestions: what you see, where the data comes from, the rules |
-| [docs/GESTURES.md](docs/GESTURES.md) | Every gesture, its switches and the rules that tell them apart |
-| [docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md) | Learn how you type and learn names and places: what is learned, from what, and how it is measured |
-| [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md) | Typing in more than one language: the plan and the first step that is built |
-| [docs/SPELLCHECK.md](docs/SPELLCHECK.md) | Kaon as Android's spell checker: underlines and suggestions in other apps, languages, privacy, memory |
-| [docs/SETTINGS.md](docs/SETTINGS.md) | For contributors: the settings registry, search and the background page |
-| [docs/PRIVACY.md](docs/PRIVACY.md) | What Kaon keeps, how it is encrypted, what that protects against, and how to see and delete it |
-| [docs/STATS.md](docs/STATS.md) | Typing stats: what is counted, what is not, and what it costs |
-| [docs/TESTING.md](docs/TESTING.md) | Unit tests, emulator tests, the minified-build check and the screenshot tours |
-| [docs/THEMES.md](docs/THEMES.md) | The 24 themes, how each is checked for readable text, and your own photo |
-| [docs/UPDATES.md](docs/UPDATES.md) | The in-app updater: what goes over the network and how a download is checked |
-| [docs/VOICE.md](docs/VOICE.md) | Voice typing: setup, the engine, privacy, memory, languages and building |
-| [CHANGELOG.md](CHANGELOG.md) | What each release changed, and its known limits |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Ground rules and a checklist for pull requests |
-
-## Building and testing
+### Building and testing
 
 You need JDK 21, the Android SDK (platform 37, NDK 28.0.13004108, CMake 3.22.1) and the whisper.cpp sources, which a script
 fetches:
@@ -391,8 +558,33 @@ Add `-Pkaon.abis=x86_64` (or `arm64-v8a`) to build voice typing's native code fo
 GitHub Actions runs it all: `ci.yml` (unit tests, lint, the privacy check of the APKs), `e2e.yml` (the keyboard typed on by
 injected touches on an Android 14 emulator, and the minified build on Android 14 and 16, including a tablet), and
 `release.yml`. The pictures in this README come from `screenshots.yml`, which you start by hand: it runs the screenshot tours
-in `app/src/androidTest` on a phone and a tablet emulator and commits the PNG files to the `screenshots-out` branch. `tools/readme_strips.py` then builds the hero picture and the paired strips from them. More in
+in `app/src/androidTest` on a phone and a tablet emulator and commits the PNG files to the `screenshots-out` branch. `tools/readme/` then builds the hero, the section pictures and the buttons from them (see its README). More in
 [docs/TESTING.md](docs/TESTING.md). Release signing keys are never stored in the repository.
+
+### Documentation
+
+| File | What it covers |
+|---|---|
+| [docs/COMPARISON.md](docs/COMPARISON.md) | How Kaon compares, feature by feature, with sources |
+| [docs/BENCHMARK.md](docs/BENCHMARK.md) | Kaon Bench: prediction, auto-correct, swipe and cost, measured on held-out text |
+| [docs/AUTOCORRECT.md](docs/AUTOCORRECT.md) | Auto-correct that reads where each letter was tapped: how it works, how it was tuned, what it gains |
+| [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md) | Keyboard width on tablets and foldables, key sizes, and the space bar |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | The decisions taken while building Kaon, and why |
+| [docs/EMOJI.md](docs/EMOJI.md) | The emoji panel and suggestions: what you see, where the data comes from, the rules |
+| [docs/GESTURES.md](docs/GESTURES.md) | Every gesture, its switches and the rules that tell them apart |
+| [docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md) | Learn how you type and learn names and places: what is learned, from what, and how it is measured |
+| [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md) | Typing in more than one language: the plan and the first step that is built |
+| [docs/SPELLCHECK.md](docs/SPELLCHECK.md) | Kaon as Android's spell checker: underlines and suggestions in other apps, languages, privacy, memory |
+| [docs/SETTINGS.md](docs/SETTINGS.md) | For contributors: the settings registry, search and the background page |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | What Kaon keeps, how it is encrypted, what that protects against, and how to see and delete it |
+| [docs/STATS.md](docs/STATS.md) | Typing stats: what is counted, what is not, and what it costs |
+| [docs/TESTING.md](docs/TESTING.md) | Unit tests, emulator tests, the minified-build check and the screenshot tours |
+| [docs/TRANSLATE.md](docs/TRANSLATE.md) | Offline translation: languages, downloads, privacy and memory |
+| [docs/THEMES.md](docs/THEMES.md) | The 24 themes, how each is checked for readable text, and your own photo |
+| [docs/UPDATES.md](docs/UPDATES.md) | The in-app updater: what goes over the network and how a download is checked |
+| [docs/VOICE.md](docs/VOICE.md) | Voice typing: setup, the engine, privacy, memory, languages and building |
+| [CHANGELOG.md](CHANGELOG.md) | What each release changed, and its known limits |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Ground rules and a checklist for pull requests |
 
 ## Credits and licences
 
@@ -430,27 +622,7 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * [Unicode emoji data and CLDR annotations](https://github.com/unicode-org/cldr) (Unicode License v3): the emoji, their names
   and search keywords in 33 languages. The kaomoji are Kaon's own list (CC0). Provenance and the licence text: [docs/EMOJI.md](docs/EMOJI.md), `app/src/main/assets/emoji/NOTICE.txt`.
 
-## Roadmap and known limits
+Kaon is part of *Cosmos*, a suite of open-source Android apps, with [Atom](https://github.com/namanwtf/atom) (assistant) and
+[Orbit](https://github.com/namanwtf/orbit) (maps).
 
-* **Not yet tried on many real phones.** Each release is checked by unit tests and emulators; how gestures feel, battery use,
-  voice typing's speed and distance, and folding with the keyboard open still need real hardware. The
-  [CHANGELOG](CHANGELOG.md) lists what is unverified for each release.
-* **Swipe typing is opt-in** until it has been confirmed on real phones. On a phone whose processor the neural model is not
-  trusted with, or where it crashed once, the simpler decoder is used and the settings say so.
-* **One language at a time** for suggestions; other enabled languages only protect their words from auto-correct.
-* **Voice typing uses the small base model**, so accuracy is lower than larger models, especially with accents and noise. On the
-  Hinglish layout it writes Hindi in Latin letters as you would type it (or in Devanagari, in Settings); the spelling follows
-  the Hinglish dictionary, and a sentence spoken mostly in Hindi is sometimes written in English instead.
-* The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
-* **Autofill chips on the bar** have only been checked with stand-in chips, not on a phone with a real autofill service.
-  Because Kaon declares them, Android asks Kaon first for every field an autofill service fills, even with the setting off,
-  and the service's own list waits for Kaon's answer (normally a few milliseconds), so with the setting off the list comes as
-  before, a moment later. In a message, Android matches the
-  service's entries against the whole text of the field, so chips come mostly while you type at its start
-  ([docs/PRIVACY.md](docs/PRIVACY.md)).
-* **The floating keyboard** has been tested on the emulator; how apps take a keyboard that reports no insets, and the panel
-  on foldables and with TalkBack, still need checking on real phones.
-* **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
-  the thumbs, still need checking on the phone itself.
-
-Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/issues); see [CONTRIBUTING.md](CONTRIBUTING.md).
+<p align="center"><br><img src="docs/images/kaon-mark.png" width="52" alt=""><br><sub>If Kaon saves you a few taps, a star helps other people find it.</sub></p>

@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--bg:#060607;--fg:#f4f4f5;--mute:#8d8d95;--edge:#2a2a30}
+body.light{--bg:#f3f3f0;--fg:#111114;--mute:#5d5d66;--edge:#d4d4cf}
+*{margin:0;box-sizing:border-box}
+body{width:2000px;background:transparent;font-family:Inter,sans-serif}
+.frame{border-radius:44px;background:var(--bg);padding:84px 110px 96px;display:flex;justify-content:center;gap:64px}
+body:not(.light) .frame{background:radial-gradient(1400px 800px at 50% 0%,#141418 0%,#060607 70%)}
+body.light .frame{background:radial-gradient(1400px 800px at 50% 0%,#ffffff 0%,#efefeb 70%)}
+.col{flex:1;max-width:560px;display:flex;flex-direction:column}
+.col.wide{max-width:none}
+.lab{font-family:'JetBrains Mono';font-size:26px;letter-spacing:.22em;color:var(--fg);margin:0 0 30px 6px;white-space:nowrap}
+.lab span{color:var(--mute)}
+.card{border-radius:44px;overflow:hidden;border:3px solid var(--edge);background:#fff}
+.card img{display:block;width:100%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 120px)}
+</style></head><body class="__MODE__"><div class="frame">__COLS__</div></body></html>

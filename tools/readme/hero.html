@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=block" rel="stylesheet">
+<style>
+:root{--bg:#060607;--fg:#f4f4f5;--mute:#9a9aa2;--line:#26262b;--card:#111114;--edge:#2a2a30}
+body.light{--bg:#f5f5f3;--fg:#111114;--mute:#5d5d66;--line:#dcdcd8;--card:#ffffff;--edge:#d6d6d2}
+*{box-sizing:border-box;margin:0}
+body{width:2000px;height:1280px;background:transparent;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.frame{position:absolute;inset:0;border-radius:44px;background:var(--bg);overflow:hidden}
+body:not(.light) .frame{background:radial-gradient(1200px 900px at 18% 8%,#17171c 0%,#060607 60%)}
+body.light .frame{background:radial-gradient(1200px 900px at 18% 8%,#ffffff 0%,#f1f1ee 60%)}
+.brand{position:absolute;left:112px;top:110px;display:flex;align-items:center;gap:28px}
+.brand svg{width:96px;height:96px}
+.word{font-family:'Inter Display',Inter;font-weight:600;font-size:56px;letter-spacing:.02em;color:var(--fg)}
+.tag{border-left:2px solid var(--line);padding-left:28px;font-family:'JetBrains Mono';font-size:21px;letter-spacing:.22em;line-height:34px;color:var(--mute)}
+h1{position:absolute;left:112px;top:300px;font-family:'Inter Display',Inter;font-weight:600;font-size:106px;line-height:104px;letter-spacing:-.035em;color:var(--fg)}
+h1 i{font-family:'Instrument Serif',serif;font-weight:400;font-size:122px;letter-spacing:-.01em;color:var(--mute)}
+.sub{position:absolute;left:112px;top:672px;width:820px;font-size:33px;line-height:52px;color:var(--mute);font-weight:400}
+.rule{position:absolute;left:112px;top:920px;width:820px;border-top:2px solid var(--line)}
+.stats{position:absolute;left:112px;top:965px;display:grid;grid-template-columns:410px 410px;row-gap:46px}
+.stat b{display:block;font-family:'Inter Display',Inter;font-weight:600;font-size:46px;letter-spacing:-.02em;color:var(--fg)}
+.stat span{display:block;margin-top:8px;font-family:'JetBrains Mono';font-size:20px;letter-spacing:.2em;color:var(--mute)}
+.shots{position:absolute;left:1024px;top:88px;width:880px}
+.card{border-radius:40px;overflow:hidden;border:2px solid var(--edge);background:var(--card)}
+.card img{display:block;width:100%}
+.card+.card{margin-top:26px}
+.note{position:absolute;right:96px;bottom:58px;font-family:'JetBrains Mono';font-size:19px;letter-spacing:.22em;color:var(--mute)}
+</style></head><body class="__MODE__"><div class="frame">
+<div class="brand">__MARK__<div class="word">KAON</div><div class="tag">OPEN-SOURCE KEYBOARD<br>FOR ANDROID</div></div>
+<h1>Every word<br>you type stays<br><i>yours.</i></h1>
+<p class="sub">Flick up a whole word, talk with no internet, write in 54 languages. Nothing leaves your phone, and nothing runs in the background.</p>
+<div class="rule"></div>
+<div class="stats">
+<div class="stat"><b>54</b><span>LANGUAGES</span></div>
+<div class="stat"><b>Offline</b><span>VOICE TYPING</span></div>
+<div class="stat"><b>Zero</b><span>BACKGROUND JOBS</span></div>
+<div class="stat"><b>None</b><span>TELEMETRY</span></div>
+</div>
+<div class="shots"><div class="card"><img src="a/hero-flick.png"></div><div class="card"><img src="a/hero-emoji.png"></div></div>
+<div class="note">REAL SCREENSHOTS · ANDROID EMULATOR · CROPPED, NOT EDITED</div>
+</div></body></html>
