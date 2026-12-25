@@ -66,9 +66,9 @@ import kotlin.math.min
  * birthday", the emoji panel, the symbols page and voice typing listening; in light and dark mode. The same test runs on a
  * phone and on a tablet-sized emulator (the unfolded inner screen of a foldable).
  *
- * After those, pictures with numbers of their own (so that they keep their names whatever the steps before took): Hindi typed in
- * Latin letters and written in Devanagari, Hinglish, a gallery theme (in both modes), the clipboard history, swipe typing with
- * its trail under the finger and the word it typed, and on a big screen the split keyboard held sideways.
+ * Then, in tests of their own and with numbers of their own (so that they keep their names whatever the steps before took):
+ * Hindi typed in Latin letters and written in Devanagari, Hinglish, a gallery theme (in both modes), the clipboard history,
+ * swipe typing with its trail under the finger and the word it typed, and on a big screen the split keyboard held sideways.
  *
  * Like the other tours these are pictures, not assertions (see [ScreenshotTour]). This one has its own switch,
  * `-e kaonReadmeShots true` ([Screenshots.README_ARG]): only the manual screenshots workflow (.github/workflows/screenshots.yml)
@@ -116,10 +116,37 @@ class ReadmeScreenshotTour {
     @Test
     fun readmeDark() = tour(mode = "dark", dark = true, first = 31)
 
-    private fun tour(mode: String, dark: Boolean, first: Int) {
+    /**
+     * The newer pictures are tests of their own, each well within the runner's time for one test (`timeout_msec` in
+     * app/build.gradle.kts): Hindi in Latin letters, Hinglish and a gallery theme ...
+     */
+    @Test
+    fun readmeLanguagesAndTheme() = inMode(dark = false) {
+        step("Hindi in Latin letters") {
+            language(Screenshots.Shots(9), "hindi-translit-light", Transliteration.LAYOUT_ID, HINDI, capitals = false, "haan kal milte hain pakka")
+        }
+        step("Hinglish") {
+            language(Screenshots.Shots(10), "hinglish-light", HINGLISH_LAYOUT, HINGLISH, capitals = true, "haan kal milte ha")
+        }
+        step("gallery theme") { theme(Screenshots.Shots(11), LIGHT_THEME, "light", dark = false) }
+    }
+
+    /** ... and the clipboard history, swipe typing and (on a big screen) the split keyboard. */
+    @Test
+    fun readmeClipboardSwipeSplit() = inMode(dark = false) {
+        step("clipboard history") { clipboard(Screenshots.Shots(12), "light", dark = false) }
+        step("swipe typing") { swipe(Screenshots.Shots(13), "light", dark = false) }
+        step("split keyboard") { split(Screenshots.Shots(15), "light", dark = false) }
+    }
+
+    private fun tour(mode: String, dark: Boolean, first: Int) = inMode(dark) { pass(mode, dark, Screenshots.Shots(first)) }
+
+    /** Runs [block] in dark or light mode ([dark]) and puts the system's night mode back afterwards. */
+    private fun inMode(dark: Boolean, block: () -> Unit) {
         val nightBefore = NightModeRule.current(device)
         try {
-            pass(mode, dark, Screenshots.Shots(first))
+            NightModeRule.set(device, dark)
+            block()
         } finally {
             step("restore night mode") { device.executeShellCommand("cmd uimode night $nightBefore") }
         }
@@ -127,7 +154,6 @@ class ReadmeScreenshotTour {
 
     private fun pass(mode: String, dark: Boolean, shots: Screenshots.Shots) {
         val full = !dark
-        NightModeRule.set(device, dark)
         step("letters, words and the mic") {
             val robot = chat(PICNIC, dark) ?: return@step
             type(robot, "see you at the pa")
@@ -157,17 +183,8 @@ class ReadmeScreenshotTour {
             settle(300)
         }
         if (full) step("voice typing") { voice(shots, mode, dark) }
-        // the newer pictures, numbered on their own so that each keeps its name whatever the steps above took
-        if (full) step("Hindi in Latin letters") {
-            language(Screenshots.Shots(9), "hindi-translit-$mode", Transliteration.LAYOUT_ID, HINDI, dark, capitals = false, "haan kal milte hain pakka")
-        }
-        if (full) step("Hinglish") {
-            language(Screenshots.Shots(10), "hinglish-$mode", HINGLISH_LAYOUT, HINGLISH, dark, capitals = true, "haan kal milte ha")
-        }
-        step("gallery theme") { theme(Screenshots.Shots(if (dark) 34 else 11), if (dark) DARK_THEME else LIGHT_THEME, mode, dark) }
-        if (full) step("clipboard history") { clipboard(Screenshots.Shots(12), mode, dark) }
-        if (full) step("swipe typing") { swipe(Screenshots.Shots(13), mode, dark) }
-        if (full) step("split keyboard") { split(Screenshots.Shots(15), mode, dark) }
+        // numbered on its own, so that it keeps its name whatever the steps above took (the light one is readmeLanguagesAndTheme's)
+        if (dark) step("gallery theme") { theme(Screenshots.Shots(34), DARK_THEME, mode, dark) }
     }
 
     // ---- another language ----
@@ -176,19 +193,26 @@ class ReadmeScreenshotTour {
      * The keyboard in the layout [layoutId] (added next to English and made the current language, as the languages screen does),
      * with [words] typed: on "Hindi (Latin → देवनागरी)" a space writes each word in Devanagari and the bar shows the last word's
      * Devanagari words. [capitals] off opens a field without the capital at the start of a sentence (a capital letter is another
-     * sound in the Latin spelling of Hindi). English comes back afterwards.
+     * sound in the Latin spelling of Hindi). The system's spell checker is off meanwhile (it would underline the words of a
+     * language the phone is not set to). English comes back afterwards.
      */
-    private fun language(shots: Screenshots.Shots, name: String, layoutId: String, chat: Chat, dark: Boolean, capitals: Boolean, words: String) {
+    private fun language(shots: Screenshots.Shots, name: String, layoutId: String, chat: Chat, capitals: Boolean, words: String) {
+        val spellBefore = device.executeShellCommand("settings get secure $SPELL_CHECKER").trim()
+        device.executeShellCommand("settings put secure $SPELL_CHECKER 0")
         prefs.enabledLayouts = listOf(LayoutRepository.DEFAULT_LANGUAGE, layoutId)
         prefs.currentLayout = layoutId
         try {
-            val robot = chat(chat, dark, layoutId, capitals) ?: return
+            val robot = chat(chat, dark = false, language = layoutId, capitals = capitals) ?: return
             type(robot, words)
             settle(1500)
             shots.take(name)
         } finally {
             prefs.currentLayout = LayoutRepository.DEFAULT_LANGUAGE
             prefs.enabledLayouts = listOf(LayoutRepository.DEFAULT_LANGUAGE)
+            step("spell checker back") {
+                if (spellBefore == "0" || spellBefore == "1") device.executeShellCommand("settings put secure $SPELL_CHECKER $spellBefore")
+                else device.executeShellCommand("settings delete secure $SPELL_CHECKER")
+            }
             settle(400)
         }
     }
@@ -213,15 +237,17 @@ class ReadmeScreenshotTour {
 
     /**
      * "Keep a clipboard history" switched on as the settings do (its mark first, then the switch), with the toolbar so that its
-     * Clipboard button shows. Each made-up clip is put on the clipboard and a chat opened after it: the keyboard looks at the
-     * clipboard when a field starts. Then the panel is opened from the toolbar. The history is switched off (and so deleted)
-     * afterwards.
+     * Clipboard button shows. In one chat each made-up clip is put on the clipboard and the panel opened and closed (the keyboard
+     * looks at the clipboard when its panel opens), then the panel is opened for the picture. The history is switched off (and
+     * so deleted) afterwards.
      */
     private fun clipboard(shots: Screenshots.Shots, mode: String, dark: Boolean) {
         ClipboardHistoryStore.markOn(context)
         prefs.clipboardHistory = true
         prefs.toolbarButton = true
         try {
+            chat(CLIP_CHAT, dark) ?: return
+            settle(500)
             var copiedAt = 0L
             for (clip in CLIPS) {
                 instrumentation.runOnMainSync {
@@ -229,18 +255,16 @@ class ReadmeScreenshotTour {
                     clipboard.setPrimaryClip(ClipData.newPlainText("note", clip))
                 }
                 copiedAt = SystemClock.uptimeMillis()
-                chat(CLIP_CHAT, dark) ?: return
+                settle(300)
+                openClipboardPanel()
                 settle(500)
+                clickDesc(R.string.clip_history_abc)
+                settle(400)
             }
             // the system's own preview of a copied text goes after a few seconds
             val left = CLIP_PREVIEW_MS - (SystemClock.uptimeMillis() - copiedAt)
             if (left > 0) SystemClock.sleep(left)
-            val desc = context.getString(R.string.toolbar_clipboard)
-            val button = device.wait(Until.findObject(By.desc(desc)), 2500) ?: run {
-                clickDesc(R.string.toolbar_open)
-                device.wait(Until.findObject(By.desc(desc)), 5000)
-            }
-            checkNotNull(button) { "no Clipboard button on the toolbar" }.click()
+            openClipboardPanel()
             settle(1200)
             shots.take("clipboard-$mode")
             clickDesc(R.string.clip_history_abc)
@@ -250,6 +274,16 @@ class ReadmeScreenshotTour {
             prefs.clipboardHistory = false
             settle(300)
         }
+    }
+
+    /** Taps the toolbar's Clipboard button, opening the toolbar first when suggestions fill the bar. */
+    private fun openClipboardPanel() {
+        val desc = context.getString(R.string.toolbar_clipboard)
+        val button = device.wait(Until.findObject(By.desc(desc)), 2500) ?: run {
+            clickDesc(R.string.toolbar_open)
+            device.wait(Until.findObject(By.desc(desc)), 5000)
+        }
+        checkNotNull(button) { "no Clipboard button on the toolbar" }.click()
     }
 
     // ---- swipe typing ----
@@ -265,7 +299,10 @@ class ReadmeScreenshotTour {
         prefs.keyPreview = false
         try {
             chat(SWIPE_CHAT, dark)?.let { warm ->
-                if (splitKeys() != null) return
+                if (splitKeys() != null) {
+                    android.util.Log.i(Screenshots.TAG, "swipe typing: the keyboard is split, no picture")
+                    return
+                }
                 warm.swipe("this")
                 step("the first swipe") { Waits.until("the first swipe to type its word", Waits.SLOW_TIMEOUT_MS) { warm.text().isNotEmpty() } }
             }
@@ -673,9 +710,11 @@ class ReadmeScreenshotTour {
         private val CLIPS = listOf(
             "2 lemons, bread, strawberries, oat milk",
             "https://example.com/picnic",
-            "Bring the blue blanket and a frisbee",
             "Saturday 11am at the lake",
         )
+
+        /** The secure setting of the system's spell checker. */
+        private const val SPELL_CHECKER = "spell_checker_enabled"
 
         /** How long the system's preview of a copied text may stay on screen. */
         private const val CLIP_PREVIEW_MS = 7_000L
