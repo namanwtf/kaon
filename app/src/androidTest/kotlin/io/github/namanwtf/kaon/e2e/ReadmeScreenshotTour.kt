@@ -237,29 +237,29 @@ class ReadmeScreenshotTour {
 
     /**
      * "Keep a clipboard history" switched on as the settings do (its mark first, then the switch), with the toolbar so that its
-     * Clipboard button shows. In one chat each made-up clip is put on the clipboard and the panel opened and closed (the keyboard
-     * looks at the clipboard when its panel opens), then the panel is opened for the picture. The history is switched off (and
-     * so deleted) afterwards.
+     * Clipboard button shows. Each made-up clip is copied while the keyboard is hidden (the chat closed), as from another app,
+     * and a chat opened after it: the keyboard keeps the clip of its last visit when a field starts and looks at the clipboard
+     * then (a clip replaced while the keyboard was shown is not kept, see ClipCapture). Then the panel is opened from the
+     * toolbar. The history is switched off (and so deleted) afterwards.
      */
     private fun clipboard(shots: Screenshots.Shots, mode: String, dark: Boolean) {
         ClipboardHistoryStore.markOn(context)
         prefs.clipboardHistory = true
         prefs.toolbarButton = true
         try {
-            chat(CLIP_CHAT, dark) ?: return
-            settle(500)
             var copiedAt = 0L
             for (clip in CLIPS) {
+                step("close the chat") { scenario?.close() }
+                scenario = null
+                settle(1000)
                 instrumentation.runOnMainSync {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(ClipData.newPlainText("note", clip))
                 }
                 copiedAt = SystemClock.uptimeMillis()
                 settle(300)
-                openClipboardPanel()
+                chat(CLIP_CHAT, dark) ?: return
                 settle(500)
-                clickDesc(R.string.clip_history_abc)
-                settle(400)
             }
             // the system's own preview of a copied text goes after a few seconds
             val left = CLIP_PREVIEW_MS - (SystemClock.uptimeMillis() - copiedAt)
