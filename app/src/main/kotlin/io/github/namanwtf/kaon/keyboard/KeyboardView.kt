@@ -246,6 +246,8 @@ class KeyboardView(context: Context) : View(context) {
 
     private var typeface: Typeface = Typeface.DEFAULT
     private var cornerRadius = 0f
+    /** How far the ink of a digit reaches above its baseline, per unit of size (measured with the text plan). */
+    private var digitInkAbove = KeyTextPlan.LATIN.digitAbove
     private var hGap = 0f
     private var vGap = 0f
     private var padH = 0f
@@ -836,6 +838,7 @@ class KeyboardView(context: Context) : View(context) {
             maxOf(hintAbove, latin.hintAbove), maxOf(hintBelow, latin.hintBelow),
             letterMid, digitAscent,
         )
+        digitInkAbove = ink.digitAbove
         textPlan.compute(rowHeight - vGap, density, baseTextSize, flickHintsVisible, hasDigit, ink)
     }
 
@@ -1222,7 +1225,7 @@ class KeyboardView(context: Context) : View(context) {
             fill = theme.accentKeyFill; pressed = theme.accentKeyFillPressed; fg = theme.accentKeyText
         }
         keyPaint.color = if (level > 0f) KeyboardTheme.lerpColor(fill, pressed, level) else fill
-        val inset = level * 1.2f * density
+        val inset = level * PRESS_INSET_DP * density
         c.drawRoundRect(l + inset, t + inset, r - inset, b - inset, cornerRadius, cornerRadius, keyPaint)
         if (borderPaint.strokeWidth > 0f) {
             val h = borderPaint.strokeWidth * 0.5f
@@ -1269,15 +1272,35 @@ class KeyboardView(context: Context) : View(context) {
                     if (letter) {
                         if (label.isEmpty()) placeLetter(i, key, t, b, 0f, shift.state)
                         hintPaint.textSize = placedDigitSize
-                        c.drawText(hint, r - 0.12f * (r - l), placedDigitBase, hintPaint)
+                        c.drawText(hint, digitRight(l, t, r, placedDigitBase, placedDigitSize), placedDigitBase, hintPaint)
                     } else {
                         hintPaint.textSize = baseTextSize * 0.5f
                         hintPaint.getFontMetrics(fm)
-                        c.drawText(hint, r - 0.12f * (r - l), t - fm.ascent + 0.08f * (b - t), hintPaint)
+                        val base = t - fm.ascent + 0.08f * (b - t)
+                        c.drawText(hint, digitRight(l, t, r, base, hintPaint.textSize), base, hintPaint)
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Where the right edge of a key's corner digit goes: 12 % of the key's width in from its right edge, where it has always
+     * been, unless the key's rounded corner would cut through the top of the digit (a key that shows a flick word lifts its
+     * digit close to the top edge, and a pressed key shrinks a little, see [PRESS_INSET_DP]); then only as far further in as
+     * keeps the whole digit on the key. Every other digit is drawn exactly where it was. No allocation.
+     */
+    private fun digitRight(l: Float, t: Float, r: Float, baseline: Float, size: Float): Float {
+        val plain = r - 0.12f * (r - l)
+        // the corner as drawn: Android caps a radius at half the key's shorter side
+        val edge = PRESS_INSET_DP * density
+        val radius = minOf(cornerRadius, (r - l) * 0.5f - edge)
+        if (radius <= 0f) return plain
+        val dy = baseline - digitInkAbove * size - (t + edge)
+        if (dy >= radius) return plain
+        val d = radius - maxOf(0f, dy)
+        val cut = radius - kotlin.math.sqrt(maxOf(0f, radius * radius - d * d))
+        return minOf(plain, r - edge - cut - DIGIT_CORNER_MARGIN_DP * density)
     }
 
     /** The word a flick up on this key inserts: small, low contrast, at the bottom of the key, fading with [flickLevel]. */
@@ -2512,7 +2535,7 @@ class KeyboardView(context: Context) : View(context) {
         if (label.isNotEmpty()) inkOf(scratch, label, cx - scratch.measureText(label) / 2f, placedLetterBase, letterOut)
         drawnHint(key)?.let {
             val p = Paint(hintPaint).apply { textAlign = Paint.Align.LEFT; textSize = placedDigitSize }
-            val right = geometry.right[i] - 0.12f * geometry.keyWidth(i)
+            val right = digitRight(geometry.left[i], top, geometry.right[i], placedDigitBase, placedDigitSize)
             inkOf(p, it, right - p.measureText(it), placedDigitBase, digitOut)
         }
         val word = flickTextFor(i, state)
@@ -2537,6 +2560,12 @@ class KeyboardView(context: Context) : View(context) {
 
     /** The key that shows the language's name (for tests). */
     internal fun labelledSpaceKey(): Int = spaceLabelKey
+
+    /** The radius the keys' corners are drawn with, in pixels (for tests). */
+    internal fun cornerRadiusPx(): Float = cornerRadius
+
+    /** How far a fully pressed key's fill is inset on each side, in pixels (for tests). */
+    internal fun pressInsetPx(): Float = PRESS_INSET_DP * density
 
     internal fun keyHeightPx(): Float = if (geometry.keyCount > 0) geometry.keyHeight(0) else 0f
     internal fun keyWidthPx(): Float = layout?.keys?.indexOfFirst { it.type == KeyType.LETTER }?.takeIf { it >= 0 && it < geometry.keyCount }?.let { geometry.keyWidth(it) } ?: 0f
@@ -2755,6 +2784,12 @@ class KeyboardView(context: Context) : View(context) {
 
     companion object {
         const val MAX_POINTERS = 10
+
+        /** How far a fully pressed key shrinks on each side, in dp (the press animation insets its fill by up to this). */
+        private const val PRESS_INSET_DP = 1.2f
+
+        /** The least room, in dp, between a corner digit and the rounded edge of its key (see digitRight). */
+        private const val DIGIT_CORNER_MARGIN_DP = 1f
 
         /** One animation step of the lighter keyboard: longer than every fade, so each one ends at once. */
         private const val LIGHT_STEP_MS = 10_000f
