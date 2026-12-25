@@ -1,17 +1,19 @@
 --------- beginning of main
-12-25 19:12:42.660  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/01-letters-light.png
-12-25 19:12:58.316  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/02-flick-words-light.png
-12-25 19:13:15.218  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/03-long-flick-light.png
-12-25 19:13:17.946  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/04-long-flick-typed-light.png
-12-25 19:13:31.677  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/05-emoji-bar-light.png
-12-25 19:13:33.284  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/06-emoji-panel-light.png
-12-25 19:13:41.971  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/07-symbols-light.png
-12-25 19:14:05.552  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/08-voice-listening-light.png
-12-25 19:14:23.333  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/09-hindi-translit-light.png
-12-25 19:14:38.182  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/10-hinglish-light.png
-12-25 19:14:54.300  4227  4356 I KaonShots: saved /data/local/tmp/kaon-shots/11-theme-dawn-light.png
-12-25 19:15:32.868  4227  4356 W KaonShots: step 'open the chat' failed: java.lang.NullPointerException: Cannot run onActivity since Activity has been destroyed already
-12-25 19:15:38.621  4227  5865 W KaonShots: step 'letters, words and the mic' failed: androidx.test.uiautomator.StaleObjectException
-12-25 19:15:46.262  4227  5865 W KaonShots: step 'emoji on the bar' failed: java.lang.IllegalStateException: the system refused the injected touch event (action 0 at 2118.5,1194.5)
-12-25 19:15:51.763  4227  4356 W KaonShots: step 'split keyboard' failed: java.lang.IllegalStateException: no space bar in the accessibility tree
-12-25 19:16:03.304  4227  5865 I KaonShots: saved /data/local/tmp/kaon-shots/34-theme-aurora-dark.png
+12-25 19:26:01.964  4526  4626 I KaonShots: saved /data/local/tmp/kaon-shots/01-letters-light.png
+12-25 19:26:16.027  4526  4626 I KaonShots: saved /data/local/tmp/kaon-shots/02-flick-words-light.png
+12-25 19:26:29.874  4526  4626 I KaonShots: saved /data/local/tmp/kaon-shots/03-long-flick-light.png
+12-25 19:26:31.967  4526  4626 I KaonShots: saved /data/local/tmp/kaon-shots/04-long-flick-typed-light.png
+12-25 19:26:45.694  4526  4626 I KaonShots: saved /data/local/tmp/kaon-shots/05-emoji-bar-light.png
+12-25 19:26:47.194  4526  4626 I KaonShots: saved /data/local/tmp/kaon-shots/06-emoji-panel-light.png
+12-25 19:26:54.830  4526  4626 I KaonShots: saved /data/local/tmp/kaon-shots/07-symbols-light.png
+12-25 19:27:17.294  4526  4626 I KaonShots: saved /data/local/tmp/kaon-shots/08-voice-listening-light.png
+12-25 19:27:37.212  4526  5468 I KaonShots: saved /data/local/tmp/kaon-shots/09-hindi-translit-light.png
+12-25 19:27:53.112  4526  5468 I KaonShots: saved /data/local/tmp/kaon-shots/10-hinglish-light.png
+12-25 19:28:09.969  4526  5468 I KaonShots: saved /data/local/tmp/kaon-shots/11-theme-dawn-light.png
+12-25 19:28:26.556  4526  5767 I KaonShots: saved /data/local/tmp/kaon-shots/31-letters-dark.png
+12-25 19:28:39.762  4526  5767 I KaonShots: saved /data/local/tmp/kaon-shots/32-emoji-bar-dark.png
+12-25 19:28:41.299  4526  5767 I KaonShots: saved /data/local/tmp/kaon-shots/33-emoji-panel-dark.png
+12-25 19:28:57.713  4526  5767 I KaonShots: saved /data/local/tmp/kaon-shots/34-theme-aurora-dark.png
+12-25 19:29:34.980  4526  6032 I KaonShots: saved /data/local/tmp/kaon-shots/12-clipboard-light.png
+12-25 19:29:46.479  4526  6032 I KaonShots: swipe typing: the keyboard is split, no picture
+12-25 19:30:01.675  4526  6032 I KaonShots: saved /data/local/tmp/kaon-shots/15-split-landscape-light.png
