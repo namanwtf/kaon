@@ -669,6 +669,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             }
             insets
         }
+        // A view put in the keyboard window after the system handed out its insets (the views the system asks for again after
+        // a change of configuration, such as dark mode switching on) gets none until something asks: without this the column
+        // had no padding then, and from Android 15 its bottom row lay under the navigation bar's buttons.
+        requestInsetsOnAttach(root)
         container = root
         // the translation bar is made the first time it opens (translateBarView): until then the column is that of 0.1.30
         translateColumn = root
@@ -709,6 +713,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         showClip() // a fold or unfold keeps the copied-text chip that was on the old strip
         // floating: the floating keyboard is the input view, the column in its panel; docked: the column, as before
         return floatFrame?.takeIf { floatingApplied } ?: root
+    }
+
+    /** Asks the window for its insets again each time [v] is attached to it, so that [v] has them even when it came later. */
+    private fun requestInsetsOnAttach(v: View) {
+        v.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) = ViewCompat.requestApplyInsets(view)
+            override fun onViewDetachedFromWindow(view: View) = Unit
+        })
+        if (v.isAttachedToWindow) ViewCompat.requestApplyInsets(v)
     }
 
     /** Kind, id and app of the field the input view was last started for (a dictation belongs to it). */

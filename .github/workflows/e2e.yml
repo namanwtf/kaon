@@ -176,6 +176,8 @@ jobs:
             api: 36
             target: google_apis
             profile: pixel_6
+            # the keyboard clear of the navigation bar after dark mode changes (edge to edge, Android 15 and later)
+            extra_tests: ',io.github.namanwtf.kaon.e2e.NavBarInsetTest'
           # the same with 16 KB memory pages, as many Android 16 phones have
           - name: API 36, 16 KB pages
             api: 36
