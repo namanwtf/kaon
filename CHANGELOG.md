@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.35
+
+Two fixes to how the keyboard looks, and a new README. Nothing about typing changes, and nothing has been taken out:
+everything that worked in 0.1.34 still works the same way. As before, nothing here has been tried on a real phone yet;
+it is checked by unit tests and by the emulators in CI.
+
+### Fixed
+
+- **The keyboard stays clear of the navigation bar after dark mode changes.** With the keyboard open, switching dark mode
+  on or off (or the phone doing it at sunset) made the system build the keyboard again, and on Android 15 and later the
+  new keyboard lost its space above the navigation bar: the bottom row sat under the bar's buttons. The keyboard now asks
+  for that space every time it is put on screen, docked or floating. An emulator test on Android 16 switches dark mode
+  with the keyboard open and checks it stays where it was and keeps typing.
+- **The small number in a key's corner stays inside the key.** With "Show numbers on the top row" on and a word on the
+  key, the number moved up to make room for the word and could poke out of the rounded corner, most of all while the
+  key was pressed. It now moves in just enough to stay inside, for every corner style and key size. Keys that already
+  fitted look exactly as in 0.1.34.
+
+### Changed
+
+- **A new README**, with a new mark and fresh pictures of the real keyboard (cropped emulator screenshots). Every
+  detailed section of the old one is still there, folded. The pictures are built by `tools/readme/make.sh`.
+
 ## 0.1.34
 
 Your own keyboard layouts, a private clipboard history, better corrections for German and French, smarter swipe pairs,
