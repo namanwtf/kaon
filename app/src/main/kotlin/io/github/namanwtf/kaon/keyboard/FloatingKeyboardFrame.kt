@@ -124,12 +124,6 @@ class FloatingKeyboardFrame(context: Context) : FrameLayout(context) {
             setSafeInsets(b.left, b.top, b.right, b.bottom)
             insets
         }
-        // a frame put in the window after the system handed out its insets (after dark mode switched on, say) gets none until
-        // it asks for them
-        addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) = ViewCompat.requestApplyInsets(v)
-            override fun onViewDetachedFromWindow(v: View) = Unit
-        })
     }
 
     /** Puts the keyboard's column (strip, keys, panels) under the bar. */
