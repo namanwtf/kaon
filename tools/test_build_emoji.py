@@ -226,6 +226,9 @@ class OtherNamesTest(unittest.TestCase):
             parts = f.split(".")[0].split("_")
             if parts[0] in ("numeric", "phone", "symbols1", "symbols2"):
                 continue
+            # Korean, Japanese and Chinese have no emoji names yet: English's (EmojiRepository.namesLanguageOf, docs/CJK.md)
+            if parts[0] in ("ko", "ja", "zh"):
+                continue
             langs.add(parts[0] + "_latn" if len(parts) > 1 and parts[1] == "latn" else parts[0])
         langs.discard("en")
         self.assertEqual(langs, set(be.NAME_LANGS))
