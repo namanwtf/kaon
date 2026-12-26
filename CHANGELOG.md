@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.1.37
+
+Korean, Japanese and Chinese; writing help that works without the internet; words in the field while you speak; swipe
+that reads the sentence; and a second edition of Kaon with no internet permission at all. Everything new that needs data
+is a download you tap for, so the app itself grows by under 0.1 MB. Nothing has been taken out: every new behaviour that
+is on by default has a switch that brings back 0.1.36 exactly. As before, nothing here has been tried on a real phone yet;
+it is checked by unit tests and by the emulators in CI.
+
+### Added
+
+- **Korean, Japanese and Chinese (experimental).** Korean on the standard 2-set layout, with syllables built as you type
+  and backspace taking back one key. Japanese in romaji, turned into kana as you type, with kanji choices on a row that
+  scrolls (私は学生です). Chinese (Simplified) in pinyin, with characters and words on the same row (nihao → 你好). Each is
+  off until you add it in Settings › Languages; their dictionaries are downloads (Korean 0.16 MB, Japanese 4.6 MB, Chinese
+  3 MB) in the new `language-packs-3` release. Not yet reviewed by native speakers. See `docs/CJK.md`.
+- **Writing help, on the phone.** Once downloaded, a Writing help button at the end of the toolbar offers Proofread,
+  Clearer, Friendlier, Formal and Shorter. You always see the suggestion first; only Replace changes your text, and Undo
+  takes it back. It uses a small open model (IBM Granite 4.0 350M, Apache-2.0) that runs in its own process, loads only
+  when you tap, stops when you cancel and is unloaded a minute after use. Nothing is sent anywhere. It is refused in
+  password, email, address and incognito fields. A 242 MB download in the new `writing-help-1` release. See
+  `docs/WRITING_HELP.md`.
+- **More accurate voice.** An optional, larger speech model (Whisper small, 181 MB, in the new `voice-models-2` release),
+  used only when the phone has the memory free at that moment; otherwise the current model is used. The current model
+  stays the default.
+- **Kaon Offline.** Each release now also has `kaon-offline-<version>-<abi>.apk`: the same keyboard without the internet
+  permission. It never checks for updates or downloads anything; instead you pick the files yourself (it names each
+  file and the release it is in) and each one is checked against the same SHA-256 fingerprints. Same package and signing
+  key, so either edition installs over the other and keeps your settings and learned words.
+
+### Changed
+
+- **Words appear in the field while you speak**, underlined, and the tidied text replaces them when you stop. Previews run
+  only while you speak, never in silence, and cost 2–4 % more work than 0.1.36's previews on the bar; the final text is
+  the same. Turn off "Show words as I speak" (Settings › Voice typing) to have them on the bar as in 0.1.36.
+- **Swipe reads the two words before.** With the Better suggestions download, swipe picks the word that fits the
+  sentence: 1 to 3 points more first-choice hits in English, German, French, Spanish, Italian and Portuguese, the most on
+  4–7 letter words and doubled letters. Turn off "Read the words before with Better suggestions" (Gestures and swipe) for
+  0.1.36's swipe. Without the download nothing changes.
+- **Typing in several languages at once keeps your accents.** With three languages on (say English, Spanish and French),
+  a typed "qué", "sí" or "tú" is no longer corrected to the French "que", "si", "tu"; the plain spelling is still on the
+  bar. The setting now shows only when two languages of the same alphabet are on.
+- **The build is reproducible:** CI builds the app twice from clean and checks the files are identical, and the store
+  texts, screenshots and per-version notes for F-Droid are in `fastlane/`.
+
+### Fixed
+
+- The comparison page (`docs/COMPARISON.md`) had leftover merge marks and still said Kaon had no layout editor and no
+  clipboard history.
+
 ## 0.1.36
 
 A new app icon, the Kaon mark from the README: a white key on a dark disc. Nothing else changes, and everything that

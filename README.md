@@ -431,9 +431,20 @@ Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/i
 
 ## What's new
 
-**0.1.36, the current release**
+**0.1.37, the current release**
+
+- **Korean, Japanese and Chinese** (experimental), each off until you add it; dictionaries are small downloads.
+- **Writing help on the phone:** proofread, clearer, friendlier, formal, shorter. Preview first, nothing sent anywhere.
+- **Words appear in the field while you speak,** and an optional **more accurate voice** model.
+- **Swipe reads the sentence** with the Better suggestions download.
+- **Kaon Offline:** the same keyboard with no internet permission; you import the files yourself.
+
+<details>
+<summary><b>Earlier: 0.1.36</b></summary>
 
 - **A new app icon** for Kaon and Kaon Voice: the white Kaon key on a dark disc, in every launcher shape and as a themed icon.
+
+</details>
 
 <details>
 <summary><b>Earlier: 0.1.35</b></summary>
