@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import io.github.namanwtf.kaon.Edition
+import io.github.namanwtf.kaon.EditionPreview
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ui.screens.LocalOfflineEdition
 import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
@@ -25,6 +26,7 @@ import io.github.namanwtf.kaon.updater.UpdateState
 import io.github.namanwtf.kaon.updater.UrlConnectionClient
 import io.github.namanwtf.kaon.updates.ImportedFiles
 import io.github.namanwtf.kaon.updates.Transport
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,6 +74,7 @@ class OfflineEditionTest {
 
     @Test
     fun theOfflineUpdatesScreenHasNoCheckNoSwitchAndSaysWhereNewVersionsAre() {
+        assumeTrue("only debug builds render the other edition", EditionPreview.ALLOWED)
         val host = FakeHost()
         rule.setContent {
             CompositionLocalProvider(LocalOfflineEdition provides true) {
@@ -96,6 +99,7 @@ class OfflineEditionTest {
 
     @Test
     fun aConfirmationNamesEachFileAndItsReleaseOnlyInTheOfflineEdition() {
+        assumeTrue("only debug builds render the other edition", EditionPreview.ALLOWED)
         val files = listOf(
             ReleaseFile("hi.dict.gz", "langpacks-3", alsoIn = "langpacks-2"),
             ReleaseFile("hi.words.gz", "langpacks-3", alsoIn = "langpacks-2"),
@@ -160,6 +164,14 @@ class OfflineEditionTest {
             assertEquals(args(standard), args(text), "the arguments of $name")
             assertFalse(Regex("(?i)\\bdownload").containsMatchIn(text), "$name still says download: $text")
         }
+    }
+
+    /** Release builds follow the edition's constant alone, so R8 removes the other edition's screens and words from the APK. */
+    @Test
+    fun releaseBuildsCannotShowTheOtherEdition() {
+        assertTrue(Regex("const val ALLOWED = false").containsMatchIn(repoFile("app/src/release/kotlin/io/github/namanwtf/kaon/EditionPreview.kt").readText()))
+        assertTrue(Regex("const val OFFLINE = false").containsMatchIn(repoFile("app/src/standard/kotlin/io/github/namanwtf/kaon/Edition.kt").readText()))
+        assertTrue(Regex("const val OFFLINE = true").containsMatchIn(repoFile("app/src/offline/kotlin/io/github/namanwtf/kaon/Edition.kt").readText()))
     }
 
     /** The offline edition's manifest takes away both network permissions, which nothing else can give back. */

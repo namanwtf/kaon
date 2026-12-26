@@ -60,7 +60,7 @@ internal fun VoiceAddonCards(
         return
     }
     // the offline edition downloads nothing: the add-on comes from its APK on the release page, or not at all
-    val offline = LocalOfflineEdition.current
+    val offline = offlineEdition()
     if (state == VoiceAddonState.NOT_INSTALLED && offline) {
         AddonCard(stringResource(R.string.ui_offline_addon), Glyph.MIC, primary, live) {
             if (canOpenPage) KaonTextButton(stringResource(R.string.ui_voice_download_page), onOpenPage)

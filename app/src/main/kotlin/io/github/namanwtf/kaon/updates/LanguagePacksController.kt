@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.BuildConfig
+import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.ime.PackNotice
 import io.github.namanwtf.kaon.langpacks.LanguagePack
 import io.github.namanwtf.kaon.langpacks.LanguagePackStore
@@ -125,7 +126,9 @@ class LanguagePacksController(
         packs = catalog.packs.map {
             val want = wanted(it)
             PackRow(it.id, it.layouts, want.map { f -> f.kind }.distinct(), want.size, want.sumOf { f -> f.bytes }, want.sumOf { f -> f.unpackedBytes },
-                states[it.id] ?: PackState.Missing, want.map { f -> ReleaseFile(f.name, catalog.release, catalog.fallbackFor(f)) })
+                states[it.id] ?: PackState.Missing,
+                // the files to import, named only in the offline edition (none are listed in the standard edition's build)
+                if (Edition.OFFLINE) want.map { f -> ReleaseFile(f.name, catalog.release, catalog.fallbackFor(f)) } else emptyList())
         }
     }
 

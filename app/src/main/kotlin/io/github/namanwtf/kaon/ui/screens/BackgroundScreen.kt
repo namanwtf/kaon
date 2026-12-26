@@ -49,7 +49,7 @@ fun BackgroundScreen(onBack: () -> Unit) {
 
         SectionTitle(stringResource(R.string.ui_bg_section_network))
         SettingsGroup {
-            if (LocalOfflineEdition.current) {
+            if (offlineEdition()) {
                 // the offline edition: no internet permission at all, so nothing can go online
                 Point(R.string.ui_offline_bg_net)
             } else {

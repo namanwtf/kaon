@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.ui.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11,6 +12,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.namanwtf.kaon.Edition
+import io.github.namanwtf.kaon.EditionPreview
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ui.state.ReleaseFile
 import io.github.namanwtf.kaon.updates.ImportedFiles
@@ -22,6 +24,14 @@ import io.github.namanwtf.kaon.updates.ImportedFiles
 val LocalOfflineEdition = staticCompositionLocalOf { Edition.OFFLINE }
 
 /**
+ * Whether these screens are the offline edition's: [Edition.OFFLINE], or in debug and QA builds what [LocalOfflineEdition]
+ * says (tests). In a release build both are constants, so the other edition's branches are removed from the APK.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun offlineEdition(): Boolean = Edition.OFFLINE || (EditionPreview.ALLOWED && LocalOfflineEdition.current)
+
+/**
  * What a Download button runs. The standard edition: the action itself, at once (exactly as before). The offline edition:
  * Android's file picker first (any number of files, no permission needed); once files were picked they are handed to
  * [ImportedFiles] and the action runs, and the download it starts is served from them, each file checked against its pin.
@@ -29,7 +39,7 @@ val LocalOfflineEdition = staticCompositionLocalOf { Edition.OFFLINE }
  */
 @Composable
 internal fun rememberFetch(): (() -> Unit) -> Unit {
-    if (!LocalOfflineEdition.current) return remember { { action -> action() } }
+    if (!offlineEdition()) return remember { { action -> action() } }
     val context = LocalContext.current
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -55,7 +65,7 @@ internal fun rememberFetch(): (() -> Unit) -> Unit {
  */
 @Composable
 internal fun whereToGet(files: List<ReleaseFile>): String {
-    if (!LocalOfflineEdition.current || files.isEmpty()) return ""
+    if (!offlineEdition() || files.isEmpty()) return ""
     val parts = ArrayList<String>()
     for ((release, group) in files.groupBy { it.release }) {
         val also = group.mapNotNull { it.alsoIn }.distinct()
@@ -69,4 +79,4 @@ internal fun whereToGet(files: List<ReleaseFile>): String {
 /** The label of a Download button: "Import files" in the offline edition. */
 @Composable
 internal fun fetchLabel(standard: Int): String =
-    stringResource(if (LocalOfflineEdition.current) R.string.ui_offline_import else standard)
+    stringResource(if (offlineEdition()) R.string.ui_offline_import else standard)

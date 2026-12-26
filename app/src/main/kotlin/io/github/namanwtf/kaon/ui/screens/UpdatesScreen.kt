@@ -63,7 +63,7 @@ fun UpdatesScreen(
     /** What Kaon downloaded on a tap and keeps (language packs, translation, speech model): the list at the end, with Delete. */
     downloads: DownloadsHost = NoDownloads,
 ) {
-    if (LocalOfflineEdition.current) {
+    if (offlineEdition()) {
         OfflineUpdatesScreen(versionName, onBack, downloads)
         return
     }

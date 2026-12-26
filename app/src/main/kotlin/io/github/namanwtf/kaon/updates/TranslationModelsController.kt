@@ -6,6 +6,7 @@ import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.translate.CatalogFile
 import io.github.namanwtf.kaon.translate.EngineCatalog
 import io.github.namanwtf.kaon.translate.EngineStore
@@ -133,7 +134,8 @@ class TranslationModelsController(
                 it.code, it.downloadBytes, it.diskBytes, states[it.code] ?: LanguageModelState.Missing,
                 files = it.directions.sumOf { d -> d.files.size }, modelsOnPhone = it.code in modelsOnPhone,
                 modelsBytes = modelsBytes[it.code] ?: 0L,
-                releaseFiles = it.directions.flatMap { d -> d.files.map { f -> ReleaseFile(f.name, catalog.release) } },
+                // the files to import, named only in the offline edition
+                releaseFiles = if (Edition.OFFLINE) it.directions.flatMap { d -> d.files.map { f -> ReleaseFile(f.name, catalog.release) } } else emptyList(),
             )
         }
         engine = engineStore?.pin?.let { TranslationEngineInfo(it.abi, it.name, it.bytes, engineOnPhone, engineDisk, engineRelease) }
