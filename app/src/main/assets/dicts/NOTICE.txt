@@ -199,6 +199,14 @@ binary format (prediction/docs/kdic-format.md).
    alphabets for sh and sr), and the tables were then curated as source 7's (the lists named there, written for Kaon, CC0).
    The tables are licensed under CC BY-SA 4.0.
 
+14. Korean (ko.kdic, in the Korean language pack from language-packs-3 on): the word counts of FrequencyWords by Hermit Dave
+   (https://github.com/hermitdave/FrequencyWords, content/2018/ko/ko_50k.txt, commit 525f9b56), counted from the subtitles
+   of OpenSubtitles 2018 (http://www.opensubtitles.org/, through the OPUS corpus, http://opus.nlpl.eu/); the word lists are
+   licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). What was changed: only words written in
+   Hangul syllables and seen at least 3 times were kept, each stored as the keys of the 2-set layout it is typed with,
+   the counts rescaled to 0..255, and offensive words flagged from a hand-written list (tools/dicts/offensive/ko.extra.txt,
+   CC0). Built by tools/dicts/build_cjk.py.
+
 These dictionaries are statistical: they contain misspellings that are common in the source texts and miss many names.
 They are provided without any warranty.
 

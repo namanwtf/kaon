@@ -452,4 +452,11 @@
         android:languageTag="hy-AM"
         android:imeSubtypeMode="keyboard"
         android:imeSubtypeExtraValue="KeyboardLayoutSet=hy_phonetic" />
+    <!-- Korean, Japanese and Chinese (docs/CJK.md): each one more language, off until the user adds it -->
+    <subtype
+        android:label="@string/subtype_ko"
+        android:imeSubtypeLocale="ko_KR"
+        android:languageTag="ko-KR"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ko_dubeolsik" />
 </input-method>

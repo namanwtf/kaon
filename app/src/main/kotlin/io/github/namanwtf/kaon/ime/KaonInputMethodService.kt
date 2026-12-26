@@ -1544,7 +1544,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private fun updateSwipe() {
         swipe.allowed = prefs.swipeTyping && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT &&
-            emoji.mode == EmojiController.Mode.CLOSED
+            emoji.mode == EmojiController.Mode.CLOSED && !io.github.namanwtf.kaon.ime.cjk.Cjk.isLayout(session.languageId) // no swipe words for CJK
         swipe.languageId = session.languageId
         // the lighter keyboard draws no bubbles and saves work: no word decoded while the finger moves either
         swipe.previewEnabled = prefs.swipePreview && keyboardView?.lightMode != true

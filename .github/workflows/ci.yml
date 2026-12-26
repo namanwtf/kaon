@@ -95,6 +95,9 @@ jobs:
         run: |
           python -m pip install --quiet -r tools/dicts/requirements.txt
           cd tools/dicts && python test_fetch_ngrams.py && python test_build_prediction_packs.py && python build_dicts.py --check && python build_translit.py --check && python build_translit_indic.py --check
+      # Korean, Japanese and Chinese (docs/CJK.md): rebuilt from their pinned open sources, each checked against its SHA-256
+      - name: Rebuild the CJK dictionaries and compare
+        run: python3 -I tools/dicts/build_cjk.py --check
       # The language packs' catalog (assets/langpacks.tsv) pins exactly the files just checked, compressed as the release its
       # release line names carries them (docs/MULTILANGUAGE.md, "Language packs").
       - name: Language pack pins match the files

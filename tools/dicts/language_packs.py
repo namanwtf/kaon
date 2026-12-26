@@ -63,20 +63,25 @@ PACKS = [
     ("cy", ["cy_qwerty"], "cy", None, "cy"),
     ("ka", ["ka_qwerty"], "ka", None, "ka"),
     ("hy", ["hy_phonetic"], "hy", None, "hy"),
+    # Korean, Japanese and Chinese (docs/CJK.md, from language-packs-3): one file each, built by tools/dicts/build_cjk.py. No
+    # emoji names (emoji search uses the English ones there). Korean's dictionary holds each word as the keys it is typed with.
+    ("ko", ["ko_dubeolsik"], "ko", None, None),
 ]
 
 
 def files_of(pack):
     """(kind, path relative to the repository) of every file of a pack, in a fixed order."""
     _, _, dictionary, translit, emoji = pack
-    out = [("dictionary", "app/src/main/assets/dicts/%s.kdic" % dictionary)]
+    # a dictionary named by its language is its .kdic; a file name (ja.kconv) is that file
+    out = [("dictionary", "app/src/main/assets/dicts/%s" % (dictionary if "." in dictionary else dictionary + ".kdic"))]
     # the next-word table, when the dictionary has one (tools/dicts/build_dicts.py writes it for the languages after 0.1.30)
     if os.path.isfile(os.path.join(ROOT, "app/src/main/assets/dicts/%s.kdp" % dictionary)):
         out.append(("nextword", "app/src/main/assets/dicts/%s.kdp" % dictionary))
     if translit:
         out.append(("translit", "app/src/main/assets/translit/%s.tsv" % translit))
         out.append(("rules", "app/src/main/assets/translit/%s.rules" % translit))
-    out.append(("emoji", "app/src/main/assets/emoji/names_%s.txt" % emoji))
+    if emoji:
+        out.append(("emoji", "app/src/main/assets/emoji/names_%s.txt" % emoji))
     return out
 
 

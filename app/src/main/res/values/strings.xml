@@ -138,4 +138,5 @@
     <string name="subtype_cy">Cymraeg (experimental)</string>
     <string name="subtype_ka">ქართული (experimental)</string>
     <string name="subtype_hy">Հայերեն (experimental)</string>
+    <string name="subtype_ko">한국어 (experimental)</string>
 </resources>

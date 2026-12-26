@@ -667,7 +667,7 @@ added.
 * Slovenian was already there (`sl_qwertz`).
 * Thai: no open word list here, and Thai writes no spaces between words, so every feature that works word by word (the
   suggestions, learning, autocorrection, swipe) would need a word segmenter first.
-* CJK: out of scope.
+* Korean, Japanese and Chinese: added later, with input of their own (composition, conversion), see docs/CJK.md.
 
 ### Known limits
 
@@ -773,6 +773,11 @@ downloaded languages" off the table is neither downloaded nor offered. Deleting 
 keeps their shared dictionary while another of them can still type with it (`LanguagePackStore.remove`).
 The **layouts stay in the APK** (a few KB each), so every language is still listed in Settings, Languages.
 
+**Korean** (and Japanese and Chinese, docs/CJK.md) came later, in `language-packs-3`: the same files as `language-packs-2`
+(which was never published) plus `ko.kdic` (0.16 MB to download). Their packs carry only their dictionary: no emoji names
+(emoji search uses English there) and no next-word table yet. Until `language-packs-3` is published they are "not available
+yet" and cannot be added; a layout switched on without its pack types Hangul (or kana) without suggestions.
+
 **Adding a language waits for its pack.** Tapping a new language in Settings, Languages, *More layouts* opens a confirmation
 that names what will be downloaded ("Add Bengali (InScript)? Bengali: dictionary, Latin-letters table, Latin-letters rules
 and emoji names, 0.7 MB to download (2.7 MB on this phone), from github.com/namanwtf/kaon (Kaon's language packs)"). Download shows the file being fetched and the megabytes
@@ -819,8 +824,8 @@ as missing.
 size and Delete (a dictionary shared with another pack on the phone stays); Settings, Updates, *What's downloaded* lists them
 too. Deleting a pack keeps its layouts on, typing as a plain keyboard.
 
-**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the 78 distinct files with the licence
-notices of the dictionaries and the emoji names and prints the `gh release create language-packs-2 --prerelease
+**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the distinct files of the catalog (79 in `language-packs-3`) with the licence
+notices of the dictionaries and the emoji names and prints the `gh release create <tag> --prerelease
 --latest=false` command; `--run`, or the *Publish downloads* workflow (docs/UPDATES.md), publishes and checks every file
 back against the pins. The tag is the catalog's `release` line; a pin that changes needs a new tag and its manifest (CI's
 `downloads.py check`, docs/UPDATES.md). Until the release exists (and `language-packs-1` neither, for a file it carries), Download

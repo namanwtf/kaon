@@ -1,0 +1,13 @@
+# 한국어 (Korean, the standard 2-set Dubeolsik layout, KS X 5002). The keys type jamo and the keyboard composes them into
+# syllables as they are typed (docs/CJK.md, "Korean"); shift writes the doubled consonants ㅃ ㅉ ㄸ ㄲ ㅆ and the vowels ㅒ ㅖ,
+# also on a long press. Korean has no capitals. EXPERIMENTAL: not reviewed by a native speaker.
+name: 한국어 (두벌식, experimental)
+locale: ko-KR
+script: hangul
+lettersLabel: 가나다
+letters: ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ
+---
+ㅂ^ㅃ[1ㅃ] ㅈ^ㅉ[2ㅉ] ㄷ^ㄸ[3ㄸ] ㄱ^ㄲ[4ㄲ] ㅅ^ㅆ[5ㅆ] ㅛ^ㅛ[6] ㅕ^ㅕ[7] ㅑ^ㅑ[8] ㅐ^ㅒ[9ㅒ] ㅔ^ㅖ[0ㅖ]
+{gap:0.5} ㅁ^ㅁ ㄴ^ㄴ ㅇ^ㅇ ㄹ^ㄹ ㅎ^ㅎ ㅗ^ㅗ ㅓ^ㅓ ㅏ^ㅏ ㅣ^ㅣ {gap:0.5}
+{shift}*1.5 ㅋ^ㅋ ㅌ^ㅌ ㅊ^ㅊ ㅍ^ㅍ ㅠ^ㅠ ㅜ^ㅜ ㅡ^ㅡ {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

@@ -145,13 +145,15 @@ object KaonPrediction {
     fun settingsLearnedData(context: Context): io.github.namanwtf.kaon.ui.state.LearnedDataActions =
         SettingsLearnedDataActions(learnedDataActions(context))
 
-    fun suggestionProvider(context: Context): SuggestionProvider = TransliteratingSuggestionProvider(
-        // the "Better suggestions" downloads on the phone (none unless the user downloaded one), asked on the loading thread
-        KdicSuggestionProvider(
-            dictionaries(context), learnedData(context), loadOnCaller = false,
-            models = { PredictionPacks.model(context, it) }, modelsVersion = { PredictionPacks.version },
+    fun suggestionProvider(context: Context): SuggestionProvider = io.github.namanwtf.kaon.ime.cjk.CjkSuggestionProvider(
+        TransliteratingSuggestionProvider(
+            // the "Better suggestions" downloads on the phone (none unless the user downloaded one), asked on the loading thread
+            KdicSuggestionProvider(
+                dictionaries(context), learnedData(context), loadOnCaller = false,
+                models = { PredictionPacks.model(context, it) }, modelsVersion = { PredictionPacks.version },
+            ),
+            learnedData(context), translitTables(context), loadOnCaller = false,
         ),
-        learnedData(context), translitTables(context), loadOnCaller = false,
     )
 
     // ---- before the first unlock after a restart (docs/PRIVACY.md, "Before the first unlock") ----
@@ -163,9 +165,11 @@ object KaonPrediction {
      */
     fun suggestionProviderBeforeUnlock(context: Context): SuggestionProvider {
         val nothingLearned = UserDictionaryStore.inMemory()
-        return TransliteratingSuggestionProvider(
-            KdicSuggestionProvider(dictionaries(context), nothingLearned, loadOnCaller = false),
-            nothingLearned, translitTables(context), loadOnCaller = false,
+        return io.github.namanwtf.kaon.ime.cjk.CjkSuggestionProvider(
+            TransliteratingSuggestionProvider(
+                KdicSuggestionProvider(dictionaries(context), nothingLearned, loadOnCaller = false),
+                nothingLearned, translitTables(context), loadOnCaller = false,
+            ),
         )
     }
 

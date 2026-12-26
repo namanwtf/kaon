@@ -7,6 +7,8 @@ import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gestures.CursorMove
 import io.github.namanwtf.kaon.gestures.DeleteSlide
 import io.github.namanwtf.kaon.gestures.DeleteWordLogic
+import io.github.namanwtf.kaon.ime.cjk.Cjk
+import io.github.namanwtf.kaon.ime.cjk.Hangul
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.touch.WordTaps
@@ -697,7 +699,9 @@ class InputLogic(
             lastSwipe = null
             lastDictation = null
             val inWord = composing.isNotEmpty()
-            if (profile.composing && (TextUtil.isWordText(text, inWord) || inWord && TextUtil.isJoiner(text))) {
+            // the Korean keys compose syllables in every field (a password or address field too): composing is how Hangul is typed
+            val hangul = Cjk.isKorean(languageId) && text.length == 1 && Hangul.isJamo(text[0])
+            if ((profile.composing || hangul) && (TextUtil.isWordText(text, inWord) || inWord && TextUtil.isJoiner(text))) {
                 typeWordChar(ed, text)
             } else if (!profile.composing && TextUtil.isWordText(text, false)) {
                 wordTaps?.dropPending()
@@ -719,6 +723,15 @@ class InputLogic(
         }
         spaceAutoInserted = false
         lastSpaceAt = NEVER
+        if (Cjk.isKorean(languageId) && text.length == 1 && Hangul.isJamo(text[0])) {
+            // a key joins the syllable before it (가 + ㄴ = 간, 간 + ㅏ = 가나): the word's taps no longer match its letters
+            val after = Hangul.type(composing, text)
+            if (after != composing.toString() + text) wordTaps?.clear() else wordTaps?.onLetter(composingGeneration, composing, text)
+            composing.setLength(0)
+            composing.append(after)
+            ed.setComposingText(composing)
+            return
+        }
         if (config.vietnameseTelex && VietnameseTelex.isLayout(languageId)) {
             val before = composing.toString()
             val after = telex.type(before, text)
@@ -860,7 +873,10 @@ class InputLogic(
                 composing.isNotEmpty() -> {
                     dropSwipe()
                     lastDictation = null
-                    if (noting) removed = String(Character.toChars(composing.codePointBefore(composing.length)))
+                    // (a backspace in a Korean syllable takes back one key, not the syllable: nothing known to put back)
+                    if (noting && !(Cjk.isKorean(languageId) && Hangul.composes(composing))) {
+                        removed = String(Character.toChars(composing.codePointBefore(composing.length)))
+                    }
                     deleteFromComposing(ed)
                 }
                 ed.hasSelection() -> {
@@ -924,9 +940,17 @@ class InputLogic(
     }
 
     private fun deleteFromComposing(ed: TextEditor) {
-        val last = composing.codePointBefore(composing.length)
-        composing.setLength(composing.length - Character.charCount(last))
-        wordTaps?.truncate(composing.length)
+        if (Cjk.isKorean(languageId) && Hangul.composes(composing)) {
+            // the last key of the syllable goes (값 갑 가 ㄱ), as Korean keyboards do
+            val after = Hangul.backspace(composing)
+            composing.setLength(0)
+            composing.append(after)
+            wordTaps?.clear()
+        } else {
+            val last = composing.codePointBefore(composing.length)
+            composing.setLength(composing.length - Character.charCount(last))
+            wordTaps?.truncate(composing.length)
+        }
         if (composing.isEmpty()) {
             ed.setComposingText("")
             ed.finishComposingText()
@@ -2642,7 +2666,7 @@ class InputLogic(
      * layout changes). Nothing is asked of it, and nothing is prepared where it would not be used anyway.
      */
     fun prepareFlickWords(layoutId: String) {
-        if (config.flickWords && config.suggestions && learns) flickPredictor?.prepare(layoutId)
+        if (config.flickWords && config.suggestions && learns && !Cjk.isLayout(layoutId)) flickPredictor?.prepare(layoutId)
     }
 
     /** The keyboard is hidden: the flick-up predictor frees what it holds. */
@@ -2653,7 +2677,8 @@ class InputLogic(
     /** The words of the flick-up gesture: none unless the field shows suggestions and is not incognito. */
     private fun publishFlickWords(request: SuggestionRequest?, result: List<Candidate>) {
         val predictor = flickPredictor
-        val words = if (request != null && predictor != null && config.flickWords && config.suggestions && learns) {
+        // none on the Korean, Japanese and Chinese layouts: a flick there would type a word's keys, not its syllables
+        val words = if (request != null && predictor != null && config.flickWords && config.suggestions && learns && !Cjk.isLayout(languageId)) {
             predictor.predict(request, result) // capitaliseSentenceStart already says where the sentence is capitalised
         } else emptyList()
         if (words == lastFlickWords) return
