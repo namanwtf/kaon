@@ -98,7 +98,8 @@ class TranslatedScreensTest {
     /** Where [text] starts and ends, as parts of the screen's width. */
     private fun span(text: String): Pair<Float, Float> {
         val width = rule.onRoot().fetchSemanticsNode().size.width.toFloat()
-        val b = rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+        // the text itself, not the row it is merged into (which spans the width either way)
+        val b = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         return b.left / width to b.right / width
     }
 

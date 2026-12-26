@@ -49,10 +49,12 @@ class UiPacksTest {
     private fun packText(id: String): String =
         GZIPInputStream(repoFile("tools/i18n/packs/$id.kui.gz").inputStream()).use { it.readBytes() }.toString(Charsets.UTF_8)
 
-    /** Puts the repository's pack [id] on the phone, as a download does. */
-    private fun install(id: String) {
+    /** Puts [text] on the phone as the pack [id], as a download does: the file and the note of the pin it was checked against. */
+    private fun install(id: String, text: String = packText(id)) {
         val folder = UiPacks.folder(context).apply { mkdirs() }
-        File(folder, "$id.kui").writeText(packText(id))
+        val file = assertNotNull(UiPacks.catalog(context).pack(id)).files.single()
+        File(folder, file.localName).writeText(text)
+        File(folder, file.localName + ".sha256").writeText(file.sha256)
         UiPacks.changed()
     }
 
@@ -112,11 +114,15 @@ class UiPacksTest {
 
     @Test
     fun aDamagedTranslationIsEnglish() {
-        val folder = UiPacks.folder(context).apply { mkdirs() }
-        File(folder, "es.kui").writeText(packText("es").replace("Escritura", "Escrituro"))
-        UiPacks.changed()
         val es = inLanguage("es")
-        assertSame(es.resources, UiPacks.resources(es, es.resources, null), "not the pinned file: never read")
+        install("es", packText("es") + "extra\tline\n")
+        assertSame(es.resources, UiPacks.resources(es, es.resources, null), "not the pinned size: never read")
+        install("es", "kaon-ui\t1\tde\n" + packText("es").substringAfter('\n'))
+        assertSame(es.resources, UiPacks.resources(es, es.resources, null), "a table of another language: never used")
+        install("es")
+        File(UiPacks.folder(context), "es.kui.sha256").delete()
+        UiPacks.changed()
+        assertSame(es.resources, UiPacks.resources(es, es.resources, null), "not checked against its pin: never read")
     }
 
     @Test
@@ -182,7 +188,7 @@ class UiPacksTest {
                 val english = if (plural) res.getQuantityText(id, 5).toString() else res.getText(id).toString()
                 val args = pattern.findAll(english).filter { it.groupValues[2] != "%" }
                     .map { m -> m.groupValues[1].ifEmpty { "0" }.toInt() to m.groupValues[2] }
-                    .sortedBy { it.first }.map { (_, c) -> if (c == "d") 7 else "x" }.toList().toTypedArray()
+                    .sortedBy { it.first }.map<Pair<Int, String>, Any> { (_, c) -> if (c == "d") 7 else "x" }.toList().toTypedArray()
                 val text = if (plural) table.plural(name, 5) ?: continue else assertNotNull(table.text(name), key)
                 // a text without arguments is never formatted (getString without them): a % there is a percent sign
                 if (args.isEmpty()) continue
