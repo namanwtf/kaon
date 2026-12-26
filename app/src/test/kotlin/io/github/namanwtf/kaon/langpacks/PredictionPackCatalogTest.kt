@@ -24,7 +24,7 @@ class PredictionPackCatalogTest {
 
     @Test
     fun everyPinIsTheCommittedModelAndItReads() {
-        assertTrue(catalog.packs.map { it.id }.containsAll(listOf("en", "de", "fr")), catalog.packs.map { it.id }.toString())
+        assertTrue(catalog.packs.map { it.id }.containsAll(listOf("en", "de", "fr", "es", "it", "pt", "nl", "pl", "ru", "tr", "hi-latn")), catalog.packs.map { it.id }.toString())
         assertTrue(catalog.release.startsWith("prediction-packs-"), catalog.release)
         for (p in catalog.packs) {
             val f = p.files.single()
@@ -40,7 +40,8 @@ class PredictionPackCatalogTest {
             val model = KdlmModel.read(raw)
             assertEquals(p.id, model.language)
             assertTrue(File("src/main/assets/dicts/${p.id}.kdic").isFile, "${p.id}: no dictionary in the APK")
-            assertTrue(model.wordCount > 20_000, "${p.id}: ${model.wordCount} words")
+            // a model keeps the dictionary's words its text has: from about 10 400 (Hinglish) to the most a model holds
+            assertTrue(model.wordCount > 10_000, "${p.id}: ${model.wordCount} words")
             // the words compared in place in the mapped file (no strings made) find themselves, in every language's letters
             for (i in 0 until model.wordCount step 61) assertEquals(i, model.id(model.wordAt(i)), "${p.id}: ${model.wordAt(i)}")
             val all = (0 until model.wordCount).map(model::wordAt)

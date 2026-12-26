@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build Kaon's optional "Better suggestions" downloads: one next-word model per language (docs/PREDICTION_PACKS.md).
 
-    python build_prediction_packs.py --langs en,de,fr --cache /path/to/sources       # writes predpacks/<lang>.kdlm.gz
+    python build_prediction_packs.py --langs en,de,fr --cache /path/to/sources \
+        --tatoeba /path/to/sentences.tar.bz2                                         # writes predpacks/<lang>.kdlm.gz
 
 The cache folder holds (or gets) the pinned sources fetch_ngrams.py reads. How much better the packs make the suggestions is
 measured in the app's own bench (PredictionPackBench, docs/PREDICTION_PACKS.md), not here.
@@ -15,6 +16,11 @@ and 1 of fetch_ngrams.bucket and every sentence of the bench's samples are never
 the keyboard does, elision heads dropped). English, which fetch_ngrams.py leaves out (its table comes from other data), counts
 Common Voice's English sentences the same way. Only words of the language's shipped dictionary are kept (at most MAX_WORDS of
 them, the most frequent in the text); every other word, and every number, is an unknown word.
+
+After prediction-packs-1 (the models of prediction-packs-2): also Tatoeba's everyday sentences (TATOEBA, CC BY 2.0 FR) for
+the languages of TATOEBA_LANGS, with the names its sentences repeat (Tom, Mary: tatoeba_names) counted as unknown words;
+Kaon's other held-out text (HELD_OUT_FILES) is never counted either, nor a line that holds a held-out sentence of four words
+or more whole, or is held whole in one (Near).
 
 The model: an interpolated modified Kneser-Ney trigram model (Chen and Goodman, "An Empirical Study of Smoothing Techniques
 for Language Modeling", 1998), with three discounts per order estimated from the counts of counts; word pairs seen fewer
@@ -39,11 +45,15 @@ Written for Kaon (CC0). The models it writes are CC BY-SA 4.0: their words are K
 their probabilities come from the text above (predpacks/README.md).
 """
 import argparse
+import collections
 import gzip
+import hashlib
 import io
+import math
 import os
 import struct
 import sys
+import tarfile
 import unicodedata
 import zlib
 
@@ -67,6 +77,26 @@ MASK = (1 << B) - 1
 # the languages a pack is built for: Common Voice locale and treebanks as fetch_ngrams.LANGS, plus English
 LANGS = dict(fn.LANGS)
 LANGS["en"] = ("en", [])
+
+# Tatoeba (https://tatoeba.org), everyday sentences written and translated by its contributors, CC BY 2.0 FR: the export of
+# 21 December 2024 (sentences.tar.bz2, one "id<TAB>language<TAB>sentence" line per sentence), as mirrored on Hugging Face at
+# a fixed revision, checked against its SHA-256 before it is read (--tatoeba). Counted for the languages of TATOEBA_LANGS (Kaon
+# language -> Tatoeba's ISO 639-3 code) since prediction-packs-2, as everyday text, with the same held-out rule as the rest.
+TATOEBA = ("https://huggingface.co/datasets/Tom9358/tatoeba_21-dec-2024/resolve/f440fffa2d00a669bf3ed9fc2c996e6802527f0e/"
+           "sentences.tar.bz2", "b9702e8d50c14faa5f76736ecbc821b866dcf41e06fe8fe0d3cfff0e836b46d0")
+TATOEBA_LANGS = {
+    "en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "nl": "nld", "pl": "pol", "ru": "rus",
+    "tr": "tur", "uk": "ukr", "hu": "hun", "cs": "ces", "fi": "fin", "he": "heb", "lt": "lit", "da": "dan", "sv": "swe",
+}
+# Tatoeba's sentences use a few stock names over and over ("Tom", "Mary", "Layla"; "Том", "Мэри") and its contributors'
+# places: a dictionary word written with a capital in at least NAME_CAPS of its occurrences inside a sentence there and at
+# least NAME_OVER (zipf) more frequent there than in the dictionary is an unknown word in Tatoeba's text (where nouns take a
+# capital, German, also only if under NAME_DET of them follow an article or determiner: names rarely do), so the models do
+# not offer "Tom" after "I told".
+NAME_CAPS = 0.9
+NAME_OVER = 1.0
+NAME_DET = 0.15
+NAME_MIN = 50
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -106,32 +136,156 @@ def source_lines(lang, cache):
     return fn.source_lines(lang, cache)
 
 
-def tokens(lang, cache):
+def tatoeba_lines(path, langs):
+    """The Tatoeba sentences of each Kaon language of [langs] (TATOEBA_LANGS) from the pinned export at [path]."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    if h.hexdigest() != TATOEBA[1]:
+        raise SystemExit("%s is not the pinned Tatoeba export (%s)" % (path, TATOEBA[0]))
+    codes = {TATOEBA_LANGS[l]: l for l in langs if l in TATOEBA_LANGS}
+    out = {l: [] for l in codes.values()}
+    with tarfile.open(path, "r:bz2") as tar:
+        member = tar.getmember("sentences.csv")
+        with io.TextIOWrapper(tar.extractfile(member), encoding="utf-8") as f:
+            for row in f:
+                parts = row.rstrip("\n").split("\t")
+                if len(parts) >= 3 and parts[1] in codes:
+                    out[codes[parts[1]]].append(parts[2])
+    return out
+
+
+def tatoeba_names(lang, lines, freq):
+    """The dictionary words that are names in Tatoeba's text (NAME_CAPS, NAME_OVER, NAME_DET)."""
+    det_words = fn.DETERMINERS.get(lang)
+    cnt, mid, cap, det = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
+    n = 0
+    for line in lines:
+        for s in fn.tokens_of(fn.norm(line), lang):
+            for i, (w, t, _) in enumerate(s):
+                if not w or w not in freq:
+                    continue
+                n += 1
+                cnt[w] += 1
+                if i > 0:
+                    mid[w] += 1
+                    if t[:1].isupper():
+                        cap[w] += 1
+                    if det_words is not None and s[i - 1][0] in det_words:
+                        det[w] += 1
+    out = set()
+    for w, c in cnt.items():
+        if c < NAME_MIN or mid[w] < NAME_MIN // 2 or cap[w] < NAME_CAPS * mid[w]:
+            continue
+        if math.log10(c / n * 1e9) - freq[w] / 32.0 < NAME_OVER:
+            continue
+        if det_words is not None and det[w] >= NAME_DET * mid[w]:
+            continue
+        out.add(w)
+    return out
+
+
+# The other text Kaon is measured on (after prediction-packs-1), never counted either: Kaon's English chat and prose of the
+# bench, its Hinglish messages, the flick-up words' and emoji suggestions' held-out text and the head-to-head sentences
+# (fetch_ngrams.excluded_sentences has the bench's samples; none of these was in the text of prediction-packs-1, everyday text
+# such as Tatoeba's can have them)
+HELD_OUT_FILES = [
+    "prediction/src/test/resources/replay_*.txt", "prediction/src/test/resources/hinglish_corpus.txt",
+    "prediction/src/test/resources/flick_eval_*.txt", "app/src/test/resources/emoji/*.txt",
+    "app/src/androidTest/assets/bench/*.txt",
+]
+
+
+def held_out_text():
+    """fetch_ngrams.excluded_sentences and the sentences of HELD_OUT_FILES, in their loose form (each sentence of a line too;
+    the emoji files' emoji after a tab and the Hinglish typo pairs after "## " left out)."""
+    import glob
+    out = set(fn.excluded_sentences())
+    for pattern in HELD_OUT_FILES:
+        for path in glob.glob(os.path.join(fn.REPO, pattern)):
+            with open(path, encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("## "):
+                        break
+                    line = line.split("\t")[0].strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    n = fn.norm(line)
+                    out.add(fn.loose(n))
+                    out.update(fn.loose(p) for p in fn.SPLIT.split(n) if p.strip())
+    out.discard("")
+    return out
+
+
+class Near:
+    """Lines too close to a sentence of the bench's samples to be counted (after prediction-packs-1): a line that holds one of
+    them whole ("did you remember to lock the door" in "Did you remember to lock the door this time?"), or that one of them
+    holds whole, of at least NEAR_WORDS words each (loose forms, whole words). Everyday text such as Tatoeba's says the same
+    short things as the bench's chat; its phrases still count, a sentence of the bench does not."""
+
+    def __init__(self, skip):
+        self.whole = {k for k in skip if len(k.split()) >= NEAR_WORDS}
+        self.lengths = sorted({len(k.split()) for k in self.whole})
+        self.inside = set()
+        for k in skip:
+            w = k.split()
+            for i in range(len(w)):
+                for j in range(i + NEAR_WORDS, len(w) + 1):
+                    self.inside.add(" ".join(w[i:j]))
+
+    def near(self, key):
+        if key in self.inside:
+            return True
+        w = key.split()
+        for n in self.lengths:
+            if n >= len(w):
+                break
+            for i in range(len(w) - n + 1):
+                if " ".join(w[i:i + n]) in self.whole:
+                    return True
+        return False
+
+
+NEAR_WORDS = 4
+
+
+def tokens(lang, cache, tatoeba=None):
     """(dictionary words in id order, token array): every counted sentence as BOS (UNK for a line that may not start a
-    sentence) and its words' dictionary ids, UNK for any other word."""
+    sentence) and its words' dictionary ids, UNK for any other word. [tatoeba]: the language's Tatoeba sentences, counted
+    after the other text, with its names (tatoeba_names) as unknown words."""
     with open(os.path.join(fn.REPO, "app", "src", "main", "assets", "dicts", lang + ".kdic"), "rb") as f:
         kf = kdic.KdicFile(f.read())
     words = [w for w, _, _ in kf.words]
     idx = {w: i for i, w in enumerate(words)}
     V = len(words)
     BOS, UNK = V, V + 1
-    skip = fn.excluded_sentences()
+    skip = held_out_text()
+    near = Near(skip)
     seen = set()
     out = []
-    for line, _formal in source_lines(lang, cache):
-        n = fn.norm(line)
-        key = fn.loose(n)
-        if key in seen or key in skip or any(fn.loose(p) in skip for p in fn.SPLIT.split(n)):
-            continue
-        seen.add(key)
-        if lang != "hi-latn" and fn.held_out_anywhere(n):
-            continue
-        may_start = not fn.headline_question(line, lang)
-        for s in fn.tokens_of(n, lang):
-            if not s:
+    sources = [(source_lines(lang, cache), None)]
+    if tatoeba:
+        names = tatoeba_names(lang, tatoeba, {w: f for w, f, _ in kf.words})
+        sources.append(([(l, False) for l in tatoeba], {idx[w] for w in names}))
+    for lines, names in sources:
+        for line, _formal in lines:
+            n = fn.norm(line)
+            key = fn.loose(n)
+            if key in seen or key in skip or any(fn.loose(p) in skip for p in fn.SPLIT.split(n)):
                 continue
-            out.append(BOS if may_start else UNK)
-            out.extend(idx.get(w, UNK) if w else UNK for w, _, _ in s)
+            seen.add(key)
+            if lang != "hi-latn" and fn.held_out_anywhere(n):
+                continue
+            if near.near(key):
+                continue
+            may_start = not fn.headline_question(line, lang)
+            for s in fn.tokens_of(n, lang):
+                if not s:
+                    continue
+                out.append(BOS if may_start else UNK)
+                ids = (idx.get(w, UNK) if w else UNK for w, _, _ in s)
+                out.extend(ids if names is None else (UNK if i in names else i for i in ids))
     return words, np.array(out, dtype=np.int64)
 
 
@@ -275,10 +429,13 @@ def main():
     ap.add_argument("--langs", default="en,de,fr")
     ap.add_argument("--cache", default=os.path.join(HERE, ".ngram-sources"), help="where the pinned sources are checked out")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--tatoeba", help="the pinned Tatoeba export (sentences.tar.bz2, TATOEBA): also count its sentences")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    for lang in args.langs.split(","):
-        words, t = tokens(lang, args.cache)
+    langs = args.langs.split(",")
+    tato = tatoeba_lines(args.tatoeba, langs) if args.tatoeba else {}
+    for lang in langs:
+        words, t = tokens(lang, args.cache, tato.get(lang))
         data, info = pack(lang, words, t)
         path = os.path.join(args.out, lang + ".kdlm.gz")
         write_gz(path, data)

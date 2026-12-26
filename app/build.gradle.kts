@@ -386,10 +386,12 @@ tasks.withType<Test>().configureEach {
     // a test that fails on CI shows its message, causes and stack in the job log (the reports are not always at hand)
     testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     // the "Better suggestions" downloads on the bench's text (PredictionPackBench), only when asked: -Pkaon.benchPacks=run
-    for (p in listOf("kaon.benchPacks", "kaon.benchPacksSplit", "kaon.benchPacksLangs", "kaon.benchPacksGrid")) {
+    for (p in listOf("kaon.benchPacks", "kaon.benchPacksSplit", "kaon.benchPacksLangs", "kaon.benchPacksGrid", "kaon.benchPacksDir",
+            "kaon.benchNext", "kaon.benchNextSplit", "kaon.benchNextLangs")) {
         project.findProperty(p)?.let { systemProperty(p, it.toString()) }
     }
-    if (project.findProperty("kaon.benchPacks") == "run") {
+    // and the next words of a person who typed before (NextWordBench): -Pkaon.benchNext=run
+    if (project.findProperty("kaon.benchPacks") == "run" || project.findProperty("kaon.benchNext") == "run") {
         outputs.upToDateWhen { false }
         testLogging { showStandardStreams = true }
     }
