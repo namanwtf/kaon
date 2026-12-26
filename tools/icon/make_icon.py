@@ -1,23 +1,16 @@
-"""Builds the launcher icons of Kaon and Kaon Voice from the Kaon mark (tools/readme/kaon-mark.svg).
+"""Builds the launcher icons of Kaon and Kaon Voice: the Kaon key (as in tools/readme/kaon-mark.svg) on a dark disc.
 
 Writes, for each app, the adaptive icon's layers as vector drawables (background, foreground, monochrome) and an SVG of the
 whole icon (tools/icon/<app>.svg) that tools/render.js turns into the store icon. Usage: python3 -I tools/icon/make_icon.py
-The mark is drawn on a 100 x 100 canvas; the icon's layers are 108 dp, and the mark is scaled into the 66 dp circle that
-every launcher shows whatever its mask.
+The key is drawn in mark units (a 100 x 100 canvas, the key at 31..69 x 31..70); the icon's layers are 108 dp, and the key
+is scaled to about 44 dp, well inside the 66 dp circle that every launcher shows whatever its mask.
 """
 import os, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-SCALE = 0.8  # mark units to dp: the orbit's ends (41 units from the centre) land inside the 33 dp safe radius
+SCALE = 1.16  # mark units to dp: the key, 38 units wide, becomes 44 dp
+PIVOT = (50, 50.5)  # the key's centre in mark units, put at the canvas centre
 INK = '#FF0D0E12'
-
-
-def orbit_halves():
-    """The two halves of the mark's orbit (back, behind the key; front, over it) as path data."""
-    svg = open(os.path.join(ROOT, 'tools', 'readme', 'kaon-mark.svg')).read()
-    paths = re.findall(r'<path d="(M[0-9., L]+)" fill="none" stroke="url\(#orb\)"', svg)
-    assert len(paths) == 2, 'the mark should have two orbit halves'
-    return paths
 
 
 def n(v):
@@ -52,55 +45,27 @@ LEGENDS = {
 # gradients: (kind, coords, stops); stops are (offset, #AARRGGBB)
 G_CAP = ('linear', dict(x1=0, y1=30, x2=0, y2=72), [(0, '#FFFFFFFF'), (.55, '#FFD9DBE1'), (1, '#FF8E939E')])
 G_FACE = ('linear', dict(x1=0, y1=32, x2=0, y2=64), [(0, '#FFFFFFFF'), (1, '#FFECEEF2')])
-G_ORB = ('linear', dict(x1=8, y1=0, x2=92, y2=0), [(0, '#26FFFFFF'), (.5, '#8CFFFFFF'), (1, '#E6FFFFFF')])
-G_GLOW = ('radial', dict(cx=74.87, cy=31.21, r=7), [(0, '#8CFFFFFF'), (1, '#00FFFFFF')])
 # the background, in dp on the 108 canvas: the mark's dark disc, its light a little above the middle
-G_BG = ('radial', dict(cx=54, cy=38, r=76), [(0, '#FF202128'), (.6, '#FF0C0C0F'), (1, '#FF040405')])
+G_BG = ('radial', dict(cx=54, cy=40, r=74), [(0, '#FF2A2B33'), (.55, '#FF101014'), (1, '#FF050506')])
+
+
+def legend(app, ink):
+    return [dict(l, **{k: ink for k in ('fill', 'stroke') if k in l}) for l in LEGENDS[app]]
 
 
 def foreground(app):
-    back, front = orbit_halves()
     return [
-        dict(d=back, stroke=G_ORB, width=1.5),
-        dict(d=rrect(31, 33.1, 38, 39, 10), fill='#73000000'),  # the key's shadow
+        dict(d=rrect(31, 33.4, 38, 39, 10), fill='#80000000'),  # the key's shadow on the disc
         dict(d=rrect(31, 31, 38, 39, 10), fill=G_CAP),
         dict(d=rrect(33.6, 32.6, 32.8, 31.6, 8), fill=G_FACE),
-        *LEGENDS[app],
-        dict(d=front, stroke=G_ORB, width=1.5),
-        dict(d=circle(74.87, 31.21, 7), fill=G_GLOW),
-        dict(d=circle(74.87, 31.21, 3.3), fill='#FFFFFFFF'),
-        dict(d=circle(19.61, 70.56, 2.3), fill='#BFFFFFFF'),
+        *legend(app, INK),
     ]
-
-
-def outside_key(d, margin=3.2):
-    """[d] (a polyline) without the stretches that cross the key, so that in one colour the orbit passes behind it."""
-    pts = [tuple(map(float, q.split(','))) for q in re.findall(r'[0-9.]+,[0-9.]+', d)]
-    inside = lambda x, y: 32.5 - margin < x < 67.5 + margin and 32.5 - margin < y < 68.5 + margin
-    runs, run = [], []
-    for x, y in pts:
-        if inside(x, y):
-            if len(run) > 1: runs.append(run)
-            run = []
-        else:
-            run.append((x, y))
-    if len(run) > 1: runs.append(run)
-    return ' '.join('M' + ' L'.join(f'{x},{y}' for x, y in r) for r in runs)
 
 
 def monochrome(app):
-    """One colour for themed icons: the key's outline, its legend, the orbit (behind the key) and the particle."""
-    back, front = orbit_halves()
+    """One colour for themed icons: the key's outline and its legend."""
     white = '#FFFFFFFF'
-    legend = [dict(l, **({'stroke': white} if 'stroke' in l else {'fill': white})) for l in LEGENDS[app]]
-    return [
-        dict(d=outside_key(back), stroke=white, width=2.2),
-        dict(d=outside_key(front), stroke=white, width=2.2),
-        dict(d=rrect(32.5, 32.5, 35, 36, 9), stroke=white, width=3),
-        *legend,
-        dict(d=circle(74.87, 31.21, 4), fill=white),
-        dict(d=circle(19.61, 70.56, 2.6), fill=white),
-    ]
+    return [dict(d=rrect(32.2, 32.2, 35.6, 36.6, 9), stroke=white, width=2.6), *legend(app, white)]
 
 
 def argb_to_css(c):
@@ -136,10 +101,9 @@ def vd_path(e, indent='        '):
 
 def vector(comment, elements, group=True):
     body = '\n'.join(vd_path(e, '        ' if group else '    ') for e in elements)
-    if group:  # mark units into the 108 dp canvas, centred
-        t = 54 - 50  # the pivot (50, 50) moves to the canvas centre
-        body = (f'    <group android:pivotX="50" android:pivotY="50" android:scaleX="{SCALE}" android:scaleY="{SCALE}" '
-                f'android:translateX="{t}" android:translateY="{t}">\n{body}\n    </group>')
+    if group:  # mark units into the 108 dp canvas, the key's centre on the canvas centre
+        body = (f'    <group android:pivotX="{PIVOT[0]}" android:pivotY="{PIVOT[1]}" android:scaleX="{SCALE}" android:scaleY="{SCALE}" '
+                f'android:translateX="{n(54 - PIVOT[0])}" android:translateY="{n(54 - PIVOT[1])}">\n{body}\n    </group>')
     return (f'<?xml version="1.0" encoding="utf-8"?>\n<!-- {comment} Made by tools/icon/make_icon.py: change that, not this. -->\n'
             f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
             f'    xmlns:aapt="http://schemas.android.com/aapt"\n'
@@ -185,9 +149,8 @@ def svg(app):
     defs = []
     bg = svg_els(BACKGROUND, defs)
     fg = svg_els(foreground(app), defs)
-    t = 54 - 50 * SCALE
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108"><defs>{"".join(defs)}</defs>'
-            f'{bg}<g transform="translate({t} {t}) scale({SCALE})">{fg}</g></svg>\n')
+            f'{bg}<g transform="translate(54 54) scale({SCALE}) translate({-PIVOT[0]} {-PIVOT[1]})">{fg}</g></svg>\n')
 
 
 def write(path, text):
@@ -198,6 +161,6 @@ def write(path, text):
 for app, module, name in [('kaon', 'app', 'Kaon'), ('voice', 'voice', 'Kaon Voice')]:
     res = f'{module}/src/main/res'
     write(f'{res}/drawable/ic_launcher_background.xml', vector(f'{name} launcher background: the dark disc of the Kaon mark.', BACKGROUND, group=False))
-    write(f'{res}/drawable/ic_launcher_foreground.xml', vector(f'{name} launcher foreground: the Kaon key and its orbit.', foreground(app)))
-    write(f'{res}/drawable/ic_launcher_monochrome.xml', vector(f'{name} themed icon: the key, its legend and the orbit in one colour.', monochrome(app)))
+    write(f'{res}/drawable/ic_launcher_foreground.xml', vector(f'{name} launcher foreground: the Kaon key.', foreground(app)))
+    write(f'{res}/drawable/ic_launcher_monochrome.xml', vector(f'{name} themed icon: the key and its legend in one colour.', monochrome(app)))
     write(f'tools/icon/{app}.svg', svg(app))

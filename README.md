@@ -432,7 +432,7 @@ Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/i
 
 **0.1.36, the current release**
 
-- **A new app icon** for Kaon and Kaon Voice: the Kaon key and its orbit, in every launcher shape and as a themed icon.
+- **A new app icon** for Kaon and Kaon Voice: the white Kaon key on a dark disc, in every launcher shape and as a themed icon.
 
 <details>
 <summary><b>Earlier: 0.1.35</b></summary>

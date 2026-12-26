@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kaon themed icon: the key, its legend and the orbit in one colour. Made by tools/icon/make_icon.py: change that, not this. -->
+<!-- Kaon themed icon: the key and its legend in one colour. Made by tools/icon/make_icon.py: change that, not this. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.8" android:scaleY="0.8" android:translateX="4" android:translateY="4">
-        <path android:pathData="M11.99,66.36 L11.83,65.91 L11.73,65.45 L11.67,64.97 L11.65,64.47 L11.68,63.95 L11.76,63.42 L11.89,62.87 L12.06,62.31 L12.28,61.74 L12.55,61.15 L12.86,60.55 L13.22,59.94 L13.62,59.32 L14.06,58.68 L14.55,58.04 L15.08,57.39 L15.66,56.73 L16.27,56.07 L16.93,55.4 L17.63,54.72 L18.37,54.04 L19.14,53.35 L19.96,52.67 L20.81,51.98 L21.69,51.28 L22.61,50.59 L23.56,49.9 L24.55,49.21 L25.57,48.52 L26.61,47.84 L27.69,47.16 L28.79,46.48 M71.68,31.42 L72.77,31.33 L73.83,31.26 L74.87,31.21 L75.87,31.19 L76.84,31.19 L77.78,31.22 L78.69,31.27 L79.56,31.34 L80.39,31.44 L81.19,31.56 L81.95,31.71 L82.67,31.88 L83.35,32.07 L83.99,32.29 L84.59,32.52 L85.15,32.79 L85.66,33.07 L86.13,33.37 L86.56,33.7 L86.94,34.05 L87.28,34.42 L87.57,34.81 L87.81,35.21 L88.01,35.64" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
-        <path android:pathData="M88.01,35.64 L88.17,36.09 L88.27,36.55 L88.33,37.03 L88.35,37.53 L88.32,38.05 L88.24,38.58 L88.11,39.13 L87.94,39.69 L87.72,40.26 L87.45,40.85 L87.14,41.45 L86.78,42.06 L86.38,42.68 L85.94,43.32 L85.45,43.96 L84.92,44.61 L84.34,45.27 L83.73,45.93 L83.07,46.6 L82.37,47.28 L81.63,47.96 L80.86,48.65 L80.04,49.33 L79.19,50.02 L78.31,50.72 L77.39,51.41 L76.44,52.1 L75.45,52.79 L74.43,53.48 L73.39,54.16 L72.31,54.84 L71.21,55.52 M28.32,70.58 L27.23,70.67 L26.17,70.74 L25.13,70.79 L24.13,70.81 L23.16,70.81 L22.22,70.78 L21.31,70.73 L20.44,70.66 L19.61,70.56 L18.81,70.44 L18.05,70.29 L17.33,70.12 L16.65,69.93 L16.01,69.71 L15.41,69.48 L14.85,69.21 L14.34,68.93 L13.87,68.63 L13.44,68.3 L13.06,67.95 L12.72,67.58 L12.43,67.19 L12.19,66.79 L11.99,66.36" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" />
-        <path android:pathData="M41.5,32.5 h17 a9,9 0 0 1 9,9 v18 a9,9 0 0 1 -9,9 h-17 a9,9 0 0 1 -9,-9 v-18 a9,9 0 0 1 9,-9 z" android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <group android:pivotX="50" android:pivotY="50.5" android:scaleX="1.16" android:scaleY="1.16" android:translateX="4" android:translateY="3.5">
+        <path android:pathData="M41.2,32.2 h17.6 a9,9 0 0 1 9,9 v18.6 a9,9 0 0 1 -9,9 h-17.6 a9,9 0 0 1 -9,-9 v-18.6 a9,9 0 0 1 9,-9 z" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
         <path android:pathData="M43.2,39.6 L43.2,57.4" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
         <path android:pathData="M43.2,48.5 Q50,47 57.4,39.8" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
         <path android:pathData="M43.2,48.5 Q50,50 57.4,57.2" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round" />
         <path android:pathData="M40.1,48.5 a3.1,3.1 0 1,0 6.2,0 a3.1,3.1 0 1,0 -6.2,0 z" android:fillColor="#FFFFFFFF" />
-        <path android:pathData="M70.87,31.21 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 z" android:fillColor="#FFFFFFFF" />
-        <path android:pathData="M17.01,70.56 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 z" android:fillColor="#FFFFFFFF" />
     </group>
 </vector>

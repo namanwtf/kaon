@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The launcher icon as the phone draws it (tools/icon/make_icon.py writes its layers): an adaptive icon with the light key
+ * The launcher icon as the phone draws it (tools/icon/make_icon.py writes its layers): an adaptive icon with the white key
  * on the dark disc, the K in dark ink on the key, and from Android 13 a one-colour layer for themed icons. The pictures go
  * to the screenshots folder, where the E2E workflow collects them.
  */
@@ -24,8 +24,12 @@ class LauncherIconTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val size = 432 // 108 dp at 4 px a dp
 
-    /** A point given in the mark's own units (0..100, see make_icon.py), in pixels of a [size] picture of the 108 dp icon. */
-    private fun at(markX: Float, markY: Float) = Pair(((54 + (markX - 50) * 0.8f) * size / 108).toInt(), ((54 + (markY - 50) * 0.8f) * size / 108).toInt())
+    /**
+     * A point given in the mark's own units (see make_icon.py: SCALE 1.16, the key's centre (50, 50.5) on the canvas centre),
+     * in pixels of a [size] picture of the 108 dp icon.
+     */
+    private fun at(markX: Float, markY: Float) =
+        Pair(((54 + (markX - 50) * 1.16f) * size / 108).toInt(), ((54 + (markY - 50.5f) * 1.16f) * size / 108).toInt())
 
     private fun luma(c: Int) = (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000
 
@@ -39,7 +43,7 @@ class LauncherIconTest {
     }
 
     @Test
-    fun theLauncherIconIsTheKaonKeyOnItsDarkDisc() {
+    fun theLauncherIconIsTheWhiteKaonKeyOnItsDarkDisc() {
         val icon = context.packageManager.getApplicationIcon(context.packageName)
         assertTrue("the launcher icon is adaptive (was ${icon.javaClass.name})", icon is AdaptiveIconDrawable)
         icon as AdaptiveIconDrawable
@@ -60,8 +64,6 @@ class LauncherIconTest {
         assertTrue("the key's face is light: #${Integer.toHexString(layers.getPixel(fx, fy))}", luma(layers.getPixel(fx, fy)) > 200)
         val (kx, ky) = at(43.2f, 43f) // on the K's stem
         assertTrue("the K is dark ink on the key: #${Integer.toHexString(layers.getPixel(kx, ky))}", luma(layers.getPixel(kx, ky)) < 90)
-        val (px, py) = at(74.87f, 31.21f) // the particle on the orbit
-        assertTrue("the particle is bright: #${Integer.toHexString(layers.getPixel(px, py))}", luma(layers.getPixel(px, py)) > 220)
 
         val shots = Screenshots.Shots(90)
         shots.take("launcher-icon", draw(icon)) // masked by the phone's own icon shape

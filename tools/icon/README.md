@@ -1,7 +1,7 @@
 # App icons
 
-The launcher icons of Kaon and Kaon Voice are the Kaon mark (`tools/readme/kaon-mark.svg`): a key on a dark disc, with a
-particle's orbit around it. Kaon's key carries the K, Kaon Voice's a microphone.
+The launcher icons of Kaon and Kaon Voice are the Kaon mark (`tools/readme/kaon-mark.svg`): a white key on a dark disc.
+Kaon's key carries the K, Kaon Voice's a microphone. If you change the key, change it in both places.
 
 - `python3 -I tools/icon/make_icon.py` writes each app's adaptive icon layers (`ic_launcher_background`, `_foreground`
   and `_monochrome` in `res/drawable`, all vectors) and an SVG of each whole icon here (`kaon.svg`, `voice.svg`).
