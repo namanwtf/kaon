@@ -1,0 +1,60 @@
+package io.github.namanwtf.kaon.writing
+
+/**
+ * One request of writing help, from the field's text to a suggestion (docs/WRITING_HELP.md): checks the length, builds the
+ * prompt ([WritingPrompt]), runs the [engine] and cleans what it wrote ([WritingResult]). The text and the suggestion are never
+ * kept or written anywhere; only the outcome and the time it took come back.
+ */
+class WritingHelper(private val engine: WritingEngine, private val clock: () -> Long = System::currentTimeMillis) {
+
+    sealed interface Result {
+        /** A suggestion for the text ([text]), different from it. */
+        data class Done(val text: String, val millis: Long) : Result
+
+        /** The model gave the text back as it was (Proofread: nothing to correct). */
+        data object NoChange : Result
+        data object Empty : Result
+        data object TooLong : Result
+
+        /** The engine or the model is not on the phone, or did not load. */
+        data object NotInstalled : Result
+        data object Cancelled : Result
+
+        /** The model wrote nothing usable. */
+        data object Nothing : Result
+        data class Failed(val reason: String) : Result
+    }
+
+    fun rewrite(text: String, style: WritingStyle): Result {
+        val t = text.trim()
+        if (t.isEmpty()) return Result.Empty
+        if (t.length > MAX_CHARS) return Result.TooLong
+        val started = clock()
+        if (!engine.available()) return Result.NotInstalled
+        val tokens = engine.countTokens(WritingPrompt.sanitize(t)).takeIf { it > 0 } ?: (t.length / 3 + 1)
+        return when (val g = engine.generate(WritingPrompt.build(style, t), WritingPrompt.maxNewTokens(style, tokens))) {
+            is WritingEngine.Generation.Text -> {
+                val s = WritingResult.clean(g.text, t)
+                when {
+                    s == null -> Result.Nothing
+                    WritingResult.same(s, t) -> Result.NoChange
+                    else -> Result.Done(s, clock() - started)
+                }
+            }
+            WritingEngine.Generation.Cancelled -> Result.Cancelled
+            WritingEngine.Generation.TooLong -> Result.TooLong
+            is WritingEngine.Generation.Failed -> Result.Failed(g.reason)
+        }
+    }
+
+    companion object {
+        /**
+         * The longest text the panel sends: about a long message (some 150–200 words of English); longer text is refused, not
+         * cut, so the user selects a part. It keeps a request within a few seconds on a phone and within the engine's context.
+         */
+        const val MAX_CHARS = 1000
+
+        /** The model's context: the prompt and the answer together (its memory, the KV cache, is about 28 KB a token). */
+        const val CONTEXT_TOKENS = 1024
+    }
+}

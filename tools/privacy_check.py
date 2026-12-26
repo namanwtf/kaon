@@ -103,6 +103,8 @@ KEYBOARD_SPELL_CHECKER = ".spell.KaonSpellCheckerService"
 SPELL_CHECKER_PERMISSION = "android.permission.BIND_TEXT_SERVICE"
 # Offline translation's engine (docs/TRANSLATE.md): a bound service in its own process, allowed, not required, never exported.
 KEYBOARD_TRANSLATION = ".translation.TranslationService"
+# Writing help's engine (docs/WRITING_HELP.md): the same, in its own process (:writing), allowed, not required, never exported.
+KEYBOARD_WRITING = ".writing.WritingService"
 # "Record my swipes to improve swipe typing" (docs/GESTURES.md, "Recorded swipes"): a FileProvider that serves only the file
 # made when the user taps Share, to the app picked in the share sheet, for that share (grantUriPermissions). Never exported.
 # Matched by its full class name (never a look-alike in another package), with the authority ${applicationId}.swipes, no
@@ -112,7 +114,7 @@ SWIPE_EXPORT_AUTHORITY_SUFFIX = ".swipes"
 FILE_PROVIDER_PATHS = "android.support.FILE_PROVIDER_PATHS"
 SWIPE_EXPORT_PATH = ("cache-path", "swipe-export/")
 KEYBOARD_COMPONENTS = {
-    "service": (KEYBOARD_IME, KEYBOARD_SPELL_CHECKER, KEYBOARD_TRANSLATION),
+    "service": (KEYBOARD_IME, KEYBOARD_SPELL_CHECKER, KEYBOARD_TRANSLATION, KEYBOARD_WRITING),
     "activity": (".ui.SettingsActivity", ".ui.VoiceSetupActivity"),
     "provider": ("androidx.startup.InitializationProvider", KEYBOARD_SWIPE_EXPORT),
     "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
@@ -124,7 +126,7 @@ KEYBOARD_REQUIRED_COMPONENTS = {
     "activity": (".ui.SettingsActivity",),
 }
 # Components of the keyboard that only Kaon itself may start.
-KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION, KEYBOARD_SWIPE_EXPORT)
+KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION, KEYBOARD_WRITING, KEYBOARD_SWIPE_EXPORT)
 # Added by the debug build only (--debug): the bare editor of the emulator tests, Compose's preview host and the
 # empty activity of ui-test-manifest.
 KEYBOARD_DEBUG_COMPONENTS = {

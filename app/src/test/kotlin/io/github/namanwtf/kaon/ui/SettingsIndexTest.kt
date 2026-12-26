@@ -452,6 +452,16 @@ class SettingsSearchScenarioTest {
         assertTrue(index().search("download language").any { it.item.id == "translation.languages" }, titles("download language").toString())
     }
 
+    /** Writing help (docs/WRITING_HELP.md): its screen by the words people use, its button by its own name. */
+    @Test
+    fun writingHelpIsFoundByTheWordsPeopleUse() {
+        for (q in listOf("writing help", "proofread", "grammar", "rewrite")) {
+            assertTrue(index().search(q).take(3).any { it.item.id == "page.writing" || it.item.id == "writing.button" }, "$q: ${titles(q)}")
+        }
+        assertEquals("writing.button", index().search("writing help button").firstOrNull()?.item?.id, titles("writing help button").toString())
+        assertTrue(index().search("download writing help").any { it.item.id == "writing.download" }, titles("download writing help").toString())
+    }
+
     /** The "Better suggestions" downloads (docs/PREDICTION_PACKS.md): found by their title and the words people use. */
     @Test
     fun betterSuggestionsIsFoundByTheWordsPeopleUse() {

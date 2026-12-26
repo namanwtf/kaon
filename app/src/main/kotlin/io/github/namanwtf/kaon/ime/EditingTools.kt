@@ -38,6 +38,9 @@ class EditingTools(
 
         /** The Clipboard button was tapped: the clipboard history's panel opens or closes. */
         fun toggleClipboard() {}
+
+        /** The Writing help button was tapped: the writing panel opens or closes (docs/WRITING_HELP.md). */
+        fun toggleWriting() {}
     }
 
     /**
@@ -59,6 +62,16 @@ class EditingTools(
 
     /** The clipboard history's panel is open (the Clipboard button shows it checked). */
     var clipboardOpen = false
+
+    /**
+     * The Writing help button is on the toolbar, at its very end: set by the service where writing help is allowed (downloaded,
+     * the *Writing help button* switch on, not a password, incognito or no-suggestions field, after the first unlock). False
+     * (everyone who did not download it): the toolbar is exactly that of 0.1.36.
+     */
+    var writingOffered = false
+
+    /** The writing panel is open (the Writing help button shows it checked). */
+    var writingOpen = false
 
     /** The editing keys are shown in place of the letters. */
     var panelOpen = false
@@ -172,7 +185,7 @@ class EditingTools(
     // ---- the toolbar ----
 
     /** Whether the toolbar's buttons depend on [panelOpen], undo and redo, or a switch (so they are refreshed as those change). */
-    fun toolbarIsLive(): Boolean = translateOffered || clipboardOffered ||
+    fun toolbarIsLive(): Boolean = translateOffered || clipboardOffered || writingOffered ||
         !prefs.toolbarClassic && prefs.toolbarItems.any { it != ToolbarChoice.EMOJI && it != ToolbarChoice.SETTINGS && it != ToolbarChoice.PASTE }
 
     private var shownItems: List<ToolbarItem> = emptyList()
@@ -198,6 +211,8 @@ class EditingTools(
         if (translateOpen) flags = flags or 256
         if (clipboardOffered) flags = flags or 512
         if (clipboardOpen) flags = flags or 1024
+        if (writingOffered) flags = flags or 2048
+        if (writingOpen) flags = flags or 4096
         if (choice !== shownChoice || flags != shownFlags) {
             shownChoice = choice
             shownFlags = flags
@@ -220,8 +235,13 @@ class EditingTools(
         } else {
             items
         }
-        if (!translateOffered) return withClipboard
-        return withClipboard + ToolbarItem(TRANSLATE_ID, context.getString(R.string.toolbar_translate), R.drawable.ic_tb_translate, checked = translateOpen)
+        val withTranslate = if (translateOffered) {
+            withClipboard + ToolbarItem(TRANSLATE_ID, context.getString(R.string.toolbar_translate), R.drawable.ic_tb_translate, checked = translateOpen)
+        } else {
+            withClipboard
+        }
+        if (!writingOffered) return withTranslate
+        return withTranslate + ToolbarItem(WRITING_ID, context.getString(R.string.toolbar_writing), R.drawable.ic_tb_writing, checked = writingOpen)
     }
 
     private fun item(choice: String): ToolbarItem {
@@ -247,6 +267,10 @@ class EditingTools(
     fun onToolbarItem(id: Int): Boolean {
         if (id == TRANSLATE_ID) {
             if (translateOffered) host.toggleTranslate()
+            return false
+        }
+        if (id == WRITING_ID) {
+            if (writingOffered) host.toggleWriting()
             return false
         }
         if (id == CLIPBOARD_ID) {
@@ -419,5 +443,8 @@ class EditingTools(
 
         /** The Clipboard button's id: not a [ToolbarChoice] either (see [clipboardOffered]). */
         const val CLIPBOARD_ID = 1001
+
+        /** The Writing help button's id: not a [ToolbarChoice] either (see [writingOffered]). */
+        const val WRITING_ID = 1002
     }
 }

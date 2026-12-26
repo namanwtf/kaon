@@ -335,6 +335,10 @@ dependencies {
     // and its engine's Kotlin side (Bergamot through JNI), run in the app's own :translate process. The native library is not in
     // the APK: it is downloaded with the first translation language (tools/translate/build_engine.sh, docs/TRANSLATE.md)
     implementation(project(":translateengine"))
+    // writing help (docs/WRITING_HELP.md): prompts, catalog and pins (:writing) and llama.cpp's Kotlin side (:writingengine),
+    // run in the app's own :writing process. Its native library is not in the APK either: it is downloaded with the model
+    implementation(project(":writing"))
+    implementation(project(":writingengine"))
     implementation(project(":updater"))     // the user-tapped update check: the only network code (reached from the settings screens only)
 
     implementation("androidx.core:core-ktx:1.19.1")

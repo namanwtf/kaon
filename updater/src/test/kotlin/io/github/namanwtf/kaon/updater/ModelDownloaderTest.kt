@@ -188,6 +188,10 @@ class ModelDownloaderTest {
             assertFailsWith<IllegalArgumentException>(bad) { TranslationModelSource.url(bad, "m.gz") }
         }
         assertFailsWith<IllegalArgumentException> { TranslationEngineSource.url("translate-models-1", "e.so") }
+        assertEquals(base + "writing-help-1/m.gguf", WritingHelpSource.url("writing-help-1", "m.gguf"))
+        for (bad in listOf("writing-help-0", "writing-help-1/../v1", "translate-engine-1", "", "writing-help-1?x")) {
+            assertFailsWith<IllegalArgumentException> { WritingHelpSource.url(bad, "m.gguf") }
+        }
         assertFailsWith<IllegalArgumentException> { LanguagePackSource.url("voice-models-1", "p.gz") }
         assertTrue(HostPolicy.GITHUB.allows(LanguagePackSource.url("language-packs-1", "p.gz")))
     }

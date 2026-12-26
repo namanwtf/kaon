@@ -110,6 +110,21 @@ object TranslationEngineSource {
 }
 
 /**
+ * Where writing help's download comes from (docs/WRITING_HELP.md): the model and the engine of each ABI, on their own
+ * pre-release ([TAG]), each file pinned in the app's catalog (writing.tsv in the :writing module).
+ */
+object WritingHelpSource {
+    /** The tags this source's releases have (`writing-help-N`): the app's catalog names the one its pins are on. */
+    val TAG = Regex("writing-help-[1-9][0-9]{0,3}")
+
+    /** The file [name] of the release [tag] (one of [TAG]; anything else is refused, never put into a link). */
+    fun url(tag: String, name: String): String {
+        require(TAG.matches(tag)) { "not a release of this source: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
+}
+
+/**
  * Where the language packs come from (docs/MULTILANGUAGE.md, "Language packs"): the dictionaries, Latin-letters tables and
  * emoji names of the languages added after 0.1.30, gzip compressed, on a fixed pre-release ([TAG]); each file pinned in the
  * app's catalog (assets/langpacks.tsv).

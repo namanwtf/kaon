@@ -438,6 +438,21 @@ class KeyboardPolicy(unittest.TestCase):
         # and a keyboard without translation still passes
         self.assertEqual([], self.problems(keyboard_tree()))
 
+    WRITING = """          E: service (line=72)
+            A: {ns}name(0x01010003)="io.github.namanwtf.kaon.writing.WritingService" (Raw: "x")
+            A: {ns}exported(0x01010010)={exported}
+            A: {ns}process(0x01010011)=":writing" (Raw: ":writing")
+"""
+
+    def test_the_writing_help_service_is_allowed_only_when_not_exported(self):
+        self.assertEqual([], self.problems(keyboard_tree(extra=self.WRITING.format(ns=NS, exported="false"))))
+        problems = self.problems(keyboard_tree(extra=self.WRITING.format(ns=NS, exported="true")))
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("must not be exported", problems[0])
+        self.assertIn("WritingService", problems[0])
+        both = self.TRANSLATION.format(ns=NS, exported="false") + self.WRITING.format(ns=NS, exported="false")
+        self.assertEqual([], self.problems(keyboard_tree(extra=both)))
+
     SPELL = """          E: service (line=50)
             A: {ns}name(0x01010003)="io.github.namanwtf.kaon.spell.KaonSpellCheckerService" (Raw: "x")
             A: {ns}exported(0x01010010)=true

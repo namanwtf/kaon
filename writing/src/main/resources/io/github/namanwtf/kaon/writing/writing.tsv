@@ -1,0 +1,12 @@
+# Writing help's download (docs/WRITING_HELP.md): the model and Kaon's writing engine, libkaonwriting.so, as the app downloads
+# them from Kaon's release named on the release line, on a tap in Settings, Writing help. The model is IBM's Granite-4.0-350M
+# (Apache-2.0) as IBM publishes it in GGUF, Q4_K_M, unchanged (huggingface.co/ibm-granite/granite-4.0-350m-GGUF at revision
+# e9eb7109c8415b16669bb0a2207c151babc4d18a); the engine is built from this repository's sources by tools/writing/build_engine.sh,
+# which gives exactly these bytes (CI's writing-engine job rebuilds both ABIs and compares). The app keeps a file only if its
+# SHA-256 is the one here, and loads the engine only after checking that again. A changed file needs a new release tag (CI
+# compares the pins with tools/downloads/manifests/<tag>.tsv).
+release	writing-help-1
+# kind	abi or model	name	sha256	bytes
+model	granite-4.0-350m	granite-4.0-350m-Q4_K_M.gguf	771c588a49607f274a2bba3185733607ebe6f74b996ab90e2d6bee0d98bcec52	236985760
+engine	arm64-v8a	libkaonwriting-arm64-v8a.so	9af9b6dd6f87999a272274a6d52ab1009d3ca881834f52addc5fae7d83c83e99	5260920
+engine	x86_64	libkaonwriting-x86_64.so	86de9e18a7b00721537095f7cf012508728a7433c7d500bc4454bda462da2aac	5695560

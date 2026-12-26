@@ -202,6 +202,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var translateColumn: ViewGroup? = null
     private var translateView: TranslateBarView? = null
 
+    /** The writing help panel (docs/WRITING_HELP.md): closed, and nothing of it made but this object, until its button is tapped. */
+    private lateinit var writingPanel: WritingPanel
+    private var writingView: io.github.namanwtf.kaon.keyboard.WritingPanelView? = null
+
     private var profile: InputProfile = InputProfile.NONE
     internal var theme: KeyboardTheme? = null
         private set
@@ -428,6 +432,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         emoji = EmojiController(emojiRepo, emojiStore, EmojiHost())
         editing = EditingTools(this, logic, prefs, EditingHost())
         translateBar = TranslateBar(this, logic, TranslateHost())
+        writingPanel = WritingPanel(this, logic, WritingHost())
         if (locked) {
             touchStore = null
             touch = TouchKeys(io.github.namanwtf.kaon.keyboard.touch.TouchModel()) // the keyboard's own key detection, nothing learned
@@ -463,6 +468,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         mainHandler.removeCallbacks(heldNoticeOver)
         updateKeepScreenOn()
         translateBar.release()
+        writingPanel.release()
         clipPanelOpen = false
         clipPanel?.clear()
         clipCapture.clear() // the clips of this visit were never sealed: they go with the keyboard
@@ -636,6 +642,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             ep.setTheme(t)
             clipPanel?.setTheme(t)
             translateView?.setTheme(t)
+            writingView?.setTheme(t)
             applyBackdrop(t)
         }
 
@@ -685,6 +692,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         translateView = null
         translateBar.detach()
         if (translateBar.open) translateBarView()
+        // and so is the writing panel (writingPanelView): until then the column is that of 0.1.36
+        writingView = null
+        writingPanel.detach()
+        if (writingPanel.open) writingPanelView()
         keyboardView = kv
         strip = sv
         if (chipsDeclared) autofill.attach(root, sv)
@@ -922,6 +933,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             toolbarOpen = false
             strip?.toolbarOpen = false
             translateBar.close() // the bar translates this field's text: a new field closes it
+            writingPanel.close() // and so does the writing panel
             closeClipboardPanel() // and the clipboard history's panel closes
             undoState.update(null, SystemClock.uptimeMillis())
             // "Remember the language for each app" (off by default): the language last used in this app
@@ -1017,6 +1029,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             interruptDictation()
             heldInputEnded() // this input is over: its words are never written by themselves elsewhere
             translateBar.close()
+            writingPanel.close()
         }
         updateKeepScreenOn() // the screen is not kept on for a keyboard that is not on screen
         // a key still held is abandoned once this message is done, unless the same field starts again in it: an app that
@@ -1154,6 +1167,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         interruptDictation()
         updateKeepScreenOn()
         translateBar.release() // nor any text in the translation bar; the translation service is let go
+        writingPanel.release() // nor in the writing panel; the writing service is let go and its model closed
         hideClip() // the copied text is not kept while the keyboard is hidden
         closeClipboardPanel()
         endClipVisit() // the clipboard history: this visit's clips are sealed now, or dropped
@@ -1195,6 +1209,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (chipsDeclared) chipGate() // emptied by the app (sent) or by the user: the chips wait again
         editing.onSelection(newSelStart, newSelEnd)
         translateBar.fieldChanged()
+        writingPanel.fieldChanged()
         refreshUndo()
     }
 
@@ -2500,6 +2515,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (!translate && translateBar.open) translateBar.close()
         editing.translateOffered = translate
         editing.translateOpen = translateBar.open
+        // the Writing help button: likewise, only where writing help is allowed
+        val writing = writingAllowed()
+        if (!writing && writingPanel.open) writingPanel.close()
+        editing.writingOffered = writing
+        editing.writingOpen = writingPanel.open
         // the Clipboard button: only where the history may be shown; an open panel closes where it may not (a password shown)
         val clips = clipHistoryAllowedHere()
         if (!clips) closeClipboardPanel()
@@ -2548,6 +2568,40 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         translateView = v
         translateBar.attach(v)
         return v
+    }
+
+    /**
+     * Whether this field offers writing help (docs/WRITING_HELP.md): the *Writing help button* switch is on, writing help is on
+     * the phone (asked only then, answered from memory after the first time), it has been unlocked since it started, and the
+     * field may learn: never in a password, incognito or no-suggestions field. The toolbar itself shows only in plain text fields.
+     */
+    private fun writingAllowed(): Boolean = WritingPanel.allowedIn(
+        profile, prefs.incognitoForce, beforeUnlock, prefs.writingHelpButton,
+        installed = { io.github.namanwtf.kaon.writing.WritingFiles.installed(this) },
+    )
+
+    /** The writing panel's view, put above the strip the first time it is needed in this input view. */
+    private fun writingPanelView(): io.github.namanwtf.kaon.keyboard.WritingPanelView? {
+        writingView?.let { return it }
+        val column = translateColumn ?: return null
+        val v = io.github.namanwtf.kaon.keyboard.WritingPanelView(this)
+        v.visibility = View.GONE
+        theme?.let(v::setTheme)
+        column.addView(v, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        writingView = v
+        writingPanel.attach(v)
+        return v
+    }
+
+    private inner class WritingHost : WritingPanel.Host {
+        override fun panelChanged() {
+            editing.writingOpen = writingPanel.open
+            refreshToolbar()
+        }
+        override fun textReplaced() {
+            refreshUndo()
+            refreshToolbar()
+        }
     }
 
     private inner class TranslateHost : TranslateBar.Host {
@@ -2604,8 +2658,16 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override fun toggleClipboard() = if (clipPanelOpen) closeClipboardPanel() else openClipboardPanel()
         override fun toggleTranslate() {
             if (!translationAllowed()) return
+            // one bar above the strip at a time: the writing panel closes (it is never open for those without writing help)
+            if (!translateBar.open && writingPanel.open) writingPanel.close()
             if (!translateBar.open) translateBarView()
             translateBar.toggle(io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(this@KaonInputMethodService))
+        }
+        override fun toggleWriting() {
+            if (!writingAllowed()) return
+            if (!writingPanel.open && translateBar.open) translateBar.close()
+            if (!writingPanel.open) writingPanelView()
+            writingPanel.toggle()
         }
     }
 

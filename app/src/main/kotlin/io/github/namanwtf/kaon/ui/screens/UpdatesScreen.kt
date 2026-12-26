@@ -209,6 +209,7 @@ private fun downloadName(item: DownloadItem): String = when (item) {
     )
     is DownloadItem.Engine -> stringResource(R.string.ui_downloads_engine, item.abi)
     is DownloadItem.Speech -> stringResource(R.string.ui_downloads_speech)
+    is DownloadItem.Writing -> stringResource(R.string.ui_downloads_writing)
     is DownloadItem.Prediction -> stringResource(R.string.ui_downloads_prediction, packName(item.id))
 }
 
@@ -219,6 +220,7 @@ private fun downloadSource(item: DownloadItem): String = stringResource(
         is DownloadItem.Translation -> R.string.ui_downloads_from_models
         is DownloadItem.Engine -> R.string.ui_downloads_from_engine
         is DownloadItem.Speech -> R.string.ui_downloads_from_speech
+        is DownloadItem.Writing -> R.string.ui_downloads_from_writing
         is DownloadItem.Prediction -> R.string.ui_downloads_from_prediction
     },
     item.release,

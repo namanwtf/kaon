@@ -9,3 +9,7 @@
 	path = third_party/pcre2
 	url = https://github.com/PCRE2Project/pcre2
 	shallow = true
+[submodule "third_party/llama.cpp"]
+	path = third_party/llama.cpp
+	url = https://github.com/ggml-org/llama.cpp
+	shallow = true

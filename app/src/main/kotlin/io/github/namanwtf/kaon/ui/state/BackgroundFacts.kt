@@ -38,6 +38,7 @@ object BackgroundFacts {
         Component(Kind.SERVICE, ".ime.KaonInputMethodService", R.string.ui_bg_c_keyboard, R.string.ui_bg_c_keyboard_what, true),
         Component(Kind.SERVICE, ".spell.KaonSpellCheckerService", R.string.ui_bg_c_spellcheck, R.string.ui_bg_c_spellcheck_what, true),
         Component(Kind.SERVICE, ".translation.TranslationService", R.string.ui_bg_c_translate, R.string.ui_bg_c_translate_what, true),
+        Component(Kind.SERVICE, ".writing.WritingService", R.string.ui_bg_c_writing, R.string.ui_bg_c_writing_what, true),
         Component(Kind.ACTIVITY, ".ui.SettingsActivity", R.string.ui_bg_c_settings, R.string.ui_bg_c_settings_what, true),
         Component(Kind.ACTIVITY, ".ui.VoiceSetupActivity", R.string.ui_bg_c_voice_setup, R.string.ui_bg_c_voice_setup_what, true),
         Component(Kind.PROVIDER, ".ime.swipe.SwipeExportProvider", R.string.ui_bg_c_swipe_export, R.string.ui_bg_c_swipe_export_what, true),

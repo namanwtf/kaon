@@ -59,3 +59,14 @@ object TranslationNotice {
         "The translation engine's licences are in its source: https://github.com/mozilla/translations"
     }
 }
+
+/** The licence of writing help's engine (llama.cpp, MIT; docs/WRITING_HELP.md): a short text, shown in the licences screen. */
+object WritingNotice {
+    const val ASSET = "writing/NOTICE.txt"
+
+    fun load(context: Context): String = try {
+        context.assets.open(ASSET).use { it.readBytes() }.toString(Charsets.UTF_8).trim()
+    } catch (e: java.io.IOException) {
+        "The writing help engine is llama.cpp, under the MIT License: https://github.com/ggml-org/llama.cpp"
+    }
+}

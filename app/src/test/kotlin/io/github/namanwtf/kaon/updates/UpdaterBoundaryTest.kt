@@ -148,8 +148,8 @@ class UpdaterBoundaryTest {
         assertTrue(!manifest.contains("<receiver") && !manifest.contains("BOOT_COMPLETED"), "a receiver or boot hook is declared")
         val services = Regex("""<service\s+android:name="([^"]+)"""").findAll(manifest).map { it.groupValues[1] }.toList()
         assertTrue(
-            services == listOf(".ime.KaonInputMethodService", ".spell.KaonSpellCheckerService", ".translation.TranslationService"),
-            "only the input method service, the spell checker and the translator (bound by the keyboard only): $services",
+            services == listOf(".ime.KaonInputMethodService", ".spell.KaonSpellCheckerService", ".translation.TranslationService", ".writing.WritingService"),
+            "only the input method service, the spell checker, the translator and writing help (both bound by the keyboard only): $services",
         )
         assertTrue(!manifest.contains("WorkManager") && !manifest.contains("JobService") && !manifest.contains("FOREGROUND_SERVICE") && !manifest.contains("WAKE_LOCK"))
         assertTrue(!manifest.contains("ACCESS_NETWORK_STATE") && !manifest.contains("ACCESS_WIFI_STATE"))

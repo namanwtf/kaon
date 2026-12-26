@@ -458,6 +458,21 @@ The message says how many settings were restored and how many entries of the fil
   migrate (`PreferenceCompatibilityTest`). Tested by `TranslateBarTest`, `TranslateToolbarTest`,
   `TranslationModelsControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
 
+## Writing help
+
+| Setting | Screen | Key | Default | Off / 0.1.36 |
+|---|---|---|---|---|
+| Writing help button | Writing help, On the keyboard (`writing.button`) | `writing_help_button` | on | off: the toolbar of 0.1.36, no writing panel, the engine never started |
+
+- On: once writing help is on the phone (downloaded in Settings, Writing help, page `page.writing`, the action
+  `writing.download`), a Writing help button joins the very end of the toolbar in plain text fields, never in password, email,
+  web address, name, address, incognito or no-suggestions fields, and not before the first unlock. Without the download it
+  changes nothing, so every phone without it keeps the keyboard of 0.1.36 although the default is on; `WritingToolbarTest`
+  holds both (off, and on without the download). The panel, the download and what is sent: [WRITING_HELP.md](WRITING_HELP.md).
+- The download is files, not a setting: a settings file neither carries nor removes it. A new key with nothing to migrate
+  (`PreferenceCompatibilityTest`). Tested by `WritingPanelTest`, `WritingToolbarTest`, `WritingHelpPanelTest` (emulator),
+  `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
+
 ## While dictating
 
 | Setting | Screen | Key | Default | Off / 0.1.32 |

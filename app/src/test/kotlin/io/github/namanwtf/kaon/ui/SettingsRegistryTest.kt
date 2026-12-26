@@ -386,6 +386,21 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun theWritingHelpButtonIsOnItsScreenAndSaysOffIsTheOldToolbar() {
+        val e = assertNotNull(SettingsRegistry.byId("writing.button"), "the Writing help button switch has no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        assertEquals(Route.WRITING_HELP, e.route)
+        assertEquals(KaonPrefs.Keys.WRITING_HELP_BUTTON, e.prefKey)
+        assertEquals("Writing help button", context.getString(e.title))
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("password" in summary && "incognito" in summary, "the help says where it never is: $summary")
+        assertTrue("0.1.36" in summary, "and what off means: $summary")
+        assertEquals(null, e.revealedBy)
+        assertNotNull(SettingsRegistry.byId("page.writing"))
+        assertEquals(Route.WRITING_HELP, SettingsRegistry.byId("writing.download")?.route)
+    }
+
+    @Test
     fun theTranslateButtonIsOnTheTranslationScreenAndSaysOffIsTheOldToolbar() {
         val e = assertNotNull(SettingsRegistry.byId("translation.button"), "the Translate button switch has no registry line")
         assertEquals(SettingEntry.Kind.SETTING, e.kind)

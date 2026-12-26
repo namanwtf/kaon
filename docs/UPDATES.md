@@ -41,6 +41,7 @@ trusts only the system certificate authorities):
 | Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, next-word table, Latin-letters table and rules, emoji names; 3 to 5 files, gzip) from the fixed release `language-packs-2`; for a file `language-packs-1` carries byte for byte, `language-packs-1` when `language-packs-2` answers "not found" (below, "Language packs from the first release") | the same hosts |
 | Download the files a newer release added to a pack already on the phone (Settings, Languages, *Downloaded languages*, Download), on a tap | `GET` of only those files (the next-word table; for Malayalam and Punjabi also the Latin-letters table and rules) from `language-packs-2` | the same hosts |
 | Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-1` | the same hosts |
+| Download writing help (Settings, Writing help), on a tap after a confirmation | the first byte of the model (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of the engine `libkaonwriting-<abi>.so` and of the model `granite-4.0-350m-Q4_K_M.gguf` from the fixed release `writing-help-1`; a `Range` header when an interrupted download continues | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
 are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
@@ -66,7 +67,8 @@ unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that i
 
 Settings, Updates ends with *What's downloaded*: every file group Kaon downloaded on a tap, each with its size on the phone,
 where it came from (the release and whose files they are) and Delete: the language packs, the translation languages, the
-translation engine, voice typing's speech model and the "Better suggestions" models. With nothing downloaded it says so. Deleting there is the same as
+translation engine, voice typing's speech model, the "Better suggestions" models and writing help (its model and engine,
+one row). With nothing downloaded it says so. Deleting there is the same as
 deleting from the screen the download was made on (a language pack's layouts stay and type without its data; the last
 translation language takes the engine with it). A language pack's row names what of it is on the phone ("Bengali language
 pack (dictionary, next-word table, ...)"); one downloaded from an older release lists only the files it has, and Settings,
@@ -77,12 +79,13 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 
 ## Publishing the downloads (owner)
 
-The five releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`translate-models-1`, `translate-engine-1`, `language-packs-2` (after `language-packs-1`, which 0.1.33 names) and `prediction-packs-1`. The last four are made by the **Publish downloads**
+The six releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
+`translate-models-1`, `translate-engine-1`, `language-packs-2` (after `language-packs-1`, which 0.1.33 names), `prediction-packs-1`
+and `writing-help-1`. The last five are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
-2. Pick what to publish (models, packs, engine or prediction) and run it. It always uses `main`, and the release tag is the one the
+2. Pick what to publish (models, packs, engine, prediction or writing) and run it. It always uses `main`, and the release tag is the one the
    catalog on `main` names on its `release` line.
 
 The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
@@ -91,8 +94,10 @@ The workflow has two jobs, so that nothing but the repository's own small checke
   scripts only through an environment variable) checks out `main` and runs the prepare script
   without `--run`: `tools/translate/publish_models.sh` (the 66 model files, fetched from Mozilla's bucket on
   storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository),
-  `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK) or `tools/dicts/publish_prediction_packs.sh`
-  (the "Better suggestions" models, committed compressed in `tools/dicts/predpacks/`). Each checks every file against the pins
+  `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK), `tools/dicts/publish_prediction_packs.sh`
+  (the "Better suggestions" models, committed compressed in `tools/dicts/predpacks/`) or `tools/writing/publish.sh` (writing
+  help: the engine rebuilt with the pinned NDK, and IBM's model fetched from huggingface.co at the pinned revision; see
+  [WRITING_HELP.md](WRITING_HELP.md)). Each checks every file against the pins
   compiled into the app; `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
   the release's notes and licences, and the folder is handed on as an artifact.
 * **publish** (`contents: write`) runs nothing the build made: it checks out `main` again and downloads the artifact, drops
