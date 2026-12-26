@@ -86,6 +86,7 @@
     <string name="ui_voice_use_addon_summary">Until the speech model is imported, the mic key dictates with the Kaon Voice add-on. Importing the model turns this off.</string>
     <string name="ui_nav_voice_builtin_addon">Using Kaon Voice for now. Import the speech model to switch</string>
     <string name="ui_nav_voice_builtin_setup">Import the speech model to start</string>
+    <string name="ui_voice_download_page">Open the release page</string>
     <string name="ui_voice_privacy_body">The keyboard has no microphone access. The add-on holds the only microphone permission, has no internet access at all, and listens only while you are dictating. This edition of Kaon has no internet permission either. Your speech is turned into text on your phone and never leaves it.</string>
 
     <!-- privacy -->

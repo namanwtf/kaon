@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The offline edition (docs/UPDATES.md, "The offline edition"): no internet permission; what the standard edition downloads on a
-     tap is imported from files the user picks. These strings are used by code shared by both editions (only the offline edition
-     shows them); app/src/offline/res overrides the standard edition's words where they would say "download". Every promise here
+     tap is imported from files the user picks. These words are the offline edition's own (the shared screens read them through
+     OfflineWords, only in this edition, so the standard edition's APK has none of them); strings_offline_edition.xml replaces the
+     standard edition's words where they would say "download". Every promise here
      must stay true: Kaon reads only the files picked, uses one only if its SHA-256 is the pin built into the app, and sends
      nothing anywhere. -->
 <resources>

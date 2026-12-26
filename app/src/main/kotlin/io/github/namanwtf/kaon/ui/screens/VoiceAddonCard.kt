@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ui.components.Callout
 import io.github.namanwtf.kaon.ui.components.Glyph
@@ -60,9 +61,9 @@ internal fun VoiceAddonCards(
         return
     }
     // the offline edition downloads nothing: the add-on comes from its APK on the release page, or not at all
-    val offline = offlineEdition()
+    val offline = Edition.OFFLINE
     if (state == VoiceAddonState.NOT_INSTALLED && offline) {
-        AddonCard(stringResource(R.string.ui_offline_addon), Glyph.MIC, primary, live) {
+        AddonCard(stringResource(OfflineWords.addon), Glyph.MIC, primary, live) {
             if (canOpenPage) KaonTextButton(stringResource(R.string.ui_voice_download_page), onOpenPage)
         }
         return

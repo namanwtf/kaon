@@ -396,13 +396,13 @@ edition; any other value fails the build). It adds:
 * `app/src/offline/kotlin`: `Edition.OFFLINE = true`, and the `Transport` that serves the downloads from the picked files
   (`updater/.../PickedFiles.kt`) and refuses the update check. The standard edition's `app/src/standard/kotlin` returns the
   same connection as before, so its behaviour does not change at all;
-* `app/src/offline/res`: the words that would say "download". Each keeps the arguments of the string it replaces
-  (`OfflineEditionTest`).
+* `app/src/offline/res`: its own words, and the standard ones that would say "download", replaced. Each keeps the arguments
+  of the string it replaces (`OfflineEditionTest`, which CI's `offline` job also runs in this edition).
 
-In release builds the screens follow `Edition.OFFLINE` alone, a constant (`EditionPreview` is false in `app/src/release`; debug
-builds let tests render either edition with `LocalOfflineEdition`), so R8 removes the other edition's code and words: the
-standard edition's APK carries nothing of the import, and the offline edition's nothing of the update check. Nothing in the
-offline edition refers to the updater's connection class (`UrlConnectionClient`), so R8 removes it from its release APK. `tools/privacy_check.py --offline` reads every finished offline APK and fails on either permission, on any
+The shared screens ask `Edition.OFFLINE`, a constant, so R8 removes the other edition's branches: the standard edition's APK
+carries none of the import code, and none of the offline edition's own words, which live in `app/src/offline/res` and are
+reached through `OfflineWords` (the standard edition's `OfflineWords` is never read). Nothing in the offline edition refers to
+the updater's connection class (`UrlConnectionClient`), so R8 removes it from its release APK. `tools/privacy_check.py --offline` reads every finished offline APK and fails on either permission, on any
 network class anywhere (the updater package included), and on the connection class being there. CI's `offline` job builds the
 offline release APKs, runs that check and holds them to the same size limits as the standard edition; release.yml builds,
 signs, verifies and checks them the same way and lists them in `SHA256SUMS.txt`.

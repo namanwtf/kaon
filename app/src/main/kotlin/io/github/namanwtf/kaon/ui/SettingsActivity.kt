@@ -86,7 +86,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 voice = voice,
                 learned = learned,
                 // the offline edition says so wherever the version is shown (Home, About, Updates)
-                versionName = if (Edition.OFFLINE) getString(R.string.ui_offline_version, BuildConfig.VERSION_NAME) else BuildConfig.VERSION_NAME,
+                versionName = if (Edition.OFFLINE) getString(io.github.namanwtf.kaon.ui.screens.OfflineWords.version, BuildConfig.VERSION_NAME) else BuildConfig.VERSION_NAME,
                 platform = this,
                 // the offline edition has no update check and downloads no add-on: nothing of the updater's flow is made
                 updates = if (Edition.OFFLINE) NoUpdates else updates,

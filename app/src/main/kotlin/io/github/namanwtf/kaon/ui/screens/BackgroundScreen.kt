@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.Callout
@@ -49,9 +50,9 @@ fun BackgroundScreen(onBack: () -> Unit) {
 
         SectionTitle(stringResource(R.string.ui_bg_section_network))
         SettingsGroup {
-            if (offlineEdition()) {
+            if (Edition.OFFLINE) {
                 // the offline edition: no internet permission at all, so nothing can go online
-                Point(R.string.ui_offline_bg_net)
+                Point(OfflineWords.backgroundNetwork)
             } else {
                 Point(R.string.ui_bg_net_update)
                 RowDivider()

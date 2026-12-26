@@ -323,8 +323,10 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
-      - name: Offline edition release APKs, split per ABI
-        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --stacktrace -Pkaon.splitAbis=true -Pkaon.edition=offline :app:assembleRelease
+      - name: Offline edition release APKs, split per ABI, and its own tests
+        run: |
+          tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --stacktrace -Pkaon.splitAbis=true -Pkaon.edition=offline :app:assembleRelease
+          tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --stacktrace -Pkaon.edition=offline :app:testDebugUnitTest --tests '*OfflineEditionTest'
       - name: No internet permission, no network class, no connection class
         run: python3 -I tools/privacy_check.py --aapt2 "$ANDROID_HOME/build-tools/37.0.0/aapt2" --offline app/build/outputs/apk/release/*.apk
       - name: Every APK within its limit

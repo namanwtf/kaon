@@ -21,8 +21,9 @@ the hosts and network classes in the dex files, no trackers) are in `ci.yml`.
 
 The offline edition (docs/UPDATES.md, "The offline edition") has `PickedFilesClientTest` (in `updater`: an import found by its
 SHA-256 whatever its name, a missing or wrong file refused, no file read that is too big) and `OfflineEditionTest` (in `app`:
-its Updates screen and import wording, rendered with `LocalOfflineEdition`, and its strings and manifest). Its release APKs are
-built and checked with `privacy_check.py --offline` by `ci.yml`'s `offline` job. The `reproducible` job builds the release
+the standard edition unchanged, its strings and manifest; `ci.yml`'s `offline` job runs it again with `-Pkaon.edition=offline`,
+where it renders that edition's Updates screen and import wording instead). That job also builds the offline release APKs and
+checks them with `privacy_check.py --offline`. The `reproducible` job builds the release
 APKs twice from clean and compares them (`tools/ci/compare_apks.py`).
 
 ## Running the emulator tests
