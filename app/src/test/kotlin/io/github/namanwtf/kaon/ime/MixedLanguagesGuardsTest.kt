@@ -36,6 +36,20 @@ class MixedLanguagesGuardsTest {
     private fun bar(typed: String, previous: List<String>, mix: Boolean = true) = provider.suggest(request(typed, previous, mix = mix)).map { it.text }
 
     @Test
+    fun anAccentTypedOnAWordOfAnotherLanguageStaysWithThreeLanguages() {
+        // English, Spanish and French: "qué", "sí", "tú" are Spanish, typed with a long press, and not French "que", "si", "tu"
+        setup("en_qwerty", "es_qwerty", "fr_azerty")
+        for ((typed, previous) in listOf("qué" to emptyList(), "qué" to listOf("flight", "was", "cancelled"), "sí" to emptyList(), "tú" to listOf("y"))) {
+            assertNull(auto(typed, previous), "$typed after $previous")
+        }
+        // an accent left out is still put in where the sentence is in that language, and typos are still fixed
+        assertEquals("the", auto("teh", listOf("see")))
+        // with one language nothing of the mix applies
+        setup("en_qwerty")
+        assertEquals(provider.suggest(request("qué", emptyList(), mix = false)), provider.suggest(request("qué", emptyList())))
+    }
+
+    @Test
     fun aPartnersShorthandDoesNotStopTheLayoutsCorrection() {
         setup("en_qwerty", "hi_latn_qwerty")
         // Hinglish writes "rahe" as "rhe": in an English sentence it is still a slip of "the"

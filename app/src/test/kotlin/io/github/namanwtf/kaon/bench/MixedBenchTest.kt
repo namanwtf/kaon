@@ -31,8 +31,8 @@ class MixedBenchTest {
         assumeTrue("run with ./gradlew kaonBench", System.getProperty("kaon.bench") == "run" || System.getenv("KAON_MIXED_BENCH") == "1")
         val results = LinkedHashMap<String, MixedBench.Result>()
         val md = buildString {
-            append("| text | words | mix | next word top 3 | completion after 2 letters, top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | suggest p95 | whole key p95 |\n")
-            append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+            append("| text | words | mix | next word top 1 | next word top 3 | completion after 2 letters, top 1 | top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | suggest p95 | whole key p95 |\n")
+            append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
             for (s in MixedBench.evaluation + MixedBench.englishAlone) {
                 // a language that joins the mix only once typed: also as for a user who has typed it
                 val typedFirst = s.enabled.drop(1).any { io.github.namanwtf.kaon.ime.KdicDictionaries.languageOf(it) in TYPED_FIRST }
@@ -45,8 +45,8 @@ class MixedBenchTest {
                         else -> "on, once typed"
                     }
                     append(
-                        "| %s | %d | %s | %.1f %% | %.1f %% | %.1f %% | %.2f %% | %.2f %% | %.1f %% | %.2f %% | %.2f %% | %.2f %% | %.2f %% | %.0f µs | %.0f µs |\n".format(
-                            s.title, r.words, label, r.nextTop3, r.complete2Top3, r.ksr, r.cleanFalse, r.n1Wer,
+                        "| %s | %d | %s | %.1f %% | %.1f %% | %.1f %% | %.1f %% | %.1f %% | %.2f %% | %.2f %% | %.1f %% | %.2f %% | %.2f %% | %.2f %% | %.2f %% | %.0f µs | %.0f µs |\n".format(
+                            s.title, r.words, label, r.nextTop1, r.nextTop3, r.complete2Top1, r.complete2Top3, r.ksr, r.cleanFalse, r.n1Wer,
                             r.n1Fixed, r.n1False, r.n2Wer, r.n2False, r.n3Wer, r.p95us, r.keyP95us,
                         ),
                     )

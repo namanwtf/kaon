@@ -223,6 +223,11 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
             // ... and is never made of a word of the layout's language or another one of the mix (0.1.13 left it alone there)
             if (contraction && i != 0 && (0 until n).any { m -> m != i && !typedScore[m].isNaN() }) continue
             val caseOnly = key(target) == key(words[i])
+            // 0. an accent the user typed stays when the word as typed is a word of another language of the mix: with Spanish
+            //    and French on, "qué", "sí", "tú" are not French "que", "si", "tu" (the accent took a long press, it is no slip)
+            if (!caseOnly && dropsTypedAccent(words[i], target, languages[i].dictionary.locale) &&
+                (0 until n).any { m -> m != i && !typedScore[m].isNaN() }
+            ) continue
             val targetPrior = (if (caseOnly) zipfOrDefault(i, words[i]) else zipfOrDefault(i, target)) + off[i]
             // the correction on the typed word's scale: its frequency and share, less the slip that makes the typed word of it
             val targetScore = if (caseOnly) targetPrior else targetPrior - config.slipCost * slipUnits(i, words[i], target, neighbours)
@@ -478,6 +483,25 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
             word.trim().replace('’', '\'').trim { !it.isLetterOrDigit() && it != '\'' }.trimEnd('\'')
 
         private fun key(text: String): String = text.replace('’', '\'').lowercase(Locale.ROOT)
+
+        /**
+         * True if [target] is [typed] with an accent the user typed taken away or changed ("qué" -> "que", "è" -> "é"), and
+         * nothing else changed: the same letters once accents are folded.
+         */
+        internal fun dropsTypedAccent(typed: String, target: String, locale: Locale): Boolean {
+            val t = typed.lowercase(locale)
+            val w = target.lowercase(locale)
+            if (t.length != w.length || t == w) return false
+            var dropped = false
+            for (k in t.indices) {
+                val a = t[k]
+                val b = w[k]
+                if (a == b) continue
+                if (Folding.fold(a) != Folding.fold(b)) return false
+                if (a != Folding.fold(a)) dropped = true
+            }
+            return dropped
+        }
 
         /** "dont" -> "don't": a contraction of [PredictionEngine.CONTRACTION_FORMS] typed without its apostrophe. */
         private fun isContraction(target: String, typed: String): Boolean {

@@ -1,0 +1,116 @@
+# English and German mixed in one message, everyday chat. Written for Kaon, CC0 1.0.
+# Evaluation set of the mixed-language bench: held out, written after the tuning set (mixed_de_tune.txt) and never used to
+# choose anything. One message per line.
+I am at the Supermarkt, brauchst du was
+the film was so langweilig, I left early
+can you pick up die Kinder at four
+ich stehe im Stau, I will be late
+we should go to the lake am Samstag
+I love your Kleid, where did you get it
+ich habe kein Geld until Friday
+the soup is ready, komm essen
+my boss is so anstrengend today
+wie schön, I love the photos
+let me finish this and then gehen wir
+the game starts at eight, sei pünktlich
+I miss you so much, ruf mich an
+mein Opa is in the hospital again
+the cake was so lecker, thank you
+we are watching einen Film, come over
+I think it is going to regnen today
+wo seid ihr, we are waiting
+she got the job, ich freue mich so
+the meeting was cancelled, Gott sei Dank
+can you send me die Adresse
+my car broke down schon wieder
+ich gehe schlafen, I am exhausted
+the new teacher is sehr nett
+I have a Termin with the doctor tomorrow
+let us have a party for his Geburtstag
+das ist zu teuer for me
+the kids are finally asleep, endlich Ruhe
+I need a coffee, ich bin total kaputt
+hast du schon gegessen, I can cook something
+my phone is almost leer, call you later
+the Wohnung is too small for us
+we had so much Spaß last night
+ich weiß nicht, what do you think
+the bus is voll again, I will walk
+see you tomorrow, schlaf gut
+he is always zu spät to every meeting
+I bought new Schuhe today
+das Wetter ist schön, let us go outside
+my brother is coming zu Besuch this weekend
+it was a long Woche, I need a break
+kannst du mir helfen with the boxes
+the shop is geschlossen on Sunday
+I lost my Geldbeutel in the train
+the dinner was wunderbar, thank you
+ich muss noch arbeiten, start without me
+we are going to the Weihnachtsmarkt tonight
+my dog is so süß in this photo
+no worries, das machen wir morgen
+I am so hungrig, what is for dinner
+the test was schwer but I passed
+we need Milch and eggs
+ich bin gleich da, five minutes
+the movie starts um acht
+can you water the Blumen while I am away
+she is my beste Freundin since school
+I cannot find my Brille anywhere
+lass uns Pizza bestellen, I am too tired to cook
+my flight is delayed, so ein Mist
+the neighbours are so laut again
+ich habe dich lieb, good night
+we went to the Biergarten after work
+the new job is anstrengend but fun
+herzlichen Glückwunsch, you deserve it
+I will bring the Kuchen on Sunday
+the heating is kaputt again
+du hast recht, I was wrong
+my Mutter wants to visit next month
+it is so kalt outside, wear a jacket
+the Kinder are playing in the garden
+ich warte vor der Tür, where are you
+the trip was toll, we saw so much
+I forgot to buy Brot, can you get some
+my legs hurt after the Wanderung
+was ist los, you sound sad
+the concert was mega, best night ever
+I am working von zu Hause today
+the doctor said alles in Ordnung
+we are late, beeil dich
+I found a cheap Flug to Berlin
+the room is so unordentlich, clean it please
+schönen Abend, enjoy the dinner
+he fixed my Fahrrad for free
+the kids want Eis after school
+I need to go to the Apotheke first
+wir sehen uns später at the station
+my cousin got married, die Hochzeit was beautiful
+the Bäckerei on the corner is the best
+I cannot sleep, ich denke zu viel
+the email is wichtig, please read it today
+we are out of Kaffee again
+my Handy fell in the water
+das war knapp, we almost missed the train
+she bakes the best Plätzchen
+can we meet um halb sechs
+the dog needs to go Gassi
+I am so stolz of you
+the shop has Angebote this week
+ich hole dich ab, wait outside
+the Rechnung is on the table
+we stayed at a small Hotel near the lake
+my head hurts, ich bleibe heute zu Hause
+the presentation went gut, thanks for your help
+I miss Oma's Kartoffelsalat
+it is your turn to do the Abwasch
+we saw a Fuchs in the garden last night
+the tickets are ausverkauft, so sad
+ich bin stolz auf dich, well done
+the baby is finally eingeschlafen
+I left my Jacke at your place
+let us go spazieren after lunch
+the Kaffee here is really good
+frohe Weihnachten, see you next year

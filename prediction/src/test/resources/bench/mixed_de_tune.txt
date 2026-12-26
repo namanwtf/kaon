@@ -1,0 +1,42 @@
+# English and German mixed in one message, everyday chat. Written for Kaon, CC0 1.0.
+# Tuning set of the mixed-language bench (the evaluation set is mixed_de_eval.txt, written separately). One message per line.
+ich bin so müde, long day at work
+the train is late again, typisch Deutsche Bahn
+kannst du mir das Rezept schicken
+we are meeting at the Bahnhof at seven
+das ist mir egal, you choose the restaurant
+my mother says hallo to everyone
+ich habe keine Zeit heute, maybe tomorrow
+the weather is so schlecht this week
+wo bist du, we are already here
+I forgot my Schlüssel at home
+das Essen war richtig lecker, thank you
+see you later, bis dann
+she is so nett, I like her a lot
+ich komme gleich, two minutes
+the party was echt super, we danced all night
+can you bring the Kinder to school tomorrow
+was machst du am Wochenende
+my boss wants the report bis Freitag
+ich vermisse dich, call me soon
+the apartment is klein but very cheap
+wir gehen ins Kino, do you want to come
+I need a new Handy, mine is broken
+alles gut bei dir, how was the trip
+the cake is in the Kühlschrank
+das klingt gut, let us do it
+I am stuck in the Stau, start without me
+meine Oma is in the hospital again
+he is so faul, he never helps
+ich freue mich schon, see you on Sunday
+the meeting is verschoben to Monday
+kein Problem, I can pick you up
+the soup is fertig, come and eat
+was für ein Tag, I need a beer
+I bought fresh Brötchen for breakfast
+sorry, ich habe verschlafen
+my sister has her Geburtstag on Friday
+lass uns morgen telefonieren, I am busy now
+the Wohnung has a big balcony
+gute Nacht, sleep well
+I love this Lied, play it again

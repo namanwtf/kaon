@@ -493,6 +493,13 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun theLanguageMixIsFoundByTheWordsPeopleUse() {
+        for (q in listOf("suggest in all my languages", "all my languages", "type in two languages", "spanglish")) {
+            assertEquals("languages.mix_languages", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+    }
+
+    @Test
     fun clipboardHistoryFindsItsSwitch() {
         for (q in listOf("clipboard history", "clipboard manager", "copy history")) {
             assertEquals("privacy.clipboard_history", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
