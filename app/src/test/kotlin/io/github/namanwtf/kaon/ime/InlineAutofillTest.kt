@@ -14,6 +14,8 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.gesture.FlickPredictors
+import io.github.namanwtf.kaon.gesture.NoFlickWords
 import io.github.namanwtf.kaon.ime.autofill.AutofillChipRow
 import io.github.namanwtf.kaon.ime.autofill.InlineAutofill
 import io.github.namanwtf.kaon.keyboard.BigScreenFrame
@@ -72,6 +74,7 @@ class InlineAutofillTest {
     @After
     fun tearDown() {
         SuggestionProviders.factory = { KaonPrediction.suggestionProvider(it) }
+        FlickPredictors.factory = { KaonPrediction.flickPredictor(it) }
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
@@ -258,6 +261,10 @@ class InlineAutofillTest {
 
     @Test
     fun theSuggestionsStepAsideAndComeBack() {
+        // the flick-up words load on a thread of their own and, once in, ask the bar again ("askAgain" in the service): with
+        // nothing typed that answer is no suggestions, which would land on the strip between the lines below whenever the load
+        // ends late and replace the suggestions this test hands it. The flick words are not what this test is about.
+        FlickPredictors.factory = { NoFlickWords }
         startService()
         field()
         service.onSuggestions(listOf(Candidate("hello", CandidateKind.TYPED), Candidate("help", CandidateKind.COMPLETION)))
