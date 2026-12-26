@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
@@ -173,8 +174,10 @@ fun TypingScreen(
             RowDivider()
             EmojiComfortRows(model)
             ActionRow(
-                title = stringResource(R.string.ui_nav_stickers),
-                summary = stringResource(if (model.read { stickers }) R.string.ui_nav_stickers_summary else R.string.ui_nav_stickers_off),
+                title = stringResource(R.string.stickers),
+                summary = if (model.read { stickers }) {
+                    stringArrayResource(R.array.sticker_texts)[io.github.namanwtf.kaon.keyboard.stickers.StickerText.NAV_SUMMARY]
+                } else stringResource(R.string.ui_light_off),
                 onClick = onOpenStickers,
             )
             RowDivider()

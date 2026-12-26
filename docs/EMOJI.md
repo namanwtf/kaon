@@ -24,7 +24,8 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 * **Emoji panel.** Replaces the keys at the same height (inner screen and landscape included). Nine category tabs and a
   Recents tab (30 at most, long-press to remove one, "Clear recent emoji" in Settings, Typing). Long-press an emoji that has
   skin tones to choose one; the choice is remembered for that emoji. Search by name and keyword. A back-to-letters key and a
-  backspace key. Content descriptions for TalkBack, mirrored for right-to-left layouts. The emoji grow and shrink with
+  backspace key. Content descriptions for TalkBack, mirrored for right-to-left layouts (told again when a scroll comes to
+  rest, so what TalkBack finds is what is shown). The emoji grow and shrink with
   *Letter size* (Appearance), up to 80 % of their cell.
 * **Names in the keyboard's language.** Settings, Typing, "Emoji names in your language" (default on): the names and search
   keywords of the layout's language, from CLDR, for every layout language (Hindi in Devanagari for the InScript layout,

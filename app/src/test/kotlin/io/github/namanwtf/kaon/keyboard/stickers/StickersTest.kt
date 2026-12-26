@@ -212,4 +212,28 @@ class StickersTest {
         assertFalse(StickerMime.accepts(arrayOf("video/*", "text/plain")))
         assertFalse(StickerMime.accepts(arrayOf("image/webpx")))
     }
+
+    // ---- the texts ----
+
+    /** The lines of both string arrays, in both editions, are as many as StickerText names, each with the arguments it is given. */
+    @Test
+    fun theStickerTextsHaveALineForEveryName() {
+        val res = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().resources
+        val texts = res.getStringArray(io.github.namanwtf.kaon.R.array.sticker_texts)
+        assertEquals(StickerText.COUNT, texts.size)
+        assertEquals("Sticker: grinning face", StickerText.get(res, StickerText.DESCRIPTION, "grinning face"))
+        assertEquals("Your sticker 2 of 3", StickerText.get(res, StickerText.OWN_ITEM, 2, 3))
+        assertEquals("Recent stickers", texts[StickerText.RECENT])
+        assertEquals("Sticker pack licence", texts[StickerText.NOTICE_TITLE])
+        assertEquals(StickerText.Pack.COUNT, res.getStringArray(io.github.namanwtf.kaon.R.array.sticker_pack_texts).size)
+        // the offline edition's own lines (app/src/offline), in the same order: as many, with the same arguments
+        val item = Regex("<item>(.*?)</item>")
+        fun lines(path: String) = Regex("<string-array name=\"sticker_pack_texts\">(.*?)</string-array>", RegexOption.DOT_MATCHES_ALL)
+            .find(io.github.namanwtf.kaon.ui.repoFile(path).readText())!!.groupValues[1].let { b -> item.findAll(b).map { it.groupValues[1] }.toList() }
+        val standard = lines("app/src/main/res/values/strings_stickers.xml")
+        val offline = lines("app/src/offline/res/values/strings_offline_edition.xml")
+        assertEquals(StickerText.Pack.COUNT, offline.size)
+        val args = Regex("%[0-9]\\$[sd]")
+        for (i in standard.indices) assertEquals(args.findAll(standard[i]).map { it.value }.toList(), args.findAll(offline[i]).map { it.value }.toList(), "line $i")
+    }
 }

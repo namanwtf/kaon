@@ -3,7 +3,6 @@ package io.github.namanwtf.kaon.ui.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,10 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -27,9 +23,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -42,11 +41,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.stickers.StickerImport
+import io.github.namanwtf.kaon.keyboard.stickers.StickerText
+import io.github.namanwtf.kaon.keyboard.stickers.StickerText.Pack
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.Glyph
-import io.github.namanwtf.kaon.ui.components.KaonButton
-import io.github.namanwtf.kaon.ui.components.KaonTextButton
 import io.github.namanwtf.kaon.ui.components.KaonTonalButton
 import io.github.namanwtf.kaon.ui.components.PrefSwitchRow
 import io.github.namanwtf.kaon.ui.components.PrefsModel
@@ -71,14 +70,11 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
         host.refresh()
         onDispose {}
     }
+    val t = stringArrayResource(R.array.sticker_texts)
+    val p = stringArrayResource(R.array.sticker_pack_texts)
     var confirmDownload by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var removing by remember { mutableStateOf<File?>(null) }
-    val colors = MaterialTheme.colorScheme
-    val calm = colors.surfaceContainer to colors.onSurface
-    val primary = colors.secondaryContainer to colors.onSecondaryContainer
-    val good = colors.tertiaryContainer to colors.onTertiaryContainer
-    val bad = colors.errorContainer to colors.onErrorContainer
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     val fetch = rememberFetch()
     val get = { fetch(host::download) }
@@ -86,63 +82,44 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(PICK_AT_ONCE)) { uris ->
         if (uris.isNotEmpty()) host.addOwn(uris)
     }
-    val pick = {
-        runCatching { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-        Unit
-    }
+    val remove = stringResource(R.string.ui_learned_remove)
 
-    SettingsScaffold(title = stringResource(R.string.ui_stickers_title), onBack = onBack) {
-        BodyNote(stringResource(R.string.ui_stickers_intro))
+    SettingsScaffold(title = stringResource(R.string.stickers), onBack = onBack) {
+        BodyNote(p[Pack.INTRO])
         PrefSwitchRow(model, R.string.ui_stickers_switch, KaonPrefs::stickers, summary = R.string.ui_stickers_switch_summary)
 
-        val packTitle = stringResource(R.string.ui_stickers_section_pack)
+        val packTitle = stringResource(R.string.ui_stickers_pack)
         SectionTitle(packTitle, Modifier.settingAnchor(packTitle))
-        when (val s = host.state) {
-            WritingHelpState.Missing ->
-                AddonCard(stringResource(R.string.ui_stickers_missing, host.packCount, mbText(host.packBytes)), Glyph.LAYERS, calm, Modifier) {
-                    if (host.packBytes > 0) KaonTonalButton(stringResource(R.string.ui_writing_download), { confirmDownload = true })
-                }
-            is WritingHelpState.Downloading ->
-                AddonCard(
-                    downloadingText(stringResource(R.string.ui_stickers_pack), s.file, s.done, s.total),
-                    Glyph.UPDATE, primary, live,
-                    below = { LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth()) },
-                ) { KaonTonalButton(stringResource(R.string.ui_writing_cancel), host::cancel) }
-            is WritingHelpState.Ready ->
-                AddonCard(stringResource(R.string.ui_stickers_stored, mbText(s.bytes)), Glyph.CHECK, good, Modifier) {
-                    KaonTonalButton(stringResource(R.string.ui_writing_delete), { confirmDelete = true })
-                }
-            WritingHelpState.NotPublished ->
-                AddonCard(stringResource(R.string.ui_stickers_not_published), Glyph.INFO, calm, live) {
-                    KaonTonalButton(fetchLabel(R.string.ui_writing_check_again), get)
-                    KaonTextButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
-                }
-            is WritingHelpState.Failed ->
-                AddonCard(stringResource(R.string.ui_stickers_failed, errorText(s.error)), Glyph.INFO, bad, live) {
-                    KaonButton(fetchLabel(R.string.ui_upd_try_again), get)
-                    KaonTonalButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
-                }
+        val s = host.state
+        val text = when (s) {
+            WritingHelpState.Missing -> p.f(Pack.MISSING, host.packCount, mbText(host.packBytes))
+            is WritingHelpState.Downloading -> downloadingText(packTitle, s.file, s.done, s.total)
+            is WritingHelpState.Ready -> t.f(StickerText.STORED, mbText(s.bytes))
+            WritingHelpState.NotPublished -> t[StickerText.NOT_PUBLISHED]
+            is WritingHelpState.Failed -> p.f(Pack.FAILED, errorText(s.error))
         }
+        PackStateCard(s, text, Glyph.LAYERS, host.packBytes > 0, { confirmDownload = true }, get, host::cancel, { confirmDelete = true }, host::dismiss)
 
-        val ownTitle = stringResource(R.string.ui_stickers_section_own)
+        val ownTitle = stringResource(R.string.ui_stickers_own)
         SectionTitle(ownTitle, Modifier.settingAnchor(ownTitle))
         val own = host.own
-        val full = own.size >= StickerImport.MAX_OWN
         AddonCard(
             when {
-                host.adding -> stringResource(R.string.ui_stickers_adding)
-                own.isEmpty() -> stringResource(R.string.ui_stickers_own_empty)
+                host.adding -> t[StickerText.ADDING]
+                own.isEmpty() -> stringResource(R.string.ui_stickers_own_summary)
                 else -> pluralStringResource(R.plurals.ui_stickers_own_count, own.size, own.size, StickerImport.MAX_OWN)
             },
-            Glyph.PALETTE, calm, live,
+            Glyph.PALETTE, MaterialTheme.colorScheme.surfaceContainer to MaterialTheme.colorScheme.onSurface, live,
         ) {
-            if (!host.adding && !full) KaonTonalButton(stringResource(R.string.ui_stickers_add), pick)
+            if (!host.adding && own.size < StickerImport.MAX_OWN) {
+                KaonTonalButton(t[StickerText.ADD], { runCatching { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } })
+            }
         }
         host.added?.let { r ->
             val parts = ArrayList<String>()
             if (r.added > 0) parts += pluralStringResource(R.plurals.ui_stickers_added, r.added, r.added)
             if (r.unreadable > 0) parts += pluralStringResource(R.plurals.ui_stickers_unreadable, r.unreadable, r.unreadable)
-            if (r.full > 0) parts += stringResource(R.string.ui_stickers_full, StickerImport.MAX_OWN)
+            if (r.full > 0) parts += t.f(StickerText.FULL, StickerImport.MAX_OWN)
             if (parts.isNotEmpty()) BodyNote(parts.joinToString(" "), live)
         }
         if (own.isNotEmpty()) {
@@ -151,80 +128,56 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                own.forEachIndexed { i, f -> OwnSticker(host, f, i + 1, own.size) { removing = f } }
+                own.forEachIndexed { i, f -> OwnSticker(host, f, t.f(StickerText.OWN_ITEM, i + 1, own.size), remove) { removing = f } }
             }
         }
-        BodyNote(stringResource(R.string.ui_stickers_note))
+        BodyNote(t[StickerText.NOTE])
     }
 
     if (confirmDownload) {
-        AlertDialog(
-            onDismissRequest = { confirmDownload = false },
-            title = { Text(stringResource(R.string.ui_stickers_confirm_title)) },
-            text = { Text(stringResource(R.string.ui_stickers_confirm_body, host.packCount, mbText(host.packBytes)) + whereToGet(host.releaseFiles)) },
-            confirmButton = {
-                KaonTextButton(stringResource(R.string.ui_writing_confirm_yes), {
-                    confirmDownload = false
-                    get()
-                })
-            },
-            dismissButton = { KaonTextButton(stringResource(R.string.ui_writing_cancel), { confirmDownload = false }) },
-        )
+        ConfirmDialog(
+            p[Pack.CONFIRM_TITLE], p.f(Pack.CONFIRM_BODY, host.packCount, mbText(host.packBytes)) + whereToGet(host.releaseFiles),
+            stringResource(R.string.ui_writing_confirm_yes), get,
+        ) { confirmDownload = false }
     }
     if (confirmDelete) {
         val bytes = (host.state as? WritingHelpState.Ready)?.bytes ?: host.packBytes
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.ui_stickers_delete_title)) },
-            text = { Text(stringResource(R.string.ui_stickers_delete_body, mbText(bytes))) },
-            confirmButton = {
-                KaonTextButton(stringResource(R.string.ui_writing_delete_yes), {
-                    confirmDelete = false
-                    host.remove()
-                })
-            },
-            dismissButton = { KaonTextButton(stringResource(R.string.ui_writing_cancel), { confirmDelete = false }) },
-        )
+        ConfirmDialog(t[StickerText.DELETE_TITLE], t.f(StickerText.DELETE_BODY, mbText(bytes)), stringResource(R.string.ui_writing_delete_yes), host::remove) {
+            confirmDelete = false
+        }
     }
     removing?.let { f ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text(stringResource(R.string.ui_stickers_remove_title)) },
-            text = { Text(stringResource(R.string.ui_stickers_remove_body)) },
-            confirmButton = {
-                KaonTextButton(stringResource(R.string.ui_stickers_remove_yes), {
-                    removing = null
-                    host.removeOwn(f)
-                })
-            },
-            dismissButton = { KaonTextButton(stringResource(R.string.ui_writing_cancel), { removing = null }) },
-        )
+        ConfirmDialog(t[StickerText.REMOVE_TITLE], t[StickerText.REMOVE_BODY], remove, { host.removeOwn(f) }) { removing = null }
     }
 }
 
 /** One of the user's stickers: its picture (decoded off the main thread, small), a tap offers to remove it. */
 @Composable
-private fun OwnSticker(host: StickersHost, file: File, n: Int, of: Int, onRemove: () -> Unit) {
+private fun OwnSticker(host: StickersHost, file: File, label: String, remove: String, onRemove: () -> Unit) {
     val px = with(LocalDensity.current) { THUMB.roundToPx() }
     val load = LocalLoadContext.current
     val bitmap by produceState<android.graphics.Bitmap?>(null, file, px) { value = withContext(load) { host.thumbnail(file, px) } }
-    val label = stringResource(R.string.ui_stickers_own_item, n, of)
-    val remove = stringResource(R.string.ui_stickers_remove_yes)
     Box(
         Modifier
             .size(THUMB)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
+            // the picture drawn straight on the canvas, inset by 6 dp: no image composable for one bitmap
+            .drawBehind {
+                val b = bitmap ?: return@drawBehind
+                val inset = 6.dp.toPx()
+                drawIntoCanvas { it.nativeCanvas.drawBitmap(b, null, android.graphics.RectF(inset, inset, size.width - inset, size.height - inset), null) }
+            }
             .clickable(role = Role.Button, onClickLabel = remove, onClick = onRemove)
             .semantics {
                 contentDescription = label
                 role = Role.Button
                 onClick(remove) { onRemove(); true }
             },
-    ) {
-        bitmap?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.size(THUMB).padding(6.dp)) }
-    }
+    )
 }
+
+private fun Array<String>.f(index: Int, vararg args: Any): String = StickerText.format(this[index], args)
 
 private val THUMB = 72.dp
 private const val PICK_AT_ONCE = 20

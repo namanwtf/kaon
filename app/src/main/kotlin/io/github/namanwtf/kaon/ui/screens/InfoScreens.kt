@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -576,9 +577,9 @@ fun LicencesScreen(onOpenUrl: (String) -> Unit, onBack: () -> Unit) {
             )
         }
         // the sticker pack (a download) carries its MIT notice: shown once it is on the phone
-        val stickerNotice = remember { io.github.namanwtf.kaon.keyboard.stickers.StickerPack.notice(context.filesDir) }
+        val stickerNotice = remember { io.github.namanwtf.kaon.keyboard.stickers.StickerPack.notice(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context)) }
         if (stickerNotice != null) {
-            SectionTitle(stringResource(R.string.ui_stickers_notice_title))
+            SectionTitle(stringArrayResource(R.array.sticker_texts)[io.github.namanwtf.kaon.keyboard.stickers.StickerText.NOTICE_TITLE])
             SettingsGroup {
                 Text(
                     stickerNotice,

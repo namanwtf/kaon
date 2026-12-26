@@ -63,14 +63,14 @@ class StickerInsertTest : KeyboardTestBase() {
 
     private fun openStickers() {
         find(context.getString(R.string.toolbar_emoji)).click()
-        find(context.getString(R.string.sticker_tab), Waits.SLOW_TIMEOUT_MS).click()
+        find(context.getString(R.string.stickers), Waits.SLOW_TIMEOUT_MS).click()
     }
 
     @Test
     fun aStickerReachesAFieldThatTakesWebpAsAReadableLink() {
         val robot = openEditor(contentTypes = arrayOf("image/webp"))
         openStickers()
-        find(context.getString(R.string.sticker_description, "grinning face"), Waits.SLOW_TIMEOUT_MS).click()
+        find(io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(context.resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.DESCRIPTION, "grinning face"), Waits.SLOW_TIMEOUT_MS).click()
         Waits.untilEquals("pictures the field was given", 1) { EditorTestActivity.received.size }
         val got = EditorTestActivity.received[0]
         assertEquals("content", got.uri.scheme)
@@ -89,14 +89,14 @@ class StickerInsertTest : KeyboardTestBase() {
         robot.type("hi")
         Waits.untilEquals("the field", "hi") { robot.text() }
         openStickers()
-        find(context.getString(R.string.sticker_description, "grinning face"), Waits.SLOW_TIMEOUT_MS).click()
-        find(context.getString(R.string.sticker_not_accepted))
+        find(io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(context.resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.DESCRIPTION, "grinning face"), Waits.SLOW_TIMEOUT_MS).click()
+        find(io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(context.resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.NOT_ACCEPTED))
         assertNotNullShare()
         assertEquals("nothing is inserted", "hi", robot.text())
         assertTrue(EditorTestActivity.received.isEmpty())
     }
 
     private fun assertNotNullShare() {
-        find(context.getString(R.string.sticker_share))
+        find(context.getString(R.string.ui_cl_share))
     }
 }

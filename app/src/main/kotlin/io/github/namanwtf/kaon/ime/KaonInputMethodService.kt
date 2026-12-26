@@ -2722,11 +2722,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (mode != EmojiController.Mode.CLOSED) loadStickers() else closeStickers()
         pv.notice = when {
             !panelOn -> null
-            emoji.unsent != null -> getString(R.string.sticker_not_accepted)
-            emoji.sendFailed -> getString(R.string.sticker_failed)
+            emoji.unsent != null -> io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.NOT_ACCEPTED)
+            emoji.sendFailed -> io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.FAILED)
             else -> null
         }
-        pv.noticeAction = if (panelOn && emoji.unsent != null) getString(R.string.sticker_share) else null
+        pv.noticeAction = if (panelOn && emoji.unsent != null) getString(R.string.ui_cl_share) else null
         if (panelOn) {
             val sections = emoji.sections()
             if (sections !== shownSections) {
@@ -2762,7 +2762,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun loadStickers() {
         if (stickersAsked || !stickersHere()) return
         stickersAsked = true
-        val files = filesDir
+        val files = AppStorage.filesDir(this)
         stickerWorker.execute {
             val c = io.github.namanwtf.kaon.keyboard.stickers.StickerCatalog.read(files)
             mainHandler.post { if (emoji.mode != EmojiController.Mode.CLOSED && !c.sameAs(emoji.stickers)) emoji.stickers = c }
@@ -3159,7 +3159,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             val s = emoji.unsent
             emoji.clearNotice()
             if (act && s != null) {
-                io.github.namanwtf.kaon.ime.StickerSender.share(this@KaonInputMethodService, s, getString(R.string.sticker_share_title))
+                io.github.namanwtf.kaon.ime.StickerSender.share(this@KaonInputMethodService, s, getString(R.string.ui_cl_share))
             }
         }
     }
@@ -3219,10 +3219,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             }
         }
 
-        override val stickersTitle: String get() = getString(R.string.sticker_tab)
-        override val recentStickersTitle: String get() = getString(R.string.sticker_recent)
-        override val ownStickersTitle: String get() = getString(R.string.sticker_own)
-        override val stickerSearchHint: String get() = getString(R.string.sticker_search_hint)
+        override val stickersTitle: String get() = getString(R.string.stickers)
+        override val recentStickersTitle: String get() = io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.RECENT)
+        override val ownStickersTitle: String get() = getString(R.string.ui_stickers_own)
+        override val stickerSearchHint: String get() = io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.SEARCH_HINT)
     }
 
     companion object {

@@ -41,7 +41,7 @@ interface StickersHost {
 }
 
 /** The outcome of adding pictures: [added] of them became stickers, [unreadable] could not be read, [full] did not fit. */
-data class AddResult(val added: Int, val unreadable: Int, val full: Int)
+class AddResult(val added: Int, val unreadable: Int, val full: Int)
 
 /** A stand-in for previews and tests: nothing on the phone, nothing happens. */
 object NoStickers : StickersHost {

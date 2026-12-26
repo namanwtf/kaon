@@ -224,7 +224,7 @@ class StickersController(
             val pins = pins(app)
             val release = pins?.release ?: "stickers-1"
             return StickersController(
-                filesDir = app.filesDir,
+                filesDir = io.github.namanwtf.kaon.directboot.AppStorage.filesDir(app),
                 pins = pins,
                 // the edition's transport: GitHub in the standard edition, the files the user picked in the offline edition
                 downloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { StickersSource.url(release, it) }) },
