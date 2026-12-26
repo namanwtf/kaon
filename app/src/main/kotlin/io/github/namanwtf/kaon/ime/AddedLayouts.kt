@@ -15,16 +15,20 @@ object AddedLayouts {
         "kn_translit_qwerty", "ml_translit_qwerty", "pa_translit_qwerty",
         "vi_qwerty", "hr_qwertz", "bs_qwertz", "sr_latn_qwertz", "sr_cyrillic", "az_qwerty", "uz_qwerty", "sw_qwerty",
         "eu_qwerty", "gl_qwerty", "cy_qwerty", "ka_qwerty", "hy_phonetic",
+        // Korean, Japanese and Chinese (docs/CJK.md)
+        "ko_dubeolsik", "ja_romaji", "zh_pinyin",
     )
 
     /**
      * The layouts of [AFTER_0_1_30] whose shift key writes a second letter, not a capital (InScript, Georgian): the automatic
-     * capital at the start of a sentence would type that other letter, so they get none. Hindi's InScript keeps the behaviour
+     * capital at the start of a sentence would type that other letter, so they get none (Korean too). Hindi's InScript keeps the behaviour
      * of 0.1.30.
      */
     val NO_AUTO_SHIFT: Set<String> = setOf(
         "bn_inscript", "mr_inscript", "ta_inscript", "te_inscript", "gu_inscript", "kn_inscript", "ml_inscript", "pa_inscript",
         "ka_qwerty",
+        // Korean has no capitals: a shifted key is a doubled consonant or another vowel
+        "ko_dubeolsik", "ja_romaji", "zh_pinyin",
     )
 
     /** The automatic shift for a sentence start on the language layout [languageId]: none on [NO_AUTO_SHIFT] (a custom layout as its base). */

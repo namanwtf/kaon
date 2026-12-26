@@ -5,6 +5,7 @@ import android.text.InputType
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.testing.EditorTestActivity
 import org.junit.Rule
@@ -47,12 +48,12 @@ abstract class KeyboardTestBase {
      * Opens the test activity with a focused field of [inputType] and waits until the keyboard is showing.
      * The default is plain text with no automatic capitalisation.
      */
-    protected fun openEditor(inputType: Int = InputType.TYPE_CLASS_TEXT): KeyboardRobot {
+    protected fun openEditor(inputType: Int = InputType.TYPE_CLASS_TEXT, language: String = LayoutRepository.DEFAULT_LANGUAGE): KeyboardRobot {
         val intent = Intent(ApplicationProvider.getApplicationContext(), EditorTestActivity::class.java)
             .putExtra(EditorTestActivity.EXTRA_INPUT_TYPE, inputType)
         val scenario = ActivityScenario.launch<EditorTestActivity>(intent)
         scenarios += scenario
-        val robot = KeyboardRobot(instrumentation, scenario)
+        val robot = KeyboardRobot(instrumentation, scenario, language)
         try {
             robot.awaitKeyboard()
         } catch (e: AssertionError) {

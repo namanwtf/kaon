@@ -1565,7 +1565,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private fun updateSwipe() {
         swipe.allowed = prefs.swipeTyping && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT &&
-            emoji.mode == EmojiController.Mode.CLOSED
+            emoji.mode == EmojiController.Mode.CLOSED && !io.github.namanwtf.kaon.ime.cjk.Cjk.isLayout(session.languageId) // no swipe words for CJK
         swipe.languageId = session.languageId
         // the lighter keyboard draws no bubbles and saves work: no word decoded while the finger moves either
         swipe.previewEnabled = prefs.swipePreview && keyboardView?.lightMode != true
@@ -2343,6 +2343,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             autofill.stepAside = chipsStepAside(candidates)
         }
         strip?.setCandidates(candidates)
+        // Japanese and Chinese: the conversions of the reading, as one row that scrolls (docs/CJK.md)
+        strip?.setConversion(if (io.github.namanwtf.kaon.ime.cjk.Cjk.converts(session.languageId)) candidates.map { it.text } else null)
         // learned addresses and numbers also show in email and phone fields, where the strip is otherwise empty
         val p = candidates.any { it.kind == CandidateKind.PERSONAL }
         if (p != personalShown) {

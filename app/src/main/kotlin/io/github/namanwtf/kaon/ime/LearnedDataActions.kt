@@ -250,11 +250,21 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
 
     override fun learnedWordCount(): Int? = runCatching { actions.learnedWordCount() }.getOrNull()
 
+    // Korean words are kept as the keys they are typed with (ㄱㅏㅂㅅ, docs/CJK.md): shown as the syllables (값), and back to the keys
+    // to forget one
     override fun learnedWords(): List<LearnedWordItem>? =
-        runCatching { actions.learnedWords().map { LearnedWordItem(it.word, it.language, it.undoneTo, it.fixedTo) } }.getOrNull()
+        runCatching {
+            actions.learnedWords().map {
+                val f = shown(it.language)
+                LearnedWordItem(f(it.word), it.language, it.undoneTo?.let(f), it.fixedTo?.let(f))
+            }
+        }.getOrNull()
 
     override fun forget(item: LearnedWordItem): DataActionResult =
-        attempt { if (actions.forgetWord(item.language, item.word, item.undoneTo, item.fixedTo)) DataActionResult.Done() else DataActionResult.Failed }
+        attempt {
+            val f = stored(item.language)
+            if (actions.forgetWord(item.language, f(item.word), item.undoneTo?.let(f), item.fixedTo?.let(f))) DataActionResult.Done() else DataActionResult.Failed
+        }
 
     override fun personalDetails(): List<PersonalItem>? =
         runCatching { actions.personalDetails().map { PersonalItem(it.kind, it.value) } }.getOrNull()
@@ -286,6 +296,12 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun clearOwnWords(): DataActionResult = attempt { actions.clearOwnWords(); DataActionResult.Done() }
 
     companion object {
+        private fun shown(language: String): (String) -> String =
+            if (language == "ko") { w -> io.github.namanwtf.kaon.ime.cjk.Hangul.compose(w) } else { w -> w }
+
+        private fun stored(language: String): (String) -> String =
+            if (language == "ko") { w -> io.github.namanwtf.kaon.ime.cjk.Hangul.keys(w) } else { w -> w }
+
         /** "12 words", and the own words and shortcuts when the backup brought any ("12 words, 3 shortcuts"). */
         internal fun importMessage(c: ImportCount): String {
             val words = c.words + c.ownWords

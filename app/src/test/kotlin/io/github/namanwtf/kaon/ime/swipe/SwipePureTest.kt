@@ -210,6 +210,11 @@ class SwipeWordSourceTest {
         // Basque and Welsh (docs/MULTILANGUAGE.md, "More languages")
         val small = setOf("vi_qwerty", "sw_qwerty", "eu_qwerty", "cy_qwerty")
         for (id in SwipeTestSupport.repo.languageIds) {
+            // Japanese and Chinese convert what is typed and are not swiped (docs/CJK.md): no word list of theirs
+            if (io.github.namanwtf.kaon.ime.cjk.Cjk.converts(id)) {
+                assertFalse(source.isAvailable(id), id)
+                continue
+            }
             assertTrue(source.isAvailable(id), id)
             val size = source.load(id).size
             assertTrue(size > (if (id in small) 9_000 else 20_000), "$id: $size")

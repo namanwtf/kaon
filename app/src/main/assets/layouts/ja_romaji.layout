@@ -1,0 +1,14 @@
+# 日本語 (Japanese), typed in romaji on QWERTY: the letters turn into hiragana as they are typed (ka → か, kya → きゃ, kka → っか,
+# nn → ん), and the strip converts the kana into kanji (docs/CJK.md, "Japanese"); space takes the strip's first word. The
+# Japanese pack brings the conversion dictionary; without it the kana are typed as they are. EXPERIMENTAL: not reviewed by a
+# native speaker.
+name: 日本語 (ローマ字, experimental)
+locale: ja-JP
+script: latin
+lettersLabel: あいう
+letters: qwertyuiopasdfghjklーzxcvbnm
+---
+q[1] w[2] e[3] r[4] t[5] y[6] u[7] i[8] o[9] p[0]
+a s d f g h j k l ー[〜]
+{shift}*1.5 z x c v b n m {delete}*1.5
+{layer:symbols} {lang} {comma:、}[，・] {space} {period:。}[？！…「」『』（）：] {enter}

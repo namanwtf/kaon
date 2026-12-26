@@ -172,6 +172,10 @@ languages in use at once. After 0.1.36 the row is shown only while two languages
 (`showsMixSwitch`: English with Spanish, Russian with Ukrainian; not English alone, two English layouts, or English with
 Russian), the only case in which it changes anything; search finds it either way, and a choice made stays while it is hidden.
 Off types one language at a time, as before it; with one language it is exact either way (`OneLanguageMixExactTest`).
+**Korean, Japanese and Chinese** (docs/CJK.md) add no setting: each is a layout of its own in Settings, Languages, *More
+layouts*, off until the user adds it (its pack downloaded on that tap), and removed again there. On the Japanese and Chinese
+layouts the strip's conversions show whatever "Suggestions" says: they are how kanji and characters are chosen, as a space
+takes the first of them. Nothing else changes for any other layout, so every setting's "off" is as it was.
 The Languages screen has, after the language-mix group, a group *Latin letters → Indian scripts* (until 0.1.30 named
 *Hindi (Latin → देवनागरी)*) with two switches that act only on the layouts that type Latin letters and write an Indian script
 (Hindi's and, after 0.1.30, Bengali's, Marathi's, Tamil's, Telugu's, Gujarati's and Kannada's; after 0.1.33 Malayalam's and

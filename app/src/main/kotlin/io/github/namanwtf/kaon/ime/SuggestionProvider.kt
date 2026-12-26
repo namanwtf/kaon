@@ -29,7 +29,16 @@ enum class CandidateKind {
  * @property autoCorrect true if this is the word that replaces the typed one when the user types a space or punctuation.
  *   At most one candidate of a result should have it; it is drawn emphasised.
  */
-data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.COMPLETION, val autoCorrect: Boolean = false)
+data class Candidate(
+    val text: String,
+    val kind: CandidateKind = CandidateKind.COMPLETION,
+    val autoCorrect: Boolean = false,
+    /**
+     * On a converting layout (Japanese, Chinese: docs/CJK.md), how many characters of the reading being typed [text] replaces
+     * (the rest stays to be converted on); -1, everywhere else: the whole word.
+     */
+    val covers: Int = -1,
+)
 
 /**
  * What the keyboard asks the prediction engine.

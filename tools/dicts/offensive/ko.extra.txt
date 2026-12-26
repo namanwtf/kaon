@@ -1,0 +1,28 @@
+# Strong profanity of Korean, written for Kaon (CC0). A dictionary word that contains one of these is flagged offensive in
+# ko.kdic and so never suggested unprompted (it still completes once it is typed in full). Everyday words that can be rude,
+# and stems that are also parts of ordinary words, are not listed.
+씨발
+씨바
+시발
+씨팔
+시팔
+씹
+개새끼
+개새기
+개색기
+개색히
+병신
+븅신
+좆
+좃
+존나
+졸라
+지랄
+염병
+엠창
+느금마
+니미
+썅
+창녀
+미친년
+미친놈

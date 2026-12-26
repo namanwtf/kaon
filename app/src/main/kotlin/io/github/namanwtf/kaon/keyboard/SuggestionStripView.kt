@@ -387,6 +387,16 @@ class SuggestionStripView(context: Context) : View(context) {
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var queryShown: CharSequence = ""
 
+    // the conversion row (Japanese, Chinese: docs/CJK.md)
+    /** The conversions of the reading being typed, shown instead of the row while there are any; a tap reports its index. */
+    var conversion: List<String>? = null
+        private set
+    private var convLeft = FloatArray(0)
+    private var convWidth = FloatArray(0)
+    private var convEnd = 0f
+    private var convScroll = 0f
+    private var pressedConv = -1
+
     private val a11y = SlotAccessibility()
 
     init {
@@ -419,6 +429,7 @@ class SuggestionStripView(context: Context) : View(context) {
                 }
             }
             if (search != null) return searchIdAt(x, y)
+            if (conversion != null) return convIndexAt(x).let { if (it >= 0) ID_CONV + it else INVALID_ID }
             return when (val t = targetAt(x, y)) {
                 TARGET_NONE -> INVALID_ID
                 TARGET_TOGGLE -> ID_TOGGLE
@@ -442,6 +453,11 @@ class SuggestionStripView(context: Context) : View(context) {
             if (s != null) {
                 virtualViewIds.add(ID_BACK)
                 for (i in s.results.indices) virtualViewIds.add(ID_RESULTS + i)
+                return
+            }
+            val cv = conversion
+            if (cv != null) {
+                for (i in cv.indices) virtualViewIds.add(ID_CONV + i)
                 return
             }
             if (toggleShown) virtualViewIds.add(ID_TOGGLE)
@@ -493,7 +509,13 @@ class SuggestionStripView(context: Context) : View(context) {
             node.isClickable = true
             node.setBoundsInParent(Rect()) // a view that is not on the row (any more) has no place; the cases below give the others theirs
             val s = search
+            val cv = conversion
             when {
+                s == null && cv != null && id >= ID_CONV -> {
+                    val i = id - ID_CONV
+                    node.contentDescription = cv.getOrNull(i)?.let { context.getString(R.string.suggestion_slot, it) } ?: ""
+                    if (i in cv.indices) setBounds(node, convRect(i, RectF()))
+                }
                 s != null && id == ID_BACK -> {
                     node.contentDescription = context.getString(R.string.emoji_search_back)
                     setBounds(node, searchBackRect)
@@ -566,6 +588,12 @@ class SuggestionStripView(context: Context) : View(context) {
             }
             if (voice != null) {
                 if (id == ID_VOICE_CLOSE) onVoiceClose?.invoke() else onVoiceAction?.invoke()
+                return true
+            }
+            val cv = conversion
+            if (search == null && cv != null) {
+                if (id - ID_CONV !in cv.indices) return false
+                onCandidateClick?.invoke(id - ID_CONV)
                 return true
             }
             val s = search
@@ -662,6 +690,125 @@ class SuggestionStripView(context: Context) : View(context) {
         relayoutAll()
         a11y.invalidateRoot()
         invalidate()
+    }
+
+    /**
+     * Shows [words] (the conversions of what is being typed on the Japanese or Chinese layout, best first) as one row that
+     * scrolls sideways, in place of the three slots, the toolbar and the chips; null or empty puts the row back. The first word
+     * is the one a space takes, drawn in the accent colour as an auto-correction is.
+     */
+    fun setConversion(words: List<String>?) {
+        val w = words?.takeIf { it.isNotEmpty() }
+        if (w == conversion) return
+        conversion = w
+        convScroll = 0f
+        pressedConv = -1
+        relayoutConversion()
+        a11y.invalidateRoot()
+        invalidate()
+    }
+
+    private fun relayoutConversion() {
+        val c = conversion ?: return
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = textPx
+        val pad = CONV_PAD_DP * density
+        val min = MIN_HIT_DP * density
+        convLeft = FloatArray(c.size)
+        convWidth = FloatArray(c.size)
+        var x = 4f * density
+        for (i in c.indices) {
+            convLeft[i] = x
+            convWidth[i] = maxOf(min, paint.measureText(c[i]) + 2 * pad)
+            x += convWidth[i]
+        }
+        convEnd = x + 4f * density
+        convScroll = convScroll.coerceIn(0f, maxConvScroll())
+    }
+
+    private fun maxConvScroll(): Float = (convEnd - width).coerceAtLeast(0f)
+
+    /** Index of the conversion under [x] (in a right-to-left row the first one is at the right end), or -1. */
+    private fun convIndexAt(x: Float): Int {
+        val c = conversion ?: return -1
+        val at = (if (rtl) width - x else x) + convScroll
+        for (i in c.indices) if (at >= convLeft[i] && at < convLeft[i] + convWidth[i]) return i
+        return -1
+    }
+
+    /** Where conversion [i] is drawn, in view coordinates. */
+    private fun convRect(i: Int, out: RectF): RectF {
+        val l = convLeft[i] - convScroll
+        val r = l + convWidth[i]
+        return if (rtl) out.apply { set(width - r, 0f, width - l, height.toFloat()) } else out.apply { set(l, 0f, r, height.toFloat()) }
+    }
+
+    private val convCell = RectF()
+
+    private fun drawConversion(canvas: Canvas) {
+        val c = conversion ?: return
+        paint.textSize = textPx
+        paint.getFontMetrics(fm)
+        val base = height * 0.5f - (fm.ascent + fm.descent) * 0.5f
+        for (i in c.indices) {
+            val r = convRect(i, convCell)
+            if (r.right < 0f || r.left > width) continue
+            if (i == pressedConv) {
+                paint.color = theme.specialKeyFill
+                canvas.drawRoundRect(r.left + 2f * density, 4f * density, r.right - 2f * density, height - 4f * density, 12f * density, 12f * density, paint)
+            }
+            paint.typeface = if (i == 0) boldFace else Typeface.DEFAULT
+            paint.color = if (i == 0) theme.stripAccentText else theme.stripText
+            canvas.drawText(c[i], r.centerX(), base, paint)
+            if (i > 0 && i != pressedConv && i - 1 != pressedConv) {
+                paint.color = theme.stripDivider
+                val x = if (rtl) r.right else r.left
+                canvas.drawRect(x - 0.5f * density, height * 0.28f, x + 0.5f * density, height * 0.72f, paint)
+            }
+        }
+    }
+
+    /** The conversion row: a tap picks one, a slide scrolls the row. */
+    private fun onConversionTouch(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                resultDownX = e.x
+                resultLastX = e.x
+                resultDragging = false
+                pressedConv = convIndexAt(e.x)
+                invalidate()
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!resultDragging && kotlin.math.abs(e.x - resultDownX) > touchSlop) {
+                    resultDragging = true
+                    pressedConv = -1
+                }
+                if (resultDragging) {
+                    val dx = e.x - resultLastX
+                    convScroll = (convScroll + if (rtl) dx else -dx).coerceIn(0f, maxConvScroll())
+                    resultLastX = e.x
+                    a11y.invalidateRoot()
+                    invalidate()
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                val i = pressedConv
+                val hit = if (i >= 0 && !resultDragging && convIndexAt(e.x) == i) i else -1
+                pressedConv = -1
+                resultDragging = false
+                invalidate()
+                if (hit >= 0) {
+                    onCandidateClick?.invoke(hit)
+                    performClick()
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                pressedConv = -1
+                resultDragging = false
+                invalidate()
+            }
+        }
+        return true
     }
 
     /** Turns the emoji search row on (with its query and results) or off (null). */
@@ -771,6 +918,7 @@ class SuggestionStripView(context: Context) : View(context) {
         relayoutRow()
         relayoutText()
         relayoutSearch()
+        relayoutConversion()
         reportAutofill()
     }
 
@@ -1042,6 +1190,10 @@ class SuggestionStripView(context: Context) : View(context) {
         }
         if (search != null) {
             drawSearch(canvas)
+            return
+        }
+        if (conversion != null) {
+            drawConversion(canvas)
             return
         }
         paint.textSize = textPx
@@ -1432,6 +1584,7 @@ class SuggestionStripView(context: Context) : View(context) {
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (voice != null) return onVoiceTouch(e)
         if (search != null) return onSearchTouch(e)
+        if (conversion != null) return onConversionTouch(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 longPressed = false
@@ -1652,5 +1805,9 @@ class SuggestionStripView(context: Context) : View(context) {
         const val ACTION_DISMISS_CLIP = 0x4B_0020
         private const val ID_PILLS = 100
         private const val ID_RESULTS = 1000
+        private const val ID_CONV = 2000
+
+        /** Room on either side of a conversion's text. */
+        private const val CONV_PAD_DP = 14f
     }
 }

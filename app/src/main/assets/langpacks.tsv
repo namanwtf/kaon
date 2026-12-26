@@ -3,7 +3,7 @@
 # app/build.gradle.kts); the compressed files are attached to Kaon's release named on the release line. The app
 # downloads a file only from that release and keeps it only if its SHA-256 is the one here. Files that change need a
 # new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).
-release	language-packs-2
+release	language-packs-3
 # pack	layouts	kind	name	sha256	bytes	unpacked_sha256	unpacked_bytes	path
 bn	bn_inscript,bn_translit_qwerty	dictionary	bn.kdic.gz	9c5df2e5c2ca09d0c061358a740ff792232b7bba0bc00fd885254a553b34291c	176752	3c9d8fdb4d5b0b293b3c2f266b3c46409df5ee8db53bf71d566b5f28132f772d	298505	app/src/main/assets/dicts/bn.kdic
 bn	bn_inscript,bn_translit_qwerty	nextword	bn.kdp.gz	1aaf0052264943a9f7d19ed77fedbd2f1a1dbb3eb8bb631ef8bcd3fb45ba506b	270621	b40e20e73bae1ea472d554ddb02bcb3dbd13d70d908f745817f44f267a0c2564	284525	app/src/main/assets/dicts/bn.kdp
@@ -87,6 +87,9 @@ ka	ka_qwerty	emoji	names_ka.txt.gz	f0dc5262c447b7b77956a3972effd1c73e3dc706bb562
 hy	hy_phonetic	dictionary	hy.kdic.gz	6bea23c439e1d43e658d75645ffe755ec74445cb58d704d8290ceba71450fc22	145423	e3103ad34119bc4bc989b39f16124407f641815ef83bf5e0a73df36316f1e06c	310018	app/src/main/assets/dicts/hy.kdic
 hy	hy_phonetic	nextword	hy.kdp.gz	fc5556cc272f3db87630f3b9087962d8493979bd3c81861dcf9e84ce2183387e	104822	81479e011f049e3499278ef6332e838fec56cc6a60e7a566891517778a184783	124563	app/src/main/assets/dicts/hy.kdp
 hy	hy_phonetic	emoji	names_hy.txt.gz	fa489f547810b35ff472cadde3632534febdfc39dcec36d695c83b9e342e8824	25299	2c811386504de4d4dec6a4a5e8027b0b9d862c1f848ebef97fcaaf6f267480fa	109706	app/src/main/assets/emoji/names_hy.txt
+ko	ko_dubeolsik	dictionary	ko.kdic.gz	4bede8a37a6a6dbe0fbb552f155d1dc7cbc66a11ef347dbec3a6fec9bc84030d	162936	8e8d148fcacb62d1d81314c1c23d38481ab91180a6e5ecac9444c94c320993c8	318679	app/src/main/assets/dicts/ko.kdic
+ja	ja_romaji	dictionary	ja.kconv.gz	b5e29324a107f1150d3d68087f789c55b15ddda5f70394323acb5066b12172ee	4646571	95c72ab74d3306b735e5e9d9c8cfe4d793c89c9fe5a81d7d1bea740328fe901a	14714552	app/src/main/assets/dicts/ja.kconv
+zh	zh_pinyin	dictionary	zh.kconv.gz	0693ff4cf9700771492537d1e21dc361b308ee323e14034c90330f2133296062	2953066	600ecc369cbf350320388b1189157768c8c98e89de81a43ee9ae3edefc1ec3ab	7211979	app/src/main/assets/dicts/zh.kconv
 # fallback	release	name	sha256	bytes: these files are byte for byte the first release's
 fallback	language-packs-1	bn.kdic.gz	9c5df2e5c2ca09d0c061358a740ff792232b7bba0bc00fd885254a553b34291c	176752
 fallback	language-packs-1	bn.tsv.gz	abc74574a32eeecc77d5bcdf5129836b5131501b0328acb88ffb0f623b2de77d	460341

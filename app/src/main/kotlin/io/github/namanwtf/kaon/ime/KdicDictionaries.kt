@@ -451,6 +451,11 @@ class KdicDictionaries(private val source: DictionarySource) {
                 lang in INDIC -> INDIC.getValue(lang)
                 lang == "ka" -> "geor"
                 lang == "hy" -> "armn"
+                // Korean (its dictionary holds the keys of the words, jamo), and Japanese and Chinese, which are typed in Latin
+                // letters but are no Latin language: none is mixed with another language or checked as one
+                lang == "ko" -> "kore"
+                lang == "ja" -> "jpan"
+                lang == "zh" -> "hans"
                 else -> "latn"
             }
         }

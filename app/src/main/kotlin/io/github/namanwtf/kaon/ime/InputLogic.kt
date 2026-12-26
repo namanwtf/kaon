@@ -7,6 +7,9 @@ import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gestures.CursorMove
 import io.github.namanwtf.kaon.gestures.DeleteSlide
 import io.github.namanwtf.kaon.gestures.DeleteWordLogic
+import io.github.namanwtf.kaon.ime.cjk.Cjk
+import io.github.namanwtf.kaon.ime.cjk.Hangul
+import io.github.namanwtf.kaon.ime.cjk.Romaji
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.touch.WordTaps
@@ -694,12 +697,19 @@ class InputLogic(
         val ed = editor ?: return
         if (text.isEmpty()) return
         personal?.typed(text)
+        if (converting()) {
+            ed.batch { convertingText(ed, text) }
+            afterEdit()
+            return
+        }
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
             lastDictation = null
             val inWord = composing.isNotEmpty()
-            if (profile.composing && (TextUtil.isWordText(text, inWord) || inWord && TextUtil.isJoiner(text))) {
+            // the Korean keys compose syllables in every field (a password or address field too): composing is how Hangul is typed
+            val hangul = Cjk.isKorean(languageId) && text.length == 1 && Hangul.isJamo(text[0])
+            if ((profile.composing || hangul) && (TextUtil.isWordText(text, inWord) || inWord && TextUtil.isJoiner(text))) {
                 typeWordChar(ed, text)
             } else if (!profile.composing && TextUtil.isWordText(text, false)) {
                 wordTaps?.dropPending()
@@ -721,6 +731,15 @@ class InputLogic(
         }
         spaceAutoInserted = false
         lastSpaceAt = NEVER
+        if (Cjk.isKorean(languageId) && text.length == 1 && Hangul.isJamo(text[0])) {
+            // a key joins the syllable before it (가 + ㄴ = 간, 간 + ㅏ = 가나): the word's taps no longer match its letters
+            val after = Hangul.type(composing, text)
+            if (after != composing.toString() + text) wordTaps?.clear() else wordTaps?.onLetter(composingGeneration, composing, text)
+            composing.setLength(0)
+            composing.append(after)
+            ed.setComposingText(composing)
+            return
+        }
         if (config.vietnameseTelex && VietnameseTelex.isLayout(languageId)) {
             val before = composing.toString()
             val after = telex.type(before, text)
@@ -780,6 +799,16 @@ class InputLogic(
 
     fun onSpace() {
         val ed = editor ?: return
+        if (converting() && composing.isNotEmpty()) {
+            // the best conversion of the reading (or of its start: the rest stays to go on with); no space after it
+            ed.batch {
+                if (Cjk.conversionLanguage(languageId) == "ja") setComposing(ed, Romaji.finish(composing))
+                val best = conversionsOf(composing.toString()).firstOrNull()
+                if (best != null) pickConversion(ed, best) else commitReading(ed)
+            }
+            afterEdit()
+            return
+        }
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
@@ -834,6 +863,16 @@ class InputLogic(
         // the repeat erased can ever be put back by one
         if (repeatCount > 0 && (slide == Slide.ARMED || slide == Slide.CLAIMED)) clearDeleteSlide()
         val ed = editor ?: return
+        if (converting() && composing.isNotEmpty() && !ed.hasSelection()) {
+            // one letter (or kana) of the reading
+            lastDeleteUndo = DeleteUndo.NONE
+            ed.batch {
+                val cut = if (composing.length >= 2 && Character.isSurrogatePair(composing[composing.length - 2], composing[composing.length - 1])) 2 else 1
+                setComposing(ed, composing.substring(0, composing.length - cut))
+            }
+            afterEdit()
+            return
+        }
         // a slide may start from this touch-down: note what this delete removes, from memory (the field is asked nothing more)
         val noting = repeatCount == 0 && slide == Slide.ARMED && !downDone
         lastDeleteUndo = DeleteUndo.NONE
@@ -862,7 +901,10 @@ class InputLogic(
                 composing.isNotEmpty() -> {
                     dropSwipe()
                     lastDictation = null
-                    if (noting) removed = String(Character.toChars(composing.codePointBefore(composing.length)))
+                    // (a backspace in a Korean syllable takes back one key, not the syllable: nothing known to put back)
+                    if (noting && !(Cjk.isKorean(languageId) && Hangul.composes(composing))) {
+                        removed = String(Character.toChars(composing.codePointBefore(composing.length)))
+                    }
                     deleteFromComposing(ed)
                 }
                 ed.hasSelection() -> {
@@ -926,9 +968,17 @@ class InputLogic(
     }
 
     private fun deleteFromComposing(ed: TextEditor) {
-        val last = composing.codePointBefore(composing.length)
-        composing.setLength(composing.length - Character.charCount(last))
-        wordTaps?.truncate(composing.length)
+        if (Cjk.isKorean(languageId) && Hangul.composes(composing)) {
+            // the last key of the syllable goes (값 갑 가 ㄱ), as Korean keyboards do
+            val after = Hangul.backspace(composing)
+            composing.setLength(0)
+            composing.append(after)
+            wordTaps?.clear()
+        } else {
+            val last = composing.codePointBefore(composing.length)
+            composing.setLength(composing.length - Character.charCount(last))
+            wordTaps?.truncate(composing.length)
+        }
         if (composing.isEmpty()) {
             ed.setComposingText("")
             ed.finishComposingText()
@@ -1910,6 +1960,12 @@ class InputLogic(
 
     fun onEnter() {
         val ed = editor ?: return
+        if (converting() && composing.isNotEmpty()) {
+            // the reading as typed (kana, or the Latin letters), and no new line yet
+            ed.batch { commitReading(ed) }
+            afterEdit()
+            return
+        }
         personal?.beforeAction(ed, edits)
         ed.batch {
             lastAutoCorrect = null
@@ -1938,6 +1994,11 @@ class InputLogic(
     fun onCandidate(index: Int) {
         val ed = editor ?: return
         val cand = candidates.getOrNull(index) ?: return
+        if (converting() && composing.isNotEmpty()) {
+            ed.batch { pickConversion(ed, cand) }
+            afterEdit()
+            return
+        }
         personal?.pick(cand)?.let { offer ->
             ed.batch { insertPersonal(ed, offer) }
             afterEdit()
@@ -2598,6 +2659,59 @@ class InputLogic(
         composingFragment = false
     }
 
+    // ---- Japanese and Chinese: a reading typed, then converted (docs/CJK.md) ----
+
+    /** On the Japanese or Chinese layout where words are typed (not in a password, number or no-suggestion field). */
+    private fun converting(): Boolean = profile.composing && Cjk.converts(languageId)
+
+    private fun setComposing(ed: TextEditor, text: String) {
+        composing.setLength(0)
+        composing.append(text)
+        if (text.isEmpty()) ed.commitText("") else ed.setComposingText(composing)
+    }
+
+    /**
+     * A key on a converting layout: a letter goes into the reading (romaji turning into kana as it goes, for Japanese), and
+     * anything else (a mark, a digit, an emoji) first commits the reading as typed, then is typed as it is.
+     */
+    private fun convertingText(ed: TextEditor, text: String) {
+        lastAutoCorrect = null
+        lastSwipe = null
+        lastDictation = null
+        pendingSpaceAfter = null
+        spaceAutoInserted = false
+        lastSpaceAt = NEVER
+        val c = text.singleOrNull()
+        val japanese = Cjk.conversionLanguage(languageId) == "ja"
+        val letter = c != null && (c in 'a'..'z' || c in 'A'..'Z')
+        if (letter || japanese && c != null && Romaji.isKana(text)) {
+            if (composing.isEmpty() && ed.hasSelection()) ed.commitText("") // typing over a selection replaces it
+            setComposing(ed, if (japanese && letter) Romaji.type(composing, text) else composing.toString() + text.lowercase())
+            return
+        }
+        if (composing.isNotEmpty()) commitReading(ed)
+        ed.commitText(text)
+    }
+
+    /** The reading as typed (a trailing n as ん in Japanese). */
+    private fun commitReading(ed: TextEditor) {
+        val t = if (Cjk.conversionLanguage(languageId) == "ja") Romaji.finish(composing) else composing.toString()
+        composing.setLength(0)
+        ed.commitText(t)
+    }
+
+    /** Commits [cand] for the part of the reading it covers; the rest of the reading stays, to be converted on. */
+    private fun pickConversion(ed: TextEditor, cand: Candidate) {
+        val covers = if (cand.covers in 1..composing.length) cand.covers else composing.length
+        val rest = composing.substring(covers)
+        composing.setLength(0)
+        ed.commitText(cand.text)
+        if (rest.isNotEmpty()) setComposing(ed, rest)
+    }
+
+    private fun conversionsOf(reading: String): List<Candidate> =
+        provider.suggest(SuggestionRequest(reading, emptyList(), languageId, locale, MAX_CONVERSIONS, incognito, false))
+
     private fun afterEdit() {
         winValid = false
         burstDirty = false
@@ -2611,6 +2725,14 @@ class InputLogic(
      * suggestions. With [keepStrip] the strip keeps its words (a swipe's alternatives, which a tap swaps in).
      */
     private fun refreshSuggestions(keepStrip: Boolean = false) {
+        if (converting()) {
+            // the conversions of the reading, on the strip whatever "Suggestions" says: they are how the words are chosen
+            if (!keepStrip) {
+                candidates = if (composing.isEmpty()) emptyList() else conversionsOf(composing.toString())
+                publish(candidates)
+            }
+            return
+        }
         val ed = editor
         if (contextWords != null) contextWords = null // whatever this refresh reads (or not), the old words are stale
         // learned email addresses, phone numbers and addresses where the field asks for one: they take the strip
@@ -2756,7 +2878,7 @@ class InputLogic(
      * layout changes). Nothing is asked of it, and nothing is prepared where it would not be used anyway.
      */
     fun prepareFlickWords(layoutId: String) {
-        if (config.flickWords && config.suggestions && learns) flickPredictor?.prepare(layoutId)
+        if (config.flickWords && config.suggestions && learns && !Cjk.isLayout(layoutId)) flickPredictor?.prepare(layoutId)
     }
 
     /** The keyboard is hidden: the flick-up predictor frees what it holds. */
@@ -2767,7 +2889,8 @@ class InputLogic(
     /** The words of the flick-up gesture: none unless the field shows suggestions and is not incognito. */
     private fun publishFlickWords(request: SuggestionRequest?, result: List<Candidate>) {
         val predictor = flickPredictor
-        val words = if (request != null && predictor != null && config.flickWords && config.suggestions && learns) {
+        // none on the Korean, Japanese and Chinese layouts: a flick there would type a word's keys, not its syllables
+        val words = if (request != null && predictor != null && config.flickWords && config.suggestions && learns && !Cjk.isLayout(languageId)) {
             predictor.predict(request, result) // capitaliseSentenceStart already says where the sentence is capitalised
         } else emptyList()
         if (words == lastFlickWords) return
@@ -2824,6 +2947,9 @@ class InputLogic(
 
     companion object {
         const val SLOTS = 3
+
+        /** How many conversions the strip's row can scroll through (Japanese, Chinese). */
+        const val MAX_CONVERSIONS = 40
         private const val STATE_HISTORY = 8
 
         /** A report that matches an older state of ours is a late echo only if the state was replaced less than this long ago. */

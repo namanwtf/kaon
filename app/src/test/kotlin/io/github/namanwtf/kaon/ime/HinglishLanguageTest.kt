@@ -64,7 +64,7 @@ class HinglishLanguageTest {
         val names = repo.languages().toMap()
         assertEquals("Hinglish", names[id])
         assertTrue(names.getValue("hi_inscript").startsWith("हिन्दी"))
-        assertEquals(65, names.size, "33 languages and layouts of before, Hinglish, Hindi (Latin → देवनागरी), and after 0.1.30 nine Indian languages, eight of their Latin-letters layouts and 13 layouts of 12 more languages")
+        assertEquals(68, names.size, "33 languages and layouts of before, Hinglish, Hindi (Latin → देवनागरी), and after 0.1.30 nine Indian languages, eight of their Latin-letters layouts, 13 layouts of 12 more languages, and Korean, Japanese and Chinese")
         assertEquals("Hindi (Latin → देवनागरी)", names["hi_translit_qwerty"])
     }
 
@@ -100,7 +100,9 @@ class HinglishLanguageTest {
         // the layout files and the dictionary language of each: nothing is mapped to a language that has no file
         for (layout in repo.languageIds) {
             val lang = KdicDictionaries.languageOf(layout)
-            assertTrue(File("src/main/assets/dicts/$lang.kdic").isFile, "$layout -> $lang")
+            // Japanese and Chinese convert with a dictionary of another kind (docs/CJK.md)
+            val file = if (io.github.namanwtf.kaon.ime.cjk.Cjk.converts(layout)) "$lang.kconv" else "$lang.kdic"
+            assertTrue(File("src/main/assets/dicts/$file").isFile, "$layout -> $lang")
         }
     }
 

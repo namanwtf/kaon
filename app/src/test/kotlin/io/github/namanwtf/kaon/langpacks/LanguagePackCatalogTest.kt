@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.langpacks
 
 import io.github.namanwtf.kaon.ime.AddedLayouts
 import io.github.namanwtf.kaon.ime.KdicDictionaries
+import io.github.namanwtf.kaon.ime.cjk.Cjk
 import io.github.namanwtf.kaon.translate.EngineCatalog
 import java.io.File
 import java.security.MessageDigest
@@ -38,9 +39,15 @@ class LanguagePackCatalogTest {
         assertEquals(AddedLayouts.AFTER_0_1_30, catalog.layouts)
         val layoutFiles = File("src/main/assets/layouts").list()!!.map { it.removeSuffix(".layout") }.toSet()
         for (l in catalog.layouts) assertTrue(l in layoutFiles, "$l has no layout file")
-        // a pack has the dictionary of its layouts and the emoji names of its language
+        // a pack has the dictionary of its layouts and the emoji names of its language (Korean, Japanese and Chinese: no emoji
+        // names, docs/CJK.md)
         for (p in catalog.packs) {
             val dicts = p.files.filter { it.kind == PackFileKind.DICTIONARY }.map { it.localName }
+            if (p.layouts.all { Cjk.isLayout(it) }) {
+                assertEquals(1, dicts.size, p.id)
+                assertEquals(0, p.files.count { it.kind == PackFileKind.EMOJI }, p.id)
+                continue
+            }
             assertEquals(p.layouts.map { KdicDictionaries.languageOf(it) + ".kdic" }.distinct(), dicts, p.id)
             assertEquals(1, p.files.count { it.kind == PackFileKind.EMOJI }, p.id)
         }
@@ -78,9 +85,10 @@ class LanguagePackCatalogTest {
         }
         val firstNames = first.map { it[0] }.toSet()
         for (p in catalog.packs) for (f in p.files.filter { it.name !in firstNames }) {
-            // only the Latin-letters layouts that came with them need the added tables (ml_ and pa_translit_qwerty)
+            // only the Latin-letters layouts that came with them need the added tables (ml_ and pa_translit_qwerty), and the
+            // languages that came later (Korean) their own files
             val needs = p.layouts.filter { l -> f in p.neededFor(l) }
-            assertTrue(needs.all { it.endsWith("_translit_qwerty") }, "${f.name} is needed by $needs")
+            assertTrue(needs.all { it.endsWith("_translit_qwerty") || Cjk.isLayout(it) }, "${f.name} is needed by $needs")
         }
     }
 
@@ -108,6 +116,7 @@ class LanguagePackCatalogTest {
     @Test
     fun everyPackCarriesTheNextWordTableOfItsDictionary() {
         for (p in catalog.packs) {
+            if (p.layouts.all { Cjk.isLayout(it) }) continue // no next-word table yet (docs/CJK.md, "Limits")
             val dict = p.files.single { it.kind == PackFileKind.DICTIONARY }.localName.removeSuffix(".kdic")
             assertEquals(listOf("$dict.kdp"), p.files.filter { it.kind == PackFileKind.NEXT_WORDS }.map { it.localName }, p.id)
         }
