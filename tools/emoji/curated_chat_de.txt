@@ -1,0 +1,171 @@
+# Emoji for German chat words and short phrases, written for Kaon (CC0). The format is that of curated_chat_en.txt (see
+# curated_chat_es.txt for the "@" lines). Words are folded: "Grüße", "grusse" and "grüsse" are the same word.
+@not nicht kein keine keinen nie niemals ohne weder
+@plural s
+# Geburtstag und Feste
+alles gute = 🎂 🎉
+gute zum geburtstag = 🎂 🎉
+happy birthday = 🎂 🎉
+herzlichen glückwunsch = 🎉 🎂
+glückwunsch = 🎉 👏
+glückwünsche = 🎉 👏
+frohes neues = 🎆 🎉
+frohes neues jahr = 🎆 🎉
+guten rutsch = 🎆 🎉
+silvester = 🎆 🎉
+!frohe weihnachten = 🎄 🎁
+!frohe ostern = 🐣 🌷
+schöne feiertage = 🎄 ❄️
+# Nacht und Schlaf
+gute nacht = 😴 🌙
+gn8 = 😴 🌙
+schlaf gut = 😴 🌙
+süße träume = 😴 🌙
+träum süß = 😴 🌙
+ich geh schlafen = 😴 💤
+ich gehe schlafen = 😴 💤
+ab ins bett = 😴 🌙
+ins bett = 😴 🌙 topic
+im bett = 😴 🛌 topic
+mittagsschlaf = 😴 💤 topic
+müde = 😴 🥱 topic
+so müde = 😴 🥱 topic
+total müde = 😴 🥱 topic
+todmüde = 😩 😴 topic
+erschöpft = 😩 😴 topic
+kaputt = 😩 😴 topic
+# Grüße
+guten morgen = ☀️ 😊
+moin = 👋 😊
+moin moin = 👋 😊
+guten tag = 👋 😊
+guten abend = 🌆 😊
+servus = 👋 😊
+grüß dich = 👋 😊
+hallo = 👋 😊
+schönen tag = 😊 ☀️
+schönen abend = 😊 🌆
+schönes wochenende = 😊 🎉
+bis bald = 👋 😊
+bis später = 👋 😊
+bis morgen = 👋 😊
+bis dann = 👋 😊
+tschüss = 👋 😊
+tschau = 👋 😊
+pass auf dich auf = 🤗 ❤️
+liebe grüße = 🤗 ❤️
+lg = 🤗 😊
+viele grüße = 👋 😊
+freut mich = 🤝 😊
+lange nicht gesehen = 🤗 👋
+# Danke
+danke = 🙏 😊
+danke schön = 🙏 😊
+dankeschön = 🙏 😊
+vielen dank = 🙏 ❤️
+danke dir = 🙏 😊
+tausend dank = 🙏 ❤️
+bitte schön = 😊 🤗
+gern geschehen = 😊 🤗
+gerne = 😊 🤗
+kein problem = 👍 😊
+alles gut = 👍 😊
+passt = 👍 😊
+# Liebe
+ich liebe dich = ❤️ 😘
+hab dich lieb = ❤️ 😘
+hdl = ❤️ 😘
+hdgdl = ❤️ 😘
+ich vermisse dich = 🥺 ❤️
+vermisse dich = 🥺 ❤️
+umarmung = 🤗 ❤️
+drück dich = 🤗 ❤️
+küsschen = 😘 ❤️
+kuss = 😘 ❤️
+bussi = 😘 ❤️
+# Entschuldigung, Traurigkeit
+tut mir leid = 😔 🙏
+tut mir so leid = 😔 🙏
+sorry = 😔 🙏
+entschuldigung = 😔 🙏
+schade = 😢 😔
+wie schade = 😢 😔
+so traurig = 😢 😔
+# Lachen, Staunen
+haha = 😂 😄
+hahaha = 😂 🤣
+hehe = 😄 😂
+lol = 😂 🤣
+so lustig = 😂 🤣
+zu geil = 😂 🔥
+!oh mein gott = 😮 😱
+krass = 😮 🔥
+wahnsinn = 🤯 😮
+echt jetzt = 😮 🤔
+# Glückwünsche
+gut gemacht = 👏 🎉
+super gemacht = 👏 🎉
+toll gemacht = 👏 🎉
+stolz auf dich = 🥹 👏
+viel glück = 🍀 🤞
+daumen drücken = 🤞 🍀
+drück dir die daumen = 🤞 🍀
+du schaffst das = 💪 🍀
+gute besserung = 🤒 💐
+# unterwegs
+bin unterwegs = 🚗 🏃
+auf dem weg = 🚗 🏃
+komme später = ⏰ 🏃
+bin gleich da = 🚗 🏃
+bin gleich zurück = ⏳ 👋
+gute fahrt = 🚗 🙏
+gute reise = ✈️ 🙏
+guten flug = ✈️ 🙏
+# Essen
+hunger = 🍽️ 😋 topic
+hab hunger = 🍽️ 😋 topic
+lecker = 😋 🤤
+mega lecker = 😋 🤤
+guten appetit = 🍽️ 😋
+mahlzeit = 🍽️ 😋
+kaffee = ☕ topic
+tee = 🍵 ☕ topic
+eis = 🍦 😋
+schokolade = 🍫 😋
+pizza = 🍕 😋
+döner = 🥙 😋
+grillen = 🍖 🔥
+# Wetter
+regen = 🌧️ ☔ topic
+es regnet = 🌧️ ☔ topic
+gewitter = ⛈️ 🌩️ topic
+schnee = ❄️ ☃️ topic
+es schneit = ❄️ ☃️ topic
+so kalt = 🥶 ❄️ topic
+eiskalt = 🥶 ❄️ topic
+so heiß = 🥵 ☀️ topic
+hitze = 🥵 ☀️ topic
+sonne = ☀️ 😎 topic
+sonnig = ☀️ 😎 topic
+# Sport
+fitnessstudio = 💪 🏋️ topic
+gym = 💪 🏋️ topic
+training = 💪 🏋️ topic
+trainieren = 💪 🏋️ topic
+joggen = 🏃 👟
+# Stimmung
+freu mich = 🤩 🥳
+ich freu mich = 🤩 🥳
+kanns kaum erwarten = 🤩 🥳
+juhu = 🎉 🥳
+yay = 🎉 🥳
+langweilig = 😑 🥱
+so nervig = 😤 🙄
+bin sauer = 😠 😡
+so süß = 🥰 😍
+wie süß = 🥰 😍
+okay = 👍 😊
+ok = 👍 😊
+perfekt = 💯 👍
+los geht's = 🔥 💪
+ugh = 😩 😑

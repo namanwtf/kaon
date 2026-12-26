@@ -1,0 +1,99 @@
+# Emoji suggested for common Polish words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
+miłość ❤️ 😍
+serce ❤️ 💕
+zakochany 😍 ❤️
+zakochana 😍 ❤️
+szczęśliwy 😊 😄
+szczęśliwa 😊 😄
+szczęście 😊 😄
+radość 😊 😄
+uśmiech 😊 😄
+śmiać 😂 😊
+smutny 😢 😔
+smutna 😢 😔
+płakać 😭 😢
+płaczę 😭 😢
+zły 😠 😡
+spać 😴 💤
+noc 🌙
+rano 🌅
+witaj 🤗
+witamy 🤗
+niesamowite 🤩
+wspaniale 🤩
+impreza 🥳
+świętować 🎉
+urodziny 🎂
+tort 🎂
+prezent 🎁
+prezenty 🎁
+niespodzianka 😮
+strach 😨
+pomysł 💡
+jedzenie 🍽️
+kolacja 🍽️
+obiad 🍽️
+śniadanie 🍳
+woda 💧
+ogień 🔥
+słońce ☀️
+księżyc 🌙
+gwiazda ⭐
+gwiazdy ⭐
+pieniądze 💰
+kasa 💰
+praca 💼
+biuro 🏢
+szkoła 🏫
+nauka 📚
+książka 📖
+muzyka 🎵
+piosenka 🎵
+śpiewać 🎤
+tańczyć 💃
+piłka ⚽
+mecz ⚽
+film 🎬
+telefon 📱
+samochód 🚗
+auto 🚗
+autobus 🚌
+pociąg 🚆
+samolot ✈️
+podróż ✈️
+wakacje 🏖️
+plaża 🏖️
+morze 🌊
+pies 🐶
+piesek 🐶
+kot 🐱
+kotek 🐱
+dziecko 👶
+niemowlę 👶
+kwiat 🌸
+kwiaty 💐
+drzewo 🌳
+wygrać 🏆
+mistrz 🏆
+silny 💪
+pływać 🏊
+rower 🚲
+budzik ⏰
+gotowe ✅
+pomocy 🆘
+pytanie ❓
+sekret 🤫
+cisza 🤫
+wstyd 😳
+nuda 😑
+słodki 🥰
+piękna 😍
+piękny 😍
+dumny 🥹
+dumna 🥹
+nadzieja 🤞
+marzenie 💭
+duch 👻
+oklaski 👏
+rakieta 🚀
+świat 🌍

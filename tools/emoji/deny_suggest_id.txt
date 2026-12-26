@@ -1,0 +1,8 @@
+# Indonesian words that never suggest an emoji (CC0, written for Kaon): as deny_suggest_en.txt.
+allah tuhan yesus kristus natal lebaran gereja masjid pura doa sholat salat agama malaikat setan neraka surga salib
+gay lesbian seks bugil hamil
+kanker sakit penyakit virus demam batuk depresi
+mati kematian meninggal bunuh pembunuhan darah senjata pistol pisau bom perang tengkorak peti kuburan makam
+narkoba ganja bir anggur mabuk rokok
+bendera indonesia
+bodoh goblok anjing babi monyet

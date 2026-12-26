@@ -1,0 +1,10 @@
+# Polish words that never suggest an emoji (CC0, written for Kaon): as deny_suggest_en.txt.
+bóg boże jezus chrystus wielkanoc kościół świątynia meczet modlić modlitwa anioł diabeł piekło niebo krzyż
+gej lesbijka seks nagi naga ciąża ciąży
+rak chory chora choroba wirus gorączka kaszel depresja
+śmierć martwy umarł umrzeć zabić zabójstwo krew broń pistolet nóż bomba wojna czaszka trumna grób
+narkotyki piwo wino wódka pijany papieros
+flaga polska
+idiota kurwa
+zamek klucz łuk pokój
+wąż świnia zioło

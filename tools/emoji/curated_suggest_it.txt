@@ -1,0 +1,108 @@
+# Emoji suggested for common Italian words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
+amore ❤️ 😍
+cuore ❤️ 💕
+innamorato 😍 ❤️
+innamorata 😍 ❤️
+felice 😊 😄
+felici 😊 😄
+contento 😊 😄
+contenta 😊 😄
+gioia 😊 😄
+sorriso 😊 😄
+ridere 😂 😊
+triste 😢 😔
+tristezza 😢 😔
+piangere 😭 😢
+piango 😭 😢
+arrabbiato 😠 😡
+arrabbiata 😠 😡
+dormire 😴 💤
+notte 🌙
+mattina 🌅
+benvenuto 🤗
+benvenuta 🤗
+fantastico 🤩
+fantastica 🤩
+stupendo 🤩
+meraviglioso 🤩
+festa 🥳
+festeggiare 🎉
+compleanno 🎂
+torta 🎂
+regalo 🎁
+regali 🎁
+bacio 😘
+abbraccio 🤗
+sorpresa 😮
+paura 😨
+idea 💡
+cibo 🍽️
+cena 🍽️
+pranzo 🥪
+colazione 🍳
+acqua 💧
+fuoco 🔥
+sole ☀️
+luna 🌙
+stella ⭐
+stelle ⭐
+soldi 💰
+lavoro 💼
+ufficio 🏢
+scuola 🏫
+studiare 📚
+libro 📖
+musica 🎵
+canzone 🎵
+cantare 🎤
+ballare 💃
+calcio ⚽
+partita ⚽
+film 🎬
+telefono 📱
+cellulare 📱
+macchina 🚗
+treno 🚆
+volo ✈️
+viaggio ✈️
+spiaggia 🏖️
+vacanza 🏖️
+vacanze 🏖️
+cane 🐶
+cagnolino 🐶
+gatto 🐱
+gattino 🐱
+bambino 👶
+neonato 👶
+fiore 🌸
+fiori 💐
+albero 🌳
+fortuna 🍀
+vincere 🏆
+campione 🏆
+nuotare 🏊
+bici 🚴
+sveglia ⏰
+aiuto 🆘
+domanda ❓
+segreto 🤫
+silenzio 🤫
+imbarazzo 😳
+noia 😑
+carino 🥰
+carina 🥰
+bellissimo 😍
+bellissima 😍
+orgoglioso 🥹
+orgogliosa 🥹
+emozionato 🤩
+emozionata 🤩
+preoccupato 😟
+preoccupata 😟
+speranza 🤞
+sogno 💭
+fantasma 👻
+applausi 👏
+pace ✌️
+razzo 🚀
+mondo 🌍

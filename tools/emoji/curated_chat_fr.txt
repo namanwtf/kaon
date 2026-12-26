@@ -1,0 +1,157 @@
+# Emoji for French chat words and short phrases, written for Kaon (CC0). The format is that of curated_chat_en.txt (see
+# curated_chat_es.txt for the "@" lines). Words are folded: "anniversaire", "très", "trés" and "tres" are the same.
+@not pas ne jamais sans ni plus aucun
+@plural s x
+# anniversaires et fêtes
+joyeux anniversaire = 🎂 🎉
+bon anniversaire = 🎂 🎉
+joyeux anniv = 🎂 🎉
+bon anniv = 🎂 🎉
+bonne année = 🎆 🎉
+nouvel an = 🎆 🎉
+!joyeux noël = 🎄 🎁
+bonnes fêtes = 🎄 ❄️
+bonne fête = 🎉 🥳
+joyeux halloween = 🎃 👻
+saint valentin = 💕 🌹
+# nuit et sommeil
+bonne nuit = 😴 🌙
+dors bien = 😴 🌙
+fais de beaux rêves = 😴 🌙
+beaux rêves = 😴 🌙
+je vais dormir = 😴 💤
+je vais me coucher = 😴 🌙
+au lit = 😴 🌙 topic
+sieste = 😴 💤 topic
+fatigué = 😴 🥱 topic
+fatiguée = 😴 🥱 topic
+trop fatigué = 😴 🥱 topic
+trop fatiguée = 😴 🥱 topic
+crevé = 😩 😴 topic
+crevée = 😩 😴 topic
+épuisé = 😩 😴 topic
+épuisée = 😩 😴 topic
+# salutations
+bonjour = ☀️ 😊
+coucou = 👋 😊
+salut = 👋 😊
+bonsoir = 🌆 😊
+bonne journée = 😊 ☀️
+bonne soirée = 😊 🌆
+bon week end = 😊 🎉
+bon weekend = 😊 🎉
+à bientôt = 👋 😊
+à plus = 👋 😊
+à demain = 👋 😊
+à tout à l'heure = 👋 😊
+prends soin de toi = 🤗 ❤️
+ravi de te rencontrer = 🤝 😊
+ça fait longtemps = 🤗 👋
+# merci
+merci = 🙏 😊
+merci beaucoup = 🙏 ❤️
+merci mille fois = 🙏 ❤️
+mille mercis = 🙏 ❤️
+mrc = 🙏 😊
+de rien = 😊 🤗
+pas de souci = 👍 😊
+pas de soucis = 👍 😊
+pas de problème = 👍 😊
+t'inquiète = 👍 😊
+# amour
+je t'aime = ❤️ 😘
+je t'aime fort = ❤️ 😘
+moi aussi je t'aime = ❤️ 😘
+tu me manques = 🥺 ❤️
+gros bisous = 😘 ❤️
+bisous = 😘 ❤️
+bises = 😘 ❤️
+bisou = 😘 ❤️
+câlin = 🤗 ❤️
+gros câlin = 🤗 ❤️
+# pardon, tristesse
+désolé = 😔 🙏
+désolée = 😔 🙏
+vraiment désolé = 😔 🙏
+pardon = 😔 🙏
+c'est triste = 😢 😔
+trop triste = 😢 😔
+# rire, surprise
+mdr = 😂 🤣
+ptdr = 🤣 😂
+lol = 😂 🤣
+haha = 😂 😄
+hahaha = 😂 🤣
+trop drôle = 😂 🤣
+c'est drôle = 😂 🤣
+!oh mon dieu = 😮 😱
+c'est pas vrai = 😮 😱
+sérieux = 😮 🤔
+# félicitations
+félicitations = 🎉 👏
+bravo = 👏 🎉
+bien joué = 👏 🎉
+bon travail = 👏 👍
+fier de toi = 🥹 👏
+fière de toi = 🥹 👏
+bonne chance = 🍀 🤞
+je croise les doigts = 🤞 🍀
+tu vas y arriver = 💪 🍀
+bon rétablissement = 🤒 💐
+remets toi vite = 🤒 💐
+# en route
+j'arrive = 🚗 🏃
+en route = 🚗 🏃
+je suis en retard = ⏰ 🏃
+en retard = ⏰ 🏃
+je reviens = ⏳ 👋
+bon voyage = ✈️ 🙏
+bonne route = 🚗 🙏
+# manger
+j'ai faim = 🍽️ 😋 topic
+faim = 🍽️ 😋 topic
+trop bon = 😋 🤤
+délicieux = 😋 🤤
+miam = 😋 🤤
+bon appétit = 🍽️ 😋
+café = ☕ topic
+un café = ☕ 😊
+glace = 🍦 😋
+chocolat = 🍫 😋
+pizza = 🍕 😋
+croissant = 🥐 😋
+# météo
+pluie = 🌧️ ☔ topic
+il pleut = 🌧️ ☔ topic
+orage = ⛈️ 🌩️ topic
+neige = ❄️ ☃️ topic
+il neige = ❄️ ☃️ topic
+il fait froid = 🥶 ❄️ topic
+trop froid = 🥶 ❄️ topic
+il fait chaud = 🥵 ☀️ topic
+trop chaud = 🥵 ☀️ topic
+canicule = 🥵 ☀️ topic
+soleil = ☀️ 😎 topic
+# sport
+salle de sport = 💪 🏋️ topic
+muscu = 💪 🏋️ topic
+sport = 💪 🏋️ topic
+# humeur
+trop hâte = 🤩 🥳
+j'ai hâte = 🤩 🥳
+youpi = 🎉 🥳
+génial = 🤩 👍
+d'accord = 👍 😊
+dac = 👍 😊
+ok = 👍 😊
+parfait = 💯 👍
+on y va = 🔥 💪
+je m'ennuie = 😑 🥱
+ça m'énerve = 😤 😠
+j'ai peur = 😨 😱
+trop mignon = 🥰 😍
+trop mignonne = 🥰 😍
+trop beau = 😍 🥰
+pfff = 😩 😑
+!dodo = 😴 💤
+!faire dodo = 😴 💤

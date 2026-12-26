@@ -1,0 +1,10 @@
+# Turkish words that never suggest an emoji (CC0, written for Kaon): as deny_suggest_en.txt.
+allah tanrı peygamber cami kilise dua namaz din bayram ramazan noel melek şeytan cehennem cennet haç
+gey lezbiyen seks çıplak hamile
+kanser hasta hastalık virüs ateşli öksürük depresyon
+ölüm ölü ölmek öldürmek kan silah tabanca bıçak bomba savaş kafatası tabut mezar
+uyuşturucu esrar bira şarap sarhoş sigara rakı
+bayrak türkiye
+aptal salak
+yüz ay
+hortum domuz esek

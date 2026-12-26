@@ -1,0 +1,164 @@
+# Emoji for Italian chat words and short phrases, written for Kaon (CC0). The format is that of curated_chat_en.txt (see
+# curated_chat_es.txt for the "@" lines). Words are folded: "perché" and "perche" are the same word.
+@not non mai senza né neanche nemmeno
+# compleanni e feste
+buon compleanno = 🎂 🎉
+tanti auguri = 🎂 🎉
+auguri = 🎉 🎂
+buon compleanno amore = 🎂 ❤️
+festa di compleanno = 🥳 🎂
+buon anno = 🎆 🎉
+felice anno nuovo = 🎆 🎉
+capodanno = 🎆 🎉
+!buon natale = 🎄 🎁
+buone feste = 🎄 ❄️
+buon anniversario = 💕 🥂
+san valentino = 💕 🌹
+# notte e sonno
+buonanotte = 😴 🌙
+buona notte = 😴 🌙
+notte notte = 😴 🌙
+sogni d'oro = 😴 🌙
+dormi bene = 😴 🌙
+vado a dormire = 😴 💤
+vado a letto = 😴 🌙
+a letto = 😴 🌙 topic
+pisolino = 😴 💤 topic
+stanco = 😴 🥱 topic
+stanca = 😴 🥱 topic
+stanchissimo = 😩 😴 topic
+stanchissima = 😩 😴 topic
+sfinito = 😩 😴 topic
+sfinita = 😩 😴 topic
+ho sonno = 😴 🥱 topic
+# saluti
+buongiorno = ☀️ 😊
+buon giorno = ☀️ 😊
+buon pomeriggio = ☀️ 😊
+buonasera = 🌆 😊
+buona sera = 🌆 😊
+ciao = 👋 😊
+buona giornata = 😊 ☀️
+buona serata = 😊 🌆
+buon weekend = 😊 🎉
+buon fine settimana = 😊 🎉
+a presto = 👋 😊
+a dopo = 👋 😊
+a domani = 👋 😊
+ci vediamo = 👋 😊
+ci sentiamo = 👋 📞
+stammi bene = 🤗 ❤️
+abbi cura di te = 🤗 ❤️
+piacere di conoscerti = 🤝 😊
+quanto tempo = 🤗 👋
+# grazie
+grazie = 🙏 😊
+grazie mille = 🙏 ❤️
+grazie tante = 🙏 😊
+grazie di cuore = 🙏 ❤️
+prego = 😊 🤗
+di niente = 😊 🤗
+figurati = 😊 🤗
+nessun problema = 👍 😊
+tranquillo = 👍 😊
+tranquilla = 👍 😊
+# amore
+ti amo = ❤️ 😘
+ti voglio bene = ❤️ 🤗
+tvb = ❤️ 🤗
+tvtb = ❤️ 🤗
+anche io ti amo = ❤️ 😘
+mi manchi = 🥺 ❤️
+mi manchi tanto = 🥺 ❤️
+un abbraccio = 🤗 ❤️
+abbracci = 🤗 ❤️
+un bacio = 😘 ❤️
+baci = 😘 ❤️
+bacioni = 😘 ❤️
+# scuse, tristezza
+mi dispiace = 😔 🙏
+mi dispiace tanto = 😔 🙏
+scusa = 😔 🙏
+scusami = 😔 🙏
+che peccato = 😢 😔
+che tristezza = 😢 😔
+# risate, sorpresa
+ahah = 😂 😄
+ahahah = 😂 🤣
+haha = 😂 😄
+ahaha = 😂 🤣
+che ridere = 😂 🤣
+muoio dal ridere = 🤣 😂
+oddio = 😮 😱
+mamma mia = 😮 😱
+non ci credo = 😮 😱
+davvero = 😮 🤔
+# congratulazioni
+congratulazioni = 🎉 👏
+complimenti = 👏 🎉
+bravo = 👏 🎉
+brava = 👏 🎉
+bravissimo = 👏 🎉
+bravissima = 👏 🎉
+ben fatto = 👏 🎉
+orgoglioso di te = 🥹 👏
+orgogliosa di te = 🥹 👏
+in bocca al lupo = 🍀 🤞
+buona fortuna = 🍀 🤞
+incrocio le dita = 🤞 🍀
+ce la puoi fare = 💪 🍀
+guarisci presto = 🤒 💐
+rimettiti presto = 🤒 💐
+# in viaggio
+sto arrivando = 🚗 🏃
+arrivo = 🚗 🏃
+sono in ritardo = ⏰ 🏃
+in ritardo = ⏰ 🏃
+torno subito = ⏳ 👋
+buon viaggio = ✈️ 🙏
+appena arrivato = 🛬 😊
+appena arrivata = 🛬 😊
+# cibo
+ho fame = 🍽️ 😋 topic
+che fame = 🍽️ 😋 topic
+fame = 🍽️ 😋 topic
+che buono = 😋 🤤
+buonissimo = 😋 🤤
+delizioso = 😋 🤤
+buon appetito = 🍽️ 😋
+caffè = ☕ topic
+caffettino = ☕ 😊
+gelato = 🍦 😋
+cioccolato = 🍫 😋
+pizza = 🍕 😋
+pasta = 🍝 😋
+aperitivo = 🥂 😊
+# tempo
+pioggia = 🌧️ ☔ topic
+piove = 🌧️ ☔ topic
+temporale = ⛈️ 🌩️ topic
+neve = ❄️ ☃️ topic
+nevica = ❄️ ☃️ topic
+che freddo = 🥶 ❄️ topic
+fa freddo = 🥶 ❄️ topic
+che caldo = 🥵 ☀️ topic
+fa caldo = 🥵 ☀️ topic
+c'è il sole = ☀️ 😎 topic
+# sport
+palestra = 💪 🏋️ topic
+allenamento = 💪 🏋️ topic
+allenarmi = 💪 🏋️ topic
+a correre = 🏃 👟
+# umore
+non vedo l'ora = 🤩 🥳
+evviva = 🎉 🥳
+che bello = 😍 🥰
+che carino = 🥰 😍
+che carina = 🥰 😍
+che noia = 😑 🥱
+che rabbia = 😤 😠
+che paura = 😨 😱
+va bene = 👍 😊
+ok = 👍 😊
+perfetto = 💯 👍
+uffa = 😩 😑

@@ -1,0 +1,168 @@
+# Emoji for Spanish chat words and short phrases, written for Kaon (CC0). The format is that of curated_chat_en.txt: one to
+# four words, "=", one or two emoji (best first), then optionally "topic"; "-" for a phrase that offers nothing. Words are
+# folded (lower case, accents removed: "cumpleaños" is also "cumpleanos"). A line with a word of deny_suggest_es.txt starts
+# with "!". "@not": the words after which nothing is offered; "@plural": endings that leave a word the same word.
+@not no nunca jamás sin ni tampoco
+@plural s es
+# cumpleaños y fiestas
+feliz cumpleaños = 🎂 🎉
+feliz cumple = 🎂 🎉
+felices cumpleaños = 🎂 🎉
+feliz día = 🎂 🎉
+cumple = 🎂 🎉
+fiesta de cumpleaños = 🥳 🎂
+feliz año nuevo = 🎆 🎉
+feliz año = 🎆 🎉
+año nuevo = 🎆 🎉
+!feliz navidad = 🎄 🎁
+felices fiestas = 🎄 ❄️
+feliz aniversario = 💕 🥂
+feliz halloween = 🎃 👻
+san valentín = 💕 🌹
+# noche y sueño
+buenas noches = 😴 🌙
+que descanses = 😴 🌙
+dulces sueños = 😴 🌙
+a dormir = 😴 💤
+me voy a dormir = 😴 💤
+a la cama = 😴 🌙 topic
+en la cama = 😴 🛌 topic
+siesta = 😴 💤 topic
+cansado = 😴 🥱 topic
+cansada = 😴 🥱 topic
+muy cansado = 😴 🥱 topic
+muy cansada = 😴 🥱 topic
+agotado = 😩 😴 topic
+agotada = 😩 😴 topic
+tengo sueño = 😴 🥱 topic
+no puedo dormir = 😩 🥱 topic
+# saludos
+buenos días = ☀️ 😊
+buen día = ☀️ 😊
+buenas tardes = ☀️ 😊
+buenas = 👋 😊
+buen fin de semana = 😊 🎉
+buen finde = 😊 🎉
+hasta pronto = 👋 😊
+hasta luego = 👋 😊
+hasta mañana = 👋 😊
+nos vemos = 👋 😊
+cuídate = 🤗 ❤️
+cuídense = 🤗 ❤️
+mucho gusto = 🤝 😊
+encantado de conocerte = 🤝 😊
+encantada de conocerte = 🤝 😊
+cuánto tiempo = 🤗 👋
+# gracias
+gracias = 🙏 😊
+muchas gracias = 🙏 ❤️
+mil gracias = 🙏 ❤️
+muchísimas gracias = 🙏 ❤️
+te lo agradezco = 🙏 😊
+!de nada = 😊 🤗
+!no pasa nada = 👍 😊
+no te preocupes = 👍 😊
+tranqui = 👍 😊
+# amor
+te quiero = ❤️ 😘
+te quiero mucho = ❤️ 😘
+te amo = ❤️ 😘
+yo también te quiero = ❤️ 😘
+te extraño = 🥺 ❤️
+te echo de menos = 🥺 ❤️
+un abrazo = 🤗 ❤️
+abrazos = 🤗 ❤️
+un beso = 😘 ❤️
+besos = 😘 ❤️
+besitos = 😘 ❤️
+bss = 😘 ❤️
+tqm = ❤️ 😘
+# perdón, tristeza
+lo siento = 😔 🙏
+lo siento mucho = 😔 🙏
+perdón = 😔 🙏
+perdona = 😔 🙏
+qué pena = 😢 😔
+qué triste = 😢 😔
+muy triste = 😢 😔
+# risa, sorpresa
+jaja = 😂 😄
+jajaja = 😂 🤣
+jajajaja = 😂 🤣
+jeje = 😄 😂
+qué gracioso = 😂 🤣
+me muero de risa = 🤣 😂
+me meo = 🤣 😂
+!dios mío = 😮 😱
+no puede ser = 😮 😱
+en serio = 😮 🤔
+qué fuerte = 😮 😱
+# felicitaciones
+felicidades = 🎉 👏
+enhorabuena = 🎉 👏
+felicitaciones = 🎉 👏
+bien hecho = 👏 🎉
+buen trabajo = 👏 👍
+!qué orgullo = 🥹 👏
+buena suerte = 🍀 🤞
+mucha suerte = 🍀 🤞
+tú puedes = 💪 🍀
+que te mejores = 🤒 💐
+mejórate pronto = 🤒 💐
+# en camino
+voy en camino = 🚗 🏃
+de camino = 🚗 🏃
+ya voy = 🚗 🏃
+llego tarde = ⏰ 🏃
+ahora vuelvo = ⏳ 👋
+buen viaje = ✈️ 🙏
+acabo de llegar = 🛬 😊
+# comida
+tengo hambre = 🍽️ 😋 topic
+qué hambre = 🍽️ 😋 topic
+hambre = 🍽️ 😋 topic
+qué rico = 😋 🤤
+delicioso = 😋 🤤
+riquísimo = 😋 🤤
+buen provecho = 🍽️ 😋
+café = ☕ topic
+un café = ☕ 😊
+helado = 🍦 😋
+chocolate = 🍫 😋
+pizza = 🍕 😋
+tacos = 🌮 😋
+paella = 🥘 😋
+asado = 🍖 🔥
+# tiempo
+lluvia = 🌧️ ☔ topic
+llueve = 🌧️ ☔ topic
+lloviendo = 🌧️ ☔ topic
+está lloviendo = 🌧️ ☔ topic
+tormenta = ⛈️ 🌩️ topic
+nieve = ❄️ ☃️ topic
+nevando = ❄️ ☃️ topic
+qué frío = 🥶 ❄️ topic
+mucho frío = 🥶 ❄️ topic
+qué calor = 🥵 ☀️ topic
+mucho calor = 🥵 ☀️ topic
+hace sol = ☀️ 😎 topic
+# deporte
+gimnasio = 💪 🏋️ topic
+gym = 💪 🏋️ topic
+entrenar = 💪 🏋️ topic
+entrenando = 💪 🏋️ topic
+a correr = 🏃 👟
+# ánimo
+qué ganas = 🤩 🥳
+no puedo esperar = 🤩 🥳
+qué emoción = 🤩 🥳
+genial = 🤩 👍
+de acuerdo = 👍 😊
+perfecto = 💯 👍
+qué aburrido = 😑 🥱
+qué rabia = 😤 😠
+qué miedo = 😨 😱
+qué bonito = 😍 🥰
+qué lindo = 😍 🥰
+qué mono = 🥰 😍
+uf = 😩 😑

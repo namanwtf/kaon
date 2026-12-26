@@ -1,0 +1,104 @@
+# Emoji suggested for common Portuguese words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
+amor ❤️ 😍
+coração ❤️ 💕
+apaixonado 😍 ❤️
+apaixonada 😍 ❤️
+feliz 😊 😄
+felizes 😊 😄
+contente 😊 😄
+alegria 😊 😄
+sorriso 😊 😄
+rir 😂 😊
+triste 😢 😔
+tristeza 😢 😔
+chorar 😭 😢
+chorando 😭 😢
+irritado 😠 😡
+dormir 😴 💤
+noite 🌙
+manhã 🌅
+incrível 🤩
+maravilhoso 🤩
+maravilhosa 🤩
+festa 🥳
+comemorar 🎉
+aniversário 🎂
+bolo 🎂
+presente 🎁
+presentes 🎁
+surpresa 😮
+medo 😨
+ideia 💡
+comida 🍽️
+jantar 🍽️
+almoço 🥪
+água 💧
+fogo 🔥
+lua 🌙
+estrela ⭐
+estrelas ⭐
+dinheiro 💰
+grana 💰
+trabalho 💼
+escritório 🏢
+escola 🏫
+estudar 📚
+livro 📖
+música 🎵
+cantar 🎤
+dançar 💃
+futebol ⚽
+jogo 🎮
+filme 🎬
+celular 📱
+telefone 📱
+carro 🚗
+ônibus 🚌
+trem 🚆
+comboio 🚆
+voo ✈️
+viagem ✈️
+praia 🏖️
+férias 🏖️
+cachorro 🐶
+cão 🐶
+gato 🐱
+gatinho 🐱
+bebê 👶
+flor 🌸
+flores 💐
+árvore 🌳
+sorte 🍀
+ganhar 🏆
+campeão 🏆
+nadar 🏊
+bicicleta 🚴
+bike 🚴
+relógio ⏰
+despertador ⏰
+pronto ✅
+ajuda 🆘
+pergunta ❓
+segredo 🤫
+silêncio 🤫
+vergonha 😳
+tédio 😑
+fofo 🥰
+fofa 🥰
+lindo 😍
+linda 😍
+orgulhoso 🥹
+orgulhosa 🥹
+animado 🤩
+animada 🤩
+nervoso 😬
+nervosa 😬
+preocupado 😟
+preocupada 😟
+esperança 🤞
+sonho 💭
+fantasma 👻
+aplausos 👏
+paz ✌️
+foguete 🚀
+mundo 🌍

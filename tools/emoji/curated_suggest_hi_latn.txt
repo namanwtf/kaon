@@ -1,0 +1,80 @@
+# Emoji suggested for common Hinglish words (Hindi in Latin letters), written for Kaon (CC0). One line per word: the word,
+# then one or two emoji. Common spellings are listed side by side.
+pyaar ❤️ 😍
+pyar ❤️ 😍
+dil ❤️ 💕
+mohabbat ❤️ 😍
+khush 😊 😄
+khushi 😊 😄
+muskaan 😊 😄
+hasi 😂 😊
+dukhi 😢 😔
+udaas 😢 😔
+udas 😢 😔
+rona 😭 😢
+gussa 😠 😡
+neend 😴 💤
+raat 🌙
+subah 🌅
+cake 🎂
+tohfa 🎁
+gift 🎁
+party 🥳
+jashn 🎉
+paisa 💰
+paise 💰
+school 🏫
+kitaab 📖
+kitab 📖
+padhai 📚
+gaana 🎵
+naach 💃
+naachna 💃
+dance 💃
+cricket 🏏
+football ⚽
+film 🎬
+movie 🎬
+phone 📱
+mobile 📱
+gaadi 🚗
+gadi 🚗
+car 🚗
+train 🚆
+safar ✈️
+yatra ✈️
+chutti 🏖️
+chhutti 🏖️
+kutta 🐶
+billi 🐱
+baccha 👶
+bachcha 👶
+phool 🌸
+kismat 🍀
+jeet 🏆
+chaand 🌙
+chand 🌙
+suraj ☀️
+taara ⭐
+tara ⭐
+aag 🔥
+paani 💧
+pani 💧
+madad 🆘
+sawaal ❓
+sawal ❓
+sharm 😳
+sundar 😍
+pyaara 🥰
+pyara 🥰
+pyari 🥰
+pyaari 🥰
+garv 🥹
+chinta 😟
+umeed 🤞
+sapna 💭
+sapne 💭
+bhoot 👻
+taali 👏
+shanti ✌️
+duniya 🌍

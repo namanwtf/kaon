@@ -1,0 +1,111 @@
+# Emoji suggested for common French words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
+amour ❤️ 😍
+cœur ❤️ 💕
+coeur ❤️ 💕
+amoureux 😍 ❤️
+amoureuse 😍 ❤️
+heureux 😊 😄
+heureuse 😊 😄
+content 😊 😄
+contente 😊 😄
+joie 😊 😄
+sourire 😊 😄
+rire 😂 😊
+triste 😢 😔
+tristesse 😢 😔
+pleurer 😭 😢
+pleure 😭 😢
+stp 🙏 🥺
+svp 🙏 🥺
+colère 😠 😡
+fâché 😠 😡
+fâchée 😠 😡
+dormir 😴 💤
+sommeil 😴 💤
+nuit 🌙
+matin 🌅
+bienvenue 🤗
+génial 🤩
+incroyable 🤩
+magnifique 🤩
+fête 🥳
+anniversaire 🎂
+gâteau 🎂
+cadeau 🎁
+cadeaux 🎁
+bisou 😘
+câlin 🤗
+waouh 😮
+surprise 😮
+peur 😨
+idée 💡
+repas 🍽️
+dîner 🍽️
+déjeuner 🥪
+eau 💧
+feu 🔥
+lune 🌙
+étoile ⭐
+étoiles ⭐
+argent 💰
+travail 💼
+boulot 💼
+bureau 🏢
+école 🏫
+livre 📖
+musique 🎵
+chanson 🎵
+chanter 🎤
+danser 💃
+foot ⚽
+football ⚽
+film 🎬
+téléphone 📱
+voiture 🚗
+bus 🚌
+train 🚆
+avion ✈️
+vol ✈️
+voyage ✈️
+plage 🏖️
+vacances 🏖️
+chien 🐶
+chiot 🐶
+chat 🐱
+chaton 🐱
+bébé 👶
+fleur 🌸
+fleurs 💐
+arbre 🌳
+chance 🍀
+gagner 🏆
+champion 🏆
+nager 🏊
+vélo 🚴
+réveil ⏰
+aide 🆘
+question ❓
+secret 🤫
+chut 🤫
+oups 😬
+timide 😳
+ennui 😑
+mignon 🥰
+mignonne 🥰
+belle 😍
+beau 😍
+fier 🥹
+fière 🥹
+stressé 😬
+stressée 😬
+inquiet 😟
+inquiète 😟
+espoir 🤞
+rêve 💭
+fantôme 👻
+applaudir 👏
+paix ✌️
+fusée 🚀
+monde 🌍
+œuf 🥚
+oeuf 🥚

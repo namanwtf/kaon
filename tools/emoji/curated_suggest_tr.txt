@@ -1,0 +1,83 @@
+# Emoji suggested for common Turkish words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
+aşk ❤️ 😍
+sevgi ❤️ 😍
+kalp ❤️ 💕
+aşık 😍 ❤️
+mutlu 😊 😄
+mutluyum 😊 😄
+sevinç 😊 😄
+gülümse 😊 😄
+gülüyorum 😂 😊
+üzgün 😢 😔
+ağlıyorum 😭 😢
+kızgın 😠 😡
+uyku 😴 💤
+gece 🌙
+sabah 🌅
+parti 🥳
+kutlama 🎉
+pasta 🎂
+hediye 🎁
+öpücük 😘
+sarıl 🤗
+vay 😮
+sürpriz 😮
+korku 😨
+fikir 💡
+yemek 🍽️
+kahvaltı 🍳
+su 💧
+ateş 🔥
+güneş ☀️
+yıldız ⭐
+para 💰
+iş 💼
+ofis 🏢
+okul 🏫
+ders 📚
+kitap 📖
+müzik 🎵
+şarkı 🎵
+dans 💃
+futbol ⚽
+maç ⚽
+film 🎬
+telefon 📱
+araba 🚗
+otobüs 🚌
+tren 🚆
+uçak ✈️
+seyahat ✈️
+tatil 🏖️
+plaj 🏖️
+deniz 🌊
+köpek 🐶
+kedi 🐱
+bebek 👶
+çiçek 🌸
+çiçekler 💐
+ağaç 🌳
+şans 🍀
+kazandık 🏆
+şampiyon 🏆
+güçlü 💪
+yüzmek 🏊
+bisiklet 🚴
+alarm ⏰
+yardım 🆘
+soru ❓
+sır 🤫
+utandım 😳
+sıkıcı 😑
+tatlı 🥰
+güzel 😍
+gurur 🥹
+heyecan 🤩
+endişe 😟
+umut 🤞
+rüya 💭
+hayalet 👻
+alkış 👏
+barış ✌️
+roket 🚀
+dünya 🌍

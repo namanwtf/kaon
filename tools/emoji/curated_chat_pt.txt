@@ -1,0 +1,166 @@
+# Emoji for Portuguese chat words and short phrases (Brazil and Portugal), written for Kaon (CC0). The format is that of
+# curated_chat_en.txt (see curated_chat_es.txt for the "@" lines). Words are folded: "parabéns" and "parabens" are the same.
+@not não nao nunca jamais sem nem
+@plural s
+# aniversários e festas
+feliz aniversário = 🎂 🎉
+feliz niver = 🎂 🎉
+parabéns = 🎉 🎂
+parabéns pra você = 🎂 🎉
+festa de aniversário = 🥳 🎂
+feliz ano novo = 🎆 🎉
+ano novo = 🎆 🎉
+!feliz natal = 🎄 🎁
+boas festas = 🎄 ❄️
+feliz dia dos namorados = 💕 🌹
+# noite e sono
+boa noite = 😴 🌙
+dorme bem = 😴 🌙
+durma bem = 😴 🌙
+bons sonhos = 😴 🌙
+vou dormir = 😴 💤
+vou pra cama = 😴 🌙
+na cama = 😴 🛌 topic
+soneca = 😴 💤 topic
+cochilo = 😴 💤 topic
+cansado = 😴 🥱 topic
+cansada = 😴 🥱 topic
+muito cansado = 😴 🥱 topic
+muito cansada = 😴 🥱 topic
+exausto = 😩 😴 topic
+exausta = 😩 😴 topic
+com sono = 😴 🥱 topic
+# cumprimentos
+bom dia = ☀️ 😊
+boa tarde = ☀️ 😊
+oi = 👋 😊
+olá = 👋 😊
+tchau = 👋 😊
+bom fim de semana = 😊 🎉
+bom final de semana = 😊 🎉
+até logo = 👋 😊
+até mais = 👋 😊
+até amanhã = 👋 😊
+até já = 👋 😊
+se cuida = 🤗 ❤️
+prazer em conhecer = 🤝 😊
+quanto tempo = 🤗 👋
+# obrigado
+obrigado = 🙏 😊
+obrigada = 🙏 😊
+muito obrigado = 🙏 ❤️
+muito obrigada = 🙏 ❤️
+obg = 🙏 😊
+brigado = 🙏 😊
+brigada = 🙏 😊
+valeu = 🙏 👍
+de nada = 😊 🤗
+sem problema = 👍 😊
+tranquilo = 👍 😊
+relaxa = 👍 😊
+# amor
+te amo = ❤️ 😘
+eu te amo = ❤️ 😘
+também te amo = ❤️ 😘
+amo você = ❤️ 😘
+te adoro = ❤️ 😘
+saudade = 🥺 ❤️
+saudades = 🥺 ❤️
+estou com saudades = 🥺 ❤️
+abraço = 🤗 ❤️
+um abraço = 🤗 ❤️
+abraços = 🤗 ❤️
+beijo = 😘 ❤️
+beijos = 😘 ❤️
+beijinhos = 😘 ❤️
+bjs = 😘 ❤️
+# desculpas, tristeza
+desculpa = 😔 🙏
+desculpe = 😔 🙏
+me desculpa = 😔 🙏
+sinto muito = 😔 🙏
+!que pena = 😢 😔
+que triste = 😢 😔
+# risos, surpresa
+kkk = 😂 🤣
+kkkk = 😂 🤣
+kkkkk = 🤣 😂
+rsrs = 😄 😂
+haha = 😂 😄
+hahaha = 😂 🤣
+que engraçado = 😂 🤣
+morri de rir = 🤣 😂
+!meu deus = 😮 😱
+nossa = 😮 😱
+sério = 😮 🤔
+não acredito = 😮 😱
+# parabéns
+mandou bem = 👏 🎉
+muito bem = 👏 🎉
+bom trabalho = 👏 👍
+!orgulho de você = 🥹 👏
+boa sorte = 🍀 🤞
+dedos cruzados = 🤞 🍀
+você consegue = 💪 🍀
+melhoras = 🤒 💐
+fique bem = 🤒 💐
+# a caminho
+a caminho = 🚗 🏃
+tô chegando = 🚗 🏃
+estou chegando = 🚗 🏃
+atrasado = ⏰ 🏃
+atrasada = ⏰ 🏃
+já volto = ⏳ 👋
+boa viagem = ✈️ 🙏
+acabei de chegar = 🛬 😊
+# comida
+com fome = 🍽️ 😋 topic
+que fome = 🍽️ 😋 topic
+fome = 🍽️ 😋 topic
+que delícia = 😋 🤤
+delícia = 😋 🤤
+gostoso = 😋 🤤
+bom apetite = 🍽️ 😋
+café = ☕ topic
+cafezinho = ☕ 😊
+sorvete = 🍦 😋
+chocolate = 🍫 😋
+pizza = 🍕 😋
+churrasco = 🍖 🔥
+açaí = 🫐 😋
+# tempo
+chuva = 🌧️ ☔ topic
+chovendo = 🌧️ ☔ topic
+está chovendo = 🌧️ ☔ topic
+tempestade = ⛈️ 🌩️ topic
+neve = ❄️ ☃️ topic
+que frio = 🥶 ❄️ topic
+muito frio = 🥶 ❄️ topic
+que calor = 🥵 ☀️ topic
+muito calor = 🥵 ☀️ topic
+sol = ☀️ 😎 topic
+# esporte
+academia = 💪 🏋️ topic
+treino = 💪 🏋️ topic
+treinar = 💪 🏋️ topic
+malhar = 💪 🏋️ topic
+correr = 🏃 👟
+# humor
+que ansiedade = 🤩 😬
+mal posso esperar = 🤩 🥳
+eba = 🎉 🥳
+oba = 🎉 🥳
+que tédio = 😑 🥱
+que raiva = 😤 😠
+que medo = 😨 😱
+que lindo = 😍 🥰
+que linda = 😍 🥰
+que fofo = 🥰 😍
+que fofa = 🥰 😍
+beleza = 👍 😊
+blz = 👍 😊
+ok = 👍 😊
+perfeito = 💯 👍
+bora = 🔥 💪
+vamos lá = 🔥 💪
+aff = 😩 🙄
