@@ -1,0 +1,23 @@
+<p><b>Your keyboard sees everything you write. Kaon keeps all of it on your phone.</b> It types whole words with one flick, turns your voice into text without the internet, translates offline and speaks 54 languages, while nothing runs in the background to drain your battery. No account, no cloud, no ads.</p>
+
+<p><b>Whole words in one flick.</b> Every key can carry the word you are most likely to type next. Flick up on the key and the whole word goes in. Swipe typing, with Kaon's own open-source engine, is there too.</p>
+
+<p><b>Talk and translate, with no internet.</b> Tap the mic and talk: your speech becomes text on your phone with the multilingual Whisper model, and your voice is never uploaded or saved. Translate what you write between the languages you pick, also on the phone. The speech model and each translation language are one-time files you choose to get.</p>
+
+<p><b>Your language, your script.</b> 65 layouts for 54 languages, each with its own dictionary and next-word suggestions. Type Hindi in English letters and get Devanagari; the same works for Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam and Punjabi. Vietnamese has Telex.</p>
+
+<p><b>Emoji that get the whole sentence.</b> "happy birthday" offers a cake and confetti; a full emoji panel with search, skin tones and kaomoji.</p>
+
+<p><b>Corrections that learn only for you.</b> Auto-correct reads where your finger actually landed and learns how you type, encrypted on the phone. See and delete everything it learned. Shortcuts, an optional private clipboard history, and a spell checker for your other apps.</p>
+
+<p><b>Make it yours.</b> 24 themes, your own layouts with a live preview, a split keyboard on foldables, a floating keyboard, and every setting one search away.</p>
+
+<p><b>Private by design.</b> No telemetry, no analytics, no crash reports, no account and no server. What you type and say never leaves the phone. Every file Kaon fetches is checked against a SHA-256 fingerprint built into the app.</p>
+
+<p><b>Zero battery in the background.</b> No services, scheduled jobs, alarms, boot receivers, wake locks or polling: when the keyboard is hidden, Kaon does nothing.</p>
+
+<p><b>You stay in control.</b> Every new feature has a switch, and turning it off brings back the previous behaviour exactly.</p>
+
+<p><b>The offline edition</b> has no internet permission at all: it imports the speech model, translation files and language packs from files you pick (from Kaon's GitHub releases) and checks each one against the same built-in fingerprints. Both editions keep the same settings and learned words.</p>
+
+<p>Free and open source, GPL-3.0. Android 8 and later.</p>

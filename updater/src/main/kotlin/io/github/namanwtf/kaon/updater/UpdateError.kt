@@ -61,6 +61,12 @@ enum class ErrorKind {
 
     /** Android's installer refused or failed ([UpdateError.detail] holds its short message). */
     INSTALL_FAILED,
+
+    /**
+     * The offline edition (no internet permission): a file this needs was not among the files the user picked, or could not be
+     * read ([UpdateError.detail] holds its name in the release). Never raised by the standard edition, which downloads.
+     */
+    NOT_IMPORTED,
 }
 
 data class UpdateError(val kind: ErrorKind, val detail: String? = null)

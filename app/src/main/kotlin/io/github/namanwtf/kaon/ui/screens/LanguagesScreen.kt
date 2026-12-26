@@ -103,6 +103,8 @@ fun LanguagesScreen(
         }
     }
     var confirmDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    // the offline edition: Android's file picker first, then the pack "downloads" from the files picked (see rememberFetch)
+    val fetch = rememberFetch()
     val languages = rememberLanguageLayouts()
     val names = remember(languages) { languages.toMap() }
     val known = remember(languages) { languages.map { it.first } }
@@ -249,7 +251,7 @@ fun LanguagesScreen(
                                 ready.notPublished -> R.string.ui_translate_check_again
                                 else -> R.string.ui_pack_download
                             }
-                            KaonTextButton(stringResource(label), { packs.download(pack.id, null) })
+                            KaonTextButton(if (label == R.string.ui_pack_download) stringResource(label) else fetchLabel(label), { fetch { packs.download(pack.id, null) } })
                         }
                         KaonTextButton(stringResource(R.string.ui_pack_delete), { confirmDelete = pack.id })
                     }
@@ -265,7 +267,7 @@ fun LanguagesScreen(
         } else {
             PackConfirmDialog(names[id] ?: id, pack, adding = true, onYes = {
                 confirmAdd = null
-                packs.download(pack.id, id)
+                fetch { packs.download(pack.id, id) }
             }, onNo = { confirmAdd = null })
         }
     }
@@ -276,7 +278,7 @@ fun LanguagesScreen(
         } else {
             PackConfirmDialog(packName(pack.id), pack, adding = false, onYes = {
                 confirmGet = null
-                packs.download(pack.id, null)
+                fetch { packs.download(pack.id, null) }
             }, onNo = { confirmGet = null })
         }
     }

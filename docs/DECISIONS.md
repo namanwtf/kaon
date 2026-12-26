@@ -243,3 +243,26 @@ dependency for what a few dozen lines of `javax.crypto` do. (2) SQLCipher: a nat
 (3) Encrypt each file with the Keystore key directly: a secure-hardware call per save, slow in StrongBox and costly in battery.
 (4) Use the field's autofill hints: Android gives them to the autofill service, not to the keyboard.
 
+
+## An offline edition without the internet permission: a build switch, one app (after 0.1.36)
+
+**Decision.** Every release also publishes `kaon-offline-<version>-<abi>.apk`, built with `-Pkaon.edition=offline`: no
+`INTERNET` and no `REQUEST_INSTALL_PACKAGES`, no update check, and every download replaced by an import of files the user
+picks, checked against the same pins ([UPDATES.md](UPDATES.md#the-offline-edition)). It is the same package, signed with the
+same key, with the same versionCode as the standard edition.
+
+*Why.* Some people want a keyboard that cannot go online at all, and F-Droid does not take apps that update themselves. The
+standard edition's network use was already only on a tap; the offline edition makes "never" something Android enforces.
+
+*Why a Gradle property and not a product flavour.* A flavour renames every task and output (`assembleStandardRelease`,
+`testStandardDebugUnitTest`, new APK folders), so CI, the release workflow, the docs and every developer command would change
+for the standard edition. The property adds two source folders and two overlays only when it is set; without it the build is
+the one of 0.1.36.
+
+*Why the same package and key.* Settings, learned words and imported files stay when switching editions, in both directions,
+with one install. Two packages could be installed side by side but would split the user's data. The cost: no one can have
+both at once, and an F-Droid build (signed by F-Droid) cannot replace a GitHub one without a reinstall unless F-Droid ships the
+reproducible, developer-signed APK.
+
+*Why imports are matched by SHA-256.* Browsers and file managers rename downloads ("file (1).bin"); the pin is what the app
+trusts anyway. Matching by pin, the same size first, keeps one rule for both editions and never reads a file that is too big.

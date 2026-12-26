@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The offline edition (-Pkaon.edition=offline, docs/UPDATES.md "The offline edition"): merged over app/src/main/AndroidManifest.xml.
+     It removes the two permissions of the standard edition's user-tapped update check and downloads, so the finished APK has no
+     INTERNET permission at all: Android itself then refuses every connection the app could try. Voice typing's model, translation
+     and the language and prediction packs are imported from files the user picks with Android's file picker, which needs no
+     permission. tools/privacy_check.py with offline mode checks the finished APK. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+</manifest>

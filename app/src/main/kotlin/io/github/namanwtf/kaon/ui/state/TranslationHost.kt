@@ -44,6 +44,8 @@ data class TranslationLanguage(
     val files: Int = 6,
     val modelsOnPhone: Boolean = false,
     val modelsBytes: Long = 0L,
+    /** Its model files as assets of Kaon's release: what the offline edition says to fetch and import. */
+    val releaseFiles: List<ReleaseFile> = emptyList(),
 )
 
 /**

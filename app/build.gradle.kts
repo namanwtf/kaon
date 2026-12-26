@@ -34,6 +34,19 @@ val languagePackFiles: List<String> = file("src/main/assets/langpacks.tsv").read
     .map { it.split('\t').last().substringAfterLast('/') }
     .distinct().sorted()
 
+// -Pkaon.edition=offline builds the offline edition (docs/UPDATES.md, "The offline edition"): the same app, package name and
+// signing key, without the INTERNET and REQUEST_INSTALL_PACKAGES permissions (app/src/offline/AndroidManifest.xml removes them),
+// without the update check, and with every download (voice typing's model, translation, language and prediction packs)
+// imported from a file the user picks instead, checked against the same pins. Its sources are app/src/offline; the standard
+// edition's (unset, or -Pkaon.edition=standard) are app/src/standard. The same task names build either, so nothing else changes
+// for the standard edition. Anything else is an error, like kaon.qaSwipeDefault below.
+val offlineEdition: Boolean = when (val v = project.findProperty("kaon.edition")?.toString()) {
+    null, "standard" -> false
+    "offline" -> true
+    else -> throw GradleException("-Pkaon.edition must be exactly 'standard' or 'offline', not '$v'")
+}
+val editionDir = if (offlineEdition) "offline" else "standard"
+
 // -Pkaon.qaSwipeDefault=true|false: whether the qa build type has swipe typing on by default (see the qa build type below). Anything
 // else is an error: the value goes straight into the generated BuildConfig, where a typo would not fail the build but would
 // silently build with another default (or not compile at all).
@@ -144,6 +157,14 @@ val translateDeviceFiles = tasks.register<TranslateDeviceFilesTask>("translateFi
 }
 
 androidComponents {
+    // the offline edition's manifest (it removes the network permissions) and its words (strings that say "import" where the
+    // standard edition says "download"), over the main ones in every build type
+    if (offlineEdition) {
+        onVariants { variant ->
+            variant.sources.manifests.addStaticManifestFile("src/offline/AndroidManifest.xml")
+            variant.sources.res?.addStaticSourceDirectory("src/offline/res")
+        }
+    }
     // the QA build type is built and installed, not unit tested (the debug and release variants already are)
     beforeVariants(selector().withBuildType("qa")) { variant ->
         (variant as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = false
@@ -160,6 +181,12 @@ androidComponents {
 
 android {
     namespace = "io.github.namanwtf.kaon"
+    // No "dependency metadata" block in the APK's signature (docs/UPDATES.md, "F-Droid"): it is a blob encrypted with a key of
+    // Google Play's, which F-Droid's scanner refuses and nobody else can read. The APK's contents and behaviour are the same.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
     compileSdk = 37
     // voice typing's native library comes from :voiceengine; the NDK is named so that packaging can strip its debug symbols
     ndkVersion = "28.0.13004108"
@@ -242,6 +269,10 @@ android {
     }
 
     sourceSets {
+        // the edition's own classes: Edition (OFFLINE) and the downloads' transport (see offlineEdition above)
+        getByName("main") {
+            kotlin.directories.add("src/$editionDir/kotlin")
+        }
         // the test screen the emulator can type into (a bare EditText); a debug-only source set otherwise
         getByName("qa") {
             kotlin.directories.add("src/debug/kotlin")

@@ -350,10 +350,111 @@ sources: the activity's class references the settings app, and with it the Updat
 
 ## Turning it off
 
-There is no setting that removes the permission. If you do not want the keyboard to have it: do not tap Check for updates
-(it never runs on its own unless you switch on the option), do not allow "Install unknown apps" for Kaon, or install
-updates by hand or with a store app (Obtainium, for example) as before. A phone or ROM that lets you revoke the network
-permission of an app can do so; the keyboard works without it.
+There is no setting that removes the permission: for a Kaon without it, install **the offline edition** (below). In the
+standard edition, if you do not want the keyboard to use it: do not tap Check for updates (it never runs on its own unless you
+switch on the option), do not allow "Install unknown apps" for Kaon, or install updates by hand or with a store app
+(Obtainium, for example) as before. A phone or ROM that lets you revoke the network permission of an app can do so; the
+keyboard works without it.
+
+## The offline edition
+
+Every release also has `kaon-offline-<version>-<abi>.apk`: the same keyboard, built from the same commit with
+`-Pkaon.edition=offline`, **without the `INTERNET` and `REQUEST_INSTALL_PACKAGES` permissions**. Android itself then refuses
+any connection the app could try. Everything works as in the standard edition, except three things:
+
+* **No update check.** Settings, Updates says which version you have, where new ones are, and lists what was imported (with
+  Delete). It has no button and no switch, and checks nothing. Update by hand or with Obtainium (APK filter `^kaon-offline-`).
+* **Imports instead of downloads.** Where the standard edition offers *Download* (the speech model for voice typing, a
+  translation language and the translation engine, a language pack, a "Better suggestions" pack), the offline edition offers
+  **Import files**. Its confirmation names every file to get and the GitHub release it is in (for example `voice-models-1`:
+  `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin`). Get them on any device from
+  [the releases page](https://github.com/namanwtf/kaon/releases), put them on the phone, tap Import files and pick them. Picking
+  several at once, or a few at a time, both work.
+* **No add-on install.** Settings, Voice typing does not download the old Kaon Voice add-on; voice typing is built in.
+
+**How an import is checked.** The file picker is Android's own (the Storage Access Framework, `ACTION_OPEN_DOCUMENT`): no
+permission, and Kaon can read only the files you pick, only while it runs. A file is chosen by its **SHA-256, not its name**:
+for each file it needs, Kaon hashes the picked files of exactly the pinned size first (the catalogs know every size), and
+reads no file larger than the pin allows. The match is then read through the very same code as a download
+(`updater/.../ModelDownloader.kt`): copied into Kaon's private storage, checked against the same pin again, unpacked if it is a
+`.gz`, and recorded with its pin. So the pins, the checks and the files on the phone are exactly those of the standard
+edition, and a renamed file still works while a file with the right name and other bytes is refused. A file that was not
+picked is named on screen ("Still needed: ..."), and nothing half-imported is used. The list of picked files (at most 64) is
+kept in memory only, never on storage, and is gone when Android ends the app.
+
+**Same package, same key, same version.** The two editions are one app (`io.github.namanwtf.kaon`, the one release
+certificate, the same versionCode), so either installs over the other, both ways, and keeps your settings, learned words and
+everything downloaded or imported. Two packages would have let both be installed side by side, but would split your learned
+words and settings in two, and moving between them would mean exporting and importing; one app keeps the switch to a single
+install. The standard edition's updater only ever picks `kaon-<version>-<abi>.apk`, so it never moves you to the offline
+edition, and the offline edition cannot move you back. (F-Droid signs with its own key: see "F-Droid" below.)
+
+**How it is built and held in place.** `-Pkaon.edition=offline` on any Gradle command (unset, or `standard`, is the standard
+edition; any other value fails the build). It adds:
+
+* `app/src/offline/AndroidManifest.xml`: removes both network permissions (`tools:node="remove"`);
+* `app/src/offline/kotlin`: `Edition.OFFLINE = true`, and the `Transport` that serves the downloads from the picked files
+  (`updater/.../PickedFiles.kt`) and refuses the update check. The standard edition's `app/src/standard/kotlin` returns the
+  same connection as before, so its behaviour does not change at all;
+* `app/src/offline/res`: its own words, and the standard ones that would say "download", replaced. Each keeps the arguments
+  of the string it replaces (`OfflineEditionTest`, which CI's `offline` job also runs in this edition).
+
+The shared screens ask `Edition.OFFLINE`, a constant, so R8 removes the other edition's branches: the standard edition's APK
+carries none of the import code, and none of the offline edition's own words, which live in `app/src/offline/res` and are
+reached through `OfflineWords` (the standard edition's `OfflineWords` is never read). Nothing in the offline edition refers to
+the updater's connection class (`UrlConnectionClient`), so R8 removes it from its release APK. `tools/privacy_check.py --offline` reads every finished offline APK and fails on either permission, on any
+network class anywhere (the updater package included), and on the connection class being there. CI's `offline` job builds the
+offline release APKs, runs that check and holds them to the same size limits as the standard edition; release.yml builds,
+signs, verifies and checks them the same way and lists them in `SHA256SUMS.txt`.
+
+**Not verified:** the picker and the import were tested with fakes in unit tests and on no real phone. Some file managers
+offer files they cannot open, or report no size; the import then hashes them too, or says the file is still needed.
+
+## Reproducible builds
+
+The same commit should give the same APK bytes on any machine, so that anyone (F-Droid included) can check that a published
+APK was built from these sources. CI's `reproducible` job builds the release APKs twice from clean, in two checkouts in
+different folders and without Gradle's build cache, and `tools/ci/compare_apks.py` compares them: it names every entry that
+differs (contents, compression, dates, order, and a native library's build id). What keeps the bytes the same:
+
+* the voice engine (`voiceengine/src/main/cpp/CMakeLists.txt`) maps the checkout, its build folder and the NDK to fixed names
+  (`-ffile-prefix-map`), as the translation engine does: otherwise the folder the build ran in would be written into the
+  library's debug information, and with it into its build id, which survives stripping;
+* the APK carries no "dependency metadata" signing block (`dependenciesInfo`), a blob encrypted for Google Play;
+* AGP writes zip entries with fixed dates, R8 and D8 are deterministic, and the dependencies are pinned by version.
+
+The check compares unsigned APKs, since CI has no release key; a signature only adds the signing block.
+
+## F-Droid
+
+The store texts and pictures are in `fastlane/metadata/android/en-US/` (title, short and full description, the icon,
+screenshots made from the README's real emulator screenshots by `tools/fastlane/make_screenshots.py`, and
+`changelogs/<versionCode>.txt`). CI checks them (`tools/fastlane/check_metadata.py`); a missing changelog for the current
+versionCode is a warning, to be written at release time with CHANGELOG.md.
+
+What a build recipe in fdroiddata needs (adding it is the owner's step):
+
+* the **offline edition**: `gradleprops: [kaon.edition=offline]`. F-Droid does not accept an app that updates itself, and the
+  offline edition has no updater and no network permission at all;
+* `subdir: app`, `gradle: [yes]`, `ndk: 28.0.13004108`, and only the `third_party/whisper.cpp` submodule
+  (`tools/voice/checkout_whisper.sh`, or `submodules: true`); the translation engine's submodules are not needed to build the
+  app;
+* one APK per versionCode: the universal APK (`app-universal-release-unsigned.apk` with `-Pkaon.splitAbis=true`, or the
+  single APK of a build without it), since the split APKs share one versionCode.
+
+What cannot work there, or needs F-Droid's reviewers to decide:
+
+* **Signing.** F-Droid signs with its own key, so an F-Droid install cannot be updated by a GitHub APK (or the other way
+  round) without uninstalling first, which deletes learned words unless they were exported. With reproducible builds F-Droid
+  can instead ship the APK signed with Kaon's key (`Binaries:` and `AllowedAPKSigningKeys:` in the recipe), so both sources
+  are the same app; for that its build must give exactly the bytes of `kaon-offline-<version>-universal.apk`.
+* **The translation engine is native code built by Kaon's CI, not by F-Droid** (`libkaontranslate-<abi>.so`, release
+  `translate-engine-1`, rebuilt and compared by CI's `engine` job). The offline edition only imports it from a file the user
+  picks, but F-Droid may still want an anti-feature, or translation left out of its build.
+* **The language, prediction and speech data** are files from Kaon's releases (open data, pinned); they are imported, not
+  bundled, as in every edition.
+* **ONNX Runtime** (swipe typing) comes from Maven Central as a prebuilt library (MIT licence), like every other dependency;
+  F-Droid's reviewers may ask for it to be built from source.
 
 ## Not verified
 

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The offline edition's words (-Pkaon.edition=offline, docs/UPDATES.md "The offline edition"), over the standard edition's
+     strings of the same name in app/src/main/res: where the standard edition downloads on a tap, this one imports files the user
+     picks, and it never goes online. Each string keeps the arguments of the one it replaces. Every promise here must stay true:
+     Kaon reads only the files picked, keeps a file only if its SHA-256 is the pin built into the app, and has no internet
+     permission. -->
+<resources>
+    <!-- progress -->
+    <string name="ui_download_progress_file">%1$s: importing %2$s, %3$s of %4$s</string>
+    <string name="ui_download_progress">%1$s: importing, %2$s of %3$s</string>
+
+    <!-- language packs -->
+    <string name="ui_pack_add_part">%1$s: %2$s, %3$s to import (%4$s on this phone)</string>
+    <string name="ui_pack_add_body">Each file is checked against the SHA-256 in the app and copied into Kaon\'s private storage. The layout is added once every file it needs is imported; otherwise nothing is added.</string>
+    <string name="ui_pack_add_yes">Import files and add</string>
+    <string name="ui_pack_get_title">Import %1$s?</string>
+    <string name="ui_pack_get_yes">Import files</string>
+    <string name="ui_pack_needs_download">Import: %1$s</string>
+    <string name="ui_pack_missing_in_use">Not imported: this layout types without suggestions. %1$s</string>
+    <string name="ui_pack_failed">%1$s: the import stopped, nothing was added. %2$s</string>
+    <string name="ui_pack_download">Import</string>
+    <string name="ui_pack_update">New for this language: %1$s, %2$s to import</string>
+    <string name="ui_pack_update_failed">New for this language: %1$s; the import stopped. %2$s</string>
+    <string name="ui_pack_section">Imported languages</string>
+    <string name="ui_pack_delete_body">Frees %1$s. Its layouts stay, and type without suggestions until you import it again.</string>
+    <string name="pack_notice_script">%1$s needs a %2$s file to write in its script</string>
+    <string name="pack_notice_words">%1$s needs a %2$s file for its suggestions</string>
+    <string name="pack_notice_download">Import</string>
+    <string name="ui_next_word_pack_languages">Next-word suggestions in imported languages</string>
+    <string name="ui_next_word_pack_languages_summary">Uses the next-word tables of the language packs (Bengali, Vietnamese, Welsh and the other languages you import) to suggest the next word and rank suggestions. When off, those languages suggest as in 0.1.33, without them.</string>
+
+    <!-- what was imported (Settings, Updates) -->
+    <string name="ui_downloads_title">What\'s imported</string>
+    <string name="ui_downloads_intro">Everything Kaon imported from files you picked, with the room it takes and the Kaon release it belongs to. Each file was checked against the SHA-256 in the app.</string>
+    <string name="ui_downloads_none">Nothing yet. This edition imports only the files you pick.</string>
+    <string name="ui_downloads_from_packs">Release %1$s of github.com/namanwtf/kaon (built by Kaon from open word lists and Unicode CLDR)</string>
+    <string name="ui_downloads_from_models">Release %1$s of github.com/namanwtf/kaon (Mozilla\'s translation models)</string>
+    <string name="ui_downloads_from_engine">Release %1$s of github.com/namanwtf/kaon (built by Kaon from Mozilla\'s Bergamot sources)</string>
+    <string name="ui_downloads_from_prediction">Release %1$s of github.com/namanwtf/kaon (built by Kaon from its dictionaries and Mozilla Common Voice sentences; Portuguese also Universal Dependencies treebanks)</string>
+    <string name="ui_downloads_from_speech">Release %1$s of github.com/namanwtf/kaon (whisper.cpp\'s models)</string>
+    <string name="ui_downloads_delete_body">Frees %1$s. It can be imported again at any time.</string>
+
+    <!-- Better suggestions -->
+    <string name="ui_predict_intro">An optional file per language: a larger next-word model, built by Kaon from openly licensed sentences, that suggests the next word and completes words better. Imported only when you tap Import; without it Kaon suggests exactly as before.</string>
+    <string name="ui_predict_none">An optional file per language that suggests the next word better. None is offered yet for the languages you type in.</string>
+    <string name="ui_predict_offer">%1$s: %2$s to import (%3$s on this phone)</string>
+    <string name="ui_predict_failed">%1$s: the import stopped, nothing was kept. %2$s</string>
+    <string name="ui_predict_get_title">Import better suggestions for %1$s?</string>
+    <string name="ui_predict_get_body">%1$s to import (%2$s on this phone). The file is checked against the SHA-256 in the app and copied into Kaon\'s private storage.</string>
+    <string name="ui_predict_delete_body">Frees %1$s. Kaon then suggests as it does without the file.</string>
+
+    <!-- translation -->
+    <string name="translate_bar_missing">This language is no longer on the phone. Import it again in Settings, Translation.</string>
+    <string name="ui_nav_translate_summary">Off until you import a language</string>
+    <string name="ui_translate_intro">Translate what you type into another language, on this phone. Import a language below and a Translate button joins the keyboard\'s toolbar. Your text is never sent anywhere; nothing is learned from translations.</string>
+    <string name="ui_translate_language_missing">%1$s: %2$d MB to import, %3$d MB on the phone</string>
+    <string name="ui_translate_download">Import</string>
+    <string name="ui_translate_busy">Another language is being imported.</string>
+    <string name="ui_translate_confirm_title">Import %1$s?</string>
+    <string name="ui_translate_part_models">%1$s ↔ English translation: %2$d files (models, vocabularies, word lists), %3$s (Mozilla\'s translation models)</string>
+    <string name="ui_translate_part_engine">Translation engine (%1$s), %2$s (built by Kaon from Mozilla\'s Bergamot sources)</string>
+    <string name="ui_translate_confirm_total">In all %1$s to import, %2$s on this phone, in Kaon\'s private storage. Each file is checked against the SHA-256 in the app.</string>
+    <string name="ui_translate_confirm_yes">Import files</string>
+    <string name="ui_translate_language_needs_engine">%1$s ↔ English: on this phone (%2$s), but it needs the translation engine (%3$s to import) to translate.</string>
+    <string name="ui_translate_download_engine">Import engine</string>
+    <string name="ui_translate_engine_delete_body">Frees %1$s. Your languages stay on the phone, but nothing translates until the engine is imported again (Import on a language).</string>
+    <string name="ui_translate_delete_body_last">Frees %1$s, and %2$s of the translation engine, which only translation uses. Translating stops until you import a language again.</string>
+    <string name="ui_translate_delete_body">Frees %1$d MB. Translating with it stops until you import it again.</string>
+    <string name="ui_translate_failed">%1$s: the import stopped. %2$s</string>
+
+    <!-- voice typing -->
+    <string name="voice_problem_model_damaged">The speech model could not be loaded. Import it again.</string>
+    <string name="ui_vsetup_model_title">Import the speech model?</string>
+    <string name="ui_vsetup_model_body">Voice typing needs a speech model of about %1$d MB, two files.</string>
+    <string name="ui_vsetup_model_damaged">The speech model on this phone could not be loaded. Import it again to fix it.</string>
+    <string name="ui_vsetup_download">Import files</string>
+    <string name="ui_vsetup_downloading">Importing the speech model… %1$d%%</string>
+    <string name="ui_vsetup_downloading_unknown">Importing the speech model…</string>
+    <string name="ui_vsetup_err_checksum">A picked file did not match the speech model this version of Kaon expects, so it was not used. Pick the files of the release named above.</string>
+    <string name="ui_vsetup_err_unpinned">This build of Kaon has no checksum for the speech model, so it will not import it.</string>
+    <string name="ui_voice_privacy_builtin_body">Kaon uses the microphone only after you tap the mic key, and stops when you tap again, switch fields, close the keyboard or turn the screen off. Speech is turned into text on this phone and never sent anywhere; no recording is kept. The speech model is imported once, from files you pick.</string>
+    <string name="ui_voice_model_missing">The speech model is not on this phone. Voice typing needs it once: about %1$d MB in two files, checked and kept on this phone.</string>
+    <string name="ui_voice_model_download">Import speech model</string>
+    <string name="ui_voice_model_remove_confirm">Voice typing stops working until you import the model again (about %1$d MB).</string>
+    <string name="ui_voice_addon_fallback">The built-in voice typing needs the speech model above. Until you import it, the mic key can use the Kaon Voice add-on you have installed instead.</string>
+    <string name="ui_voice_use_addon_summary">Until the speech model is imported, the mic key dictates with the Kaon Voice add-on. Importing the model turns this off.</string>
+    <string name="ui_nav_voice_builtin_addon">Using Kaon Voice for now. Import the speech model to switch</string>
+    <string name="ui_nav_voice_builtin_setup">Import the speech model to start</string>
+    <string name="ui_voice_download_page">Open the release page</string>
+    <string name="ui_voice_privacy_body">The keyboard has no microphone access. The add-on holds the only microphone permission, has no internet access at all, and listens only while you are dictating. This edition of Kaon has no internet permission either. Your speech is turned into text on your phone and never leaves it.</string>
+
+    <!-- privacy -->
+    <string name="ui_bg_headline">This is the offline edition: Kaon has no internet permission and never connects to anything. It has no background jobs: it runs when you type and when you use its settings.</string>
+    <string name="ui_bg_c_voice_setup_what">A small screen that the keyboard opens when you tap the mic key before voice typing is set up: it asks for the microphone and offers to import the speech model. Only Kaon can open it, and it runs only while it is open.</string>
+    <string name="ui_bg_c_translate_what">A service of Kaon\'s own, in a process of its own, that no other app can start (not exported). Only the keyboard starts it, and only when you tap Translate on its translation bar, which shows only once you imported a language in Settings, Translation. It translates the text it is handed on this phone with the imported models and hands it back; it keeps, learns, logs and sends nothing of it. A minute after the last translation the keyboard lets it go, and it frees its memory and ends.</string>
+    <string name="ui_bg_voice_connect">If you installed the older Kaon Voice add-on, the keyboard uses it only when you choose Use Kaon Voice for now (until the speech model is imported) or after the built-in voice typing stopped working on this phone, and only if the add-on is signed with the same key. The add-on has no internet permission; while you dictate it sends the keyboard only text.</string>
+    <string name="ui_priv_point_network">This edition of Kaon has no internet permission, so Android refuses any connection it could try: no update check, nothing fetched, nothing sent. Files it needs are imported from files you pick.</string>
+    <string name="ui_ob_enable_body">Open your phone\'s keyboard settings and switch Kaon on. Android shows a standard warning for every keyboard. This edition of Kaon has no internet permission at all.</string>
+</resources>

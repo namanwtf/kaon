@@ -19,7 +19,6 @@ import io.github.namanwtf.kaon.updater.UpdateException
 import io.github.namanwtf.kaon.updater.UpdateOffer
 import io.github.namanwtf.kaon.updater.UpdateState
 import io.github.namanwtf.kaon.updater.UpdateTarget
-import io.github.namanwtf.kaon.updater.UrlConnectionClient
 import java.io.File
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -311,7 +310,7 @@ class UpdateController(
             return UpdateController(
                 uiPrefs = UiPrefs.from(app),
                 engineFactory = {
-                    PackageFacts.installedApp(app)?.let { UpdateEngine(Fetcher(UrlConnectionClient()), it, PackageFacts.inspector(app), workDir) }
+                    PackageFacts.installedApp(app)?.let { UpdateEngine(Fetcher(Transport.forUpdates()), it, PackageFacts.inspector(app), workDir) }
                 },
                 installer = SessionInstallerGateway(app),
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-updater").apply { isDaemon = true } },
@@ -326,7 +325,7 @@ class UpdateController(
             return UpdateController(
                 uiPrefs = null, // "check when settings open" is the keyboard's switch; the add-on has none
                 engineFactory = {
-                    PackageFacts.addonContext(app)?.let { UpdateEngine(Fetcher(UrlConnectionClient()), it, PackageFacts.inspector(app), workDir) }
+                    PackageFacts.addonContext(app)?.let { UpdateEngine(Fetcher(Transport.forUpdates()), it, PackageFacts.inspector(app), workDir) }
                 },
                 installer = SessionInstallerGateway(app, UpdateTarget.VOICE),
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-updater-addon").apply { isDaemon = true } },

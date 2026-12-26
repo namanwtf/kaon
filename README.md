@@ -325,7 +325,8 @@ Nothing is checked on its own unless you switch on *Check when Kaon settings ope
 
 ## Permissions
 
-Kaon asks for four permissions and nothing else: no contacts, location, camera, storage or notifications.
+Kaon asks for four permissions and nothing else: no contacts, location, camera, storage or notifications. The offline edition
+asks for two: `RECORD_AUDIO` and `VIBRATE`.
 
 | Permission | Why | When it is used |
 |---|---|---|
@@ -489,6 +490,12 @@ Every release, with what changed and what is still unverified: [CHANGELOG.md](CH
 Or add this repository to [Obtainium](https://obtainium.imranr.dev/) with the APK filter `^kaon-[0-9]`. Each release also has
 `SHA256SUMS.txt` and the older voice add-on, `kaon-voice-<version>-<abi>.apk`, which only people who already use it need:
 voice typing is built into the keyboard now.
+
+**Want no internet permission at all?** Take `kaon-offline-<version>-<abi>.apk` instead (Obtainium filter `^kaon-offline-`).
+It is the same keyboard without the `INTERNET` permission: no update check and no downloads. The speech model, translation
+languages and language packs are imported from files you pick (the app names each file and its release), checked against the
+same fingerprints. It is the same app with the same signing key, so either edition installs over the other and keeps your
+settings and learned words ([docs/UPDATES.md](docs/UPDATES.md#the-offline-edition)).
 
 **Check the signature.** Every release is signed with the same key. The certificate's SHA-256 is
 

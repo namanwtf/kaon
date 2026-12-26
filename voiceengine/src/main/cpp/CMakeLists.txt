@@ -11,6 +11,17 @@ if(NOT EXISTS "${WHISPER_DIR}/CMakeLists.txt")
     message(FATAL_ERROR "whisper.cpp is missing. Run: git submodule update --init --depth 1 third_party/whisper.cpp")
 endif()
 
+# No path of the build machine in the library (a reproducible build, docs/UPDATES.md "Reproducible builds"): the file names the
+# compiler records (ggml's assertions name their source file; the debug information, which the linker's build id hashes before
+# Gradle strips it, names every source, the build folder and the NDK's headers) are written relative to the checkout, so the
+# same sources give the same bytes in any folder on any machine (F-Droid builds elsewhere than GitHub's runners). Set before
+# the subprojects are added, as translateengine/src/main/cpp/CMakeLists.txt does.
+get_filename_component(KAON_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../.." ABSOLUTE)
+add_compile_options("-ffile-prefix-map=${KAON_ROOT}/=./" "-ffile-prefix-map=${CMAKE_BINARY_DIR}/=./build/")
+if(ANDROID_NDK)
+    add_compile_options("-ffile-prefix-map=${ANDROID_NDK}/=/android-ndk/")
+endif()
+
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)

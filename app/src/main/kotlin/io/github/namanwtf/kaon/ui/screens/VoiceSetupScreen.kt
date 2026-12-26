@@ -101,6 +101,9 @@ fun VoiceSetupScreen(
     onUseAddon: () -> Unit = {},
 ) {
     val step = voiceSetupStep(micGranted, micBlocked, model, redownload, engineOff)
+    // the offline edition picks the model's files first (see rememberFetch); the standard edition downloads at once
+    val fetch = rememberFetch()
+    val download = { fetch(onDownload) }
     val outside = remember { MutableInteractionSource() }
     // a tap beside the card is "Not now", except while a download runs (it would keep running unseen)
     Box(
@@ -152,7 +155,7 @@ fun VoiceSetupScreen(
                         if (addonOffered) UseAddon(onUseAddon)
                     }
                     VoiceSetupStep.DOWNLOAD -> {
-                        DownloadStep(model, redownload, onDownload, onCancelDownload, onDismissError, onClose)
+                        DownloadStep(model, redownload, download, onCancelDownload, onDismissError, onClose)
                         if (addonOffered && !model.busy) UseAddon(onUseAddon)
                     }
                     VoiceSetupStep.READY -> {
@@ -204,12 +207,12 @@ private fun DownloadStep(
             Body(speechErrorText(model), live)
             Buttons {
                 KaonTextButton(stringResource(R.string.ui_vsetup_close), { onDismissError(); onClose() })
-                KaonButton(stringResource(R.string.ui_upd_try_again), onDownload)
+                KaonButton(fetchLabel(R.string.ui_upd_try_again), onDownload)
             }
         }
         else -> {
             if (redownload) Body(stringResource(R.string.ui_vsetup_model_damaged))
-            Body(stringResource(R.string.ui_vsetup_model_body, VoiceModels.APPROX_MEGABYTES))
+            Body(stringResource(R.string.ui_vsetup_model_body, VoiceModels.APPROX_MEGABYTES) + whereToGet(speechFiles()))
             Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_cancel), onClose); KaonButton(stringResource(R.string.ui_vsetup_download), onDownload) }
         }
     }

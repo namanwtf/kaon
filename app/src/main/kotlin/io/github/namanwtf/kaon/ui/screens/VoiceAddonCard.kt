@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ui.components.Callout
 import io.github.namanwtf.kaon.ui.components.Glyph
@@ -59,6 +60,14 @@ internal fun VoiceAddonCards(
         AddonCard(stringResource(R.string.ui_voice_unavailable), Glyph.INFO, calm, live) {}
         return
     }
+    // the offline edition downloads nothing: the add-on comes from its APK on the release page, or not at all
+    val offline = Edition.OFFLINE
+    if (state == VoiceAddonState.NOT_INSTALLED && offline) {
+        AddonCard(stringResource(OfflineWords.addon), Glyph.MIC, primary, live) {
+            if (canOpenPage) KaonTextButton(stringResource(R.string.ui_voice_download_page), onOpenPage)
+        }
+        return
+    }
     if (state == VoiceAddonState.NOT_INSTALLED) {
         if (inFlight(flow)) {
             FlowCard(flow, install, installed = false, live = live, canOpenPage = canOpenPage, onOpenPage = onOpenPage)
@@ -80,7 +89,7 @@ internal fun VoiceAddonCards(
         }
         else -> AddonCard(stringResource(R.string.ui_voice_ready), Glyph.CHECK, if (ready) good else primary, live) {}
     }
-    if (state == VoiceAddonState.UNTRUSTED) return
+    if (state == VoiceAddonState.UNTRUSTED || offline) return
     when {
         inFlight(flow) -> FlowCard(flow, install, installed = true, live = live, canOpenPage = canOpenPage, onOpenPage = onOpenPage)
         flow is UpdateState.UpToDate ->

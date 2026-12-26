@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail if a Kaon APK could reach the network (beyond the keyboard's one allowed use), track the user, or run in the background.
 
-Usage: privacy_check.py [--aapt2 PATH] [--voice | --updater] [--debug] [--allow PERMISSION]... APK...
+Usage: privacy_check.py [--aapt2 PATH] [--voice | --updater | --offline] [--debug] [--allow PERMISSION]... APK...
 
 Checks, per APK:
   * the permission list contains only the permissions in ALLOWED_PERMISSIONS
@@ -11,6 +11,10 @@ Checks, per APK:
     code and the same hosts, for the add-on's file). They are accepted only for the keyboard, only when --updater is given, and then
     BOTH must be declared. Never for the Kaon Voice add-on itself (--voice, which cannot be combined with --updater: the add-on
     stays offline whatever the keyboard can download), and --allow cannot grant them;
+  * with --offline (the keyboard's offline edition, -Pkaon.edition=offline, docs/UPDATES.md "The offline edition"): neither INTERNET
+    nor REQUEST_INSTALL_PACKAGES may be declared, no class at all may reference a network class (not even in the updater
+    package), and the updater's connection class (UrlConnectionClient) must not be in the dex files: give it the minified release
+    build, where R8 removed what nothing refers to. It cannot be combined with --updater or --voice;
   * with --updater: usesCleartextTraffic is "false" and a network security config forbids cleartext traffic and trusts only
     system certificate authorities;
   * network classes (java.net connections and sockets, javax.net, okhttp, android.net connectivity, WebView, DownloadManager,
@@ -162,10 +166,12 @@ def permissions(aapt2, apk):
     return perms
 
 
-def permission_problems(perms, voice=False, extra=(), updater=False):
+def permission_problems(perms, voice=False, extra=(), updater=False, offline=False):
     """Returns a list of problem strings for a set of declared permissions."""
     if voice and updater:
         return ["--voice and --updater cannot be combined: the add-on never gets INTERNET"]
+    if offline and (voice or updater):
+        return ["--offline cannot be combined with --voice or --updater: the offline edition is the keyboard without INTERNET"]
     # RECORD_AUDIO, INTERNET and REQUEST_INSTALL_PACKAGES can only ever be granted by the policy or their own flag, never by
     # --allow; nor can anything that would run in the background.
     granted_extra = {p for p in set(extra) - NEVER_ALLOWED - VOICE_PERMISSIONS - UPDATER_PERMISSIONS - NEVER_IN_BACKGROUND
@@ -179,6 +185,9 @@ def permission_problems(perms, voice=False, extra=(), updater=False):
             problems.append(f"network permission is never allowed: {perm}")
         elif perm in NEVER_IN_BACKGROUND or perm.startswith(NEVER_IN_BACKGROUND_PREFIX):
             problems.append(f"background permission is never allowed (no recording, no work while hidden): {perm}")
+        elif perm in UPDATER_PERMISSIONS and offline:
+            problems.append(f"{perm} is declared, but the offline edition must have no network permission at all "
+                            "(app/src/offline/AndroidManifest.xml removes it)")
         elif perm in UPDATER_PERMISSIONS and not updater:
             problems.append(f"{perm} is only allowed in the keyboard, for its user-tapped update check (--updater); "
                             "the Kaon Voice add-on never gets it")
@@ -691,6 +700,7 @@ class DexScan:
         self.updater_urls = []      # (class, string) of every string constant with "://" in the updater package
         self.own_cleartext = []     # (class, string) of every http:// string constant in one of our classes
         self.own_clip_writes = []   # (class, method) of every call of ours that changes or watches the clipboard
+        self.descriptors = set()    # every class descriptor in the dex files
 
     def feed(self, lines):
         cls = None
@@ -699,6 +709,7 @@ class DexScan:
             if m:
                 cls = m.group(1)
                 self.classes += 1
+                self.descriptors.add(cls)
                 if cls.startswith(UPDATER_PREFIX):
                     self.updater_classes += 1
                 continue
@@ -768,9 +779,16 @@ def url_host(url):
     return (m.group(1), m.group(2).lower()) if m else (None, None)
 
 
-def dex_problems(scan, updater=False, voice=False):
+# The updater's one connection class: the offline edition refers to it nowhere, so its minified build must not contain it.
+UPDATER_CONNECTION_CLASS = UPDATER_PREFIX + "UrlConnectionClient;"
+
+
+def dex_problems(scan, updater=False, voice=False, offline=False):
     """Problems found by [scan]: network classes outside the updater package, the keyboard reaching the updater, URLs."""
     problems = []
+    if offline and UPDATER_CONNECTION_CLASS in scan.descriptors:
+        problems.append("the offline edition contains the updater's connection class (io.github.namanwtf.kaon.updater.UrlConnectionClient): "
+                        "something refers to it, or this is not the minified release build")
     allowed = (UPDATER_PREFIX,) if updater else ()
     for cls, types in sorted(scan.network_refs.items()):
         if cls.startswith(allowed) if allowed else False:
@@ -818,6 +836,9 @@ def main():
     ap.add_argument("--updater", action="store_true",
                     help="this is the keyboard WITH its update check: INTERNET and REQUEST_INSTALL_PACKAGES are allowed and required, "
                          "with the network checks (cleartext off, network classes only in the updater package)")
+    ap.add_argument("--offline", action="store_true",
+                    help="this is the keyboard's offline edition (minified): no INTERNET, no REQUEST_INSTALL_PACKAGES, no network class "
+                         "anywhere and no updater connection class")
     ap.add_argument("--debug", action="store_true", help="this is the debug keyboard: its test and tooling activities are expected")
     ap.add_argument("--allow", action="append", default=[], help="extra permission to allow (never INTERNET or RECORD_AUDIO)")
     ap.add_argument("--native", action="append", default=[],
@@ -826,6 +847,8 @@ def main():
     args = ap.parse_args()
     if args.voice and args.updater:
         ap.error("--voice and --updater cannot be combined")
+    if args.offline and (args.voice or args.updater):
+        ap.error("--offline cannot be combined with --voice or --updater")
     if not args.apks and not args.native:
         ap.error("nothing to check: give APKs or --native libraries")
     failed = False
@@ -842,7 +865,7 @@ def main():
         sys.exit(1 if failed else 0)
     aapt2 = find_aapt2(args.aapt2)
     for apk in args.apks:
-        problems = permission_problems(permissions(aapt2, apk), voice=args.voice, extra=args.allow, updater=args.updater)
+        problems = permission_problems(permissions(aapt2, apk), voice=args.voice, extra=args.allow, updater=args.updater, offline=args.offline)
         manifest = manifest_text(aapt2, apk)
         components = parse_components(manifest)
         app_attrs, initializers = parse_application(manifest)
@@ -864,7 +887,7 @@ def main():
                     for marker in TRACKER_MARKERS:
                         if marker in data:
                             problems.append(f"tracker/analytics class prefix {marker.decode()} in {name}")
-        problems += dex_problems(scan_dex(find_dexdump(aapt2), apk), updater=args.updater, voice=args.voice)
+        problems += dex_problems(scan_dex(find_dexdump(aapt2), apk), updater=args.updater, voice=args.voice, offline=args.offline)
         problems += native_problems(apk)
         if problems:
             failed = True

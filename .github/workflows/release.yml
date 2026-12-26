@@ -3,7 +3,8 @@ name: Release
 # On every push to main: build the minified release APKs (one per ABI + universal) of the keyboard (:app) and
 # of the optional Kaon Voice add-on (:voice), sign them with the same repository release key, verify the
 # signatures against the expected certificate, and - if the version in app/build.gradle.kts has no GitHub
-# Release yet - publish them (kaon-<version>-<abi>.apk and kaon-voice-<voice version>-<abi>.apk). A versionName
+# Release yet - publish them (kaon-<version>-<abi>.apk, the offline edition's kaon-offline-<version>-<abi>.apk, built with
+# -Pkaon.edition=offline, and kaon-voice-<voice version>-<abi>.apk; SHA256SUMS.txt lists them all). A versionName
 # ending in "-dev" is built, signed and verified (the build is uploaded as a workflow artifact) but never
 # published; the keyboard and the add-on are judged separately, so a "-dev" add-on is simply left out of a
 # keyboard release. The add-on bundles the speech model: the build refuses models whose SHA-256 is not pinned in
@@ -140,6 +141,13 @@ jobs:
           set -euo pipefail
           export KAON_RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/kaon-release.p12"
           tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true :app:assembleRelease :voice:assembleRelease
+          # The offline edition (docs/UPDATES.md, "The offline edition"): the same keyboard, package and key, without the internet
+          # permission. Built after the standard edition, whose APKs are set aside first so that each is exactly its own build.
+          mkdir -p "$RUNNER_TEMP/apks"
+          rm -rf "$RUNNER_TEMP/apks/app" "$RUNNER_TEMP/apks/app-offline"
+          cp -r app/build/outputs/apk/release "$RUNNER_TEMP/apks/app"
+          tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true -Pkaon.edition=offline :app:assembleRelease
+          cp -r app/build/outputs/apk/release "$RUNNER_TEMP/apks/app-offline"
 
       - name: Remove the keystore
         if: always()
@@ -158,13 +166,13 @@ jobs:
           shopt -s nullglob
           want="$(tr -d ':' <<< "$EXPECTED_CERT_SHA256" | tr 'A-F' 'a-f')"
 
-          # verify_module <gradle module> <asset name prefix> <version> <expected package>
-          # Both APK families must be signed with the one release certificate: the add-on only serves a keyboard
-          # signed with the same certificate as itself.
+          # verify_module <folder of release APKs> <asset name prefix> <version> <expected package>
+          # Every APK family must be signed with the one release certificate: the add-on only serves a keyboard
+          # signed with the same certificate as itself, and the two editions of the keyboard install over each other.
           verify_module() {
             local module="$1" asset="$2" version="$3" expected="$4"
-            local apks=("$module"/build/outputs/apk/release/*.apk)
-            [ "${#apks[@]}" -gt 0 ] || { echo "::error::no release APKs were built for $module"; exit 1; }
+            local apks=("$module"/*.apk)
+            [ "${#apks[@]}" -gt 0 ] || { echo "::error::no release APKs were built in $module"; exit 1; }
             local f cert package abi
             for f in "${apks[@]}"; do
               case "$f" in *-unsigned.apk) echo "::error::$f is not signed"; exit 1 ;; esac
@@ -181,8 +189,9 @@ jobs:
               cp "$f" "$out/$asset-$version-$abi.apk"
             done
           }
-          verify_module app kaon "$VERSION" "$APPLICATION_ID"
-          verify_module voice kaon-voice "$VOICE_VERSION" "$VOICE_APPLICATION_ID"
+          verify_module "$RUNNER_TEMP/apks/app" kaon "$VERSION" "$APPLICATION_ID"
+          verify_module "$RUNNER_TEMP/apks/app-offline" kaon-offline "$VERSION" "$APPLICATION_ID"
+          verify_module voice/build/outputs/apk/release kaon-voice "$VOICE_VERSION" "$VOICE_APPLICATION_ID"
 
           # The add-on must really contain the models, and the keyboard none.
           # (Listing to a file first: under pipefail, `unzip -l | grep -q` can fail on SIGPIPE.)
@@ -191,7 +200,7 @@ jobs:
             grep -q 'assets/models/ggml-base-q5_1.bin' "$RUNNER_TEMP/listing.txt" || { echo "::error::$f has no speech model"; exit 1; }
             grep -q 'assets/models/ggml-silero-v6.2.0.bin' "$RUNNER_TEMP/listing.txt" || { echo "::error::$f has no voice-detection model"; exit 1; }
           done
-          for f in "$out"/kaon-"$VERSION"-*.apk; do
+          for f in "$out"/kaon-"$VERSION"-*.apk "$out"/kaon-offline-"$VERSION"-*.apk; do
             unzip -l "$f" > "$RUNNER_TEMP/listing.txt"
             if grep -q 'assets/models/' "$RUNNER_TEMP/listing.txt"; then echo "::error::$f unexpectedly contains a model"; exit 1; fi
           done
@@ -205,11 +214,13 @@ jobs:
           # extra components.
           python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" --updater "$out"/kaon-"$VERSION"-*.apk
           python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" --voice "$out"/kaon-voice-"$VOICE_VERSION"-*.apk
+          # The offline edition: neither INTERNET nor REQUEST_INSTALL_PACKAGES, no network class anywhere, no connection class.
+          python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" --offline "$out"/kaon-offline-"$VERSION"-*.apk
           (cd "$out" && sha256sum -- *.apk > SHA256SUMS.txt)
           cat "$out/SHA256SUMS.txt"
           echo "dist=$out" >> "$GITHUB_OUTPUT"
           {
-            echo "### Kaon $VERSION and Kaon Voice $VOICE_VERSION"
+            echo "### Kaon $VERSION (standard and offline editions) and Kaon Voice $VOICE_VERSION"
             echo
             echo "Signature verified against certificate SHA-256 \`$EXPECTED_CERT_SHA256\`."
             echo
@@ -250,7 +261,7 @@ jobs:
           fi
           # Publish the keyboard always; the add-on only when its own version is not a "-dev" build.
           pub="$RUNNER_TEMP/publish"; rm -rf "$pub"; mkdir -p "$pub"
-          cp "$DIST"/kaon-"$VERSION"-*.apk "$pub"/
+          cp "$DIST"/kaon-"$VERSION"-*.apk "$DIST"/kaon-offline-"$VERSION"-*.apk "$pub"/
           voice_published=0
           if [[ "$VOICE_VERSION" == *-dev ]]; then
             echo "Kaon Voice $VOICE_VERSION is a -dev build: not published." >> "$GITHUB_STEP_SUMMARY"
@@ -267,6 +278,8 @@ jobs:
               echo
               echo "**Kaon Voice add-on (only if you already use it):** \`kaon-voice-$VOICE_VERSION-<same ABI>.apk\` updates an installed add-on. New users do not need it: voice typing is built into the keyboard."
             fi
+            echo
+            echo "**Offline edition:** \`kaon-offline-$VERSION-<same ABI>.apk\` is the same keyboard without the internet permission: no update check and no downloads. It imports the speech model, translation files and language packs from files you pick (it names each file and its release), checked against the same SHA-256 fingerprints. It has the same package and signing key, so either edition installs over the other and keeps your settings and learned words."
             echo
             echo "**Voice typing** is built in. On the first tap of the mic key Kaon asks for the microphone, then offers to download the speech model (about 57 MB) once from this repository's \`voice-models-1\` release; it is checked against the SHA-256 built into the app and stays on the phone. Speech is turned into text on the phone and never sent anywhere."
             echo

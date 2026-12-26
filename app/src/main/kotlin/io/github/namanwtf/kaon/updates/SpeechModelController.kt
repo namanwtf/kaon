@@ -163,11 +163,8 @@ class SpeechModelController(
             return SpeechModelController(
                 models = models,
                 downloader = {
-                    ModelDownloader(
-                        Fetcher(UrlConnectionClient()),
-                        models.dir,
-                        VoiceModelSource.files(VoiceModels.SPEECH_SHA256, VoiceModels.VAD_SHA256),
-                    )
+                    val files = VoiceModelSource.files(VoiceModels.SPEECH_SHA256, VoiceModels.VAD_SHA256)
+                    ModelDownloader(Fetcher(Transport.forFiles(files)), models.dir, files)
                 },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-speech-model").apply { isDaemon = true } },
                 onMain = mainThread(),

@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.BuildConfig
+import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.dictation.VoiceEngineGuard
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -24,6 +25,7 @@ import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.ui.state.BuiltInVoice
 import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.KaonUiHooks
+import io.github.namanwtf.kaon.ui.state.NoUpdates
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import io.github.namanwtf.kaon.updates.DownloadsList
@@ -84,10 +86,12 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 voiceState = voiceState,
                 voice = voice,
                 learned = learned,
-                versionName = BuildConfig.VERSION_NAME,
+                // the offline edition says so wherever the version is shown (Home, About, Updates)
+                versionName = if (Edition.OFFLINE) getString(io.github.namanwtf.kaon.ui.screens.OfflineWords.version, BuildConfig.VERSION_NAME) else BuildConfig.VERSION_NAME,
                 platform = this,
-                updates = updates,
-                addonInstall = addonInstall,
+                // the offline edition has no update check and downloads no add-on: nothing of the updater's flow is made
+                updates = if (Edition.OFFLINE) NoUpdates else updates,
+                addonInstall = if (Edition.OFFLINE) NoUpdates else addonInstall,
                 stats = stats,
                 builtInVoice = BuiltInVoice(
                     speech = speech,
@@ -120,7 +124,8 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         // rotation or a restore, and not when another app starts this activity with some other intent. SettingsActivity is
         // exported, so any app can still start it with a MAIN intent: that triggers at most one check, with the switch on.
         updates.cleanLeftovers()
-        updates.checkOnOpenIfEnabled(intent?.action, restored = savedInstanceState != null)
+        // the offline edition never checks (a switch left on by the standard edition before a switch of editions does nothing)
+        if (!Edition.OFFLINE) updates.checkOnOpenIfEnabled(intent?.action, restored = savedInstanceState != null)
     }
 
     // the settings already open: the keyboard's notice brings them to the front with its request

@@ -48,6 +48,8 @@ internal fun BetterSuggestionsSection(model: PrefsModel, host: LanguagePacksHost
     val rows = host.packs.filter { it.id in languages || it.state is PackState.Ready || it.state is PackState.Downloading }
     var confirmGet by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    // the offline edition: Android's file picker first (see rememberFetch); the standard edition downloads at once
+    val fetch = rememberFetch()
     val title = stringResource(R.string.ui_predict_section)
     AnchoredSection(title) {
         SectionTitle(title)
@@ -67,7 +69,7 @@ internal fun BetterSuggestionsSection(model: PrefsModel, host: LanguagePacksHost
         val pack = host.packs.firstOrNull { it.id == id }
         if (pack == null) confirmGet = null else PredictionConfirmDialog(pack, onYes = {
             confirmGet = null
-            host.download(pack.id, null)
+            fetch { host.download(pack.id, null) }
         }, onNo = { confirmGet = null })
     }
     confirmDelete?.let { id ->
@@ -88,17 +90,19 @@ internal fun PredictionPackCard(pack: PackRow, host: LanguagePacksHost, onGet: (
     val bad = colors.errorContainer to colors.onErrorContainer
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     val name = packName(pack.id)
+    val fetch = rememberFetch()
+    val again = { fetch { host.download(pack.id, null) } }
     when (val s = pack.state) {
         is PackState.Downloading -> AddonCard(
             downloadingText(name, s.file, s.done, s.total), Glyph.UPDATE, primary, live,
             below = { LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth()) },
         ) { KaonTonalButton(stringResource(R.string.ui_pack_cancel), host::cancel) }
         is PackState.Failed -> AddonCard(stringResource(R.string.ui_predict_failed, name, errorText(s.error)), Glyph.INFO, bad, live) {
-            if (!host.busy) KaonButton(stringResource(R.string.ui_upd_try_again), { host.download(pack.id, null) })
+            if (!host.busy) KaonButton(fetchLabel(R.string.ui_upd_try_again), again)
             KaonTonalButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
         }
         PackState.NotPublished -> AddonCard(stringResource(R.string.ui_predict_not_published, name), Glyph.INFO, calm, live) {
-            if (!host.busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(pack.id, null) })
+            if (!host.busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), again)
             KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
         }
         is PackState.Ready -> AddonCard(stringResource(R.string.ui_predict_ready, name, mbText(s.bytes)), Glyph.CHECK, calm, Modifier) {
@@ -117,7 +121,7 @@ private fun PredictionConfirmDialog(pack: PackRow, onYes: () -> Unit, onNo: () -
     AlertDialog(
         onDismissRequest = onNo,
         title = { Text(stringResource(R.string.ui_predict_get_title, packName(pack.id))) },
-        text = { Text(stringResource(R.string.ui_predict_get_body, mbText(pack.downloadBytes), mbText(pack.diskBytes))) },
+        text = { Text(stringResource(R.string.ui_predict_get_body, mbText(pack.downloadBytes), mbText(pack.diskBytes)) + whereToGet(pack.releaseFiles)) },
         confirmButton = { KaonTextButton(stringResource(R.string.ui_pack_get_yes), onYes) },
         dismissButton = { KaonTextButton(stringResource(R.string.ui_pack_cancel), onNo) },
     )

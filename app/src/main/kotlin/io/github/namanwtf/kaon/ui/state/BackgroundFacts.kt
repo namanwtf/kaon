@@ -19,7 +19,11 @@ object BackgroundFacts {
         Permission("android.permission.INTERNET", R.string.ui_bg_perm_internet, R.string.ui_bg_perm_internet_what),
         Permission("android.permission.REQUEST_INSTALL_PACKAGES", R.string.ui_bg_perm_install, R.string.ui_bg_perm_install_what),
         Permission("android.permission.RECORD_AUDIO", R.string.ui_bg_perm_mic, R.string.ui_bg_perm_mic_what),
-    )
+    ).filter { !io.github.namanwtf.kaon.Edition.OFFLINE || it.name !in NETWORK_PERMISSIONS }
+
+    /** What the offline edition does not have (app/src/offline/AndroidManifest.xml removes them). */
+    private val NETWORK_PERMISSIONS: Set<String>
+        get() = setOf("android.permission.INTERNET", "android.permission.REQUEST_INSTALL_PACKAGES")
 
     enum class Kind { SERVICE, ACTIVITY, PROVIDER, RECEIVER }
 

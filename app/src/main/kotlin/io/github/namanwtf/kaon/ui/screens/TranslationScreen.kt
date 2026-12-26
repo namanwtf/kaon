@@ -56,6 +56,8 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
     val bad = colors.errorContainer to colors.onErrorContainer
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     val engine = host.engine
+    // the offline edition: Android's file picker first, then the "download" from the files picked (see rememberFetch)
+    val fetch = rememberFetch()
 
     SettingsScaffold(title = stringResource(R.string.ui_translate_title), onBack = onBack) {
         BodyNote(stringResource(R.string.ui_translate_intro))
@@ -103,19 +105,19 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
                 // the release is not published yet: said calmly, as a fact, not as a fault; checked again only on a tap
                 LanguageModelState.NotPublished ->
                     AddonCard(stringResource(R.string.ui_translate_not_published, name), Glyph.INFO, calm, live) {
-                        if (!busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(lang.code) })
+                        if (!busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), { fetch { host.download(lang.code) } })
                         KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(lang.code) })
                     }
                 // the models came, the engine's release is not published yet: the same calm, with Delete for the models
                 LanguageModelState.EngineNotPublished ->
                     AddonCard(stringResource(R.string.ui_translate_engine_not_published, name), Glyph.INFO, calm, live) {
-                        if (!busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(lang.code) })
+                        if (!busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), { fetch { host.download(lang.code) } })
                         KaonTextButton(stringResource(R.string.ui_translate_delete), { confirmDelete = lang.code })
                         KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(lang.code) })
                     }
                 is LanguageModelState.Failed ->
                     AddonCard(stringResource(R.string.ui_translate_failed, name, errorText(s.error)), Glyph.INFO, bad, live) {
-                        if (!busy) KaonButton(stringResource(R.string.ui_upd_try_again), { host.download(lang.code) })
+                        if (!busy) KaonButton(fetchLabel(R.string.ui_upd_try_again), { fetch { host.download(lang.code) } })
                         KaonTonalButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(lang.code) })
                     }
             }
@@ -137,11 +139,11 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
             AlertDialog(
                 onDismissRequest = { confirmDownload = null },
                 title = { Text(stringResource(R.string.ui_translate_confirm_title, TranslateBar.nameOf(code))) },
-                text = { Text(confirmText(lang, engine)) },
+                text = { Text(confirmText(lang, engine) + whereToGet(importFiles(lang, engine))) },
                 confirmButton = {
                     KaonTextButton(stringResource(R.string.ui_translate_confirm_yes), {
                         confirmDownload = null
-                        host.download(code)
+                        fetch { host.download(code) }
                     })
                 },
                 dismissButton = { KaonTextButton(stringResource(R.string.ui_translate_cancel), { confirmDownload = null }) },
@@ -224,3 +226,8 @@ internal fun mbText(bytes: Long): String {
     val tenths = (bytes.coerceAtLeast(0) * 10 + 1_048_575) / 1_048_576
     return "${tenths / 10}.${tenths % 10} MB"
 }
+
+/** What the offline edition imports for [lang]: its model files unless they are on the phone, and the engine unless it is. */
+internal fun importFiles(lang: TranslationLanguage, engine: TranslationEngineInfo?): List<io.github.namanwtf.kaon.ui.state.ReleaseFile> =
+    (if (lang.modelsOnPhone) emptyList() else lang.releaseFiles) +
+        listOfNotNull(engine?.takeIf { !it.onPhone }?.let { io.github.namanwtf.kaon.ui.state.ReleaseFile(it.name, it.release) })

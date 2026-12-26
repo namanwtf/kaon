@@ -179,6 +179,13 @@ The release names are the ones the catalogs compiled into the app name on their 
 changed, so a build that pins other files asks a new release (CI checks this, see [UPDATES.md](UPDATES.md)).
 Settings, Updates, *What's downloaded* lists every downloaded part with its size, its source and Delete.
 
+**The offline edition** (`kaon-offline-<version>-<abi>.apk`, [UPDATES.md](UPDATES.md#the-offline-edition)) has no `INTERNET`
+permission and downloads none of this: no request leaves the phone, not even the update check, so GitHub never learns that
+you use Kaon. Each part of the table is instead imported from a file you pick with Android's file picker (no permission; Kaon
+reads only the files you pick), and kept only if its SHA-256 is the same pin as above. The confirmation names the files and
+their release, so they can be fetched on another device. `tools/privacy_check.py --offline` checks every offline APK for
+both network permissions and for any network code.
+
 ## Clipboard history
 
 *Keep a clipboard history* (Settings, Privacy) is **off by default**; off, the keyboard is exactly that of 0.1.33: no clip is

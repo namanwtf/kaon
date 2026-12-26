@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.TranslateBar
 import io.github.namanwtf.kaon.ui.components.BodyNote
@@ -63,6 +64,10 @@ fun UpdatesScreen(
     /** What Kaon downloaded on a tap and keeps (language packs, translation, speech model): the list at the end, with Delete. */
     downloads: DownloadsHost = NoDownloads,
 ) {
+    if (Edition.OFFLINE) {
+        OfflineUpdatesScreen(versionName, onBack, downloads)
+        return
+    }
     val state = host.state
     SettingsScaffold(stringResource(R.string.ui_upd_title), onBack) {
         BodyNote(stringResource(R.string.ui_upd_intro))
@@ -108,6 +113,25 @@ fun UpdatesScreen(
         SectionTitle(stringResource(R.string.ui_upd_section_sent))
         BodyNote(stringResource(R.string.ui_upd_sent_body))
 
+        DownloadsSection(downloads)
+    }
+}
+
+/**
+ * Settings, Updates in the offline edition (docs/UPDATES.md, "The offline edition"): it has no internet permission, so there is
+ * no check, no switch and nothing sent; the screen says where new versions are and lists what was imported, with Delete.
+ */
+@Composable
+private fun OfflineUpdatesScreen(versionName: String, onBack: () -> Unit, downloads: DownloadsHost) {
+    SettingsScaffold(stringResource(R.string.ui_upd_title), onBack) {
+        Callout(
+            text = stringResource(OfflineWords.updates, versionName),
+            glyph = Glyph.INFO,
+            container = MaterialTheme.colorScheme.surfaceContainer,
+            content = MaterialTheme.colorScheme.onSurface,
+        )
+        SectionTitle(stringResource(R.string.ui_upd_section_sent))
+        BodyNote(stringResource(OfflineWords.sentBody))
         DownloadsSection(downloads)
     }
 }
@@ -337,4 +361,6 @@ internal fun errorText(error: UpdateError): String = when (error.kind) {
     ErrorKind.ADDON_SIGNER_DIFFERS -> stringResource(R.string.ui_voice_err_old_key)
     ErrorKind.INSTALL_FAILED ->
         if (error.detail.isNullOrBlank()) stringResource(R.string.ui_upd_err_install) else stringResource(R.string.ui_upd_err_install_detail, error.detail!!)
+    // the offline edition only: a file was not among those picked (the standard edition never has this error)
+    ErrorKind.NOT_IMPORTED -> if (Edition.OFFLINE) stringResource(OfflineWords.notImported, error.detail ?: "?") else stringResource(R.string.ui_upd_err_storage)
 }
