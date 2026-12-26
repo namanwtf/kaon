@@ -9,6 +9,7 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.WritingPanel
+import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.settings.ToolbarChoice
 import io.github.namanwtf.kaon.writing.WritingFiles
 import io.github.namanwtf.kaon.writing.WritingProtocol
@@ -135,7 +136,11 @@ class WritingHelpPanelTest : KeyboardTestBase() {
     @Test
     fun aLostNumberIsNamedAndTryAgainAsksForAnotherVersion() {
         val robot = openEditor()
-        robot.type("see you at 8")
+        robot.type("see you at ")
+        // the digit is on the symbols page
+        robot.switchLayer(LayerKind.SYMBOLS1)
+        robot.tapText("8")
+        robot.switchLayer(LayerKind.LETTERS)
         byDesc(context.getString(R.string.toolbar_writing)).click()
         byText(context.getString(R.string.writing_style_shorter)).click()
         byText("See you then.")
