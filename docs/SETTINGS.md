@@ -159,6 +159,10 @@ the contraction back (after a swiped word after, it takes that swipe back too); 
 end that chance (docs/GESTURES.md). A word the user swapped on the strip or typed is never changed; what the swipe taught is taken back as
 for a swap on the strip, and learned again if backspace restores it. Off, typed and swiped words, the bar and what is learned are exactly as in 0.1.33 (`WordAfterOffGoldenTest`,
 against outputs recorded from the code of v0.1.33).
+**Korean, Japanese and Chinese** (docs/CJK.md) add no setting: each is a layout of its own in Settings, Languages, *More
+layouts*, off until the user adds it (its pack downloaded on that tap), and removed again there. On the Japanese and Chinese
+layouts the strip's conversions show whatever "Suggestions" says: they are how kanji and characters are chosen, as a space
+takes the first of them. Nothing else changes for any other layout, so every setting's "off" is as it was.
 The Languages screen has, after the language-mix group, a group *Latin letters → Indian scripts* (until 0.1.30 named
 *Hindi (Latin → देवनागरी)*) with two switches that act only on the layouts that type Latin letters and write an Indian script
 (Hindi's and, after 0.1.30, Bengali's, Marathi's, Tamil's, Telugu's, Gujarati's and Kannada's; after 0.1.33 Malayalam's and

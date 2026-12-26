@@ -1,6 +1,7 @@
 # Korean, Japanese and Chinese
 
-Status: Korean built (experimental). Japanese and Chinese: see their sections.
+Status: built, all three experimental (not reviewed by native speakers): Korean (2-set Hangul), Japanese (romaji to kana,
+kana to kanji) and Chinese, Simplified (Pinyin).
 
 Each is a layout of its own in Settings, Languages, *More layouts*, off until the user adds it, and each comes with a language
 pack (docs/MULTILANGUAGE.md, "Language packs") that is downloaded on that tap, never with the APK. The layouts themselves are a
@@ -70,3 +71,96 @@ consonant).
 * Words are eojeol: a word with another particle than the ones in the list completes only up to the stem.
 * No Hanja conversion, no 3-set (Sebeolsik) or 10-key (Cheonjiin) layouts.
 * The spell checker and swipe typing do not cover Korean.
+
+## Japanese
+
+`ja_romaji`, "日本語 (ローマ字, experimental)": QWERTY, typed in romaji. The comma and full stop keys write 、 and 。 (more marks
+on a long press: ・ ？ ！ … 「」『』（）), and a ー key writes the long vowel mark.
+
+### Romaji to kana
+
+`ime/cjk/Romaji.kt`, pure code: the letters become hiragana as they are typed, Hepburn and the "wapuro" spellings both (shi
+and si, chi and ti, tsu and tu, fu and hu, ja and zya), kya → きゃ, a doubled consonant → っ (kka → っか), n before a
+consonant → ん (and nn, or n' before a vowel: kan'i → かんい; konnnichiha → こんにちは, as on Japanese keyboards), x or l
+before a small kana (xa → ぁ, xtsu → っ). A letter still waiting for its syllable stays a letter (かk). Shift makes no capital.
+
+### Kana to kanji
+
+The kana being typed are underlined in the field, and the strip shows their conversions as one row that scrolls sideways
+(`SuggestionStripView.setConversion`), in the strip's own font and colours; the first, drawn in the accent colour, is what
+**space** takes. Then come the other words of exactly that reading, the hiragana and katakana as typed, longer words that start
+with it (ありが → ありがとう), and the words of its beginnings: tapping one of those (東京 for とうきょうにいきます) commits it
+and leaves the rest of the kana to convert on. **Enter** commits the kana as typed (a trailing n as ん), without a new line;
+backspace takes one kana (or letter) back; a mark, digit or emoji commits the kana as typed, then itself. With nothing typed,
+space and enter are as on any layout. The conversions show whatever "Suggestions" says, as they are how kanji are chosen.
+
+`ime/cjk/Converter.kt` finds the best conversion of the whole reading as the cheapest path through the lattice of every word
+whose reading is a piece of it (Viterbi), each word's cost plus the cost of its part of speech following the one before:
+Mozc's own model, so わたしはがくせいです is 私は学生です and でんしゃがおくれています 電車が遅れています
+(`JapaneseTest`). A piece no word covers stays kana.
+
+**The dictionary** is Mozc's open dictionary (`src/data/dictionary_oss`, IPAdic's vocabulary with the Okinawa dictionary and
+words Google added; BSD-3 for Mozc, the NAIST/ICOT notice for IPAdic, public domain for the Okinawa dictionary: permissive
+licences, compatible with GPL-3.0, whose notices are carried in `assets/dicts/NOTICE.txt`, source 15). `tools/dicts/build_cjk.py`
+keeps the readings in hiragana and the cheaper entries (190 000 readings), with Mozc's connection costs rounded to steps of 64,
+in a file of its own format, KCNV (described in build_cjk.py): `ja.kconv`, 4.6 MB to download, 14.7 MB on the phone.
+
+## Chinese
+
+`zh_pinyin`, "中文 (拼音, experimental)": QWERTY, typed in Pinyin without tones (zhongguo; ü as v: lv 绿, nv 女). The comma and
+full stop keys write ， and 。 (、；：？！…“”‘’（）《》 on a long press).
+
+The letters being typed are underlined in the field, and the strip's row offers the best conversion of all of them (nihao →
+你好, woshixuesheng → 我是学生, jintiantianqihenhao → 今天天气很好), the words of exactly those letters, the words that start with
+them (zhongg → 中国), and the characters and words of their beginnings: tapping one (我 for woaini) commits it and leaves the
+rest of the letters to go on with. Space takes the first, enter commits the letters as typed, backspace takes one letter back,
+as for Japanese. Pinyin needs no syllable rules here: the converter segments the letters straight into the dictionary's words
+(the cheapest path, each word costing its frequency and a fixed cost per word, so fewer, longer words win); letters no word
+covers end the conversion there, and stay to be typed on.
+
+**The dictionary** is rime-ice's (by Dvel and its contributors, GPL-3.0, the licence of Kaon itself): its base word list (the
+240 000 words of weight 1000 or more, of 540 000) and the Table of General Standard Chinese Characters (8105 characters),
+`zh.kconv`, 3.0 MB to download, 7.2 MB on the phone. rime-ice says it put its words together from the Thunisoft system word
+list, Tsinghua's open word lists (THUOCL, MIT), a list of common modern Chinese words and two-character words of Tencent AI
+Lab's word embeddings, checked against the standard dictionaries; this is recorded in `assets/dicts/NOTICE.txt`, source 16.
+CC-CEDICT with wordfreq's Chinese frequencies was the other candidate (both CC BY-SA 4.0); its host could not be reached from
+the build machine, and its readings would have needed a frequency for each reading of a character.
+
+## Packs, memory and speed
+
+| Pack | File | To download | On the phone |
+|---|---|---|---|
+| ko | `ko.kdic` | 0.16 MB | 0.31 MB |
+| ja | `ja.kconv` | 4.6 MB | 14.7 MB |
+| zh | `zh.kconv` | 3.0 MB | 7.2 MB |
+
+They are in the release `language-packs-3` (docs/MULTILANGUAGE.md, "Language packs"), downloaded only when the user adds the
+language, and "not available yet" until the owner publishes it. Adding the language waits for its pack, as for every language of
+after 0.1.30. The APK grows only by the code and the three layouts.
+
+A conversion dictionary is **memory-mapped** (`ConversionDictionary.open`): nothing of it is copied onto the heap, and only the
+pages a lookup touches are read from flash, so the 14.7 MB of Japanese cost no heap and little memory. It is mapped on a
+background thread when a field starts on the layout (`CjkSuggestionProvider`), and let go when the keyboard is hidden or another
+layout is used. A conversion runs only while typing, for the key just typed: 0.25 ms for 29 kana and 0.32 ms for 51 Pinyin
+letters on the build machine's JVM (`JapaneseTest`, `ChineseTest` measure it), well under a frame on a phone, so it runs where
+the key is handled. Nothing runs in the background otherwise, and nothing typed leaves the phone.
+
+**Fonts**: the strip and the field draw with the system font, which has CJK glyphs on every Android Kaon supports (8 and later:
+Noto Sans CJK); no font is shipped.
+
+## Tests
+
+`KoreanTest`, `JapaneseTest`, `ChineseTest` (composition, conversion, typing through `InputLogic`, the packs' files),
+`ConversionRowTest` (the strip's row: a tap, a slide that scrolls, the row put back), and `KoreanTypingTest` on the emulator.
+The layouts are also in `ShippedLayoutsTest`, and the packs in `LanguagePackCatalogTest`.
+
+## Limits
+
+* Experimental: none of the three has been reviewed by a native speaker.
+* Japanese: no 12-key flick (kana) layout yet; no learning of the words picked (the same conversion comes first next time);
+  no conversion of a phrase split by hand (a candidate of the beginning is the way to convert in parts); no full-width
+  space; in a password or other no-suggestion field the layout types Latin letters.
+* Chinese: Simplified only; no initials-only abbreviations (zg for 中国), no apostrophe to split syllables (xi'an), no learning;
+  in a no-suggestion field the layout types Latin letters.
+* None of the three has next-word suggestions, emoji names of its own (emoji search uses English), the spell checker or swipe
+  typing.

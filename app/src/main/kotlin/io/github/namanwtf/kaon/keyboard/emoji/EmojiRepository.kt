@@ -235,6 +235,8 @@ class EmojiRepository(
          * The other Latin-letters layouts of the Indian languages ("bn_translit_qwerty") have no such names: English.
          */
         fun namesLanguageOf(layoutId: String): String {
+            // Korean, Japanese and Chinese have no emoji names of their own yet (docs/CJK.md): English's
+            if (io.github.namanwtf.kaon.ime.cjk.Cjk.isLayout(layoutId)) return FALLBACK_LANGUAGE
             val parts = layoutId.lowercase().split('_')
             if (parts.size >= 2 && parts[1] == "translit" && parts[0] != "hi") return FALLBACK_LANGUAGE
             return if (parts.size >= 2 && (parts[1] == "latn" || parts[1] == "translit")) parts[0] + "_latn" else parts[0]

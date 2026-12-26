@@ -1,10 +1,15 @@
 package io.github.namanwtf.kaon.ime.cjk
 
 import io.github.namanwtf.kaon.ime.Candidate
+import io.github.namanwtf.kaon.ime.CandidateKind
 import io.github.namanwtf.kaon.ime.ReadyNotifier
 import io.github.namanwtf.kaon.ime.SuggestionProvider
 import io.github.namanwtf.kaon.ime.SuggestionRequest
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
+import java.io.File
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
 /**
  * The suggestions of the CJK layouts ([Cjk]) in front of the keyboard's own provider [inner]. Every other layout goes straight
@@ -17,14 +22,94 @@ import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
  * neither learned nor looked up as Korean. Nothing is corrected (a space keeps the word as typed: the strip only offers), the
  * taps are not used (a key changes the syllable before it, so a tap is no letter of its own), and nothing is mixed with
  * another language.
+ *
+ * **Japanese and Chinese** ([Cjk.converts]): the word being typed is a reading (kana, or Pinyin letters), and what comes back is
+ * its conversions ([Converter], [Candidate.covers] saying how much of the reading each replaces), from the language's
+ * conversion dictionary ([conversions]: `ja.kconv` or `zh.kconv` of its pack). The dictionary is mapped on a background thread
+ * when a field starts on such a layout (until then, and without the pack, Japanese is offered its kana as typed), and let go
+ * when the keyboard is hidden or another layout is used. [inner] is never asked about these layouts.
  */
-class CjkSuggestionProvider(private val inner: SuggestionProvider) : SuggestionProvider, ReadyNotifier {
+class CjkSuggestionProvider(
+    private val inner: SuggestionProvider,
+    private val conversions: (language: String) -> File? = { null },
+    private val executorFactory: () -> ExecutorService = {
+        Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-cjk").apply { isDaemon = true } }
+    },
+) : SuggestionProvider, ReadyNotifier {
+
+    @Volatile
+    private var readyListener: Runnable? = null
 
     override fun setReadyListener(listener: Runnable?) {
+        readyListener = listener
         (inner as? ReadyNotifier)?.setReadyListener(listener)
     }
 
+    /** The conversion dictionary held: its language and the converter over it (one at a time). */
+    private class Held(val language: String, val converter: Converter?)
+
+    @Volatile
+    private var held: Held? = null
+    @Volatile
+    private var loading: String? = null
+    private var executor: ExecutorService? = null
+    private val lock = Any()
+
+    private fun converter(language: String): Converter? {
+        val h = held
+        if (h != null && h.language == language) return h.converter
+        load(language)
+        return null
+    }
+
+    private fun load(language: String) {
+        synchronized(lock) {
+            if (loading == language || held?.language == language) return
+            loading = language
+            val ex = executor ?: executorFactory().also { executor = it }
+            try {
+                ex.execute {
+                    val dict = conversions(language)?.let { ConversionDictionary.open(it) }
+                    synchronized(lock) {
+                        if (loading != language) return@execute // let go while it was read
+                        loading = null
+                        held = Held(language, dict?.let { Converter(it, language == "ja") })
+                    }
+                    if (dict != null) readyListener?.run()
+                }
+            } catch (_: RejectedExecutionException) {
+                loading = null
+            }
+        }
+    }
+
+    private fun letGo() {
+        synchronized(lock) {
+            held = null
+            loading = null
+        }
+    }
+
+    private fun convert(request: SuggestionRequest, language: String): List<Candidate> {
+        val typed = request.composing
+        if (typed.isEmpty()) return emptyList()
+        val japanese = language == "ja"
+        // Japanese: the kana typed so far (a letter still waiting for its syllable is not converted); Chinese: the letters
+        val reading = if (japanese) typed.takeWhile { !(it in 'a'..'z' || it == '\'') } else typed
+        val conv = converter(language)
+        if (reading.isEmpty() || (!japanese && !reading.all { it in 'a'..'z' })) return emptyList()
+        val found = conv?.candidates(reading, request.maxResults).orEmpty()
+        val out = ArrayList<Candidate>(found.size + 2)
+        for (r in found) out += Candidate(r.text, CandidateKind.COMPLETION, covers = r.covers)
+        if (japanese && out.isEmpty()) {
+            out += Candidate(reading, CandidateKind.TYPED, covers = reading.length)
+            out += Candidate(Romaji.katakana(reading), CandidateKind.COMPLETION, covers = reading.length)
+        }
+        return out
+    }
+
     override fun suggest(request: SuggestionRequest): List<Candidate> {
+        Cjk.conversionLanguage(request.languageId)?.let { return convert(request, it) }
         if (!Cjk.isKorean(request.languageId)) return inner.suggest(request)
         val keys = Hangul.keys(request.composing)
         val r = inner.suggest(
@@ -48,10 +133,10 @@ class CjkSuggestionProvider(private val inner: SuggestionProvider) : SuggestionP
 
     /** [word] as [inner] stores it on [languageId]: its keys on the Korean layout (null: a word not to learn there). */
     private fun stored(word: String, languageId: String): String? =
-        if (!Cjk.isKorean(languageId)) word else if (Hangul.isHangulWord(word)) Hangul.keys(word) else null
+        if (Cjk.converts(languageId)) null else if (!Cjk.isKorean(languageId)) word else if (Hangul.isHangulWord(word)) Hangul.keys(word) else null
 
     private fun storedPrevious(word: String?, languageId: String): String? =
-        if (word == null || !Cjk.isKorean(languageId)) word else if (Hangul.isHangulWord(word)) Hangul.keys(word) else null
+        if (word == null || Cjk.converts(languageId)) null else if (!Cjk.isKorean(languageId)) word else if (Hangul.isHangulWord(word)) Hangul.keys(word) else null
 
     override fun onWordCommitted(word: String, previousWord: String?, languageId: String) {
         val w = stored(word, languageId) ?: return
@@ -120,7 +205,11 @@ class CjkSuggestionProvider(private val inner: SuggestionProvider) : SuggestionP
 
     override fun mixPartners(languageId: String): List<String> = if (Cjk.isLayout(languageId)) emptyList() else inner.mixPartners(languageId)
 
-    override fun onInputStarted(languageId: String, incognito: Boolean) = inner.onInputStarted(languageId, incognito)
+    override fun onInputStarted(languageId: String, incognito: Boolean) {
+        val language = Cjk.conversionLanguage(languageId)
+        if (language != null) load(language) else if (held != null || loading != null) letGo()
+        inner.onInputStarted(languageId, incognito)
+    }
     override fun onEnabledLanguages(languageIds: List<String>) = inner.onEnabledLanguages(languageIds)
     override fun onCarefulCorrection(on: Boolean) = inner.onCarefulCorrection(on)
     override fun onWordsWanted(wanted: Boolean) = inner.onWordsWanted(wanted)
@@ -131,6 +220,17 @@ class CjkSuggestionProvider(private val inner: SuggestionProvider) : SuggestionP
     override fun onMixLanguages(on: Boolean) = inner.onMixLanguages(on)
     override fun onLetterKeys(geometry: LetterKeyGeometry) = inner.onLetterKeys(geometry)
     override fun onLoadDone() = inner.onLoadDone()
-    override fun onHidden() = inner.onHidden()
-    override fun release() = inner.release()
+    override fun onHidden() {
+        letGo() // mapped again (in the background, a few milliseconds) when a field starts on the layout
+        inner.onHidden()
+    }
+
+    override fun release() {
+        letGo()
+        synchronized(lock) {
+            executor?.shutdownNow()
+            executor = null
+        }
+        inner.release()
+    }
 }

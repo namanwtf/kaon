@@ -154,6 +154,8 @@ class KdicFormatTest {
         "uz" to listOf("rahmat", "va", "bu", "o'zbekiston", "bilan", "uchun", "men"),
         "ka" to listOf("და", "არ", "გამარჯობა", "საქართველო", "ქართული", "რომ", "თბილისი"),
         "hy" to listOf("և", "այս", "շնորհակալություն", "հայաստանի", "որ", "եմ", "չի"),
+        // Korean words are kept as the keys of the 2-set layout (docs/CJK.md): 안녕, 감사합니다, 사랑해, 괜찮아, 뭐해, 네, 그리고
+        "ko" to listOf("ㅇㅏㄴㄴㅕㅇ", "ㄱㅏㅁㅅㅏㅎㅏㅂㄴㅣㄷㅏ", "ㅅㅏㄹㅏㅇㅎㅐ", "ㄱㅗㅐㄴㅊㅏㄴㅎㅇㅏ", "ㅁㅜㅓㅎㅐ", "ㄴㅔ", "ㄱㅡㄹㅣㄱㅗ"),
     )
 
     @Test fun everyShippedDictionaryLoadsAndHasItsCommonWords() {

@@ -78,7 +78,7 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 ## Publishing the downloads (owner)
 
 The five releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`translate-models-1`, `translate-engine-1`, `language-packs-3` (after `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, and `language-packs-3` holds its files and Korean's, docs/CJK.md) and `prediction-packs-1`. The last four are made by the **Publish downloads**
+`translate-models-1`, `translate-engine-1`, `language-packs-3` (after `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, and `language-packs-3` holds its files and those of Korean, Japanese and Chinese, docs/CJK.md) and `prediction-packs-1`. The last four are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
@@ -143,7 +143,7 @@ Latin-letters tables and rules of 0.1.32) are byte for byte those of `language-p
 `fallbackUrl`), and checks it against the same pin as always: a fallback line whose SHA-256 or size is not the file's own pin is
 refused (`LanguagePackCatalog.fallbackFor`), and CI (`downloads.py check`) fails unless every fallback line is exactly a file
 of the first release's manifest and pinned so in the catalog (with `--online`, also present in that release once published).
-A file only `language-packs-3` has (the next-word tables, Malayalam's and Punjabi's Latin-letters files, Korean's dictionary) never comes from the
+A file only `language-packs-3` has (the next-word tables, Malayalam's and Punjabi's Latin-letters files, the Korean, Japanese and Chinese dictionaries) never comes from the
 first release.
 
 So the owner may publish the releases in either order, or late:

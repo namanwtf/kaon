@@ -2313,6 +2313,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             autofill.stepAside = chipsStepAside(candidates)
         }
         strip?.setCandidates(candidates)
+        // Japanese and Chinese: the conversions of the reading, as one row that scrolls (docs/CJK.md)
+        strip?.setConversion(if (io.github.namanwtf.kaon.ime.cjk.Cjk.converts(session.languageId)) candidates.map { it.text } else null)
         // learned addresses and numbers also show in email and phone fields, where the strip is otherwise empty
         val p = candidates.any { it.kind == CandidateKind.PERSONAL }
         if (p != personalShown) {

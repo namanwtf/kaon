@@ -139,4 +139,6 @@
     <string name="subtype_ka">ქართული (experimental)</string>
     <string name="subtype_hy">Հայերեն (experimental)</string>
     <string name="subtype_ko">한국어 (experimental)</string>
+    <string name="subtype_ja">日本語 (experimental)</string>
+    <string name="subtype_zh">中文 (experimental)</string>
 </resources>

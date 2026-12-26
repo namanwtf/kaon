@@ -5,6 +5,8 @@ The *.kdic files in this folder are adapted databases built by tools/dicts/build
 the GPL-3.0 licence of Kaon's source code. The word lists and frequencies are licensed under
 Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/
+The conversion dictionaries of Japanese and Chinese (ja.kconv and zh.kconv, built by tools/dicts/build_cjk.py) are under
+the licences of their own sources instead: see sources 15 and 16.
 
 If you redistribute these files or build on them you must credit the sources below, say that they were changed, and
 share your version under CC BY-SA 4.0 (or a compatible licence).
@@ -206,6 +208,134 @@ binary format (prediction/docs/kdic-format.md).
    Hangul syllables and seen at least 3 times were kept, each stored as the keys of the 2-set layout it is typed with,
    the counts rescaled to 0..255, and offensive words flagged from a hand-written list (tools/dicts/offensive/ko.extra.txt,
    CC0). Built by tools/dicts/build_cjk.py.
+
+15. Japanese (ja.kconv, in the Japanese language pack from language-packs-3 on): the open dictionary of Mozc
+   (https://github.com/google/mozc, src/data/dictionary_oss: dictionary00.txt to dictionary09.txt and
+   connection_single_column.txt, commit 83e3c2bc). Its vocabulary is IPAdic's (mecab-ipadic-2.7.0-20070801), with the
+   Okinawa dictionary and words added by Google. What was changed: only the readings written in hiragana and the cheaper
+   entries were kept (cost up to 6400, or 7600 for a reading of one or two kana), and the connection costs were rounded to
+   steps of 64, packed by tools/dicts/build_cjk.py into the KCNV format (that file describes it). The notices of the sources
+   follow, as their licences ask.
+
+   Copyright 2010-2018, Google Inc.
+   All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are
+   met:
+
+     * Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+     * Redistributions in binary form must reproduce the above
+       copyright notice, this list of conditions and the following disclaimer
+       in the documentation and/or other materials provided with the
+       distribution.
+     * Neither the name of Google Inc. nor the names of its
+       contributors may be used to endorse or promote products derived from
+       this software without specific prior written permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+   "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+   A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+   OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+   SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+   LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+   DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+   THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+   IPAdic is licensed as follows:
+
+   Copyright 2000, 2001, 2002, 2003 Nara Institute of Science
+   and Technology.  All Rights Reserved.
+
+   Use, reproduction, and distribution of this software is permitted.
+   Any copy of this software, whether in its original form or modified,
+   must include both the above copyright notice and the following
+   paragraphs.
+
+   Nara Institute of Science and Technology (NAIST),
+   the copyright holders, disclaims all warranties with regard to this
+   software, including all implied warranties of merchantability and
+   fitness, in no event shall NAIST be liable for
+   any special, indirect or consequential damages or any damages
+   whatsoever resulting from loss of use, data or profits, whether in an
+   action of contract, negligence or other tortuous action, arising out
+   of or in connection with the use or performance of this software.
+
+   A large portion of the dictionary entries
+   originate from ICOT Free Software.  The following conditions for ICOT
+   Free Software applies to the current dictionary as well.
+
+   Each User may also freely distribute the Program, whether in its
+   original form or modified, to any third party or parties, PROVIDED
+   that the provisions of Section 3 ("NO WARRANTY") will ALWAYS appear
+   on, or be attached to, the Program, which is distributed substantially
+   in the same form as set out herein and that such intended
+   distribution, if actually made, will neither violate or otherwise
+   contravene any of the laws and regulations of the countries having
+   jurisdiction over the User or the intended distribution itself.
+
+   NO WARRANTY
+
+   The program was produced on an experimental basis in the course of the
+   research and development conducted during the project and is provided
+   to users as so produced on an experimental basis.  Accordingly, the
+   program is provided without any warranty whatsoever, whether express,
+   implied, statutory or otherwise.  The term "warranty" used herein
+   includes, but is not limited to, any warranty of the quality,
+   performance, merchantability and fitness for a particular purpose of
+   the program and the nonexistence of any infringement or violation of
+   any right of any third party.
+
+   Each user of the program will agree and understand, and be deemed to
+   have agreed and understood, that there is no warranty whatsoever for
+   the program and, accordingly, the entire risk arising from or
+   otherwise connected with the program is assumed by the user.
+
+   Therefore, neither ICOT, the copyright holder, or any other
+   organization that participated in or was otherwise related to the
+   development of the program and their respective officials, directors,
+   officers and other employees shall be held liable for any and all
+   damages, including, without limitation, general, special, incidental
+   and consequential damages, arising out of or otherwise in connection
+   with the use or inability to use the program or any product, material
+   or result produced or otherwise obtained by using the program,
+   regardless of whether they have been advised of, or otherwise had
+   knowledge of, the possibility of such damages at any time during the
+   project or thereafter.  Each user will be deemed to have agreed to the
+   foregoing by his or her commencement of use of the program.  The term
+   "use" as used herein includes, but is not limited to, the use,
+   modification, copying and distribution of the program and the
+   production of secondary products from the program.
+
+   In the case where the program, whether in its original form or
+   modified, was distributed or delivered to or received by a user from
+   any person, organization or entity other than ICOT, unless it makes or
+   grants independently of ICOT any specific warranty to the user in
+   writing, such person, organization or entity, will also be exempted
+   from and not be held liable to the user for any such damages as noted
+   above as far as the program is concerned.
+
+   Okinawa dictionary is licensed as follows
+
+   Public Domain Dataです。使用・変更・配布に関しては一切の制限をつけません。
+   商品などに組み込むことも自由に行なってください。すでにいくつかの辞書には沖縄辞書が採用されています。
+   勝手ながら、沖縄辞書に寄贈された辞書も in the Public Domain' 扱いとさせていただきます。
+
+16. Chinese, Simplified (zh.kconv, in the Chinese language pack from language-packs-3 on): rime-ice by Dvel and its
+   contributors (https://github.com/iDvel/rime-ice, cn_dicts/base.dict.yaml and cn_dicts/8105.dict.yaml, commit 1b6b7d8f),
+   licensed under the GNU General Public License version 3 only (GPL-3.0, the licence of Kaon's own code too: its text is
+   in Kaon's LICENSE file and at https://www.gnu.org/licenses/gpl-3.0.html). As rime-ice says of its word list, it was put
+   together from the Thunisoft system word list (华宇野风系统词库), Tsinghua University's open word lists (THUOCL,
+   https://github.com/thunlp/THUOCL, MIT), a list of common modern Chinese words, and two-character words from Tencent AI
+   Lab's word embeddings, checked against the standard dictionaries; its character table is the Table of General Standard
+   Chinese Characters (8105 characters, readings from Wiktionary) with character frequencies of a 2.5 billion character
+   corpus (BLCU). What was changed: the words with a weight of at least 1000 and every character of the table were kept,
+   their weights turned into costs (the character table's weights scaled by a hundredth), and the syllables of each word
+   joined into one key, packed by tools/dicts/build_cjk.py into the KCNV format. This file is licensed under GPL-3.0.
 
 These dictionaries are statistical: they contain misspellings that are common in the source texts and miss many names.
 They are provided without any warranty.

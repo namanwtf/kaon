@@ -774,9 +774,10 @@ keeps their shared dictionary while another of them can still type with it (`Lan
 The **layouts stay in the APK** (a few KB each), so every language is still listed in Settings, Languages.
 
 **Korean** (and Japanese and Chinese, docs/CJK.md) came later, in `language-packs-3`: the same files as `language-packs-2`
-(which was never published) plus `ko.kdic` (0.16 MB to download). Their packs carry only their dictionary: no emoji names
-(emoji search uses English there) and no next-word table yet. Until `language-packs-3` is published they are "not available
-yet" and cannot be added; a layout switched on without its pack types Hangul (or kana) without suggestions.
+(which was never published) plus `ko.kdic` (0.16 MB to download), `ja.kconv` (4.6 MB) and `zh.kconv` (3.0 MB). Their
+packs carry only their dictionary: no emoji names (emoji search uses English there) and no next-word table yet. Until
+`language-packs-3` is published they are "not available yet" and cannot be added; a layout switched on without its pack types
+Hangul without suggestions, kana without kanji, and Pinyin letters as they are.
 
 **Adding a language waits for its pack.** Tapping a new language in Settings, Languages, *More layouts* opens a confirmation
 that names what will be downloaded ("Add Bengali (InScript)? Bengali: dictionary, Latin-letters table, Latin-letters rules
@@ -824,7 +825,7 @@ as missing.
 size and Delete (a dictionary shared with another pack on the phone stays); Settings, Updates, *What's downloaded* lists them
 too. Deleting a pack keeps its layouts on, typing as a plain keyboard.
 
-**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the distinct files of the catalog (79 in `language-packs-3`) with the licence
+**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the distinct files of the catalog (81 in `language-packs-3`) with the licence
 notices of the dictionaries and the emoji names and prints the `gh release create <tag> --prerelease
 --latest=false` command; `--run`, or the *Publish downloads* workflow (docs/UPDATES.md), publishes and checks every file
 back against the pins. The tag is the catalog's `release` line; a pin that changes needs a new tag and its manifest (CI's

@@ -1,0 +1,13 @@
+# 中文 (Chinese, Simplified), typed in Pinyin on QWERTY: the letters of the syllables without tones (zhongguo), and the strip
+# offers the characters and words they spell (docs/CJK.md, "Chinese"); space takes the strip's first word. The Chinese pack
+# brings the dictionary; without it the letters are typed as they are. EXPERIMENTAL: not reviewed by a native speaker.
+name: 中文 (拼音, experimental)
+locale: zh-CN
+script: latin
+lettersLabel: 中
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3] r[4] t[5] y[6] u[7] i[8] o[9] p[0]
+{gap:0.5} a s d f g h j k l {gap:0.5}
+{shift}*1.5 z x c v b n m {delete}*1.5
+{layer:symbols} {lang} {comma:，}[、；：] {space} {period:。}[？！…“”‘’（）《》] {enter}

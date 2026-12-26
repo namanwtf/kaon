@@ -154,6 +154,8 @@ object KaonPrediction {
             ),
             learnedData(context), translitTables(context), loadOnCaller = false,
         ),
+        // the Japanese and Chinese conversion dictionaries of the packs on the phone (docs/CJK.md), mapped when a field starts
+        conversions = { LanguagePacks.files(context.applicationContext)["$it.kconv"] },
     )
 
     // ---- before the first unlock after a restart (docs/PRIVACY.md, "Before the first unlock") ----

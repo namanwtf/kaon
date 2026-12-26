@@ -25,7 +25,7 @@ class ShippedLayoutsTest {
         "ml_translit_qwerty", "pa_translit_qwerty",
         "vi_qwerty", "hr_qwertz", "bs_qwertz", "sr_latn_qwertz", "sr_cyrillic", "az_qwerty", "uz_qwerty", "sw_qwerty", "eu_qwerty",
         "gl_qwerty", "cy_qwerty", "ka_qwerty", "hy_phonetic",
-        "ko_dubeolsik",
+        "ko_dubeolsik", "ja_romaji", "zh_pinyin",
     )
 
     /** The InScript layouts of the Indian scripts: no case, a second (shift) form on most keys instead. */
@@ -158,7 +158,8 @@ class ShippedLayoutsTest {
         // doubled consonants and two vowels (ko_dubeolsik)
         for (id in languages.filter { it !in inscript && repo.get(it).script !in setOf("hebrew", "arabic", "georgian", "hangul") }) {
             val l = repo.get(id)
-            assertTrue(l.keys.filter { it.type == KeyType.LETTER && it.text != "ß" }.all { it.hasCase }, "$id has an uncased letter")
+            // (Japanese's long vowel mark ー is a kana of its own, typed as it is)
+            assertTrue(l.keys.filter { it.type == KeyType.LETTER && it.text != "ß" && it.text != "ー" }.all { it.hasCase }, "$id has an uncased letter")
         }
         // Devanagari has no case, but every InScript key has an explicit second (shift) form
         assertTrue(repo.get("hi_inscript").keys.filter { it.type == KeyType.LETTER }.count { it.hasCase } >= 30)

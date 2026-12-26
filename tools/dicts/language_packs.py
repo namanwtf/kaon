@@ -66,6 +66,8 @@ PACKS = [
     # Korean, Japanese and Chinese (docs/CJK.md, from language-packs-3): one file each, built by tools/dicts/build_cjk.py. No
     # emoji names (emoji search uses the English ones there). Korean's dictionary holds each word as the keys it is typed with.
     ("ko", ["ko_dubeolsik"], "ko", None, None),
+    ("ja", ["ja_romaji"], "ja.kconv", None, None),
+    ("zh", ["zh_pinyin"], "zh.kconv", None, None),
 ]
 
 
