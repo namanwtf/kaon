@@ -1,0 +1,9 @@
+# Kaon in the user's language (docs/TRANSLATIONS.md): a table of Kaon's own texts per language, downloaded on a tap.
+# Written by tools/i18n/translations.py from tools/i18n/ui/ (never in the APK); the files are attached to Kaon's release
+# named on the release line. The app downloads a file only from that release and keeps it only if its SHA-256 is the one
+# here. Files that change need a new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).
+release	ui-translations-1
+# pack	layouts	kind	name	sha256	bytes	unpacked_sha256	unpacked_bytes	path
+es	es	strings	es.kui.gz	87f4c9b8c109a1fb00929c6d36ab62c8ed783b5482019689239a5b23a5652831	43715	c3b470849372ce7c9c4d42d270d270d95eb6771cd31055de0ea748eed1064154	156502	tools/i18n/packs/es.kui.gz
+ar	ar	strings	ar.kui.gz	ed5245913b410bed10f603927d03ae4c9b430fca8bddc49a7a55c4a2c6a67ff1	47373	c9c141a09134dfb10df9d00bf42036e7b20fbeccc57b279133a038cfa74defb7	200733	tools/i18n/packs/ar.kui.gz
+ja	ja	strings	ja.kui.gz	919abfa835db5ab6a454f0b74d0a679f601821c3b43d193f9982d95ff3071747	44893	f0c1400dbe3e78bdf4c94221fb73153523315d6b389a76d113802385a0029960	177761	tools/i18n/packs/ja.kui.gz

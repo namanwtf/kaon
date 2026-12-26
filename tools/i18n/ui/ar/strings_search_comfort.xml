@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">حجم الأحرف, حجم التسمية, حجم الخط, حجم النص, أحرف أكبر, أحرف أصغر, نص كبير, سهل القراءة, البصر, تسميات المفاتيح</string>
+    <string name="ui_kw_light_mode">بطارية, توفير البطارية, توفير الطاقة, أخف, طاقة منخفضة, مؤثرات أقل, حركات, أكثر سلاسة, أداء, بلا اهتزاز, بلا صوت</string>
+    <string name="ui_kw_emoji_local_search">البحث في الرموز التعبيرية, أسماء الرموز التعبيرية, لغة الرموز التعبيرية, رموز تعبيرية بالعربية, العثور على رمز تعبيري</string>
+    <string name="ui_kw_kaomoji">وجوه نصية, kaomoji, وجوه تعبيرية, وجوه يابانية, هز الكتفين, وجوه, وجوه ضاحكة</string>
+    <string name="ui_kw_app_language">لغة لكل تطبيق, لغة التطبيق, كل تطبيق, تذكّر اللغة, لغة تلقائية, تبديل اللغة</string>
+    <string name="ui_kw_app_language_forget">نسيان لغات التطبيقات, مسح لغات التطبيقات, حذف, إعادة ضبط, لغة لكل تطبيق</string>
+    <string name="ui_kw_backup_save">نسخ احتياطي, حفظ الإعدادات, تصدير الإعدادات, ملف الإعدادات, هاتف جديد, نسخ الإعدادات, json</string>
+    <string name="ui_kw_backup_restore">استعادة, استيراد الإعدادات, تحميل الإعدادات, ملف الإعدادات, هاتف جديد, نسخ احتياطي</string>
+</resources>

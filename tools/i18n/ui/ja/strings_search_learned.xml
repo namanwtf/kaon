@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">慎重, 自動修正, 修正, 誤った修正, 短い単語, 名前, 言語, 言語の混在, 元に戻す</string>
+    <string name="ui_kw_fix_apostrophes">アポストロフィ, 短縮形, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, 自動修正, ヒングリッシュ</string>
+    <string name="ui_kw_fix_apostrophes_swipe">スワイプ, スワイプした単語, スワイプ入力, グライド, ジェスチャー入力, アポストロフィ</string>
+    <string name="ui_kw_pairs_word_after">次の単語, 後に続く単語, 前の単語を直す, スワイプした組, スワイプした単語を戻す</string>
+    <string name="ui_kw_pairs_by_sentence">were と we\'re, well と we\'ll, ill と i\'ll, lose と loose, then と than, affect と effect, your と you\'re, their と there, 組, 紛らわしい単語, 前の単語, 文の文脈, アポストロフィ</string>
+    <string name="ui_kw_pairs_de_fr">ドイツ語, フランス語, deutsch, français, a と à, son と sont, et と est, das と dass, den と denn, wenn, seit, ドイツ語の組, フランス語の組</string>
+    <string name="ui_kw_light_grammar">文法, 文法チェック, a と an, 冠詞, 重複した単語, the the, should of, should have, alot, a lot, 大文字の i, 文法の修正</string>
+    <string name="ui_kw_its_by_sentence">its と it\'s, 所有格, it is, 文法, 文に合わせて, 前の単語, 文の文脈, アポストロフィ</string>
+    <string name="ui_kw_page_learned">辞書, 自分の単語, 単語を削除, 単語を忘れる, 学習した, 語彙, 入力ミス, 誤った単語, 名前, 地名, メールアドレス, 電話番号, 住所, 個人情報, 暗号化, プライバシー</string>
+</resources>

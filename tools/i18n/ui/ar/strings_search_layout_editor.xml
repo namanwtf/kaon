@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">محرر التخطيط, تحرير التخطيط, تخطيط مخصص, تخطيطي, تخصيص المفاتيح, تغيير المفاتيح, إعادة تعيين المفاتيح, أحرف الضغط المطوّل, علامات التشكيل, صف الأرقام, تخطيط لوحة المفاتيح, إنشاء تخطيط, نسخ تخطيط, استيراد تخطيط, ملف التخطيط, مشاركة التخطيط, تصدير التخطيط</string>
+</resources>

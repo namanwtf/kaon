@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">ソースコード, github, オープンソース, コード, リポジトリ, 開発者</string>
+    <string name="ui_kw_licence">ライセンス, gpl, 法的, 規約, オープンソース</string>
+    <string name="ui_kw_reset">リセット, デフォルト, 初期設定, 復元, 初期化, 設定を消去, やり直す</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">クリップボード</string>
+    <string name="clip_history_title">クリップボード</string>
+    <string name="clip_history_clear">すべて消去</string>
+    <string name="clip_history_clear_description">固定していないクリップをすべて消去</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">まだありません。コピーしたテキストがここに表示されます。</string>
+    <string name="clip_history_paste_action">貼り付け</string>
+    <string name="clip_history_pin">固定: %1$s</string>
+    <string name="clip_history_unpin">固定を解除: %1$s</string>
+    <string name="clip_history_delete">削除: %1$s</string>
+    <string name="clip_history_pinned_item">固定済み。%1$s</string>
+    <string name="clip_history_pinned_full">固定できるクリップは 10 件までです</string>
+    <string name="clip_history_cleared">クリップを消去しました</string>
+    <string name="ui_clipboard_history">クリップボードの履歴を保存</string>
+    <string name="ui_clipboard_history_summary">コピーしたテキストを暗号化してしばらく保存し、クリップボードボタンからもう一度貼り付けられます。機密情報やパスワードのようなテキスト、パスワード欄、シークレット欄、ロック画面では保存せず、学習もしません。テキストのみです。オフにすると削除されます。</string>
+    <string name="ui_clipboard_history_keep">固定していないクリップを消すまでの時間</string>
+    <string name="ui_clip_keep_15m">15 分</string>
+    <string name="ui_clip_keep_1h">1 時間</string>
+    <string name="ui_clip_keep_1d">1 日</string>
+</resources>

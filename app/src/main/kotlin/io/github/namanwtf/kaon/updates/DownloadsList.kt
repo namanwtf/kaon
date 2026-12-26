@@ -28,12 +28,14 @@ class DownloadsList(
     private val predictions: LanguagePacksHost = NoLanguagePacks,
     /** Writing help's download (docs/WRITING_HELP.md); none in tests that do not ask. */
     private val writing: WritingHelpHost = NoWritingHelp,
+    /** "Kaon in <language>" (docs/TRANSLATIONS.md); none in tests that do not ask. */
+    private val translations: LanguagePacksHost = NoLanguagePacks,
 ) : DownloadsHost {
 
     constructor(context: Context, speech: SpeechModelHost?) :
         this(
             LanguagePacksController.get(context), TranslationModelsController.get(context), speech, LanguagePacksController.predictions(context),
-            WritingHelpController.get(context),
+            WritingHelpController.get(context), LanguagePacksController.ui(context),
         )
 
     override val items: List<DownloadItem>
@@ -64,6 +66,10 @@ class DownloadsList(
                 if (s is PackState.Ready) out += DownloadItem.Prediction(p.id, s.bytes, predictions.release)
             }
             (writing.state as? WritingHelpState.Ready)?.let { out += DownloadItem.Writing(it.bytes, io.github.namanwtf.kaon.writing.WritingCatalog.BUILT_IN.release) }
+            for (p in translations.packs) {
+                val s = p.state
+                if (s is PackState.Ready) out += DownloadItem.Translated(p.layouts.firstOrNull() ?: p.id, s.bytes, translations.release, p.id)
+            }
             return out
         }
 
@@ -75,6 +81,7 @@ class DownloadsList(
             is DownloadItem.Speech -> speech?.remove()
             is DownloadItem.Prediction -> predictions.remove(item.id)
             is DownloadItem.Writing -> writing.remove()
+            is DownloadItem.Translated -> translations.remove(item.id)
         }
     }
 
@@ -84,5 +91,6 @@ class DownloadsList(
         speech?.refresh()
         predictions.refresh()
         writing.refresh()
+        translations.refresh()
     }
 }

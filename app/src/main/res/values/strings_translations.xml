@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Kaon's language" (Settings, Languages) and the offer of a translation on Home (docs/TRANSLATIONS.md). -->
+<resources>
+    <string name="ui_applang_section">Kaon\'s language</string>
+    <string name="ui_applang_title">App language</string>
+    <string name="ui_applang_summary">The language of Kaon\'s own screens and keyboard texts. What the keys type is chosen above.</string>
+    <string name="ui_applang_phone">Phone\'s language (%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s, %2$s download</string>
+    <string name="ui_applang_offer">Kaon in %1$s, %2$s download</string>
+    <string name="ui_applang_offer_note">Kaon\'s screens and keyboard texts in %1$s. A first translation, not yet checked by native speakers.</string>
+    <string name="ui_applang_ready">Kaon in %1$s is on this phone (%2$s).</string>
+    <string name="ui_applang_failed">Kaon in %1$s: the download stopped, nothing was kept. %2$s</string>
+    <string name="ui_applang_not_published">Kaon in %1$s is not available yet. Nothing was downloaded.</string>
+    <string name="ui_applang_suggest">Suggest Kaon in the phone\'s language</string>
+    <string name="ui_applang_suggest_summary">Home offers the translation when the phone is set to a language Kaon has one for. Nothing is downloaded without a tap.</string>
+    <string name="ui_downloads_ui">Kaon in %1$s (its screens and keyboard texts)</string>
+    <string name="ui_downloads_from_ui">From github.com/namanwtf/kaon, release %1$s (translations written for Kaon, GPL-3.0)</string>
+</resources>

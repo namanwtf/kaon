@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">絵文字</string>
+    <string name="emoji_cat_recents">最近</string>
+    <string name="emoji_cat_smileys">スマイリー</string>
+    <string name="emoji_cat_people">人</string>
+    <string name="emoji_cat_animals">動物</string>
+    <string name="emoji_cat_food">食べ物</string>
+    <string name="emoji_cat_activities">アクティビティ</string>
+    <string name="emoji_cat_travel">旅行</string>
+    <string name="emoji_cat_objects">物</string>
+    <string name="emoji_cat_symbols">記号</string>
+    <string name="emoji_cat_flags">旗</string>
+    <string name="emoji_tone_0">明るい肌の色</string>
+    <string name="emoji_tone_1">やや明るい肌の色</string>
+    <string name="emoji_tone_2">中間の肌の色</string>
+    <string name="emoji_tone_3">やや濃い肌の色</string>
+    <string name="emoji_tone_4">濃い肌の色</string>
+    <string name="emoji_tone_default">デフォルトの肌の色</string>
+    <string name="emoji_tone_action">肌の色: %1$s</string>
+    <string name="emoji_with_tone">%1$s、%2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">文字に戻る</string>
+    <string name="emoji_search_button">絵文字を検索</string>
+    <string name="emoji_delete">削除</string>
+    <string name="emoji_remove_recent">最近使った絵文字から削除</string>
+    <string name="emoji_removed_recent">最近使った絵文字から削除しました</string>
+    <string name="emoji_loading">絵文字を読み込んでいます…</string>
+    <string name="emoji_load_failed">絵文字を読み込めませんでした</string>
+    <string name="emoji_empty_search">絵文字が見つかりません</string>
+    <string name="emoji_search_hint">入力して検索</string>
+    <string name="emoji_search_back">検索を閉じる</string>
+    <string name="toolbar_open">ツールバーを表示</string>
+    <string name="toolbar_close">ツールバーを非表示</string>
+    <string name="toolbar_emoji">絵文字</string>
+    <string name="toolbar_settings">設定</string>
+    <string name="undo_chip">元に戻す</string>
+    <string name="undo_chip_word">元に戻す: 削除した単語を戻す</string>
+    <string name="undo_chip_correction">元に戻す: 入力したとおりの単語に戻す</string>
+    <string name="ui_toolbar_section">ツールバーと絵文字</string>
+    <string name="ui_toolbar_button">ツールバーボタンを表示</string>
+    <string name="ui_toolbar_button_summary">候補バーに並ぶボタンです: 編集キー、元に戻す・やり直す、絵文字と設定、または下で選んだもの。空いた候補バーに表示され、候補が出ている間は小さなボタンで開きます。オフにするとキーボードから絵文字パネルを開けませんが、絵文字の候補は使えます。</string>
+    <string name="ui_suggest_emoji">絵文字を提案</string>
+    <string name="ui_suggest_emoji_summary">ピザ、愛、誕生日おめでとうなど、入力した内容に合うときに候補の列に小さな絵文字ボタンを表示します。パスワード、メール、ウェブアドレス、プライベートな欄では何も提案せず、単語はこの端末上でだけ調べます。</string>
+    <string name="ui_fewer_emoji">絵文字の提案を減らす</string>
+    <string name="ui_fewer_emoji_summary">Kaon 0.1.6 と同じく、1 単語のときだけ提案し、2 単語の組み合わせには提案せず、見送るたびに頻度を下げます。オフにすると「おやすみ」のような語句も対象になり、雨やコーヒーのような話題は文の中で最大 5 単語先まで絵文字を残します。</string>
+    <string name="emoji_suggestion_description">絵文字を挿入: %1$s</string>
+    <string name="ui_emoji_clear">最近使った絵文字を消去</string>
+    <string name="ui_emoji_clear_summary">最近使った絵文字と選んだ肌の色を忘れます。これらはこの端末にだけ保存されています。</string>
+    <string name="ui_emoji_clear_confirm_title">最近使った絵文字を消去しますか？</string>
+    <string name="ui_emoji_clear_confirm_body">最近使った絵文字と選んだ肌の色をすぐに忘れます。元に戻すことはできません。</string>
+    <string name="ui_emoji_clear_confirm_yes">消去</string>
+    <string name="ui_emoji_cleared">完了しました。最近使った絵文字と肌の色を忘れました。</string>
+</resources>

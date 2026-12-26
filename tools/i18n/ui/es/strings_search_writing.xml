@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">ayuda para escribir, asistente de escritura, revisar, gramática, ortografía, reescribir, tono, formal, amable, más corto, más claro, ia sin conexión, modelo de lenguaje</string>
+    <string name="ui_kw_writing_button">botón de ayuda para escribir, barra de herramientas, botón de revisar, botón de reescribir, mostrar ayuda para escribir, ocultar ayuda para escribir</string>
+    <string name="ui_kw_writing_download">descargar ayuda para escribir, modelo, borrar ayuda para escribir, almacenamiento, megabytes, sin conexión, granite</string>
+</resources>

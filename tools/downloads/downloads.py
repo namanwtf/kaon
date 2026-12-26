@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The releases the app downloads files from on a tap (docs/UPDATES.md, "Publishing the downloads"), and their pins.
 
-Six catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
+Seven catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
 `release` line:
 
   models   translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv   translate-models-N
@@ -11,6 +11,7 @@ Six catalogs compiled into the app pin every file the app downloads, and name th
   voice    app/voicemodels.tsv                                                        voice-models-N (N >= 2; voice-models-1,
            the base speech model, is the release workflow's, pinned in tools/voice/models.sha256)
   writing  writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv     writing-help-N
+  ui       app/src/main/assets/uipacks.tsv                                            ui-translations-N
 
 A release is published once and never changed: a phone with this build asks that tag for exactly these files. So a pin that
 changes needs a new tag. tools/downloads/manifests/<tag>.tsv records, once and for good, the files of each tag (name, SHA-256,
@@ -64,6 +65,8 @@ KINDS = {
     # writing help (docs/WRITING_HELP.md): the model and the engine of each ABI, one catalog, one release
     "writing": ("writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv", "writing-help", (2, 3, 4),
                 {"LICENSE-model.txt", "NOTICE-engine.txt", "notes.md"}),
+    # "Kaon in <language>" (docs/TRANSLATIONS.md): the tables of Kaon's own texts, one per language
+    "ui": ("app/src/main/assets/uipacks.tsv", "ui-translations", (3, 4, 5), {"notes.md"}),
 }
 PIN = re.compile(r"^[0-9a-f]{64}$")
 NAME = re.compile(r"^[A-Za-z0-9._-]+$")

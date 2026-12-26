@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">الرموز التعبيرية</string>
+    <string name="strip_mic">الكتابة بالصوت</string>
+    <string name="popup_keyboards">اختيار لوحة المفاتيح</string>
+    <string name="clip_chip_dismiss">إغلاق</string>
+    <string name="clip_chip_paste">لصق</string>
+    <string name="clip_chip_description">لصق النص المنسوخ: %1$s</string>
+    <string name="clip_chip_description_hidden">لصق النص المنسوخ، مخفي لأنه يبدو خاصًا</string>
+    <string name="ui_voice_strip_mic">الميكروفون في شريط الاقتراحات</string>
+    <string name="ui_voice_strip_mic_summary">يوجد الميكروفون في الطرف الأيمن من شريط الاقتراحات. عند الإيقاف: يكون مفتاحًا في الصف السفلي، كما كان.</string>
+    <string name="ui_lang_one_globe">مفتاح الكرة الأرضية واسم اللغة مع تخطيط واحد</string>
+    <string name="ui_lang_one_globe_summary">مع تخطيط واحد فقط لا يوجد ما يُبدَّل، لذا يُخفى مفتاح الكرة الأرضية والاسم على مفتاح المسافة، ويعرض الضغط المطوّل على مفتاح الفاصلة لوحات مفاتيح أخرى. شغّل هذا لإظهارهما على أي حال.</string>
+    <string name="ui_emoji_key">مفتاح الرموز التعبيرية في الصف السفلي</string>
+    <string name="ui_emoji_key_summary">مفتاح بجانب الفاصلة يفتح لوحة الرموز التعبيرية. عند الإيقاف: يعرض الضغط المطوّل على مفتاح الفاصلة الرموز التعبيرية بدلًا من ذلك.</string>
+    <string name="ui_clipboard_suggest">عرض النص المنسوخ مؤخرًا</string>
+    <string name="ui_clipboard_suggest_summary">لمدة دقيقة بعد نسخ نص، يعرض شريط الاقتراحات لصقه عند فتح لوحة المفاتيح. أبدًا في حقول كلمات المرور أو الحقول بلا اقتراحات أو التصفح المتخفي. النص الذي يبدو خاصًا يُعرض دون إظهاره. لا يُحفظ النص.</string>
+    <string name="ui_comma_settings">الإعدادات على مفتاح الفاصلة</string>
+    <string name="ui_comma_settings_summary">اضغط مطوّلًا على مفتاح الفاصلة وحرّك إصبعك إلى الترس لفتح إعدادات Kaon. والضغط المطوّل ثم الرفع لا يزال يكتب فاصلة.</string>
+</resources>

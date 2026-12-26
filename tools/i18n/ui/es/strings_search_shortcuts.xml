@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">palabras propias, añadir palabra, mis palabras, diccionario personal, diccionario de usuario, diccionario, palabras personalizadas, atajos, atajos de texto, expansión de texto, abreviaturas, frases</string>
+    <string name="ui_kw_text_shortcuts">atajos, atajos de texto, expansión de texto, expandir, abreviaturas, frases, fragmentos, reemplazar</string>
+    <string name="ui_kw_shortcuts_on_space">expandir con espacio, barra espaciadora, expansión automática, expansión de texto, reemplazar automáticamente, atajos</string>
+    <string name="ui_kw_own_delete_all">borrar mis palabras, borrar atajos, vaciar diccionario, quitar todo, privacidad</string>
+    <string name="ui_kw_inline_autofill">autocompletar, autorrelleno, contraseñas, gestor de contraseñas, direcciones, inicios de sesión, credenciales guardadas, direcciones de correo, tarjeta de crédito, código de un solo uso, otp, chips, sugerencias en línea</string>
+</resources>

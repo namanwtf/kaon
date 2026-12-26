@@ -16,5 +16,8 @@ internal val languagesSettings: List<SettingEntry> = listOf(
     // the Vietnamese layout's switch, under its own heading while that layout is in use
     setting(id = "languages.vietnamese_telex", route = Route.LANGUAGES, title = R.string.ui_vietnamese_telex, summary = R.string.ui_vietnamese_telex_summary, keywords = R.string.ui_kw_vietnamese_telex, key = KaonPrefs.Keys.VIETNAMESE_TELEX),
     setting(id = "languages.one_language_globe", route = Route.LANGUAGES, title = R.string.ui_lang_one_globe, summary = R.string.ui_lang_one_globe_summary, keywords = R.string.ui_kw_one_language_globe, key = KaonPrefs.Keys.ONE_LANGUAGE_GLOBE),
+    // "Kaon's language" (docs/TRANSLATIONS.md): the language of Kaon's own texts, and the offer of a translation on Home
+    setting(id = "languages.app_language", route = Route.LANGUAGES, title = R.string.ui_applang_title, summary = R.string.ui_applang_summary, keywords = R.string.ui_kw_kaon_language, key = KaonPrefs.Keys.UI_LANGUAGE),
+    setting(id = "languages.app_language_suggest", route = Route.LANGUAGES, title = R.string.ui_applang_suggest, summary = R.string.ui_applang_suggest_summary, keywords = R.string.ui_kw_kaon_language_suggest, key = KaonPrefs.Keys.UI_LANGUAGE_OFFER),
     setting(id = "languages.last_used", route = Route.LANGUAGES, title = R.string.ui_lang_last_used, summary = null, keywords = null, key = KaonPrefs.Keys.CURRENT_LAYOUT, searchable = false),
 )

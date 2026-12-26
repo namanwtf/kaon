@@ -180,6 +180,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private var viewsStale = false
 
+    /** Kaon's texts in the user's language while a translation is on the phone (langpacks/UiPacks); else Android's own. */
+    private var uiResources: android.content.res.Resources? = null
+    private var uiSeen = io.github.namanwtf.kaon.langpacks.UiPacks.version
+
+    override fun getResources(): android.content.res.Resources {
+        val base = super.getResources()
+        return io.github.namanwtf.kaon.langpacks.UiPacks.resources(this, base, uiResources).also { if (it !== base) uiResources = it }
+    }
+
     /** The window's own navigation bar colour and icons, given back while the keyboard floats (see [applyWindowNavigation]). */
     private var ownNavigationBarColor: Int? = null
     private var ownLightNavigationBars: Boolean? = null
@@ -854,6 +863,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         super.onStartInput(attribute, restarting)
         // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
+        // a translation came, went or was chosen in Settings (docs/TRANSLATIONS.md): new views with its texts. Never for whoever
+        // never downloads one
+        if (io.github.namanwtf.kaon.langpacks.UiPacks.version != uiSeen) {
+            uiSeen = io.github.namanwtf.kaon.langpacks.UiPacks.version
+            if (container != null) swallow { setInputView(onCreateInputView()) }
+        }
         // ("Work before first unlock" off: the hand-over waits for the keyboard to be shown, see onStartInputView)
         // the spell checker answers nothing for a field where nothing may be learned (incognito, password, the incognito switch)
         fieldPrivate = orElse(true) { InputProfile.from(attribute).incognito }

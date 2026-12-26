@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">Importar archivos</string>
+    <string name="ui_offline_version">%1$s, edición sin conexión</string>
+    <string name="ui_offline_where">Esta edición de Kaon no tiene acceso a internet, así que nunca descarga nada. Consigue estos archivos en cualquier dispositivo (un ordenador o un navegador de este teléfono) en github.com/namanwtf/kaon/releases:</string>
+    <string name="ui_offline_from_release">Versión %1$s:</string>
+    <string name="ui_offline_also_in">(o los mismos archivos de %1$s)</string>
+    <string name="ui_offline_how">Ponlos en este teléfono, toca Importar archivos y elígelos, todos a la vez o unos pocos cada vez. Kaon solo lee los archivos que eliges, usa un archivo solo si su SHA-256 es el integrado en la app y guarda su propia copia en el almacenamiento privado, así que después puedes borrar lo que elegiste.</string>
+    <string name="ui_offline_err_not_imported">Aún falta: %1$s. Toca Importar archivos y elígelo; si ya lo elegiste, puede que se haya movido o que sea de otra versión de Kaon.</string>
+    <string name="ui_offline_updates">Kaon %1$s. Esta edición no tiene permiso de internet: nunca busca actualizaciones ni descarga nada. Las versiones nuevas están en github.com/namanwtf/kaon/releases como kaon-offline-(versión)-(tipo de teléfono).apk; instalar una sobre esta app conserva todo lo que configuraste y aprendiste. La edición estándar (kaon-(versión)-(tipo de teléfono).apk, de la misma página) se instala encima igual, y al revés.</string>
+    <string name="ui_offline_sent_body">Nada. Sin el permiso de internet, Android rechaza cualquier conexión que Kaon pudiera intentar: nada de lo que escribes, dices, importas o configuras sale nunca del teléfono, y nadie se entera de que usas Kaon.</string>
+    <string name="ui_offline_addon">El complemento Kaon Voice no está instalado, y no lo necesitas: el dictado por voz está integrado. Esta edición no descarga apps; el complemento, si lo quieres, es kaon-voice-(versión)-(tipo de teléfono).apk en la página de versiones.</string>
+    <string name="ui_offline_bg_net">Nada. Esta es la edición sin conexión: no tiene permiso de internet, así que el propio Android rechaza cualquier conexión. El modelo de voz y la voz más precisa, la traducción, la ayuda para escribir y los paquetes de idioma y de predicción se importan desde archivos que eliges, lo que no necesita ningún permiso, y cada uno se comprueba con el SHA-256 integrado en la app.</string>
+</resources>

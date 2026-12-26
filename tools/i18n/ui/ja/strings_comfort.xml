@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">文字の大きさ</string>
+    <string name="ui_ap_label_size_summary">キーに表示される文字の大きさです。小さなヒント、記号、絵文字も一緒に拡大・縮小し、キーの大きさは変わりません。100% は 0.1.13 の大きさです。</string>
+    <string name="ui_ap_light">軽量キーボード</string>
+    <string name="ui_ap_light_summary">電池を節約します: キー音、キーを押したときの振動、キーの吹き出し、アニメーションをなくします。デフォルトは [バッテリー セーバーがオンのとき] です。[オフ] では 0.1.13 と同じくすべての効果を残します。</string>
+    <string name="ui_light_off">オフ</string>
+    <string name="ui_light_battery_saver">バッテリー セーバーがオンのとき</string>
+    <string name="ui_light_always">常に</string>
+    <string name="ui_light_now_on">現在バッテリー セーバーがオンなので、キーボードは軽量になっています。</string>
+    <string name="ui_emoji_local_search">自分の言語の絵文字名</string>
+    <string name="ui_emoji_local_search_summary">キーボードの言語 (ヒンディー語、ドイツ語、ヒングリッシュなど) で絵文字を検索し、名前を表示します。英語の名前でも見つかります。オフにすると 0.1.13 と同じく英語だけで検索します。</string>
+    <string name="ui_kaomoji_tab">顔文字タブ</string>
+    <string name="ui_kaomoji_tab_summary">絵文字パネルの最後に、(^‿^) や ¯\\_(ツ)_/¯ のような文字でできた顔を気持ちごとにまとめたタブを追加します。</string>
+    <string name="ui_lang_per_app">アプリごとに言語を記憶</string>
+    <string name="ui_lang_per_app_summary">そのアプリで最後に切り替えた言語でキーボードが開きます。この端末にだけ保存されるのはアプリ名と言語だけで、入力した内容は保存されません。シークレット欄やパスワード欄では行いません。</string>
+    <string name="ui_lang_per_app_forget">アプリの言語を忘れる</string>
+    <string name="ui_lang_per_app_count">%1$d 個のアプリで記憶しています。</string>
+    <string name="ui_lang_per_app_none">まだ記憶しているアプリはありません。</string>
+    <string name="ui_lang_per_app_forgotten">完了しました。すべてのアプリが最後の言語で開くようになります。</string>
+    <string name="ui_backup_section">設定</string>
+    <string name="ui_backup_save">設定をファイルに保存</string>
+    <string name="ui_backup_save_summary">キーボードの設定をすべて、選んだ小さなファイルにまとめます。新しい端末の設定や後で元に戻すのに使えます。入力した内容や Kaon が学習した内容は含まれません。</string>
+    <string name="ui_backup_restore">設定をファイルから復元</string>
+    <string name="ui_backup_restore_summary">ファイルの内容どおりにキーボードを設定します。ファイルにない設定は、プライバシーのスイッチを除きデフォルトに戻ります。Kaon が学習した内容には触れません。</string>
+    <string name="ui_backup_restore_confirm_title">このファイルから設定を復元しますか？</string>
+    <string name="ui_backup_restore_confirm_body">キーボードの設定がファイルの内容になります。ファイルにない設定はデフォルトに戻ります。「学習しない」、Kaon が学習してよいもの、「最近コピーしたテキストを表示」は、ファイルで設定されていない限りそのままです。Kaon が学習した内容には触れません。</string>
+    <string name="ui_backup_restore_confirm_yes">復元</string>
+    <string name="ui_backup_saved">デフォルトと異なる %1$d 個の設定を保存しました。</string>
+    <string name="ui_backup_restored">%1$d 個の設定を復元しました。</string>
+    <string name="ui_backup_restored_skipped">%1$d 個の設定を復元しました。ファイル内の %2$d 個はここでは使えないため除外しました。</string>
+    <string name="ui_backup_open_language_moved">ファイルでキーボードを開く言語が、使用する言語に含まれていないため、キーボードはその最初の言語で開きます。</string>
+    <string name="ui_backup_not_settings">このファイルは Kaon の設定ファイルではありません。何も変更されていません。</string>
+    <string name="ui_backup_failed">ファイルを開けませんでした。何も変更されていません。</string>
+    <string name="emoji_kaomoji">顔文字</string>
+    <string name="emoji_kaomoji_description">顔文字、%1$s、%3$d 個中 %2$d 個目</string>
+    <string name="kaomoji_joy">うれしい</string>
+    <string name="kaomoji_love">愛</string>
+    <string name="kaomoji_hello">あいさつ</string>
+    <string name="kaomoji_cheer">応援</string>
+    <string name="kaomoji_shy">照れ</string>
+    <string name="kaomoji_unsure">困惑</string>
+    <string name="kaomoji_surprise">驚き</string>
+    <string name="kaomoji_sad">悲しい</string>
+    <string name="kaomoji_angry">怒り</string>
+    <string name="kaomoji_sleepy">眠い</string>
+    <string name="kaomoji_animals">動物</string>
+</resources>

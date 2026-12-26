@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">プライベート, 学習しない, 学習, 履歴, 記憶, 学習を止める, 忘れる, プライバシー</string>
+    <string name="ui_kw_clear">削除, 忘れる, 消去, 学習した単語, 個人辞書, 単語を削除, プライバシー, データ</string>
+    <string name="ui_kw_export">バックアップ, 移行, 別の端末へ, 単語を保存, ファイル, 学習した単語, プライバシー, データ</string>
+    <string name="ui_kw_import">復元, 移行, この端末へ, 単語を読み込む, ファイル, 学習した単語, データ</string>
+    <string name="ui_kw_clipboard_suggest">クリップボード, コピーしたテキスト, 貼り付け, コピー, 最近コピーした</string>
+    <string name="ui_kw_clipboard_history">クリップボードの履歴, クリップボード マネージャー, クリップボード, コピーの履歴, 貼り付けの履歴, 固定, 固定したクリップ, 保存したクリップ</string>
+    <string name="ui_kw_clipboard_history_keep">クリップボードの履歴, 期限, クリップを忘れる, 保存期間, 削除するまで, 分, 時間, 日</string>
+    <string name="ui_kw_before_unlock">ロック画面, ロック中, 再起動, 再起動後, ロック解除前, 最初のロック解除, direct boot, pin, パスワード, 起動, 暗号化</string>
+    <string name="ui_kw_spell_accept_learned">スペルチェッカー, スペル, スペルチェック, 赤い下線, 下線, 入力ミス, 辞書, 学習した単語, 自分の単語, 個人辞書, 受け入れる, 他のアプリ</string>
+    <string name="ui_kw_learn_personal">メール, メールアドレス, 電話, 電話番号, 携帯, 住所, 郵便の住所, 個人情報, 連絡先, 自動入力, 入力, メールを記憶</string>
+    <string name="ui_kw_personal_delete">メールを削除, 電話番号を削除, 住所を削除, メールを忘れる, 個人情報を削除, 消去</string>
+</resources>

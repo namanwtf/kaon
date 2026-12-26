@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">idioma, distribución, distribuciones, idioma del teclado, globo, qwerty, azerty, qwertz, añadir idioma, cambiar de idioma, multilingüe, bilingüe, inscript, idiomas de la india, bengalí, maratí, tamil, telugu, guyaratí, canarés, malayalam, panyabí, gurmukhi, urdu, vietnamita, croata, bosnio, serbio, cirílico, azerbaiyano, uzbeko, suajili, euskera, gallego, galés, georgiano, armenio, coreano, hangul, 한국어, japonés, romaji, kana, kanji, 日本語, chino, mandarín, pinyin, simplificado, 中文</string>
+    <string name="ui_kw_one_language_globe">tecla de globo, tecla de idioma, nombre en la barra espaciadora, nombre del idioma, una distribución, un idioma, un solo idioma</string>
+    <string name="ui_kw_mix_languages">escritura multilingüe, idiomas mezclados, mezcla de idiomas, dos idiomas, bilingüe, spanglish, hinglish, sin cambiar, varios idiomas, idiomas a la vez, sugerir en todos mis idiomas, todos mis idiomas, autocorrección en dos idiomas</string>
+    <string name="ui_kw_translit_space">hindi, devanagari, transliteración, transliterar, hindi en letras latinas, hindi romanizado, latino a devanagari, escribir hindi fonéticamente, el espacio convierte, convertir a hindi, bengalí, maratí, tamil, telugu, guyaratí, canarés, malayalam, panyabí, gurmukhi, idiomas indios en letras latinas, alfabeto nativo</string>
+    <string name="ui_kw_vietnamese_telex">vietnamita, telex, tieng viet, tiếng việt, tonos, diacríticos, acentos, dấu, vni, unikey, aa, dd, đ</string>
+    <string name="ui_kw_translit_swipe">hindi, devanagari, transliteración, deslizar en hindi, deslizar en letras latinas, latino a devanagari, el deslizamiento convierte, bengalí, maratí, tamil, telugu, guyaratí, canarés, malayalam, panyabí, gurmukhi</string>
+    <string name="ui_kw_kaon_language">idioma de la app, idioma de kaon, idioma de la interfaz, idioma de los menús, idioma de la pantalla, traducción, traducir kaon, mi idioma, español, english, inglés</string>
+    <string name="ui_kw_kaon_language_suggest">sugerir, ofrecer, traducción, idioma del teléfono, tarjeta en inicio, ahora no</string>
+</resources>

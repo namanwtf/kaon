@@ -27,6 +27,9 @@ enum class PackFileKind(val id: String) {
 
     /** A "Better suggestions" download: the next-word model of a language (`<lang>.kdlm`, docs/PREDICTION_PACKS.md). */
     PREDICTION("prediction"),
+
+    /** "Kaon in <language>": the texts of Kaon's own screens and keyboard in a language (`<lang>.kui`, docs/TRANSLATIONS.md). */
+    UI("strings"),
 }
 
 /**
@@ -44,6 +47,12 @@ enum class PackFlavor(val asset: String, val firstRelease: String, internal val 
     PREDICTION(
         "predictionpacks.tsv", "prediction-packs-1", Regex("prediction-packs-[1-9][0-9]{0,3}"),
         Regex("tools/dicts/predpacks/[a-z]{2}(-latn)?\\.kdlm\\.gz"), true, setOf(PackFileKind.PREDICTION),
+    ),
+
+    /** "Kaon in <language>" (assets/uipacks.tsv, releases ui-translations-N); the layouts column holds the language's tag. */
+    UI(
+        "uipacks.tsv", "ui-translations-1", Regex("ui-translations-[1-9][0-9]{0,3}"),
+        Regex("tools/i18n/packs/[a-z]{2}\\.kui\\.gz"), true, setOf(PackFileKind.UI),
     ),
 }
 

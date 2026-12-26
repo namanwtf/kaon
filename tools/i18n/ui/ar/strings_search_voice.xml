@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">ميكروفون, مايك, إملاء, كلام, تحدث, زر الصوت</string>
+    <string name="ui_kw_voice_quiet_speech">هادئ, خافت, بعيد, المسافة, طول الذراع, ليس قريبًا, عالٍ, أعلى, مستوى الصوت, تضخيم, حساسية الميكروفون, السمع, لا يسمع</string>
+    <string name="ui_kw_voice_live">نص مباشر, جزئي, الكلمات أثناء التحدث, نسخ, بطارية</string>
+    <string name="ui_kw_voice_accurate">صوت أدق, تعرّف أفضل, نموذج أكبر, whisper small, دقة, كلمات مسموعة خطأ, كتابة صوتية أفضل</string>
+    <string name="ui_kw_voice_live_in_text">الكلمات أثناء كلامي, الكتابة أثناء الكلام, كتابة مباشرة, إملاء مباشر, الكلمات في مربع النص, في الوقت الحقيقي, بث, رؤية الكلمات أثناء التحدث, مسطّر</string>
+    <string name="ui_kw_voice_use_addon">تطبيق kaon voice, إضافة, تطبيق منفصل, تطبيق الصوت القديم, الآن</string>
+    <string name="ui_kw_voice_auto_language">اكتشاف اللغة, اللغة المنطوقة, لغة الكلام, لغة تلقائية</string>
+    <string name="ui_kw_voice_strip_mic">الميكروفون في شريط الاقتراحات, الميكروفون على اليمين, زر الصوت, مفتاح الرموز التعبيرية, الصف السفلي</string>
+    <string name="ui_kw_voice_hindi_script">الهنغليزية, الهندية, الديفاناغارية, أحرف لاتينية, أحرف إنجليزية, روماني, خط, النقل الحرفي</string>
+    <string name="ui_kw_voice_stop_button">زر الإيقاف, إيقاف الإملاء, تسجيل, مؤشر التسجيل, حركة, نبض, استماع, حركة الميكروفون, إلغاء</string>
+    <string name="ui_kw_voice_keep_screen_on">الشاشة مضاءة, الشاشة مطفأة, مهلة الشاشة, العرض, مستيقظ, سكون, الشاشة تنطفئ, الإملاء يتوقف</string>
+    <string name="ui_kw_voice_keep_interrupted">مقاطعة, كلمات مفقودة, نص مفقود, كل شيء يختفي, زر التشغيل, الشاشة مطفأة, لوحة المفاتيح مغلقة, تبديل التطبيق, الاحتفاظ بالنص</string>
+</resources>

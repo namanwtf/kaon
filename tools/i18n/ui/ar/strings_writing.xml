@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">مساعدة الكتابة</string>
+    <string name="writing_style_proofread">تدقيق</string>
+    <string name="writing_style_clearer">أوضح</string>
+    <string name="writing_style_friendlier">أكثر ودًا</string>
+    <string name="writing_style_formal">رسمي</string>
+    <string name="writing_style_shorter">أقصر</string>
+    <string name="writing_panel_replace">استبدال</string>
+    <string name="writing_panel_cancel">إلغاء</string>
+    <string name="writing_panel_close">إغلاق مساعدة الكتابة</string>
+    <string name="writing_panel_hint">اختر واحدًا لنص هذا الحقل، أو المحدد منه. ترى الاقتراح أولًا؛ ولا يتغير شيء حتى تنقر على «استبدال».</string>
+    <string name="writing_panel_working">جارٍ كتابة اقتراح على هذا الهاتف…</string>
+    <string name="writing_panel_empty">لا يوجد ما يُعمل عليه في هذا الحقل بعد.</string>
+    <string name="writing_panel_too_long">أطول مما تقبله مساعدة الكتابة: %1$d حرف على الأكثر. حدّد جزءًا منه.</string>
+    <string name="writing_panel_too_long_selection">التحديد طويل جدًا: %1$d حرف على الأكثر.</string>
+    <string name="writing_panel_no_change">يبدو صحيحًا: لا شيء للتغيير.</string>
+    <string name="writing_panel_nothing">لا اقتراح هذه المرة. جرّب غيره.</string>
+    <string name="writing_panel_missing">لم تعد مساعدة الكتابة على الهاتف. نزّلها مرة أخرى في «الإعدادات»، «مساعدة الكتابة».</string>
+    <string name="writing_panel_unsupported">لا تعمل مساعدة الكتابة على هذا الهاتف.</string>
+    <string name="writing_panel_failed">توقفت مساعدة الكتابة. حاول مرة أخرى.</string>
+    <string name="writing_panel_changed">تغيّر النص. اختر مرة أخرى.</string>
+    <string name="writing_panel_replaced">تم الاستبدال. «تراجع» يعيده.</string>
+    <string name="ui_nav_writing">مساعدة الكتابة</string>
+    <string name="ui_nav_writing_summary">متوقفة حتى تنزّلها</string>
+    <string name="ui_nav_writing_ready">على هذا الهاتف</string>
+    <string name="ui_writing_title">مساعدة الكتابة</string>
+    <string name="ui_writing_intro">دقّق ما كتبته، أو أعد كتابته بشكل أوضح أو أكثر ودًا أو أكثر رسمية أو أقصر، على هذا الهاتف. نزّلها أدناه فينضم زر «مساعدة الكتابة» إلى شريط الأدوات. ترى كل اقتراح قبل أن يتغير أي شيء. لا يُرسَل نصك إلى أي مكان أبدًا، ولا يُحتفظ به ولا يُتعلَّم.</string>
+    <string name="ui_writing_unsupported">تحتاج مساعدة الكتابة إلى Android 9 أو أحدث على هاتف 64 بت (x86-64، أو ARM من نحو 2018 فصاعدًا، مع تعليمات الجداء النقطي ARMv8.2). لا يتغير شيء على هذا الهاتف.</string>
+    <string name="ui_writing_section_keyboard">على لوحة المفاتيح</string>
+    <string name="ui_writing_button">زر مساعدة الكتابة</string>
+    <string name="ui_writing_button_summary">يُظهر «مساعدة الكتابة» في شريط الأدوات («الكتابة»، «إظهار زر شريط الأدوات») في حقول النص بعد تنزيلها. أبدًا في حقول كلمات المرور أو البريد الإلكتروني أو عناوين الويب أو التصفح المتخفي، أو الحقول التي تطلب عدم الاقتراح. عند الإيقاف: شريط أدوات 0.1.36.</string>
+    <string name="ui_writing_section_download">النموذج</string>
+    <string name="ui_writing_download_summary">تنزيل نموذج مساعدة الكتابة ومحركها أو حذفهما. لا يُنزَّل إلا بنقرتك، ويُتحقَّق من كل ملف مقابل SHA-256 الموجود في التطبيق.</string>
+    <string name="ui_writing_missing">مساعدة الكتابة: %1$s للتنزيل، و%2$s على الهاتف</string>
+    <string name="ui_writing_download">تنزيل</string>
+    <string name="ui_writing_cancel">إلغاء</string>
+    <string name="ui_writing_delete">حذف</string>
+    <string name="ui_writing_stored">مساعدة الكتابة: على هذا الهاتف، %1$s</string>
+    <string name="ui_writing_not_published">مساعدة الكتابة غير متاحة بعد. لم يُنزَّل شيء، ولن يحاول Kaon مرة أخرى من تلقاء نفسه.</string>
+    <string name="ui_writing_check_again">التحقق مرة أخرى</string>
+    <string name="ui_writing_failed">مساعدة الكتابة: توقف التنزيل. %1$s</string>
+    <string name="ui_writing_confirm_title">تنزيل مساعدة الكتابة؟</string>
+    <string name="ui_writing_part_model">النموذج: IBM Granite 4.0 350M (Apache-2.0)، %1$s، من github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">المحرك (%1$s): llama.cpp (MIT)، بناه Kaon، %2$s، من github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">المجموع %1$s للتنزيل، و%2$s على هذا الهاتف، في مساحة تخزين Kaon الخاصة. يُتحقَّق من كل ملف مقابل SHA-256 الموجود في التطبيق. يُنصح باستخدام Wi-Fi. لا يُرسَل أي شيء آخر: فقط طلب الملفات.</string>
+    <string name="ui_writing_confirm_yes">تنزيل</string>
+    <string name="ui_writing_delete_title">حذف مساعدة الكتابة؟</string>
+    <string name="ui_writing_delete_body">يحرّر %1$s. يختفي زر «مساعدة الكتابة» حتى تنزّلها مرة أخرى.</string>
+    <string name="ui_writing_delete_yes">حذف</string>
+    <string name="ui_writing_notice_title">ترخيص محرك مساعدة الكتابة</string>
+    <string name="ui_writing_note">لا يعمل النموذج إلا أثناء استخدامك للوحة: يُحمَّل عندما تنقر على أحد أزرارها ويُترك بعد دقيقة من آخر اقتراح، أو عند إغلاق لوحة المفاتيح. يعمل بأفضل شكل بالإنجليزية؛ ويعرف أيضًا الألمانية والإسبانية والفرنسية واليابانية والبرتغالية والعربية والتشيكية والإيطالية والكورية والهولندية والصينية. قد تكون الاقتراحات خاطئة: اقرأها قبل الاستبدال.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">マイク, 音声入力, 口述, 音声, 話す, 音声ボタン</string>
+    <string name="ui_kw_voice_quiet_speech">小さな声, 静か, 遠い, 距離, 腕の長さ, 近くない, 大きく, 音量, ゲイン, ブースト, マイクの感度, 聞こえない</string>
+    <string name="ui_kw_voice_live">ライブテキスト, 途中, 話している間の単語, 文字起こし, 電池</string>
+    <string name="ui_kw_voice_accurate">より正確な音声, より良い認識, 大きなモデル, whisper small, 精度, 聞き間違い, より良い音声入力</string>
+    <string name="ui_kw_voice_live_in_text">話しながら文字に, 話しながら入力, ライブ入力, ライブ音声入力, テキスト欄の単語, リアルタイム, ストリーミング, 話しながら単語を見る, 下線</string>
+    <string name="ui_kw_voice_use_addon">kaon voice アプリ, アドオン, 別のアプリ, 以前の音声アプリ, 今は</string>
+    <string name="ui_kw_voice_auto_language">言語を検出, 話す言語, 音声の言語, 自動の言語</string>
+    <string name="ui_kw_voice_strip_mic">候補バーのマイク, 右のマイク, 音声ボタン, 絵文字キー, 一番下の行</string>
+    <string name="ui_kw_voice_hindi_script">ヒングリッシュ, ヒンディー語, デーヴァナーガリー, ラテン文字, ローマ字, 文字, 翻字</string>
+    <string name="ui_kw_voice_stop_button">停止ボタン, 音声入力を停止, 録音, 録音中の表示, アニメーション, 聞き取り中, マイクのアニメーション, キャンセル</string>
+    <string name="ui_kw_voice_keep_screen_on">画面オン, 画面オフ, 画面のタイムアウト, ディスプレイ, スリープしない, スリープ, 画面が消える, 音声入力が止まる</string>
+    <string name="ui_kw_voice_keep_interrupted">中断, 失われた単語, テキストが消える, すべて消える, 電源ボタン, 画面オフ, キーボードを閉じた, アプリの切り替え, テキストを残す</string>
+</resources>

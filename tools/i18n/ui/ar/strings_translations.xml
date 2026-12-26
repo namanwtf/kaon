@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">لغة Kaon</string>
+    <string name="ui_applang_title">لغة التطبيق</string>
+    <string name="ui_applang_summary">لغة شاشات Kaon نفسه ونصوص لوحة المفاتيح. ما تكتبه المفاتيح يُختار أعلاه.</string>
+    <string name="ui_applang_phone">لغة الهاتف (%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s، تنزيل بحجم %2$s</string>
+    <string name="ui_applang_offer">Kaon بلغة %1$s، تنزيل بحجم %2$s</string>
+    <string name="ui_applang_offer_note">شاشات Kaon ونصوص لوحة المفاتيح بلغة %1$s. ترجمة أولى، لم يراجعها متحدثون أصليون بعد.</string>
+    <string name="ui_applang_ready">Kaon بلغة %1$s موجود على هذا الهاتف (%2$s).</string>
+    <string name="ui_applang_failed">Kaon بلغة %1$s: توقف التنزيل، ولم يُحتفَظ بشيء. %2$s</string>
+    <string name="ui_applang_not_published">Kaon بلغة %1$s غير متاح بعد. لم يُنزَّل شيء.</string>
+    <string name="ui_applang_suggest">اقتراح Kaon بلغة الهاتف</string>
+    <string name="ui_applang_suggest_summary">تعرض الشاشة الرئيسية الترجمة عندما يكون الهاتف مضبوطًا على لغة لدى Kaon ترجمة لها. لا يُنزَّل شيء دون نقرة.</string>
+    <string name="ui_downloads_ui">Kaon بلغة %1$s (شاشاته ونصوص لوحة المفاتيح)</string>
+    <string name="ui_downloads_from_ui">من github.com/namanwtf/kaon، الإصدار %1$s (ترجمات مكتوبة لـ Kaon، GPL-3.0)</string>
+</resources>

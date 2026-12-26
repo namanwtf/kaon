@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">文章ヘルプ, 文章アシスタント, 校正, 文法, スペル, 書き直し, 口調, 丁寧, 親しみやすい, 短く, わかりやすく, オフライン ai, 言語モデル</string>
+    <string name="ui_kw_writing_button">文章ヘルプのボタン, ツールバー, 校正ボタン, 書き直しボタン, 文章ヘルプを表示, 文章ヘルプを非表示</string>
+    <string name="ui_kw_writing_download">文章ヘルプをダウンロード, モデル, 文章ヘルプを削除, ストレージ, メガバイト, オフライン, granite</string>
+</resources>

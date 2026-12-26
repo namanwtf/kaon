@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">حذر, التصحيح التلقائي, تصحيح, تصحيح خاطئ, كلمات قصيرة, أسماء, لغات, لغات مختلطة, تراجع</string>
+    <string name="ui_kw_fix_apostrophes">فاصلة عليا, اختصارات, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, التصحيح التلقائي, الهنغليزية</string>
+    <string name="ui_kw_fix_apostrophes_swipe">سحب, مسحوبة, الكتابة بالسحب, كلمات مسحوبة, انزلاق, الكتابة بالإيماءات, فاصلة عليا</string>
+    <string name="ui_kw_pairs_word_after">الكلمة التالية, الكلمة التي تليها, إصلاح الكلمة السابقة, زوج مسحوب, إعادة الكلمة المسحوبة</string>
+    <string name="ui_kw_pairs_by_sentence">were أو we\'re, well أو we\'ll, ill أو i\'ll, lose أو loose, then أو than, affect أو effect, your أو you\'re, their أو there, أزواج, كلمات ملتبسة, الكلمة السابقة, سياق الجملة, فاصلة عليا</string>
+    <string name="ui_kw_pairs_de_fr">الألمانية, الفرنسية, deutsch, français, a أو à, son أو sont, et أو est, das أو dass, den أو denn, wenn, seit, أزواج ألمانية, أزواج فرنسية</string>
+    <string name="ui_kw_light_grammar">قواعد, تدقيق نحوي, a أو an, أداة التعريف, كلمة مكررة, the the, should of, should have, alot, a lot, i الكبيرة, إصلاحات نحوية</string>
+    <string name="ui_kw_its_by_sentence">its أو it\'s, الملكية, it is, قواعد, حسب الجملة, الكلمة السابقة, سياق الجملة, فاصلة عليا</string>
+    <string name="ui_kw_page_learned">قاموس, كلماتي, إزالة كلمة, نسيان كلمة, حذف كلمة, مُتعلَّمة, مفردات, خطأ مطبعي, كلمة خاطئة, أسماء, أماكن, عناوين البريد الإلكتروني, أرقام الهواتف, عناوين, بيانات شخصية, مشفّر, الخصوصية</string>
+</resources>

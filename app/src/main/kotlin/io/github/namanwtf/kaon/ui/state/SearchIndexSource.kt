@@ -21,9 +21,15 @@ class SearchIndexSource(private val build: () -> SettingsIndex) {
         /** The index for a phone: [voiceAvailable] says whether voice typing is offered; the rest of the phone is read from [context]. */
         fun forContext(context: Context, voiceAvailable: Boolean): SearchIndexSource {
             val app = context.applicationContext
+            // the texts of the screens (the settings' own resources: in the user's language when a translation is on the phone,
+            // docs/TRANSLATIONS.md); a translation's synonyms are searched together with the English ones
+            val res = context.resources
+            val english = (res as? io.github.namanwtf.kaon.langpacks.UiResources)?.base
             return SearchIndexSource {
                 val layouts = runCatching { io.github.namanwtf.kaon.keyboard.custom.UserLayouts.repository(app).languages() }.getOrDefault(emptyList())
-                buildIndex(SettingsRegistry.entries, { app.getString(it) }, SearchEnv(android.os.Build.VERSION.SDK_INT, voiceAvailable, app), layouts)
+                val synonyms = if (english == null) emptySet() else SettingsRegistry.entries.mapNotNull { it.keywords }.toHashSet()
+                val text: (Int) -> String = { id -> if (english != null && id in synonyms) res.getString(id) + "," + english.getString(id) else res.getString(id) }
+                buildIndex(SettingsRegistry.entries, text, SearchEnv(android.os.Build.VERSION.SDK_INT, voiceAvailable, app), layouts)
             }
         }
 

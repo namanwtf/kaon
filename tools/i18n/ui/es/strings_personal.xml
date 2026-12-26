@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Aprender direcciones de correo, números de teléfono y direcciones</string>
+    <string name="ui_personal_learn_summary">Lo que escribes en los campos pensados para ello, una vez que lo has usado dos veces. Solo se ofrece en los campos que corresponden, se guarda en este teléfono, cifrado. Desactivado: no se aprende ni se ofrece nada, y lo aprendido se queda hasta que lo borres.</string>
+    <string name="ui_personal_delete">Borrar direcciones de correo, números de teléfono y direcciones</string>
+    <string name="ui_personal_delete_summary">Olvidar los que Kaon ha aprendido. Tus palabras se conservan.</string>
+    <string name="ui_personal_delete_title">¿Borrar las direcciones de correo, números de teléfono y direcciones aprendidos?</string>
+    <string name="ui_personal_delete_body">Kaon olvida todos los que ha aprendido, en este teléfono. No se puede deshacer.</string>
+    <string name="ui_personal_delete_yes">Borrar</string>
+    <string name="ui_personal_deleted">Borrados.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_updates.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_updates_auto">自動, 自動的に, 確認, バージョン, 起動時, 開く, インターネット, ネットワーク, プライバシー, 新しいバージョン</string>
+</resources>

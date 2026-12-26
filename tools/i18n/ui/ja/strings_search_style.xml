@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">入力のくせを学習, 入力スタイル, タッチモデル, キーの境目, 太い指, 親指, 精度, 誤ったキー, 適応, 個人</string>
+    <string name="ui_kw_learn_names">名前, 地名, 連絡先, 人, 名前を学習, 大文字, 学習した単語をスワイプ, 個人の単語</string>
+    <string name="ui_kw_learn_corrections">修正を学習, 自分の入力ミス, 自分のミス, 単語を直す, teh, becuase, 修正を元に戻す, 個人の自動修正</string>
+    <string name="ui_kw_chat_shorthand">略語, チャット, スラング, gng, rn, idk, ngl, tbh, u, ur, メッセージ, ヒングリッシュ, アポストロフィ</string>
+    <string name="ui_kw_learn_touch_reset">入力のくせをリセット, タッチを忘れる, キーの境目, やり直す, 消去, 削除, プライバシー</string>
+</resources>

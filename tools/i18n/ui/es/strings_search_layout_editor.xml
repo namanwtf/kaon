@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">editor de distribuciones, editar distribución, distribución personalizada, mi distribución, distribución propia, personalizar teclas, cambiar teclas, reasignar teclas, caracteres de pulsación larga, acentos, fila de números, distribución del teclado, crear distribución, copiar distribución, importar distribución, cargar distribución, archivo de distribución, distribución compartida, exportar distribución, compartir distribución</string>
+</resources>

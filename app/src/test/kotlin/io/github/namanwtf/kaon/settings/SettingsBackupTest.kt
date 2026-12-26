@@ -380,7 +380,7 @@ class SettingsBackupTest {
 
     /** Where the floating keyboard is belongs to this phone's screen: never in a file, and a restore leaves it as it is. */
     @Test fun theFloatingKeyboardsPlaceIsNeitherSavedNorRestoredButTheSwitchIs() {
-        assertEquals(setOf(K.FLOATING_PLACE), SettingsBackup.NOT_SAVED)
+        assertEquals(setOf(K.FLOATING_PLACE, K.UI_LANGUAGE), SettingsBackup.NOT_SAVED)
         prefs.floatingKeyboard = true
         prefs.floatingPlace = "portrait=0.0000,0.0000,300.0,90"
         val json = JSONObject(SettingsBackup.save(raw))
@@ -392,5 +392,15 @@ class SettingsBackupTest {
         assertEquals(SettingsBackup.Result.Restored(1, 1), r)
         assertEquals(false, prefs.floatingKeyboard)
         assertEquals("portrait=0.0000,0.0000,300.0,90", prefs.floatingPlace, "left as it was")
+    }
+
+    /** The app language names a translation downloaded on this phone (and Android keeps its own copy): never in a file. */
+    @Test fun theAppLanguageIsNeitherSavedNorRestored() {
+        prefs.uiLanguage = "es"
+        val saved = JSONObject(SettingsBackup.save(raw)).getJSONObject("settings")
+        assertTrue(!saved.has(K.UI_LANGUAGE), "the app language is not saved")
+        SettingsBackup.restore(file("""{"ui_language":"de"}""", version = 2), raw, layouts)
+        assertEquals("es", prefs.uiLanguage, "left as it was")
+        prefs.uiLanguage = ""
     }
 }

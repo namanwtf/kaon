@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">الرموز التعبيرية</string>
+    <string name="emoji_cat_recents">الأخيرة</string>
+    <string name="emoji_cat_smileys">الوجوه الضاحكة</string>
+    <string name="emoji_cat_people">الأشخاص</string>
+    <string name="emoji_cat_animals">الحيوانات</string>
+    <string name="emoji_cat_food">الطعام</string>
+    <string name="emoji_cat_activities">الأنشطة</string>
+    <string name="emoji_cat_travel">السفر</string>
+    <string name="emoji_cat_objects">الأشياء</string>
+    <string name="emoji_cat_symbols">الرموز</string>
+    <string name="emoji_cat_flags">الأعلام</string>
+    <string name="emoji_tone_0">لون بشرة فاتح</string>
+    <string name="emoji_tone_1">لون بشرة فاتح متوسط</string>
+    <string name="emoji_tone_2">لون بشرة متوسط</string>
+    <string name="emoji_tone_3">لون بشرة داكن متوسط</string>
+    <string name="emoji_tone_4">لون بشرة داكن</string>
+    <string name="emoji_tone_default">لون البشرة الافتراضي</string>
+    <string name="emoji_tone_action">لون البشرة: %1$s</string>
+    <string name="emoji_with_tone">%1$s، %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">العودة إلى الأحرف</string>
+    <string name="emoji_search_button">البحث في الرموز التعبيرية</string>
+    <string name="emoji_delete">حذف</string>
+    <string name="emoji_remove_recent">إزالة من الرموز التعبيرية الأخيرة</string>
+    <string name="emoji_removed_recent">تمت الإزالة من الرموز التعبيرية الأخيرة</string>
+    <string name="emoji_loading">جارٍ تحميل الرموز التعبيرية…</string>
+    <string name="emoji_load_failed">تعذّر تحميل الرموز التعبيرية</string>
+    <string name="emoji_empty_search">لم يُعثر على رموز تعبيرية</string>
+    <string name="emoji_search_hint">اكتب للبحث</string>
+    <string name="emoji_search_back">إغلاق البحث</string>
+    <string name="toolbar_open">إظهار شريط الأدوات</string>
+    <string name="toolbar_close">إخفاء شريط الأدوات</string>
+    <string name="toolbar_emoji">الرموز التعبيرية</string>
+    <string name="toolbar_settings">الإعدادات</string>
+    <string name="undo_chip">تراجع</string>
+    <string name="undo_chip_word">تراجع: إعادة الكلمة المحذوفة</string>
+    <string name="undo_chip_correction">تراجع: إعادة الكلمة كما كتبتها</string>
+    <string name="ui_toolbar_section">شريط الأدوات والرموز التعبيرية</string>
+    <string name="ui_toolbar_button">إظهار زر شريط الأدوات</string>
+    <string name="ui_toolbar_button_summary">صف من الأزرار في شريط الاقتراحات: مفاتيح التحرير، والتراجع والإعادة، والرموز التعبيرية والإعدادات، أو ما تختاره أدناه. يملأ الشريط الفارغ، ويفتحه زر صغير أثناء ظهور الاقتراحات. عند إيقافه لا يمكن فتح لوحة الرموز التعبيرية من لوحة المفاتيح، لكن اقتراحات الرموز التعبيرية تبقى تعمل.</string>
+    <string name="ui_suggest_emoji">اقتراح الرموز التعبيرية</string>
+    <string name="ui_suggest_emoji_summary">يعرض زرًا صغيرًا لرمز تعبيري في صف الاقتراحات عندما يستدعي ما تكتبه رمزًا، مثل بيتزا أو حب أو عيد ميلاد سعيد. لا يُقترح شيء في حقول كلمات المرور أو البريد الإلكتروني أو عناوين الويب أو الحقول الخاصة، ويُبحث عن الكلمات على هذا الهاتف فقط.</string>
+    <string name="ui_fewer_emoji">اقتراحات أقل للرموز التعبيرية</string>
+    <string name="ui_fewer_emoji_summary">للكلمات المفردة فقط، وليس لكلمتين متتاليتين أبدًا، وأقل في كل مرة تتجاوز فيها اقتراحًا، كما في Kaon 0.1.6. عند الإيقاف، تُحتسب العبارات مثل تصبح على خير أيضًا، ويُبقي موضوع مثل المطر أو القهوة رمزه التعبيري لما يصل إلى خمس كلمات أخرى من جملته.</string>
+    <string name="emoji_suggestion_description">إدراج رمز تعبيري: %1$s</string>
+    <string name="ui_emoji_clear">مسح الرموز التعبيرية الأخيرة</string>
+    <string name="ui_emoji_clear_summary">ينسى الرموز التعبيرية التي استخدمتها مؤخرًا وألوان البشرة التي اخترتها. تبقى على هذا الهاتف فقط.</string>
+    <string name="ui_emoji_clear_confirm_title">مسح الرموز التعبيرية الأخيرة؟</string>
+    <string name="ui_emoji_clear_confirm_body">ينسى هذا الرموز التعبيرية التي استخدمتها مؤخرًا وألوان البشرة التي اخترتها، فورًا. لا يمكن التراجع عنه.</string>
+    <string name="ui_emoji_clear_confirm_yes">مسح</string>
+    <string name="ui_emoji_cleared">تم. نُسيت الرموز التعبيرية الأخيرة وألوان البشرة.</string>
+</resources>

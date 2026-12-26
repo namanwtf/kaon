@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">oscuro, modo oscuro, claro, modo claro, noche, día, modo, color, sistema, apariencia</string>
+    <string name="ui_kw_dynamic">material you, fondo de pantalla, color, acento, monet, dinámico, android 12, a juego</string>
+    <string name="ui_kw_amoled">negro, oled, batería, oscuro, negro puro, energía, ahorro</string>
+    <string name="ui_kw_key_height">tamaño, alto, bajo, grande, pequeño, más grande, más alto, escala, altura, redimensionar</string>
+    <string name="ui_kw_one_handed">una mano, pulgar, encoger, teclado pequeño, estrecho, alcance</string>
+    <string name="ui_kw_side">izquierda, derecha, zurdo, diestro, mano, lado, borde</string>
+    <string name="ui_kw_floating">flotante, teclado flotante, móvil, mover el teclado, arrastrar el teclado, separar, desacoplar, panel, cambiar tamaño del teclado, teclado pequeño, posición del teclado, minitecado</string>
+    <string name="ui_kw_floating_reset">restablecer posición, restablecer tamaño, devolver, posición del teclado flotante, tamaño del teclado flotante, teclado perdido, lugar predeterminado</string>
+    <string name="ui_kw_haptics">vibrar, vibración, zumbido, háptica, respuesta táctil, toque</string>
+    <string name="ui_kw_strength">vibración, intensidad, háptica, fuerte, débil, más fuerte, más suave</string>
+    <string name="ui_kw_sound">clic, ruido, audio, sonido de tecla, alto, silencio, silenciar</string>
+    <string name="ui_kw_volume">volumen del clic, alto, bajo, más alto, más bajo, nivel de sonido</string>
+    <string name="ui_kw_big_width">tableta, plegable, desplegado, pantalla ancha, pantalla grande, ancho del teclado, más estrecho, centrado, izquierda, derecha, estirar, ancho completo</string>
+    <string name="ui_kw_space_full">barra espaciadora, espacio, etiqueta, nombre del idioma, nombre de la distribución, qwerty, dvorak, nombre completo</string>
+</resources>

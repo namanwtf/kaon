@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">داكن, الوضع الداكن, فاتح, الوضع الفاتح, ليلي, نهاري, وضع, لون, ألوان, النظام, المظهر</string>
+    <string name="ui_kw_dynamic">material you, خلفية, لون, ألوان, لون مميز, monet, ديناميكي, android 12, مطابقة</string>
+    <string name="ui_kw_amoled">أسود, oled, بطارية, داكن, أسود حقيقي, طاقة, توفير</string>
+    <string name="ui_kw_key_height">حجم, طويل, قصير, كبير, صغير, أكبر, أطول, تكبير, ارتفاع, تغيير الحجم</string>
+    <string name="ui_kw_one_handed">يد واحدة, إبهام, تصغير, لوحة مفاتيح صغيرة, ضيقة, الوصول</string>
+    <string name="ui_kw_side">يسار, يمين, أعسر, أيمن, يد, جانب, حافة</string>
+    <string name="ui_kw_floating">عائمة, لوحة مفاتيح عائمة, قابلة للتحريك, تحريك لوحة المفاتيح, سحب لوحة المفاتيح, فصل, لوحة, تغيير حجم لوحة المفاتيح, لوحة مفاتيح صغيرة, موضع لوحة المفاتيح, لوحة مفاتيح مصغرة</string>
+    <string name="ui_kw_floating_reset">إعادة ضبط الموضع, إعادة ضبط الحجم, الإرجاع, موضع لوحة المفاتيح العائمة, حجم لوحة المفاتيح العائمة, لوحة مفاتيح مفقودة, المكان الافتراضي</string>
+    <string name="ui_kw_haptics">اهتزاز, رجّة, لمسي, ردود فعل لمسية, ملاحظات, نقر</string>
+    <string name="ui_kw_strength">اهتزاز, شدة, لمسي, قوي, ضعيف, أقوى, أخف</string>
+    <string name="ui_kw_sound">نقرة, ضجيج, صوت, صوت النقر, عالٍ, صامت, كتم</string>
+    <string name="ui_kw_volume">مستوى صوت النقر, عالٍ, هادئ, أعلى, أخفض, مستوى الصوت</string>
+    <string name="ui_kw_big_width">جهاز لوحي, قابل للطي, مفتوح, شاشة عريضة, شاشة كبيرة, عرض لوحة المفاتيح, أضيق, في المنتصف, يسار, يمين, تمديد, العرض الكامل</string>
+    <string name="ui_kw_space_full">مفتاح المسافة, تسمية, اسم اللغة, اسم التخطيط, qwerty, dvorak, الاسم الكامل</string>
+</resources>

@@ -386,6 +386,22 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun kaonsLanguageIsOnTheLanguagesScreenAndSearchFindsIt() {
+        val lang = assertNotNull(SettingsRegistry.byId("languages.app_language"), "App language has no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, lang.kind)
+        assertEquals(Route.LANGUAGES, lang.route)
+        assertEquals(KaonPrefs.Keys.UI_LANGUAGE, lang.prefKey)
+        assertEquals("App language", context.getString(lang.title))
+        val offer = assertNotNull(SettingsRegistry.byId("languages.app_language_suggest"))
+        assertEquals(Route.LANGUAGES, offer.route)
+        assertEquals(KaonPrefs.Keys.UI_LANGUAGE_OFFER, offer.prefKey)
+        assertEquals("Suggest Kaon in the phone's language", context.getString(offer.title))
+        assertTrue("without a tap" in context.getString(assertNotNull(offer.summary)), "nothing downloads by itself")
+        val words = context.getString(assertNotNull(lang.keywords))
+        for (w in listOf("translation", "interface language", "español", "العربية")) assertTrue(w in words, "'$w' finds it")
+    }
+
+    @Test
     fun theWritingHelpButtonIsOnItsScreenAndSaysOffIsTheOldToolbar() {
         val e = assertNotNull(SettingsRegistry.byId("writing.button"), "the Writing help button switch has no registry line")
         assertEquals(SettingEntry.Kind.SETTING, e.kind)

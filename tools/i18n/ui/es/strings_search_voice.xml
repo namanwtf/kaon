@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">micrófono, mic, dictar, dictado, voz, hablar, botón de voz</string>
+    <string name="ui_kw_voice_quiet_speech">bajo, suave, lejos, distancia, a un brazo, no cerca, alto, más alto, volumen, ganancia, amplificar, sensibilidad del micrófono, oír, no oye</string>
+    <string name="ui_kw_voice_live">texto en directo, parcial, palabras mientras hablas, transcripción, batería</string>
+    <string name="ui_kw_voice_accurate">voz más precisa, mejor reconocimiento, modelo más grande, whisper small, precisión, palabras mal entendidas, mejor dictado</string>
+    <string name="ui_kw_voice_live_in_text">palabras mientras hablo, escribir mientras hablo, escritura en directo, dictado en directo, palabras en el cuadro de texto, tiempo real, ver palabras al hablar, subrayadas</string>
+    <string name="ui_kw_voice_use_addon">app kaon voice, complemento, app aparte, app de voz antigua, por ahora</string>
+    <string name="ui_kw_voice_auto_language">detectar idioma, idioma hablado, idioma de la voz, idioma automático</string>
+    <string name="ui_kw_voice_strip_mic">micrófono en la barra de sugerencias, micrófono a la derecha, botón de voz, tecla de emoji, fila inferior</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanagari, letras latinas, romanizado, alfabeto, transliterar</string>
+    <string name="ui_kw_voice_stop_button">botón de parar, dejar de dictar, grabación, indicador de grabación, animación, pulso, escuchando, animación del micrófono, cancelar</string>
+    <string name="ui_kw_voice_keep_screen_on">pantalla encendida, pantalla apagada, tiempo de espera de la pantalla, despierto, suspensión, la pantalla se apaga, el dictado se detiene</string>
+    <string name="ui_kw_voice_keep_interrupted">interrumpido, palabras perdidas, texto perdido, todo desaparece, botón de encendido, pantalla apagada, teclado cerrado, cambio de app, conservar texto</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">Emoji</string>
+    <string name="strip_mic">Dictado por voz</string>
+    <string name="popup_keyboards">Elegir teclado</string>
+    <string name="clip_chip_dismiss">Descartar</string>
+    <string name="clip_chip_paste">Pegar</string>
+    <string name="clip_chip_description">Pegar el texto copiado: %1$s</string>
+    <string name="clip_chip_description_hidden">Pegar el texto copiado, oculto porque parece privado</string>
+    <string name="ui_voice_strip_mic">Micrófono en la barra de sugerencias</string>
+    <string name="ui_voice_strip_mic_summary">El micrófono está en el extremo derecho de la barra de sugerencias. Desactivado: es una tecla de la fila inferior, como antes.</string>
+    <string name="ui_lang_one_globe">Tecla de globo y nombre del idioma con una sola distribución</string>
+    <string name="ui_lang_one_globe_summary">Con una sola distribución no hay nada que cambiar, así que la tecla de globo y el nombre de la barra espaciadora se ocultan, y mantener la tecla de coma ofrece otros teclados. Activa esto para mostrarlos igualmente.</string>
+    <string name="ui_emoji_key">Tecla de emoji en la fila inferior</string>
+    <string name="ui_emoji_key_summary">Una tecla junto a la coma abre el panel de emoji. Desactivado: mantener la tecla de coma ofrece los emoji.</string>
+    <string name="ui_clipboard_suggest">Mostrar el texto copiado recientemente</string>
+    <string name="ui_clipboard_suggest_summary">Durante un minuto después de copiar texto, la barra de sugerencias ofrece pegarlo cuando se abre el teclado. Nunca en campos de contraseña, sin sugerencias o de incógnito. El texto que parece privado se ofrece sin mostrarlo. El texto no se guarda.</string>
+    <string name="ui_comma_settings">Ajustes en la tecla de coma</string>
+    <string name="ui_comma_settings_summary">Mantén la tecla de coma y desliza hasta el engranaje para abrir los ajustes de Kaon. Mantener y soltar sigue escribiendo una coma.</string>
+</resources>

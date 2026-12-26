@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">إحصاءات الكتابة</string>
+    <string name="ui_nav_stats_summary">الكلمات والسحبات والنقرات الموفّرة، على هذا الهاتف فقط</string>
+    <string name="ui_stats_title">إحصاءات الكتابة</string>
+    <string name="ui_stats_empty">تزداد الأرقام أثناء الكتابة.</string>
+    <string name="ui_stats_off">العدّ متوقف. لا يُعدّ شيء حتى تشغّله مرة أخرى. الأرقام أدناه من قبل.</string>
+    <string name="ui_stats_off_empty">العدّ متوقف. لا يُعدّ شيء.</string>
+    <string name="ui_stats_learned">الكلمات المُتعلَّمة</string>
+    <string name="ui_stats_learned_note">تزداد أثناء الكتابة. تبقى على هذا الهاتف.</string>
+    <string name="ui_stats_words">الكلمات المكتوبة</string>
+    <string name="ui_stats_share">نسبة الكلمات بالسحب</string>
+    <string name="ui_stats_swiped">الكلمات المسحوبة</string>
+    <string name="ui_stats_picked">من الاقتراحات</string>
+    <string name="ui_stats_flicked">بالنقر السريع لأعلى</string>
+    <string name="ui_stats_saved">النقرات الموفّرة (تقدير)</string>
+    <string name="ui_stats_corrected">التصحيحات التلقائية</string>
+    <string name="ui_stats_undone">التصحيحات المتراجع عنها</string>
+    <string name="ui_stats_emoji">الرموز التعبيرية المختارة</string>
+    <string name="ui_stats_unknown">غير متاح</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">النقرات الموفّرة تقدير. للكلمة المسحوبة أو المقترحة أو المنقورة لأعلى، يعدّ الأحرف التي لم تنقرها، ناقص واحد للمسة التي قمت بها بدلًا منها.</string>
+    <string name="ui_stats_section_counting">العدّ</string>
+    <string name="ui_stats_switch">عدّ كتابتي</string>
+    <string name="ui_stats_switch_summary">الاحتفاظ ببضعة مجاميع عن طريقة كتابتك. لا يُعدّ شيء في حقول كلمات المرور أو الكتابة الخاصة.</string>
+    <string name="ui_stats_reset">إعادة ضبط الإحصاءات</string>
+    <string name="ui_stats_reset_summary">إعادة الأعداد أعلاه إلى الصفر. تبقى الكلمات المُتعلَّمة.</string>
+    <string name="ui_stats_reset_confirm_title">إعادة ضبط إحصاءات الكتابة؟</string>
+    <string name="ui_stats_reset_confirm_body">تعود الأعداد في هذه الصفحة إلى الصفر. لا تُمسّ كلماتك المُتعلَّمة وإعداداتك.</string>
+    <string name="ui_stats_reset_confirm_yes">إعادة ضبط</string>
+    <string name="ui_stats_kept_title">ما يُحتفظ به</string>
+    <string name="ui_stats_kept_body">المجاميع المعروضة هنا فقط، كأرقام بسيطة، في مساحة تخزين Kaon الخاصة على هذا الهاتف. لا يحتفظ Kaon أبدًا بالكلمات ولا التطبيقات ولا نوع الحقل ولا سجل بأوقات كتابتك. لا يُعدّ شيء في حقول كلمات المرور، ولا في حقول البريد الإلكتروني وعناوين الويب، ولا في الحقول التي تطلب عدم الاقتراح، ولا أثناء تشغيل الكتابة الخاصة. لا يُشارَك شيء، ولا توجد طريقة لإرسال هذه الأرقام أو تصديرها.</string>
+    <string name="ui_priv_point_stats">إحصاءات الكتابة هي بضعة مجاميع على هذا الهاتف، وليست كلماتك أبدًا. يمكنك إيقافها أو إعادة ضبطها في «إحصاءات الكتابة».</string>
+</resources>

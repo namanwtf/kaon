@@ -15,6 +15,8 @@ name: Publish downloads
 #                                 commit (tools/voice/publish_voice_models.sh); voice-models-1 is the release workflow's
 #   writing  writing-help-N       writing help: IBM's Granite model, fetched from IBM's repository at the pinned revision, and
 #                                 the engine, built from the pinned llama.cpp submodule (tools/writing/publish.sh)
+#   ui       ui-translations-N    "Kaon in <language>": the tables of Kaon's own texts, the files committed in this repository
+#                                 (tools/i18n/publish_ui_packs.sh)
 #
 # Two jobs, so that no code but this repository's own small checker ever runs with a token that can write:
 #   build    read-only token, not even kept in git's config: prepares the files (downloads, compilers, the NDK), checks them
@@ -38,6 +40,7 @@ on:
           - prediction
           - voice
           - writing
+          - ui
 
 permissions:
   contents: read
@@ -106,6 +109,10 @@ jobs:
         if: inputs.kind == 'writing'
         run: tools/writing/publish.sh --dest "$RUNNER_TEMP/out"
 
+      - name: Kaon in your language
+        if: inputs.kind == 'ui'
+        run: tools/i18n/publish_ui_packs.sh --dest "$RUNNER_TEMP/out"
+
       - name: Check the files against the pins
         run: python3 -I tools/downloads/downloads.py verify "$KIND" "$RUNNER_TEMP/out"
 
@@ -154,6 +161,7 @@ jobs:
             prediction) tools/dicts/publish_prediction_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             voice) tools/voice/publish_voice_models.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             writing) tools/writing/publish.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            ui) tools/i18n/publish_ui_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
 
@@ -184,6 +192,7 @@ jobs:
             prediction) title="Better suggestions (prediction packs)" ;;
             voice) title="More accurate voice (speech model)" ;;
             writing) title="Writing help" ;;
+            ui) title="Kaon in your language (translations)" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
           cd "$RUNNER_TEMP/out"

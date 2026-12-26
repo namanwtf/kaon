@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">翻訳, 翻訳機, オフライン翻訳, 他の言語, 外国語, 日本語から英語, 英語から日本語</string>
+    <string name="ui_kw_translate_button">翻訳ボタン, ツールバー, 翻訳キー, 翻訳バー, 翻訳を表示, 翻訳を非表示</string>
+    <string name="ui_kw_translate_languages">言語をダウンロード, 言語パック, 翻訳モデル, 言語を削除, ストレージ, メガバイト, オフライン, モデル</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">自分の単語, 単語を追加, 個人辞書, ユーザー辞書, 辞書, カスタム単語, ショートカット, テキスト ショートカット, テキスト展開, 略語, 定型文</string>
+    <string name="ui_kw_text_shortcuts">ショートカット, テキスト ショートカット, テキスト展開, 展開, 略語, 定型文, スニペット, 置き換え</string>
+    <string name="ui_kw_shortcuts_on_space">スペースで展開, スペースバー, 自動展開, テキスト展開, 自動で置き換え, ショートカット</string>
+    <string name="ui_kw_own_delete_all">自分の単語を削除, ショートカットを削除, 辞書を消去, すべて削除, プライバシー</string>
+    <string name="ui_kw_inline_autofill">自動入力, パスワード, パスワード マネージャー, 住所, ログイン, 保存したログイン, メールアドレス, クレジットカード, ワンタイムコード, otp, 自動入力のチップ, インラインの候補</string>
+</resources>

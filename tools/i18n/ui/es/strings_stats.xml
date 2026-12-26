@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Estadísticas de escritura</string>
+    <string name="ui_nav_stats_summary">Palabras, deslizamientos y toques ahorrados, solo en este teléfono</string>
+    <string name="ui_stats_title">Estadísticas de escritura</string>
+    <string name="ui_stats_empty">Los números crecen mientras escribes.</string>
+    <string name="ui_stats_off">El recuento está desactivado. No se cuenta nada hasta que lo vuelvas a activar. Los números de abajo son de antes.</string>
+    <string name="ui_stats_off_empty">El recuento está desactivado. No se cuenta nada.</string>
+    <string name="ui_stats_learned">Palabras aprendidas</string>
+    <string name="ui_stats_learned_note">Crece mientras escribes. Se queda en este teléfono.</string>
+    <string name="ui_stats_words">Palabras escritas</string>
+    <string name="ui_stats_share">Palabras escritas deslizando</string>
+    <string name="ui_stats_swiped">Palabras deslizadas</string>
+    <string name="ui_stats_picked">De las sugerencias</string>
+    <string name="ui_stats_flicked">Con toque hacia arriba</string>
+    <string name="ui_stats_saved">Toques ahorrados (estimación)</string>
+    <string name="ui_stats_corrected">Autocorrecciones</string>
+    <string name="ui_stats_undone">Correcciones deshechas</string>
+    <string name="ui_stats_emoji">Emoji elegidos</string>
+    <string name="ui_stats_unknown">No disponible</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Los toques ahorrados son una estimación. Para una palabra deslizada, sugerida o con toque hacia arriba, cuenta las letras que no tocaste, menos una por el toque que hiciste en su lugar.</string>
+    <string name="ui_stats_section_counting">Recuento</string>
+    <string name="ui_stats_switch">Contar mi escritura</string>
+    <string name="ui_stats_switch_summary">Guardar unos pocos totales sobre cómo escribes. No se cuenta nada en campos de contraseña ni en la escritura privada.</string>
+    <string name="ui_stats_reset">Restablecer estadísticas</string>
+    <string name="ui_stats_reset_summary">Poner a cero los recuentos de arriba. Las palabras aprendidas se quedan.</string>
+    <string name="ui_stats_reset_confirm_title">¿Restablecer las estadísticas de escritura?</string>
+    <string name="ui_stats_reset_confirm_body">Los recuentos de esta página vuelven a cero. Tus palabras aprendidas y tus ajustes no se tocan.</string>
+    <string name="ui_stats_reset_confirm_yes">Restablecer</string>
+    <string name="ui_stats_kept_title">Qué se guarda</string>
+    <string name="ui_stats_kept_body">Solo los totales que se muestran aquí, como simples números, en el almacenamiento privado de Kaon en este teléfono. Kaon nunca guarda las palabras, las apps, el tipo de campo ni un registro de cuándo escribiste. No se cuenta nada en campos de contraseña, en campos de correo y dirección web, en campos que piden no tener sugerencias, ni mientras la escritura privada está activada. No se comparte nada, y no hay forma de enviar ni exportar estos números.</string>
+    <string name="ui_priv_point_stats">Las estadísticas de escritura son unos pocos totales en este teléfono, nunca tus palabras. Puedes desactivarlas o restablecerlas en Estadísticas de escritura.</string>
+</resources>

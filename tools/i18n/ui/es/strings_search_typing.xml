@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">mayúscula, mayúsculas, letras mayúsculas, frase, primera letra, poner en mayúscula</string>
+    <string name="ui_kw_auto_correct">autocorrección, ortografía, revisión ortográfica, errata, erratas, error, errores, corregir palabras, reemplazar palabras, corrección</string>
+    <string name="ui_kw_spatial_correct">dónde tocas, posición del toque, espacial, dedos gruesos, tecla equivocada, casi acierto, borde de tecla, escritura descuidada, autocorrección, corrección</string>
+    <string name="ui_kw_strong_correct">corrección más fuerte, escritura rápida, escribir rápido, varias erratas, espacio olvidado, palabras juntas, autocorrección agresiva, autocorrección más fuerte, corrección</string>
+    <string name="ui_kw_suggestions">predicciones, predicción, barra de palabras, barra de sugerencias, autocompletar, completar palabras, siguiente palabra, franja</string>
+    <string name="ui_kw_next_word_data">palabra anterior, siguiente palabra, pares de palabras, seguir, contexto, otros idiomas, datos del idioma, palabras rápidas, orden, franja</string>
+    <string name="ui_kw_better_suggestions">paquete de predicción, modelo de siguiente palabra, modelo de lenguaje, descargar, mejores predicciones, sugerencias más listas, predicción de palabras, completar, trigramas</string>
+    <string name="ui_kw_next_word_pack_languages">siguiente palabra, pares de palabras, paquetes de idioma, idiomas descargados, bengalí, maratí, tamil, telugu, guyaratí, canarés, malayalam, panyabí, urdu, vietnamita, croata, bosnio, serbio, azerbaiyano, uzbeko, suajili, euskera, gallego, galés, georgiano, armenio</string>
+    <string name="ui_kw_double_space">punto, punto final, espacio dos veces, dos espacios, terminar frase</string>
+    <string name="ui_kw_smart_punct">puntuación, coma, comas, espaciado, espacios, ordenar, limpiar</string>
+    <string name="ui_kw_number_row">dígitos, números, numérico, fila superior, cifras, 1234</string>
+    <string name="ui_kw_top_row_numbers">números pequeños, dígitos pequeños, números en las teclas, dígitos en las teclas, pistas de números, números en la esquina, números qwerty, deslizar abajo número, ocultar números</string>
+    <string name="ui_kw_key_preview">ventana emergente, burbuja, ampliar, letra más grande, vista previa, pulsación de tecla</string>
+    <string name="ui_kw_long_press">mantener, mantenido, retraso, acentos, caracteres extra, ventana emergente, tiempo, cuánto, velocidad, lento, rápido</string>
+    <string name="ui_kw_faster_backspace">retroceso, borrar, mantener, repetir, velocidad, más rápido, borrado rápido</string>
+</resources>

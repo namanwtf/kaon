@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">配列エディタ, 配列を編集, カスタム配列, 自分の配列, キーをカスタマイズ, キーを変更, キーの割り当て, 長押しの文字, アクセント, 数字の行, キーボード配列, 配列を作成, 配列をコピー, 配列をインポート, 配列ファイル, 配列を共有, 配列をエクスポート</string>
+</resources>

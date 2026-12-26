@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">独自の配列</string>
+    <string name="ui_cl_intro">任意の配列をコピーして、キー、長押しの文字、行を変更できます。コピー元の配列の言語で入力します。保存したものは [言語] でオンにします。Kaon に付属する配列は変わりません。</string>
+    <string name="ui_cl_new">新しい配列</string>
+    <string name="ui_cl_import">配列ファイルをインポート</string>
+    <string name="ui_cl_share">共有</string>
+    <string name="ui_cl_save_file">ファイルに保存</string>
+    <string name="ui_cl_default_name">%1$s (カスタム)</string>
+    <string name="ui_cl_too_many">独自の配列が %1$d 個あり、Kaon が保存できる上限です。</string>
+    <string name="ui_cl_import_failed">このファイルは Kaon の配列ではないか、大きすぎます。</string>
+    <string name="ui_cl_import_newer">この配列には新しいバージョンの Kaon が必要です。</string>
+    <string name="ui_cl_import_line">この配列ファイルの %1$d 行目を読み取れません。</string>
+    <string name="ui_cl_tap_hint">キーボードまたは下のキーをタップして変更します。</string>
+    <string name="ui_cl_name">名前</string>
+    <string name="ui_cl_row">%1$d 行目</string>
+    <string name="ui_cl_add_row">行を追加</string>
+    <string name="ui_cl_key_title">%2$d 行目の %1$d 番目のキー</string>
+    <string name="ui_cl_character">文字</string>
+    <string name="ui_cl_shifted">Shift 時 (空欄: 大文字)</string>
+    <string name="ui_cl_popups">長押し (スペース区切り)</string>
+    <string name="ui_cl_width">幅 %1$s</string>
+    <string name="ui_cl_narrower">狭く</string>
+    <string name="ui_cl_wider">広く</string>
+    <string name="ui_cl_move_left">左へ移動</string>
+    <string name="ui_cl_move_right">右へ移動</string>
+    <string name="ui_cl_add_key">キーを追加</string>
+    <string name="ui_cl_add_gap">隙間を追加</string>
+    <string name="ui_cl_key_gap">隙間</string>
+    <string name="ui_cl_discard">保存せずに終了しますか？</string>
+    <string name="ui_cl_leave">終了</string>
+    <string name="ui_cl_p_name">すべて表示できる %1$d 文字以内の名前を付けてください。</string>
+    <string name="ui_cl_p_layout">配列は 1～%1$d 行、キーは最大 %2$d 個で、文字を 1 つ以上含みます。</string>
+    <string name="ui_cl_p_row">%1$d 行目: キーは 1～%2$d 個、幅は最大 %3$d (スペースバーの行は 2 以上)。</string>
+    <string name="ui_cl_p_key">%1$s: 文字、Shift 時や長押しの文字、または幅が使えないか、別のキーが同じ文字を入力します。</string>
+    <string name="ui_cl_p_special">%1$s キーが 1 つだけ必要です。</string>
+</resources>

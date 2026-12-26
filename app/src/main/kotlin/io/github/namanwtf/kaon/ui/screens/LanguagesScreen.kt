@@ -86,6 +86,8 @@ fun LanguagesScreen(
     onPackRequestShown: () -> Unit = {},
     /** Opens Your own layouts (the layout editor). */
     onOpenCustomLayouts: () -> Unit = {},
+    /** "Kaon in <language>" (docs/TRANSLATIONS.md): the translations of Kaon's own texts. */
+    uiPacks: LanguagePacksHost = NoLanguagePacks,
     onBack: () -> Unit,
 ) {
     DisposableEffect(packs) {
@@ -183,6 +185,8 @@ fun LanguagesScreen(
             }
         }
         AppLanguageSection(model)
+        // the language of Kaon's own texts (docs/TRANSLATIONS.md)
+        KaonLanguageSection(model, uiPacks)
         // the layout editor: a screen of its own (docs/MULTILANGUAGE.md, "Your own layouts")
         SettingsGroup {
             ActionRow(stringResource(R.string.ui_cl_title), null, onOpenCustomLayouts)

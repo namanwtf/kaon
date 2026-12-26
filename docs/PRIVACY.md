@@ -192,6 +192,7 @@ headers (`User-Agent: Kaon-Updater`, no identifier):
 | Settings, Translation, *Download* | a language's model files (6) | `translate-models-1` | `models.tsv` in the app |
 | the same tap, when the engine is not on the phone (the first language; again after a delete, or an update that pins another engine) | the translation engine (1 file, for the ABI Kaon's own code was installed for) | `translate-engine-1` | `engine.tsv` in the app, and again in full before loading |
 | Settings, Writing help, *Download* | the writing help engine (1 file, for the ABI Kaon's own code was installed for) and its model (1 file) | `writing-help-1` | `writing.tsv` in the app, and the engine again in full before loading |
+| Settings, Languages, *App language*, or Home's offer of the phone's language | "Kaon in <language>": the table of Kaon's own texts (1 file) | `ui-translations-1` | `uipacks.tsv` in the app |
 | Settings, Languages, adding a language of after 0.1.30 (or the keyboard's *Download* notice, which opens that confirmation) | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |
 
 Nothing in a request says what you type, which languages you use or who you are; what GitHub sees is the file asked for.

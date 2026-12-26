@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">入力の統計</string>
+    <string name="ui_nav_stats_summary">単語、スワイプ、節約したタップ、この端末の中だけ</string>
+    <string name="ui_stats_title">入力の統計</string>
+    <string name="ui_stats_empty">入力すると数が増えます。</string>
+    <string name="ui_stats_off">カウントはオフです。もう一度オンにするまで何も数えません。下の数はそれ以前のものです。</string>
+    <string name="ui_stats_off_empty">カウントはオフです。何も数えません。</string>
+    <string name="ui_stats_learned">学習した単語</string>
+    <string name="ui_stats_learned_note">入力すると増えます。この端末に残ります。</string>
+    <string name="ui_stats_words">入力した単語</string>
+    <string name="ui_stats_share">スワイプした単語の割合</string>
+    <string name="ui_stats_swiped">スワイプした単語</string>
+    <string name="ui_stats_picked">候補から</string>
+    <string name="ui_stats_flicked">上にフリック</string>
+    <string name="ui_stats_saved">節約したタップ (推定)</string>
+    <string name="ui_stats_corrected">自動修正</string>
+    <string name="ui_stats_undone">元に戻した修正</string>
+    <string name="ui_stats_emoji">選んだ絵文字</string>
+    <string name="ui_stats_unknown">該当なし</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">節約したタップは推定です。スワイプ、候補、フリックで入力した単語について、タップしなかった文字数から、代わりに行った 1 回のタッチ分を引いて数えます。</string>
+    <string name="ui_stats_section_counting">カウント</string>
+    <string name="ui_stats_switch">入力を数える</string>
+    <string name="ui_stats_switch_summary">入力についていくつかの合計を残します。パスワード欄とプライベートな入力では何も数えません。</string>
+    <string name="ui_stats_reset">統計をリセット</string>
+    <string name="ui_stats_reset_summary">上の数をゼロに戻します。学習した単語は残ります。</string>
+    <string name="ui_stats_reset_confirm_title">入力の統計をリセットしますか？</string>
+    <string name="ui_stats_reset_confirm_body">このページの数がゼロに戻ります。学習した単語と設定には触れません。</string>
+    <string name="ui_stats_reset_confirm_yes">リセット</string>
+    <string name="ui_stats_kept_title">保存されるもの</string>
+    <string name="ui_stats_kept_body">ここに表示されている合計だけを、ただの数として、この端末の Kaon の非公開ストレージに保存します。単語、アプリ、欄の種類、入力した時刻の記録は保存しません。パスワード欄、メールやウェブアドレスの欄、候補なしを求める欄、プライベートな入力中は何も数えません。何も共有されず、この数を送信やエクスポートする方法もありません。</string>
+    <string name="ui_priv_point_stats">入力の統計はこの端末にあるいくつかの合計で、単語ではありません。[入力の統計] でオフやリセットができます。</string>
+</resources>

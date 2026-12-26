@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Buscar</string>
+    <string name="ui_search_entry">Buscar en los ajustes</string>
+    <string name="ui_search_hint">Escribe una palabra, como vibrar</string>
+    <string name="ui_search_clear">Borrar la búsqueda</string>
+    <string name="ui_search_intro">Encuentra un ajuste por su nombre, por lo que hace o por una palabra que usarías para él. Funciona sin internet y solo mira los ajustes de Kaon.</string>
+    <string name="ui_search_try">Prueba</string>
+    <string name="ui_search_try_1">vibrar</string>
+    <string name="ui_search_try_2">oscuro</string>
+    <string name="ui_search_try_3">privacidad</string>
+    <string name="ui_search_try_4">idioma</string>
+    <string name="ui_search_none">No se encontró nada para «%1$s».</string>
+    <string name="ui_search_none_hint">Prueba una palabra más corta o sencilla, o mira las listas de la pantalla de inicio.</string>
+    <string name="ui_search_count_of">Se muestran %1$d de %2$d resultados</string>
+    <string name="ui_search_show_all">Mostrar los %1$d resultados</string>
+    <string name="ui_search_turn_on_to_see">Activa esto para ver %1$s</string>
+    <string name="ui_search_open_in">Mostrar en %1$s</string>
+    <string name="ui_search_screen">Pantalla</string>
+    <string name="ui_search_showing">Se muestra %1$s</string>
+    <string name="ui_search_languages_in_use">Idiomas en uso</string>
+    <string name="ui_search_theme_summary">Seguir al sistema, o siempre claro u oscuro.</string>
+    <string name="ui_group_expanded">Desplegado</string>
+    <string name="ui_group_collapsed">Contraído</string>
+    <string name="ui_group_open">Desplegar</string>
+    <string name="ui_group_close">Contraer</string>
+    <string name="ui_typing_fine_tuning">Ajuste fino</string>
+    <string name="ui_typing_fine_tuning_summary">Cuánto tiempo se mantiene una tecla antes de que aparezcan sus caracteres extra</string>
+    <string name="ui_g_advanced">Deslizamientos para borrar y deshacer</string>
+    <string name="ui_g_advanced_summary">Desliza a la izquierda para borrar una palabra y a la derecha para recuperarla. %1$d de %2$d activados.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d resultado</item>
+        <item quantity="many">%d de resultados</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">入力, 書く, キー, テキスト, 文字, スペル, 大文字</string>
+    <string name="ui_kw_page_gestures">スワイプ, グライド, スライド, フリック, タッチ, 指, ジェスチャー</string>
+    <string name="ui_kw_page_appearance">見た目, テーマ, 色, ダークモード, サイズ, 振動, 音, フィードバック, デザイン</string>
+    <string name="ui_kw_page_languages">言語, 配列, キーボードの言語, 多言語, 地球儀, 翻訳</string>
+    <string name="ui_kw_page_voice">音声入力, 音声, マイク, 話す, 音声をテキストに, アドオン</string>
+    <string name="ui_kw_page_privacy">プライベート, データ, 学習した単語, 追跡, シークレット, 安全, セキュリティ, インターネット, ネットワーク</string>
+    <string name="ui_kw_page_background">バックグラウンド, 権限, インターネット, ネットワーク, サービス, 電池, 追跡, 動作するもの, データ, プライバシー, 安全</string>
+    <string name="ui_kw_page_updates">アップデート, 更新, 新しいバージョン, ダウンロード, インストール, リリース, github, インターネット, ネットワーク, プライバシー</string>
+    <string name="ui_kw_page_about">バージョン, ライセンス, クレジット, ソースコード, オープンソース, リセット</string>
+    <string name="ui_kw_page_licences">ライセンス, オープンソース, クレジット, ライブラリ, 法的, gpl</string>
+</resources>

@@ -7,4 +7,6 @@
     <string name="ui_kw_translit_space">hindi, devanagari, transliteration, transliterate, hindi in english letters, roman hindi, latin to devanagari, type hindi phonetically, space converts, convert to hindi, bengali, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi, indian languages in english letters, native script</string>
     <string name="ui_kw_vietnamese_telex">vietnamese, telex, tieng viet, tiếng việt, tones, diacritics, accents, dấu, vni, unikey, aa, dd, đ</string>
     <string name="ui_kw_translit_swipe">hindi, devanagari, transliteration, swipe hindi, glide hindi, swipe in english letters, latin to devanagari, swipe converts, bengali, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi</string>
+    <string name="ui_kw_kaon_language">app language, language of the app, interface language, menu language, display language, translation, translate kaon, my language, locale, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文</string>
+    <string name="ui_kw_kaon_language_suggest">suggest, offer, translation, phone language, card on home, not now</string>
 </resources>
