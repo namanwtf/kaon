@@ -286,6 +286,12 @@ android {
         jniLibs {
             excludes += setOf("lib/x86/**", "lib/mips/**", "lib/mips64/**", "lib/riscv64/**")
         }
+        // Files the libraries carry for build tools only, which nothing in the app reads: the AndroidX version stamps (for
+        // Android Studio's inspectors), Kotlin's builtins tables (for kotlin-reflect, which Kaon does not use) and the coroutines
+        // debug agent's probes (for kotlinx-coroutines-debug). About 25 KB of the APK, nothing that runs changes.
+        resources {
+            excludes += setOf("/META-INF/*.version", "/kotlin/**.kotlin_builtins", "/DebugProbesKt.bin")
+        }
     }
 
     buildFeatures {
@@ -293,10 +299,10 @@ android {
         buildConfig = true
     }
 
-    // The dictionaries are already compact (KDIC is a packed trie) and are read in one go: storing them uncompressed lets the
-    // installer map them straight from the APK, and they are not decompressed into memory twice.
+    // The dictionaries (assets/dicts/*.kdic) are compressed in the APK like the other assets: they are read in one go into one
+    // array on the loading thread (KdicDictionaries, never mapped from the APK), so storing them uncompressed saved nothing but
+    // the inflating, about 4 ms for English's 0.6 MB on a desktop, and cost 4.3 MB of every APK (they deflate to 66 %).
     androidResources {
-        noCompress += "kdic"
         // AGP's default ignore list, plus the dictionaries nothing can use, plus the files of the language packs
         val leftOut = (if (shipAllDictionaries) emptyList() else unusedDictionaries) + languagePackFiles
         if (leftOut.isNotEmpty()) {
