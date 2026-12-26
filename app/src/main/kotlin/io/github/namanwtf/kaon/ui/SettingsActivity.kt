@@ -60,6 +60,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
 
     // voice typing built in: the speech model's one-time download (nothing happens until a tap) and the microphone permission
     private val speech by lazy { SpeechModelController.get(this) }
+    private val accurateVoice by lazy { SpeechModelController.accurate(this) }
     private var micGranted by mutableStateOf(false)
     private var voiceEngineOff by mutableStateOf(false)
 
@@ -98,6 +99,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                         VoiceEngineGuard.reset(this)
                         voiceEngineOff = false
                     },
+                    accurate = accurateVoice,
                 ),
                 translation = { TranslationModelsController.get(this) },
                 languagePacks = { LanguagePacksController.get(this) },
@@ -172,6 +174,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         val off = VoiceEngineGuard.isOff(this)
         if (off != voiceEngineOff) voiceEngineOff = off
         speech.refresh()
+        accurateVoice.refresh()
     }
 
     override fun openImeSettings() {

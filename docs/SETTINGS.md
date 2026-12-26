@@ -476,6 +476,27 @@ The message says how many settings were restored and how many entries of the fil
   migrate (`PreferenceCompatibilityTest`, map `voice0132`). Tested by `StopButtonTest`, `VoiceWhileDictatingServiceTest`,
   `DictationControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
 
+## Words as you speak and the more accurate voice
+
+| Setting | Screen | Key | Default | Off / 0.1.36 |
+|---|---|---|---|---|
+| Show words as I speak | Voice typing, right after Show words while you speak (`voice.live_in_text`) | `voice_live_in_text` | on | off: the words heard so far are on the suggestion strip only, made the way 0.1.36 makes them, and nothing is written into the field before the final text |
+| More accurate voice | Voice typing, under Speech model (`voice.accurate`, a button, not a preference) | none | not downloaded | not downloaded or removed: the base model, as in 0.1.36 |
+
+- *Show words as I speak* needs *Show words while you speak* (it is dimmed while that is off). On, the words heard so far are
+  underlined composing text in the field, where the final text will go, about every second of new speech and never during
+  silence; the final, tidied text replaces them. In incognito and no-suggestion fields they stay on the strip. Typing, another
+  field, the keyboard hiding, a cancel or a dictation that hears nothing take them out again, leaving the field as it was.
+  What it costs, how it works and its limits: [VOICE.md](VOICE.md), "Words as you speak".
+- *More accurate voice* is an optional download of about 181 MB (Whisper small, MIT), offered once the speech model is on the
+  phone, from the release `voice-models-2` its catalog (`app/voicemodels.tsv`) names. Until that release is published the tap
+  says it is not available yet. Its file is not a setting: a settings file neither carries nor removes it. Removing the speech
+  model removes it too. [VOICE.md](VOICE.md), "More accurate voice".
+- Shown only where voice typing is offered (`Available.VOICE_ADDON`). A new key with nothing to migrate
+  (`PreferenceCompatibilityTest`, map `voiceLive0136`). Tested by `LiveTextSessionTest`, `DictationControllerTest`,
+  `InputLogicDictationPreviewTest`, `VoiceWhileDictatingServiceTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and
+  `SettingsIndexTest`.
+
 ## Your own layouts (no setting)
 
 Settings, Languages, **Your own layouts** (`Route.CUSTOM_LAYOUTS`, `ui/screens/CustomLayoutsScreen.kt`): the layout editor,

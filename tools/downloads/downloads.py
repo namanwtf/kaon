@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """The releases the app downloads files from on a tap (docs/UPDATES.md, "Publishing the downloads"), and their pins.
 
-Four catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
+Five catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
 `release` line:
 
   models   translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv   translate-models-N
   engine   translate/src/main/resources/io/github/namanwtf/kaon/translate/engine.tsv   translate-engine-N
   packs    app/src/main/assets/langpacks.tsv                                          language-packs-N
   prediction  app/src/main/assets/predictionpacks.tsv                                 prediction-packs-N
+  voice    app/voicemodels.tsv                                                        voice-models-N (N >= 2; voice-models-1,
+           the base speech model, is the release workflow's, pinned in tools/voice/models.sha256)
 
 A release is published once and never changed: a phone with this build asks that tag for exactly these files. So a pin that
 changes needs a new tag. tools/downloads/manifests/<tag>.tsv records, once and for good, the files of each tag (name, SHA-256,
@@ -56,6 +58,8 @@ KINDS = {
               {"NOTICE-dictionaries.txt", "NOTICE-emoji.txt", "notes.md"}),
     # the "Better suggestions" downloads (docs/PREDICTION_PACKS.md): their own catalog and releases
     "prediction": ("app/src/main/assets/predictionpacks.tsv", "prediction-packs", (3, 4, 5), {"NOTICE-prediction.txt", "notes.md"}),
+    # "More accurate voice" (docs/VOICE.md): the optional larger speech model, fetched at a pinned Hugging Face commit
+    "voice": ("app/voicemodels.tsv", "voice-models", (0, 1, 2), {"LICENSE-whisper.txt", "notes.md"}),
 }
 PIN = re.compile(r"^[0-9a-f]{64}$")
 NAME = re.compile(r"^[A-Za-z0-9._-]+$")

@@ -611,6 +611,7 @@ class InputLogic(
      * on too: what it holds is not counted as a use until the field is left or its action pressed.
      */
     fun startInput(editor: TextEditor?, profile: InputProfile, sameField: Boolean = false) {
+        endDictationPreview() // "Show words as I speak": the words shown are never left behind as text
         this.editor?.finishComposingText()
         if (!sameField) translationEnd = null
         if (!sameField) personal?.finish(edits)
@@ -632,6 +633,7 @@ class InputLogic(
     }
 
     fun finishInput() {
+        endDictationPreview()
         personal?.finish(edits)
         editor?.takeIf { composing.isNotEmpty() }?.finishComposingText()
         editor = null
@@ -988,9 +990,22 @@ class InputLogic(
      */
     fun insertDictation(raw: String, language: String? = null, learn: Boolean = true): Boolean {
         val ed = editor ?: return false
-        if (!profile.allowsDictation) return false
+        if (!profile.allowsDictation) {
+            endDictationPreview()
+            return false
+        }
         val text = DictationText.prepare(raw, language, profile.multiLine)
-        if (text.isEmpty()) return false
+        if (text.isEmpty()) {
+            endDictationPreview()
+            return false
+        }
+        // "Show words as I speak": the words shown while speaking go, and the final text takes their place (what they replaced
+        // was taken out when they first appeared, and the word being typed finished then)
+        val shown = preview != null
+        val took = previewReplaced
+        preview = null
+        previewReplaced = null
+        previewSpace = false
         // a slide from delete is under way (its words may be selected): it is cancelled first, which puts the text back as it
         // was at its touch-down, so the transcript lands at the caret and never replaces the slide's selection
         cancelDeleteSlideForTap()
@@ -1002,7 +1017,10 @@ class InputLogic(
             lastDictation = null
             lastWordDeletion = null
             rejectedWord = null
-            if (composing.isNotEmpty()) finishWord(ed, " ", allowCorrection = false)
+            if (shown) {
+                ed.setComposingText("")
+                replaced = took
+            } else if (composing.isNotEmpty()) finishWord(ed, " ", allowCorrection = false)
             else if (ed.hasSelection()) {
                 // kept in memory only, until the next edit, so one backspace can bring the replaced text back
                 replaced = ed.selectedText()?.toString()?.takeIf { it.length <= MAX_RESTORABLE_SELECTION }
@@ -1028,6 +1046,87 @@ class InputLogic(
         afterEdit()
         lastDictation = DictationCommit(inserted, replaced) // after afterEdit(), which does not touch it
         return true
+    }
+
+    /** "Show words as I speak": what the field shows of the words heard so far (composing text, with its leading space), or null. */
+    private var preview: String? = null
+
+    /** The selection the words shown took the place of (memory only, at most [MAX_RESTORABLE_SELECTION] characters). */
+    private var previewReplaced: String? = null
+
+    /** Showing them finished the word being typed, which added the space after it. */
+    private var previewSpace = false
+
+    /** Words of a dictation are shown in the field while the user speaks ([showDictationPreview]). */
+    val previewing: Boolean get() = preview != null
+
+    /**
+     * "Show words as I speak" (after 0.1.36): the words heard so far, [raw], are shown in the field as underlined composing text
+     * where the final text will go, and replaced by it ([insertDictation]) or taken out again ([endDictationPreview]). The first
+     * time, the field is made ready as [insertDictation] does: the word being typed is finished as typed, a selection is taken
+     * out (and kept to be put back), and the words get a space before them where the final text would. Never learned. False
+     * where dictation may not write ([InputProfile.allowsDictation]).
+     */
+    fun showDictationPreview(raw: String): Boolean {
+        val ed = editor ?: return false
+        if (!profile.allowsDictation) return false
+        val text = DictationText.prepare(raw, null, profile.multiLine)
+        if (text.isEmpty()) return false
+        val now = preview
+        if (now == null) cancelDeleteSlideForTap()
+        ed.batch {
+            if (now == null) {
+                lastAutoCorrect = null
+                lastSwipe = null
+                lastDictation = null
+                lastWordDeletion = null
+                rejectedWord = null
+                if (composing.isNotEmpty()) {
+                    finishWord(ed, " ", allowCorrection = false)
+                    previewSpace = true
+                } else if (ed.hasSelection()) {
+                    previewReplaced = ed.selectedText()?.toString()?.takeIf { it.length <= MAX_RESTORABLE_SELECTION }
+                    ed.commitText("")
+                }
+            }
+            val lead = if (now != null) now.takeWhile { it == ' ' } else {
+                val last = ed.textBefore(WORD_LOOKBACK).lastOrNull()
+                if (last != null && !last.isWhitespace() && TextUtil.OPENERS.indexOf(last) < 0 && last != '-' && last != '/') " " else ""
+            }
+            val next = lead + text
+            preview = next
+            ed.setComposingText(next)
+        }
+        return true
+    }
+
+    /**
+     * Takes the words shown while speaking out of the field again (the dictation was cancelled, gave nothing, or is going on out
+     * of sight), with the space showing them added after a finished word, and puts back a selection they replaced. Idempotent.
+     */
+    fun endDictationPreview() {
+        if (preview == null) return
+        val ed = editor
+        val back = previewReplaced
+        val space = previewSpace
+        preview = null
+        previewReplaced = null
+        previewSpace = false
+        if (ed == null) return
+        ed.batch {
+            ed.setComposingText("")
+            ed.finishComposingText()
+            if (space && ed.textBefore(1).toString() == " ") ed.deleteSurroundingText(1, 0)
+            if (!back.isNullOrEmpty()) ed.commitText(back)
+        }
+        afterEdit()
+    }
+
+    /** Where the editor's caret is after Kaon's own edits (start, end), or null when that is not known. */
+    fun expectedCaret(): IntArray? {
+        val ed = editor ?: return null
+        val out = IntArray(4)
+        return if (ed.expectedSelection(out)) intArrayOf(out[0], out[1]) else null
     }
 
     /**

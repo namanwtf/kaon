@@ -38,6 +38,19 @@
     <string name="ui_voice_model_remove">Remove speech model</string>
     <string name="ui_voice_model_remove_confirm">Voice typing stops working until you download the model again (about %1$d MB).</string>
     <string name="ui_voice_model_remove_yes">Remove</string>
+    <string name="ui_voice_model_remove_confirm_accurate">Voice typing stops working until you download the model again (about %1$d MB). The more accurate voice is removed with it.</string>
+    <!-- Settings, Voice typing: the optional larger speech model -->
+    <string name="ui_voice_accurate_title">More accurate voice</string>
+    <string name="ui_voice_accurate_intro">An optional larger speech model: fewer misheard words, in Hindi and Hinglish above all, but each dictation takes about three times as long to finish and uses more battery. A one-time download from Kaon\'s release page on GitHub, checked and kept on this phone; speech still never leaves it.</string>
+    <string name="ui_voice_accurate_offer">More accurate voice, larger download (%1$d MB). Fewer misheard words; each dictation takes about three times as long to finish. Wi-Fi is recommended. Nothing is downloaded before you tap.</string>
+    <string name="ui_voice_accurate_needs_base">More accurate voice (%1$d MB) can be added once the speech model above is on this phone.</string>
+    <string name="ui_voice_accurate_download">Download more accurate voice</string>
+    <string name="ui_voice_accurate_downloading">Downloading the more accurate voice… %1$d%%</string>
+    <string name="ui_voice_accurate_ready">The more accurate voice is on this phone (%1$s MB) and used for every dictation. When the phone is short of memory, the standard model is used instead. Remove it to go back to the standard model.</string>
+    <string name="ui_voice_accurate_remove">Remove more accurate voice</string>
+    <string name="ui_voice_accurate_remove_confirm">Voice typing goes back to the standard speech model. Downloading the more accurate voice again takes about %1$d MB.</string>
+    <string name="ui_voice_accurate_not_published">The more accurate voice is not available yet. Nothing was downloaded, and Kaon will not try again by itself.</string>
+    <string name="ui_voice_accurate_err_space">There is not enough free space. The more accurate voice needs about %1$d MB.</string>
     <string name="ui_voice_mic_needed">Kaon is not allowed to use the microphone yet. It is asked for only when you set up voice typing.</string>
     <string name="ui_voice_mic_allow">Allow microphone</string>
     <string name="ui_voice_addon_section">Kaon Voice add-on</string>

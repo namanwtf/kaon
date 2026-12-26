@@ -112,6 +112,12 @@ data class DictationOptions(
      * a Hinglish [prompt]); null: the language the model reports.
      */
     val textLanguage: String? = null,
+    /**
+     * "Show words as I speak" (after 0.1.36): with [partials], the running text comes from new speech (about every second of
+     * it, never during silence) and hears only the current stretch of the utterance; see the voice engine's SessionConfig.live.
+     * Only the engine built into the keyboard reads it: it is never put into the add-on's [toBundle], which stays 0.1.36's.
+     */
+    val live: Boolean = false,
 ) {
     fun toBundle(): Bundle = Bundle().apply {
         putInt(VoiceProtocol.KEY_VERSION, VoiceProtocol.VERSION)

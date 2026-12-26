@@ -80,6 +80,9 @@ class VoiceWiringServiceTest {
         // these tests are about the mic key on the bottom row: since the mic moved to the suggestion bar by default, that key
         // is what "Mic in the suggestion bar" off gives (SuggestionBarServiceTest covers the mic on the strip)
         KaonPrefs.from(app).stripMic = false
+        // and about the words heard so far on the strip: since they go into the field by default ("Show words as I speak"),
+        // the strip is what that switch off gives (VoiceWhileDictatingServiceTest covers the words in the field)
+        KaonPrefs.from(app).voiceLiveInText = false
         SuggestionProviders.factory = { StubSuggestionProvider() }
         install(app.packageName)
     }

@@ -59,6 +59,22 @@ object VoiceModelSource {
         ModelFile(SPEECH, speechSha256, approxBytes = 59_707_625L, maxBytes = 80L shl 20),
         ModelFile(VAD, vadSha256, approxBytes = 885_098L, maxBytes = 4L shl 20),
     )
+
+    /**
+     * The releases of the optional, more accurate speech model ("More accurate voice"): `voice-models-N` from 2 on, named by
+     * the app's catalog (app/voicemodels.tsv). Release 1 is the base model's, above.
+     */
+    val ACCURATE_TAG = Regex("voice-models-([2-9]|[1-9][0-9]{1,3})")
+
+    /** The file [name] of the more accurate model's release [tag] (one of [ACCURATE_TAG]; anything else is refused). */
+    fun accurateUrl(tag: String, name: String): String {
+        require(ACCURATE_TAG.matches(tag)) { "not a release of the more accurate voice: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
+
+    /** The more accurate model's file with its pin and exact size from the catalog (an empty pin: refused, see [ModelFile]). */
+    fun accurate(name: String, sha256: String, bytes: Long): List<ModelFile> =
+        listOf(ModelFile(name, sha256, approxBytes = bytes, maxBytes = bytes, exactBytes = bytes))
 }
 
 /**

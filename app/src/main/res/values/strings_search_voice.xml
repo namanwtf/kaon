@@ -4,6 +4,8 @@
     <string name="ui_kw_voice_key">microphone, mic, dictate, dictation, speech, speak, talk, voice button</string>
     <string name="ui_kw_voice_quiet_speech">quiet, soft, far, distance, arm\'s length, not close, loud, louder, volume, gain, boost, microphone sensitivity, hear, does not hear</string>
     <string name="ui_kw_voice_live">live text, partial, words while speaking, transcript, battery</string>
+    <string name="ui_kw_voice_accurate">more accurate voice, better recognition, bigger model, larger model, whisper small, accuracy, misheard words, better voice typing</string>
+    <string name="ui_kw_voice_live_in_text">words as i speak, type as i speak, live typing, live dictation, words in the text box, real time, streaming, gboard, see words while talking, underlined</string>
     <string name="ui_kw_voice_use_addon">kaon voice app, add-on, separate app, old voice app, for now</string>
     <string name="ui_kw_voice_auto_language">detect language, spoken language, speech language, automatic language</string>
     <string name="ui_kw_voice_strip_mic">microphone in suggestion bar, mic on the right, voice button, emoji key, bottom row</string>

@@ -54,6 +54,10 @@ class DictationControllerTest {
         override fun canDictate() = allowed
         override fun language() = language
         override fun livePartials() = live
+        var inField = false
+        val previews = ArrayList<String>()
+        override fun previewInField() = inField
+        override fun preview(text: String) { previews += text }
         override fun insert(text: String, language: String?): Boolean { inserted += text to language; return insertResult }
         val interrupted = ArrayList<Pair<String, String?>>()
         override fun insertInterrupted(text: String, language: String?): Boolean { interrupted += text to language; return true }
@@ -807,5 +811,89 @@ class DictationControllerTest {
             override fun onLevel(level: Float) {}
         }
         assertFalse(plain.insertInterrupted("x", null))
+    }
+
+    // ---- "Show words as I speak": the words heard so far in the field ----
+
+    @Test
+    fun offTheWordsStayOnTheStripAndTheEngineIsNotAskedForLivePreviewsAsIn0136() {
+        host.inField = false
+        listening()
+        assertFalse(engine.options!!.live)
+        cb.onPartial("hello wor")
+        assertEquals("hello wor", controller.ui.partial)
+        cb.onFinal("Hello world.", "en", 0)
+        cb.onEnded(EndReason.DONE)
+        assertTrue(host.previews.isEmpty(), "nothing is shown in the field: ${host.previews}")
+        assertEquals(listOf<Pair<String, String?>>("Hello world." to "en"), host.inserted)
+    }
+
+    @Test
+    fun onTheWordsGoIntoTheFieldAndTheFinalReplacesThem() {
+        host.inField = true
+        listening()
+        assertTrue(engine.options!!.live, "the engine makes previews from new speech")
+        cb.onPartial("hello wor")
+        cb.onPartial("hello world")
+        assertEquals(listOf("hello wor", "hello world"), host.previews)
+        assertEquals("", controller.ui.partial, "not on the strip as well")
+        cb.onFinal("Hello world.", "en", 0)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(listOf<Pair<String, String?>>("Hello world." to "en"), host.inserted)
+        assertEquals(listOf("hello wor", "hello world"), host.previews, "the insert replaces them; nothing else is taken out")
+    }
+
+    @Test
+    fun withoutLiveTextNothingIsShownAnywhere() {
+        host.live = false
+        host.inField = true
+        listening()
+        assertFalse(engine.options!!.live)
+        assertFalse(engine.options!!.partials)
+    }
+
+    @Test
+    fun theWordsShownAreTakenOutWhenTheDictationEndsWithoutText() {
+        host.inField = true
+        listening()
+        cb.onPartial("um")
+        cb.onFinal("", "en", 0)
+        assertEquals(listOf("um", ""), host.previews)
+        cb.onEnded(EndReason.NO_SPEECH)
+        assertEquals(listOf("um", ""), host.previews, "taken out once")
+    }
+
+    @Test
+    fun theWordsShownAreTakenOutOnCancelOnAnErrorAndWhenTheUserTypes() {
+        host.inField = true
+        listening()
+        cb.onPartial("one")
+        controller.release()
+        assertEquals(listOf("one", ""), host.previews)
+
+        host.previews.clear()
+        listening()
+        cb.onPartial("two")
+        cb.onError(VoiceError.MODEL_FAILED, null)
+        assertEquals(listOf("two", ""), host.previews)
+        controller.release()
+
+        host.previews.clear()
+        listening()
+        cb.onPartial("three")
+        controller.onUserTyped()
+        assertEquals(listOf("three", ""), host.previews, "the key goes where the words were, never into them")
+        assertTrue(host.inserted.isEmpty())
+    }
+
+    @Test
+    fun aStyleThatDropsTheFinalAlsoDropsAPreviewOfIt() {
+        host.inField = true
+        val style = ShoutingStyle()
+        host.style = style
+        listening()
+        cb.onPartial("drop")
+        cb.onPartial("kal")
+        assertEquals(listOf("KAL"), host.previews, "a preview is styled like the final, so the echo of a prompt never shows")
     }
 }

@@ -68,4 +68,6 @@ class BuiltInVoice(
     val engineOff: Boolean = false,
     /** "Try again": forgets that verdict; the next dictation is a guarded first use again. */
     val onRetryEngine: () -> Unit = {},
+    /** The optional, more accurate speech model's download ("More accurate voice"); none in previews and most tests. */
+    val accurate: SpeechModelHost = NoSpeechModel,
 )

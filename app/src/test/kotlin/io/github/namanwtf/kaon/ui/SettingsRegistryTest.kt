@@ -481,4 +481,21 @@ class SettingsRegistryTest {
         assertEquals(ids.indexOf("privacy.spell_accept_learned") + 1, ids.indexOf("privacy.clipboard_history"), "$ids")
         assertEquals(ids.indexOf("privacy.clipboard_history") + 1, ids.indexOf("privacy.clipboard_history_keep"), "$ids")
     }
+
+    /** "Show words as I speak" and "More accurate voice": voice rows; the switch sits right after "Show words while you speak". */
+    @Test
+    fun theWordsAsISpeakSwitchFollowsLiveTextAndTheAccurateVoiceIsAVoiceButton() {
+        val voice = entries.filter { it.route == Route.VOICE }.map { it.id }
+        val live = assertNotNull(SettingsRegistry.byId("voice.live_in_text"))
+        assertEquals(KaonPrefs.Keys.VOICE_LIVE_IN_TEXT, live.prefKey)
+        assertEquals(SettingEntry.Kind.SETTING, live.kind)
+        assertEquals(voice.indexOf("voice.live") + 1, voice.indexOf("voice.live_in_text"), "$voice")
+        val summary = context.getString(assertNotNull(live.summary))
+        assertTrue("0.1.36" in summary, "the description says what off does: $summary")
+        assertTrue("incognito" in summary, "and where the words stay on the strip: $summary")
+        val accurate = assertNotNull(SettingsRegistry.byId("voice.accurate"))
+        assertEquals(Route.VOICE, accurate.route)
+        assertEquals(SettingEntry.Kind.ACTION, accurate.kind)
+        assertTrue("download" in context.getString(assertNotNull(accurate.summary)))
+    }
 }

@@ -39,6 +39,10 @@ class SpeechModelController(
     private val onReady: () -> Unit = {},
     /** The model files were removed (Settings, Voice typing): the mic key asks for the download again. */
     private val onRemoved: () -> Unit = {},
+    /** Which model this controller downloads: the base one (the default) or the more accurate one ([accurate]). */
+    private val ready: () -> Boolean = { models.speechReady },
+    private val bytes: () -> Long = { models.bytesOnDisk() },
+    private val delete: () -> Unit = { models.remove() },
 ) : SpeechModelHost {
 
     override var state: SpeechModelState by mutableStateOf(readState())
@@ -47,7 +51,7 @@ class SpeechModelController(
     private var token: CancelToken? = null
 
     private fun readState(): SpeechModelState =
-        if (models.speechReady) SpeechModelState.Ready(models.bytesOnDisk()) else SpeechModelState.Missing
+        if (ready()) SpeechModelState.Ready(bytes()) else SpeechModelState.Missing
 
     override fun refresh() {
         if (state.busy || state is SpeechModelState.Failed) return
@@ -70,7 +74,7 @@ class SpeechModelController(
                         onMain { if (token === t) state = SpeechModelState.Downloading(done, all) }
                     }
                 }
-                SpeechModelState.Ready(models.bytesOnDisk())
+                SpeechModelState.Ready(bytes())
             } catch (e: UpdateException) {
                 if (e.error.kind == ErrorKind.CANCELLED) SpeechModelState.Missing else SpeechModelState.Failed(e.error)
             } catch (e: Throwable) {
@@ -98,7 +102,7 @@ class SpeechModelController(
     override fun remove() {
         cancel()
         background.execute {
-            runCatching { models.remove() }
+            runCatching { delete() }
             runCatching(onRemoved)
             onMain { if (token == null) state = readState() }
         }
@@ -112,8 +116,46 @@ class SpeechModelController(
         @Volatile
         private var instance: SpeechModelController? = null
 
+        @Volatile
+        private var accurateInstance: SpeechModelController? = null
+
         fun get(context: Context): SpeechModelController = instance ?: synchronized(this) {
             instance ?: create(context.applicationContext).also { instance = it }
+        }
+
+        /**
+         * The download of the optional, more accurate speech model ("More accurate voice", Settings, Voice typing): the same
+         * steps on a tap, into its own folder ([VoiceModels.accurateDir]), from the release its catalog names. Until that release
+         * is published the tap's download answers HTTP 404, and the screen says it is not available yet. The keyboard needs no
+         * word of it: each dictation looks whether the verified file is there, right before it loads a model.
+         */
+        fun accurate(context: Context): SpeechModelController = accurateInstance ?: synchronized(this) {
+            accurateInstance ?: createAccurate(context.applicationContext).also { accurateInstance = it }
+        }
+
+        private fun createAccurate(app: Context): SpeechModelController {
+            val models = VoiceModels(app)
+            val main = mainThread()
+            // the base model's card and "What's downloaded" count this folder too (removing the base model removes it)
+            val baseChanged = { main { get(app).refresh() } }
+            return SpeechModelController(
+                models = models,
+                downloader = {
+                    ModelDownloader(
+                        Fetcher(UrlConnectionClient()),
+                        models.accurateDir,
+                        VoiceModelSource.accurate(VoiceModels.ACCURATE_FILE, VoiceModels.ACCURATE_SHA256, VoiceModels.ACCURATE_BYTES),
+                        url = { VoiceModelSource.accurateUrl(VoiceModels.ACCURATE_TAG, it) },
+                    )
+                },
+                background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-accurate-voice").apply { isDaemon = true } },
+                onMain = main,
+                onReady = baseChanged,
+                onRemoved = baseChanged,
+                ready = { models.accurateReady },
+                bytes = { models.accurateBytesOnDisk() },
+                delete = { models.removeAccurate() },
+            )
         }
 
         private fun create(app: Context): SpeechModelController {
@@ -130,7 +172,10 @@ class SpeechModelController(
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-speech-model").apply { isDaemon = true } },
                 onMain = mainThread(),
                 onReady = { downloaded(app) },
-                onRemoved = ::removed,
+                onRemoved = {
+                    removed()
+                    accurateInstance?.let { a -> mainThread()(a::refresh) }
+                },
             )
         }
 

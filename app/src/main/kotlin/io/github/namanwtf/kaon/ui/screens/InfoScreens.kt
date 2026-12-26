@@ -104,6 +104,9 @@ private fun ColumnScope.VoiceSettingsSections(model: PrefsModel, @StringRes priv
         RowDivider()
         PrefSwitchRow(model, R.string.ui_voice_live, KaonPrefs::voiceLiveText, summary = R.string.ui_voice_live_summary)
         RowDivider()
+        // after 0.1.36: the words in the field instead of on the strip (off is 0.1.36); only with the switch above on
+        PrefSwitchRow(model, R.string.ui_voice_live_in_text, KaonPrefs::voiceLiveInText, summary = R.string.ui_voice_live_in_text_summary, enabled = model.read { voiceLiveText })
+        RowDivider()
         PrefSwitchRow(model, R.string.ui_voice_quiet_speech, KaonPrefs::voiceQuietSpeech, summary = R.string.ui_voice_quiet_speech_summary)
         RowDivider()
         PrefSwitchRow(model, R.string.ui_voice_auto_language, KaonPrefs::voiceAutoLanguage, summary = R.string.ui_voice_auto_language_summary)
@@ -177,6 +180,7 @@ private fun BuiltInVoiceScreen(
     SettingsScaffold(stringResource(R.string.ui_voice_title), onBack) {
         BodyNote(stringResource(R.string.ui_voice_intro_builtin))
         SpeechModelCards(builtIn)
+        AccurateVoiceCard(builtIn)
         if (state != VoiceAddonState.NOT_INSTALLED) {
             SectionTitle(stringResource(R.string.ui_voice_addon_section))
             if (modelReady) {

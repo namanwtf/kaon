@@ -874,4 +874,37 @@ class PrefControlsRenderTest {
         rule.waitForIdle()
         assertEquals(false, prefs.clipboardHistory)
     }
+
+    /** "Show words as I speak": right under "Show words while you speak", as its default says, dimmed while that one is off. */
+    @Test
+    fun theWordsAsISpeakSwitchIsUnderLiveTextAndFollowsIt() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.VOICE_LIVE_IN_TEXT && it.route == Route.VOICE })
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.VOICE, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val node = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_voice_live_in_text)).performScrollTo().assertIsEnabled()
+        if (KaonPrefs.Defaults.VOICE_LIVE_IN_TEXT) node.assertIsOn() else node.assertIsOff()
+        val b = node.fetchSemanticsNode().boundsInRoot
+        val above = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_voice_live)).fetchSemanticsNode().boundsInRoot
+        assertTrue(b.top >= above.bottom - 1f && b.top - above.bottom < above.height, "right under live text: $above, $b")
+        node.performClick()
+        rule.waitForIdle()
+        assertEquals(!KaonPrefs.Defaults.VOICE_LIVE_IN_TEXT, prefs.voiceLiveInText, "the click is stored")
+        // with live text off there are no words to show: the row is dimmed, its choice kept
+        rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_voice_live)).performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.voiceLiveText)
+        rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_voice_live_in_text)).assertIsNotEnabled()
+        assertEquals(!KaonPrefs.Defaults.VOICE_LIVE_IN_TEXT, prefs.voiceLiveInText)
+    }
+
+    /** "More accurate voice": its heading is on the voice screen, and with no speech model yet it says the model comes first. */
+    @Test
+    fun theAccurateVoiceIsOfferedUnderTheSpeechModel() {
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.VOICE, rememberPrefsModel(prefs)) } }
+        rule.onNode(androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_voice_accurate_title))).performScrollTo().assertExists()
+        val needs = context.getString(io.github.namanwtf.kaon.R.string.ui_voice_accurate_needs_base, io.github.namanwtf.kaon.dictation.VoiceModels.ACCURATE_MEGABYTES)
+        assertTrue(rule.onAllNodesWithText(needs).fetchSemanticsNodes().isNotEmpty(), "the card says the speech model comes first")
+        assertTrue(rule.onAllNodesWithText(context.getString(io.github.namanwtf.kaon.R.string.ui_voice_accurate_download)).fetchSemanticsNodes().isEmpty())
+    }
 }
