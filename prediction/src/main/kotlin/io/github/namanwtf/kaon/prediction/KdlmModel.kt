@@ -81,6 +81,9 @@ class KdlmModel private constructor(
 
     private fun idOrUnk(w: String): Int = id(w).let { if (it < 0) unk else it }
 
+    /** True when the model knows the lower-case [word]. */
+    fun knows(word: String): Boolean = id(word) >= 0
+
     /** P(word | context), or 0 when the model does not know [word] (lower case). [ctx] must be one of this model's. */
     fun probability(ctx: Context, word: String): Float {
         val id = id(word)

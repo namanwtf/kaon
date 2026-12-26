@@ -3,6 +3,7 @@
 <resources>
     <string name="ui_kw_swipe_preview">word above finger, floating word, live word, swipe preview, glide preview, see the word while swiping</string>
     <string name="ui_kw_swipe_context">swipe context, sentence, previous word, word pairs, apostrophe, swipe accuracy, smarter swipe</string>
+    <string name="ui_kw_swipe_model_context">swipe context, two words before, previous words, next-word model, better suggestions, download, swipe accuracy, smarter swipe, wrong swiped word</string>
     <string name="ui_kw_swipe_sharper">swipe accuracy, sharper swipe, better swipe, double letters, doubled letters, swipe matching, wrong swiped word</string>
     <string name="ui_kw_swipe_long_words">long words, long swipe, longer words, big words, swipe accuracy, swipe matching, wrong long word</string>
     <string name="ui_kw_swipe_record">record swipes, swipe recording, swipe data, export swipes, share swipes, delete swipes, improve swipe typing, swipe traces, swipe log</string>

@@ -75,6 +75,8 @@
     <string name="ui_swipe_preview_summary">The word your swipe would type floats above your finger while you draw it.</string>
     <string name="ui_swipe_context">Pick swiped words by the sentence</string>
     <string name="ui_swipe_context_summary">When a swipe could be either of two words, such as were and we\'re, the word before it decides. Off, the shape and how common a word is decide alone, as before.</string>
+    <string name="ui_swipe_model_context">Read the words before with Better suggestions</string>
+    <string name="ui_swipe_model_context_summary">With the Better suggestions download of the language on this phone (Settings, Typing), a swiped word is also picked by the two words before it, so his head is no longer read as his had. Without the download nothing changes. Off, swiped words are picked as in Kaon 0.1.36.</string>
     <string name="ui_swipe_sharper">Sharper swipe matching</string>
     <string name="ui_swipe_sharper_summary">A doubled letter counts once, as your finger draws it, so son is no longer read as soon, and the sentence settles close calls more often. Off, swipes are matched as in Kaon 0.1.22.</string>
     <string name="ui_swipe_short_words">Better short words</string>

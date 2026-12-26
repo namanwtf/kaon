@@ -98,6 +98,10 @@ class SwipeFailureLab {
     class Case(
         val set: String, val word: String, val previous: String?, val hasContext: Boolean, val adjacent: String?,
         val xs: FloatArray, val ys: FloatArray, val ts: LongArray, val fast: Boolean = false, val loop: Boolean = false,
+        /** The words before in the sentence, oldest first, at most two (empty at its start), as a next-word model reads them. */
+        val before: List<String> = emptyList(),
+        /** The swipe's place in its writer's history: [session] names the writer (null: unknown), in order of writing. */
+        val session: String? = null,
     )
 
     private fun top(lang: Lang, n: Int): List<String> {
@@ -147,13 +151,16 @@ class SwipeFailureLab {
         val out = ArrayList<Case>()
         for (line in lines) {
             var prev: String? = null
+            var prev2: String? = null
             var last = -1
             for (m in token.findAll(line)) {
                 val between = if (last < 0) "" else line.substring(last, m.range.first)
-                if (between.any { it in ".!?" }) prev = null
+                if (between.any { it in ".!?" }) { prev = null; prev2 = null }
                 val adjacent = if (last >= 0 && between.isNotEmpty() && between.all { it == ' ' }) prev else null
                 val w = m.value
                 val previous = prev
+                val before = listOfNotNull(prev2, prev)
+                prev2 = prev
                 prev = w
                 last = m.range.last + 1
                 if (onlyPairs && ContextPairs.pairOf(w) == null && SwipeContextPrior.key(w) !in setOf("its", "it's")) continue
@@ -162,10 +169,10 @@ class SwipeFailureLab {
                 repeat(draws) {
                     if (old != null) {
                         val t = old.generate(path) ?: return@repeat
-                        out += Case(set, w, previous, true, adjacent, t.xs, t.ys, t.ts)
+                        out += Case(set, w, previous, true, adjacent, t.xs, t.ys, t.ts, before = before, session = set)
                     } else {
                         val t = human!!.generate(path) ?: return@repeat
-                        out += Case(set, w, previous, true, adjacent, t.xs, t.ys, t.ts, t.fast, t.loop)
+                        out += Case(set, w, previous, true, adjacent, t.xs, t.ys, t.ts, t.fast, t.loop, before, set)
                     }
                 }
             }
@@ -178,7 +185,26 @@ class SwipeFailureLab {
     private fun pairsLines(): List<String> =
         File(corpusDir, "bench/context_pairs_en.txt").readLines().filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("[") }
 
-    private fun futo(set: String, path: String?, max: Int): List<Case> {
+    /**
+     * True when the next-word models ("Better suggestions") never counted [sentence]: it, or one of its sentences, falls in the
+     * held-out or tuning bucket of tools/dicts/fetch_ngrams.py (SHA-256 of the loose form, mod 20, bucket 0 or 1). Nearly every
+     * FUTO sentence is a Common Voice sentence too (Wikipedia text), so only these measure the models fairly.
+     */
+    fun heldOutOfModels(sentence: String): Boolean {
+        val n = java.text.Normalizer.normalize(sentence, java.text.Normalizer.Form.NFC).replace('’', '\'').trim().split(Regex("\\s+")).joinToString(" ")
+        fun bucket(t: String): Int {
+            val loose = Regex("[^\\p{L}\\p{M}\\p{N}\\s]").replace(java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFC).lowercase(java.util.Locale.ROOT), " ")
+                .trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+            val d = java.security.MessageDigest.getInstance("SHA-256").digest(loose.toByteArray(Charsets.UTF_8))
+            val v = ((d[0].toLong() and 0xFF) shl 24) or ((d[1].toLong() and 0xFF) shl 16) or ((d[2].toLong() and 0xFF) shl 8) or (d[3].toLong() and 0xFF)
+            return (v % 20).toInt()
+        }
+        if (bucket(n) <= 1) return true
+        val parts = n.split(Regex("(?<=[.!?…。।؟])\\s+"))
+        return parts.size > 1 && parts.any { it.isNotBlank() && bucket(it) <= 1 }
+    }
+
+    private fun futo(set: String, path: String?, max: Int, heldOut: Boolean = false): List<Case> {
         if (path.isNullOrBlank()) return emptyList()
         val file = File(path)
         if (!file.isFile) return emptyList()
@@ -204,17 +230,23 @@ class SwipeFailureLab {
                 }
                 if (bad) continue
                 val sentence = (o["sentence"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+                if (heldOut && (sentence == null || !heldOutOfModels(sentence))) continue
                 val idx = (o["word_idx"] as? JsonPrimitive)?.intOrNull
                 val known = sentence != null && idx != null
                 var prev: String? = null
                 var adjacent: String? = null
+                var before = emptyList<String>()
                 if (known && idx!! > 0) {
                     val tok = sentence!!.split(Regex("\\s+")).filter { it.isNotEmpty() }
                     val p = tok.getOrNull(idx - 1)
                     if (p != null && p.last() !in ".!?") prev = p.trim { !it.isLetter() && it != '\'' && it != '’' }.ifEmpty { null }
                     if (p != null && p.all { it.isLetter() || it == '\'' || it == '’' || it == '-' }) adjacent = p
+                    val p2 = tok.getOrNull(idx - 2)
+                    val prev2 = if (prev != null && p2 != null && p2.last() !in ".!?") p2.trim { !it.isLetter() && it != '\'' && it != '’' }.ifEmpty { null } else null
+                    before = listOfNotNull(prev2, prev)
                 }
-                out += Case(set, word, prev, known, adjacent, xs, ys, ts)
+                val session = (o["session"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                out += Case(set, word, prev, known, adjacent, xs, ys, ts, before = before, session = session)
             }
         }
         return out
@@ -333,6 +365,8 @@ class SwipeFailureLab {
         val pool: Int = SwipeEngine.PRIOR_POOL,
         val ctx: SwipeContextPrior.Params = SwipeContextPrior.Params.SHARPER,
         val post: ((List<SwipeCandidate>, Case, Lang, Prep) -> List<SwipeCandidate>)? = null,
+        /** The prior in place of the keyboard's (the built-in pairs and the user's): given the case and the keyboard's prior. */
+        val priorFn: ((SwipeFailureLab, Case, Lang, SwipePrior?) -> SwipePrior?)? = null,
     ) : Variant(name) {
         private val decoder = SwipeBeamDecoder(params)
         private val rescorer = SwipeShapeRescorer(shape)
@@ -369,23 +403,164 @@ class SwipeFailureLab {
             Pipeline("lambda3.5", params = v4.copy(lambda = 3.5)),
             Pipeline("shape2.5", shape = ShapeRescoring(weight = 2.5), shortShape = ShapeRescoring(weight = 2.5).withBetterShortWords()),
             dur(0.25), dur(0.5), dur(1.0),
+            // shipped after 0.1.36: "Read the words before with Better suggestions" ([SwipeModelPrior] over the download)
+            Pipeline("two-words", priorFn = { lab, c, lang, base -> lab.twoWords(c, lang, base) }),
         )
+        // KAON_SWIPE_FAIL_LM=form/weight/scale/cap/mix/neg/keep,...: priors with the next-word model
+        val lmVs = System.getenv("KAON_SWIPE_FAIL_LM")?.split(',')?.filter { it.isNotBlank() }.orEmpty().map { g ->
+            val a = g.split('/')
+            fun d(i: Int, def: Double) = a.getOrNull(i)?.toDoubleOrNull() ?: def
+            val form = d(0, 1.0).toInt()
+            Pipeline("lm$g", priorFn = { lab, c, lang, base -> lab.lm(c, lang, base, form, d(1, 1.0), d(2, 30.0), d(3, 1.0), d(4, 0.8), d(5, 0.0), a.getOrNull(6) != "0", a.getOrNull(7) == "u") })
+        }
+        // KAON_SWIPE_FAIL_BOOST=weight/cap,...: the writer's picked words (UserDictionary.boostFor, Zipf units) as a bonus
+        val boostVs = System.getenv("KAON_SWIPE_FAIL_BOOST")?.split(',')?.filter { it.isNotBlank() }.orEmpty().map { g ->
+            val a = g.split('/')
+            val w = a[0].toDouble(); val cap = a.getOrNull(1)?.toDoubleOrNull() ?: 9.0
+            Pipeline("boost$g", priorFn = { lab, _, _, base ->
+                val h = lab.history
+                if (h == null) base else SwipePrior { surface, freq -> (base?.bonus(surface, freq) ?: 0.0) + kotlin.math.min(cap, w * h.boostFor(surface)) }
+            })
+        }
+        val beamVs = System.getenv("KAON_SWIPE_FAIL_BEAM")?.split(',')?.filter { it.isNotBlank() }.orEmpty().map { b ->
+            Pipeline("beam$b", params = v4.copy(beamWidth = b.toInt()))
+        }
         val only = System.getenv("KAON_SWIPE_FAIL_VARIANTS")?.split(',')
-        return all.filter { only == null || it.name == "v0.1.33" || it.name in only }
+        return all.filter { only == null || it.name == "v0.1.33" || it.name in only } + lmVs + boostVs + beamVs
     }
 
     private val priors = HashMap<String, SwipeContextPrior?>()
 
+    /** KAON_SWIPE_FAIL_DUMP: every swipe of v0.1.33 (set, word, words before, rank, top 5, categories), tab separated. */
+    private val dump: StringBuilder? = System.getenv("KAON_SWIPE_FAIL_DUMP")?.let { StringBuilder() }
+
     private fun priorOf(c: Case, lang: Lang, params: SwipeContextPrior.Params): SwipePrior? {
         if (!c.hasContext) return null
+        val h = history
+        if (h != null) {
+            // the writer's own pairs count, as on the keyboard (every learned follower of the word before)
+            val prev = c.previous?.let { SwipeContextPrior.key(it.trimEnd('.', ',', '!', '?', ';', ':'), lang.dict.locale) }
+            return SentenceSwipes.prior(lang.dict, c.previous, params, h.followerWeights(prev.orEmpty()))
+        }
         val key = lang.id + "|" + params + "|" + c.previous?.lowercase()
         return if (priors.containsKey(key)) priors[key] else SentenceSwipes.prior(lang.dict, c.previous, params).also { priors[key] = it }
+    }
+
+    // ------------------------------------------------------------------ the writer's history (KAON_SWIPE_FAIL_HISTORY)
+
+    /** What the keyboard has learned of the writer so far (one per [Case.session]), or null when history is not simulated. */
+    var history: io.github.namanwtf.kaon.prediction.UserDictionary? = null
+    private var historySession: String? = null
+
+    private val simulateHistory = System.getenv("KAON_SWIPE_FAIL_HISTORY") != null
+
+    /** KAON_SWIPE_FAIL_PRIORTIME: time the prior of "Read the words before with Better suggestions" on its own. */
+    private val priorTime = System.getenv("KAON_SWIPE_FAIL_PRIORTIME") != null
+
+    private fun historyBefore(c: Case, lang: Lang) {
+        if (!simulateHistory) return
+        if (c.session != historySession || history == null) {
+            historySession = c.session
+            history = io.github.namanwtf.kaon.prediction.UserDictionary(locale = lang.dict.locale, clock = { 20_000L })
+        }
+    }
+
+    /** The writer ends up with the word meant (a miss is fixed from the bar or typed again): learned as the keyboard learns it. */
+    private fun historyAfter(c: Case, lang: Lang) {
+        val h = history ?: return
+        val w = c.word
+        val known = lang.dict.contains(SwipeContextPrior.key(w, lang.dict.locale))
+        h.learnTypedWord(w, known)
+        if (System.getenv("KAON_SWIPE_FAIL_HISTORY") == "picks") h.learnPick(w, known)
+        val prev = c.previous?.trimEnd('.', ',', '!', '?', ';', ':')
+        if (prev != null && c.hasContext) h.learnBigram(prev, w, previousKnown = lang.dict.contains(SwipeContextPrior.key(prev, lang.dict.locale)), nextKnown = known)
+    }
+
+    // ------------------------------------------------------------------ next-word models ("Better suggestions" downloads)
+
+    private val models = HashMap<String, io.github.namanwtf.kaon.prediction.KdlmModel?>()
+
+    /** Any model, for form 3 (which reads none) where the language has no model. */
+    private val EMPTY_MODEL by lazy { models.values.firstOrNull { it != null } ?: io.github.namanwtf.kaon.prediction.KdlmModel.read(GZIPInputStream(File(listOf("../tools/dicts/predpacks", "tools/dicts/predpacks").map(::File).first { it.isDirectory }, "pt.kdlm.gz").inputStream()).use { it.readBytes() }) }
+
+    fun modelOf(lang: Lang): io.github.namanwtf.kaon.prediction.KdlmModel? = models.getOrPut(lang.id) {
+        val gz = listOf("../tools/dicts/predpacks", "tools/dicts/predpacks").map { File(it, "${lang.id}.kdlm.gz") }.firstOrNull { it.isFile }
+        gz?.let { f -> io.github.namanwtf.kaon.prediction.KdlmModel.read(GZIPInputStream(f.inputStream()).use { it.readBytes() }) }
+    }
+
+    /**
+     * A prior with the next-word model: the probability of a word after the two words before is the model's mixed with the
+     * built-in pair's ([mix] of the model), as the bar mixes them. [form] 1: the bonus of [SwipeContextPrior] on it (weight,
+     * scale, cap), at least the built-in prior's; 2: the model's log ratio of the word after the context to the word after an
+     * unknown word (weight per nat, between -[neg] and cap), at least the built-in prior's when [keep]; 3: the built-in pairs'
+     * probability against the dictionary frequency, the same way. (Also tried: 2 against the word's own probability, with an
+     * offset of 0.5 to 3 nats: 0.2 to 0.5 points below 2 on sent-human, the same on futo-val-held.)
+     */
+    class LmPrior(
+        private val model: io.github.namanwtf.kaon.prediction.KdlmModel, private val before: List<String>, private val base: SwipePrior?,
+        private val form: Int, private val w: Double, private val s: Double, private val cap: Double, private val mix: Double,
+        private val neg: Double, private val keep: Boolean, private val locale: java.util.Locale, private val skipUnknown: Boolean = false,
+    ) : SwipePrior {
+        private val unknown by lazy { before.isNotEmpty() && model.id(SwipeContextPrior.key(before.last().trimEnd('.', ',', '!', '?', ';', ':'), locale)) < 0 }
+        private val ctx by lazy { model.context(before.map { SwipeContextPrior.key(it.trimEnd('.', ',', '!', '?', ';', ':'), locale) }) }
+        private val any by lazy { model.context(listOf("\u0001"), knownStart = false) }
+        override fun bonus(surface: String, freq: Int): Double {
+            val k = SwipeContextPrior.key(surface, locale)
+            val b0 = base?.bonus(surface, freq) ?: 0.0
+            if (skipUnknown && unknown) return b0
+            val pb = (base as? SwipeContextPrior)?.probability(surface) ?: 0.0
+            val pm = model.probability(ctx, k).toDouble()
+            val p = mix * pm + (1 - mix) * pb
+            return when (form) {
+                1 -> maxOf(b0, if (p > 0) kotlin.math.min(cap, w * kotlin.math.ln(1 + s * p)) else 0.0)
+                3 -> {
+                    // the built-in pairs alone, against the word's dictionary frequency (Zipf * 32: P = 10^(f/32 - 9))
+                    val pu = Math.pow(10.0, freq / 32.0 - 9.0)
+                    if (pb <= 0 || freq <= 0) b0 else {
+                        val r = (w * kotlin.math.ln(pb / pu)).coerceIn(-neg, cap)
+                        if (keep) maxOf(b0, r) else r
+                    }
+                }
+                else -> {
+                    val pu = model.probability(any, k).toDouble()
+                    if (p <= 0 || pu <= 0) b0 else {
+                        val r = (w * kotlin.math.ln(p / pu)).coerceIn(-neg, cap)
+                        if (keep) maxOf(b0, r) else r
+                    }
+                }
+            }
+        }
+    }
+
+    /** As the keyboard's KdlmSwipeModel (app module): the download of [lang] after the words before [c]. */
+    class LabModel(private val model: io.github.namanwtf.kaon.prediction.KdlmModel, private val previous: List<String>) : io.github.namanwtf.kaon.swipe.SwipeNextWordModel {
+        private val context by lazy { model.context(previous) }
+        private val anyWord by lazy { model.context(listOf(""), knownStart = false) }
+        override val knowsPrevious: Boolean by lazy { previous.isEmpty() || model.knows(previous.last()) }
+        override fun probability(key: String): Double = model.probability(context, key).toDouble()
+        override fun probabilityAfterAnyWord(key: String): Double = model.probability(anyWord, key).toDouble()
+    }
+
+    /** The prior of "Read the words before with Better suggestions", as the keyboard builds it (SwipeContextSource). */
+    fun twoWords(c: Case, lang: Lang, base: SwipePrior?, params: io.github.namanwtf.kaon.swipe.SwipeModelPrior.Params = io.github.namanwtf.kaon.swipe.SwipeModelPrior.Params()): SwipePrior? {
+        if (!c.hasContext) return base
+        val m = modelOf(lang) ?: return base
+        val prev = c.before.takeLast(2).map { SwipeContextPrior.key(it.trim().trimEnd('.', ',', '!', '?', ';', ':'), lang.dict.locale) }
+        return io.github.namanwtf.kaon.swipe.SwipeModelPrior(LabModel(m, prev), base as? SwipeContextPrior, params, lang.dict.locale)
+    }
+
+    fun lm(c: Case, lang: Lang, base: SwipePrior?, form: Int, w: Double, s: Double, cap: Double, mix: Double = 0.8, neg: Double = 0.0, keep: Boolean = true, skipUnknown: Boolean = false): SwipePrior? {
+        if (!c.hasContext) return base
+        val m = modelOf(lang) ?: return if (form == 3) LmPrior(EMPTY_MODEL, c.before, base, form, w, s, cap, mix, neg, keep, lang.dict.locale, false) else base
+        return LmPrior(m, c.before, base, form, w, s, cap, mix, neg, keep, lang.dict.locale, skipUnknown)
     }
 
     /** The bar's words after the decode, as the keyboard orders them (the "its" rule and the pairs on English layouts). */
     private fun ranked(v: Variant, c: Case, lang: Lang, p: Prep): List<String> {
         val ctx = (v as? Pipeline)?.ctx ?: SwipeContextPrior.Params.SHARPER
-        val cands = v.decode(this, c, lang, p, priorOf(c, lang, ctx))
+        val base = priorOf(c, lang, ctx)
+        val fn = (v as? Pipeline)?.priorFn
+        val cands = v.decode(this, c, lang, p, if (fn != null) fn(this, c, lang, base) else base)
         var words = cands.map { it.surface }
         if (v.rules && c.hasContext && lang.id == "en" && words.isNotEmpty()) {
             words = ApostropheTwins.reorder(words, c.adjacent, lang.dict)
@@ -409,6 +584,7 @@ class SwipeFailureLab {
         val broken = IntArray(variants.size)
         val times = Array(variants.size) { ArrayList<Double>() }
         val encode = ArrayList<Double>()
+        val priorTimes = ArrayList<Double>()
         val changes = Array(variants.size) { ArrayList<String>() }
         var pool12 = 0
         var noDecode = 0
@@ -426,6 +602,7 @@ class SwipeFailureLab {
         val engine = SwipeEngine.withBundledModel()
         try {
             for (c in cases) {
+                historyBefore(c, lang)
                 val p = prepare(c, lang) ?: continue
                 res.encode += p.encodeMs
                 val cats = listOf("all") + categories(c, lang, p, scale)
@@ -441,6 +618,16 @@ class SwipeFailureLab {
                         if (p.em == null) res.noDecode++
                         if (r >= 0) res.pool12++
                         if (r != 0) miss(res, c, words, lang, p.em == null)
+                        if (priorTime && c.hasContext && modelOf(lang) != null) {
+                            // what "Read the words before with Better suggestions" costs per stroke: the prior made and asked
+                            // for the 12 candidates the engine gives it (a new model context each time, as on the keyboard)
+                            val cands = v.decode(this, c, lang, p, null)
+                            val t1 = now()
+                            val pr = twoWords(c, lang, priorOf(c, lang, SwipeContextPrior.Params.SHARPER))
+                            if (pr != null) for (cand in cands) pr.bonus(cand.surface, cand.freq)
+                            res.priorTimes += (now() - t1) / 1e6
+                        }
+                        dump?.appendLine(listOf(set, c.word, c.before.joinToString(" "), r.toString(), words.take(5).joinToString(","), cats.joinToString(",")).joinToString("\t"))
                         // v0.1.33 here is the engine as released: check it now and then
                         if (checked < 300 && p.em != null && checked++ >= 0) {
                             val direct = engine.decode(c.xs, c.ys, c.ts, c.xs.size, lang.layout, lang.lex, keep, priorOf(c, lang, SwipeContextPrior.Params.SHARPER)).map { it.surface }
@@ -452,6 +639,7 @@ class SwipeFailureLab {
                         if (r != 0 && base == 0) { res.broken[i]++; if (res.changes[i].size < 80) res.changes[i] += "- ${c.word} (now ${words.firstOrNull()}) after ${c.previous}" }
                     }
                 }
+                historyAfter(c, lang)
             }
         } finally {
             engine.close()
@@ -495,6 +683,7 @@ class SwipeFailureLab {
         say("| decode after the encoder, CPU p50 / p95 ms | | " + res.times.joinToString(" | ") { "%.2f / %.2f".format(q(it, 50), q(it, 95)) } + " |")
         val all = res.cats["all"]?.get(0)?.n ?: 0
         say()
+        if (res.priorTimes.isNotEmpty()) say("The two words before read by the model (prior made, 12 candidates asked), CPU p50 / p95 / max: %.3f / %.3f / %.3f ms over %d strokes.".format(q(res.priorTimes, 50), q(res.priorTimes, 95), res.priorTimes.maxOrNull() ?: 0.0, res.priorTimes.size))
         say("Encoder CPU p50 / p95: %.2f / %.2f ms. In the 12 candidates: %.1f %%. Too short to decode: %d.".format(q(res.encode, 50), q(res.encode, 95), 100.0 * res.pool12 / all.coerceAtLeast(1), res.noDecode))
         val missN = res.misses.values.sum()
         say("Misses of v0.1.33 (%d, %.1f %% of the set): ".format(missN, 100.0 * missN / all.coerceAtLeast(1)) +
@@ -567,6 +756,17 @@ class SwipeFailureLab {
         sets += "mixed-es" to { en to sentenceCases("mixed-es", en, lines("bench/mixed_es_eval.txt"), 10L, "human") }
         sets += "futo-val" to { en to futo("futo-val", System.getenv("KAON_SWIPE_FUTO_VAL"), futoMax) }
         sets += "futo-test" to { en to futo("futo-test", System.getenv("KAON_SWIPE_FUTO_TEST"), futoMax) }
+        // the held-out Common Voice sentences of the languages with a "Better suggestions" download, human-like strokes, on the
+        // language's layout: `tune-xx` (the tuning bucket) is where changes are chosen, `cv-xx` (the bench's) is only reported
+        for ((id, layoutName) in listOf("en" to null, "de" to "de_qwertz", "fr" to "fr_azerty", "es" to "es_qwerty", "it" to "it_qwerty", "pt" to "pt_qwerty")) {
+            val l by lazy { if (layoutName == null) en else lang(id, BenchLayouts.load(layoutName)!!) }
+            for ((prefix, file) in listOf("tune" to "bench/tune_cv_$id.txt", "cv" to "bench/cv_$id.txt")) {
+                sets += "$prefix-$id" to { l to sentenceCases("$prefix-$id", l, lines(file).take(1500), 11L + id.hashCode() + prefix.hashCode(), "human") }
+            }
+        }
+        // only the sentences the next-word models never counted (see heldOutOfModels)
+        sets += "futo-val-held" to { en to futo("futo-val-held", System.getenv("KAON_SWIPE_FUTO_VAL"), futoMax, heldOut = true) }
+        sets += "futo-test-held" to { en to futo("futo-test-held", System.getenv("KAON_SWIPE_FUTO_TEST"), futoMax, heldOut = true) }
 
         if (mode.contains("calib")) {
             say("| set | strokes | start dx mean / sd (keys) | start dy mean / sd (rows) | end past the last key, median | end across sd | end dy mean | ms per key p25 / p50 / p75 | drawn / ideal length, median |")
@@ -585,5 +785,6 @@ class SwipeFailureLab {
             say("Lexicon memory: en %.2f MB, %d words.".format(en.lex.approxMemoryBytes() / 1e6, en.dict.wordCount))
         }
         System.getenv("KAON_SWIPE_FAIL_OUT")?.let { File(it).writeText(report.toString()) }
+        System.getenv("KAON_SWIPE_FAIL_DUMP")?.let { File(it).writeText(dump.toString()) }
     }
 }

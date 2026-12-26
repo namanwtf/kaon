@@ -1,8 +1,11 @@
 package io.github.namanwtf.kaon.ime.swipe
 
+import io.github.namanwtf.kaon.ime.Elision
 import io.github.namanwtf.kaon.ime.KdicDictionaries
 import io.github.namanwtf.kaon.ime.UserDictionaryStore
+import io.github.namanwtf.kaon.prediction.KdlmModel
 import io.github.namanwtf.kaon.swipe.SwipeContextPrior
+import io.github.namanwtf.kaon.swipe.SwipeModelPrior
 import io.github.namanwtf.kaon.swipe.SwipePrior
 import java.text.Normalizer
 
@@ -17,6 +20,11 @@ import java.text.Normalizer
  * With "Next-word suggestions from the new language data" off ([nextWordData] false) the pairs are those of 0.1.16, as on the
  * strip ([KdicDictionaries.forNextWordData]): English its own, Hinglish its pairs of 0.1.16 (once the keyboard has read them,
  * [KdicDictionaries.olderPairsNow]; until then none), the other languages none. The user's own pairs count either way.
+ *
+ * "Read the words before with Better suggestions" ([modelContext], on): where the language's "Better suggestions" download is
+ * open already (the bar's engine uses it: [models] never opens a file), the two words before the swipe are read by it
+ * ([SwipeModelPrior] over [KdlmSwipeModel]), with the pairs above inside. Only with the new language data on, as on the bar.
+ * Without the download, or off, the prior is exactly the one of 0.1.36.
  */
 class SwipeContextSource(
     private val dictionaries: KdicDictionaries,
@@ -24,9 +32,25 @@ class SwipeContextSource(
     private val nextWordData: () -> Boolean = { true },
     /** The prior's parameters, asked once per stroke: "Sharper swipe matching" on or off ([SwipeContextPrior.Params.SHARPER]). */
     private val params: () -> SwipeContextPrior.Params = { SwipeContextPrior.Params() },
+    /** "Read the words before with Better suggestions", asked once per stroke. */
+    private val modelContext: () -> Boolean = { false },
+    /** The "Better suggestions" model of a dictionary language if one is open now, without opening anything. */
+    private val models: (String) -> KdlmModel? = { null },
 ) {
-    /** The prior for a word swiped after [previous] (null: at the start of a sentence or field), or null if nothing is known. */
-    fun priorFor(languageId: String, previous: String?): SwipePrior? {
+    /**
+     * The prior for a word swiped after [previous] (null: at the start of a sentence or field), or null if nothing is known.
+     * [before] is the words before the swipe in its sentence, oldest first (the last is [previous]); null: only [previous] is
+     * known, and no next-word model is read.
+     */
+    fun priorFor(languageId: String, previous: String?, before: List<String>? = null): SwipePrior? {
+        val pairs = pairsPrior(languageId, previous)
+        if (before == null || !modelContext() || !nextWordData()) return pairs
+        val dict = dictionaries.peek(languageId) ?: return pairs
+        val model = models(dict.language)?.takeIf { it.language == dict.language } ?: return pairs
+        return SwipeModelPrior(KdlmSwipeModel(model, modelWords(before, dict.language, dict.locale)), pairs, SwipeModelPrior.Params(), dict.locale)
+    }
+
+    private fun pairsPrior(languageId: String, previous: String?): SwipeContextPrior? {
         val dict = dictionaries.peek(languageId) ?: return null
         val prev = previous?.let { normalisePrevious(nfc(it)) }?.takeIf { it.isNotEmpty() }?.lowercase(dict.locale)
         val on = nextWordData()
@@ -47,6 +71,19 @@ class SwipeContextSource(
     }
 
     private companion object {
+        /**
+         * The words before as the model reads them: the last two, as the strip's next words read them, without an elision head
+         * ("l'homme" is "homme"; a lone "l'" ends the context there), lower case.
+         */
+        fun modelWords(before: List<String>, language: String, locale: java.util.Locale): List<String> {
+            val out = ArrayList<String>(2)
+            for (w in before.takeLast(2)) {
+                val c = Elision.content(normalisePrevious(nfc(w)), language)
+                if (c.isEmpty()) out.clear() else out += c.lowercase(locale)
+            }
+            return out
+        }
+
         fun nfc(s: String): String = if (Normalizer.isNormalized(s, Normalizer.Form.NFC)) s else Normalizer.normalize(s, Normalizer.Form.NFC)
 
         /** As the strip's next words read the previous word (`PredictionEngine.nextWords`). */

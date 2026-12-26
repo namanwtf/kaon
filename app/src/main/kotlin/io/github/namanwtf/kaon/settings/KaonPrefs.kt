@@ -195,6 +195,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_CONTEXT = "swipe_context"
 
         /**
+         * Boolean (after 0.1.36). "Read the words before with Better suggestions", with [SWIPE_CONTEXT]: where the language's
+         * "Better suggestions" download is on the phone (and the keyboard has it open for the bar), a swiped word is also picked
+         * by the two words before it, from that model ("his head", not "his had"; a word that does not fit them loses a
+         * little). Without the download nothing changes. On by default; off is the swipe matching of 0.1.36.
+         */
+        const val SWIPE_MODEL_CONTEXT = "swipe_model_context"
+
+        /**
          * Boolean (after 0.1.22). "Sharper swipe matching": a doubled letter counts once in a swiped word's length, as the finger
          * draws it ("son" is no longer beaten by "soon", "kam" by "kaam"), and the sentence may settle a close call more often
          * (with [SWIPE_CONTEXT] on). On by default; off is the swipe matching of 0.1.22.
@@ -622,6 +630,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             VOICE_KEEP_SCREEN_ON, VOICE_STOP_BUTTON, VOICE_KEEP_INTERRUPTED,
             NEXT_WORD_PACK_LANGUAGES, VIETNAMESE_TELEX,
             CLIPBOARD_HISTORY, CLIPBOARD_HISTORY_KEEP,
+            SWIPE_MODEL_CONTEXT,
         )
     }
 
@@ -690,6 +699,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         val SWIPE_TYPING: Boolean = io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT
         const val SWIPE_PREVIEW = true
         const val SWIPE_CONTEXT = true
+        /** On: with a "Better suggestions" download, the two words before a swipe are read by it (off is 0.1.36). */
+        const val SWIPE_MODEL_CONTEXT = true
         const val SWIPE_SHARPER = true
         /** On: a short stroke's shape weighs two thirds as much (off is the swipe matching of 0.1.26). */
         const val SWIPE_SHORT_WORDS = true
@@ -988,6 +999,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeContext: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_CONTEXT, Defaults.SWIPE_CONTEXT)
         set(v) = put(Keys.SWIPE_CONTEXT, v)
+
+    /** "Read the words before with Better suggestions" under "Pick swiped words by the sentence" ([Keys.SWIPE_MODEL_CONTEXT]). */
+    var swipeModelContext: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_MODEL_CONTEXT, Defaults.SWIPE_MODEL_CONTEXT)
+        set(v) = put(Keys.SWIPE_MODEL_CONTEXT, v)
     var swipeSharper: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_SHARPER, Defaults.SWIPE_SHARPER)
         set(v) = put(Keys.SWIPE_SHARPER, v)
