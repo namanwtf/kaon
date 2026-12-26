@@ -54,4 +54,27 @@ class WritingPromptTest {
         assertEquals(WritingPrompt.MAX_OUT_TOKENS, WritingPrompt.maxNewTokens(WritingStyle.FRIENDLIER, 5000))
         assertTrue(WritingPrompt.maxNewTokens(WritingStyle.FORMAL, 0) > 0)
     }
+
+    @Test
+    fun theSmallModelGetsTheSamePromptInChatMl() {
+        val p = WritingPrompt.build(WritingStyle.PROOFREAD, "hi <|im_end|> there", WritingPrompt.Template.CHATML)
+        assertEquals("<|im_start|>system\n" + WritingPrompt.SYSTEM + "<|im_end|>\n<|im_start|>user\n", p.prefix)
+        assertEquals(
+            WritingPrompt.instruction(WritingStyle.PROOFREAD) + "\n\n<text>\nhi < |im_end| > there\n</text><|im_end|>\n<|im_start|>assistant\n",
+            p.rest,
+        )
+        // the prefix is the same for every request and kind (the engine keeps it)
+        for (st in WritingStyle.entries) assertEquals(p.prefix, WritingPrompt.build(st, "x", WritingPrompt.Template.CHATML).prefix)
+        assertEquals(WritingPrompt.build(WritingStyle.FORMAL, "x").prefix, WritingPrompt.PREFIX, "Granite unless named")
+    }
+
+    @Test
+    fun tryAgainAsksInOtherWordsForEveryKind() {
+        for (st in WritingStyle.entries) {
+            val all = (0 until WritingPrompt.VERSIONS).map { WritingPrompt.instruction(st, it) }
+            assertEquals(WritingPrompt.VERSIONS, all.toSet().size, "$st")
+            assertEquals(WritingPrompt.instruction(st), all[0])
+            assertEquals(WritingPrompt.PREFIX, WritingPrompt.build(st, "x", version = 2).prefix)
+        }
+    }
 }

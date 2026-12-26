@@ -727,6 +727,35 @@ class PrefControlsRenderTest {
         assertTrue(rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty(), "'$text' is shown")
     }
 
+    /** Writing help's panel switches (after 0.1.37): on at first, a click stores each, and they rest while the button is off. */
+    @Test
+    fun theWritingPanelSwitchesAreOnAtFirstAClickStoresThemAndTheyRestWithoutTheButton() {
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.WRITING_HELP, rememberPrefsModel(prefs)) } }
+        val rows = listOf(
+            io.github.namanwtf.kaon.R.string.ui_writing_show_changes to KaonPrefs::writingShowChanges,
+            io.github.namanwtf.kaon.R.string.ui_writing_try_again to KaonPrefs::writingTryAgain,
+            io.github.namanwtf.kaon.R.string.ui_writing_selection_first to KaonPrefs::writingSelectionFirst,
+        )
+        for ((label, prop) in rows) {
+            val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(label))
+            rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+            rule.onNode(row).performClick()
+            rule.waitForIdle()
+            assertEquals(false, prop.get(prefs), "the click is stored: ${context.getString(label)}")
+            rule.onNode(row).performClick()
+            rule.waitForIdle()
+            assertEquals(true, prop.get(prefs))
+        }
+        prefs.writingHelpButton = false
+        rule.waitForIdle()
+        for ((label, prop) in rows) {
+            val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(label))
+            rule.onNode(row).performScrollTo().assertIsNotEnabled()
+            assertEquals(true, prop.get(prefs), "kept as it was")
+        }
+    }
+
     /** Telex (after 0.1.33): on the Languages screen only while the Vietnamese layout is in use, off at first; a click stores it. */
     @Test
     fun telexIsShownWithTheVietnameseLayoutOffAtFirstAndAClickStoresIt() {

@@ -49,6 +49,18 @@ interface WritingHelpHost {
     /** The offline edition: the missing files and their release, named in the confirmation. Empty in the standard edition. */
     val releaseFiles: List<ReleaseFile> get() = emptyList()
 
+    /** The size of the larger model offered beside the first one (writing.tsv); 0: none is offered. */
+    val largerBytes: Long get() = 0L
+
+    /** The larger model is the one Download fetches ([select]); the sizes above are then its. */
+    val larger: Boolean get() = false
+
+    /** The larger model is the one on the phone. */
+    val usingLarger: Boolean get() = false
+
+    /** Which model the next Download fetches (the first, or the larger one); while nothing downloads. */
+    fun select(larger: Boolean) {}
+
     fun download()
     fun cancel()
     fun remove()
@@ -68,6 +80,7 @@ object NoWritingHelp : WritingHelpHost {
     override val diskBytes: Long get() = downloadBytes
     override val modelMissing: Boolean = true
     override val engineMissing: Boolean = true
+    override val largerBytes: Long get() = catalog.larger?.bytes ?: 0L
     override fun download() {}
     override fun cancel() {}
     override fun remove() {}

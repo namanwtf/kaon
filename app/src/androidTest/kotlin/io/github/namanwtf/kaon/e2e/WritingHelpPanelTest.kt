@@ -42,6 +42,7 @@ class WritingHelpPanelTest : KeyboardTestBase() {
     private val main = Handler(Looper.getMainLooper())
     private val sent: MutableList<Pair<String, WritingStyle>> = Collections.synchronizedList(ArrayList())
     @Volatile private var cancels = 0
+    private val variants: MutableList<Int> = Collections.synchronizedList(ArrayList())
 
     /** Answers after [delayMs], as the service would: Proofread corrects, the others echo the style. */
     private var delayMs = 300L
@@ -49,11 +50,18 @@ class WritingHelpPanelTest : KeyboardTestBase() {
     private inner class FakeRequests(private val onAnswer: (WritingProtocol.Answer) -> Unit) : WritingPanel.Requests {
         private var id = 0
         private var pending: Runnable? = null
-        override fun rewrite(text: String, style: WritingStyle): Int {
+        override fun rewrite(text: String, style: WritingStyle): Int = rewrite(text, style, 0)
+
+        override fun rewrite(text: String, style: WritingStyle, variant: Int): Int {
             sent += text to style
+            variants += variant
             val n = ++id
             val r = Runnable {
-                val out = if (style == WritingStyle.PROOFREAD) "We have an apple." else "$text ($style)"
+                val out = when {
+                    style == WritingStyle.PROOFREAD -> "We have an apple."
+                    style == WritingStyle.SHORTER -> if (variant == 0) "See you then." else "See you then, take $variant."
+                    else -> "$text ($style)"
+                }
                 onAnswer(WritingProtocol.Answer(n, WritingProtocol.Kind.DONE, out, delayMs))
             }
             pending = r
@@ -121,5 +129,20 @@ class WritingHelpPanelTest : KeyboardTestBase() {
         assertTrue("the request was cancelled", cancels >= 1)
         robot.assertText("see you soon")
         assertEquals(listOf("see you soon" to WritingStyle.FORMAL), sent.toList())
+    }
+
+    /** Show what changed and Try again (on by default): a lost number is named, ↻ asks for the next version. */
+    @Test
+    fun aLostNumberIsNamedAndTryAgainAsksForAnotherVersion() {
+        val robot = openEditor()
+        robot.type("see you at 8")
+        byDesc(context.getString(R.string.toolbar_writing)).click()
+        byText(context.getString(R.string.writing_style_shorter)).click()
+        byText("See you then.")
+        byText(context.getString(R.string.writing_panel_check, "8"))
+        byDesc(context.getString(R.string.writing_panel_try_again)).click()
+        byText("See you then, take 1.")
+        assertEquals(listOf(0, 1), variants.toList())
+        robot.assertText("see you at 8")
     }
 }

@@ -394,7 +394,20 @@ class SettingsRegistryTest {
         assertEquals("Writing help button", context.getString(e.title))
         val summary = context.getString(assertNotNull(e.summary))
         assertTrue("password" in summary && "incognito" in summary, "the help says where it never is: $summary")
-        assertTrue("0.1.36" in summary, "and what off means: $summary")
+        assertTrue("Off: no Writing help button" in summary, "and what off means, in plain words: $summary")
+        assertTrue(Regex("\\d+\\.\\d+\\.\\d+").find(summary) == null, "no version numbers: $summary")
+        // the panel's extras, each with its own switch on the same screen, each saying what off is
+        for ((id, key) in listOf(
+            "writing.show_changes" to KaonPrefs.Keys.WRITING_SHOW_CHANGES,
+            "writing.try_again" to KaonPrefs.Keys.WRITING_TRY_AGAIN,
+            "writing.selection_first" to KaonPrefs.Keys.WRITING_SELECTION_FIRST,
+        )) {
+            val x = assertNotNull(SettingsRegistry.byId(id), "$id has no registry line")
+            assertEquals(Route.WRITING_HELP, x.route)
+            assertEquals(key, x.prefKey)
+            val help = context.getString(assertNotNull(x.summary))
+            assertTrue("Off:" in help && Regex("\\d+\\.\\d+\\.\\d+").find(help) == null, "$id: $help")
+        }
         assertEquals(null, e.revealedBy)
         assertNotNull(SettingsRegistry.byId("page.writing"))
         assertEquals(Route.WRITING_HELP, SettingsRegistry.byId("writing.download")?.route)

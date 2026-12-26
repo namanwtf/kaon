@@ -57,7 +57,7 @@
     <string name="ui_downloads_engine">Translation engine (%1$s)</string>
     <string name="ui_downloads_speech">Voice typing\'s speech model</string>
     <string name="ui_downloads_writing">Writing help (model and engine)</string>
-    <string name="ui_downloads_from_writing">From github.com/namanwtf/kaon, release %1$s (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">From github.com/namanwtf/kaon, release %1$s (SmolLM2 135M or IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_prediction">Better suggestions for %1$s (next-word model)</string>
     <string name="ui_downloads_from_packs">From github.com/namanwtf/kaon, release %1$s (built by Kaon from open word lists and Unicode CLDR)</string>
     <string name="ui_downloads_from_models">From github.com/namanwtf/kaon, release %1$s (Mozilla\'s translation models)</string>

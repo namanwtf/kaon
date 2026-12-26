@@ -58,6 +58,10 @@ object WritingFiles {
     @Volatile
     private var cached: Boolean? = null
 
+    /** The kinds of help of the model found by [installed] (all of them when none was). */
+    @Volatile
+    private var kinds: Set<WritingStyle>? = null
+
     /** The emulator test's answer to [installed] (it puts no model on the phone); null everywhere else. */
     @Volatile
     internal var installedForTests: Boolean? = null
@@ -67,14 +71,24 @@ object WritingFiles {
         installedForTests?.let { return it }
         cached?.let { return it }
         val folder = folder(context)
-        val found = folder.isDirectory && supported(context) && runCatching { store(context).installed() }.getOrDefault(false)
+        val store = runCatching { store(context) }.getOrNull()
+        val found = folder.isDirectory && supported(context) && store != null && runCatching { store.installed() }.getOrDefault(false)
+        kinds = if (found) runCatching { store?.installedModel()?.styles }.getOrNull() else null
         cached = found
         return found
+    }
+
+    /** The kinds of help the panel offers: those of the model on the phone ([WritingModelPin.styles]); asked after [installed]. */
+    fun styles(context: Context): Set<WritingStyle> {
+        if (installedForTests != null) return WritingStyle.entries.toSet()
+        if (cached == null) installed(context)
+        return kinds ?: WritingStyle.entries.toSet()
     }
 
     /** The download arrived or was deleted in this process: the next question reads the folder again. */
     fun changed() {
         cached = null
+        kinds = null
     }
 
     /**

@@ -4,11 +4,11 @@
 # names on its release line (writing-help-N), the only place the app downloads them from.
 #
 # Without --run it only prepares: it builds the engine from the pinned sources (tools/writing/build_engine.sh --check, which
-# fails unless the build is byte for byte the pinned file), fetches the model from IBM's repository on Hugging Face at the
-# pinned revision and checks it against its pin, copies everything into DIR under its release name with the licences
-# (LICENSE-model.txt: the model's Apache-2.0 licence; NOTICE-engine.txt: llama.cpp's MIT licence, the text the app shows) and
+# fails unless the build is byte for byte the pinned file), fetches each model from its repository on Hugging Face at the
+# pinned revision (model_source below) and checks it against its pin, copies everything into DIR under its release name with the licences
+# (LICENSE-model.txt: the models' Apache-2.0 licence; NOTICE-engine.txt: llama.cpp's MIT licence, the text the app shows) and
 # the release notes, and prints the command that would create the release. Nothing is uploaded and nothing on GitHub changes.
-# Needs the sources (tools/writing/checkout_engine.sh), NDK 28.0.13004108 and CMake 3.22.1 of the Android SDK, and about 260 MB.
+# Needs the sources (tools/writing/checkout_engine.sh), NDK 28.0.13004108 and CMake 3.22.1 of the Android SDK, and about 360 MB.
 #
 # With --run (the repository owner, signed in with gh, on their own computer) it creates the release: a pre-release that is
 # never "latest", so the update check never sees it. It refuses when the release exists already. Afterwards it downloads every
@@ -26,9 +26,14 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 pins="$root/writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv"
 repo="${KAON_REPO:-namanwtf/kaon}"
 tag="$(python3 -I "$root/tools/downloads/downloads.py" tag writing)"
-# IBM's GGUF repository and the revision the pin was taken from (writing.tsv's header says the same)
-model_repo="ibm-granite/granite-4.0-350m-GGUF"
-model_rev="e9eb7109c8415b16669bb0a2207c151babc4d18a"
+# each model's GGUF repository and the revision its pin was taken from (writing.tsv's header says the same): "repo revision"
+model_source() {
+  case "$1" in
+    granite-4.0-350m) echo "ibm-granite/granite-4.0-350m-GGUF e9eb7109c8415b16669bb0a2207c151babc4d18a" ;;
+    smollm2-135m) echo "bartowski/SmolLM2-135M-Instruct-GGUF 09816acd5d99df7be770d85ea30822623dab342c" ;;
+    *) echo "error: no source for the model $1" >&2; return 1 ;;
+  esac
+}
 dest="$root/build/writing-help-release"
 run=0
 extras_only=0
@@ -56,8 +61,11 @@ extras() {
     echo "confirmation that names both), keeps each file only if its SHA-256 is the one compiled into the app"
     echo "(writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv), and checks the engine again before loading it."
     echo
-    echo "The model is IBM's Granite 4.0 350M (Apache-2.0, LICENSE-model.txt) in GGUF, Q4_K_M, as IBM publishes it, unchanged:"
-    echo "https://huggingface.co/$model_repo at revision $model_rev."
+    echo "The models (Apache-2.0, LICENSE-model.txt), unchanged, each at the revision its pin was taken from:"
+    awk -F'\t' '!/^#/ && $1 == "model" { print $2 }' "$pins" | while read -r id; do
+      read -r r v < <(model_source "$id")
+      echo "- $id: https://huggingface.co/$r at revision $v."
+    done
     echo "The engine is llama.cpp (MIT, NOTICE-engine.txt), built by Kaon with tools/writing/build_engine.sh: NDK 28.0.13004108,"
     echo "CMake 3.22.1, Android API 28, -O3, ARMv8.2 with dot product on arm64, 16 KB pages, stripped; llama.cpp at $llama"
     echo "(the submodule commit of Kaon's commit $(git -C "$root" rev-parse HEAD)). The build is reproducible: CI rebuilds it and"
@@ -85,6 +93,7 @@ while IFS=$'\t' read -r kind what name sha bytes; do
     engine) src="$root/build/writing-engine/$what/libkaonwriting.so"; cp "$src" "$dest/$name" ;;
     model)
       if [ ! -f "$dest/$name" ] || [ "$(sha256sum "$dest/$name" | cut -d' ' -f1)" != "$sha" ]; then
+        read -r model_repo model_rev < <(model_source "$what")
         curl -fL --retry 3 --proto '=https' -o "$dest/$name.part" "https://huggingface.co/$model_repo/resolve/$model_rev/$name"
         mv "$dest/$name.part" "$dest/$name"
       fi ;;

@@ -32,11 +32,20 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         val text: String?,
         val isMessage: Boolean,
         val canReplace: Boolean,
+        /** The parts of the suggestion that changed, marked lightly (Show what changed). */
+        val marks: List<IntRange> = emptyList(),
+        /** A line under the suggestion: a detail of the text it lost (Show what changed), or null. */
+        val warning: String? = null,
+        /** ↻ (Try again) is offered. */
+        val canTryAgain: Boolean = false,
+        /** The kinds of help shown (those of the model on the phone). */
+        val styles: Set<WritingStyle> = WritingStyle.entries.toSet(),
     )
 
     interface Listener {
         fun onStyle(style: WritingStyle)
         fun onReplace()
+        fun onTryAgain() {}
         fun onCancel()
         fun onClose()
     }
@@ -50,6 +59,8 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
     private val close = chip()
     private val text = TextView(context)
     private val replace = chip()
+    private val again = chip()
+    private val note = TextView(context)
     private val cancel = chip()
     private val progress = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal)
     private val textRow = LinearLayout(context)
@@ -88,14 +99,23 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         text.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         replace.text = context.getString(R.string.writing_panel_replace)
         replace.setOnClickListener { listener?.onReplace() }
+        again.text = "↻"
+        again.contentDescription = context.getString(R.string.writing_panel_try_again)
+        again.setOnClickListener { listener?.onTryAgain() }
+        again.visibility = GONE
         cancel.text = context.getString(R.string.writing_panel_cancel)
         cancel.setOnClickListener { listener?.onCancel() }
         textRow.orientation = HORIZONTAL
         textRow.gravity = Gravity.CENTER_VERTICAL
         textRow.addView(text, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        textRow.addView(again, chipParams())
         textRow.addView(replace, chipParams())
         textRow.addView(cancel, chipParams())
         addView(textRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        note.setPadding(dp(6f), 0, dp(6f), dp(4f))
+        note.visibility = GONE
+        addView(note, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         progress.isIndeterminate = true
         progress.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         addView(progress, LayoutParams(LayoutParams.MATCH_PARENT, dp(3f)).apply { setMargins(dp(8f), 0, dp(8f), dp(2f)) })
@@ -129,6 +149,7 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         val t = theme
         for ((style, c) in styles) {
             val on = style == s.selected
+            c.visibility = if (style in s.styles) VISIBLE else GONE
             c.isSelected = on
             c.isEnabled = !s.working || on
             c.setTypeface(null, if (on) Typeface.BOLD else Typeface.NORMAL)
@@ -137,8 +158,11 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         replace.visibility = if (s.canReplace) VISIBLE else GONE
         cancel.visibility = if (s.working) VISIBLE else GONE
         progress.visibility = if (s.working) VISIBLE else GONE
+        again.visibility = if (s.canTryAgain) VISIBLE else GONE
         textRow.visibility = if (s.text == null) GONE else VISIBLE
-        text.text = s.text.orEmpty()
+        note.visibility = if (s.warning == null) GONE else VISIBLE
+        note.text = s.warning.orEmpty()
+        text.text = marked(s.text.orEmpty(), s.marks, t)
         if (t != null) {
             for ((style, c) in styles) {
                 val on = style == s.selected
@@ -147,8 +171,23 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
             paint(close, t.keyFill, t.keyText)
             paint(cancel, t.keyFill, t.keyText)
             paint(replace, t.accentKeyFill, t.accentKeyText)
+            paint(again, t.keyFill, t.keyText)
             text.setTextColor(if (s.isMessage) t.hintText else t.stripText)
+            note.setTextColor(t.hintText)
         }
+    }
+
+    /** [s] with [marks] behind a light wash of the theme's accent (what the suggestion changed). */
+    private fun marked(s: String, marks: List<IntRange>, t: KeyboardTheme?): CharSequence {
+        if (marks.isEmpty()) return s
+        val out = android.text.SpannableString(s)
+        // (before a theme is set: a grey wash)
+        val wash = ((t?.accentKeyFill ?: 0x808080) and 0xFFFFFF) or (MARK_ALPHA shl 24)
+        for (r in marks) {
+            if (r.first < 0 || r.last >= s.length || r.isEmpty()) continue
+            out.setSpan(android.text.style.BackgroundColorSpan(wash), r.first, r.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return out
     }
 
     private fun paint(v: TextView, fill: Int, text: Int, enabled: Boolean = true) {
@@ -169,6 +208,9 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         }
 
     companion object {
+        /** How strong the mark of a change is: a wash of the accent the text stays readable through. */
+        private const val MARK_ALPHA = 0x40
+
         fun labelOf(s: WritingStyle): Int = when (s) {
             WritingStyle.PROOFREAD -> R.string.writing_style_proofread
             WritingStyle.CLEARER -> R.string.writing_style_clearer

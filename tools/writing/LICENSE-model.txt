@@ -1,6 +1,9 @@
-IBM Granite 4.0 350M (https://huggingface.co/ibm-granite/granite-4.0-350m), the model of Kaon's writing help, as IBM publishes it
-in GGUF (https://huggingface.co/ibm-granite/granite-4.0-350m-GGUF, granite-4.0-350m-Q4_K_M.gguf, unchanged), is licensed by
-IBM under the Apache License, Version 2.0:
+The models of Kaon's writing help are licensed under the Apache License, Version 2.0 (below), each by its authors:
+
+- SmolLM2 135M Instruct (https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct), the small model, by Hugging Face, in GGUF
+  as https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF publishes it (SmolLM2-135M-Instruct-Q4_K_M.gguf, unchanged);
+- IBM Granite 4.0 350M (https://huggingface.co/ibm-granite/granite-4.0-350m), the larger model, by IBM, as IBM publishes it in
+  GGUF (https://huggingface.co/ibm-granite/granite-4.0-350m-GGUF, granite-4.0-350m-Q4_K_M.gguf, unchanged).
 
 
                                  Apache License

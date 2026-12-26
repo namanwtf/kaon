@@ -11,12 +11,24 @@ object WritingResult {
     private val SPECIAL = Regex("<\\|[a-z_]{1,24}\\|>")
     private val FENCE = Regex("^```[a-zA-Z]*\\s*\\n?|\\n?```\\s*$")
     private val TAG = Regex("</?text>", RegexOption.IGNORE_CASE)
+    private val ROLE_END = Regex("</?(?:assistant|user|system)>", RegexOption.IGNORE_CASE)
+
+    /** The model saying the text needs nothing ("It is already correct."), instead of writing it again. */
+    private val ALREADY = Regex(
+        "\\b(?:(?:is|was|looks|seems) (?:already )?(?:correct|fine|right|perfect)|already correct|no (?:changes?|corrections?) " +
+            "(?:are |is )?(?:needed|necessary|required))\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** Whether the model answered that [original] needs no change instead of rewriting it (the panel says "Looks right"). */
+    fun saysUnchanged(suggestion: String, original: String): Boolean =
+        ALREADY.containsMatchIn(suggestion) && !ALREADY.containsMatchIn(original)
 
     /** A first line that only introduces the answer: "Sure!", "Here is the rewritten text:", "Corrected version:". */
     private val PREAMBLE = Regex(
         "^(?:(?:sure|okay|ok|certainly|of course|absolutely)\\b[^\\n]{0,40}?[.!:]\\s*\\n?\\s*)?" +
             "(?:(?:here(?:'s| is| are)|below is)\\b[^\\n:]{0,30}\\b(?:text|version|sentence|message|rewrite|correction|draft|" +
-            "paragraph|result|one)s?\\b[^\\n:]{0,30}:\\s*|" +
+            "paragraph|result|one)s?\\b[^\\n:]{0,70}:\\s*|" +
             "(?:corrected|rewritten|revised|proofread|edited|improved|friendlier|formal|shorter|clearer|concise|updated|new)" +
             "(?: version| text| sentence| message)?\\s*:\\s*)",
         RegexOption.IGNORE_CASE,
@@ -38,7 +50,9 @@ object WritingResult {
     /** The suggestion for [original] from the model's [raw] answer, or null when nothing is left of it. */
     fun clean(raw: String, original: String): String? {
         var s = raw.replace("\r\n", "\n").replace(SPECIAL, "")
-        s = s.trim()
+        // a role's closing tag the model wrote as text ends the answer; a character cut off by the limit (half of an emoji) goes
+        ROLE_END.find(s)?.let { s = s.substring(0, it.range.first) }
+        s = s.trimEnd('\uFFFD').trim()
         s = FENCE.replace(s, "").trim()
         s = TAG.replace(s, "").trim()
         // an afterword first (it may itself hold a colon), then the introduction
@@ -64,6 +78,68 @@ object WritingResult {
             }
         }
         return s
+    }
+
+    /**
+     * Whether [suggestion] is a rewrite of [original] that may be shown, not one of the ways a small model goes wrong
+     * (docs/WRITING_HELP.md, "What is never shown"): it translated the text into English, it wrote something else than a
+     * correction for Proofread (it kept too few of the words), Shorter came back longer, it ran on far longer than the text,
+     * it repeats itself (the same emoji or word over and over), it spoke as an assistant ("as a writing assistant", "please
+     * provide the text"), it left a blank to fill in ("[Your Name]") or wrote markup (`<p>`) the text did not have. The panel
+     * then says there is no suggestion, and Try again asks for another one.
+     */
+    fun plausible(style: WritingStyle, original: String, suggestion: String): Boolean {
+        val a = words(original)
+        val b = words(suggestion)
+        if (b.isEmpty()) return false
+        if (suggestion.length > original.length * 3 + 60) return false
+        if (style == WritingStyle.SHORTER && suggestion.length > original.length) return false
+        if (REPEATS.containsMatchIn(suggestion) && !REPEATS.containsMatchIn(original)) return false
+        for (r in NOT_THE_TEXT) if (r.containsMatchIn(suggestion) && !r.containsMatchIn(original)) return false
+        // a text that is not English given back in English
+        if (a.size >= 3 && english(a) < 0.12 && english(b) >= 0.25) return false
+        if (style == WritingStyle.PROOFREAD && a.size >= 3) {
+            // a correction keeps most of the letters of the text, in the same pairs: typos fixed, not a new text
+            val x = pairs(a.joinToString(" "))
+            val y = pairs(b.joinToString(" "))
+            var both = 0
+            for ((k, n) in x) both += minOf(n, y[k] ?: 0)
+            val all = x.values.sum()
+            if (both * 2 < all || both * 4 < (all + y.values.sum())) return false
+        }
+        return true
+    }
+
+    private val WORD = Regex("[\\p{L}\\p{N}'’]+")
+    private fun words(s: String) = WORD.findAll(s.lowercase()).map { it.value.replace('’', '\'') }.toList()
+
+    /** The model speaking as an assistant, a blank to fill in, markup: never a rewrite of a text that has none. */
+    private val NOT_THE_TEXT = listOf(
+        Regex(
+            "\\bas (?:a|an|the|your) (?:writing |helpful |ai )?assistant\\b|\\bI'?m sorry for any confusion\\b|\\bplease provide the text\\b|" +
+                "\\bI (?:don't|do not) have the ability\\b|\\bI'?m (?:here|ready) to (?:help|assist) you\\b",
+            RegexOption.IGNORE_CASE,
+        ),
+        Regex("\\[(?:your|recipient'?s?|name|company|date)\\b[^\\]\\n]{0,30}\\]", RegexOption.IGNORE_CASE),
+        Regex("</?(?:p|strong|em|b|i|br|span|div|h[1-6])(?:\\s[^>]*)?>", RegexOption.IGNORE_CASE),
+    )
+
+    /** The same emoji, sign or word five times in a row. */
+    private val REPEATS = Regex("(\\S{1,12})(?:\\s?\\1){4,}")
+
+    /** English's commonest small words: what a translation into English is made of. */
+    private val ENGLISH = setOf(
+        "the", "and", "is", "are", "you", "to", "of", "a", "i", "in", "it", "that", "for", "on", "be", "this", "with", "at", "have",
+        "not", "can", "will", "we", "my", "your", "me", "because", "was", "do", "am", "i'm", "can't", "it's",
+    )
+
+    private fun english(w: List<String>): Double = w.count { it in ENGLISH }.toDouble() / w.size
+
+    /** The pairs of letters of [s] and how often each comes. */
+    private fun pairs(s: String): Map<String, Int> {
+        val m = HashMap<String, Int>()
+        for (i in 0 until s.length - 1) m.merge(s.substring(i, i + 2), 1, Int::plus)
+        return m
     }
 
     /** Whether [suggestion] says the same as [original]: equal but for spaces at the ends and runs of spaces. */

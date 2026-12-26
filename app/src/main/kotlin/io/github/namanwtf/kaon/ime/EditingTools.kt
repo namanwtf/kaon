@@ -73,6 +73,12 @@ class EditingTools(
     /** The writing panel is open (the Writing help button shows it checked). */
     var writingOpen = false
 
+    /**
+     * *First when text is selected*: while text is selected the Writing help button comes first on the toolbar instead of last.
+     * False: always at the end, as in 0.1.37.
+     */
+    var writingFirst = false
+
     /** The editing keys are shown in place of the letters. */
     var panelOpen = false
         private set
@@ -213,6 +219,7 @@ class EditingTools(
         if (clipboardOpen) flags = flags or 1024
         if (writingOffered) flags = flags or 2048
         if (writingOpen) flags = flags or 4096
+        if (writingFirst && hasSelection) flags = flags or 8192
         if (choice !== shownChoice || flags != shownFlags) {
             shownChoice = choice
             shownFlags = flags
@@ -241,7 +248,9 @@ class EditingTools(
             withClipboard
         }
         if (!writingOffered) return withTranslate
-        return withTranslate + ToolbarItem(WRITING_ID, context.getString(R.string.toolbar_writing), R.drawable.ic_tb_writing, checked = writingOpen)
+        val writing = ToolbarItem(WRITING_ID, context.getString(R.string.toolbar_writing), R.drawable.ic_tb_writing, checked = writingOpen)
+        // text selected: writing help is likely what it is selected for, so its button is the first one
+        return if (writingFirst && hasSelection) listOf(writing) + withTranslate else withTranslate + writing
     }
 
     private fun item(choice: String): ToolbarItem {

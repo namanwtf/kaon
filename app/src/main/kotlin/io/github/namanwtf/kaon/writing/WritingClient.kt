@@ -62,13 +62,13 @@ class WritingClient(
         }
     }
 
-    /** Asks for [style] of help with [text]; the answer comes through onAnswer. Returns the request's id. */
-    fun rewrite(text: String, style: WritingStyle): Int {
+    /** Asks for [style] of help with [text] ([variant]: Try again); the answer comes through onAnswer. Returns the request's id. */
+    fun rewrite(text: String, style: WritingStyle, variant: Int = 0): Int {
         main.removeCallbacks(unbindLater)
         val id = ++nextId
         waiting = id
         val m = Message.obtain(null, WritingProtocol.MSG_REWRITE).apply {
-            data = WritingProtocol.request(id, text, style)
+            data = WritingProtocol.request(id, text, style, variant)
             replyTo = replies
         }
         if (service != null) {

@@ -77,8 +77,9 @@ class WritingService : Service() {
                 newest = id
                 val text = data.getString(WritingProtocol.KEY_TEXT).orEmpty()
                 val style = WritingProtocol.styleOf(data)
+                val variant = data.getInt(WritingProtocol.KEY_VARIANT).coerceAtLeast(0)
                 val reply = msg.replyTo
-                worker.post { handle(id, text, style, reply) }
+                worker.post { handle(id, text, style, variant, reply) }
             }
             WritingProtocol.MSG_CANCEL -> {
                 // cancelled is set before running is read; the worker sets running before it reads cancelled (both
@@ -94,7 +95,7 @@ class WritingService : Service() {
         engine?.cancel()
     }
 
-    private fun handle(id: Int, text: String, style: WritingStyle?, reply: Messenger?) {
+    private fun handle(id: Int, text: String, style: WritingStyle?, variant: Int, reply: Messenger?) {
         val answer = when {
             id != newest -> WritingProtocol.Answer(id, WritingProtocol.Kind.SKIPPED)
             style == null -> WritingProtocol.Answer(id, WritingProtocol.Kind.FAILED)
@@ -107,7 +108,7 @@ class WritingService : Service() {
                     WritingHelper.Result.Cancelled
                 } else {
                     try {
-                        h.rewrite(text, style)
+                        h.rewrite(text, style, variant)
                     } catch (e: OutOfMemoryError) {
                         release()
                         WritingHelper.Result.Failed("memory")
@@ -130,23 +131,25 @@ class WritingService : Service() {
     private fun helper(): WritingHelper {
         helper?.let { return it }
         val store = WritingFiles.store(this)
+        // the model on the phone (the settings keep one of writing.tsv's; none: the engine answers that nothing is installed)
+        val pin = store.installedModel() ?: store.catalog.model
         // the engine the settings downloaded, opened once and its SHA-256 checked in full through that open file, which is what
         // is loaded (VerifiedEngine; null: none, or not the pinned file: nothing is loaded and nothing is rewritten)
         val verified = VerifiedEngine.open(store.engine)
         val e = LlamaEngine(
-            model = store.modelFile,
+            model = store.modelFile(pin),
             libraryPath = verified?.fdPath,
             threads = WritingFiles.threads(),
             fallbackPath = { verified?.samePath() },
-            modelReady = store::modelInstalled,
+            modelReady = { store.modelInstalled(pin) },
         )
         // the library is loaded now, while the checked file is still open (the model is opened by the first request); one that
         // did not load is not tried again with these paths: the descriptor's number may name another file once it is closed
         val loads = verified != null && e.libraryLoads()
         verified?.close()
-        val engine = if (loads) e else LlamaEngine(store.modelFile, libraryPath = null, threads = 1)
+        val engine = if (loads) e else LlamaEngine(store.modelFile(pin), libraryPath = null, threads = 1)
         this.engine = engine
-        return WritingHelper(engine).also { helper = it }
+        return WritingHelper(engine, template = pin.template).also { helper = it }
     }
 
     private fun release() {

@@ -35,6 +35,9 @@ import java.util.concurrent.Executors
  * The model's release is asked for its first byte before anything is downloaded ([ModelDownloader.probe]): a release that is
  * not published yet (HTTP 404) says so calmly ([WritingHelpState.NotPublished]) and leaves nothing behind. Then the engine
  * (a few MB), then the model.
+ *
+ * The model is the catalog's first, or its larger one when [select]ed (Settings, Writing help, Larger model): one is kept on the
+ * phone, the other is deleted once a switch has arrived (a switch that stops keeps the model there).
  */
 class WritingHelpController(
     private val store: WritingStore?,
@@ -56,8 +59,27 @@ class WritingHelpController(
 
     private var token: CancelToken? = null
 
+    /** The model Download fetches: the larger one or the first (follows the model on the phone, see [read]). */
+    override var larger: Boolean by mutableStateOf(false)
+        private set
+
+    override val largerBytes: Long get() = store?.catalog?.larger?.bytes ?: 0L
+    override val usingLarger: Boolean get() = store?.let { s -> s.catalog.larger != null && installed == s.catalog.larger } ?: false
+
+    /** The model on the phone, as last read. */
+    private var installed: io.github.namanwtf.kaon.writing.WritingModelPin? by mutableStateOf(null)
+
+    private fun chosen(s: WritingStore) = (if (larger) s.catalog.larger else null) ?: s.catalog.model
+
+    override fun select(larger: Boolean) {
+        if (state.busy) return
+        val s = store ?: return
+        this.larger = larger && s.catalog.larger != null
+        modelMissing = !s.modelInstalled(chosen(s))
+    }
+
     override val abi: String get() = store?.engine?.pin?.abi.orEmpty()
-    override val modelBytes: Long get() = store?.catalog?.model?.bytes ?: 0L
+    override val modelBytes: Long get() = store?.let { chosen(it).bytes } ?: 0L
     override val engineBytes: Long get() = store?.engine?.pin?.bytes ?: 0L
     override val downloadBytes: Long get() = (if (modelMissing) modelBytes else 0L) + (if (engineMissing) engineBytes else 0L)
     override val diskBytes: Long get() = modelBytes + engineBytes
@@ -68,7 +90,7 @@ class WritingHelpController(
             val s = store ?: return emptyList()
             if (!Edition.OFFLINE) return emptyList()
             return listOfNotNull(
-                s.catalog.model.name.takeIf { modelMissing },
+                chosen(s).name.takeIf { modelMissing },
                 s.engine.pin?.name?.takeIf { engineMissing },
             ).map { ReleaseFile(it, s.catalog.release) }
         }
@@ -79,7 +101,10 @@ class WritingHelpController(
 
     private fun read() {
         val s = store
-        modelMissing = s == null || !s.modelInstalled()
+        val on = s?.installedModel()
+        installed = on
+        larger = s != null && on != null && on == s.catalog.larger
+        modelMissing = s == null || on == null
         engineMissing = s == null || !s.engine.installed()
         state = if (s != null && !modelMissing && !engineMissing) WritingHelpState.Ready(s.bytesOnDisk()) else WritingHelpState.Missing
     }
@@ -90,7 +115,7 @@ class WritingHelpController(
         if (token == null) read()
     }
 
-    private fun modelFile(s: WritingStore) = s.catalog.model.let {
+    private fun modelFile(s: WritingStore) = chosen(s).let {
         ModelFile(name = it.name, sha256 = it.sha256, approxBytes = it.bytes, maxBytes = it.bytes + SLACK, exactBytes = it.bytes)
     }
 
@@ -155,7 +180,14 @@ class WritingHelpController(
                 before += engine.approxBytes
             }
             if (withModel) modelDl.download(t, ::starts) { done, _ -> report(done) }
-            if (s.installed()) WritingHelpState.Ready(s.bytesOnDisk()) else WritingHelpState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
+            val pin = chosen(s)
+            if (s.modelInstalled(pin) && s.engine.installed()) {
+                // a switch arrived: the other model goes
+                s.removeOtherModels(pin)
+                WritingHelpState.Ready(s.bytesOnDisk())
+            } else {
+                WritingHelpState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
+            }
         } catch (e: UpdateException) {
             when {
                 e.error.kind == ErrorKind.CANCELLED -> WritingHelpState.Missing

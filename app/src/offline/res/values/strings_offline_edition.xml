@@ -101,16 +101,17 @@
     <string name="writing_panel_missing">Writing help is no longer on the phone. Import it again in Settings, Writing help.</string>
     <string name="ui_nav_writing_summary">Off until you import it</string>
     <string name="ui_writing_intro">Proofread what you wrote, or rewrite it clearer, friendlier, more formal or shorter, on this phone. Import it below and a Writing help button joins the toolbar. You see each suggestion before anything changes. Your text is never sent anywhere, kept or learned.</string>
-    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is imported. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.36.</string>
+    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is imported. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: no Writing help button on the toolbar.</string>
     <string name="ui_writing_download_summary">Import or delete writing help\'s model and engine. Imported only from files you pick, each file checked against the SHA-256 in the app.</string>
     <string name="ui_writing_missing">Writing help: %1$s to import, %2$s on the phone</string>
     <string name="ui_writing_download">Import</string>
+    <string name="ui_writing_models">Import takes the small model: a smaller file, for proofreading English. Larger model takes a model that rewrites better and knows more languages, %1$s in all. One is kept on the phone; you can switch later.</string>
     <string name="ui_writing_failed">Writing help: the import stopped. %1$s</string>
     <string name="ui_writing_confirm_title">Import writing help?</string>
     <string name="ui_writing_confirm_total">In all %1$s to import, %2$s on this phone, in Kaon\'s private storage. Each file is checked against the SHA-256 in the app.</string>
     <string name="ui_writing_confirm_yes">Import files</string>
     <string name="ui_writing_delete_body">Frees %1$s. The Writing help button goes until you import it again.</string>
-    <string name="ui_downloads_from_writing">Release %1$s of github.com/namanwtf/kaon (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">Release %1$s of github.com/namanwtf/kaon (SmolLM2 135M or IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_bg_c_writing_what">A service of Kaon\'s own, in a process of its own, that no other app can start (not exported). Only the keyboard starts it, and only when you tap one of the buttons of its writing help panel, which shows only once you imported writing help in Settings, Writing help. It rewrites the text it is handed on this phone with the imported model and hands back a suggestion; it keeps, learns, logs and sends nothing of it. A minute after the last suggestion, or when the keyboard closes, the keyboard lets it go, and it frees its memory and ends.</string>
 
     <!-- swipe typing -->
