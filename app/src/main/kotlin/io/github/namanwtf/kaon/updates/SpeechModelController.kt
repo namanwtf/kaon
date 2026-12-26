@@ -17,7 +17,6 @@ import io.github.namanwtf.kaon.updater.Fetcher
 import io.github.namanwtf.kaon.updater.ModelDownloader
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
-import io.github.namanwtf.kaon.updater.UrlConnectionClient
 import io.github.namanwtf.kaon.updater.VoiceModelSource
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -126,7 +125,8 @@ class SpeechModelController(
         /**
          * The download of the optional, more accurate speech model ("More accurate voice", Settings, Voice typing): the same
          * steps on a tap, into its own folder ([VoiceModels.accurateDir]), from the release its catalog names. Until that release
-         * is published the tap's download answers HTTP 404, and the screen says it is not available yet. The keyboard needs no
+         * is published the tap's download answers HTTP 404, and the screen says it is not available yet. The offline edition
+         * imports the same file from the files the user picked ([Transport]), checked against the same pin. The keyboard needs no
          * word of it: each dictation looks whether the verified file is there, right before it loads a model.
          */
         fun accurate(context: Context): SpeechModelController = accurateInstance ?: synchronized(this) {
@@ -141,12 +141,10 @@ class SpeechModelController(
             return SpeechModelController(
                 models = models,
                 downloader = {
-                    ModelDownloader(
-                        Fetcher(UrlConnectionClient()),
-                        models.accurateDir,
-                        VoiceModelSource.accurate(VoiceModels.ACCURATE_FILE, VoiceModels.ACCURATE_SHA256, VoiceModels.ACCURATE_BYTES),
-                        url = { VoiceModelSource.accurateUrl(VoiceModels.ACCURATE_TAG, it) },
-                    )
+                    val files = VoiceModelSource.accurate(VoiceModels.ACCURATE_FILE, VoiceModels.ACCURATE_SHA256, VoiceModels.ACCURATE_BYTES)
+                    // the edition's transport: GitHub in the standard edition, the files the user picked in the offline edition
+                    ModelDownloader(Fetcher(Transport.forFiles(files)), models.accurateDir, files,
+                        url = { VoiceModelSource.accurateUrl(VoiceModels.ACCURATE_TAG, it) })
                 },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-accurate-voice").apply { isDaemon = true } },
                 onMain = main,

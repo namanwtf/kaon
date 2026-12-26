@@ -143,6 +143,10 @@ Settings, Writing help (Home, *Writing help*; found by search as "writing help",
   is downloaded) and nothing is kept;
 * *Writing help button* (`writing_help_button`, on): see [SETTINGS.md](SETTINGS.md#writing-help).
 
+The offline edition (docs/UPDATES.md, "The offline edition") imports the same two files instead: its confirmation names
+`granite-4.0-350m-Q4_K_M.gguf` and `libkaonwriting-<abi>.so` of the release `writing-help-1`, and **Import files** opens Android's
+file picker; each picked file is used only if its SHA-256 is the pin in writing.tsv, through the same `ModelDownloader`.
+
 The download also appears in Settings, Updates, *What's downloaded*, with Delete. On a phone that cannot run the engine
 (Android before 9, 32-bit, ARM without the dot product instructions) the screen says so and offers no download.
 

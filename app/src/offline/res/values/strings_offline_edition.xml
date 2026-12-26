@@ -88,6 +88,33 @@
     <string name="ui_nav_voice_builtin_setup">Import the speech model to start</string>
     <string name="ui_voice_download_page">Open the release page</string>
     <string name="ui_voice_privacy_body">The keyboard has no microphone access. The add-on holds the only microphone permission, has no internet access at all, and listens only while you are dictating. This edition of Kaon has no internet permission either. Your speech is turned into text on your phone and never leaves it.</string>
+    <string name="ui_voice_model_remove_confirm_accurate">Voice typing stops working until you import the model again (about %1$d MB). The more accurate voice is removed with it.</string>
+
+    <!-- more accurate voice (Settings, Voice typing) -->
+    <string name="ui_voice_accurate_intro">An optional larger speech model: fewer misheard words, in Hindi and Hinglish above all, but each dictation takes about three times as long to finish and uses more battery. Imported once from a file of Kaon\'s release page on GitHub that you pick, checked and kept on this phone; speech still never leaves it.</string>
+    <string name="ui_voice_accurate_offer">More accurate voice, a larger file (%1$d MB). Fewer misheard words; each dictation takes about three times as long to finish. Nothing is imported before you tap.</string>
+    <string name="ui_voice_accurate_download">Import more accurate voice</string>
+    <string name="ui_voice_accurate_downloading">Importing the more accurate voice… %1$d%%</string>
+    <string name="ui_voice_accurate_remove_confirm">Voice typing goes back to the standard speech model. Importing the more accurate voice again takes about %1$d MB.</string>
+
+    <!-- writing help (Settings, Writing help, and the keyboard's panel) -->
+    <string name="writing_panel_missing">Writing help is no longer on the phone. Import it again in Settings, Writing help.</string>
+    <string name="ui_nav_writing_summary">Off until you import it</string>
+    <string name="ui_writing_intro">Proofread what you wrote, or rewrite it clearer, friendlier, more formal or shorter, on this phone. Import it below and a Writing help button joins the toolbar. You see each suggestion before anything changes. Your text is never sent anywhere, kept or learned.</string>
+    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is imported. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.36.</string>
+    <string name="ui_writing_download_summary">Import or delete writing help\'s model and engine. Imported only from files you pick, each file checked against the SHA-256 in the app.</string>
+    <string name="ui_writing_missing">Writing help: %1$s to import, %2$s on the phone</string>
+    <string name="ui_writing_download">Import</string>
+    <string name="ui_writing_failed">Writing help: the import stopped. %1$s</string>
+    <string name="ui_writing_confirm_title">Import writing help?</string>
+    <string name="ui_writing_confirm_total">In all %1$s to import, %2$s on this phone, in Kaon\'s private storage. Each file is checked against the SHA-256 in the app.</string>
+    <string name="ui_writing_confirm_yes">Import files</string>
+    <string name="ui_writing_delete_body">Frees %1$s. The Writing help button goes until you import it again.</string>
+    <string name="ui_downloads_from_writing">Release %1$s of github.com/namanwtf/kaon (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_bg_c_writing_what">A service of Kaon\'s own, in a process of its own, that no other app can start (not exported). Only the keyboard starts it, and only when you tap one of the buttons of its writing help panel, which shows only once you imported writing help in Settings, Writing help. It rewrites the text it is handed on this phone with the imported model and hands back a suggestion; it keeps, learns, logs and sends nothing of it. A minute after the last suggestion, or when the keyboard closes, the keyboard lets it go, and it frees its memory and ends.</string>
+
+    <!-- swipe typing -->
+    <string name="ui_swipe_model_context_summary">With the Better suggestions file of the language imported on this phone (Settings, Typing), a swiped word is also picked by the two words before it, so his head is no longer read as his had. Without that file nothing changes. Off, swiped words are picked as in Kaon 0.1.36.</string>
 
     <!-- privacy -->
     <string name="ui_bg_headline">This is the offline edition: Kaon has no internet permission and never connects to anything. It has no background jobs: it runs when you type and when you use its settings.</string>

@@ -1271,7 +1271,9 @@ the pin.
 `tools/voice/publish_voice_models.sh` (downloads the file from Hugging Face at the pinned commit, checks size and SHA-256,
 writes the MIT licence and the notes), the publish job checks again and creates the pre-release `voice-models-2`. Until then a
 tap answers HTTP 404 and the card says "The more accurate voice is not available yet. Nothing was downloaded, and Kaon will
-not try again by itself." Nothing is asked before a tap.
+not try again by itself." Nothing is asked before a tap. The offline edition (docs/UPDATES.md, "The offline edition") offers
+**Import more accurate voice** instead, names `ggml-small-q5_1.bin` of `voice-models-2` on the card, and uses a picked file only
+if it is that pin, byte for byte.
 
 **On the phone.** The download is the base model's (`ModelDownloader`, `SpeechModelController.accurate`) into its own
 folder `no_backup/voice/accurate/`, private, out of backups, with its pin note; a file without the note for this build's pin

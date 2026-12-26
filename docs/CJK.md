@@ -136,7 +136,9 @@ the build machine, and its readings would have needed a frequency for each readi
 
 They are in the release `language-packs-3` (docs/MULTILANGUAGE.md, "Language packs"), downloaded only when the user adds the
 language, and "not available yet" until the owner publishes it. Adding the language waits for its pack, as for every language of
-after 0.1.30. The APK grows only by the code and the three layouts.
+after 0.1.30. The APK grows only by the code and the three layouts. The offline edition imports them like every pack
+(docs/UPDATES.md, "The offline edition"): the confirmation names the file of `language-packs-3` (`ko.kdic.gz`, `ja.kconv.gz`,
+`zh.kconv.gz`) and Import files picks it.
 
 A conversion dictionary is **memory-mapped** (`ConversionDictionary.open`): nothing of it is copied onto the heap, and only the
 pages a lookup touches are read from flash, so the 14.7 MB of Japanese cost no heap and little memory. It is mapped on a

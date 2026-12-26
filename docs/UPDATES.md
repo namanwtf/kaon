@@ -369,10 +369,13 @@ any connection the app could try. Everything works as in the standard edition, e
 
 * **No update check.** Settings, Updates says which version you have, where new ones are, and lists what was imported (with
   Delete). It has no button and no switch, and checks nothing. Update by hand or with Obtainium (APK filter `^kaon-offline-`).
-* **Imports instead of downloads.** Where the standard edition offers *Download* (the speech model for voice typing, a
-  translation language and the translation engine, a language pack, a "Better suggestions" pack), the offline edition offers
-  **Import files**. Its confirmation names every file to get and the GitHub release it is in (for example `voice-models-1`:
-  `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin`). Get them on any device from
+* **Imports instead of downloads.** Where the standard edition offers *Download* (the speech model for voice typing and the
+  more accurate voice, a translation language and the translation engine, a language pack (Korean, Japanese and Chinese
+  included), a "Better suggestions" pack, writing help's model and engine), the offline edition offers **Import files**. Its
+  confirmation names every file to get and the GitHub release it is in (for example `voice-models-1`: `ggml-base-q5_1.bin`
+  and `ggml-silero-v6.2.0.bin`; `voice-models-2`: `ggml-small-q5_1.bin`; `writing-help-1`: `granite-4.0-350m-Q4_K_M.gguf`
+  and `libkaonwriting-<abi>.so`; `language-packs-3`: `ja.kconv.gz`). Writing help's first question to its release (is it
+  published?) is answered by the picked files too: a file not picked is named as still needed, never "not available yet". Get them on any device from
   [the releases page](https://github.com/namanwtf/kaon/releases), put them on the phone, tap Import files and pick them. Picking
   several at once, or a few at a time, both work.
 * **No add-on install.** Settings, Voice typing does not download the old Kaon Voice add-on; voice typing is built in.
@@ -400,7 +403,8 @@ edition; any other value fails the build). It adds:
 * `app/src/offline/AndroidManifest.xml`: removes both network permissions (`tools:node="remove"`);
 * `app/src/offline/kotlin`: `Edition.OFFLINE = true`, and the `Transport` that serves the downloads from the picked files
   (`updater/.../PickedFiles.kt`) and refuses the update check. The standard edition's `app/src/standard/kotlin` returns the
-  same connection as before, so its behaviour does not change at all;
+  same connection as before, so its behaviour does not change at all. Every download of the shared code is made from
+  `Transport` (`OfflineEditionTest` fails on a `Fetcher` made from anything else, or on any mention of the connection class);
 * `app/src/offline/res`: its own words, and the standard ones that would say "download", replaced. Each keeps the arguments
   of the string it replaces (`OfflineEditionTest`, which CI's `offline` job also runs in this edition).
 

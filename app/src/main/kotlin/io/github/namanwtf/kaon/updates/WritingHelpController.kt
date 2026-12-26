@@ -6,6 +6,8 @@ import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.namanwtf.kaon.Edition
+import io.github.namanwtf.kaon.ui.state.ReleaseFile
 import io.github.namanwtf.kaon.ui.state.WritingHelpHost
 import io.github.namanwtf.kaon.ui.state.WritingHelpState
 import io.github.namanwtf.kaon.updater.CancelToken
@@ -15,7 +17,6 @@ import io.github.namanwtf.kaon.updater.ModelDownloader
 import io.github.namanwtf.kaon.updater.ModelFile
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
-import io.github.namanwtf.kaon.updater.UrlConnectionClient
 import io.github.namanwtf.kaon.updater.WritingHelpSource
 import io.github.namanwtf.kaon.writing.WritingFiles
 import io.github.namanwtf.kaon.writing.WritingStore
@@ -25,7 +26,8 @@ import java.util.concurrent.Executors
 
 /**
  * The one-time download of writing help (docs/WRITING_HELP.md): the model and this phone's engine, from Kaon's release named in
- * writing.tsv ([WritingHelpSource]), with the updater's [ModelDownloader]: HTTPS to the allowed hosts only, each file checked
+ * writing.tsv ([WritingHelpSource]), with the updater's [ModelDownloader] (in the offline edition: from the files the user picked,
+ * [Transport]): HTTPS to the allowed hosts only, each file checked
  * against the SHA-256 compiled into the app before it is kept, an interrupted download continued on the next tap. One per
  * process, made by Settings, Writing help, never by the keyboard service. On its own thread, only after a tap: no service, no
  * job, nothing scheduled.
@@ -59,6 +61,17 @@ class WritingHelpController(
     override val engineBytes: Long get() = store?.engine?.pin?.bytes ?: 0L
     override val downloadBytes: Long get() = (if (modelMissing) modelBytes else 0L) + (if (engineMissing) engineBytes else 0L)
     override val diskBytes: Long get() = modelBytes + engineBytes
+
+    /** The offline edition only: the files still missing, named with their release for the confirmation (none in the standard edition). */
+    override val releaseFiles: List<ReleaseFile>
+        get() {
+            val s = store ?: return emptyList()
+            if (!Edition.OFFLINE) return emptyList()
+            return listOfNotNull(
+                s.catalog.model.name.takeIf { modelMissing },
+                s.engine.pin?.name?.takeIf { engineMissing },
+            ).map { ReleaseFile(it, s.catalog.release) }
+        }
 
     init {
         read()
@@ -200,7 +213,8 @@ class WritingHelpController(
             val release = io.github.namanwtf.kaon.writing.WritingCatalog.BUILT_IN.release
             return WritingHelpController(
                 store = store,
-                downloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, { WritingHelpSource.url(release, it) }) },
+                // the edition's transport: GitHub in the standard edition, the files the user picked in the offline edition
+                downloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { WritingHelpSource.url(release, it) }) },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-writing-help").apply { isDaemon = true } },
                 onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
                 supported = store != null,

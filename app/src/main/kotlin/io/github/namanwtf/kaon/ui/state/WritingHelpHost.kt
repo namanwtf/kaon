@@ -46,6 +46,9 @@ interface WritingHelpHost {
     val modelMissing: Boolean
     val engineMissing: Boolean
 
+    /** The offline edition: the missing files and their release, named in the confirmation. Empty in the standard edition. */
+    val releaseFiles: List<ReleaseFile> get() = emptyList()
+
     fun download()
     fun cancel()
     fun remove()

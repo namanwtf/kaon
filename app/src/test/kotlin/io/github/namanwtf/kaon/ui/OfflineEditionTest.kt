@@ -9,27 +9,45 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.dictation.VoiceModels
+import io.github.namanwtf.kaon.langpacks.LanguagePackCatalog
+import io.github.namanwtf.kaon.langpacks.LanguagePackStore
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
+import io.github.namanwtf.kaon.ui.screens.AccurateVoiceCard
 import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
+import io.github.namanwtf.kaon.ui.screens.WritingHelpScreen
 import io.github.namanwtf.kaon.ui.screens.fetchLabel
 import io.github.namanwtf.kaon.ui.screens.rememberFetch
 import io.github.namanwtf.kaon.ui.screens.whereToGet
+import io.github.namanwtf.kaon.ui.state.BuiltInVoice
 import io.github.namanwtf.kaon.ui.state.ReleaseFile
+import io.github.namanwtf.kaon.ui.state.SpeechModelHost
+import io.github.namanwtf.kaon.ui.state.SpeechModelState
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 import io.github.namanwtf.kaon.ui.state.UpdatesHost
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
 import io.github.namanwtf.kaon.updater.ErrorKind
+import io.github.namanwtf.kaon.updater.Fetcher
+import io.github.namanwtf.kaon.updater.ModelDownloader
 import io.github.namanwtf.kaon.updater.PickedFile
 import io.github.namanwtf.kaon.updater.PickedFilesClient
 import io.github.namanwtf.kaon.updater.UpdateException
 import io.github.namanwtf.kaon.updater.UpdateState
 import io.github.namanwtf.kaon.updater.UrlConnectionClient
 import io.github.namanwtf.kaon.updates.ImportedFiles
+import io.github.namanwtf.kaon.updates.LanguagePacksController
 import io.github.namanwtf.kaon.updates.Transport
+import io.github.namanwtf.kaon.updates.WritingHelpController
+import io.github.namanwtf.kaon.writing.WritingCatalog
+import io.github.namanwtf.kaon.writing.WritingStore
 import org.junit.Assume.assumeFalse
 import org.junit.Assume.assumeTrue
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,6 +56,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.nio.file.Files
+import java.util.concurrent.Executor
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -81,6 +101,42 @@ class OfflineEditionTest {
         return rule.onNodeWithText("[", substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("")
     }
 
+    private class FakeSpeech(initial: SpeechModelState) : SpeechModelHost {
+        override var state: SpeechModelState by mutableStateOf(initial)
+        val calls = ArrayList<String>()
+        override fun download() { calls += "download" }
+        override fun cancel() { calls += "cancel" }
+        override fun remove() { calls += "remove" }
+        override fun dismiss() { calls += "dismiss" }
+        override fun refresh() {}
+    }
+
+    /** Voice typing with its speech model on the phone and the more accurate one not yet: the card that offers it. */
+    private fun showAccurateOffer(accurate: FakeSpeech) {
+        val voice = BuiltInVoice(FakeSpeech(SpeechModelState.Ready(60L shl 20)), micGranted = true, onAllowMic = {}, onUninstallAddon = {}, accurate = accurate)
+        rule.setContent { KaonTheme(theme) { AccurateVoiceCard(voice) } }
+    }
+
+    /** Writing help's controller on an empty folder, for this phone type: nothing on the phone, nothing downloaded. */
+    private fun writingHelp(): WritingHelpController {
+        val root = Files.createTempDirectory("writing").toFile().also { it.deleteOnExit() }
+        val store = WritingStore(root, WritingCatalog.BUILT_IN, "arm64-v8a")
+        val never = Executor { error("nothing runs in this test") }
+        return WritingHelpController(store, { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files) }, never, { it() }, supported = true)
+    }
+
+    /** The language packs of this build's catalog (assets/langpacks.tsv), on an empty folder. */
+    private fun languagePacks(): LanguagePacksController {
+        val catalog = repoFile("app/src/main/assets/langpacks.tsv").inputStream().use { LanguagePackCatalog.parse(it) }
+        val root = Files.createTempDirectory("langpacks").toFile().also { it.deleteOnExit() }
+        val never = Executor { error("nothing runs in this test") }
+        return LanguagePacksController(LanguagePackStore(root, catalog), { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files) },
+            never, { it() }, addLayout = {}, disk = Executor { it.run() })
+    }
+
+    private fun text(prefix: String): String =
+        rule.onNodeWithText(prefix, substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("")
+
     // ---- the standard edition: everything as before ----
 
     @Test
@@ -114,6 +170,36 @@ class OfflineEditionTest {
     fun theStandardEditionKeepsItsLabelsAndAddsNoNote() {
         assumeFalse(Edition.OFFLINE)
         assertEquals("[Try again]", confirmationText())
+    }
+
+    @Test
+    fun theStandardMoreAccurateVoiceDownloadsAtOnceWithItsOwnWords() {
+        assumeFalse(Edition.OFFLINE)
+        val accurate = FakeSpeech(SpeechModelState.Missing)
+        showAccurateOffer(accurate)
+        val offer = context().getString(R.string.ui_voice_accurate_offer, VoiceModels.ACCURATE_MEGABYTES)
+        assertEquals(offer, text(offer.take(20)), "no file list is added")
+        rule.onNodeWithText("Download more accurate voice").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("download"), accurate.calls)
+    }
+
+    @Test
+    fun theStandardWritingHelpNamesNoFilesAndDownloadsOnTheConfirmation() {
+        assumeFalse(Edition.OFFLINE)
+        val host = writingHelp()
+        assertEquals(emptyList(), host.releaseFiles)
+        rule.setContent { KaonTheme(theme) { WritingHelpScreen(rememberPrefsModel(KaonPrefs.from(context())), host) {} } }
+        rule.onNodeWithText("Download").performScrollTo().performClick()
+        val body = text("In all ")
+        assertFalse("github.com/namanwtf/kaon/releases" in body, body)
+        assertTrue(rule.onAllNodesWithText("Import files").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun theStandardLanguagePacksNameNoFiles() {
+        assumeFalse(Edition.OFFLINE)
+        assertTrue(languagePacks().packs.all { it.releaseFiles.isEmpty() })
     }
 
     // ---- the offline edition (-Pkaon.edition=offline) ----
@@ -151,7 +237,80 @@ class OfflineEditionTest {
         assertTrue("github.com/namanwtf/kaon/releases" in text, text)
     }
 
+    /** "More accurate voice" (voicemodels.tsv): its card names its one file and its release, and Import opens the picker first. */
+    @Test
+    fun theOfflineMoreAccurateVoiceNamesItsFileAndImports() {
+        assumeTrue(Edition.OFFLINE)
+        val accurate = FakeSpeech(SpeechModelState.Missing)
+        showAccurateOffer(accurate)
+        val card = text("More accurate voice, a larger file")
+        assertTrue("Release ${VoiceModels.ACCURATE_TAG}:\n• ${VoiceModels.ACCURATE_FILE}" in card, card)
+        assertEquals("voice-models-2", VoiceModels.ACCURATE_TAG)
+        rule.onNodeWithText("Import more accurate voice").assertExists()
+        assertTrue(rule.onAllNodesWithText("Download", substring = true).fetchSemanticsNodes().isEmpty())
+        // and when an import stopped: Import files again, never a download
+        accurate.state = SpeechModelState.Failed(io.github.namanwtf.kaon.updater.UpdateError(ErrorKind.NOT_IMPORTED, VoiceModels.ACCURATE_FILE))
+        rule.onNodeWithText("Still needed: ${VoiceModels.ACCURATE_FILE}", substring = true).assertExists()
+        rule.onNodeWithText("Import files").assertExists()
+    }
+
+    /** Writing help (writing.tsv): the confirmation names the model and this phone's engine with their release. */
+    @Test
+    fun theOfflineWritingHelpNamesItsTwoFilesAndImports() {
+        assumeTrue(Edition.OFFLINE)
+        val host = writingHelp()
+        val release = WritingCatalog.BUILT_IN.release
+        assertEquals("writing-help-1", release)
+        assertEquals(listOf(ReleaseFile("granite-4.0-350m-Q4_K_M.gguf", release), ReleaseFile("libkaonwriting-arm64-v8a.so", release)), host.releaseFiles)
+        rule.setContent { KaonTheme(theme) { WritingHelpScreen(rememberPrefsModel(KaonPrefs.from(context())), host) {} } }
+        rule.onNodeWithText("Writing help: ", substring = true).assertExists()
+        rule.onNodeWithText("Import").performScrollTo().performClick()
+        val body = text("In all ")
+        assertTrue("Release $release:\n• granite-4.0-350m-Q4_K_M.gguf\n• libkaonwriting-arm64-v8a.so" in body, body)
+        assertTrue("github.com/namanwtf/kaon/releases" in body, body)
+        rule.onNodeWithText("Import writing help?").assertExists()
+        rule.onNodeWithText("Import files").assertExists()
+        assertTrue(rule.onAllNodesWithText("Download", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    /**
+     * Korean, Japanese and Chinese (language-packs-3) go through the language packs' import like every pack: each names its
+     * file in the release of the catalog, with no older release to fall back to; a pack of the first release names that too.
+     */
+    @Test
+    fun theOfflineLanguagePacksNameTheCjkFilesOfTheirRelease() {
+        assumeTrue(Edition.OFFLINE)
+        val packs = languagePacks().packs.associateBy { it.id }
+        assertEquals(listOf(ReleaseFile("ko.kdic.gz", "language-packs-3")), packs.getValue("ko").releaseFiles)
+        assertEquals(listOf(ReleaseFile("ja.kconv.gz", "language-packs-3")), packs.getValue("ja").releaseFiles)
+        assertEquals(listOf(ReleaseFile("zh.kconv.gz", "language-packs-3")), packs.getValue("zh").releaseFiles)
+        assertTrue(packs.getValue("bn").releaseFiles.any { it.alsoIn == "language-packs-1" })
+    }
+
     // ---- both ----
+
+    /**
+     * Every download of the app reaches its files through the edition's [Transport]: no class of the shared code names the
+     * updater's connection class (only the standard edition's Transport does), so the offline edition can contain none
+     * (tools/privacy_check.py --offline checks its APK) and imports every file instead.
+     */
+    @Test
+    fun everyDownloadGoesThroughTheEditionsTransport() {
+        val sources = repoRoot().resolve("app/src/main/kotlin").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+        assertTrue(sources.size > 100)
+        var fetchers = 0
+        for (f in sources) {
+            val text = f.readText()
+            assertFalse("UrlConnectionClient" in text, "${f.name} names the connection class: use Transport.forFiles / forUpdates")
+            for (m in Regex("Fetcher\\(([A-Za-z]+)").findAll(text)) {
+                fetchers++
+                assertEquals("Transport", m.groupValues[1], "${f.name}: a Fetcher not made from the edition's Transport")
+            }
+        }
+        // the speech model and the more accurate voice, translation (models, engine), language and prediction packs, writing help, updates
+        assertTrue(fetchers >= 9, "only $fetchers downloads found")
+    }
+
 
     @Test
     fun importedFilesAreKeptNewestFirstAndAtMost64() {
@@ -205,6 +364,8 @@ class OfflineEditionTest {
             assertTrue(Regex("<uses-permission\\s+android:name=\"$p\"\\s+tools:node=\"remove\"\\s*/>").containsMatchIn(manifest), p)
         }
     }
+
+    private fun context(): android.content.Context = ApplicationProvider.getApplicationContext()
 
     private fun strings(files: List<File>): Map<String, String> = files.flatMap { f ->
         Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL).findAll(f.readText()).map { it.groupValues[1] to it.groupValues[2] }.toList()

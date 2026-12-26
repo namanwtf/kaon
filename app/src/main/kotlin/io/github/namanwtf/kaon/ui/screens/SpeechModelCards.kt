@@ -124,6 +124,9 @@ internal fun AccurateVoiceCard(builtIn: BuiltInVoice) {
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     val mb = VoiceModels.ACCURATE_MEGABYTES
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
+    // the offline edition: Android's file picker first, then the same "download" from the files picked (see rememberFetch)
+    val fetch = rememberFetch()
+    val get = { fetch(host::download) }
 
     val title = stringResource(R.string.ui_voice_accurate_title)
     AnchoredSection(title) {
@@ -131,8 +134,8 @@ internal fun AccurateVoiceCard(builtIn: BuiltInVoice) {
         when (state) {
             SpeechModelState.Missing ->
                 if (builtIn.speech.state is SpeechModelState.Ready) {
-                    AddonCard(stringResource(R.string.ui_voice_accurate_offer, mb), Glyph.MIC, primary, live) {
-                        KaonTonalButton(stringResource(R.string.ui_voice_accurate_download), host::download)
+                    AddonCard(stringResource(R.string.ui_voice_accurate_offer, mb) + whereToGet(accurateFiles()), Glyph.MIC, primary, live) {
+                        KaonTonalButton(stringResource(R.string.ui_voice_accurate_download), get)
                     }
                 } else {
                     AddonCard(stringResource(R.string.ui_voice_accurate_needs_base, mb), Glyph.INFO, calm, Modifier) {}
@@ -159,7 +162,7 @@ internal fun AccurateVoiceCard(builtIn: BuiltInVoice) {
                     val text = if (state.error.kind == io.github.namanwtf.kaon.updater.ErrorKind.STORAGE && state.error.detail == "space")
                         stringResource(R.string.ui_voice_accurate_err_space, mb) else speechErrorText(state)
                     AddonCard(text, Glyph.INFO, bad, live) {
-                        KaonButton(stringResource(R.string.ui_upd_try_again), host::download)
+                        KaonButton(fetchLabel(R.string.ui_upd_try_again), get)
                         KaonTonalButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
                     }
                 }
@@ -185,3 +188,7 @@ internal fun AccurateVoiceCard(builtIn: BuiltInVoice) {
 internal fun speechFiles(): List<io.github.namanwtf.kaon.ui.state.ReleaseFile> =
     listOf(io.github.namanwtf.kaon.updater.VoiceModelSource.SPEECH, io.github.namanwtf.kaon.updater.VoiceModelSource.VAD)
         .map { io.github.namanwtf.kaon.ui.state.ReleaseFile(it, io.github.namanwtf.kaon.updater.VoiceModelSource.TAG) }
+
+/** The more accurate model's file as the offline edition names it: the asset of the release its catalog names (voicemodels.tsv). */
+internal fun accurateFiles(): List<io.github.namanwtf.kaon.ui.state.ReleaseFile> =
+    listOf(io.github.namanwtf.kaon.ui.state.ReleaseFile(VoiceModels.ACCURATE_FILE, VoiceModels.ACCURATE_TAG))

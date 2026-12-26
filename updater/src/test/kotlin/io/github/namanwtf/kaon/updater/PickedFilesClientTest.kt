@@ -142,6 +142,51 @@ class PickedFilesClientTest {
         assertFalse(File(dir, VoiceModelSource.SPEECH).exists())
     }
 
+    /**
+     * The "More accurate voice" model (app/voicemodels.tsv, release voice-models-2): one file of an exact size, addressed by its
+     * own release, imported from a picked file as its download would be.
+     */
+    @Test
+    fun theMoreAccurateVoiceIsImportedFromItsReleaseByItsExactSize() {
+        val small = Random(11).nextBytes(120_000)
+        val accurate = VoiceModelSource.accurate("ggml-small-q5_1.bin", hex(small), small.size.toLong())
+        val picked = listOf(pick("ggml-base-q5_1.bin", speech), pick("ggml-small-q5_1 (2).bin", small))
+        ModelDownloader(Fetcher(PickedFilesClient(accurate) { picked }), dir, accurate,
+            url = { VoiceModelSource.accurateUrl("voice-models-2", it) }, freeBytes = { Long.MAX_VALUE }).download(CancelToken())
+        assertTrue(File(dir, "ggml-small-q5_1.bin").readBytes().contentEquals(small))
+        assertTrue(ModelDownloader.isInPlace(dir, "ggml-small-q5_1.bin", hex(small), small.size.toLong()))
+        // the base model picked with it is not this file's, and is never copied for it
+        assertFalse(File(dir, VoiceModelSource.SPEECH).exists())
+    }
+
+    /**
+     * Writing help (writing.tsv, release writing-help-1) asks its release for the first byte of the model before anything is
+     * fetched (ModelDownloader.probe). Served from the picked files, that question finds the file or says which one is still
+     * needed: never "not published" (HTTP 404), which would hide the import behind "not available yet".
+     */
+    @Test
+    fun writingHelpsFirstQuestionIsAnsweredByThePickedFilesThenItsTwoFilesAreImported() {
+        val model = Random(12).nextBytes(90_000)
+        val engine = Random(13).nextBytes(30_000)
+        fun exact(name: String, b: ByteArray) = ModelFile(name, hex(b), approxBytes = b.size.toLong(), maxBytes = b.size + 1024L, exactBytes = b.size.toLong())
+        val modelFile = exact("granite-4.0-350m-Q4_K_M.gguf", model)
+        val engineFile = exact("libkaonwriting-arm64-v8a.so", engine)
+        fun dl(picked: List<PickedFile>, file: ModelFile, into: File) =
+            ModelDownloader(Fetcher(PickedFilesClient(listOf(file)) { picked }), into, listOf(file),
+                { WritingHelpSource.url("writing-help-1", it) }, freeBytes = { Long.MAX_VALUE })
+        val nothing = kind { dl(emptyList(), modelFile, dir).probe(CancelToken()) }
+        assertEquals(ErrorKind.NOT_IMPORTED, nothing.kind)
+        assertEquals(modelFile.name, nothing.detail)
+        val picked = listOf(pick("engine.so", engine), pick("model.gguf", model))
+        dl(picked, modelFile, dir).probe(CancelToken())
+        assertFalse(File(dir, modelFile.name).exists(), "the question copies nothing")
+        val engineDir = File(dir, "engine")
+        dl(picked, engineFile, engineDir).download(CancelToken())
+        dl(picked, modelFile, dir).download(CancelToken())
+        assertTrue(ModelDownloader.isInPlace(engineDir, engineFile.name, hex(engine), engine.size.toLong()))
+        assertTrue(ModelDownloader.isInPlace(dir, modelFile.name, hex(model), model.size.toLong()))
+    }
+
     @Test
     fun theClientNeverOpensAConnection() {
         // its source names no network class at all (NetworkIsolationTest checks the rest of the app)

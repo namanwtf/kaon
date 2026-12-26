@@ -51,6 +51,9 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
     val good = colors.tertiaryContainer to colors.onTertiaryContainer
     val bad = colors.errorContainer to colors.onErrorContainer
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+    // the offline edition: Android's file picker first, then the "download" from the files picked (see rememberFetch)
+    val fetch = rememberFetch()
+    val get = { fetch(host::download) }
 
     SettingsScaffold(title = stringResource(R.string.ui_writing_title), onBack = onBack) {
         BodyNote(stringResource(R.string.ui_writing_intro))
@@ -81,12 +84,12 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
             // the release is not published yet: said calmly, as a fact, not as a fault; checked again only on a tap
             WritingHelpState.NotPublished ->
                 AddonCard(stringResource(R.string.ui_writing_not_published), Glyph.INFO, calm, live) {
-                    KaonTonalButton(stringResource(R.string.ui_writing_check_again), host::download)
+                    KaonTonalButton(fetchLabel(R.string.ui_writing_check_again), get)
                     KaonTextButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
                 }
             is WritingHelpState.Failed ->
                 AddonCard(stringResource(R.string.ui_writing_failed, errorText(s.error)), Glyph.INFO, bad, live) {
-                    KaonButton(stringResource(R.string.ui_upd_try_again), host::download)
+                    KaonButton(fetchLabel(R.string.ui_upd_try_again), get)
                     KaonTonalButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
                 }
         }
@@ -97,11 +100,11 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
         AlertDialog(
             onDismissRequest = { confirmDownload = false },
             title = { Text(stringResource(R.string.ui_writing_confirm_title)) },
-            text = { Text(writingConfirmText(host)) },
+            text = { Text(writingConfirmText(host) + whereToGet(host.releaseFiles)) },
             confirmButton = {
                 KaonTextButton(stringResource(R.string.ui_writing_confirm_yes), {
                     confirmDownload = false
-                    host.download()
+                    get()
                 })
             },
             dismissButton = { KaonTextButton(stringResource(R.string.ui_writing_cancel), { confirmDownload = false }) },
