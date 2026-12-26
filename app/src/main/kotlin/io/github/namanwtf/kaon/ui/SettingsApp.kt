@@ -123,6 +123,8 @@ fun SettingsApp(
     builtInVoice: BuiltInVoice? = null,
     /** Settings, Translation's downloads, made when that screen first opens (the app passes the real one). */
     translation: () -> TranslationHost = { NoTranslation },
+    /** Settings, Writing help's download, made when that screen first opens (the app passes the real one). */
+    writingHelp: () -> io.github.namanwtf.kaon.ui.state.WritingHelpHost = { io.github.namanwtf.kaon.ui.state.NoWritingHelp },
     /** Settings, Languages' language packs, made when that screen first opens (the app passes the real one). */
     languagePacks: () -> LanguagePacksHost = { NoLanguagePacks },
     /** Settings, Typing's "Better suggestions" downloads, made when that screen first opens (the app passes the real one). */
@@ -238,6 +240,7 @@ fun SettingsApp(
                         updateVersion = (updates.state as? UpdateState.Available)?.offer?.release?.version?.toString(),
                         voiceModelReady = builtInVoice?.let { it.speech.state is SpeechModelState.Ready },
                         translationLanguages = remember(nav) { io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(context).size },
+                        writingHelpReady = remember(nav) { io.github.namanwtf.kaon.writing.WritingFiles.installed(context) },
                     ) { nav = nav.push(it) }
                     Route.ONBOARDING -> OnboardingScreen(
                         state = onboarding,
@@ -298,6 +301,7 @@ fun SettingsApp(
                     )
                     Route.LICENCES -> LicencesScreen(platform::openUrl) { nav = nav.pop() }
                     Route.TRANSLATION -> TranslationScreen(model, remember(translation) { translation() }) { nav = nav.pop() }
+                    Route.WRITING_HELP -> io.github.namanwtf.kaon.ui.screens.WritingHelpScreen(model, remember(writingHelp) { writingHelp() }) { nav = nav.pop() }
                 }
             }
         }

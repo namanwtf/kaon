@@ -583,6 +583,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** String (after 0.1.33): how long an unpinned clip is kept, one of [io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_CHOICES]. */
         const val CLIPBOARD_HISTORY_KEEP = "clipboard_history_keep"
 
+        /**
+         * Boolean (after 0.1.36). "Writing help button" (Settings, Writing help): the toolbar shows Writing help, which opens the
+         * offline writing panel (docs/WRITING_HELP.md). On by default, but it changes nothing until writing help is downloaded in
+         * Settings, Writing help (nothing of it is on the phone before a tap there): without it, or with this off, the toolbar
+         * is that of 0.1.36. Never offered in password, incognito or no-suggestions fields, nor before the first unlock.
+         */
+        const val WRITING_HELP_BUTTON = "writing_help_button"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -622,6 +630,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             VOICE_KEEP_SCREEN_ON, VOICE_STOP_BUTTON, VOICE_KEEP_INTERRUPTED,
             NEXT_WORD_PACK_LANGUAGES, VIETNAMESE_TELEX,
             CLIPBOARD_HISTORY, CLIPBOARD_HISTORY_KEEP,
+            WRITING_HELP_BUTTON,
         )
     }
 
@@ -828,6 +837,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Off: no clip is ever kept, as in 0.1.33. */
         const val CLIPBOARD_HISTORY = false
         const val CLIPBOARD_HISTORY_KEEP = io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_1H
+
+        /** On, but nothing shows until writing help is downloaded: without it the toolbar is that of 0.1.36. */
+        const val WRITING_HELP_BUTTON = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1297,6 +1309,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getString(Keys.CLIPBOARD_HISTORY_KEEP, null)?.takeIf { it in io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_CHOICES }
             ?: Defaults.CLIPBOARD_HISTORY_KEEP
         set(v) = put(Keys.CLIPBOARD_HISTORY_KEEP, v)
+
+    /** "Writing help button" ([Keys.WRITING_HELP_BUTTON]); it shows only once writing help is downloaded. */
+    var writingHelpButton: Boolean
+        get() = prefs.getBoolean(Keys.WRITING_HELP_BUTTON, Defaults.WRITING_HELP_BUTTON)
+        set(v) = put(Keys.WRITING_HELP_BUTTON, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the

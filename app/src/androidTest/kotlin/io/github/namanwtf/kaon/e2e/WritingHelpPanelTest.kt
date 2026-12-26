@@ -1,0 +1,125 @@
+package io.github.namanwtf.kaon.e2e
+
+import android.os.Handler
+import android.os.Looper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.ime.WritingPanel
+import io.github.namanwtf.kaon.settings.ToolbarChoice
+import io.github.namanwtf.kaon.writing.WritingFiles
+import io.github.namanwtf.kaon.writing.WritingProtocol
+import io.github.namanwtf.kaon.writing.WritingStyle
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.Collections
+
+/**
+ * Writing help's panel on a real keyboard window and a real text field (docs/WRITING_HELP.md), with a stand-in for the engine
+ * (no model is downloaded in the emulator tests): the toolbar's Writing help button opens the panel, a tap on Proofread sends the
+ * field's text and shows the suggestion without touching the field, Replace writes it, Undo takes it back; Cancel stops a
+ * request and the field stays as it was. Found through the accessibility tree, as TalkBack finds them.
+ */
+@RunWith(AndroidJUnit4::class)
+class WritingHelpPanelTest : KeyboardTestBase() {
+
+    @get:Rule
+    val ime = ImeRule {
+        toolbarItems = ToolbarChoice.DEFAULT // Edit, Undo, Redo first, whatever the baseline holds
+        writingHelpButton = true
+    }
+
+    private val device get() = UiDevice.getInstance(instrumentation)
+    private val main = Handler(Looper.getMainLooper())
+    private val sent: MutableList<Pair<String, WritingStyle>> = Collections.synchronizedList(ArrayList())
+    @Volatile private var cancels = 0
+
+    /** Answers after [delayMs], as the service would: Proofread corrects, the others echo the style. */
+    private var delayMs = 300L
+
+    private inner class FakeRequests(private val onAnswer: (WritingProtocol.Answer) -> Unit) : WritingPanel.Requests {
+        private var id = 0
+        private var pending: Runnable? = null
+        override fun rewrite(text: String, style: WritingStyle): Int {
+            sent += text to style
+            val n = ++id
+            val r = Runnable {
+                val out = if (style == WritingStyle.PROOFREAD) "We have an apple." else "$text ($style)"
+                onAnswer(WritingProtocol.Answer(n, WritingProtocol.Kind.DONE, out, delayMs))
+            }
+            pending = r
+            main.postDelayed(r, delayMs)
+            return n
+        }
+        override fun cancel() {
+            cancels++
+            pending?.let(main::removeCallbacks)
+            pending = null
+        }
+        override fun release() = cancel()
+    }
+
+    @Before
+    fun fakeEngine() {
+        WritingFiles.installedForTests = true
+        WritingPanel.requestsForTests = { onAnswer -> FakeRequests(onAnswer) }
+    }
+
+    @After
+    fun realEngine() {
+        WritingPanel.requestsForTests = null
+        WritingFiles.installedForTests = null
+    }
+
+    private fun byDesc(description: String, timeoutMs: Long = Waits.DEFAULT_TIMEOUT_MS): UiObject2 =
+        device.wait(Until.findObject(By.desc(description)), timeoutMs) ?: throw AssertionError("no '$description' on screen after $timeoutMs ms")
+
+    private fun byText(text: String, timeoutMs: Long = Waits.DEFAULT_TIMEOUT_MS): UiObject2 =
+        device.wait(Until.findObject(By.text(text)), timeoutMs) ?: throw AssertionError("no '$text' on screen after $timeoutMs ms")
+
+    @Test
+    fun proofreadShowsTheSuggestionFirstReplaceWritesItAndUndoTakesItBack() {
+        val robot = openEditor()
+        robot.type("we has a apple")
+        robot.assertText("we has a apple")
+        byDesc(context.getString(R.string.toolbar_writing)).click()
+        byText(context.getString(R.string.writing_style_proofread)).click()
+        // the suggestion is shown; the field is untouched until Replace
+        byText("We have an apple.")
+        assertEquals(listOf("we has a apple" to WritingStyle.PROOFREAD), sent.toList())
+        robot.assertText("we has a apple")
+        byText(context.getString(R.string.writing_panel_replace)).click()
+        robot.assertText("We have an apple.")
+        byText(context.getString(R.string.writing_panel_replaced))
+        byDesc(context.getString(R.string.toolbar_undo)).click()
+        robot.assertText("we has a apple")
+        // closing the panel brings the keyboard back as it was
+        byDesc(context.getString(R.string.writing_panel_close)).click()
+        device.wait(Until.gone(By.text(context.getString(R.string.writing_style_proofread))), Waits.DEFAULT_TIMEOUT_MS)
+        assertNull(device.findObject(By.text(context.getString(R.string.writing_style_proofread))))
+    }
+
+    @Test
+    fun cancelStopsTheRequestAndTheFieldStaysAsItWas() {
+        delayMs = 60_000L
+        val robot = openEditor()
+        robot.type("see you soon")
+        byDesc(context.getString(R.string.toolbar_writing)).click()
+        byText(context.getString(R.string.writing_style_formal)).click()
+        byText(context.getString(R.string.writing_panel_working))
+        byText(context.getString(R.string.writing_panel_cancel)).click()
+        byText(context.getString(R.string.writing_panel_hint))
+        assertTrue("the request was cancelled", cancels >= 1)
+        robot.assertText("see you soon")
+        assertEquals(listOf("see you soon" to WritingStyle.FORMAL), sent.toList())
+    }
+}

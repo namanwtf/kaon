@@ -24,7 +24,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 | The language you chose last and the one the keyboard opened by itself for an app: two layout ids, so that the copy below keeps your own choice | `shared_prefs/kaon_layout_chosen.xml` | plain, holds no typed text, written only after an unlock |
 | A copy of the look, layout and key feel settings only, for the keyboard before the first unlock after a restart (*Work before first unlock after a restart*, on by default) | device-protected storage: `/data/user_de/<user>/<package>/shared_prefs/kaon_before_unlock.xml` | plain, holds no typed text (see [Before the first unlock after a restart](#before-the-first-unlock-after-a-restart)) |
 | Recorded swipes (*Record my swipes to improve swipe typing*, off by default): each swipe's stroke, the letter keys and the word you kept, about the last 2000 (at most about 4 MB) | `no_backup/swipes/swipes-new.jsonl`, `swipes-old.jsonl`; when you tap Share, one copy under a new random name in `cache/swipe-export/`, deleted the next time the screen is opened once it is 10 minutes old, at the next share, or with the swipes | plain, never backed up, never in password, incognito, no-learning fields or fields that declare themselves as personal-detail fields (below) |
-| Downloaded on your tap, public files: language packs (dictionary, Latin-letters table, emoji names of a language added after 0.1.30), translation models, the translation engine, voice typing's speech model | `no_backup/langpacks/`, `no_backup/translate/` (the engine in `no_backup/translate/engine/`), voice's model folder | plain (public files, each checked against the SHA-256 in the app), never backed up; listed with Delete in Settings, Updates, *What's downloaded* |
+| Downloaded on your tap, public files: language packs (dictionary, Latin-letters table, emoji names of a language added after 0.1.30), translation models, the translation engine, voice typing's speech model, writing help's model and engine | `no_backup/langpacks/`, `no_backup/translate/` (the engine in `no_backup/translate/engine/`), voice's model folder, `no_backup/writing/` (the engine in `no_backup/writing/engine/`) | plain (public files, each checked against the SHA-256 in the app), never backed up; listed with Delete in Settings, Updates, *What's downloaded* |
 
 **Recorded swipes** (*Record my swipes to improve swipe typing*, Settings, Gestures and swipe; off by default, see
 [GESTURES.md](GESTURES.md#recorded-swipes)) are single swiped words with the shape of the swipe: the points of the stroke, the
@@ -160,6 +160,25 @@ unpacked or kept, and the engine is checked again in full before every load. The
 `no_backup/translate/` (left out of backups and device-to-device transfers, not encrypted: they are public files) and
 deleted from Settings, Translation.
 
+## Writing help (offline)
+
+Writing help ([WRITING_HELP.md](WRITING_HELP.md)) runs on the phone. What it works on is read from the field (through the
+field's own InputConnection, only when you tap Proofread, Clearer, Friendlier, Formal or Shorter on its panel), handed over
+Binder to the app's own `:writing` process, rewritten there by the downloaded model and handed back as a suggestion; it is
+kept nowhere, logged nowhere and sent nowhere, and the engine keeps nothing of it once the request is answered. The field
+changes only when you tap Replace, as one edit that Undo takes back; nothing of a suggestion is learned, and the next word you
+type is not paired with its last word. Writing help is not offered in password, email, web address, name, address,
+incognito (the app's flag or Kaon's switch) or no-suggestions fields, nor before the first unlock.
+
+The only network traffic is its download, and only when you tap Download in Settings, Writing help (after a confirmation that
+names both files, their size and their source): first a request for the first byte of the model only (`Range: bytes=0-0`,
+so that a release not published yet is known before anything is downloaded), then `GET` requests for the engine of the
+phone's ABI (`libkaonwriting-<abi>.so`) and the model (`granite-4.0-350m-Q4_K_M.gguf`) from Kaon's release `writing-help-1`
+on `github.com`, with the update check's headers and nothing else. Each file must match the SHA-256 compiled into the app
+before it is kept, and the engine is checked again in full before every load. They are kept in `no_backup/writing/` (left
+out of backups and device-to-device transfers, not encrypted: they are public files) and deleted from Settings, Writing help
+or Settings, Updates, *What's downloaded*.
+
 ## What Kaon downloads, and from where
 
 Nothing is downloaded without a tap, and each download is named before it starts. Every request goes to `github.com` (which
@@ -172,6 +191,7 @@ headers (`User-Agent: Kaon-Updater`, no identifier):
 | Settings, Voice typing | voice typing's speech model (2 files) | `voice-models-1` | pins compiled from `tools/voice/models.sha256` |
 | Settings, Translation, *Download* | a language's model files (6) | `translate-models-1` | `models.tsv` in the app |
 | the same tap, when the engine is not on the phone (the first language; again after a delete, or an update that pins another engine) | the translation engine (1 file, for the ABI Kaon's own code was installed for) | `translate-engine-1` | `engine.tsv` in the app, and again in full before loading |
+| Settings, Writing help, *Download* | the writing help engine (1 file, for the ABI Kaon's own code was installed for) and its model (1 file) | `writing-help-1` | `writing.tsv` in the app, and the engine again in full before loading |
 | Settings, Languages, adding a language of after 0.1.30 (or the keyboard's *Download* notice, which opens that confirmation) | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |
 
 Nothing in a request says what you type, which languages you use or who you are; what GitHub sees is the file asked for.

@@ -100,6 +100,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                     },
                 ),
                 translation = { TranslationModelsController.get(this) },
+                writingHelp = { io.github.namanwtf.kaon.updates.WritingHelpController.get(this) },
                 languagePacks = { LanguagePacksController.get(this) },
                 predictionPacks = { LanguagePacksController.predictions(this) },
                 downloads = { DownloadsList(this, speech) },

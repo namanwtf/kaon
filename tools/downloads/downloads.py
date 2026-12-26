@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """The releases the app downloads files from on a tap (docs/UPDATES.md, "Publishing the downloads"), and their pins.
 
-Four catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
+Six catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
 `release` line:
 
   models   translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv   translate-models-N
   engine   translate/src/main/resources/io/github/namanwtf/kaon/translate/engine.tsv   translate-engine-N
   packs    app/src/main/assets/langpacks.tsv                                          language-packs-N
   prediction  app/src/main/assets/predictionpacks.tsv                                 prediction-packs-N
+  writing  writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv     writing-help-N
 
 A release is published once and never changed: a phone with this build asks that tag for exactly these files. So a pin that
 changes needs a new tag. tools/downloads/manifests/<tag>.tsv records, once and for good, the files of each tag (name, SHA-256,
@@ -56,6 +57,9 @@ KINDS = {
               {"NOTICE-dictionaries.txt", "NOTICE-emoji.txt", "notes.md"}),
     # the "Better suggestions" downloads (docs/PREDICTION_PACKS.md): their own catalog and releases
     "prediction": ("app/src/main/assets/predictionpacks.tsv", "prediction-packs", (3, 4, 5), {"NOTICE-prediction.txt", "notes.md"}),
+    # writing help (docs/WRITING_HELP.md): the model and the engine of each ABI, one catalog, one release
+    "writing": ("writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv", "writing-help", (2, 3, 4),
+                {"LICENSE-model.txt", "NOTICE-engine.txt", "notes.md"}),
 }
 PIN = re.compile(r"^[0-9a-f]{64}$")
 NAME = re.compile(r"^[A-Za-z0-9._-]+$")

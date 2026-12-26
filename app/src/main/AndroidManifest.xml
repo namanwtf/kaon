@@ -108,6 +108,15 @@
             android:exported="false"
             android:process=":translate" />
 
+        <!-- Writing help's engine (docs/WRITING_HELP.md), in a process of its own (`:writing`) for the same reasons: the model
+             takes some 250 MB while it is open and is native code. Not exported: only Kaon's keyboard binds it, while its writing
+             panel is used, and lets it go a minute after the last suggestion or when the keyboard hides. It never touches the
+             network; the model is downloaded by Settings, Writing help. -->
+        <service
+            android:name=".writing.WritingService"
+            android:exported="false"
+            android:process=":writing" />
+
         <!-- "Record my swipes to improve swipe typing" (off by default): Share in Settings, Gestures and swipe hands the file of
              recorded swipes to the app the user picks in the share sheet. Not exported; it serves only cache/swipe-export/ and
              only to that app, for that share (docs/PRIVACY.md, "Recorded swipes"). Not directBootAware. -->

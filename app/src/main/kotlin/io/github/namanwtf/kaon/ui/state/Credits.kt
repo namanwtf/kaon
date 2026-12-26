@@ -28,6 +28,18 @@ object Credits {
             usedFor = "Runs the swipe-typing model on your phone.",
         ),
         Credit(
+            name = "llama.cpp",
+            licence = "MIT",
+            url = "https://github.com/ggml-org/llama.cpp",
+            usedFor = "Runs the optional writing help model on your phone (downloaded with it).",
+        ),
+        Credit(
+            name = "IBM Granite 4.0 350M",
+            licence = "Apache-2.0",
+            url = "https://huggingface.co/ibm-granite/granite-4.0-350m",
+            usedFor = "The optional writing help model: proofreads and rewrites on your phone (a download).",
+        ),
+        Credit(
             name = "whisper.cpp",
             licence = "MIT",
             url = "https://github.com/ggml-org/whisper.cpp",

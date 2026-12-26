@@ -33,6 +33,9 @@ sealed interface DownloadItem {
     /** A "Better suggestions" next-word model of one language (docs/PREDICTION_PACKS.md): its language (`en`). */
     data class Prediction(val id: String, override val bytes: Long, override val release: String = "") : DownloadItem
 
+    /** Writing help: its model and this phone's engine (docs/WRITING_HELP.md), deleted together. */
+    data class Writing(override val bytes: Long, override val release: String = "") : DownloadItem
+
     /** Voice typing's speech model (its two files). */
     data class Speech(override val bytes: Long, override val release: String = io.github.namanwtf.kaon.updater.VoiceModelSource.TAG) : DownloadItem
 }

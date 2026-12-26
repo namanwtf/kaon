@@ -114,6 +114,7 @@ class PrefControlsRenderTest {
                 Route.ABOUT -> AboutScreen("1", {}, {}, {}) {}
                 Route.TRANSLATION -> io.github.namanwtf.kaon.ui.screens.TranslationScreen(model, io.github.namanwtf.kaon.ui.state.NoTranslation) {}
                 Route.CUSTOM_LAYOUTS -> io.github.namanwtf.kaon.ui.screens.CustomLayoutsScreen(model) {}
+                Route.WRITING_HELP -> io.github.namanwtf.kaon.ui.screens.WritingHelpScreen(model, io.github.namanwtf.kaon.ui.state.NoWritingHelp) {}
                 else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")
             }
         }
@@ -661,6 +662,31 @@ class PrefControlsRenderTest {
         val text = context.getString(
             io.github.namanwtf.kaon.R.string.ui_translate_language_missing, "Hindi",
             io.github.namanwtf.kaon.ui.screens.mb(hi.downloadBytes), io.github.namanwtf.kaon.ui.screens.mb(hi.diskBytes),
+        )
+        assertTrue(rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty(), "'$text' is shown")
+    }
+
+    /** "Writing help button" on Settings, Writing help: on at first, a click stores it; the download shows its sizes. */
+    @Test
+    fun theWritingHelpButtonSwitchIsOnAtFirstAndAClickStoresItAndTheDownloadShowsItsSize() {
+        prefs.resetAll()
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.WRITING_HELP_BUTTON && it.route == Route.WRITING_HELP })
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.WRITING_HELP, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_writing_button)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.writingHelpButton, "the click is stored")
+        rule.onNode(row).assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.writingHelpButton)
+        // what it costs, before any tap; nothing is downloaded before a tap and a prompt
+        val h = io.github.namanwtf.kaon.ui.state.NoWritingHelp
+        val text = context.getString(
+            io.github.namanwtf.kaon.R.string.ui_writing_missing,
+            io.github.namanwtf.kaon.ui.screens.mbText(h.downloadBytes), io.github.namanwtf.kaon.ui.screens.mbText(h.diskBytes),
         )
         assertTrue(rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty(), "'$text' is shown")
     }

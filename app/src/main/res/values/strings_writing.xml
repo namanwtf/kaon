@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Writing help (docs/WRITING_HELP.md): the keyboard's Writing help button and panel, and Settings, Writing help.
+     Every promise here must stay true: the text is rewritten on this phone and never sent anywhere; nothing in the field changes
+     until Replace is tapped; the only download is the model and the engine, on a tap, from Kaon's GitHub releases (checked
+     against the SHA-256 in the app). -->
+<resources>
+    <!-- the keyboard -->
+    <string name="toolbar_writing">Writing help</string>
+    <string name="writing_style_proofread">Proofread</string>
+    <string name="writing_style_clearer">Clearer</string>
+    <string name="writing_style_friendlier">Friendlier</string>
+    <string name="writing_style_formal">Formal</string>
+    <string name="writing_style_shorter">Shorter</string>
+    <string name="writing_panel_replace">Replace</string>
+    <string name="writing_panel_cancel">Cancel</string>
+    <string name="writing_panel_close">Close writing help</string>
+    <string name="writing_panel_hint">Pick one for the text of this field, or what is selected. You see the suggestion first; nothing changes until you tap Replace.</string>
+    <string name="writing_panel_working">Writing a suggestion on this phone…</string>
+    <string name="writing_panel_empty">Nothing to work on in this field yet.</string>
+    <string name="writing_panel_too_long">Too long for writing help: at most %1$d characters. Select a part of it.</string>
+    <string name="writing_panel_too_long_selection">The selection is too long: at most %1$d characters.</string>
+    <string name="writing_panel_no_change">Looks right: nothing to change.</string>
+    <string name="writing_panel_nothing">No suggestion this time. Try another one.</string>
+    <string name="writing_panel_missing">Writing help is no longer on the phone. Download it again in Settings, Writing help.</string>
+    <string name="writing_panel_unsupported">Writing help does not work on this phone.</string>
+    <string name="writing_panel_failed">Writing help stopped. Try again.</string>
+    <string name="writing_panel_changed">The text changed. Pick one again.</string>
+    <string name="writing_panel_replaced">Replaced. Undo takes it back.</string>
+
+    <!-- Settings, Writing help -->
+    <string name="ui_nav_writing">Writing help</string>
+    <string name="ui_nav_writing_summary">Off until you download it</string>
+    <string name="ui_nav_writing_ready">On this phone</string>
+    <string name="ui_writing_title">Writing help</string>
+    <string name="ui_writing_intro">Proofread what you wrote, or rewrite it clearer, friendlier, more formal or shorter, on this phone. Download it below and a Writing help button joins the toolbar. You see each suggestion before anything changes. Your text is never sent anywhere, kept or learned.</string>
+    <string name="ui_writing_unsupported">Writing help needs Android 9 or later on a 64-bit phone (x86-64, or ARM from about 2018 on, with the ARMv8.2 dot product instructions). Nothing changes on this phone.</string>
+    <string name="ui_writing_section_keyboard">On the keyboard</string>
+    <string name="ui_writing_button">Writing help button</string>
+    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is downloaded. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.36.</string>
+    <string name="ui_writing_section_download">The model</string>
+    <string name="ui_writing_download_summary">Download or delete writing help\'s model and engine. Downloaded only on your tap, each file checked against the SHA-256 in the app.</string>
+    <string name="ui_writing_missing">Writing help: %1$s to download, %2$s on the phone</string>
+    <string name="ui_writing_download">Download</string>
+    <string name="ui_writing_cancel">Cancel</string>
+    <string name="ui_writing_delete">Delete</string>
+    <string name="ui_writing_stored">Writing help: on this phone, %1$s</string>
+    <string name="ui_writing_not_published">Writing help is not available yet. Nothing was downloaded, and Kaon will not try again by itself.</string>
+    <string name="ui_writing_check_again">Check again</string>
+    <string name="ui_writing_failed">Writing help: the download stopped. %1$s</string>
+    <string name="ui_writing_confirm_title">Download writing help?</string>
+    <string name="ui_writing_part_model">The model: IBM Granite 4.0 350M (Apache-2.0), %1$s, from github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">The engine (%1$s): llama.cpp (MIT), built by Kaon, %2$s, from github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">In all %1$s to download, %2$s on this phone, in Kaon\'s private storage. Each file is checked against the SHA-256 in the app. Wi-Fi is recommended. Nothing else is sent: only the request for the files.</string>
+    <string name="ui_writing_confirm_yes">Download</string>
+    <string name="ui_writing_delete_title">Delete writing help?</string>
+    <string name="ui_writing_delete_body">Frees %1$s. The Writing help button goes until you download it again.</string>
+    <string name="ui_writing_delete_yes">Delete</string>
+    <string name="ui_writing_notice_title">Writing help engine licence</string>
+    <string name="ui_writing_note">The model runs only while you use the panel: it is loaded when you tap one of its buttons and let go a minute after the last suggestion, or when the keyboard closes. It works best in English; it also knows German, Spanish, French, Japanese, Portuguese, Arabic, Czech, Italian, Korean, Dutch and Chinese. Suggestions can be wrong: read them before you replace.</string>
+</resources>

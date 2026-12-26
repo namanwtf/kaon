@@ -279,6 +279,73 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Writing help (docs/WRITING_HELP.md): the prompts, the cleanup of the answers and the catalog's pins (:writing), then the
+  # engine itself, the JNI library built for the runner from the same sources as the phone's, on a tiny model with random
+  # weights made here (tools/writing/make_test_model.py): loading, the context limit, cancel and the kept prefix. The real model
+  # is a 237 MB download and is not fetched here; its quality is not what this checks.
+  writing:
+    name: Writing help engine on a test model
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the writing help engine
+        run: tools/writing/checkout_engine.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platform and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.22.1"
+      - name: Build the engine for the runner
+        run: tools/writing/build_host_engine.sh
+      - name: Make the test model
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet numpy pyyaml
+          mkdir -p build/writing-test-model
+          "$RUNNER_TEMP/venv/bin/python" -I tools/writing/make_test_model.py --shape tiny --out build/writing-test-model/tiny.gguf
+      - name: Writing help tests, the engine required
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.writingRequireReal=true :writing:test :writingengine:testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: writing-reports
+          path: |
+            **/build/reports
+            build/writing-host-build.log
+          retention-days: 7
+
+  # Writing help's engine is a download too: the app accepts only the bytes pinned in writing.tsv. Both ABIs are rebuilt here
+  # from the sources with the pinned NDK and must come out byte for byte the pinned files.
+  writing-engine:
+    name: Writing help engine rebuilds to its pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the writing help engine
+        run: tools/writing/checkout_engine.sh
+      - name: Android NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Build arm64-v8a and x86_64 and compare with the pins
+        run: tools/writing/build_engine.sh --check -j 4 arm64-v8a x86_64
+      # not in the APK, so the APK's privacy check does not see it: the same check of its imports, here
+      - name: Privacy check of the engine (no networking imports)
+        run: python3 -I tools/privacy_check.py --native build/writing-engine/arm64-v8a/libkaonwriting.so --native build/writing-engine/x86_64/libkaonwriting.so
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: writing-engine
+          path: build/writing-engine
+          if-no-files-found: ignore
+          retention-days: 7
+
   # Every keyboard APK stays within its 0.1.30 size plus 0.5 MB (tools/ci/check_apk_size.py): new languages' data and the
   # translation engine are downloads, not part of the APK. The release build as the release workflow makes it, unsigned.
   size:

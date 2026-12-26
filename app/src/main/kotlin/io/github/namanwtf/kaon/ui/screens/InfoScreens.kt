@@ -560,6 +560,17 @@ fun LicencesScreen(onOpenUrl: (String) -> Unit, onBack: () -> Unit) {
         } else {
             KaonTonalButton(stringResource(R.string.ui_translate_notice_show), { showTranslationNotice = true })
         }
+        // writing help's engine (a download) asks for its copyright and licence text too: short, shown as it is
+        SectionTitle(stringResource(R.string.ui_writing_notice_title))
+        val writingNotice = remember { io.github.namanwtf.kaon.ui.state.WritingNotice.load(context) }
+        SettingsGroup {
+            Text(
+                writingNotice,
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         KaonTonalButton(stringResource(R.string.ui_about_licence_text), { onOpenUrl(Credits.APP_LICENCE_URL) })
     }
 }

@@ -11,6 +11,8 @@ name: Publish downloads
 #   engine   translate-engine-N   the translation engine, built from the pinned submodules (tools/translate/publish_engine.sh)
 #   prediction  prediction-packs-N   the "Better suggestions" next-word models, the files committed in this repository
 #                                 (tools/dicts/publish_prediction_packs.sh)
+#   writing  writing-help-N       writing help: IBM's Granite model, fetched from IBM's repository at the pinned revision, and
+#                                 the engine, built from the pinned llama.cpp submodule (tools/writing/publish.sh)
 #
 # Two jobs, so that no code but this repository's own small checker ever runs with a token that can write:
 #   build    read-only token, not even kept in git's config: prepares the files (downloads, compilers, the NDK), checks them
@@ -32,6 +34,7 @@ on:
           - packs
           - engine
           - prediction
+          - writing
 
 permissions:
   contents: read
@@ -66,8 +69,12 @@ jobs:
         if: inputs.kind == 'models' || inputs.kind == 'engine'
         run: tools/translate/checkout_engine.sh
 
+      - name: Check out the writing help engine's sources
+        if: inputs.kind == 'writing'
+        run: tools/writing/checkout_engine.sh
+
       - name: NDK and CMake
-        if: inputs.kind == 'engine'
+        if: inputs.kind == 'engine' || inputs.kind == 'writing'
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" "cmake;3.22.1"
@@ -88,6 +95,10 @@ jobs:
       - name: Prediction packs
         if: inputs.kind == 'prediction'
         run: tools/dicts/publish_prediction_packs.sh --dest "$RUNNER_TEMP/out"
+
+      - name: Writing help
+        if: inputs.kind == 'writing'
+        run: tools/writing/publish.sh --dest "$RUNNER_TEMP/out"
 
       - name: Check the files against the pins
         run: python3 -I tools/downloads/downloads.py verify "$KIND" "$RUNNER_TEMP/out"
@@ -135,6 +146,7 @@ jobs:
             packs) tools/dicts/publish_language_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             engine) tools/translate/publish_engine.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             prediction) tools/dicts/publish_prediction_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            writing) tools/writing/publish.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
 
@@ -163,6 +175,7 @@ jobs:
             packs) title="Language packs" ;;
             engine) title="Translation engine" ;;
             prediction) title="Better suggestions (prediction packs)" ;;
+            writing) title="Writing help" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
           cd "$RUNNER_TEMP/out"

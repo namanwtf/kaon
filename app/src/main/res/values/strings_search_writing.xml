@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the writing help entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_page_writing">writing help, writing assistant, proofread, grammar, spelling, rewrite, tone, formal, friendly, shorter, clearer, offline ai, language model</string>
+    <string name="ui_kw_writing_button">writing help button, toolbar, proofread button, rewrite button, show writing help, hide writing help</string>
+    <string name="ui_kw_writing_download">download writing help, model, delete writing help, storage, megabytes, offline, granite</string>
+</resources>

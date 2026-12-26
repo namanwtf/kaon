@@ -22,7 +22,8 @@ enum class Route(val id: String) {
     THEMES("themes"),
     OWN_WORDS("own_words"),
     TRANSLATION("translation"),
-    CUSTOM_LAYOUTS("custom_layouts");
+    CUSTOM_LAYOUTS("custom_layouts"),
+    WRITING_HELP("writing_help");
 
     companion object {
         fun fromId(id: String): Route? = entries.firstOrNull { it.id == id }

@@ -1399,4 +1399,41 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("strong_correction", false))
         file.edit().clear().commit()
     }
+
+    /** The key new after 0.1.36 for writing help (added, never changed later). */
+    private val writing0136: Map<String, Any> = linkedMapOf(
+        "writing_help_button" to true,
+    )
+
+    @Test
+    fun theWritingHelpKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132, pairsDeFr0133, swipe0133, packs0133, clipboard0133, strong0133)
+        for (key in writing0136.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("writing_help_button", KaonPrefs.Keys.WRITING_HELP_BUTTON)
+        assertEquals(writing0136["writing_help_button"], KaonPrefs.Defaults.WRITING_HELP_BUTTON)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.writingHelpButton)
+        // the translate button beside it on the toolbar keeps its key and default
+        assertEquals(translate0130["translate_button"], p.translateButton)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(writing0136.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putBoolean("writing_help_button", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.writingHelpButton, "the user's own choice is kept")
+        q.writingHelpButton = true
+        assertEquals(true, file.getBoolean("writing_help_button", false))
+        file.edit().clear().commit()
+    }
 }
