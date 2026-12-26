@@ -13,6 +13,7 @@ import io.github.namanwtf.kaon.langpacks.LanguagePack
 import io.github.namanwtf.kaon.langpacks.LanguagePackStore
 import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.langpacks.PackFile
+import io.github.namanwtf.kaon.langpacks.EmojiPacks
 import io.github.namanwtf.kaon.langpacks.PredictionPacks
 import io.github.namanwtf.kaon.langpacks.PackFileKind
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -26,6 +27,7 @@ import io.github.namanwtf.kaon.updater.Fetcher
 import io.github.namanwtf.kaon.updater.LanguagePackSource
 import io.github.namanwtf.kaon.updater.ModelDownloader
 import io.github.namanwtf.kaon.updater.ModelFile
+import io.github.namanwtf.kaon.updater.EmojiPackSource
 import io.github.namanwtf.kaon.updater.PredictionPackSource
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
@@ -337,18 +339,33 @@ class LanguagePacksController(
             predictions ?: createPredictions(context.applicationContext).also { predictions = it }
         }
 
-        private fun createPredictions(app: Context): LanguagePacksController {
+        private fun createPredictions(app: Context): LanguagePacksController =
+            createOwn(PredictionPacks.store(app), PredictionPackSource::url, "prediction", PredictionPacks::changed)
+
+        @Volatile
+        private var emoji: LanguagePacksController? = null
+
+        /**
+         * The "Emoji in your languages" downloads (docs/EMOJI.md): the same machinery with their own catalog, folder and releases
+         * ([EmojiPackSource]). A list adds no layout; one that arrives or goes makes the keyboard read its emoji data again
+         * ([EmojiPacks.changed]).
+         */
+        fun emoji(context: Context): LanguagePacksController = emoji ?: synchronized(this) {
+            emoji ?: createOwn(EmojiPacks.store(context.applicationContext), EmojiPackSource::url, "emoji", EmojiPacks::changed).also { emoji = it }
+        }
+
+        /** A download per language with its own catalog and releases, that adds no layout. */
+        private fun createOwn(store: LanguagePackStore, url: (String, String) -> String, name: String, changed: () -> Unit): LanguagePacksController {
             val main = Handler(Looper.getMainLooper())
-            val store = PredictionPacks.store(app)
             val release = store.catalog.release
             return LanguagePacksController(
                 store = store,
-                downloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { PredictionPackSource.url(release, it) }) },
-                background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-prediction-packs").apply { isDaemon = true } },
-                disk = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-prediction-files").apply { isDaemon = true } },
+                downloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { url(release, it) }) },
+                background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-$name-packs").apply { isDaemon = true } },
+                disk = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-$name-files").apply { isDaemon = true } },
                 onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
                 addLayout = {},
-                onChanged = PredictionPacks::changed,
+                onChanged = changed,
             )
         }
 

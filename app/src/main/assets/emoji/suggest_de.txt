@@ -296,7 +296,6 @@ schmetterling	678 p6
 schnecke	677 p6
 schneeflocke	1153 p8
 schnellboot	1062 p8
-schon	16
 schraubenschlussel	1366 p10
 schraubenzieher	1367 p10
 schraubzwinge	1370 p8

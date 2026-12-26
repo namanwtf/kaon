@@ -1,0 +1,20 @@
+# The quality set of Hinglish (EmojiLanguagesTest); the format is that of quality_es.txt.
++ janamdin mubarak = 🎂
++ happy birthday = 🎂
++ good night = 😴
++ bahut shukriya = 🙏
++ main thak gaya = 😴
++ bhookh lagi hai = 🍽️
++ hahaha = 😂
++ badhai ho = 🎉
++ baarish ho rahi = 🌧️
++ mera kutta = 🐶
++ miss you = 🥺
++ chai = ☕
+- main ghar ja raha hoon
+- kal milenge kya
+- yeh tumhare liye hai
+- aam bahut meetha hai
+- sona mehenga hai
+- meeting teen baje hai
+- mera pet dard

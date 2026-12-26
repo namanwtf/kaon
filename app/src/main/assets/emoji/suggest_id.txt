@@ -160,7 +160,6 @@ lonceng	1215 p5
 longsor	949
 magnet	1378
 mahkota	1197 p5
-makan	849
 malam	1121
 malu	85
 mamut	605

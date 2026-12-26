@@ -10,7 +10,8 @@ package io.github.namanwtf.kaon.keyboard.emoji
  *    exactly or, while it is typed, from the letter the data allows (`p<n>`, at least the fourth, and never where the letters
  *    typed are a common word themselves: "have a good week" is not "weekend") when every phrase that starts like it leads to
  *    the same emoji ("happy birt");
- *  - a single chat word of [chat] ("omw", "hbd", "gym"), exactly or as a plural;
+ *  - a single chat word of [chat] ("omw", "hbd", "gym"), exactly or as a plural (English's "s", or the endings the data
+ *    gives for its language);
  *  - a word of [index], exactly, as a plural ("hearts" finds "heart"), or, while it is typed, a prefix that the data allows
  *    (at least [PREFIX_MIN] letters, and no common word begins like it: "birthd" -> birthday, never "compa" -> compass);
  *  - a single word that begins another common word ("late": later, "hi": him, "cat": catch) is offered only after its space,
@@ -18,7 +19,8 @@ package io.github.namanwtf.kaon.keyboard.emoji
  *  - a topic: an entry of [chat] marked as one ("tired", "raining", "gym") a few words back in the same sentence keeps its
  *    emoji offered ("so tired after work" still offers the sleepy face at its end); a plain word of [index] typed meanwhile
  *    gets its own emoji second, beside the topic's, while a chat word or phrase replaces the topic.
- * Nothing is matched just after a negation ("not tired", "don't love it"), nor in a phrase that offers nothing (a blocking entry
+ * Nothing is matched just after a negation ("not tired", "don't love it"; a language's own come with its data, and its words
+ * are folded as [EmojiWordIndex.wide] says), nor in a phrase that offers nothing (a blocking entry
  * of [chat]: "rain check" is not about rain, and its "rain" is no topic).
  *
  * Frequency: each word gets at most one offer (it stays while the word is typed and just after its space, also when the space
@@ -53,6 +55,11 @@ class EmojiSuggester(
     /** How many offers were made since the field started: a new one is counted once, however long it stays (for measuring). */
     var offers = 0
         private set
+
+    /** How the words of this language are folded, negated and made plural (see [EmojiWordIndex.wide]): English unless the data says otherwise. */
+    private val wide = index.wide
+    private val negations: Array<String> = index.negations ?: NEGATIONS
+    private val plurals: Array<String> = index.plurals ?: ENGLISH_PLURALS
 
     private val buf = CharArray(TextFold.MAX_WORD)
     private val plural = CharArray(TextFold.MAX_WORD)
@@ -140,7 +147,7 @@ class EmojiSuggester(
             return 0
         }
         val newSentence = loadSentence(if (startsSentence) NO_WORDS else sentence)
-        val n = TextFold.foldInto(word, buf)
+        val n = fold(word, buf)
         if (n < 0) {
             gapHash = 0L
             gapHash2 = 0L
@@ -267,20 +274,14 @@ class EmojiSuggester(
             if (negatedBefore(sentCount)) return 0
             val p = ch.find(buf, n)
             if (p >= 0) return if (!completed && ch.waits(p)) 0 else take(ch, p)
-            if (n >= 4 && buf[n - 1] == 's') {
-                System.arraycopy(buf, 0, plural, 0, n - 1)
-                val q = ch.find(plural, n - 1)
-                if (q >= 0) return take(ch, q)
-            }
+            val q = findPlural(ch, n)
+            if (q >= 0) return take(ch, q)
         } else if (negatedBefore(sentCount)) return 0
         // a word that begins another common word ("late", later) waits for its space
         val p = index.find(buf, n)
         if (p >= 0) return if (!completed && index.waits(p)) 0 else take(index, p)
-        if (n >= 4 && buf[n - 1] == 's') {
-            System.arraycopy(buf, 0, plural, 0, n - 1)
-            val q = index.find(plural, n - 1)
-            if (q >= 0) return take(index, q)
-        }
+        val q = findPlural(index, n)
+        if (q >= 0) return take(index, q)
         if (!completed && n >= PREFIX_MIN) {
             val e = uniquePrefix(n, PREFIX_MIN)
             if (e >= 0) {
@@ -295,6 +296,25 @@ class EmojiSuggester(
         }
         return 0
     }
+
+    /**
+     * The entry of [ix] for the word in [buf] without one of the language's plural endings ("hearts" finds "heart": an ending
+     * of at least three letters before it), or -1.
+     */
+    private fun findPlural(ix: EmojiWordIndex, n: Int): Int {
+        for (e in plurals) {
+            val m = n - e.length
+            if (m < 3 || !endsWith(buf, n, e)) continue
+            System.arraycopy(buf, 0, plural, 0, m)
+            val q = ix.find(plural, m)
+            if (q >= 0) return q
+        }
+        return -1
+    }
+
+    /** Folds a typed word the way this language's lists are written. */
+    private fun fold(word: CharSequence, out: CharArray): Int =
+        if (wide) TextFold.foldWideInto(word, out) else TextFold.foldInto(word, out)
 
     /** The emoji of entry [p] of [ix] into [picks], the entry into [matchKey]; returns how many. */
     private fun take(ix: EmojiWordIndex, p: Int): Int {
@@ -367,7 +387,7 @@ class EmojiSuggester(
 
     private fun isNegation(w: CharArray, len: Int): Boolean {
         if (len <= 0) return false
-        for (x in NEGATIONS) if (x.length == len && startsWith(x, w, len)) return true
+        for (x in negations) if (x.length == len && startsWith(x, w, len)) return true
         return false
     }
 
@@ -439,7 +459,7 @@ class EmojiSuggester(
         var changed = count != sentCount
         for (i in 0 until count) {
             val w = words[from + i]
-            val n = TextFold.foldInto(w, buf)
+            val n = fold(w, buf)
             val len = if (n < 0) -1 else n
             if (!changed && (len != sentLen[i] || (len > 0 && !same(buf, sent[i], len)))) changed = true
             if (len > 0) System.arraycopy(buf, 0, sent[i], 0, len)
@@ -458,7 +478,7 @@ class EmojiSuggester(
             forgetWords()
             return 0
         }
-        val n = TextFold.foldInto(word, buf)
+        val n = fold(word, buf)
         if (n < 0) {
             // something that is not a plain word ("e-mail", "a/b"): it counts as one word, whatever its length
             if (lastLen != UNFOLDABLE) seq++
@@ -493,10 +513,7 @@ class EmojiSuggester(
 
     private fun match016(n: Int, completed: Boolean, startsSentence: Boolean, allowNew: Boolean): Int {
         var p = index.find(buf, n)
-        if (p < 0 && n >= 4 && buf[n - 1] == 's') {
-            System.arraycopy(buf, 0, plural, 0, n - 1)
-            p = index.find(plural, n - 1)
-        }
+        if (p < 0) p = findPlural(index, n)
         var c = 0
         if (p >= 0) {
             picks[0] = index.firstEmoji(p)
@@ -639,6 +656,9 @@ class EmojiSuggester(
 
         val NO_WORDS: List<String> = emptyList()
 
+        /** English's one plural ending (a language's own come with its data). */
+        val ENGLISH_PLURALS = arrayOf("s")
+
         /** Folded words after which nothing is offered ("not tired", "don't love"). */
         val NEGATIONS = arrayOf(
             "not", "no", "never", "dont", "didnt", "doesnt", "isnt", "wasnt", "arent", "werent", "cant", "couldnt", "wont",
@@ -647,6 +667,12 @@ class EmojiSuggester(
 
         fun same(a: CharArray, b: CharArray, len: Int): Boolean {
             for (i in 0 until len) if (a[i] != b[i]) return false
+            return true
+        }
+
+        fun endsWith(buf: CharArray, n: Int, e: String): Boolean {
+            val from = n - e.length
+            for (i in e.indices) if (buf[from + i] != e[i]) return false
             return true
         }
 

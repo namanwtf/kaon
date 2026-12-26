@@ -114,7 +114,6 @@ hipopotam	607 p5
 hoparlor	1212 p5
 horoz	630
 inek	592
-is	1324 w
 istakoz	673 p5
 istiridye	676 p6
 kaban	1171
@@ -142,6 +141,7 @@ kaz	648 w
 kazandik	877 w
 keci	599 w
 kedi	574
+kedim	574
 kelebek	678
 keman	1232
 kertenkele	653 p4
@@ -156,6 +156,7 @@ kizgin	106 105
 klavye	1251
 koala	620
 kokarca	624 p6
+kopegim	566
 kopek	566
 korku	91 w
 kot	1168 w
@@ -274,7 +275,6 @@ sort	1178
 soru	1538 w
 spagetti	803 p4
 stadyum	957
-su	1159
 sumbul	705 p4
 sunger	1417 p5
 supurge	1410

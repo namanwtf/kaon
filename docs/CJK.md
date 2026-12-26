@@ -67,7 +67,9 @@ consonant).
 ### Limits
 
 * No next-word suggestions: the pack has no next-word table yet.
-* Emoji search uses the English names (the pack carries no emoji names).
+* Emoji search uses the English names (the pack carries no emoji names). With "Emoji in your languages" for Korean (Settings,
+  Typing; a separate 42 KB download, [EMOJI.md](EMOJI.md)) it uses CLDR's Korean names, the search composes the jamo typed into
+  syllables as the field does, and emoji suggestions come for Korean words and phrases.
 * Words are eojeol: a word with another particle than the ones in the list completes only up to the stem.
 * No Hanja conversion, no 3-set (Sebeolsik) or 10-key (Cheonjiin) layouts.
 * The spell checker and swipe typing do not cover Korean.
@@ -164,5 +166,6 @@ The layouts are also in `ShippedLayoutsTest`, and the packs in `LanguagePackCata
   space; in a password or other no-suggestion field the layout types Latin letters.
 * Chinese: Simplified only; no initials-only abbreviations (zg for 中国), no apostrophe to split syllables (xi'an), no learning;
   in a no-suggestion field the layout types Latin letters.
-* None of the three has next-word suggestions, emoji names of its own (emoji search uses English), the spell checker or swipe
-  typing.
+* None of the three has next-word suggestions, the spell checker or swipe typing. Japanese and Chinese have no emoji names
+  of their own (emoji search uses English: their readings typed in Latin letters cannot search names written in kanji or
+  hanzi) and no emoji suggestions; Korean has both with its "Emoji in your languages" download.

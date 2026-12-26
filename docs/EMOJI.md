@@ -57,6 +57,15 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
   after it (with the space a picked suggestion gets). An emoji offered for the beginning of a word ("happy birt") finishes the
   word when it is tapped ("happy birthday 🎂"). Rules in "Suggestion rules" below. "Fewer emoji suggestions" (default off)
   brings back the rarer rules of 0.1.6 exactly.
+* **Emoji in your languages.** Settings, Typing, "Emoji in your languages" (under the emoji settings): the same emoji
+  suggestions, phrases and topics in Spanish, French, German, Italian, Portuguese, Dutch, Hindi (the InScript and the
+  Latin-to-Devanagari layouts), Hinglish, Russian, Turkish, Polish, Indonesian and Korean, as a small download per language
+  (2.3 to 5.2 KB; Korean's 42 KB, as it also brings the Korean emoji names for the search). The section lists only the languages
+  of the layouts that are switched on; a tap asks first, then downloads, and the row offers Delete once it is on the phone. Nothing
+  else changes: the strip, the chips, the rules and "Suggest emoji" and "Fewer emoji suggestions" are those of English, and a
+  language's emoji come only on its own layouts, never in password, no-suggestion, URL or email fields or in incognito. Without
+  a download, a language has no emoji suggestions and Korean searches the English names: exactly Kaon 0.1.37. More in
+  "Emoji in your languages" below.
 * **Forgetting.** "Clear recent emoji" (Settings, Typing) asks first. Privacy, "Clear learned words" ("Forget everything Kaon has
   learned") also forgets the recent emoji and the chosen skin tones, and says so. "Reset all settings" leaves the emoji memory
   alone, and its confirmation says so.
@@ -71,6 +80,9 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 | `app/src/main/assets/emoji/kaomoji.txt` | the kaomoji tab | written for Kaon, CC0 |
 | `tools/emoji/curated_suggest_en.txt` | hand-written emoji suggestion words | written for Kaon, CC0 |
 | `tools/emoji/curated_chat_en.txt` | hand-written chat words, phrases and topics (190 entries) | written for Kaon, CC0 |
+| `tools/emoji/curated_suggest_<lang>.txt`, `curated_chat_<lang>.txt`, `deny_suggest_<lang>.txt` (13 languages) | the downloaded lists of "Emoji in your languages" | written for Kaon, CC0 |
+| Unicode CLDR 49 annotations, `annotations/ko.xml` and `annotationsDerived/ko.xml` | Korean names (in Korean's download) and the derived words of every language | Unicode License v3 (Unicode-3.0) |
+| Kaon's dictionaries (`assets/dicts/<lang>.kdic`, from wordfreq data) | which letters offer a word (`p`, `w`) and which common words may not trigger; no word list is shipped | CC BY-SA 4.0 (see the dictionaries' NOTICE.txt) |
 
 The Unicode files are fetched from the `unicode-org/cldr` repository at the tag `release-49` and pinned by SHA-256 in the
 generator. The Unicode License v3 is a permissive licence (OSI approved, listed by the FSF as GPL-compatible), so the data may
@@ -115,7 +127,9 @@ Names: add the language to `NAME_LANGS` in the generator (the CLDR locale and th
 panel uses `names_<lang>.txt` for the layout language (`hi_latn` for a layout id `hi_latn_...`) and falls back to English. Suggestions: add `curated_suggest_<lang>.txt` and `deny_suggest_<lang>.txt` (and, for the most frequent words of the language, a
 frequency list like the English one in the generator)
 and the code to `LANGS`. Suggestions are offered only for a layout whose language has its own `suggest_<lang>.txt`, because
-English words must not trigger on, say, German text. Today only English exists; Hinglish can be added the same way.
+English words must not trigger on, say, German text. The lists of the other languages are not in the APK: add the language
+to `SUGGEST_LANGS` in the generator (its names locale, its dictionary and its plural endings), write its three lists, add it to
+`PACKS` in `tools/emoji/emoji_packs.py`, and write a quality set (below); then publish a new `emoji-packs-N`.
 
 ## Suggestion rules
 
@@ -204,6 +218,95 @@ the spacing a picked suggestion gets, and Recents is updated; an emoji offered f
 that word, in the case it was typed in ("Birthd" becomes "Birthday"), and counted in the typing stats as a picked suggestion,
 not as an auto-correction. The emoji itself is never learned as a word. The sentence words read for phrases are kept in memory
 only while there is a word at the cursor: they are wiped when there is none, when the field ends and when a new one starts.
+
+## Emoji in your languages
+
+The suggestion lists of English are in the APK; those of 13 more languages are a download each, from the release
+`emoji-packs-1` (catalog `app/src/main/assets/emojipacks.tsv`, written by `tools/emoji/emoji_packs.py`, which CI checks;
+published with `tools/emoji/publish_emoji_packs.sh` through the Publish downloads workflow, "emoji"). The files stay in
+`app/src/main/assets/emoji/`, where the generator writes them, and `app/build.gradle.kts` leaves every file the catalog names
+out of the APK. The offline edition imports them from picked files, as it does the other downloads.
+
+| Pack | Layouts | Words (curated) | Chat words and phrases (phrases, topics) | Download | On the phone |
+|---|---|---|---|---|---|
+| es | es_qwerty | 395 (124) | 149 (101, 31) | 4,584 B | 9,116 B |
+| fr | fr_azerty | 361 (110) | 140 (87, 27) | 4,352 B | 8,404 B |
+| de | de_qwertz | 395 (99) | 154 (91, 28) | 4,912 B | 9,443 B |
+| it | it_qwerty | 391 (107) | 148 (88, 26) | 4,542 B | 8,898 B |
+| pt | pt_qwerty | 363 (102) | 149 (82, 28) | 4,320 B | 8,416 B |
+| nl | nl_qwerty | 393 (90) | 140 (75, 27) | 4,682 B | 8,850 B |
+| hi | hi_inscript, hi_translit_qwerty | 312 (70) | 118 (89, 23) | 4,834 B | 12,622 B |
+| hi-latn (Hinglish) | hi_latn_qwerty | 85 (78) | 149 (103, 27) | 2,315 B | 4,834 B |
+| ru | ru_jcuken | 370 (94) | 135 (72, 28) | 5,237 B | 11,688 B |
+| tr | tr_q | 334 (82) | 127 (67, 23) | 4,109 B | 7,613 B |
+| pl | pl_qwerty | 375 (98) | 137 (70, 30) | 4,444 B | 8,326 B |
+| id | id_qwerty | 300 (77) | 146 (74, 21) | 3,870 B | 7,499 B |
+| ko | ko_dubeolsik | 214 (62) | 162 (60, 27) | 41,939 B (with `names_ko.txt`) | 119,012 B |
+
+All 13 together are 94,140 B to download (224,721 B on the phone). The words of a language are its hand-written list and, as for English, the one-word
+CLDR names in that language of the emoji English derives a word for, less the 2,000 most frequent words of the language's own
+dictionary and its deny list (each about as long as English's: religion, health, death, drugs, insults, words with another
+meaning such as German "Taube" or Portuguese "cobra"; and a word whose letters without accents are another common word:
+"schon" is not "schön", Spanish and Portuguese "bebe" (drinks) not "bebé", Turkish "su" not "şu"). Which beginnings offer a word (`p`) and which words wait for their space
+(`w`) are worked out against that language's dictionary, with its own plural endings. Japanese and Chinese have none: their
+readings are typed in Latin letters and committed as kanji or hanzi, so neither the names nor a word list can be matched while
+typing; their emoji search stays English.
+
+How the keyboard reads them. A downloaded `suggest_<lang>.txt` starts with lines a 0.1.37 parser skips as malformed:
+`@fold wide` (fold words the way the generator did for every script: lower case; accents removed on Latin letters only, ß as
+ss, dotless and dotted i as i, ł as l, ё as е, candrabindu as anusvara, the nukta, ZWJ, ZWNJ and apostrophes dropped; other
+scripts' vowel signs kept: `TextFold.foldWide`, the same as `fold_wide` in the generator, which both tests check), `@not` (the
+language's negations, up to 16: Spanish "no nunca jamás sin ni tampoco", Hindi "नहीं ना न मत बिना") and `@plural` (its
+endings, up to 4 letters: German "s", Dutch "s en", French "s x"). Without them the English rules apply; English's file has
+none, so English is unchanged. The lists of a language are used only on its layouts (`EmojiRepository.suggestLanguageOf`: the
+Hinglish layout reads `hi_latn`, Hindi's Latin-to-Devanagari layout Hindi's lists, as its words are Devanagari once typed), so
+a German word never brings up an emoji on a Spanish keyboard. Korean's download also brings `names_ko.txt`; with it (and
+"Emoji names in your language" on) the emoji search on the Korean layout composes the jamo typed into syllables, as the field
+does, and backspace takes back one jamo. Everything else is the English path: the same strip and chips, the same rules,
+"Suggest emoji" off turns it all off, "Fewer emoji suggestions" applies the rules of 0.1.6, and nothing is offered or learned in
+password, no-suggestion, URL or email fields or in incognito.
+
+Without the download nothing is read and nothing changes: the language has no emoji suggestions and Korean searches in English,
+exactly Kaon 0.1.37 (`EmojiLanguagesTest`, "without the download"). Downloading or deleting one takes effect at the next field
+(the keyboard compares the packs' version when a field starts and drops its emoji data once).
+
+Quality (`EmojiLanguagesTest`, the sets in `app/src/test/resources/emoji/quality_<lang>.txt`, written for Kaon: everyday phrases
+that call for an emoji, typed letter by letter, the emoji expected after the last word's space; and everyday sentences,
+look-alikes, homonyms and negations that must offer nothing at any keystroke):
+
+| | es | fr | de | it | pt | nl | hi | Hinglish | ru | tr | pl | id | ko | all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| phrases that offer their emoji | 14/14 | 13/13 | 13/13 | 13/13 | 12/12 | 12/12 | 11/11 | 12/12 | 12/12 | 12/12 | 13/13 | 13/13 | 11/11 | 161/161 |
+| sentences that must offer nothing, and offered something | 0/12 | 0/10 | 0/11 | 0/8 | 0/9 | 0/7 | 0/6 | 0/7 | 0/8 | 0/8 | 0/7 | 0/6 | 0/6 | 0/105 |
+
+The sets are small and were written by the same hand as the lists, after them; on the first run 155 of 158 phrases hit and 5 of
+100 sentences offered something (German "schon" read as "schön", Indonesian "makan", and three goodbyes, "ci vediamo", "do
+zobaczenia" and "sampai jumpa", which do call for 👋 and moved to the phrases). The words behind the first two were taken out,
+and every word of the lists whose letters without accents are also another word of its dictionary was reviewed by hand (which
+took out "bebe", Turkish "su" and "is" too); the numbers above are after that, so they are tuned-on numbers, not held-out ones.
+
+Within the 2,000 most frequent words of each language's dictionary, only hand-picked ones can offer an emoji
+(`tools/test_build_emoji.py`): German 55, Spanish 55, French 61, Italian 53, Portuguese 56, Dutch 61, Hindi 44, Hinglish 38, Russian 30, Turkish 54, Polish
+32, Indonesian 59, Korean 0 (English: 137).
+
+Cost (desktop JVM, as above; a phone is several times slower): one keystroke (fold the word and the words before it, the lookups, the topic) takes 0.2 to 0.5
+microseconds in every language, measured over their quality sets with the test's own bookkeeping (English, by
+`EmojiSuggestMeasureTest`, 0.6 in the same run); the wide fold and the lookups allocate nothing (a few KB in 400,000 lookups of
+words in five scripts, the test's own noise; it fails above 32 KiB): an accented Latin letter is mapped through a table built
+once on first use. The two lists of a language take 14 to 33 KiB of heap (Korean's names, like any language's, about 1.2 to 1.6
+MiB more while the keyboard is shown, as above), read on the same worker thread as English's and freed with it. Nothing runs in
+the background: a list is read only when a field on that language's layout starts, and the keyboard looks for a new or deleted
+download only when a field starts.
+
+Limits:
+
+* A negation is seen only before the word: Hindi "नहीं" after the word, Turkish "değil" after it and its negative suffixes
+  ("sevmiyorum"), and Korean "않아" after the verb come too late, so "थका नहीं हूं" still offers the sleepy face at "थका".
+* Hindi's Latin-to-Devanagari layout offers a word's emoji once it is converted (after its space), not while it is typed in
+  Latin letters.
+* The lists were written for Kaon from everyday chat and not reviewed by native speakers of every region (Brazil and Portugal,
+  Spain and Latin America share one list each); regional words may be missing.
+* Japanese, Chinese and Kaon's other languages have no lists yet; their emoji search is unchanged.
 
 ## Cost
 

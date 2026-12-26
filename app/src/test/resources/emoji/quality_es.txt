@@ -1,0 +1,28 @@
+# The quality set of Spanish (EmojiLanguagesTest): "+ sentence = emoji" must offer the emoji at its last word, after the
+# space; "- sentence" must offer nothing at any keystroke (common words, look-alikes, negations).
++ feliz cumpleaños = 🎂
++ hoy es mi cumpleaños = 🎂
+- el niño bebe mucho
++ buenas noches = 😴
++ te quiero mucho = ❤️
++ muchas gracias = 🙏
++ estoy muy cansado = 😴
++ qué hambre tengo = 🍽️
++ jajaja = 😂
++ felicidades = 🎉
++ está lloviendo = 🌧️
++ mi perro = 🐶
++ vamos a la playa = 🏖️
++ buena suerte = 🍀
++ te echo de menos = 🥺
+- no estoy cansado
+- nunca tengo hambre
+- voy al banco
+- la pila está baja
+- el papa habló hoy
+- nada que decir
+- tengo que trabajar mañana
+- la reunión es a las tres
+- creo que sí
+- la casa es grande
+- esto es para ti

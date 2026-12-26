@@ -26,12 +26,10 @@ korku 😨
 fikir 💡
 yemek 🍽️
 kahvaltı 🍳
-su 💧
 ateş 🔥
 güneş ☀️
 yıldız ⭐
 para 💰
-iş 💼
 ofis 🏢
 okul 🏫
 ders 📚
@@ -52,7 +50,9 @@ tatil 🏖️
 plaj 🏖️
 deniz 🌊
 köpek 🐶
+köpeğim 🐶
 kedi 🐱
+kedim 🐱
 bebek 👶
 çiçek 🌸
 çiçekler 💐

@@ -1,0 +1,20 @@
+# The quality set of Indonesian (EmojiLanguagesTest); the format is that of quality_es.txt.
++ selamat ulang tahun = 🎂
++ selamat malam = 😴
++ aku sayang kamu = ❤️
++ terima kasih banyak = 🙏
++ capek banget = 😴
++ lapar banget = 🍽️
++ wkwkwk = 😂
++ selamat ya = 🎉
++ lagi hujan = 🌧️
++ aku punya kucing = 🐱
++ semoga sukses = 🍀
++ kangen banget = 🥺
+- tidak capek
++ sampai jumpa = 👋
+- minggu depan aku sibuk
+- ini untuk kamu
+- rapatnya jam tiga
+- aku pikir begitu
+- dia sudah makan

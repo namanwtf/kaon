@@ -210,7 +210,7 @@ private fun downloadName(item: DownloadItem): String = when (item) {
     is DownloadItem.Engine -> stringResource(R.string.ui_downloads_engine, item.abi)
     is DownloadItem.Speech -> stringResource(R.string.ui_downloads_speech)
     is DownloadItem.Writing -> stringResource(R.string.ui_downloads_writing)
-    is DownloadItem.Prediction -> stringResource(R.string.ui_downloads_prediction, packName(item.id))
+    is DownloadItem.Prediction -> stringResource(if (item.emoji) R.string.ui_downloads_emoji else R.string.ui_downloads_prediction, packName(item.id))
 }
 
 @Composable
@@ -221,7 +221,7 @@ private fun downloadSource(item: DownloadItem): String = stringResource(
         is DownloadItem.Engine -> R.string.ui_downloads_from_engine
         is DownloadItem.Speech -> R.string.ui_downloads_from_speech
         is DownloadItem.Writing -> R.string.ui_downloads_from_writing
-        is DownloadItem.Prediction -> R.string.ui_downloads_from_prediction
+        is DownloadItem.Prediction -> if (item.emoji) R.string.ui_downloads_from_emoji else R.string.ui_downloads_from_prediction
     },
     item.release,
 )

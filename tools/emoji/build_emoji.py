@@ -143,11 +143,10 @@ NAME_LANGS = {
     "cy": ("cy", "c7ceb80b8985805d8270fccaf14fc3d9bc8565827f1c455b6ad09f1caf5719c1", "c0c65e5a4295becc6f8c404fdff9586bddd42ab4c8c6684d4e4ca1ea1da2e9ce"),
     "ka": ("ka", "7222c832c1ca9a01fdd83d32f75b5eb0ddb071d58705e2362a479cdede697946", "5b8d6bbf7ac2eb410cb12ef47e4117803d1cbbe89bfd6c2cdd527ed339e91edb"),
     "hy": ("hy", "bead4c0c0c27d412a282c8ea4625d8718b370905dde1ff29a09cd9e5747a9011", "30577c7f9307cc3546e61cef41ab963db830dc02fcb4856e82d89a0d6a0f213c"),
-    # Korean and Japanese: not in the APK, in their "emoji in your language" download (tools/emoji/emoji_packs.py); the search
-    # types them with the layout's own composition (Hangul syllables, romaji to kana). Chinese is typed in Pinyin, which its
-    # names (Hanzi) cannot be searched with: it keeps English.
+    # Korean: not in the APK, in its "emoji in your language" download (tools/emoji/emoji_packs.py); the search composes the
+    # keys into Hangul syllables as the layout does. Japanese and Chinese keep English: their keys type romaji and Pinyin,
+    # which names written in kanji and Hanzi cannot be searched with.
     "ko": ("ko", "a218aeb90eb919826ed8bddc174941ba45713e03be87ae11f8d0529363c3a2e6", "f03e72542e5178babfa085aeabda6e33f88191a41164c7806ebf6e07701d392c"),
-    "ja": ("ja", "74b6889ca7ad882b547e388a1e36a576ab4bdf00d12f59381eea286be44b15d3", "9e0c15fb0eeae7c7dd088cd082bcf55580a156a0e6b569f2ebc251b7b06c628f"),
 }
 INHERIT = "↑↑↑"
 # Locales whose parent is English: CLDR names only what differs (Hinglish names 618 of the 1,923 emoji itself), the rest is English.
@@ -643,18 +642,22 @@ def fold_wide(w):
     Latin letters only ("café" is "cafe", "дом" and "दिल" keep every letter and sign); ı and İ are i, ł is l, ß is ss, ё is е; the
     Devanagari nukta, zero-width joiners and apostrophes are dropped, candrabindu is anusvara. None when anything but letters,
     digits and the signs of a script is left, or when it is empty or longer than MAX_WORD."""
+    if len(w) > 2 * MAX_WORD:
+        return None
     out = []
     for ch in w:
+        if ord(ch) > 0xFFFF:
+            return None  # TextFold works on UTF-16 units: no letter of these languages lies outside the BMP
         if ch in WIDE_SPECIAL:
             out.extend(WIDE_SPECIAL[ch])
             continue
         if ch in WIDE_DROP:
             continue
-        if unicodedata.combining(ch) and out and is_latin_letter(out[-1]):
+        if unicodedata.category(ch) == "Mn" and out and is_latin_letter(out[-1]):
             continue  # an accent typed on its own after a Latin letter
         if is_latin_letter(ch):
             for c in unicodedata.normalize("NFD", ch.lower()):
-                if not unicodedata.combining(c):
+                if unicodedata.category(c) != "Mn":
                     out.append(c)
             continue
         low = ch.lower()

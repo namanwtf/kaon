@@ -44,7 +44,6 @@ banheira	1405
 banjo	1233 p4
 barraca	991
 batata	745
-bebe	235 w
 berinjela	744 p6
 besouro	683 p4
 bicicleta	488 p4

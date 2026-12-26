@@ -41,6 +41,14 @@
     <string name="ui_downloads_delete_body">Frees %1$s. It can be imported again at any time.</string>
 
     <!-- Better suggestions -->
+    <string name="ui_emojipack_intro">A small optional file per language: the emoji that words, short phrases and topics suggest while you type in that language, such as feliz cumpleaños or गुड नाइट, written for Kaon. Imported only when you tap Import; without it emoji are suggested as before. Suggest emoji above turns them all off.</string>
+    <string name="ui_emojipack_none">A small optional file per language that suggests emoji for its words and phrases. None is offered yet for the languages you type in.</string>
+    <string name="ui_emojipack_offer">%1$s: %2$s to import (%3$s on this phone)</string>
+    <string name="ui_emojipack_failed">%1$s: the import stopped, nothing was kept. %2$s</string>
+    <string name="ui_emojipack_get_title">Import emoji for %1$s?</string>
+    <string name="ui_emojipack_get_body">%1$s to import (%2$s on this phone). The files are checked against the SHA-256 in the app and copied into Kaon\'s private storage.</string>
+    <string name="ui_emojipack_delete_body">Frees %1$s. Kaon then suggests emoji as it does without the files.</string>
+    <string name="ui_downloads_from_emoji">Release %1$s of github.com/namanwtf/kaon (word lists written for Kaon; CLDR emoji names)</string>
     <string name="ui_predict_intro">An optional file per language: a larger next-word model, built by Kaon from openly licensed sentences, that suggests the next word and completes words better. Imported only when you tap Import; without it Kaon suggests exactly as before.</string>
     <string name="ui_predict_none">An optional file per language that suggests the next word better. None is offered yet for the languages you type in.</string>
     <string name="ui_predict_offer">%1$s: %2$s to import (%3$s on this phone)</string>

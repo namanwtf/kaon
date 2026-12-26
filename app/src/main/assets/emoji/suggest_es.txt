@@ -45,7 +45,6 @@ ballena	660 p6
 baloncesto	885 p6
 banera	1405 p5
 banjo	1233 p4
-bebe	235
 beicon	775 p4
 beisbol	883 p4
 bengala	858

@@ -109,6 +109,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 writingHelp = { io.github.namanwtf.kaon.updates.WritingHelpController.get(this) },
                 languagePacks = { LanguagePacksController.get(this) },
                 predictionPacks = { LanguagePacksController.predictions(this) },
+                emojiPacks = { LanguagePacksController.emoji(this) },
                 downloads = { DownloadsList(this, speech) },
                 packRequest = packRequest,
                 onPackRequestShown = { packRequest = null },

@@ -1,0 +1,20 @@
+# The quality set of Dutch (EmojiLanguagesTest); the format is that of quality_es.txt.
++ gefeliciteerd = 🎉
++ fijne verjaardag = 🎂
++ welterusten = 😴
++ ik hou van je = ❤️
++ dank je wel = 🙏
++ ik ben zo moe = 😴
++ ik heb honger = 🍽️
++ haha = 😂
++ het regent = 🌧️
++ mijn hond = 🐶
++ veel succes = 🍀
++ ik mis je = 🥺
+- ik ben niet moe
+- ik zit op de bank
+- hij mist de bus
+- tot de volgende keer
+- dit is voor jou
+- de vergadering is om drie uur
+- ik denk het wel

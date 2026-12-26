@@ -1,0 +1,25 @@
+# The quality set of German (EmojiLanguagesTest); the format is that of quality_es.txt.
++ alles gute zum geburtstag = 🎂
++ gute nacht = 😴
++ ich liebe dich = ❤️
++ vielen dank = 🙏
++ ich bin so müde = 😴
++ ich habe hunger = 🍽️
++ glückwunsch = 🎉
++ es regnet = 🌧️
++ mein hund = 🐶
++ viel glück = 🍀
++ ich vermisse dich = 🥺
++ guten appetit = 🍽️
++ hahaha = 😂
+- ich bin nicht müde
+- ich gehe zur bank
+- das schloss ist alt
+- meine mutter kommt
+- wir sehen uns morgen
+- das ist für dich
+- die besprechung ist um drei
+- ich glaube schon
+- das ist schon gut
+- die erde ist rund
+- er steht am tor

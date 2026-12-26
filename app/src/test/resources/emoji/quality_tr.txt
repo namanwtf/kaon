@@ -1,0 +1,21 @@
+# The quality set of Turkish (EmojiLanguagesTest); the format is that of quality_es.txt.
++ iyi ki doğdun = 🎂
++ iyi geceler = 😴
++ seni seviyorum = ❤️
++ çok teşekkürler = 🙏
++ çok yorgunum = 😴
++ acıktım = 🍽️
++ hahaha = 😂
++ tebrikler = 🎉
++ yağmur yağıyor = 🌧️
++ köpeğim = 🐶
++ bol şans = 🍀
++ seni özledim = 🥺
+- şu an işteyim
+- su an isteyim
+- yarın görüşelim mi
+- bu senin için
+- toplantı üçte
+- bence de öyle
+- yüz kişi geldi
+- ay sonunda öderim
