@@ -142,6 +142,23 @@ class SwipeFailureLab {
         return out
     }
 
+    /**
+     * Strokes through the key centres ([io.github.namanwtf.kaon.swipe.RankingEval.idealStroke], as the emulator test draws them)
+     * of [words], at the sample steps [steps] (all of them, or one in turn when [cycle]).
+     */
+    private fun perfectWords(set: String, lang: Lang, words: List<String>, steps: List<Double>, cycle: Boolean): List<Case> {
+        val out = ArrayList<Case>()
+        for ((i, w) in words.withIndex()) {
+            val path = WordFolding.fold(w, lang.lex::columnOf) ?: continue
+            if (path.toSet().size < 2 || path.any { lang.layout.indexOf(it) < 0 }) continue
+            for (st in if (cycle) listOf(steps[i % steps.size]) else steps) {
+                val t = io.github.namanwtf.kaon.swipe.RankingEval.idealStroke(path, lang.layout, st)
+                out += Case(set, w, null, false, null, t.xs, t.ys, t.ts)
+            }
+        }
+        return out
+    }
+
     private val token = Regex("[\\p{L}][\\p{L}'’]*[\\p{L}]|[\\p{L}]")
 
     /** Every word of [lines] that is a swipe on [lang], with the word before it, in order (as [PairsSwipeBench] reads them). */
@@ -320,9 +337,59 @@ class SwipeFailureLab {
     // ------------------------------------------------------------------ decoding
 
     /** A stroke as the engine prepares it: the emissions mapped to the lexicon, the normalised points. */
-    class Prep(val em: Emissions?, val nx: DoubleArray, val ny: DoubleArray, val m: Int, val encodeMs: Double)
+    class Prep(val em: Emissions?, val nx: DoubleArray, val ny: DoubleArray, val m: Int, val encodeMs: Double, val offset: Pair<Double, Double> = 0.0 to 0.0)
 
     private val model by lazy { OnnxEmissionModel(SwipeTestData.modelBytes) }
+
+    // ------------------------------------------------------------------ a writer's own offset (KAON_SWIPE_FAIL_SHIFT, _ADAPT)
+
+    /** KAON_SWIPE_FAIL_SHIFT=dx,dy: every stroke moved by dx key widths and dy row pitches (a writer who swipes off the keys). */
+    private val shift: Pair<Double, Double>? = System.getenv("KAON_SWIPE_FAIL_SHIFT")?.split(',')?.let { it[0].toDouble() to it[1].toDouble() }
+
+    /** KAON_SWIPE_FAIL_ADAPT=n0/decay/cap: learn each writer's offset from the words they keep and take it off their strokes. */
+    private val adapt: DoubleArray? = System.getenv("KAON_SWIPE_FAIL_ADAPT")?.split('/')?.map { it.toDouble() }?.toDoubleArray()
+    private var adaptSession: String? = null
+    private var sumX = 0.0; private var sumY = 0.0; private var sumN = 0.0
+
+    /** The offset learned so far (normalised units), shrunk toward 0 by adapt[0] pseudo-swipes and capped at adapt[2] keys. */
+    private fun learnedOffset(lang: Lang): Pair<Double, Double> {
+        val a = adapt ?: return 0.0 to 0.0
+        val (kw, rh) = KeyScale.estimate(lang.layout.padded.keys, lang.layout.padded.numLetters)
+        val ox = (sumX / (sumN + a[0])).coerceIn(-a[2], a[2]); val oy = (sumY / (sumN + a[0])).coerceIn(-a[2], a[2])
+        return ox * kw to oy * rh
+    }
+
+    /** After a swipe: the mean offset of the stroke from the kept word's keys (32 points by arc length, in key units). */
+    private fun learnOffset(c: Case, lang: Lang, p: Prep) {
+        val a = adapt ?: return
+        if (c.session != adaptSession) { adaptSession = c.session; sumX = 0.0; sumY = 0.0; sumN = 0.0 }
+        val path = WordFolding.fold(c.word, lang.lex::columnOf) ?: return
+        val cols = collapse(path).map { lang.layout.indexOf(it) }
+        if (cols.size < 2 || cols.any { it < 0 } || p.em == null) return
+        val (kw, rh) = KeyScale.estimate(lang.layout.padded.keys, lang.layout.padded.numLetters)
+        fun resample(xs: DoubleArray, ys: DoubleArray): Pair<DoubleArray, DoubleArray> {
+            val n = xs.size; var total = 0.0
+            for (i in 1 until n) total += hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1])
+            val ox = DoubleArray(32); val oy = DoubleArray(32)
+            var seg = 0; var start = 0.0
+            for (j in 0 until 32) {
+                val target = total * j / 31
+                while (seg < n - 2 && start + hypot(xs[seg + 1] - xs[seg], ys[seg + 1] - ys[seg]) < target) { start += hypot(xs[seg + 1] - xs[seg], ys[seg + 1] - ys[seg]); seg++ }
+                val len = hypot(xs[seg + 1] - xs[seg], ys[seg + 1] - ys[seg])
+                val f = if (len > 1e-12) ((target - start) / len).coerceIn(0.0, 1.0) else 0.0
+                ox[j] = xs[seg] + f * (xs[seg + 1] - xs[seg]); oy[j] = ys[seg] + f * (ys[seg + 1] - ys[seg])
+            }
+            return ox to oy
+        }
+        // the stroke as drawn (before the learned offset was taken off)
+        val (o0x, o0y) = p.offset
+        val sx = DoubleArray(p.m) { (p.nx[it] + o0x) / kw }; val sy = DoubleArray(p.m) { (p.ny[it] + o0y) / rh }
+        val wx = DoubleArray(cols.size) { lang.layout.centersX[cols[it]] / kw }; val wy = DoubleArray(cols.size) { lang.layout.centersY[cols[it]] / rh }
+        val (ax, ay) = resample(sx, sy); val (bx, by) = resample(wx, wy)
+        var dx = 0.0; var dy = 0.0
+        for (j in 0 until 32) { dx += ax[j] - bx[j]; dy += ay[j] - by[j] }
+        sumX = sumX * a[1] + dx / 32; sumY = sumY * a[1] + dy / 32; sumN = sumN * a[1] + 1
+    }
 
     private fun prepare(c: Case, lang: Lang): Prep? {
         val layout = lang.layout
@@ -330,20 +397,24 @@ class SwipeFailureLab {
         val nx = DoubleArray(n); val ny = DoubleArray(n); val nt = DoubleArray(n)
         var last = 0.0
         var length = 0.0
+        val (kw0, rh0) = if (shift != null) KeyScale.estimate(layout.padded.keys, layout.padded.numLetters) else (0.0 to 0.0)
+        val shX = if (shift != null) shift.first * kw0 else 0.0; val shY = if (shift != null) shift.second * rh0 else 0.0
+        if (adapt != null && c.session != adaptSession) { adaptSession = c.session; sumX = 0.0; sumY = 0.0; sumN = 0.0 }
+        val (offX, offY) = learnedOffset(lang)
         for (i in 0 until n) {
             if (i > 0) length += hypot((c.xs[i] - c.xs[i - 1]).toDouble(), (c.ys[i] - c.ys[i - 1]).toDouble())
-            nx[i] = ((c.xs[i] - layout.originX) / layout.width).toDouble()
-            ny[i] = ((c.ys[i] - layout.originY) / layout.height).toDouble()
+            nx[i] = ((c.xs[i] - layout.originX) / layout.width).toDouble() + shX - offX
+            ny[i] = ((c.ys[i] - layout.originY) / layout.height).toDouble() + shY - offY
             val t = (c.ts[i] - c.ts[0]).toDouble()
             last = if (t < last) last else t
             nt[i] = last
         }
-        if (n < SwipeEngine.MIN_POINTS || length < SwipeEngine.MIN_LENGTH_KEY_WIDTHS * layout.keyWidth) return Prep(null, nx, ny, n, 0.0)
+        if (n < SwipeEngine.MIN_POINTS || length < SwipeEngine.MIN_LENGTH_KEY_WIDTHS * layout.keyWidth) return Prep(null, nx, ny, n, 0.0, offX to offY)
         val t0 = now()
         val f = SwipeFeaturizer.featurize(nx, ny, nt, n)
         val em = model.emit(f, layout.padded)
         val map = IntArray(lang.lex.alphabet.size) { layout.indexOf(lang.lex.alphabet[it]) }
-        return Prep(em.remap(map), nx, ny, n, (now() - t0) / 1e6)
+        return Prep(em.remap(map), nx, ny, n, (now() - t0) / 1e6, offX to offY)
     }
 
     /**
@@ -379,6 +450,28 @@ class SwipeFailureLab {
             cands = r.rescore(cands, p.nx, p.ny, p.m, lang.layout, lang.lex, k)
             post?.let { cands = it(cands, c, lang, p) }
             return if (prior == null) cands.take(SwipeEngine.DEFAULT_TOP_K.coerceAtLeast(lab.keep)) else SwipeEngine.withPrior(cands, prior, lab.keep)
+        }
+    }
+
+    /**
+     * The pipeline of [Pipeline] with "Sharper word choice" ([io.github.namanwtf.kaon.swipe.SwipeReranker]) after the prior,
+     * as [SwipeEngine] runs it; [weights] null is the shipped weights.
+     */
+    class Reranked(name: String, private val weights: DoubleArray? = null, priorFn: ((SwipeFailureLab, Case, Lang, SwipePrior?) -> SwipePrior?)? = null) :
+        Pipeline(name, priorFn = priorFn) {
+        private val decoder = SwipeBeamDecoder(params)
+        private val rescorer = SwipeShapeRescorer(shortShape!!)
+        private val rr = io.github.namanwtf.kaon.swipe.SwipeReranker(weights ?: io.github.namanwtf.kaon.swipe.SwipeReranker.WEIGHTS)
+        override fun decode(lab: SwipeFailureLab, c: Case, lang: Lang, p: Prep, prior: SwipePrior?): List<SwipeCandidate> {
+            val em = p.em ?: return emptyList()
+            val k = SwipeEngine.PRIOR_POOL
+            val dec = decoder.decode(em, lang.lex, k, long)
+            val shaped = rescorer.rescore(dec, p.nx, p.ny, p.m, lang.layout, lang.lex, k)
+            val ctx = if (prior == null) shaped else SwipeEngine.withPrior(shaped, prior, k)
+            val nt = DoubleArray(p.m) { (c.ts[it] - c.ts[0]).toDouble() }
+            for (i in 1 until p.m) if (nt[i] < nt[i - 1]) nt[i] = nt[i - 1]
+            val s = rr.stroke(p.nx, p.ny, nt, p.m, lang.layout)
+            return rr.rerank(ctx, dec.associate { it.surface to it.score }, shaped.associate { it.surface to it.score }, s, lang.layout, lang.lex, lab.keep)
         }
     }
 
@@ -425,8 +518,15 @@ class SwipeFailureLab {
         val beamVs = System.getenv("KAON_SWIPE_FAIL_BEAM")?.split(',')?.filter { it.isNotBlank() }.orEmpty().map { b ->
             Pipeline("beam$b", params = v4.copy(beamWidth = b.toInt()))
         }
+        // KAON_SWIPE_FAIL_RR=name:w1/w2/...;name2:...: "Sharper word choice" with other weights ("shipped": the code's), each
+        // with the built-in prior and with the two words before ("+model")
+        val rrVs = System.getenv("KAON_SWIPE_FAIL_RR")?.split(';')?.filter { it.isNotBlank() }.orEmpty().flatMap { g ->
+            val name = g.substringBefore(':')
+            val w = if (name == "shipped") null else g.substringAfter(':').split('/').map { it.toDouble() }.toDoubleArray()
+            listOf(Reranked("rr-$name", w), Reranked("rr-$name+model", w) { lab, c, lang, base -> lab.twoWords(c, lang, base) })
+        }
         val only = System.getenv("KAON_SWIPE_FAIL_VARIANTS")?.split(',')
-        return all.filter { only == null || it.name == "v0.1.33" || it.name in only } + lmVs + boostVs + beamVs
+        return all.filter { only == null || it.name == "v0.1.33" || it.name in only } + lmVs + boostVs + beamVs + rrVs
     }
 
     private val priors = HashMap<String, SwipeContextPrior?>()
@@ -599,7 +699,7 @@ class SwipeFailureLab {
         val res = SetResult(set, vs.map { it.name })
         val scale = KeyScale.estimate(lang.layout.padded.keys, lang.layout.padded.numLetters)
         var checked = 0
-        val engine = SwipeEngine.withBundledModel()
+        val engine = SwipeEngine.withBundledModel().also { it.rerank = false } // the lab's v0.1.33 is checked against the engine of 0.1.37
         try {
             for (c in cases) {
                 historyBefore(c, lang)
@@ -628,8 +728,9 @@ class SwipeFailureLab {
                             res.priorTimes += (now() - t1) / 1e6
                         }
                         dump?.appendLine(listOf(set, c.word, c.before.joinToString(" "), r.toString(), words.take(5).joinToString(","), cats.joinToString(",")).joinToString("\t"))
+                        if (feat != null) featureRows(set, featIdx++, c, lang, p, cats)
                         // v0.1.33 here is the engine as released: check it now and then
-                        if (checked < 300 && p.em != null && checked++ >= 0) {
+                        if (shift == null && adapt == null && checked < 300 && p.em != null && checked++ >= 0) {
                             val direct = engine.decode(c.xs, c.ys, c.ts, c.xs.size, lang.layout, lang.lex, keep, priorOf(c, lang, SwipeContextPrior.Params.SHARPER)).map { it.surface }
                             val mine = v.decode(this, c, lang, p, priorOf(c, lang, SwipeContextPrior.Params.SHARPER)).map { it.surface }
                             check(direct == mine) { "the lab's v0.1.33 differs from the engine for ${c.word}: $direct / $mine" }
@@ -640,11 +741,49 @@ class SwipeFailureLab {
                     }
                 }
                 historyAfter(c, lang)
+                learnOffset(c, lang, p)
             }
         } finally {
             engine.close()
         }
         return res
+    }
+
+    // ------------------------------------------------------------------ features of the learned word choice (KAON_SWIPE_FAIL_FEAT)
+
+    /** KAON_SWIPE_FAIL_FEAT: the 12 candidates of every swipe with the features of [SwipeReranker], for tools/bench/swipe_rerank.py. */
+    private val feat: java.io.Writer? = System.getenv("KAON_SWIPE_FAIL_FEAT")?.let { File(it).bufferedWriter() }
+    private var featIdx = 0
+    private val featDecoder by lazy { SwipeBeamDecoder(SwipeScoringParams.tunedV4()) }
+    private val featShape by lazy { SwipeShapeRescorer(ShapeRescoring().withBetterShortWords()) }
+    private val reranker by lazy { io.github.namanwtf.kaon.swipe.SwipeReranker() }
+
+    /**
+     * One line `#` per swipe (set, index, word, language, categories) and one per candidate: whether it is the word meant, the
+     * word, its score after the shape check, the built-in prior's bonus, the model prior's bonus ("Better suggestions"; the
+     * built-in one where there is no model) and the features with the built-in prior.
+     */
+    private fun featureRows(set: String, idx: Int, c: Case, lang: Lang, p: Prep, cats: List<String>) {
+        val w = feat ?: return
+        w.write("#\t$set\t$idx\t${c.word}\t${lang.id}\t${c.session ?: ""}\t${cats.joinToString(",")}\n")
+        val em = p.em ?: return
+        val dec = featDecoder.decode(em, lang.lex, SwipeEngine.PRIOR_POOL, LongWords())
+        val shaped = featShape.rescore(dec, p.nx, p.ny, p.m, lang.layout, lang.lex, SwipeEngine.PRIOR_POOL)
+        val decScore = dec.associate { it.surface to it.score }
+        val base = priorOf(c, lang, SwipeContextPrior.Params.SHARPER)
+        val model = twoWords(c, lang, base)
+        val nt = DoubleArray(p.m) { (c.ts[it] - c.ts[0]).toDouble() }
+        for (i in 1 until p.m) if (nt[i] < nt[i - 1]) nt[i] = nt[i - 1]
+        val s = reranker.stroke(p.nx, p.ny, nt, p.m, lang.layout)
+        val f = DoubleArray(io.github.namanwtf.kaon.swipe.SwipeReranker.OWN_FEATURES)
+        for (cand in shaped) {
+            val b0 = base?.bonus(cand.surface, cand.freq)?.takeIf { it.isFinite() } ?: 0.0
+            val b1 = model?.bonus(cand.surface, cand.freq)?.takeIf { it.isFinite() } ?: 0.0
+            val d = decScore[cand.surface] ?: cand.score
+            val ok = reranker.features(cand.surface, cand.freq, d, d - cand.score, b0, s, lang.layout, lang.lex, f, 0)
+            val label = if (SwipeContextPrior.key(cand.surface) == SwipeContextPrior.key(c.word)) 1 else 0
+            w.write("$label\t${cand.surface}\t${cand.score}\t$b0\t$b1\t${if (ok) 1 else 0}\t" + f.joinToString("\t") { "%.5f".format(it) } + "\n")
+        }
     }
 
     private fun miss(res: SetResult, c: Case, words: List<String>, lang: Lang, noDecode: Boolean) {
@@ -754,6 +893,15 @@ class SwipeFailureLab {
         sets += "hi-human" to { hi to syntheticWords("hi-human", hi, top(hi, 2000), 8L, "human") }
         sets += "mixed-hi" to { hi to sentenceCases("mixed-hi", hi, lines("bench/mixed_hinglish_eval.txt"), 9L, "human") }
         sets += "mixed-es" to { en to sentenceCases("mixed-es", en, lines("bench/mixed_es_eval.txt"), 10L, "human") }
+        // perfect strokes through the key centres (what the emulator test draws): `perfect` the ranking test's words at five
+        // speeds, on the lab's keyboard and the test's 1080 x 480 one; `perfect-top` and `tune-perfect` common words in turn
+        val steps = listOf(0.04, 0.08, 0.16, 0.32, 0.64)
+        val wide by lazy { lang("en", io.github.namanwtf.kaon.swipe.RankingEval.layouts.getValue("1080x480")) }
+        sets += "perfect" to { en to perfectWords("perfect", en, io.github.namanwtf.kaon.swipe.RankingEval.allWords, steps, cycle = false) }
+        sets += "perfect-wide" to { wide to perfectWords("perfect-wide", wide, io.github.namanwtf.kaon.swipe.RankingEval.allWords, steps, cycle = false) }
+        sets += "perfect-top" to { en to perfectWords("perfect-top", en, top(en, 6000).drop(3000), steps, cycle = true) }
+        sets += "tune-perfect" to { en to perfectWords("tune-perfect", en, top(en, 3000), steps, cycle = true) }
+        sets += "tune-perfect-wide" to { wide to perfectWords("tune-perfect-wide", wide, top(wide, 3000), steps.reversed(), cycle = true) }
         sets += "futo-val" to { en to futo("futo-val", System.getenv("KAON_SWIPE_FUTO_VAL"), futoMax) }
         sets += "futo-test" to { en to futo("futo-test", System.getenv("KAON_SWIPE_FUTO_TEST"), futoMax) }
         // the held-out Common Voice sentences of the languages with a "Better suggestions" download, human-like strokes, on the
@@ -763,6 +911,27 @@ class SwipeFailureLab {
             for ((prefix, file) in listOf("tune" to "bench/tune_cv_$id.txt", "cv" to "bench/cv_$id.txt")) {
                 sets += "$prefix-$id" to { l to sentenceCases("$prefix-$id", l, lines(file).take(1500), 11L + id.hashCode() + prefix.hashCode(), "human") }
             }
+        }
+        // KAON_SWIPE_FAIL_ALLLANGS: the same for every other language with a letter layout and Common Voice sentences
+        if (System.getenv("KAON_SWIPE_FAIL_ALLLANGS") != null) {
+            val done = setOf("en", "de", "fr", "es", "it", "pt")
+            val byLang = LinkedHashMap<String, String>()
+            for (name in BenchLayouts.letterLayouts()) {
+                if ("translit" in name) continue
+                val id = BenchLayouts.languageOf(name)
+                if (id in done || id in byLang) continue
+                if (!File(dictDir, "$id.kdic").isFile || !File(corpusDir, "bench/cv_$id.txt").isFile) continue
+                byLang[id] = name
+            }
+            for ((id, layoutName) in byLang) {
+                val l by lazy { lang(id, BenchLayouts.load(layoutName)!!) }
+                for ((prefix, file) in listOf("tune" to "bench/tune_cv_$id.txt", "cv" to "bench/cv_$id.txt")) {
+                    if (!File(corpusDir, file).isFile) continue
+                    sets += "$prefix-$id" to { l to sentenceCases("$prefix-$id", l, lines(file).take(600), 11L + id.hashCode() + prefix.hashCode(), "human") }
+                }
+            }
+            sets += "tune-hi-human" to { hi to syntheticWords("tune-hi-human", hi, top(hi, 4000).drop(2000), 12L, "human") }
+            sets += "tune-mixed-hi" to { hi to sentenceCases("tune-mixed-hi", hi, lines("bench/mixed_hinglish_tune.txt"), 13L, "human") }
         }
         // only the sentences the next-word models never counted (see heldOutOfModels)
         sets += "futo-val-held" to { en to futo("futo-val-held", System.getenv("KAON_SWIPE_FUTO_VAL"), futoMax, heldOut = true) }
@@ -786,5 +955,6 @@ class SwipeFailureLab {
         }
         System.getenv("KAON_SWIPE_FAIL_OUT")?.let { File(it).writeText(report.toString()) }
         System.getenv("KAON_SWIPE_FAIL_DUMP")?.let { File(it).writeText(dump.toString()) }
+        feat?.close()
     }
 }

@@ -83,6 +83,10 @@
     <string name="ui_swipe_short_words_summary">A short swipe of two to four letters is matched more loosely by its shape, as fingers overshoot and round off short words, so is, on and of are read right more often. Off, swipes are matched as in Kaon 0.1.26.</string>
     <string name="ui_swipe_long_words">Better long words</string>
     <string name="ui_swipe_long_words_summary">For a long word of seven keys or more, what the swipe model reads from your finger counts more against how common a word is, so complaints is no longer read as complaint. Off, swipes are matched as in Kaon 0.1.27.</string>
+    <string name="ui_swipe_word_choice">Sharper word choice</string>
+    <string name="ui_swipe_word_choice_summary">The best words for a swipe are weighed once more, by where your stroke starts and ends, how long it is and how common each word is, so four is less often read as for, and county as country. Off, swipes are matched as in Kaon 0.1.37.</string>
+    <string name="ui_swipe_learn_offset">Learn where you swipe</string>
+    <string name="ui_swipe_learn_offset_summary">If your swipes land a little off the keys, say always a bit low, Kaon learns that from the words you keep and reads your strokes as you mean them. Kept encrypted on this phone with how you type, never learned in private fields. Off, nothing is learned and swipes are matched as in Kaon 0.1.37.</string>
     <string name="ui_swipe_record">Record my swipes to improve swipe typing</string>
     <string name="ui_swipe_record_summary">Keeps the shape of each swipe and the word you finally kept, so you can share them to help tune swipe typing. Stays on this phone: nothing is sent anywhere unless you tap Share. Never in password, incognito or private fields, nor in fields marked as email, phone, address or name fields. Keeps about the last 2000 swipes.</string>
     <string name="ui_swipe_record_count_none">No swipes recorded</string>

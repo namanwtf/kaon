@@ -97,6 +97,42 @@ class TouchKeys(
     private var stagedProfile: String? = null
     private var stagedClears = 0L
 
+    /**
+     * "Learn where you swipe": the swipes' offset is learned ([learnSwipe]) and handed to swipe typing ([swipeOffset]). Off:
+     * nothing is learned or read for swipes (what was learned stays, and goes with "Reset" like the taps).
+     */
+    var swipeLearning: Boolean = false
+
+    /** Swipes in this field may be learned from (not a password, incognito or no-learning field). Set with the field. */
+    var swipeRecording: Boolean = false
+
+    /**
+     * How far this user's swipes on the keyboard in use lie from the keys, as a whole (`[key widths, row pitches]`, see
+     * [TouchModel.Profile.swipeOffset]), or null when [swipeLearning] is off, the model is not read yet, this is not a letters
+     * page or nothing was learned. Main thread; marks the profile used, as a touch-down does.
+     */
+    fun swipeOffset(): FloatArray? {
+        if (!swipeLearning || !ready()) return null
+        val name = profileName ?: return null
+        val p = model.find(name) ?: return null
+        val dx = p.swipeOffset(true)
+        val dy = p.swipeOffset(false)
+        return if (dx == 0f && dy == 0f) null else floatArrayOf(dx, dy)
+    }
+
+    /**
+     * A swipe on the layout [layoutId] was kept as the word drawn, its stroke [dx] key widths and [dy] row pitches off that
+     * word's keys: learned into the keyboard in use, if it is still that layout, [swipeLearning] is on and the field learns
+     * ([swipeRecording]).
+     */
+    fun learnSwipe(layoutId: String, dx: Float, dy: Float) {
+        if (!swipeLearning || !swipeRecording || !ready()) return
+        val name = profileName ?: return
+        if (!name.startsWith("$layoutId|")) return
+        model.learnSwipe(model.profile(name), dx, dy)
+        onLearned()
+    }
+
     /** The name of the profile in use ("en_qwerty|full.1a2b3c4d|w416"), or null on a page that is not a letters page; for tests. */
     val currentProfile: String? get() = profileName
 

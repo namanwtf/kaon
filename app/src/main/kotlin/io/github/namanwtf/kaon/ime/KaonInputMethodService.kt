@@ -48,6 +48,7 @@ import io.github.namanwtf.kaon.gesture.KeyboardGestureInterpreter
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.SwipeContextSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeRecordStore
+import io.github.namanwtf.kaon.ime.swipe.SwipeOutcomesPair
 import io.github.namanwtf.kaon.ime.swipe.SwipeRecorder
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
 import io.github.namanwtf.kaon.BuildConfig
@@ -105,6 +106,7 @@ import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.swipe.SwipeContextPrior
+import io.github.namanwtf.kaon.swipe.SwipeHandOffset
 import io.github.namanwtf.kaon.vault.Vault
 import io.github.namanwtf.kaon.directboot.AppStorage
 import io.github.namanwtf.kaon.directboot.BeforeUnlock
@@ -146,6 +148,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /** "Record my swipes to improve swipe typing"; null before the first unlock. */
     private var swipeRecorder: SwipeRecorder? = null
+
+    /** "Learn where you swipe": pairs each swipe with the word kept, for [TouchKeys.learnSwipe]; null before the first unlock. */
+    private var swipeOffsets: SwipeRecorder? = null
     private var gestures: KeyboardGestureInterpreter? = null
     private lateinit var voice: VoiceClient
     private lateinit var dictation: DictationController
@@ -396,13 +401,30 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             ) { r -> store.add(r) }.also { it.enabled = recordingOn(store) }
         }
         swipeRecorder = recorder
-        logic.swipeOutcomes = recorder
-        swipe.strokeOutput = recorder?.let { r ->
-            SwipeTypingController.StrokeOutput { stroke, layout, lang, words ->
-                // nothing at all while the setting is off (not even the language looked up)
+        // "Learn where you swipe": the same pairing of each stroke with the word finally kept, handed to the learned taps' model
+        // (never before the first unlock, never in a field that does not learn; nothing held while the setting is off)
+        val offsets = if (locked) {
+            null
+        } else {
+            SwipeRecorder(
+                recordableNow = {
+                    val overLock = recorderKeyguard != null && (recorderKeyguard.isKeyguardLocked || recorderKeyguard.isDeviceLocked)
+                    !overLock && logic.swipeRecordable
+                },
+                needsPlaces = false,
+            ) { r ->
+                SwipeHandOffset.measure(r.xs, r.ys, r.xs.size, r.layout(), r.word)?.let { touch.learnSwipe(r.layoutId, it[0], it[1]) }
+            }.also { it.enabled = prefs.swipeLearnOffset }
+        }
+        swipeOffsets = offsets
+        logic.swipeOutcomes = SwipeOutcomesPair.of(recorder, offsets)
+        swipe.strokeOutput = if (recorder == null && offsets == null) null else SwipeTypingController.StrokeOutput { stroke, layout, lang, words ->
+            // nothing at all while both settings are off (not even the language looked up)
+            for (r in listOfNotNull(recorder, offsets)) {
                 if (r.enabled) r.onStroke(stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lang, KdicDictionaries.languageOf(lang), words)
             }
         }
+        swipe.offsetSource = if (locked) null else ({ touch.swipeOffset() })
         swipe.preview = { keyboardView?.showSwipePreview(it) }
         val swipeContext = SwipeContextSource(
             KaonPrediction.dictionaries(this), if (locked) null else KaonPrediction.learnedData(this), nextWordData = { prefs.nextWordLanguageData },
@@ -1341,6 +1363,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // "Learn how you type": taps are kept only where words are learned, never in a password field
         touch.enabled = prefs.learnTouch
         touch.recording = prefs.learnTouch && profile.composing && !profile.isPassword && !profile.noSuggestions && !logic.incognito
+        // "Learn where you swipe": learned only where words are learned, like the taps (its own switch)
+        touch.swipeLearning = prefs.swipeLearnOffset
+        touch.swipeRecording = prefs.swipeLearnOffset && profile.composing && !profile.isPassword && !profile.noSuggestions && !logic.incognito
         provider.onLearnNames(prefs.learnNames)
         provider.onLearnTouch(prefs.learnTouch)
         provider.onNextWordData(prefs.nextWordLanguageData)
@@ -1574,6 +1599,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.classicMatching = !prefs.swipeSharper
         swipe.shortWords = prefs.swipeShortWords
         swipe.longWords = prefs.swipeLongWords
+        swipe.rerank = prefs.swipeWordChoice
+        swipeOffsets?.enabled = prefs.swipeLearnOffset
         // the setting alone (a panel over the letters keeps what is held), if it was turned on in this install
         swipeRecorder?.let { it.enabled = recordingOn(SwipeRecordStore.get(this)) }
         logic.keepSwipeContext = swipe.allowed && swipe.contextAllowed // with swipe typing off, no work per key for it

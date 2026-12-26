@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.ime.KdicDictionaries
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
 import io.github.namanwtf.kaon.swipe.SwipeEngine
+import io.github.namanwtf.kaon.swipe.SwipeHandOffset
 import io.github.namanwtf.kaon.swipe.SwipeLayout
 import io.github.namanwtf.kaon.swipe.SwipeLexicon
 import io.github.namanwtf.kaon.swipe.SwipeLexiconBuilder
@@ -113,6 +114,21 @@ class SwipeTypingController(
      */
     @Volatile
     var longWords = true
+
+    /**
+     * "Sharper word choice" is on ([SwipeEngine.rerank]); off, strokes are decoded as in 0.1.37. Set by the service; read on the
+     * worker for each decode.
+     */
+    @Volatile
+    var rerank = true
+
+    /**
+     * "Learn where you swipe": how far this user's strokes lie from the keys (`[key widths, row pitches]`,
+     * [io.github.namanwtf.kaon.swipe.SwipeHandOffset]), asked on the main thread when a stroke is decoded; the stroke is moved
+     * back by it before decoding (a copy: the stroke handed to [strokeOutput] stays as drawn). Null, or a null answer, decodes
+     * the stroke as drawn, as in 0.1.37.
+     */
+    var offsetSource: (() -> FloatArray?)? = null
 
     /**
      * "Pick swiped words by the sentence" is on and the field may use what was learned (not incognito, not a field that asks
@@ -242,6 +258,7 @@ class SwipeTypingController(
         // which is further on a wide keyboard): the touch is typing, the view types the key under the finger
         if (SwipeEngine.isTap(stroke.xs, stroke.ys, stroke.size, l)) return false
         val prior = if (asked) known else askPrior()
+        val offset = askOffset()
         val lang = languageId
         val gen = generation
         val allCaps = capsLock && shifted
@@ -251,7 +268,7 @@ class SwipeTypingController(
         val ok = submit { w ->
             var result: List<String> = emptyList()
             try {
-                result = decodeJob(w, stroke, l, lang, shifted, allCaps, prior)
+                result = decodeJob(w, stroke, l, lang, shifted, allCaps, prior, offset = offset)
             } finally {
                 val words = result
                 if (track || words.isNotEmpty()) deliver(Runnable {
@@ -270,6 +287,13 @@ class SwipeTypingController(
     override fun onStrokeCancel() {
         endStroke()
         buffer.clear()
+    }
+
+    /** What "Learn where you swipe" knows of this user's strokes, or null (main thread). */
+    private fun askOffset(): FloatArray? = try {
+        offsetSource?.invoke()
+    } catch (_: RuntimeException) {
+        null // a help, never a reason to lose the swipe
     }
 
     /** The prior of the stroke in progress, asked for once (main thread). */
@@ -316,6 +340,7 @@ class SwipeTypingController(
         if (!isEnabled()) return
         val stroke = buffer.snapshot()
         val prior = priorOfStroke()
+        val offset = askOffset()
         val lang = languageId
         val id = strokeId
         val shifted = strokeShifted
@@ -326,7 +351,7 @@ class SwipeTypingController(
             try {
                 // the finger lifted before this preview started: its word would be thrown away, and the stroke's own decode
                 // must not wait for it
-                if (id == liveStroke) word = decodeJob(w, stroke, l, lang, shifted, allCaps, prior, top = 1).firstOrNull()
+                if (id == liveStroke) word = decodeJob(w, stroke, l, lang, shifted, allCaps, prior, top = 1, offset = offset).firstOrNull()
             } finally {
                 val found = word
                 deliver(Runnable {
@@ -471,6 +496,7 @@ class SwipeTypingController(
         eng.classic = classicMatching
         eng.shortWords = shortWords
         eng.longWords = longWords
+        eng.rerank = rerank
         val first = eng.usesNeuralModel && !guard.proven
         if (first) guard.beginFirstUse()
         try {
@@ -482,11 +508,12 @@ class SwipeTypingController(
 
     private fun decodeJob(
         w: Worker, stroke: Stroke, layout: SwipeLayout, lang: String, shifted: Boolean, allCaps: Boolean = false,
-        prior: SwipePrior? = null, top: Int = topWords,
+        prior: SwipePrior? = null, top: Int = topWords, offset: FloatArray? = null,
     ): List<String> {
         val eng = engineOf(w)
         val lex = lexiconFor(w, layout, lang)
-        val candidates = decodeGuarded(eng, stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lex, prior = prior)
+        val (xs, ys) = if (offset == null) stroke.xs to stroke.ys else SwipeHandOffset.shifted(stroke.xs, stroke.ys, stroke.size, layout, offset[0], offset[1])
+        val candidates = decodeGuarded(eng, xs, ys, stroke.ts, stroke.size, layout, lex, prior = prior)
         // a word removed since the lexicon was built is never offered, also before the new one is ready
         val offered = if (candidates.all { words.offers(lang, it.surface) }) candidates else candidates.filter { words.offers(lang, it.surface) }
         return SwipeResults.format(offered, shifted, top, CaseText.localeOf(KdicDictionaries.languageOf(lang)), allCaps)

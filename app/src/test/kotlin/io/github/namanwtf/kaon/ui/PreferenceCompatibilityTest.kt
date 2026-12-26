@@ -1516,4 +1516,53 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("writing_help_button", false))
         file.edit().clear().commit()
     }
+
+    /** The keys new after 0.1.37 for the swipes' word choice and where the user's swipes lie (never changed later). */
+    private val swipe0137: Map<String, Any> = linkedMapOf(
+        "swipe_word_choice" to true,
+        "swipe_learn_offset" to true,
+    )
+
+    @Test
+    fun theSwipeWordChoiceAndOffsetKeysAreRegisteredOnByDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132, pairsDeFr0133, swipe0133, packs0133, clipboard0133, strong0133,
+            swipe0136, voiceLive0136, writing0136)
+        for (key in swipe0137.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("swipe_word_choice", KaonPrefs.Keys.SWIPE_WORD_CHOICE)
+        assertEquals("swipe_learn_offset", KaonPrefs.Keys.SWIPE_LEARN_OFFSET)
+        assertEquals(swipe0137["swipe_word_choice"], KaonPrefs.Defaults.SWIPE_WORD_CHOICE)
+        assertEquals(swipe0137["swipe_learn_offset"], KaonPrefs.Defaults.SWIPE_LEARN_OFFSET)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.swipeWordChoice)
+        assertEquals(true, p.swipeLearnOffset)
+        // the swipe switches next to them keep their keys and defaults (swipe typing itself stays off by default), and so does
+        // "Learn how you type", whose file the swipes' offset is kept in
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
+        assertEquals(true, p.swipeLongWords)
+        assertEquals(false, p.swipeRecord)
+        assertEquals(KaonPrefs.Defaults.LEARN_TOUCH, p.learnTouch)
+        // an update finds nothing to bring up to date for them
+        p.migrate()
+        assertTrue(swipe0137.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putBoolean("swipe_word_choice", false).putBoolean("swipe_learn_offset", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.swipeWordChoice, "the user's own choice is kept")
+        assertEquals(false, q.swipeLearnOffset, "the user's own choice is kept")
+        q.swipeWordChoice = true
+        assertEquals(true, file.getBoolean("swipe_word_choice", false))
+        q.swipeLearnOffset = true
+        assertEquals(true, file.getBoolean("swipe_learn_offset", false))
+        file.edit().clear().commit()
+    }
 }
