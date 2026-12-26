@@ -124,6 +124,33 @@ class MixedLanguagesTest {
     }
 
     @Test
+    fun aSpanishWordInAnEnglishSentenceIsOfferedWithItsAccents() {
+        provider.onEnabledLanguages(listOf("en_qwerty", "es_qwerty"))
+        // "see you mañana" typed on English QWERTY, which has no ñ: the Spanish spelling is on the bar
+        val bar = texts(provider.suggest(request("manana", listOf("see", "you"))))
+        assertTrue("mañana" in bar, bar.toString())
+        // Spanish next words after Spanish words, on the English layout
+        val next = texts(provider.suggest(request("", listOf("nos", "vemos"))))
+        assertTrue(next.any { it in setOf("que", "en", "una", "mañana", "el", "la") }, next.toString())
+        // with the setting off: the English layout's words only, as before
+        assertFalse("mañana" in texts(provider.suggest(request("manana", listOf("see", "you"), mix = false))))
+        // and a word of the other language is not "corrected" into English: "demain" is French, not a slip of "domain"
+        provider.onEnabledLanguages(listOf("en_qwerty", "fr_azerty"))
+        assertTrue(provider.suggest(request("demain", listOf("à"))).none { it.autoCorrect })
+    }
+
+    @Test
+    fun theSwitchIsShownOnlyWhereItChangesSomething() {
+        val shows = { enabled: List<String> -> io.github.namanwtf.kaon.ui.screens.showsMixSwitch(enabled) }
+        assertFalse(shows(listOf("en_qwerty")), "one language")
+        assertFalse(shows(listOf("en_qwerty", "en_dvorak")), "two layouts of one language")
+        assertFalse(shows(listOf("en_qwerty", "ru_jcuken")), "different letters")
+        assertTrue(shows(listOf("en_qwerty", "es_qwerty")))
+        assertTrue(shows(listOf("ru_jcuken", "en_qwerty", "uk_jcuken")), "Russian and Ukrainian")
+        assertTrue(shows(listOf("de_qwertz", "en_dvorak")), "the layout family does not matter")
+    }
+
+    @Test
     fun mixingHoldsNoMoreDictionariesThanBefore() {
         provider.onEnabledLanguages(listOf("en_qwerty", "hi_latn_qwerty", "es_qwerty", "fr_azerty", "de_qwertz", "it_qwerty"))
         provider.suggest(request("teh"))

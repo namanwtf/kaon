@@ -53,12 +53,14 @@ fun uiPrefKeys(): Set<String> =
 
 /**
  * Rows a layout reveals rather than a switch: the switches of "Hindi (Latin → देवनागरी)" are on the Languages screen only while
- * that layout is in use, so the check adds it to the layouts in use first.
+ * that layout is in use, so the check adds it to the layouts in use first (and likewise for Telex and the language mix).
  */
 val SHOWN_WITH_LAYOUT: Map<String, KaonPrefs.() -> Unit> = listOf(KaonPrefs.Keys.TRANSLIT_SPACE, KaonPrefs.Keys.TRANSLIT_SWIPE)
     .associateWith<String, KaonPrefs.() -> Unit> { { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.Transliteration.LAYOUT_ID } } +
     // the Telex switch, while the Vietnamese layout is in use
-    (KaonPrefs.Keys.VIETNAMESE_TELEX to { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.VietnameseTelex.LAYOUT })
+    (KaonPrefs.Keys.VIETNAMESE_TELEX to { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.VietnameseTelex.LAYOUT }) +
+    // "Type in several languages at once", while a second language of the same letters is in use
+    (KaonPrefs.Keys.MIX_LANGUAGES to { enabledLayouts = enabledLayouts + "es_qwerty" })
 
 val PREF_CONTROLS: List<PrefControl> = SettingsRegistry.entries.mapNotNull { e ->
     val key = e.prefKey ?: return@mapNotNull null

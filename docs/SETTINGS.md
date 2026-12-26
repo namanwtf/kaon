@@ -159,6 +159,12 @@ the contraction back (after a swiped word after, it takes that swipe back too); 
 end that chance (docs/GESTURES.md). A word the user swapped on the strip or typed is never changed; what the swipe taught is taken back as
 for a swap on the strip, and learned again if backspace restores it. Off, typed and swiped words, the bar and what is learned are exactly as in 0.1.33 (`WordAfterOffGoldenTest`,
 against outputs recorded from the code of v0.1.33).
+The Languages screen's language-mix group, under the list of layouts in use, starts with *Type in several languages at once*
+(`languages.mix_languages`, `mix_languages`, on; docs/MULTILANGUAGE.md): suggestions and auto-correct in up to three of the
+languages in use at once. After 0.1.36 the row is shown only while two languages written with the same letters are in use
+(`showsMixSwitch`: English with Spanish, Russian with Ukrainian; not English alone, two English layouts, or English with
+Russian), the only case in which it changes anything; search finds it either way, and a choice made stays while it is hidden.
+Off types one language at a time, as before it; with one language it is exact either way (`OneLanguageMixExactTest`).
 The Languages screen has, after the language-mix group, a group *Latin letters → Indian scripts* (until 0.1.30 named
 *Hindi (Latin → देवनागरी)*) with two switches that act only on the layouts that type Latin letters and write an Indian script
 (Hindi's and, after 0.1.30, Bengali's, Marathi's, Tamil's, Telugu's, Gujarati's and Kannada's; after 0.1.33 Malayalam's and

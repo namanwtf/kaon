@@ -690,35 +690,42 @@ two languages, typed with both switched on, off (as before) and on. Same `Typist
 choose `MixConfig`; the evaluation sets below never were. English alone (the held-out Kaon text) is typed with a second
 language switched on, to show what the mix costs a person who writes one language.
 
-| text | words | mix | next word top 3 | completion after 2 letters, top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | suggest p95 | whole key p95 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Hinglish + English, on English (QWERTY) | 1429 | off (as before) | 12.7 % | 26.2 % | 21.5 % | 4.34 % | 5.46 % | 46.5 % | 3.97 % | 20.08 % | 3.17 % | 6.65 % | 910 µs | 751 µs |
-| Hinglish + English, on English (QWERTY) | 1429 | on | 19.2 % | 47.9 % | 33.3 % | 0.00 % | 1.05 % | 65.1 % | 0.00 % | 12.11 % | 0.00 % | 2.38 % | 1860 µs | 1339 µs |
-| Hinglish + English, on Hinglish | 1429 | off (as before) | 15.0 % | 45.0 % | 29.3 % | 0.00 % | 1.33 % | 56.8 % | 0.00 % | 13.93 % | 0.00 % | 3.50 % | 924 µs | 735 µs |
-| Hinglish + English, on Hinglish | 1429 | on | 16.6 % | 49.3 % | 32.8 % | 0.00 % | 1.19 % | 61.4 % | 0.00 % | 12.04 % | 0.00 % | 3.64 % | 1802 µs | 1357 µs |
-| Spanish + English, on English (QWERTY) | 805 | off (as before) | 23.0 % | 37.5 % | 27.7 % | 1.49 % | 2.73 % | 45.5 % | 1.28 % | 18.26 % | 1.07 % | 6.71 % | 974 µs | 845 µs |
-| Spanish + English, on English (QWERTY) | 805 | on | 22.7 % | 42.0 % | 33.8 % | 0.00 % | 1.37 % | 50.0 % | 0.00 % | 13.04 % | 0.00 % | 4.47 % | 1991 µs | 1735 µs |
-| Spanish + English, on Spanish | 805 | off (as before) | 1.4 % | 24.7 % | 17.9 % | 0.12 % | 1.61 % | 45.5 % | 0.13 % | 15.78 % | 0.17 % | 4.22 % | 1038 µs | 898 µs |
-| Spanish + English, on Spanish | 805 | on | 22.7 % | 43.5 % | 33.8 % | 0.00 % | 1.12 % | 59.1 % | 0.00 % | 10.06 % | 0.00 % | 3.60 % | 1994 µs | 1680 µs |
-| French + English, on English (QWERTY) | 764 | off (as before) | 20.5 % | 37.0 % | 26.0 % | 1.70 % | 1.96 % | 52.9 % | 0.94 % | 18.46 % | 0.55 % | 5.37 % | 959 µs | 804 µs |
-| French + English, on English (QWERTY) | 764 | on | 21.3 % | 43.5 % | 33.5 % | 0.00 % | 0.79 % | 64.7 % | 0.00 % | 14.27 % | 0.00 % | 3.40 % | 1946 µs | 1716 µs |
-| French + English, on French | 764 | off (as before) | 2.4 % | 29.5 % | 19.7 % | 0.00 % | 1.83 % | 36.4 % | 0.00 % | 16.49 % | 0.00 % | 5.63 % | 1014 µs | 916 µs |
-| French + English, on French | 764 | on | 21.3 % | 43.6 % | 33.7 % | 0.00 % | 1.18 % | 59.1 % | 0.00 % | 11.91 % | 0.00 % | 4.45 % | 1878 µs | 1590 µs |
-| English (Kaon text), Hinglish also on | 2333 | off (as before) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.34 % | 0.00 % | 1.11 % | 902 µs | 808 µs |
-| English (Kaon text), Hinglish also on | 2333 | on | 27.1 % | 54.9 % | 40.0 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.43 % | 0.00 % | 1.29 % | 1788 µs | 1563 µs |
-| English (Kaon text), French also on | 2333 | off (as before) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.20 % | 0.00 % | 1.67 % | 934 µs | 839 µs |
-| English (Kaon text), French also on | 2333 | on | 27.1 % | 54.8 % | 39.8 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.67 % | 0.00 % | 1.67 % | 1854 µs | 1623 µs |
-| English (Kaon text), Spanish also on | 2333 | off (as before) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.51 % | 82.6 % | 0.00 % | 7.46 % | 0.00 % | 2.10 % | 879 µs | 767 µs |
-| English (Kaon text), Spanish also on | 2333 | on | 27.1 % | 54.6 % | 39.8 % | 0.00 % | 0.51 % | 82.6 % | 0.00 % | 7.54 % | 0.00 % | 2.19 % | 1750 µs | 1538 µs |
-| English (Kaon text), German also on | 2333 | off (as before) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.81 % | 75.3 % | 0.00 % | 8.14 % | 0.00 % | 1.71 % | 872 µs | 763 µs |
-| English (Kaon text), German also on | 2333 | on (not typed yet: not mixed) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.81 % | 75.3 % | 0.00 % | 8.14 % | 0.00 % | 1.71 % | 881 µs | 792 µs |
-| English (Kaon text), German also on | 2333 | on, once typed | 27.1 % | 54.4 % | 39.9 % | 0.00 % | 0.81 % | 75.3 % | 0.00 % | 8.40 % | 0.00 % | 1.84 % | 1717 µs | 1511 µs |
-| English (Kaon text), Italian also on | 2333 | off (as before) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.39 % | 87.3 % | 0.00 % | 6.90 % | 0.00 % | 1.67 % | 867 µs | 763 µs |
-| English (Kaon text), Italian also on | 2333 | on | 27.1 % | 54.6 % | 39.7 % | 0.00 % | 0.39 % | 87.3 % | 0.00 % | 7.07 % | 0.06 % | 1.67 % | 1620 µs | 1431 µs |
+| text | words | mix | next word top 1 | next word top 3 | completion after 2 letters, top 1 | top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | suggest p95 | whole key p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hinglish + English, on English (QWERTY) | 1429 | off (as before) | 7.1 % | 12.7 % | 21.2 % | 26.2 % | 21.5 % | 4.34 % | 5.46 % | 46.5 % | 3.97 % | 20.08 % | 3.17 % | 6.58 % | 785 µs | 634 µs |
+| Hinglish + English, on English (QWERTY) | 1429 | on | 11.2 % | 19.9 % | 38.4 % | 48.3 % | 33.7 % | 0.00 % | 1.05 % | 65.1 % | 0.00 % | 11.97 % | 0.00 % | 2.31 % | 1525 µs | 1026 µs |
+| Hinglish + English, on Hinglish | 1429 | off (as before) | 8.3 % | 15.5 % | 32.4 % | 45.5 % | 29.7 % | 0.00 % | 1.33 % | 56.8 % | 0.00 % | 13.79 % | 0.00 % | 3.43 % | 742 µs | 607 µs |
+| Hinglish + English, on Hinglish | 1429 | on | 9.5 % | 17.3 % | 39.5 % | 49.6 % | 33.2 % | 0.00 % | 1.19 % | 61.4 % | 0.00 % | 11.97 % | 0.00 % | 3.57 % | 1416 µs | 1030 µs |
+| Spanish + English, on English (QWERTY) | 805 | off (as before) | 11.4 % | 23.0 % | 31.2 % | 37.5 % | 27.7 % | 1.49 % | 2.73 % | 45.5 % | 1.28 % | 18.14 % | 1.07 % | 6.71 % | 862 µs | 613 µs |
+| Spanish + English, on English (QWERTY) | 805 | on | 12.8 % | 24.5 % | 34.8 % | 42.0 % | 34.3 % | 0.00 % | 1.37 % | 50.0 % | 0.00 % | 12.92 % | 0.00 % | 4.47 % | 1765 µs | 1434 µs |
+| Spanish + English, on Spanish | 805 | off (as before) | 2.0 % | 4.0 % | 18.1 % | 24.7 % | 18.6 % | 0.12 % | 1.61 % | 45.5 % | 0.13 % | 15.78 % | 0.17 % | 3.98 % | 770 µs | 847 µs |
+| Spanish + English, on Spanish | 805 | on | 12.8 % | 24.6 % | 34.5 % | 43.5 % | 34.4 % | 0.00 % | 1.12 % | 59.1 % | 0.00 % | 10.06 % | 0.00 % | 3.23 % | 1585 µs | 1569 µs |
+| French + English, on English (QWERTY) | 764 | off (as before) | 9.7 % | 20.5 % | 30.4 % | 37.0 % | 26.0 % | 1.70 % | 1.96 % | 52.9 % | 0.94 % | 18.32 % | 0.55 % | 5.37 % | 820 µs | 955 µs |
+| French + English, on English (QWERTY) | 764 | on | 11.6 % | 24.6 % | 35.0 % | 44.2 % | 34.8 % | 0.00 % | 0.79 % | 64.7 % | 0.00 % | 13.87 % | 0.00 % | 3.40 % | 1698 µs | 1374 µs |
+| French + English, on French | 764 | off (as before) | 2.5 % | 5.5 % | 22.5 % | 30.0 % | 21.1 % | 0.00 % | 1.83 % | 36.4 % | 0.00 % | 16.23 % | 0.00 % | 5.63 % | 1052 µs | 889 µs |
+| French + English, on French | 764 | on | 8.9 % | 24.5 % | 34.3 % | 44.2 % | 35.0 % | 0.00 % | 1.18 % | 59.1 % | 0.00 % | 11.65 % | 0.00 % | 4.45 % | 1640 µs | 1408 µs |
+| German + English, on English (QWERTY) | 780 | off (as before) | 11.5 % | 21.9 % | 33.4 % | 39.6 % | 27.3 % | 1.92 % | 3.85 % | 28.6 % | 1.98 % | 19.10 % | 1.96 % | 6.67 % | 1131 µs | 927 µs |
+| German + English, on English (QWERTY) | 780 | on (not typed yet: not mixed) | 11.5 % | 21.9 % | 33.4 % | 39.6 % | 27.3 % | 1.92 % | 3.85 % | 28.6 % | 1.98 % | 19.10 % | 1.96 % | 6.67 % | 929 µs | 1116 µs |
+| German + English, on English (QWERTY) | 780 | on, once typed | 12.8 % | 24.6 % | 40.1 % | 48.1 % | 36.0 % | 0.00 % | 1.79 % | 33.3 % | 0.00 % | 14.36 % | 0.00 % | 4.36 % | 2055 µs | 1761 µs |
+| German + English, on German | 780 | off (as before) | 2.1 % | 4.2 % | 23.0 % | 30.5 % | 21.9 % | 0.26 % | 3.85 % | 39.1 % | 0.27 % | 24.23 % | 0.00 % | 5.90 % | 1109 µs | 729 µs |
+| German + English, on German | 780 | on | 12.4 % | 24.6 % | 38.6 % | 48.1 % | 35.6 % | 0.00 % | 2.82 % | 52.2 % | 0.00 % | 18.21 % | 0.00 % | 4.49 % | 1865 µs | 1588 µs |
+| Spanish + English, on English (QWERTY), French also on | 805 | off (as before) | 11.4 % | 23.0 % | 31.2 % | 37.5 % | 27.7 % | 1.49 % | 2.86 % | 39.1 % | 1.15 % | 17.64 % | 1.04 % | 4.84 % | 909 µs | 959 µs |
+| Spanish + English, on English (QWERTY), French also on | 805 | on | 12.8 % | 24.5 % | 33.3 % | 40.4 % | 33.7 % | 0.12 % | 1.24 % | 60.9 % | 0.13 % | 13.66 % | 0.17 % | 2.61 % | 2993 µs | 2112 µs |
+| English (Kaon text), Hinglish also on | 2333 | off (as before) | 14.3 % | 27.1 % | 44.1 % | 55.2 % | 40.2 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.30 % | 0.00 % | 1.11 % | 817 µs | 730 µs |
+| English (Kaon text), Hinglish also on | 2333 | on | 14.4 % | 27.3 % | 43.9 % | 54.9 % | 40.0 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.34 % | 0.00 % | 1.24 % | 1422 µs | 1331 µs |
+| English (Kaon text), French also on | 2333 | off (as before) | 14.3 % | 27.1 % | 44.1 % | 55.2 % | 40.2 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.12 % | 0.00 % | 1.67 % | 764 µs | 588 µs |
+| English (Kaon text), French also on | 2333 | on | 14.3 % | 27.1 % | 43.7 % | 54.8 % | 39.8 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.59 % | 0.00 % | 1.67 % | 1631 µs | 1537 µs |
+| English (Kaon text), Spanish also on | 2333 | off (as before) | 14.3 % | 27.1 % | 44.1 % | 55.2 % | 40.2 % | 0.00 % | 0.51 % | 82.6 % | 0.00 % | 7.46 % | 0.00 % | 2.10 % | 743 µs | 648 µs |
+| English (Kaon text), Spanish also on | 2333 | on | 14.3 % | 27.1 % | 43.7 % | 54.6 % | 39.8 % | 0.00 % | 0.51 % | 82.6 % | 0.00 % | 7.54 % | 0.00 % | 2.19 % | 1752 µs | 1487 µs |
+| English (Kaon text), German also on | 2333 | off (as before) | 14.3 % | 27.1 % | 44.1 % | 55.2 % | 40.2 % | 0.00 % | 0.77 % | 76.6 % | 0.00 % | 8.06 % | 0.00 % | 1.71 % | 790 µs | 713 µs |
+| English (Kaon text), German also on | 2333 | on (not typed yet: not mixed) | 14.3 % | 27.1 % | 44.1 % | 55.2 % | 40.2 % | 0.00 % | 0.77 % | 76.6 % | 0.00 % | 8.06 % | 0.00 % | 1.71 % | 741 µs | 701 µs |
+| English (Kaon text), German also on | 2333 | on, once typed | 14.3 % | 27.1 % | 43.2 % | 54.4 % | 39.9 % | 0.00 % | 0.77 % | 76.6 % | 0.00 % | 8.32 % | 0.00 % | 1.84 % | 1590 µs | 1368 µs |
+| English (Kaon text), Italian also on | 2333 | off (as before) | 14.3 % | 27.1 % | 44.1 % | 55.2 % | 40.2 % | 0.00 % | 0.39 % | 87.3 % | 0.00 % | 6.82 % | 0.00 % | 1.67 % | 825 µs | 702 µs |
+| English (Kaon text), Italian also on | 2333 | on | 14.3 % | 27.1 % | 43.4 % | 54.6 % | 39.7 % | 0.00 % | 0.39 % | 87.3 % | 0.00 % | 6.94 % | 0.06 % | 1.67 % | 1734 µs | 1371 µs |
 
-Speed columns: this run had other builds on the same machine, which made every column, the mix off too, about 1.4 times
-slower than the quiet run of the previous delivery (Hinglish on English: 637 and 1220 µs then); the ratio of mix on to mix
-off, about 2, is what carries over. German is not mixed until the user types it (see "Which languages are mixed" in
+Run after 0.1.36 (a German + English set and a row with three languages switched on were added, and the next-word and
+completion top 1 columns). Speed columns: other builds ran on the same machine, so the microseconds are noisy; the ratio of
+mix on to mix off, about 2 with two languages and about 3 with three, is what carries over. German is not mixed until the user types it (see "Which languages are mixed" in
 MULTILANGUAGE.md): "on (not typed yet)" is what an English typist with the German layout switched on gets, "on, once typed"
 what someone who also writes German gets.
 
@@ -732,7 +739,7 @@ mixed; the last row is German as shipped, not mixed before the user types it.
 | hi_latn_qwerty | 1267 | 269 | 265 | 4 | 0 |
 | es_qwerty | 1214 | 287 | 284 | 3 | 0 |
 | fr_azerty | 1586 | 320 | 316 | 4 | 0 |
-| de_qwertz | 1450 | 452 | 426 | 28 | 2 |
+| de_qwertz | 1450 | 452 | 425 | 29 | 2 |
 | it_qwerty | 1133 | 249 | 245 | 4 | 0 |
 | de_qwertz, not typed yet (as shipped) | 1450 | 452 | 452 | 0 | 0 |
 

@@ -29,7 +29,10 @@ object MixedBench {
     private fun setups(set: String) =
         pair(set, "bench/mixed_hinglish_$set.txt", "hi", "hi_latn_qwerty", "hi-Latn-IN", "Hinglish") +
             pair(set, "bench/mixed_es_$set.txt", "es", "es_qwerty", "es-ES", "Spanish") +
-            pair(set, "bench/mixed_fr_$set.txt", "fr", "fr_azerty", "fr-FR", "French")
+            pair(set, "bench/mixed_fr_$set.txt", "fr", "fr_azerty", "fr-FR", "French") +
+            pair(set, "bench/mixed_de_$set.txt", "de", "de_qwertz", "de-DE", "German") +
+            // three languages switched on, two of them in the text: what a third language costs a mixed message
+            Setup("es.$set.en3", "Spanish + English, on English (QWERTY), French also on", "bench/mixed_es_$set.txt", "en_qwerty", "en-US", listOf("en_qwerty", "es_qwerty", "fr_azerty"))
 
     val tuning: List<Setup> get() = setups("tune")
     val evaluation: List<Setup> get() = setups("eval")
@@ -58,7 +61,7 @@ object MixedBench {
     }
 
     class Result(
-        val nextTop3: Double, val complete2Top3: Double, val ksr: Double,
+        val nextTop1: Double, val nextTop3: Double, val complete2Top1: Double, val complete2Top3: Double, val ksr: Double,
         val cleanFalse: Double, val n1Wer: Double, val n1Fixed: Double, val n1False: Double, val n2Wer: Double, val n2False: Double,
         val n3Wer: Double, val p95us: Double, val words: Int,
         /** The p95 CPU time of a whole key (typing logic, bar, flick-up words and the emoji question), typing the text. */
@@ -70,7 +73,9 @@ object MixedBench {
         val dictionaries = KdicDictionaries(PredictionTestSupport.source)
         val typist = Typist(dictionaries, PredictionTestSupport.tempDir(), mix = on, mixConfig = config)
         val c = corpus(s)
+        var next1 = Double.NaN
         var next = Double.NaN
+        var comp1 = Double.NaN
         var comp = Double.NaN
         var p95 = Double.NaN
         if (!quick) {
@@ -80,7 +85,9 @@ object MixedBench {
             typist.timing = false
             val times = typist.suggestNanos.drop(300).sorted()
             if (times.isNotEmpty()) p95 = times[(times.size * 95) / 100] / 1000.0
+            next1 = pct(p.nextTop1, p.nextPositions)
             next = pct(p.nextTop3, p.nextPositions)
+            comp1 = pct(p.completionTop1[2], p.completionPositions[2])
             comp = pct(p.completionTop3[2], p.completionPositions[2])
         }
         var keyP95 = Double.NaN
@@ -101,7 +108,7 @@ object MixedBench {
         val n2 = typist.correct(c, TouchModel.LEVELS[1], seed + 1)
         val n3 = if (quick) null else typist.correct(c, TouchModel.LEVELS[2], seed + 2)
         return Result(
-            next, comp, ksr, clean.falseCorrection, n1.werAfter, n1.fixedShare, n1.falseCorrection, n2.werAfter, n2.falseCorrection,
+            next1, next, comp1, comp, ksr, clean.falseCorrection, n1.werAfter, n1.fixedShare, n1.falseCorrection, n2.werAfter, n2.falseCorrection,
             n3?.werAfter ?: Double.NaN, p95, n1.words, keyP95,
         )
     }

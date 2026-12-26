@@ -680,6 +680,32 @@ class PrefControlsRenderTest {
         assertEquals(true, prefs.vietnameseTelex, "the click is stored")
     }
 
+    /**
+     * "Type in several languages at once" (after 0.1.36): on the Languages screen only while two languages of the same letters
+     * are in use (with one it changes nothing), on at first; a click stores it, and a choice made is kept while it is hidden.
+     */
+    @Test
+    fun theLanguageMixIsShownWithTwoLanguagesOfTheSameLettersOnAtFirstAndAClickStoresIt() {
+        prefs.resetAll()
+        prefs.enabledLayouts = listOf("en_qwerty")
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.LANGUAGES, rememberPrefsModel(prefs)) } }
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_lang_mix))
+        assertTrue(rule.onAllNodes(row).fetchSemanticsNodes().isEmpty(), "not shown with one language")
+        prefs.enabledLayouts = listOf("en_qwerty", "ru_jcuken")
+        rule.waitForIdle()
+        assertTrue(rule.onAllNodes(row).fetchSemanticsNodes().isEmpty(), "not shown with languages of different letters")
+        prefs.enabledLayouts = listOf("en_qwerty", "ru_jcuken", "es_qwerty")
+        rule.waitForIdle()
+        rule.onNode(row).performScrollTo().assertIsOn()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.mixLanguages, "the click is stored")
+        prefs.enabledLayouts = listOf("en_qwerty")
+        rule.waitForIdle()
+        assertTrue(rule.onAllNodes(row).fetchSemanticsNodes().isEmpty(), "hidden again with one language")
+        assertEquals(false, prefs.mixLanguages, "the choice is kept while hidden")
+    }
+
     /** The packs' next-word switch (after 0.1.33): on the typing screen right under "from the new language data", on at first. */
     @Test
     fun thePacksNextWordSwitchIsUnderTheNextWordDataSwitchOnAtFirst() {

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.ime.KdicDictionaries
 import io.github.namanwtf.kaon.ime.Transliteration
 import io.github.namanwtf.kaon.keyboard.custom.CustomLayoutStore
 import io.github.namanwtf.kaon.keyboard.custom.UserLayouts
@@ -62,6 +63,14 @@ fun rememberLanguageLayouts(): List<Pair<String, String>> {
 
 /** True if the switches of "Hindi (Latin → देवनागरी)" are shown: one of the [enabled] layouts is that layout. */
 internal fun showsTranslitSwitches(enabled: List<String>): Boolean = enabled.any { Transliteration.isLayout(it) }
+
+/**
+ * True if "Type in several languages at once" is shown: two of the [enabled] layouts are of different languages written with
+ * the same letters, the only case in which the switch changes anything (`KdicDictionaries.mixPartners`). With one language,
+ * or languages of different alphabets, the row is not shown (search still finds it, and lands here).
+ */
+internal fun showsMixSwitch(enabled: List<String>): Boolean =
+    enabled.map { KdicDictionaries.languageOf(it) }.distinct().groupingBy { KdicDictionaries.scriptOf(it) }.eachCount().values.any { it >= 2 }
 
 /**
  * Settings, Languages. [packs]: the language packs (docs/MULTILANGUAGE.md, "Language packs"): a layout added after 0.1.30 is
@@ -148,8 +157,10 @@ fun LanguagesScreen(
         }
         if (selection.enabled.size == 1) BodyNote(stringResource(R.string.ui_lang_last_cannot))
         SettingsGroup {
-            PrefSwitchRow(model, R.string.ui_lang_mix, KaonPrefs::mixLanguages, summary = R.string.ui_lang_mix_summary)
-            RowDivider()
+            if (showsMixSwitch(selection.enabled)) {
+                PrefSwitchRow(model, R.string.ui_lang_mix, KaonPrefs::mixLanguages, summary = R.string.ui_lang_mix_summary)
+                RowDivider()
+            }
             PrefSwitchRow(model, R.string.ui_lang_one_globe, KaonPrefs::oneLanguageGlobe, summary = R.string.ui_lang_one_globe_summary)
         }
         // the switches of "Hindi (Latin → देवनागरी)" (they change nothing on any other layout): shown only while that layout is

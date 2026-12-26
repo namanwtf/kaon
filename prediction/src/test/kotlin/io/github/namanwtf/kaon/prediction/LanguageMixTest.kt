@@ -30,6 +30,17 @@ class LanguageMixTest {
         return mix.mergeWords(mix.languages.map { engine(it.dictionary).nextWords(previous.lastOrNull(), max + 2) }, shares, max).map { it.text.lowercase() }
     }
 
+    @Test fun anAccentTheUserTypedIsToldApartFromOneLeftOut() {
+        val es = java.util.Locale.forLanguageTag("es")
+        assertTrue(LanguageMix.dropsTypedAccent("qué", "que", es))
+        assertTrue(LanguageMix.dropsTypedAccent("Sí", "si", es))
+        assertTrue(LanguageMix.dropsTypedAccent("perchè", "perché", es), "an accent changed")
+        assertTrue(!LanguageMix.dropsTypedAccent("que", "qué", es), "an accent put in")
+        assertTrue(!LanguageMix.dropsTypedAccent("qué", "qué", es))
+        assertTrue(!LanguageMix.dropsTypedAccent("tú", "te", es), "another letter")
+        assertTrue(LanguageMix.dropsTypedAccent("más", "mas", es), "más -> mas drops it")
+    }
+
     @Test fun calibrationPutsTheDictionariesOnOneScale() {
         // Hinglish counts its English words on top of its Hindi ones: more than the whole, so it is scaled down
         assertTrue(LanguageMix.calibrationOf(hi) > LanguageMix.calibrationOf(en) + 0.1f)
