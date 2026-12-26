@@ -1399,4 +1399,43 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("strong_correction", false))
         file.edit().clear().commit()
     }
+
+    /** The key new after 0.1.36 for reading the words before a swipe with the "Better suggestions" download (never changed later). */
+    private val swipe0136: Map<String, Any> = linkedMapOf(
+        "swipe_model_context" to true,
+    )
+
+    @Test
+    fun theSwipeModelContextKeyIsRegisteredOnByDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132, pairsDeFr0133, swipe0133, packs0133, clipboard0133, strong0133)
+        for (key in swipe0136.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("swipe_model_context", KaonPrefs.Keys.SWIPE_MODEL_CONTEXT)
+        assertEquals(swipe0136["swipe_model_context"], KaonPrefs.Defaults.SWIPE_MODEL_CONTEXT)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.swipeModelContext)
+        // the swipe switches next to it keep their keys and defaults (swipe typing itself stays off by default)
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
+        assertEquals(true, p.swipeContext)
+        assertEquals(true, p.swipeSharper)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(swipe0136.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putBoolean("swipe_model_context", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.swipeModelContext, "the user's own choice is kept")
+        q.swipeModelContext = true
+        assertEquals(true, file.getBoolean("swipe_model_context", false))
+        file.edit().clear().commit()
+    }
 }

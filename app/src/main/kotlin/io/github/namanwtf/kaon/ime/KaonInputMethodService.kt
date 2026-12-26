@@ -403,8 +403,14 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val swipeContext = SwipeContextSource(
             KaonPrediction.dictionaries(this), if (locked) null else KaonPrediction.learnedData(this), nextWordData = { prefs.nextWordLanguageData },
             params = { if (prefs.swipeSharper) SwipeContextPrior.Params.SHARPER else SwipeContextPrior.Params() },
+            // "Read the words before with Better suggestions": only a model the bar's engine has open (nothing is opened here)
+            modelContext = { prefs.swipeModelContext }, models = { if (locked) null else PredictionPacks.modelIfOpen(it) },
         )
-        swipe.priorSource = { lang -> swipeContext.priorFor(lang, logic.swipeContextWord()) }
+        swipe.priorSource = { lang ->
+            // off: the one word before, exactly as in 0.1.36
+            if (prefs.swipeModelContext) swipeContext.priorFor(lang, logic.swipeContextWord(), logic.swipeContextWords())
+            else swipeContext.priorFor(lang, logic.swipeContextWord())
+        }
         voice = VoiceClient(this)
         // voice typing: built in (the downloaded model), or the older add-on when the user chose it for now; nothing loads until a tap.
         // Before the unlock there is none: the speech model is in credential-encrypted storage, and the setup cannot open.

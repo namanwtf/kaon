@@ -269,6 +269,18 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun theWordsBeforeASwipeFindTheModelContextSwitch() {
+        for (q in listOf("two words before", "next-word model swipe", "better suggestions swipe")) {
+            assertEquals("gestures.swipe_model_context", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("swipe accuracy", "wrong swiped word", "previous words")) {
+            assertTrue(index().search(q).any { it.item.id == "gestures.swipe_model_context" }, "$q: ${titles(q)}")
+        }
+        // the words that found the switches next to it still find them first
+        assertEquals("gestures.swipe_long_words", index().search("long words").firstOrNull()?.item?.id, titles("long words").toString())
+    }
+
+    @Test
     fun longSwipedWordsFindTheLongWordsSwitch() {
         for (q in listOf("long words", "better long words", "long swiped words")) {
             assertEquals("gestures.swipe_long_words", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")

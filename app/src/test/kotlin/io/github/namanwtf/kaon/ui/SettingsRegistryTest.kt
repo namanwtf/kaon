@@ -232,6 +232,21 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun theWordsBeforeWithBetterSuggestionsIsAGesturesSwitchRightAfterTheSentenceContext() {
+        val e = assertNotNull(SettingsRegistry.byId("gestures.swipe_model_context"), "the setting is gone from the registry")
+        assertEquals(KaonPrefs.Keys.SWIPE_MODEL_CONTEXT, e.prefKey)
+        assertEquals(Route.GESTURES, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("0.1.36" in summary, "the description says what off does: $summary")
+        assertTrue("Better suggestions" in summary, "the description names the download it needs: $summary")
+        // right under "Pick swiped words by the sentence"
+        val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
+        assertEquals(gestures.indexOf("gestures.swipe_context") + 1, gestures.indexOf("gestures.swipe_model_context"), "$gestures")
+        assertEquals(gestures.indexOf("gestures.swipe_model_context") + 1, gestures.indexOf("gestures.swipe_sharper"), "$gestures")
+    }
+
+    @Test
     fun betterLongWordsIsAGesturesSwitchRightAfterShortWords() {
         val e = assertNotNull(SettingsRegistry.byId("gestures.swipe_long_words"), "the setting is gone from the registry")
         assertEquals(KaonPrefs.Keys.SWIPE_LONG_WORDS, e.prefKey)

@@ -139,4 +139,66 @@ class SwipeContextSourceTest {
         // the default keeps the parameters of 0.1.22
         assertEquals(old.bonus("to", f), assertNotNull(SwipeContextSource(dicts, null).priorFor("en_qwerty", "going")).bonus("to", f), 1e-9)
     }
+
+    // ------------------------------------------------------------------ "Read the words before with Better suggestions"
+
+    private val english: io.github.namanwtf.kaon.prediction.KdlmModel by lazy {
+        val gz = listOf("../tools/dicts/predpacks", "tools/dicts/predpacks").map { java.io.File(it, "en.kdlm.gz") }.first { it.isFile }
+        io.github.namanwtf.kaon.prediction.KdlmModel.read(java.util.zip.GZIPInputStream(gz.inputStream()).use { it.readBytes() })
+    }
+
+    @Test
+    fun offTheModelIsNeverAskedForAndThePriorIsThatOf0136() {
+        val dict = assertNotNull(dicts.get("en_qwerty"))
+        var asked = 0
+        val off = SwipeContextSource(dicts, null, modelContext = { false }, models = { asked++; english })
+        val plain = SwipeContextSource(dicts, null)
+        for (before in listOf(listOf("the", "war"), listOf("we"), emptyList())) {
+            val prev = before.lastOrNull()
+            val a = assertIs<SwipeContextPrior>(off.priorFor("en_qwerty", prev, before))
+            val b = assertIs<SwipeContextPrior>(plain.priorFor("en_qwerty", prev))
+            for (w in listOf("hero", "help", "are", "were", "we're", "the", "to", "too")) assertEquals(b.bonus(w, dict.frequency(w)), a.bonus(w, dict.frequency(w)), w)
+        }
+        // on, but only the word before known (the service off): the same, and nothing asked
+        val on = SwipeContextSource(dicts, null, modelContext = { true }, models = { asked++; english })
+        assertIs<SwipeContextPrior>(on.priorFor("en_qwerty", "war"))
+        assertEquals(0, asked, "no model is looked for")
+    }
+
+    @Test
+    fun withoutAnOpenDownloadNothingChanges() {
+        val dict = assertNotNull(dicts.get("en_qwerty"))
+        val source = SwipeContextSource(dicts, null, modelContext = { true }, models = { null })
+        val a = assertIs<SwipeContextPrior>(source.priorFor("en_qwerty", "we", listOf("we")))
+        val b = assertIs<SwipeContextPrior>(SwipeContextSource(dicts, null).priorFor("en_qwerty", "we"))
+        assertEquals(b.bonus("are", dict.frequency("are")), a.bonus("are", dict.frequency("are")))
+        // nor with the new language data off (the bar does not use the model then either)
+        val dataOff = SwipeContextSource(dicts, null, nextWordData = { false }, modelContext = { true }, models = { english })
+        assertIs<SwipeContextPrior>(dataOff.priorFor("en_qwerty", "we", listOf("we")))
+        // nor a model of another language
+        val other = SwipeContextSource(dicts, null, modelContext = { true }, models = { lang -> if (lang == "de") english else null })
+        assertIs<SwipeContextPrior>(other.priorFor("en_qwerty", "we", listOf("we")))
+    }
+
+    @Test
+    fun withTheDownloadTheTwoWordsBeforePickTheWord() {
+        val dict = assertNotNull(dicts.get("en_qwerty"))
+        val source = SwipeContextSource(dicts, null, modelContext = { true }, models = { english })
+        val prior = assertIs<io.github.namanwtf.kaon.swipe.SwipeModelPrior>(source.priorFor("en_qwerty", "of", listOf("one", "of")))
+        fun b(w: String) = prior.bonus(w, dict.frequency(w))
+        // "one of the", not "one of they"; and a word that does not fit loses a little
+        assertTrue(b("the") > b("they"), "the ${b("the")} they ${b("they")}")
+        assertTrue(b("they") < 0.0, "they ${b("they")}")
+        assertTrue(b("the") <= io.github.namanwtf.kaon.swipe.SwipeModelPrior.DEFAULT_CAP)
+        // the words before are read as the strip reads them: capitals, a curly apostrophe and a full stop make no difference
+        val same = assertIs<io.github.namanwtf.kaon.swipe.SwipeModelPrior>(source.priorFor("en_qwerty", "Of", listOf("One", "Of")))
+        assertEquals(b("the"), same.bonus("the", dict.frequency("the")), 1e-12)
+        // at the start of a sentence the model reads the start
+        val start = assertIs<io.github.namanwtf.kaon.swipe.SwipeModelPrior>(source.priorFor("en_qwerty", null, emptyList()))
+        assertTrue(start.bonus("the", dict.frequency("the")) > start.bonus("of", dict.frequency("of")))
+        // after a word the model does not know, the pairs decide exactly as without it
+        val unknown = assertIs<io.github.namanwtf.kaon.swipe.SwipeModelPrior>(source.priorFor("en_qwerty", "zorblaxq", listOf("zorblaxq")))
+        val pairs = SwipeContextSource(dicts, null).priorFor("en_qwerty", "zorblaxq")
+        for (w in listOf("the", "is", "are")) assertEquals(pairs?.bonus(w, dict.frequency(w)) ?: 0.0, unknown.bonus(w, dict.frequency(w)))
+    }
 }

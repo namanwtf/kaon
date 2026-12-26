@@ -50,6 +50,13 @@ With a model for the language typed (`PredictionEngine`, `KdlmModel`):
   (instead of the built-in pair alone), or the bonus its built-in pair gave without the model when that is larger
   (`modelKeepsPairBonus`: chat the model's text lacks keeps its rank), and the model's likeliest words that the typed letters
   start come in as candidates (accents ignored). The user's own learned pairs count as before.
+* **Swiped words** (after 0.1.36, "Read the words before with Better suggestions", Gestures and swipe, `swipe_model_context`,
+  on; needs swipe typing and "Pick swiped words by the sentence"): the decoder's best 12 words for a stroke get
+  0.3 · ln(P / P(word after an unknown word)), between −0.5 and +1.0, where P is the same mix as the bar's after the two
+  words before (`SwipeModelPrior`, `KdlmSwipeModel`). It reads a model only if the keyboard already has it open for the bar
+  (`PredictionPacks.modelIfOpen`): a swipe never opens or loads one. After a word the model does not know, and without the
+  download, swiped words are picked by the built-in and the user's pairs exactly as before. Measured in docs/BENCHMARK.md
+  ("Swipe: the two words before") and swipe/docs/swipe-accuracy.md.
 * Languages without a model, and the other languages of a mix, are as before.
 
 ## Measured (Kaon Bench, held-out text)

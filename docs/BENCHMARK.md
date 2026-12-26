@@ -637,6 +637,47 @@ them on Kaon's keyboard geometry (`RealTraceBench` in the swipe module's tests) 
   language model changed top-1 by less than a quarter of a point and broke more words than they fixed at its settings (its
   `docs/eval/` notes of 2026-08-22 and 2026-09-26). Kaon's capped context bonus fixes 6.6 words for each one it breaks here.
 
+## Swipe: the two words before (after 0.1.36)
+
+"Read the words before with Better suggestions" (`swipe_model_context`, docs/GESTURES.md) lets the optional next-word model
+of the language read the two words before a swipe. Measured by `SwipeFailureLab` (swipe module tests, by hand:
+`KAON_SWIPE_FAIL=report`; swipe/docs/swipe-accuracy.md, "The two words before"), with the model of each language
+(`tools/dicts/predpacks/<lang>.kdlm.gz`) on sentences it **never counted**: the Common Voice sentences of the prediction
+bench (`prediction/src/test/resources/bench/cv_<lang>.txt`, the held-out bucket 0 of `fetch_ngrams.py`), the first 1500
+sentences of each language swiped with human-like strokes (`HumanSwipes`) on the language's layout (German QWERTZ, French
+AZERTY), and the FUTO swipe-1 test rows whose sentence falls in the held-out buckets (99 % of FUTO's sentences come from
+Common Voice English, which the English model counted: the whole split is shown too, but it flatters the model). The
+parameters were chosen on other sentences (bucket 1, `tune_cv_<lang>.txt`, and the FUTO validation rows of the held-out
+buckets). Top-1 / top-3, 0.1.36 → with the model, every other setting at its default:
+
+| set | swipes | all | 1-2 letters | 3 | 4 | 5-7 | 8+ | doubled letter | fixed / broken |
+|---|---|---|---|---|---|---|---|---|---|
+| English, Common Voice | 3 346 | 90.4 / 96.7 → **92.1 / 97.0** | 95.9 → 96.1 | 92.8 → 94.1 | 89.4 → 92.1 | 85.7 → 88.5 | 88.5 → 89.1 | 78.8 → 84.2 | 70 / 14 |
+| German, Common Voice | 3 321 | 86.0 / 92.8 → **87.3 / 92.9** | 87.0 → 87.8 | 94.4 → 95.3 | 88.1 → 90.7 | 88.1 → 89.7 | 68.8 → 69.2 | 76.2 → 78.8 | 73 / 31 |
+| French, Common Voice | 3 209 | 78.4 / 86.3 → **80.1 / 86.8** | 92.8 → 92.7 | 82.4 → 82.6 | 74.8 → 78.1 | 70.8 → 74.2 | 66.5 → 67.5 | 62.5 → 65.2 | 100 / 46 |
+| Spanish, Common Voice | 2 979 | 87.8 / 93.8 → **89.7 / 94.4** | 95.8 → 95.8 | 91.1 → 93.2 | 78.4 → 83.6 | 84.4 → 87.0 | 84.7 → 86.5 | 74.4 → 79.3 | 72 / 16 |
+| Italian, Common Voice | 2 834 | 83.6 / 91.5 → **86.8 / 92.5** | 94.4 → 94.9 | 86.1 → 89.3 | 83.8 → 87.3 | 80.2 → 85.6 | 79.4 → 81.2 | 75.0 → 80.6 | 106 / 17 |
+| Portuguese, Common Voice | 2 276 | 88.2 / 95.5 → **89.2 / 95.3** | 91.7 → 91.3 | 90.0 → 90.6 | 86.1 → 88.9 | 86.7 → 88.1 | 87.6 → 88.2 | 75.5 → 77.6 | 37 / 14 |
+| English, the hand-written sentences, human-like | 5 553 | 91.6 / 97.3 → **93.1 / 97.6** | 92.9 → 94.5 | 93.9 → 95.1 | 91.3 → 92.7 | 89.3 → 91.4 | 90.3 → 90.6 | 84.6 → 87.2 | 98 / 13 |
+| the same, synthetic strokes | 5 553 | 93.6 / 97.7 → **94.7 / 97.8** | 96.5 → 96.9 | 95.7 → 96.8 | 93.7 → 95.1 | 90.6 → 92.1 | 90.8 → 91.6 | 85.6 → 88.2 | 86 / 23 |
+| people, FUTO test, sentences held out | 1 464 | 90.3 / 93.9 → **90.6 / 93.7** | 89.7 → 89.0 | 94.0 → 95.1 | 94.6 → 96.1 | 87.3 → 87.3 | 86.9 → 86.9 | 85.6 → 84.9 | 14 / 9 |
+| people, FUTO test, all (the model saw 99 %) | 16 719 | 89.7 / 94.0 → 90.9 / 94.1 | 89.3 → 89.6 | 95.3 → 96.5 | 91.1 → 92.9 | 86.2 → 87.7 | 87.2 → 88.2 | 82.2 → 83.9 | 254 / 57 |
+| Hinglish-English messages (no model) | 1 376 | 86.6 / 95.6 → 86.6 / 95.6 | | | | | | | 0 / 0 |
+
+(Word lengths: top-1. The sentences of the hand-written set, `sent-*` in the lab, are Kaon's own and not in any model's text.)
+On the words of the pairs sentences ("were" / "we're", "its" / "it's"...), top-1 goes from 65.8 to 72.4 %; English-Spanish
+messages from 72.1 to 72.6 %.
+
+* **Time**: making the prior and asking it for the 12 candidates takes 0.03 to 0.04 ms at the median and 0.04 to 0.06 ms at
+  p95 a stroke (JVM, the build machine; the slowest single stroke 2.5 ms), against 1.2 ms for the encoder and
+  0.55 to 0.8 ms for the rest of the decode, which do not change (the beam stays 100 wide).
+* **Memory and battery**: nothing new is loaded. The swipe uses the model only if the bar already has it open
+  (`PredictionPacks.modelIfOpen`; a memory-mapped file, about 70 kB of heap, docs/PREDICTION_PACKS.md); two small lookup
+  contexts are made per stroke on the decode thread and dropped with it. Nothing runs between swipes.
+* **Size**: code only; no data in the APK.
+* **Without the download** (a new install, and Hinglish, Malay and the languages without a model) every swipe is picked as in
+  0.1.36: the model is the only new input.
+
 ## Typing habits
 
 What *Leave chat shorthand as you type it* and *Learn from your corrections* (both on by default,

@@ -81,6 +81,13 @@ object PredictionPacks {
         }
     }
 
+    /**
+     * The model of [language] when one is open now (the keyboard's engine asked [model] for it), else null. Never looks at a
+     * file, maps or checks anything: safe on the main thread, and nothing is loaded for whoever does not use the model already
+     * (the swipe context, "Read the words before with Better suggestions").
+     */
+    fun modelIfOpen(language: String): KdlmModel? = synchronized(models) { models[language] }
+
     /** A download or a deletion in this process: the files are looked at again and the models held are let go. */
     fun changed() {
         cached = null

@@ -1266,6 +1266,21 @@ class InputLogic(
         return TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), 0, 1).lastOrNull()
     }
 
+    /**
+     * The words before a swipe in its sentence, oldest first, at most two (the last is [swipeContextWord]), for a next-word model
+     * ("Read the words before with Better suggestions"); empty at the start of a sentence or field. Read as [swipeContextWord]
+     * reads the one: the word being typed, else the words the last refresh kept, else the text before the cursor.
+     */
+    fun swipeContextWords(): List<String> {
+        val ed = editor ?: return emptyList()
+        if (composing.isNotEmpty()) return listOf(composing.toString())
+        val cached = contextWords
+        if (cached != null && contextAt >= 0 && ed.expectedSelection(probe) && probe[0] == contextAt && probe[1] == contextAt) {
+            return cached.takeLast(2)
+        }
+        return TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), 0, 2)
+    }
+
     /** A strip tap right after a swipe replaces the swiped word by the tapped alternative. Returns true if it did. */
     private fun replaceSwipeWord(ed: TextEditor, cand: Candidate): Boolean {
         val sw = lastSwipe ?: return false

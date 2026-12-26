@@ -105,6 +105,13 @@ APK are not touched either way. Off, a new download leaves the table out and a p
 (docs/UPDATES.md). Switching it lets go of every dictionary and table the keyboard holds (`LanguagePacks.changed`) so the next
 field reads them again. With "from the new language data" off the packs' pairs are left out too, as every language's but
 English's and Hinglish's.
+Right under "Pick swiped words by the sentence" in the swipe typing card (after 0.1.36), "Read the words before with Better
+suggestions" (`gestures.swipe_model_context`, `swipe_model_context`, on; dimmed while swipe typing or "Pick swiped words by
+the sentence" is off): with the optional "Better suggestions" model of the language already open for the bar
+(docs/PREDICTION_PACKS.md), the two words before a swipe help pick it (docs/GESTURES.md). Without the download nothing
+changes; off, swiped words are picked exactly as in 0.1.36 (`SwipeContextSourceTest`). A new key with nothing to migrate; a
+user's own choice is kept (`PreferenceCompatibilityTest`). Tested by `SwipeModelPriorTest`, `SwipeContextSourceTest`,
+`PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
 The swipe typing card of Gestures and swipe has, after "Sharper swipe matching" (`gestures.swipe_sharper`, `swipe_sharper`, on;
 off is the matching of 0.1.22), "Better short words" (`gestures.swipe_short_words`, `swipe_short_words`, on; dimmed while swipe
 typing is off): off, every stroke is matched exactly as in 0.1.26 (`SwipeEngine.shortWords`; docs/GESTURES.md,

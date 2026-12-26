@@ -844,3 +844,76 @@ taken a second time in a new field and the field ended before the learned data i
 seen twice, show: no case learns nothing), with what the code of v0.1.33 gave; on, every step that differs differs only by a
 pair word put back.
 
+
+## The two words before, with Better suggestions (after 0.1.36)
+
+**Where 0.1.36 stands.** On people's strokes (FUTO validation, 16 653 swipes) top-1 / top-3 is 89.9 / 93.8 %: 1-2 letters
+90.6 / 92.2, 3 letters 94.5 / 98.9, 4 letters 92.0 / 96.7, 5-7 letters 86.6 / 92.3, 8 or more 86.5 / 88.8, a doubled letter
+82.7 / 88.9. The decode after the encoder takes 0.68 / 0.91 ms (p50 / p95), the encoder 1.23 / 1.40 ms. The word wanted is
+among the 12 candidates for 94.6 % of the swipes, so what is left is the ranking between words of nearly the same keys,
+which the shape cannot settle: "his had" / "his head", "he feel" / "he fell", "the and" / "the same". The sentence context
+of 0.1.16 reads only the word before, from the built-in pairs (a short list of the likeliest followers of each word); the optional
+"Better suggestions" model (docs/PREDICTION_PACKS.md) reads two words and knows far more followers.
+
+**A trap in the measurement.** The English model was counted from Common Voice English, and 99 % of the FUTO swipe-1
+sentences are Common Voice English sentences. On the whole FUTO split the model looks better than it is. `fetch_ngrams.py`
+holds out two buckets of every language (SHA-256 of the loosened sentence mod 20, buckets 0 and 1, checked per sentence part
+too; the lab's `heldOutOfModels` is the same rule, checked against the Python one on 1 934 and 1 958 sentences). Only those
+are used here: the FUTO rows whose sentence is in them (val 2 002 rows, 1 688 decodable; test 1 780 / 1 464), and the
+prediction bench's Common Voice sentences of six languages, bucket 1 (`tune_cv_<lang>.txt`) to choose and bucket 0
+(`cv_<lang>.txt`) to report, swiped with `HumanSwipes` on each language's layout.
+
+**The prior.** For each of the decoder's best 12 words w after the words before (h):
+
+    P = 0.8 · P_model(w | h) + 0.2 · P_pairs(w | last word)       (the bar's own mix)
+    bonus = clamp(0.3 · ln(P / P_model(w | an unknown word)), −0.5, +1.0)
+
+The denominator is what the model gives w after a word it does not know, so a frequent word gains nothing for being
+frequent (the decoder already counts frequency); the bonus says only how much better w fits these words than any. The cap of
++1.0 is the sentence context's (`SwipeContextPrior.SHARPER_CAP`). When the word before is one the model does not know, or the
+model gives w nothing, the built-in and user pairs' bonus of 0.1.36 is used as it is (`SwipeModelPrior`).
+
+**Chosen on the tune sets** (top-1, 0.1.36 → this):
+
+| set | swipes | 0.1.36 | weight 0.3 (chosen) | 0.25 | 0.35 | cap 1.3 |
+|---|---|---|---|---|---|---|
+| English | 2 487 | 90.8 | 92.0 | 91.8 | 92.0 | 92.0 |
+| German | 2 428 | 85.4 | 86.8 | 86.9 | 86.5 | 86.8 |
+| French | 2 384 | 78.4 | 80.9 | 80.9 | 80.8 | 80.9 |
+| Spanish | 2 970 | 88.3 | 89.7 | 89.7 | 89.7 | 89.8 |
+| Italian | 2 921 | 83.4 | 86.0 | 85.9 | 85.9 | 86.1 |
+| Portuguese | 2 327 | 87.9 | 89.6 | 89.6 | 89.5 | 89.8 |
+| people, FUTO validation, held out | 1 688 | 90.5 | 91.5 | 91.5 | 91.6 | 91.5 |
+
+A flat optimum: the neighbours (a mix of 0.7 or 0.9, a penalty of 0.3 or 0.8) are within 0.2 points too. The report on the
+held-out sets, by language and word length, is in docs/BENCHMARK.md ("Swipe: the two words before"): English Common Voice
+90.4 → 92.1 %, Italian 83.6 → 86.8 %, people's held-out FUTO test strokes 90.3 → 90.6 % (14 fixed, 9 broken: a small set of
+plain read-aloud sentences, where the old pairs already did most of the work).
+
+**Tried and left out:**
+
+* *The old context's form with the model's probability* (min(cap, w · ln(1 + s · P)), no negative side): up to 90.7 % on the
+  whole FUTO validation, but no gain on the hand-written sentences (93.6 → 93.4 %): it rewards frequent words after any word.
+* *The model's probability against the word's own frequency* (P(w | h) / P(w), at offsets of 0.5 to 3): 0.2 to 0.5 points
+  below the chosen form on the hand-written sentences, equal on FUTO.
+* *The same prior from the built-in pairs alone*, for phones without the download: about 0 (the pairs are already read).
+* *A wider or narrower beam*, on the whole FUTO validation, top-1 / decode p50: 200 wide 89.9 % / 1.18 ms, 100 (kept) 89.9 % /
+  0.67 ms, 64 89.8 % / 0.40 ms, 32 89.7 % / 0.23 ms, 16 89.5 % / 0.13 ms. The beam is not where the misses are; 100 stays.
+* *The user's own words and style*: simulating a person who swipes the FUTO sessions in order (293 sessions, a median of 36
+  words), learning each word and pair as the keyboard does and giving each candidate the user's word boost on top:
+  at a weight of 0.5 / cap 1 13 fixed / 10 broken on FUTO validation, at 1 / 1.5 24 / 23, at 2 / 3 28 / 76; on the
+  hand-written sentences 12 / 31 up to 31 / 188. Learned words already reach the decoder as words of the lexicon
+  (`LearnedSwipeWordSource`) and learned pairs through the context; more boost turns a person's frequent short words into
+  false friends of every stroke near them. Left out.
+* *Doubled letters*: of the 257 doubled-letter misses on FUTO validation, 138 are words the dictionary lacks (names), 92 are
+  second or third, mostly to a word the sentence decides ("three" / "the", "off" / "of", "too" / "to"), which the model now
+  helps with (84.6 → 87.2 % on the human-like hand-written sentences, 78.8 → 84.2 % on English Common Voice).
+
+**Off is 0.1.36.** With the switch off, without the download, with the new language data off, for another language's model
+or before the model is open, the prior is the `SwipeContextPrior` of 0.1.36, and the model is not asked
+(`SwipeContextSourceTest`). The swipe never opens a model (`PredictionPacks.modelIfOpen`), so it costs no load and no
+memory; the prior's lookups take about 0.04 ms a stroke on the decode thread.
+
+**Limits.** Only the six languages with a model gain; Hinglish (and mixes) do not change. The Common Voice sentences are
+read-aloud text, like the models' text: chat gains less (the built-in pairs keep a fifth of the weight for that). The
+human-like strokes are synthetic; on people's strokes the held-out set is small (1 464 swipes) and its gain small.
