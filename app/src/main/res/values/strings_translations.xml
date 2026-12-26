@@ -3,7 +3,7 @@
 <resources>
     <string name="ui_applang_section">Kaon\'s language</string>
     <string name="ui_applang_title">App language</string>
-    <string name="ui_applang_summary">The language of Kaon\'s own screens and keyboard texts. What the keys type is chosen above.</string>
+    <string name="ui_applang_summary">The language of Kaon\'s own screens, panels and messages. What the keys type is chosen above.</string>
     <string name="ui_applang_phone">Phone\'s language (%1$s)</string>
     <string name="ui_applang_english">English</string>
     <string name="ui_applang_size">%1$s, %2$s download</string>
