@@ -22,7 +22,7 @@ Key: **Y** yes · **N** no · **P** partly · **?** not verified
 | No account | Y [1] | Y [16] | P, backup needs a Microsoft account [53] | ? [36] | Y [3] | Y [6] | Y [11] | Y [12] | Y [13] | Y [14] |
 | Word suggestions and auto-correct | Y [1] | Y | Y | Y | Y [2] | N, planned for 0.6 [5][41] | Y [38] | Y [12] | Y [42] | Y [43] |
 | Type in several languages at once | Y, up to 3, same alphabet [1] | Y (S) [20] | Y (S) [54] | ? | Y [2] | N [5] | Y (S) [61] | ? | P, two for swipe [42] | P, merged dictionaries [43] |
-| Languages, as each states it | 54 (63 layouts) [1] | 900+ in 2019 [23] | 700+ (S) [54] | ? | ? | ? | ? | ? [12] | 21 for swipe [42] | 19 [43] |
+| Languages, as each states it | 54 (65 layouts) [1] | 900+ in 2019 [23] | 700+ (S) [54] | ? | ? | ? | ? | ? [12] | 21 for swipe [42] | 19 [43] |
 | Offline voice typing built in | Y, multilingual [1] | P, supported Pixels [17][47] | P, English beta [50] | P, Galaxy only [35] | N, hands off [4] | N, hands off [7] | Y, Whisper models [11][62] | N, hands off [12] | P, English pack [42] | N [43] |
 | Dictation tidied (fillers, self-corrections) | Y, on the phone, rules [1] | P, Rambler, Pixel 11 [47] | P, beta, after you stop [50] | ? | N | N | N\* [38] | N | N\* [42] | N |
 | Translation inside the keyboard | Y, offline, 11 languages, a download [1] | P, online (S) [48] | P, online; offline via another app (S) [52] | Y, chat translation, offline packs (S) [55][56] | N\* | N, backlog [41] | N\* [38] | N\* | N\* [42] | N\* [43] |
@@ -40,15 +40,11 @@ Key: **Y** yes · **N** no · **P** partly · **?** not verified
 | Drag the space bar to move the cursor | Y [1] | Y [18] | P, hold space [28] | Y [34] | Y [4] | Y [7] | Y [11] | Y [12] | Y [13] | Y [14] |
 | Split keyboard on big screens | Y [1] | Y [19] | Y [26] | Y [33] | Y [4][39] | N\* [7] | Y [11] | Y [12] | N\* [13] | Y [14] |
 | Floating keyboard | Y, since 0.1.26 [1] | Y (S) [59] | ? | Y (S) [57] | Y [39] | P, 0.6 alpha [40] | ? | ? | ? | ? |
-| Edit your own layouts | N [1] | N\* | N\* | N\* | Y [2] | N, backlog [41] | Y [38] | P, add-on packs [12] | Y, XML [42] | ? |
-| Clipboard history | N, by design; last copy offered once [1] | Y [49] | Y (S) [51] | Y (S) [57] | Y [2] | Y [5][40] | Y, searchable, images [38] | ? | Y [42] | Y, encrypted [43] |
+| Edit your own layouts | Y, since 0.1.34 [1] | N\* | N\* | N\* | Y [2] | N, backlog [41] | Y [38] | P, add-on packs [12] | Y, XML [42] | ? |
 | Learned words encrypted on the phone | Y [1] | ? | ? | ? | N\* [4] | N\* [7] | N\* [11] | N\* [12] | P, backups only [13] | Y [14] |
 | No background work | Y [1] | N [16][24] | N [27] | ? | P [3] | Y\* [6] | P [9][10] | Y\* [12] | ? | ? |
-<<<<<<< HEAD
-| Clipboard history | P, opt-in, after 0.1.33 [1] | Y | Y | Y | Y [2] | Y [7] | Y [11] | ? | Y [13] | Y [14] |
-=======
+| Clipboard history | Y, opt-in, encrypted, since 0.1.34 [1] | Y [49] | Y (S) [51] | Y (S) [57] | Y [2] | Y [5][40] | Y, searchable, images [38] | ? | Y [42] | Y, encrypted [43] |
 | Works before the first unlock after a restart | Y, since 0.1.27 [1] | ? | ? | ? | ? | P, a "bfu mode" [40] | ? | ? | ? | ? |
->>>>>>> origin/market-audit
 | Signed releases outside the app stores | Y [1] | N\* | N\* | N\* | Y [2] | Y [5] | Y [8] | P, F-Droid [12] | Y [13] | P, F-Droid [14] |
 | Updates and downloads from inside the app | Y, on tap [1] | N, Play | N, Play | N, Galaxy Store | N | N | P [10] | N | N | N |
 | Still developed | Y | Y | Y | Y | Y [39] | Y [40] | Y [38] | ? [12] | Y [42] | N, on hiatus [43] |
@@ -97,8 +93,8 @@ Key: **Y** yes · **N** no · **P** partly · **?** not verified
 * **Emoji.** HeliBoard needs an emoji dictionary you download [2], FlorisBoard matches emoji names [7], FUTO looks up one
   emoji for the current or previous word and since 0.1.29.1 searches emoji in several languages [11][38]. Kaon's phrases and
   topics are English only. Kaon cannot put images into apps, so it has no GIFs or stickers [1].
-* **Clipboard.** Kaon keeps no clipboard history on purpose: text copied in the last minute is offered once as a chip, held in
-  memory only while it shows [1]. FUTO's history is searchable and can hold images [38]; CleverKeys' is unlimited, with pins and
+* **Clipboard.** Kaon's clipboard history is off until you turn it on, encrypted on the phone, never kept from password or
+  private fields, and unpinned clips are forgotten after an hour [1]. FUTO's history is searchable and can hold images [38]; CleverKeys' is unlimited, with pins and
   export [42]; Urik's is encrypted [43].
 * **Encryption.** Urik documents an encrypted SQLCipher word database and AES-256 with the Android Keystore [14][43]. CleverKeys
   encrypts its backup files [13].
@@ -118,24 +114,16 @@ Key: **Y** yes · **N** no · **P** partly · **?** not verified
 
 ## Where the others are ahead
 
-<<<<<<< HEAD
-* Six of the open-source keyboards here have no `INTERNET` permission at all; Kaon holds it for updates and the speech model.
-* Gboard and SwiftKey are far more mature: more languages, proven swipe typing, typing in several languages at once.
-* HeliBoard, AnySoftKeyboard, CleverKeys and Urik suggest in more than one language at once; Kaon in one at a time.
-* Kaon's clipboard history is opt-in (off by default) and sees only what is on the clipboard when the keyboard opens or its
-  panel opens, never in the background ([PRIVACY.md](PRIVACY.md#clipboard-history)): copies made in a row in another app are
-  not all caught, as the others' always-listening histories catch them; and it keeps text only.
-* Kaon is young and has had little real-phone testing, swipe typing is opt-in, and it is not on F-Droid yet.
-=======
 * Six of the open-source keyboards here have no `INTERNET` permission at all; Kaon holds it for updates and downloads.
 * Gboard, SwiftKey and Samsung are far more mature: many more languages (Chinese and Japanese among them), handwriting, GIFs
   and stickers, AI writing tools, and years of real-phone use.
-* Clipboard history is left out of Kaon on purpose; every other keyboard here that was checked has it.
-* FUTO, HeliBoard and CleverKeys let you edit layouts; Kaon does not.
+* HeliBoard, AnySoftKeyboard, CleverKeys and Urik suggest in more than one language at once; Kaon in one at a time.
+* Kaon's clipboard history is opt-in and sees only what is on the clipboard when the keyboard or its panel opens, never in
+  the background ([PRIVACY.md](PRIVACY.md#clipboard-history)): copies made in a row in another app are not all caught, and
+  it keeps text only.
 * FUTO reports a more accurate swipe engine than Kaon's and Gboard's [38]. On an emulator, Kaon's auto-correct was behind
   HeliBoard's and AOSP's under heavier noise before it learned where taps land, and has not been re-measured since [1].
 * Kaon is young and has had little real-phone testing, swipe typing is opt-in, and it is not on F-Droid or Google Play.
->>>>>>> origin/market-audit
 
 ## Sources
 
