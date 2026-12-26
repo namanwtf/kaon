@@ -75,6 +75,15 @@ val speechSample = tasks.register("speechSampleForTests") {
 tasks.withType<Test>().configureEach {
     dependsOn(speechSample)
     systemProperty("kaon.speechSample", speechSampleFile.get().asFile.absolutePath)
+    // LiveTextCostBench (what "Show words as I speak" costs): only with -Pkaon.voiceBench=DIR, see the class
+    (project.findProperty("kaon.voiceBench") as String?)?.let { dir ->
+        systemProperty("kaon.voiceBench", dir)
+        systemProperty("java.library.path", "$dir/lib")
+        for (k in listOf("Speed", "Threads", "Modes", "Model")) {
+            (project.findProperty("kaon.voiceBench$k") as String?)?.let { systemProperty("kaon.voiceBench$k", it) }
+        }
+        outputs.upToDateWhen { false }
+    }
 }
 
 dependencies {

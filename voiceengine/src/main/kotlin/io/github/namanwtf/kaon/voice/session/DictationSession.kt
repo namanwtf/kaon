@@ -97,6 +97,25 @@ data class SessionConfig(
      * doubling ("bahut bahut") and "kya ..." gets its question mark. Null: the language the model reports, as before.
      */
     val textLanguage: String? = null,
+    /**
+     * "Show words as I speak" (after 0.1.36), with [partials]: the running text comes from the speech itself, not from the clock.
+     * A preview is made only after [liveStepMs] of new speech frames (the detector's, so never while the user is silent), one at
+     * a time and never queued, on the decode thread at background priority, and it hears only the current stretch of the
+     * utterance: at a pause once that stretch is [liveSettleMs] long, its text is kept and the next stretch starts after the
+     * pause, so a preview costs about the same however long the utterance gets. The final pass is exactly 0.1.36's. False:
+     * 0.1.36's partials (the whole utterance every [partialStepMs] of audio).
+     */
+    val live: Boolean = false,
+    val liveFirstMs: Int = 800,
+    val liveStepMs: Int = 1_000,
+    val liveSettleMs: Int = 4_000,
+    /** Frames under the detector's end threshold, inside an utterance, that make a pause a stretch can end at. */
+    val livePauseMs: Int = 256,
+    /** Model threads of a live preview: 0 = as many as the final pass ([threads]), capped at 2. */
+    val liveThreads: Int = 0,
+    /** Encoder window of a live preview: 50 a second of its audio plus this headroom, at least [liveMinWindow]. */
+    val liveWindowHeadroom: Int = 100,
+    val liveMinWindow: Int = 384,
 )
 
 /**
@@ -135,6 +154,11 @@ class DictationSession(
     private var over = false // guarded by lifecycleLock: the session no longer wants a model
     private val partialQueued = AtomicBoolean(false)
     private val delivered = AtomicInteger(0)
+
+    // live previews ("Show words as I speak"): touched only on the decode thread
+    private var liveGen = 0
+    private var liveSettled = ""
+    private var liveLast: String? = null
 
     private val decoder: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-voice-decode") }
     private var captureThread: Thread? = null
@@ -256,6 +280,21 @@ class DictationSession(
         var total = 0L
         var utterances = 0
         var lastPartialSize = 0
+        // live previews: speech frames since the last preview, the current stretch's start, a pause it may end at, the last preview's end
+        val live = config.partials && config.live
+        val liveFirst = (config.liveFirstMs + config.endpoint.frameMs - 1) / config.endpoint.frameMs
+        val liveStep = (config.liveStepMs + config.endpoint.frameMs - 1) / config.endpoint.frameMs
+        val livePause = (config.livePauseMs + config.endpoint.frameMs - 1) / config.endpoint.frameMs
+        val liveSettle = config.liveSettleMs * SAMPLE_RATE / 1000
+        var liveSpeech = 0
+        var liveQuiet = 0
+        var liveStart = 0
+        var liveCut = -1
+        var liveEnd = -1
+        var livePreviews = 0
+        fun liveReset() {
+            liveSpeech = 0; liveQuiet = 0; liveStart = 0; liveCut = -1; liveEnd = -1; livePreviews = 0
+        }
 
         // keep: the samples at the end of the buffer to keep for the next utterance (0: none, as 0.1.7)
         fun deliver(trimTail: Boolean, keep: Int = 0) {
@@ -264,6 +303,7 @@ class DictationSession(
             submitFinal(buffer.snapshot(), end, utterances)
             buffer.keepLast(keep)
             lastPartialSize = 0
+            liveReset()
         }
 
         while (true) {
@@ -316,6 +356,16 @@ class DictationSession(
                 // the frames its phrase reached back count towards the utterance's length
                 val e = if (force) endpointer.forceStart(((talker?.startBack ?: 0) - i).coerceAtLeast(0)) else endpointer.onFrame(p)
                 if (e != Endpointer.Event.NONE) { event = e; at = i; break }
+                if (live && endpointer.inSpeech) {
+                    if (p >= config.endpoint.endThreshold) {
+                        liveSpeech++
+                        liveQuiet = 0
+                    } else if (++liveQuiet == livePause) {
+                        // a pause inside the utterance: a long enough stretch may end here (the samples up to this frame)
+                        val pos = buffer.size - n + (i + 1) * frame
+                        if (liveCut < 0 && pos - liveStart >= liveSettle) liveCut = pos
+                    }
+                }
             }
 
             when (event) {
@@ -324,6 +374,7 @@ class DictationSession(
                     // phrase began
                     val back = if (forced >= 0 && talker != null) (talker.startBack - forced).coerceAtLeast(0) * frame else 0
                     buffer.keepLast(preroll + back + n)
+                    liveReset()
                     emit { listener.onSpeechStarted() }
                 }
                 Endpointer.Event.SPEECH_ENDED, Endpointer.Event.MAX_LENGTH -> {
@@ -352,6 +403,25 @@ class DictationSession(
 
             if (!endpointer.inSpeech) {
                 buffer.keepLast(waitingKeep)
+            } else if (live) {
+                if (!partialQueued.get() && !modelFailed && recognizer != null) {
+                    val cut = liveCut
+                    if (cut > liveStart) {
+                        // the stretch ends at the pause: its text is kept; without speech since the last preview, that preview's text
+                        val reuse = liveSpeech == 0 && liveEnd > liveStart
+                        submitLive(buffer.snapshot(), liveStart, cut, settle = true, reuse = reuse)
+                        liveStart = cut
+                        liveCut = -1
+                        liveEnd = -1
+                        liveSpeech = 0
+                        livePreviews++
+                    } else if (liveSpeech >= (if (livePreviews == 0) liveFirst else liveStep)) {
+                        submitLive(buffer.snapshot(), liveStart, buffer.size, settle = false, reuse = false)
+                        liveEnd = buffer.size
+                        liveSpeech = 0
+                        livePreviews++
+                    }
+                }
             } else if (config.partials && !partialQueued.get() && modelFailed.not()) {
                 val due = if (lastPartialSize == 0) buffer.size >= firstPartial else buffer.size - lastPartialSize >= stepPartial
                 if (due) {
@@ -394,6 +464,51 @@ class DictationSession(
             } catch (t: Throwable) {
                 // A failed partial is not an error: the final decides.
             } finally {
+                partialQueued.set(false)
+            }
+        }
+    }
+
+    /**
+     * A live preview of the samples [from] until [to] of the utterance ("Show words as I speak"). With [settle] its text is kept
+     * and the next previews add to it; with [reuse] the last preview's text is kept instead of hearing the stretch again (no
+     * speech came after it). Runs at background priority; the final pass after it gets the normal one back.
+     */
+    private fun submitLive(pcm: FloatArray, from: Int, to: Int, settle: Boolean, reuse: Boolean) {
+        val gen = generation
+        partialQueued.set(true)
+        decoder.execute {
+            val thread = Thread.currentThread()
+            try {
+                if (cancelled.get() || gen != generation) return@execute
+                if (liveGen != gen) { liveGen = gen; liveSettled = ""; liveLast = null }
+                val rec = recognizer ?: return@execute
+                val kept = liveLast
+                val text = if (reuse && kept != null) kept else {
+                    thread.priority = LIVE_PRIORITY
+                    val length = to - from
+                    val seg = pcm.copyOfRange(from, to)
+                    if (config.quietSpeech) UtteranceLevel.normalise(seg, length)
+                    val window = length * 50 / SAMPLE_RATE + config.liveWindowHeadroom
+                    val threads = if (config.liveThreads > 0) config.liveThreads else config.threads.coerceAtMost(2)
+                    val res = rec.preview(seg, length, config.language, threads, config.prompt, gen, window.coerceAtLeast(config.liveMinWindow))
+                    if (res != null) modelRan()
+                    if (res == null || gen != generation || cancelled.get()) return@execute
+                    cleaner.clean(res.text, config.textLanguage ?: res.language)
+                }
+                val shown = if (settle) {
+                    liveSettled = join(liveSettled, text)
+                    liveLast = null
+                    liveSettled
+                } else {
+                    liveLast = text
+                    join(liveSettled, text)
+                }
+                if (shown.isNotEmpty()) emit { listener.onPartial(shown) }
+            } catch (t: Throwable) {
+                // A failed preview is not an error: the final decides.
+            } finally {
+                thread.priority = Thread.NORM_PRIORITY
                 partialQueued.set(false)
             }
         }
@@ -476,6 +591,15 @@ class DictationSession(
     }
 
     private companion object {
+        /** Live previews: Android's background nice value (10) for Java priority 4; the final pass keeps the normal one. */
+        const val LIVE_PRIORITY = 4
+
+        fun join(a: String, b: String): String = when {
+            a.isEmpty() -> b
+            b.isEmpty() -> a
+            else -> "$a $b"
+        }
+
         const val SAMPLE_RATE = 16_000
         /** 4 frames x 32 ms = 128 ms per read: low latency, few JNI calls. */
         const val CHUNK_FRAMES = 4

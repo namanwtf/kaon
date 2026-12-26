@@ -144,7 +144,7 @@ class KeyboardVoiceEngine(
             val readiness = VoiceReadiness({ models.speechReady }, VoiceReadiness.IO)
             val prefs = KaonPrefs.from(app) // already in memory: the keyboard reads the same preferences file all the time
             return KeyboardVoiceEngine(
-                builtIn = BuiltInEngine(BuiltInEngine.files(models), post = { main.post(it) }, guard = guard),
+                builtIn = BuiltInEngine(BuiltInEngine.files(models) { roomForAccurate(app) }, post = { main.post(it) }, guard = guard),
                 addon = VoiceClientEngine(voice),
                 modelReady = readiness::modelReadyForTap,
                 micGranted = { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
@@ -156,6 +156,13 @@ class KeyboardVoiceEngine(
                 },
                 quietSpeech = { prefs.voiceQuietSpeech },
             )
+        }
+
+        /** Has this phone the memory for the more accurate speech model now (read on the session's decode thread)? */
+        private fun roomForAccurate(app: Context): Boolean {
+            val am = app.getSystemService(android.app.ActivityManager::class.java) ?: return false
+            val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+            return VoiceModels.roomForAccurate(info.totalMem, info.availMem, info.lowMemory, am.isLowRamDevice)
         }
 
         /** What the user is told when the built-in engine reports [error]. */

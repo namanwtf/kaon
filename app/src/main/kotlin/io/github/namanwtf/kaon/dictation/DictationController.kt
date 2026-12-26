@@ -104,8 +104,9 @@ enum class DictationProblem(val transient: Boolean, val action: DictationAction)
 }
 
 /**
- * What the UI shows: the phase, the problem when [DictationPhase.ERROR], the running transcript while speaking (shown on
- * the strip only, never written into the field before it is final) and whether speech has been heard.
+ * What the UI shows: the phase, the problem when [DictationPhase.ERROR], the running transcript while speaking (on the strip;
+ * with "Show words as I speak" it goes into the field instead, as composing text the final replaces, see
+ * [DictationHost.preview], and [partial] stays empty) and whether speech has been heard.
  */
 data class DictationUi(
     val phase: DictationPhase = DictationPhase.IDLE,
@@ -205,6 +206,16 @@ interface DictationHost {
     /** Show running transcripts while speaking (costs a little CPU in the add-on). */
     fun livePartials(): Boolean
 
+    /**
+     * "Show words as I speak" (after 0.1.36), asked at the tap with [livePartials] on: the words heard so far are shown in the
+     * field ([preview]) and the built-in engine makes them from new speech ([DictationOptions.live]). False: on the strip, as in
+     * 0.1.36.
+     */
+    fun previewInField(): Boolean = false
+
+    /** Shows [text], the words heard so far, in the field where the final text will go; "" takes them out again. */
+    fun preview(text: String) {}
+
     /** Writes the final text into the field. Returns false if the field refused it (it is no longer a field dictation may write to). */
     fun insert(text: String, language: String?): Boolean
 
@@ -262,6 +273,17 @@ class DictationController(
     private var current = 0
     private val clearError = Runnable { dismissProblem() }
 
+    /** The running dictation shows its words in the field ([DictationHost.previewInField]), and some are shown now. */
+    private var inField = false
+    private var previewing = false
+
+    /** Takes the words shown in the field out again (the dictation ended without them, or the user typed). */
+    private fun endPreview() {
+        if (!previewing) return
+        previewing = false
+        host.preview("")
+    }
+
     /**
      * The number of the dictation that was interrupted and finishes out of sight ([interrupt]): the microphone is closed, its
      * last words are being turned into text, and nothing of it is shown. 0: none.
@@ -302,6 +324,7 @@ class DictationController(
      * turning speech into text it goes on (the text lands where the cursor is by then), and an error is just dismissed.
      */
     fun onUserTyped() {
+        endPreview() // the key goes where the words shown were, never into them
         when (ui.phase) {
             DictationPhase.CONNECTING, DictationPhase.LISTENING -> cancel()
             DictationPhase.ERROR -> dismissProblem()
@@ -384,6 +407,7 @@ class DictationController(
         timer.cancel(clearError)
         timer.cancel(noAnswer)
         engine.release()
+        endPreview()
         ui = DictationUi.IDLE
     }
 
@@ -414,12 +438,15 @@ class DictationController(
         val id = ++current
         set(DictationUi(DictationPhase.CONNECTING))
         val style = host.style()
+        val partials = host.livePartials()
+        inField = partials && host.previewInField()
         val options = style.options(
             DictationOptions(
                 language = host.language(),
-                partials = host.livePartials(),
+                partials = partials,
                 continuous = false,
                 maxSeconds = MAX_SECONDS,
+                live = inField,
             ),
         ) { engine.readsTextLanguage() }
         val started = engine.start(options, Session(id, style))
@@ -469,6 +496,15 @@ class DictationController(
 
         override fun onPartial(text: String) {
             if (!live() || hidden() || !ui.busy || !host.livePartials()) return
+            if (inField) {
+                // in the field: the prompt coming back is dropped here too (as for a final), the last words shown stay
+                val styled = style.text(text, final = true)
+                if (styled.isNotBlank()) {
+                    previewing = true
+                    host.preview(styled)
+                }
+                return
+            }
             val styled = style.text(text, final = false)
             val shown = if (styled.length > MAX_PARTIAL) styled.takeLast(MAX_PARTIAL) else styled
             if (shown != ui.partial) set(ui.copy(partial = shown))
@@ -489,7 +525,13 @@ class DictationController(
             if (!live() || !ui.busy || finalHandled) return
             finalHandled = true
             val styled = style.text(text, final = true)
-            if (styled.isNotBlank()) host.insert(styled, language) else if (text.isNotBlank()) finalDropped = true
+            // the words shown in the field are replaced by the final text (InputLogic.insertDictation), or taken out
+            val wasShown = previewing
+            previewing = false
+            if (styled.isNotBlank()) host.insert(styled, language) else {
+                if (wasShown) host.preview("")
+                if (text.isNotBlank()) finalDropped = true
+            }
             if (ui.partial.isNotEmpty()) set(ui.copy(partial = ""))
         }
 
@@ -528,6 +570,7 @@ class DictationController(
     }
 
     private fun set(next: DictationUi) {
+        if (!next.busy) endPreview() // over, failed or gone out of sight: no words are left shown in the field
         if (next == ui) return
         ui = next
         host.onChanged(next)

@@ -56,6 +56,22 @@ val voiceModelPins: Map<String, String> = rootProject.file("tools/voice/models.s
     }.toMap()
 
 /**
+ * The optional, more accurate speech model ("More accurate voice", docs/VOICE.md): app/voicemodels.tsv names the release it is
+ * on (`release<TAB>voice-models-N`) and pins the file (name, SHA-256, bytes). Compiled into the app as four BuildConfig fields; a
+ * malformed or missing line becomes "" and 0, and the app then offers no download. tools/downloads/downloads.py (kind "voice")
+ * checks the catalog against the release's committed manifest.
+ */
+val accurateVoice: Triple<String, List<String>, Long> = rootProject.file("app/voicemodels.tsv").readLines()
+    .map { it.substringBefore('#').trim() }
+    .filter { it.isNotEmpty() }
+    .map { it.split('\t') }
+    .let { rows ->
+        val tag = rows.firstOrNull { it.size == 2 && it[0] == "release" }?.get(1)?.takeIf { Regex("voice-models-[1-9][0-9]{0,3}").matches(it) }.orEmpty()
+        val file = rows.firstOrNull { it.size == 3 && Regex("[0-9a-f]{64}").matches(it[1]) && it[2].toLongOrNull() != null }
+        Triple(tag, if (file == null) listOf("", "") else listOf(file[0], file[1]), file?.get(2)?.toLong() ?: 0L)
+    }
+
+/**
  * A real speech recording for the emulator tests only (VoiceModelOnDeviceTest, "Hear quieter speech"): `samples/jfk.wav` of the
  * whisper.cpp submodule (MIT; the recording is a public domain speech of 1961), copied into the assets of the androidTest APK.
  * It is never in the app's APK. The sparse checkout of tools/voice/checkout_whisper.sh keeps the file's blob but not the file,
@@ -173,6 +189,11 @@ android {
         // voice typing's speech model files and their pins (see voiceModelPins above)
         buildConfigField("String", "VOICE_SPEECH_SHA256", "\"${voiceModelPins["ggml-base-q5_1.bin"].orEmpty()}\"")
         buildConfigField("String", "VOICE_VAD_SHA256", "\"${voiceModelPins["ggml-silero-v6.2.0.bin"].orEmpty()}\"")
+        // the optional more accurate speech model and its pin (see accurateVoice above)
+        buildConfigField("String", "VOICE_ACCURATE_TAG", "\"${accurateVoice.first}\"")
+        buildConfigField("String", "VOICE_ACCURATE_FILE", "\"${accurateVoice.second[0]}\"")
+        buildConfigField("String", "VOICE_ACCURATE_SHA256", "\"${accurateVoice.second[1]}\"")
+        buildConfigField("long", "VOICE_ACCURATE_BYTES", "${accurateVoice.third}L")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // no emulator test may hang the job: the runner fails a test that takes longer than this
         testInstrumentationRunnerArguments["timeout_msec"] = "180000"

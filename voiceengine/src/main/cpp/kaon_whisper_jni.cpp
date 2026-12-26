@@ -261,10 +261,9 @@ Java_io_github_namanwtf_kaon_voice_engine_WhisperNative_isMultilingual(JNIEnv *,
  *  - fast: greedy decoding without temperature fallback.
  *  - ticket: non-zero identifies this decode for abortTicket(); 0 = cannot be aborted individually.
  */
-JNIEXPORT jobjectArray JNICALL
-Java_io_github_namanwtf_kaon_voice_engine_WhisperNative_transcribe(
-        JNIEnv * env, jclass, jlong handle, jfloatArray pcm, jint nSamples, jstring language,
-        jint threads, jint audioCtx, jboolean fast, jstring prompt, jint ticket) {
+static jobjectArray transcribe_impl(
+        JNIEnv * env, jlong handle, jfloatArray pcm, jint nSamples, jstring language,
+        jint threads, jint audioCtx, jboolean fast, jstring prompt, jint ticket, jint maxTokens) {
     auto * e = reinterpret_cast<Engine *>(handle);
     if (e == nullptr || e->ctx == nullptr || pcm == nullptr || nSamples <= 0) return nullptr;
     if (nSamples > env->GetArrayLength(pcm)) return nullptr;
@@ -298,6 +297,7 @@ Java_io_github_namanwtf_kaon_voice_engine_WhisperNative_transcribe(
         p.greedy.best_of = 1;
         p.temperature_inc = fast == JNI_TRUE ? 0.0f : 0.2f;
         p.audio_ctx = audioCtx;
+        if (maxTokens > 0) p.max_tokens = maxTokens;   // live previews only: a short window must not run on
         p.initial_prompt = promptStr.empty() ? nullptr : promptStr.c_str();
         p.abort_callback = abort_cb;
         p.abort_callback_user_data = e;
@@ -333,6 +333,24 @@ Java_io_github_namanwtf_kaon_voice_engine_WhisperNative_transcribe(
         if (env->ExceptionCheck()) return nullptr;
     }
     return out;
+}
+
+JNIEXPORT jobjectArray JNICALL
+Java_io_github_namanwtf_kaon_voice_engine_WhisperNative_transcribe(
+        JNIEnv * env, jclass, jlong handle, jfloatArray pcm, jint nSamples, jstring language,
+        jint threads, jint audioCtx, jboolean fast, jstring prompt, jint ticket) {
+    return transcribe_impl(env, handle, pcm, nSamples, language, threads, audioCtx, fast, prompt, ticket, 0);
+}
+
+/**
+ * A live preview ("Show words as I speak"): the fast mode of transcribe() with the encoder window audioCtx and at most
+ * maxTokens text tokens, so that a short window that sets the decoder repeating itself stops early.
+ */
+JNIEXPORT jobjectArray JNICALL
+Java_io_github_namanwtf_kaon_voice_engine_WhisperNative_transcribePreview(
+        JNIEnv * env, jclass, jlong handle, jfloatArray pcm, jint nSamples, jstring language,
+        jint threads, jint audioCtx, jstring prompt, jint ticket, jint maxTokens) {
+    return transcribe_impl(env, handle, pcm, nSamples, language, threads, audioCtx, JNI_TRUE, prompt, ticket, maxTokens);
 }
 
 // ---------------------------------------------------------------- Silero VAD (streaming)

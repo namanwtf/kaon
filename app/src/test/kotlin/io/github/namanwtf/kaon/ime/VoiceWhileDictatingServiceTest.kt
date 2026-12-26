@@ -839,4 +839,76 @@ class VoiceWhileDictatingServiceTest {
         const val APP_UID = 10_123
         const val WORK_UID = 1_010_123
     }
+
+    // ---- "Show words as I speak" (after 0.1.36): the words heard so far in the field ----
+
+    private fun partial(text: String) {
+        addon.send(VoiceProtocol.EVT_PARTIAL) { putString(VoiceProtocol.KEY_TEXT, text) }
+        idle()
+    }
+
+    @Test
+    fun theWordsHeardAreShownInTheFieldAndTheFinalTextTakesTheirPlace() {
+        KaonPrefs.from(app).voiceLiveInText = true
+        startService()
+        open()
+        listen()
+        partial("hello wor")
+        assertEquals("hello wor", text())
+        partial("hello world")
+        assertEquals("hello world", text())
+        final("Hello world.")
+        assertEquals("Hello world. ", text())
+    }
+
+    @Test
+    fun offTheWordsStayOutOfTheFieldAsIn0136() {
+        KaonPrefs.from(app).voiceLiveInText = false
+        startService()
+        open()
+        listen()
+        partial("hello wor")
+        assertEquals("", text(), "only the strip shows them")
+        final("Hello world.")
+        assertEquals("Hello world. ", text())
+    }
+
+    @Test
+    fun inAnIncognitoOrNoSuggestionsFieldTheWordsStayOnTheStrip() {
+        KaonPrefs.from(app).voiceLiveInText = true
+        startService()
+        open(imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        listen()
+        partial("secret words")
+        assertEquals("", text())
+        final("Secret words.")
+        assertEquals("Secret words. ", text(), "the final text is written as before")
+    }
+
+    @Test
+    fun typingWhileTheWordsAreShownTakesThemOutAndTheKeyGoesWhereTheyWere() {
+        KaonPrefs.from(app).voiceLiveInText = true
+        startService()
+        open()
+        listen()
+        partial("wrong words")
+        service.onText("a", letter("a"), false)
+        idle()
+        assertEquals("a", text())
+    }
+
+    @Test
+    fun hidingTheKeyboardTakesTheWordsShownOutAndTheHeldWordsStillGoIn() {
+        KaonPrefs.from(app).voiceLiveInText = true
+        startService()
+        val info = open()
+        listen()
+        partial("words I")
+        hide()
+        assertEquals("", text(), "nothing half heard is left in the app")
+        final("Words I said.")
+        service.onStartInputView(info, false)
+        idle()
+        assertEquals("Words I said. ", text())
+    }
 }

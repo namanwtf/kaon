@@ -236,7 +236,9 @@
     <string name="ui_voice_key">Microphone key</string>
     <string name="ui_voice_key_summary">Show a microphone key next to the space bar. Its first tap sets up voice typing. Not shown in password, email and web address fields.</string>
     <string name="ui_voice_live">Show words while you speak</string>
-    <string name="ui_voice_live_summary">Shows the text on the suggestion strip as it is recognised. Switch it off to save a little battery.</string>
+    <string name="ui_voice_live_summary">Shows the words as they are recognised, while you talk. Switch it off to save battery: voice typing does about half as much work without it.</string>
+    <string name="ui_voice_live_in_text">Show words as I speak</string>
+    <string name="ui_voice_live_in_text_summary">The words appear underlined in the text box as you say them, about every second while you talk and never during silence, and are tidied when you stop. In incognito and no-suggestion fields they stay on the suggestion strip. Off, they show on the strip, as in Kaon 0.1.36.</string>
     <string name="ui_voice_quiet_speech">Hear quieter speech</string>
     <string name="ui_voice_quiet_speech_summary">Helps when your phone is not close to your mouth by making quiet speech louder before it is recognised.</string>
     <string name="ui_voice_stop_button">Show a stop button while dictating</string>

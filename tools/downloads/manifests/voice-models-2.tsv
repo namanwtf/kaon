@@ -1,0 +1,3 @@
+# The files of Kaon's release voice-models-2, as the app pins them: name, SHA-256, bytes. Written once by
+# tools/downloads/downloads.py write-manifest and never changed: a pin that changes needs a new release tag.
+ggml-small-q5_1.bin	ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb	190085487

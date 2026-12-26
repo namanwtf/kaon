@@ -1834,6 +1834,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override fun canDictate(): Boolean = logic.dictationAllowed
         override fun language(): String = dictationLanguage(session.language().locale, prefs.voiceAutoLanguage)
         override fun livePartials(): Boolean = prefs.voiceLiveText
+        // "Show words as I speak": in the field, except in a private one (incognito, no suggestions), where they stay on the strip
+        override fun previewInField(): Boolean = prefs.voiceLiveInText && !fieldPrivateForDictation()
+        override fun preview(text: String) {
+            if (text.isEmpty()) logic.endDictationPreview() else logic.showDictationPreview(text)
+        }
         override fun insert(text: String, language: String?): Boolean = logic.insertDictation(text, language)
         override fun insertInterrupted(text: String, language: String?): Boolean = heldFinal(text, language)
         override fun onBackgroundChanged() = heldBackgroundChanged()
@@ -1976,11 +1981,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         val phase = dictation.ui.phase
         if (phase == DictationPhase.LISTENING || phase == DictationPhase.WORKING) {
+            // "Show words as I speak": the words shown go first, so that the field is noted as the words will find it
+            val shown = logic.previewing
+            logic.endDictationPreview()
+            val caret = if (shown) logic.expectedCaret() else null
             // one dictation is kept at a time: a newer one takes the place of words still waiting
             forgetHeld()
             heldAsking = false
             held = HeldDictation(
-                currentInputConnection, logic.edits, lastSelStart, lastSelEnd, lastEditorInfo?.packageName, lastBindingUid,
+                currentInputConnection, logic.edits, caret?.get(0) ?: lastSelStart, caret?.get(1) ?: lastSelEnd, lastEditorInfo?.packageName, lastBindingUid,
                 // private when it started or now (the input view may already be finishing: the field's profile, not the editor)
                 sourcePrivate = dictationPrivate || fieldPrivateForDictation(),
             )

@@ -137,15 +137,31 @@ class BuiltInEngine(
 
     companion object {
         /**
+         * The speech model for one dictation, loaded on the session's decode thread: the more accurate one when it is verified
+         * and there is room for it (and it loads), else the base one ([base]) when it is verified, else none.
+         */
+        internal fun <R> loadSpeech(models: VoiceModels, base: java.io.File, roomForAccurate: () -> Boolean, load: (java.io.File) -> R?): R? {
+            val accurate = models.accurate
+            if (accurate != null && models.accurateReady && runCatching(roomForAccurate).getOrDefault(false)) {
+                runCatching { load(accurate) }.getOrNull()?.let { return it }
+            }
+            return if (models.speechReady) load(base) else null
+        }
+
+        /**
          * The real sessions: the downloaded model files, the device microphone. Nothing is read here (the tap's main thread):
          * the speech model is checked and loaded on the session's decode thread, the voice detector (used only when its pin
          * note matches) on the capture thread.
+         *
+         * The optional, more accurate model ("More accurate voice") is used instead of the base one when it is downloaded and
+         * verified and [roomForAccurate] says this phone has the memory for it right now; if it does not load, the base model is
+         * loaded instead, in the same dictation. Without it, this is exactly 0.1.36's loading.
          */
-        fun files(models: VoiceModels): SessionMaker = SessionMaker { options, listener ->
+        fun files(models: VoiceModels, roomForAccurate: () -> Boolean = { false }): SessionMaker = SessionMaker { options, listener ->
             val session = FileSessions.create(
                 speech = models.speech,
                 vad = models.vad,
-                loadSpeech = { if (models.speechReady) WhisperContext.load(ModelSource.File(it.path)) else null },
+                loadSpeech = { base -> loadSpeech(models, base, roomForAccurate) { WhisperContext.load(ModelSource.File(it.path)) } },
                 loadVad = { if (models.vadReady) SileroVad.load(ModelSource.File(it.path)) else null },
                 config = SessionConfig(
                     language = options.language,
@@ -156,6 +172,7 @@ class BuiltInEngine(
                     prompt = options.prompt,
                     quietSpeech = options.quietSpeech,
                     textLanguage = options.textLanguage,
+                    live = options.live,
                 ),
                 listener = listener,
             )

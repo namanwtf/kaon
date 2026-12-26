@@ -28,6 +28,12 @@ internal object WhisperNative {
         threads: Int, audioCtx: Int, fast: Boolean, prompt: String?, ticket: Int,
     ): Array<ByteArray>?
 
+    /** [transcribe]'s fast mode with at most [maxTokens] text tokens (a live preview, "Show words as I speak"). */
+    @JvmStatic external fun transcribePreview(
+        handle: Long, pcm: FloatArray, nSamples: Int, language: String,
+        threads: Int, audioCtx: Int, prompt: String?, ticket: Int, maxTokens: Int,
+    ): Array<ByteArray>?
+
     @JvmStatic external fun vadInitFromAsset(assets: AssetManager, path: String): Long
     @JvmStatic external fun vadInitFromFile(path: String): Long
     @JvmStatic external fun vadFree(handle: Long)

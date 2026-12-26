@@ -583,6 +583,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** String (after 0.1.33): how long an unpinned clip is kept, one of [io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_CHOICES]. */
         const val CLIPBOARD_HISTORY_KEEP = "clipboard_history_keep"
 
+        /**
+         * Boolean (after 0.1.36). "Show words as I speak" (Settings, Voice typing; with "Show words while you speak" on): the words
+         * heard so far are written into the field as underlined composing text where the final text goes, and the tidied final
+         * text takes their place; the engine built into the keyboard makes them from new speech only (about every second of it,
+         * never during silence, at background priority, hearing only the current stretch). In a private field (incognito, no
+         * suggestions) they stay on the strip. Off: they are shown on the strip and made as in 0.1.36.
+         */
+        const val VOICE_LIVE_IN_TEXT = "voice_live_in_text"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -622,6 +631,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             VOICE_KEEP_SCREEN_ON, VOICE_STOP_BUTTON, VOICE_KEEP_INTERRUPTED,
             NEXT_WORD_PACK_LANGUAGES, VIETNAMESE_TELEX,
             CLIPBOARD_HISTORY, CLIPBOARD_HISTORY_KEEP,
+            VOICE_LIVE_IN_TEXT,
         )
     }
 
@@ -828,6 +838,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Off: no clip is ever kept, as in 0.1.33. */
         const val CLIPBOARD_HISTORY = false
         const val CLIPBOARD_HISTORY_KEEP = io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_1H
+
+        /** On: the words go into the field as they are heard (docs/VOICE.md, "Words as you speak", for what it costs); off is 0.1.36. */
+        const val VOICE_LIVE_IN_TEXT = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1271,6 +1284,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var voiceStopButton: Boolean
         get() = prefs.getBoolean(Keys.VOICE_STOP_BUTTON, Defaults.VOICE_STOP_BUTTON)
         set(v) = put(Keys.VOICE_STOP_BUTTON, v)
+
+    /** "Show words as I speak" ([Keys.VOICE_LIVE_IN_TEXT]). */
+    var voiceLiveInText: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_LIVE_IN_TEXT, Defaults.VOICE_LIVE_IN_TEXT)
+        set(v) = put(Keys.VOICE_LIVE_IN_TEXT, v)
 
     /** "Keep what I said if dictation is interrupted" ([Keys.VOICE_KEEP_INTERRUPTED]). */
     var voiceKeepInterrupted: Boolean

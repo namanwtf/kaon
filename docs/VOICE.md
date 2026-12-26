@@ -639,7 +639,8 @@ Modules:
    healthy level before the model hears it ("Hearing quieter speech" above).
 4. While you speak, `EVT_PARTIAL` carries a running transcript (first after 1.2 s of speech, then about every 1.5 s,
    only if the model keeps up; one partial at a time, never queued up). Partials use a shortened encoder window
-   (whisper.cpp `audio_ctx`) for speed and are less accurate than the final.
+   (whisper.cpp `audio_ctx`) for speed and are less accurate than the final. With *Show words as I speak* (built-in
+   engine, `SessionConfig.live`) they are made from new speech instead of the clock: see "Words as you speak" below.
 5. When speech ends (or the client sends `MSG_STOP`) the whole utterance is transcribed once more at full quality and
    passed through the cleaner: `EVT_FINAL`. Then the model is freed and `EVT_ENDED` arrives.
 6. `continuous = true` keeps listening for further utterances (the model stays loaded for the duration of that
@@ -825,8 +826,10 @@ dictation starts, cancelled as soon as it records or ends). The mic animation ru
 the keyboard is visible and the system animations are enabled; it is throttled to about 30 frames per second and
 stops when the window is hidden. The only timer is the 4 s one-shot that clears a transient error.
 
-**Insertion.** Partial text is shown in the suggestion strip, not written into the field (switch *Show words while you speak* off to
-hide it), so a half-recognised phrase never lands in the app. The final text goes in with one `commitText`: a pending
+**Insertion.** Partial text is shown in the suggestion strip (switch *Show words while you speak* off to hide it), or, with
+*Show words as I speak* (after 0.1.36, on by default), in the field as underlined composing text that the final text replaces
+(see "Words as you speak" below); in incognito and no-suggestion fields it stays on the strip. Never is a half-recognised
+phrase committed to the app: composing text the final does not replace is taken out again. The final text goes in with one `commitText`: a pending
 composing word is finished first without autocorrect, a selection is replaced, a space is added before it unless the
 previous character is whitespace (or there is none), an opening bracket, a hyphen or a slash, and a space after it unless the next
 character is whitespace or a closer. Nothing is sent (no Enter, no IME action). **One backspace right after a dictation
@@ -850,6 +853,94 @@ requested before the tap), *Check for add-on update* / *Update add-on* when it i
 instead* link (a browser intent, no request by the keyboard) and *Open add-on setup* (the microphone step the add-on handles
 itself, right after the install), plus the three switches: *Microphone key*, *Show words while you speak* and *Detect the language* (default
 off: the language of the active layout is passed, which is faster and more reliable).
+
+### Words as you speak (after 0.1.36)
+
+*Show words as I speak* (Settings, Voice typing, right under *Show words while you speak*; key `voice_live_in_text`, on by
+default) puts the words heard so far into the field while you talk, the way Gboard does, instead of on the suggestion strip;
+when you stop, the final, tidied text takes their place. Off, voice typing is exactly 0.1.36's: the words heard so far on the
+strip, made every 1.5 s of audio by re-hearing the whole utterance.
+
+**What 0.1.36 already did.** 0.1.36 was not "record, then transcribe": *Show words while you speak* was on by default and the
+session re-decoded the whole utterance (silence at its end included) after 1.2 s and then after every further 1.5 s of audio,
+whenever the model was free, and showed the result on the strip. That is today's cost baseline below.
+
+**How it works.**
+
+* *Previews come from speech, not from the clock.* The capture thread counts the detector's speech frames inside the
+  utterance (`DictationSession`, `SessionConfig.live`): the first preview after 0.8 s of speech, then one per further 1 s of
+  speech (`liveFirstMs`, `liveStepMs`). Silent frames count nothing, so a pause, the 900 ms that end an utterance, and the
+  time before the first word never cause a decode. One preview at a time, never queued: while one runs, speech only adds up.
+* *Each preview hears only the current stretch.* After a pause of 256 ms inside an utterance whose current stretch is at least
+  4 s long, the stretch ends there: its text is kept, and the following previews hear only what came after (`liveSettleMs`,
+  `livePauseMs`). If nothing was said since the last preview, that preview's text is kept without decoding again. So a
+  preview costs about the same however long you talk, where 0.1.36's grew with the utterance.
+* *A short window.* A preview gets an encoder window of 50 frames a second of its audio plus 100 (at least 384 of the
+  full 1500; `liveWindowHeadroom`, `liveMinWindow`), greedy decoding without fallback, at most 2 threads, and at most 30
+  text tokens a second plus 32 (`WhisperContext.previewTokens`, so a decoder that starts repeating itself stops early).
+* *Low priority.* The decode thread drops to Java priority 4 (Android's background nice level 10) for a preview and is
+  back at normal priority for the final pass, so a preview never slows the keyboard, the app or the final.
+* *The final is untouched.* When the utterance ends, the whole of it is transcribed exactly as in 0.1.36 (full window,
+  temperature fallback, normal priority) and cleaned by the same cleaner (Hinglish, spoken punctuation, Hindi script and
+  every other rule). A running preview is aborted for it.
+* *In the field.* `DictationController` passes each preview through the layout's style as a final would be (so the
+  Hinglish layout's prompt echo never shows) and `InputLogic.showDictationPreview` writes it as composing text where
+  `insertDictation` would put the final: the first preview finishes the word being typed (as typed, never corrected), takes a
+  selection out (kept in memory to be put back), and gets the same leading space the final would. `insertDictation` then
+  replaces the composing text with the final text in one batch, so the result, its spacing and the one-backspace undo are the
+  same as without previews (`InputLogicDictationPreviewTest` compares the two). Previews are never learned.
+* *Taken out again.* A cancel, a dictation that hears nothing or whose text is dropped, an error, typing (the key goes where
+  the words were), leaving the field, the keyboard hiding and the screen going off take the words out
+  (`InputLogic.endDictationPreview`): the space added after a finished word goes, a replaced selection comes back, and the
+  field is as it was. When *Keep what I said if dictation is interrupted* holds a dictation, the words come out first, and
+  the field is noted as they leave it, so the held final still finds it untouched.
+* *Where it stays on the strip.* Incognito fields, fields that ask for no suggestions and incognito forced in Settings keep
+  the words on the strip, as in 0.1.36, so a private app never sees interim text. With the Kaon Voice add-on, its partials
+  (still 0.1.36's, made by the add-on) are shown in the field the same way.
+
+**What it costs (measured).** `LiveTextCostBench` (voiceengine tests, opt-in: `-Pkaon.voiceBench=DIR`) dictates recordings
+through the real `DictationSession` with the real whisper.cpp (v1.9.6, the submodule's commit, built for the host by the
+same JNI file), Silero v6.2.0 and `ggml-base-q5_1.bin`, the audio played in real time, 2 model threads, and times the
+process's CPU around every model call. 15 recordings, 96.5 s in all: 10 English and 4 Hindi sentences of 0.9 to 15 s
+spoken by espeak-ng, and whisper.cpp's `jfk.wav` (the keyboard ends that one at its first long pause, as on a phone). An
+x86-64 computer shared with other work, so the absolute numbers are this computer's, not a phone's; the ratios are what
+carries over.
+
+| per minute of speech | model calls for previews | preview CPU | final CPU | all model CPU | vs. no previews | vs. 0.1.36 |
+| --- | --- | --- | --- | --- | --- | --- |
+| no previews (*Show words while you speak* off) | 0 | 0 s | 41.3 s | 41.3 s | | -55% |
+| 0.1.36 (strip, every 1.5 s of audio) | 34.8 | 48.6 s | 42.5 s | 91.1 s | +120% | |
+| *Show words as I speak* | 42.9 | 52.4 s | 40.8 s | 93.2 s | +125% | **+2%** |
+
+* A second run of all 15 recordings, with the preview's token limit at 10 a second plus 16 (the shipped one is looser, 30
+  plus 32, which only matters when the decoder repeats itself), gave 39.3 / 86.5 / 90.0 s: +4% over 0.1.36, +129% over no
+  previews, and again the same final texts.
+* Against today's behaviour (0.1.36, whose words while speaking were already on by default) the extra CPU is 2-4%,
+  well under the 35% that was the bar for turning it on by default, so it is on. Turning off *Show words while you speak*
+  saves more than half of all the model's work, as it did in 0.1.36; that switch's description says so ("Switch it off to save
+  battery: voice typing does about half as much work without it").
+* The first words appear about 1.5 s after you start speaking (median 1.48 s and 1.46 s in the two runs; 0.1.36: 1.43 s and
+  1.26 s), then about every second of speech while the model keeps up.
+* The final text was the same, character for character, with and without previews for all 15 recordings, English and Hindi.
+* Shorter windows were tried (second run): headroom 64 and minimum 128 saves 21% of the preview CPU (5% under 0.1.36 in all),
+  headroom 32 and minimum 64 saves 26% (10% under), and the 64/128 window with a preview per 1.5 s of speech 38% (16% under);
+  but on the shortest stretches the model then repeats itself ("Can you send me the done? Can you send me the done? ..."),
+  which in the field is worse than a later word, so the 384 minimum and the 1 s step stay.
+* **Battery, estimated from these numbers.** A phone's cores are slower than this computer's, so take about twice the CPU
+  seconds at about 1 W per busy core. *Show words as I speak* over 0.1.36: about 4-7 CPU-s, about 4-7 J or 0.3-0.5 mAh per minute
+  of speech (at 3.85 V). Previews at all, over none: about 100 CPU-s, about 100 J or 7 mAh per minute of speech, about 0.15% of a
+  5000 mAh battery. Between dictations nothing runs either way: no thread, no timer, no model in memory.
+
+**Limits.**
+
+* An app sees the words as composing text, as it sees a word being typed: a search box that searches as you type searches
+  for the interim words too. An app that commits composing text by itself (some do when the focus or the selection changes
+  under them) keeps the interim words; the final text then goes after them.
+* A preview is less accurate than the final (a quarter of the encoder window, no fallback): words change while you speak,
+  and the last word is often cut. The tidying (capitals, punctuation, Hinglish spelling) is done on the previews as well, but
+  only the final is complete.
+* Not verified on a phone: there was none. The cost was measured on a computer, the field behaviour in Robolectric
+  (`VoiceWhileDictatingServiceTest`).
 
 ### Not verified on a device
 
@@ -1158,9 +1249,42 @@ because the only list at hand was the held-out set.
 letters itself is Whisper's, not the dictionary's. Proper nouns are spelled by rule. Not checked on a phone, and not checked by
 a native speaker beyond the sentences above.
 
-### A bigger model? (researched, not added)
+### More accurate voice (optional download, after 0.1.36)
 
-The question was whether a larger or better offline model is clearly worth offering as an optional download. It is not, today:
+**What it is.** Settings, Voice typing, *More accurate voice* (under Speech model): "More accurate voice, larger download
+(181 MB)". One tap downloads `ggml-small-q5_1.bin`, OpenAI's multilingual Whisper small (244 M parameters) as whisper.cpp's
+5-bit file, from the release `voice-models-2`; when it is on the phone and verified, every dictation uses it instead of the base
+model. **Remove more accurate voice** goes back to the base model. The base model stays the default and is still needed (the
+card offers the download once it is on the phone, and removing the speech model removes this one too).
+
+**The pin.** `app/voicemodels.tsv` (compiled into the app as `BuildConfig.VOICE_ACCURATE_*` by app/build.gradle.kts):
+`release<TAB>voice-models-2` and `ggml-small-q5_1.bin`, SHA-256
+`ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb`, 190,085,487 bytes, which is what the Hugging Face page of
+`ggerganov/whisper.cpp` publishes for that file (its LFS object) at commit `5359861c739e955e79d9a303bcbc70fb988958b1`, the
+commit the base model is pinned to. tools/downloads/downloads.py knows it as kind `voice` and checks it against its committed
+manifest (`tools/downloads/manifests/voice-models-2.tsv`); `voice-models-1` stays the release workflow's (base model and
+Silero, `tools/voice/models.sha256`), unchanged. The file could not be downloaded where this was written (Hugging Face's
+download host was not reachable), so the bytes were not hashed here: the publish job downloads them and refuses anything but
+the pin.
+
+**Publishing (the owner's step).** Actions, Publish downloads, kind `voice`: the build job runs
+`tools/voice/publish_voice_models.sh` (downloads the file from Hugging Face at the pinned commit, checks size and SHA-256,
+writes the MIT licence and the notes), the publish job checks again and creates the pre-release `voice-models-2`. Until then a
+tap answers HTTP 404 and the card says "The more accurate voice is not available yet. Nothing was downloaded, and Kaon will
+not try again by itself." Nothing is asked before a tap.
+
+**On the phone.** The download is the base model's (`ModelDownloader`, `SpeechModelController.accurate`) into its own
+folder `no_backup/voice/accurate/`, private, out of backups, with its pin note; a file without the note for this build's pin
+is not used. Each dictation decides on its decode thread, right before the model loads (`BuiltInEngine.loadSpeech`): the
+more accurate model when it is verified **and** the phone has room for it now (`VoiceModels.roomForAccurate`: at least
+3.5 GB of memory, 700 MB available, not a low-RAM phone and Android not reporting low memory), otherwise, or if it does not
+load, the base model in the same dictation. It is freed at the end of the dictation like the base model, and nothing else
+changes: the same session, cleaner, previews and pins.
+
+**Licence.** Whisper's weights (OpenAI) and whisper.cpp's conversion are MIT, compatible with GPL-3.0; the release carries
+`LICENSE-whisper.txt`.
+
+**What was weighed (the research before it was added).**
 
 | model | file | params | speed vs base | memory while dictating | Hindi | licence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1170,30 +1294,21 @@ The question was whether a larger or better offline model is clearly worth offer
 | distil-whisper (small, medium, large) | | | 2-6x faster than the model it comes from | | **English only**: no Hindi | MIT |
 | Hindi fine-tunes of small/medium (community models on Hugging Face, for example trained on Common Voice Hindi) | as small/medium | | as small/medium | | better on read Hindi by their own model cards; trained to write **Devanagari only**, English words included | varies per model and could not be checked from here (Hugging Face is not reachable); the training data's licence matters too |
 
-* **Speed on a mid-range phone.** Not measured: there is no phone here, and the CI emulators emulate the CPU (base took 29 s for
-  a 3 s phrase on them, which says nothing about a phone). The planning estimate for base is 1.5-4 s for the final pass of a
-  short phrase on a recent mid-range phone with 4 threads (see "Latency and battery", also an estimate); scaled by the work per
-  pass, small would take about 5-12 s, which is too slow for dictation in a keyboard. Timing small here failed: on the shared, heavily loaded CPU of the
-  machine this was written on, small did not finish a 3.5 s recording within 300 s, while base took between 1 s and 105 s on the
-  same recording depending on the load, so no ratio from here means anything.
-* **Battery.** Energy follows compute: small spends about 3-4 times as much CPU per dictated phrase as base, all of it while
-  dictating; nothing between dictations either way.
-* **Accuracy for this feature.** A better Hindi model improves recognition, not the script: Whisper's Hindi and Urdu are the same
-  spoken language, so a larger multilingual model may also write Urdu script when asked for `hi` (not measured: small did not
-  finish here, see above), and the Hindi fine-tunes write Devanagari only, so the request and the romaniser above would still be
-  needed. What would matter most is recognising the words, and small would help there, at a
-  price most phones in the target range cannot pay while typing.
-* **Licence.** Whisper's weights and whisper.cpp are MIT, compatible with GPL-3.0. The ggml files are converted by whisper.cpp's
-  maintainers and published on Hugging Face under the same terms.
-* **Fit with the existing mechanism.** The download (`ModelDownloader`, "The download" above) fetches one speech model from the
-  `voice-models-1` release, pinned in `tools/voice/models.sha256`. A second model would need the release job to publish it, a pin
-  checked against the Hugging Face page (that host cannot be reached from where this was written, so the pin could not be
-  checked), a choice in Settings, a memory check before loading (a phone that cannot hold it would be killed, and the guard
-  would then switch voice typing off), and measurements on phones. People who want small today can already use it: **Import a
-  model file** in the add-on (see "Using a different model"), with the checksum shown before it is used.
-
-So base stays the only download, and the recommendation is to revisit when a phone measurement shows small finishing a short
-phrase in under about 3 s on a mid-range phone, or when a smaller multilingual model with good Hindi appears.
+* **Speed on a mid-range phone (estimate).** Not measured: there is no phone here, and small could not be downloaded to time
+  it on a computer. Compute scales with the parameters, so small spends about 3-4 times what base spends per pass: with base's
+  planning estimate of 1.5-4 s for the final pass of a short phrase on a recent mid-range phone (4 threads, see "Latency and
+  battery"), small takes about 5-12 s. That is why it is an option with its cost on the card ("each dictation takes about three
+  times as long to finish"), not the default. Live previews follow the same rule as with base (one at a time, never queued):
+  with small they simply come less often.
+* **Battery.** Energy follows compute: about 3-4 times base's per dictated phrase, all of it while dictating; nothing between
+  dictations either way.
+* **Memory.** Estimated +350-450 MB while dictating (not measured); hence the memory check above, so that a phone without the
+  room uses base instead of being stopped by Android (which the crash guard would count against voice typing).
+* **Accuracy.** Small recognises markedly more words than base, Hindi above all (the Whisper paper's FLEURS tables; not
+  measured here). It does not change the script: Whisper's Hindi and Urdu are one spoken language, so the request for `hi`
+  and the romaniser above are still needed.
+* distil-whisper is English only, and the Hindi fine-tunes of small and medium on Hugging Face write Devanagari only and have
+  licences that vary per model, so neither was chosen.
 
 ## Latency and battery (estimates, not measured)
 
@@ -1204,7 +1319,8 @@ behaviour, to be replaced by measurements.
 * Final transcript: estimated 1.5-4 s after the end of speech for a short phrase on a recent mid-range arm64 phone
   with 4 threads (the encoder pass over the 30 s window dominates and is fixed-cost); faster on flagships, slower on
   old 32-bit phones.
-* Partials: estimated every 1.5-2.5 s with the shortened window.
+* Partials: estimated every 1.5-2.5 s with the shortened window. *Show words as I speak*: about every second of speech,
+  measured on a computer (see "Words as you speak"), at about the CPU 0.1.36's partials cost.
 * Memory while dictating: see "Memory" below (measured on an emulator). Zero when idle.
 * Battery: dictation is short bursts of 2-4 CPU cores for a few seconds per utterance, then nothing. There is no
   background cost between dictations. The build targets baseline ARMv8 NEON; whisper.cpp's dot-product code paths are

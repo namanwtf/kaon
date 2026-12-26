@@ -56,6 +56,22 @@ class WhisperContext private constructor(handle: Long) : Recognizer {
         return Transcription(text, lang.ifEmpty { language })
     }
 
+    /** The live preview of "Show words as I speak": [transcribe]'s fast mode with the encoder window [window] (whisper.cpp's audio_ctx). */
+    override fun preview(
+        pcm: FloatArray, length: Int, language: String, threads: Int, prompt: String?, ticket: Int, window: Int,
+    ): Transcription? {
+        val padded = if (length >= MIN_SAMPLES) pcm else pcm.copyOf(MIN_SAMPLES)
+        val n = maxOf(minOf(length, pcm.size), MIN_SAMPLES)
+        val out = lock.read {
+            if (handle == 0L) return null
+            WhisperNative.transcribePreview(handle, padded, n, language, threads, window.coerceIn(MIN_WINDOW, FULL_WINDOW), prompt, ticket, previewTokens(length))
+        } ?: return null
+        if (out.isEmpty()) return Transcription("", language)
+        val lang = String(out[0], Charsets.US_ASCII)
+        val text = buildString { for (i in 1 until out.size) append(String(out[i], Charsets.UTF_8)) }.trim()
+        return Transcription(text, lang.ifEmpty { language })
+    }
+
     /** Aborts the running decode and every later one. Never blocks behind a decode; no-op once closed. */
     override fun cancel() {
         val r = lock.readLock()
@@ -103,6 +119,17 @@ class WhisperContext private constructor(handle: Long) : Recognizer {
             val frames = (samples.toLong() * 50 / SAMPLE_RATE).toInt() + 100
             return frames.coerceIn(384, 1500)
         }
+
+        /**
+         * The most text tokens a live preview of [samples] may produce: 30 a second and 32 more (English speech is about 4 a
+         * second; Hindi in Devanagari takes several tokens a word, so it gets room too), at most the model's 224. A decoder
+         * that starts repeating itself stops there instead of running on.
+         */
+        fun previewTokens(samples: Int): Int = ((samples.toLong() * 30 / SAMPLE_RATE).toInt() + 32).coerceAtMost(224)
+
+        /** The full encoder window (30 s) and the smallest one a live preview is given. */
+        const val FULL_WINDOW = 1500
+        const val MIN_WINDOW = 64
 
         /**
          * Flash attention when a model is loaded without saying: on, as whisper.cpp's own default. Measured on the x86_64
@@ -168,6 +195,15 @@ interface Recognizer : Closeable {
     fun transcribe(
         pcm: FloatArray, length: Int, language: String, threads: Int, fast: Boolean, prompt: String?, ticket: Int = 0,
     ): Transcription?
+
+    /**
+     * A live preview (after 0.1.36, "Show words as I speak"): like [transcribe] in its fast mode, with an encoder window of
+     * [window] (whisper.cpp's audio_ctx: 50 a second of audio, 1500 for the full 30 s). A recognizer without windows runs the
+     * fast mode.
+     */
+    fun preview(
+        pcm: FloatArray, length: Int, language: String, threads: Int, prompt: String?, ticket: Int, window: Int,
+    ): Transcription? = transcribe(pcm, length, language, threads, true, prompt, ticket)
 
     /** Stops the running [transcribe] and every later one (the dictation is over). Safe from any thread. */
     fun cancel()

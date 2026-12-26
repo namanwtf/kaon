@@ -499,6 +499,17 @@ class SettingsSearchScenarioTest {
         }
         assertTrue(index().search("clipboard").any { it.item.id == "privacy.clipboard_history" }, titles("clipboard").toString())
     }
+
+    @Test
+    fun theWordsAsISpeakSwitchAndTheAccurateVoiceAreFoundByTheWordsPeopleUse() {
+        for (q in listOf("show words as i speak", "type as i speak", "live typing", "words in the text box")) {
+            assertTrue(index().search(q).take(3).any { it.item.id == "voice.live_in_text" }, "$q: ${titles(q)}")
+        }
+        for (q in listOf("more accurate voice", "better recognition", "bigger voice model", "misheard words")) {
+            assertTrue(index().search(q).take(3).any { it.item.id == "voice.accurate" }, "$q: ${titles(q)}")
+        }
+        assertTrue(index(voice = false).search("type as i speak").none { it.item.id.startsWith("voice.") })
+    }
 }
 
 

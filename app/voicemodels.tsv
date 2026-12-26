@@ -1,0 +1,11 @@
+# The optional, more accurate speech model of voice typing ("More accurate voice", Settings, Voice typing; docs/VOICE.md,
+# "More accurate voice"): downloaded only on the user's tap, from the Kaon release named on the `release` line, and kept only if
+# its SHA-256 is the pin below. Compiled into the app (BuildConfig, app/build.gradle.kts); tools/downloads/downloads.py (kind
+# "voice") checks it against the release's committed manifest, so a changed pin needs a new release tag.
+# Columns: file name, SHA-256, bytes.
+#
+# ggml-small-q5_1.bin: multilingual Whisper small (244 M parameters), 5-bit quantised for whisper.cpp; MIT. Taken from
+# https://huggingface.co/ggerganov/whisper.cpp at commit 5359861c739e955e79d9a303bcbc70fb988958b1 (the commit the base model is
+# pinned to); the SHA-256 and size are the ones that page publishes for the file (its LFS object).
+release	voice-models-2
+ggml-small-q5_1.bin	ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb	190085487
