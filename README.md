@@ -430,11 +430,18 @@ Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/i
 
 ## What's new
 
-**0.1.35, the current release**
+**0.1.36, the current release**
+
+- **A new app icon** for Kaon and Kaon Voice: the Kaon key and its orbit, in every launcher shape and as a themed icon.
+
+<details>
+<summary><b>Earlier: 0.1.35</b></summary>
 
 - **The keyboard stays clear of the navigation bar** when dark mode switches on or off while it is open (Android 15 and later).
 - **The small number in a key's corner stays inside the key,** however round the corners are.
 - A new look for this page, with fresh pictures of the real keyboard.
+
+</details>
 
 <details>
 <summary><b>Earlier: 0.1.34</b></summary>

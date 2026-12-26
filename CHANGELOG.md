@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.36
+
+A new app icon, the Kaon mark from the README: a key on a dark disc with a particle's orbit around it. Nothing else
+changes, and everything that worked in 0.1.35 still works the same way.
+
+### Changed
+
+- **New icons for Kaon and Kaon Voice.** Kaon's key carries the K, Kaon Voice's a microphone, so the two apps look like a
+  pair. Both fit every launcher shape (circle, squircle, rounded square, teardrop), and on Android 13 and later they come
+  in one colour when you turn on themed icons. The store icon matches. An emulator test draws the installed icon and checks
+  its key, its K, its orbit and its themed version. The icons are built by `tools/icon/make_icon.py`.
+
 ## 0.1.35
 
 Two fixes to how the keyboard looks, and a new README. Nothing about typing changes, and nothing has been taken out:
