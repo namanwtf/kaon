@@ -303,6 +303,75 @@ jobs:
       - name: Every APK within its limit
         run: python3 -I tools/ci/check_apk_size.py app/build/outputs/apk/release/*.apk
 
+  offline:
+    # The offline edition (docs/UPDATES.md, "The offline edition"): the keyboard built with -Pkaon.edition=offline, as release.yml
+    # publishes it (kaon-offline-<version>-<abi>.apk). No internet permission, no network class at all, and within the same size
+    # limits as the standard edition.
+    name: Offline edition (no internet permission, sizes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Offline edition release APKs, split per ABI
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --stacktrace -Pkaon.splitAbis=true -Pkaon.edition=offline :app:assembleRelease
+      - name: No internet permission, no network class, no connection class
+        run: python3 -I tools/privacy_check.py --aapt2 "$ANDROID_HOME/build-tools/37.0.0/aapt2" --offline app/build/outputs/apk/release/*.apk
+      - name: Every APK within its limit
+        run: python3 -I tools/ci/check_apk_size.py app/build/outputs/apk/release/*.apk
+      - name: The store metadata is complete
+        run: |
+          python3 -I tools/fastlane/make_screenshots.py --check
+          python3 -I tools/fastlane/check_metadata.py
+
+  reproducible:
+    # Reproducible builds (docs/UPDATES.md, "Reproducible builds"): the release APKs built twice from clean, in two checkouts
+    # in different folders and without Gradle's build cache, must be the same bytes; otherwise the step lists what differs.
+    # Unsigned, as CI has no release key: the signature is the only part a signed release adds.
+    name: Reproducible build (release APKs built twice)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: first
+      - uses: actions/checkout@v4
+        with:
+          path: second-build
+      - name: Check out whisper.cpp
+        run: |
+          first/tools/voice/checkout_whisper.sh
+          second-build/tools/voice/checkout_whisper.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: First build
+        working-directory: first
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --no-build-cache --stacktrace -Pkaon.splitAbis=true :app:assembleRelease
+      - name: Second build, from clean in another folder
+        working-directory: second-build
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon --no-build-cache --stacktrace -Pkaon.splitAbis=true :app:assembleRelease
+      - name: The two builds are the same
+        run: python3 -I first/tools/ci/compare_apks.py first/app/build/outputs/apk/release second-build/app/build/outputs/apk/release
+
   lint:
     name: Lint
     runs-on: ubuntu-latest

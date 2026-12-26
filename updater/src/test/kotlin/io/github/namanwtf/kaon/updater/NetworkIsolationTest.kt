@@ -71,6 +71,8 @@ class NetworkIsolationTest {
         for (m in manifests) {
             val rel = m.relativeTo(root).path.replace(File.separatorChar, '/')
             val text = m.readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
+                // the offline edition's overlay (app/src/offline) only removes the two permissions: a removal declares nothing
+                .replace(Regex("""<uses-permission\b[^>]*tools:node="remove"[^>]*/>"""), "")
             for (p in network.findAll(text)) {
                 // the keyboard's main manifest declares exactly INTERNET (the user-tapped update check); no network state
                 if (!(rel == "app/src/main/AndroidManifest.xml" && p.groupValues[1] == "INTERNET")) hits += "$rel declares ${p.value}"
@@ -80,6 +82,17 @@ class NetworkIsolationTest {
             }
         }
         assertTrue(hits.isEmpty(), hits.joinToString("\n"))
+    }
+
+    @Test
+    fun theOfflineEditionRemovesBothNetworkPermissions() {
+        val text = File(root, "app/src/offline/AndroidManifest.xml").readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
+        for (p in listOf("INTERNET", "REQUEST_INSTALL_PACKAGES")) {
+            assertTrue(
+                Regex("""<uses-permission\s+android:name="android\.permission\.$p"\s+tools:node="remove"\s*/>""").containsMatchIn(text),
+                "app/src/offline/AndroidManifest.xml must remove $p",
+            )
+        }
     }
 
     @Test

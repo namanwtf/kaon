@@ -13,6 +13,7 @@ import io.github.namanwtf.kaon.translate.ModelCatalog
 import io.github.namanwtf.kaon.translate.ModelStore
 import io.github.namanwtf.kaon.translation.TranslationModels
 import io.github.namanwtf.kaon.ui.state.LanguageModelState
+import io.github.namanwtf.kaon.ui.state.ReleaseFile
 import io.github.namanwtf.kaon.ui.state.TranslationEngineInfo
 import io.github.namanwtf.kaon.ui.state.TranslationHost
 import io.github.namanwtf.kaon.ui.state.TranslationLanguage
@@ -25,7 +26,6 @@ import io.github.namanwtf.kaon.updater.TranslationEngineSource
 import io.github.namanwtf.kaon.updater.TranslationModelSource
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
-import io.github.namanwtf.kaon.updater.UrlConnectionClient
 import java.io.File
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -133,6 +133,7 @@ class TranslationModelsController(
                 it.code, it.downloadBytes, it.diskBytes, states[it.code] ?: LanguageModelState.Missing,
                 files = it.directions.sumOf { d -> d.files.size }, modelsOnPhone = it.code in modelsOnPhone,
                 modelsBytes = modelsBytes[it.code] ?: 0L,
+                releaseFiles = it.directions.flatMap { d -> d.files.map { f -> ReleaseFile(f.name, catalog.release) } },
             )
         }
         engine = engineStore?.pin?.let { TranslationEngineInfo(it.abi, it.name, it.bytes, engineOnPhone, engineDisk, engineRelease) }
@@ -358,9 +359,9 @@ class TranslationModelsController(
             return TranslationModelsController(
                 store = TranslationModels.store(app),
                 catalog = ModelCatalog.BUILT_IN,
-                downloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, { TranslationModelSource.url(models, it) }) },
+                downloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { TranslationModelSource.url(models, it) }) },
                 engineStore = TranslationModels.engine(app).takeIf { supported && it.pin != null },
-                engineDownloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, { TranslationEngineSource.url(engine, it) }) },
+                engineDownloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { TranslationEngineSource.url(engine, it) }) },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-translate-models").apply { isDaemon = true } },
                 disk = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-translate-files").apply { isDaemon = true } },
                 onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },

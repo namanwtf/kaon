@@ -18,6 +18,7 @@ import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
 import io.github.namanwtf.kaon.ui.state.PackRow
 import io.github.namanwtf.kaon.ui.state.PackState
+import io.github.namanwtf.kaon.ui.state.ReleaseFile
 import io.github.namanwtf.kaon.updater.CancelToken
 import io.github.namanwtf.kaon.updater.ErrorKind
 import io.github.namanwtf.kaon.updater.Fetcher
@@ -27,7 +28,6 @@ import io.github.namanwtf.kaon.updater.ModelFile
 import io.github.namanwtf.kaon.updater.PredictionPackSource
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
-import io.github.namanwtf.kaon.updater.UrlConnectionClient
 import java.io.File
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -125,7 +125,7 @@ class LanguagePacksController(
         packs = catalog.packs.map {
             val want = wanted(it)
             PackRow(it.id, it.layouts, want.map { f -> f.kind }.distinct(), want.size, want.sumOf { f -> f.bytes }, want.sumOf { f -> f.unpackedBytes },
-                states[it.id] ?: PackState.Missing)
+                states[it.id] ?: PackState.Missing, want.map { f -> ReleaseFile(f.name, catalog.release, catalog.fallbackFor(f)) })
         }
     }
 
@@ -340,7 +340,7 @@ class LanguagePacksController(
             val release = store.catalog.release
             return LanguagePacksController(
                 store = store,
-                downloader = { dir, files -> ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, { PredictionPackSource.url(release, it) }) },
+                downloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { PredictionPackSource.url(release, it) }) },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-prediction-packs").apply { isDaemon = true } },
                 disk = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-prediction-files").apply { isDaemon = true } },
                 onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
@@ -359,7 +359,7 @@ class LanguagePacksController(
             return LanguagePacksController(
                 store = store,
                 downloader = { dir, files ->
-                    ModelDownloader(Fetcher(UrlConnectionClient()), dir, files, { LanguagePackSource.url(release, it) },
+                    ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { LanguagePackSource.url(release, it) },
                         fallbackUrl = { name -> pins[name]?.let(catalog::fallbackFor)?.let { LanguagePackSource.url(it, name) } })
                 },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-language-packs").apply { isDaemon = true } },

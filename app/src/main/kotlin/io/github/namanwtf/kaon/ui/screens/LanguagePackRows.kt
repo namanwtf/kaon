@@ -68,17 +68,20 @@ internal fun PackLayoutCard(name: String, layout: String, pack: PackRow, host: L
     val primary = colors.secondaryContainer to colors.onSecondaryContainer
     val bad = colors.errorContainer to colors.onErrorContainer
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+    // the offline edition: Android's file picker first (see rememberFetch); the standard edition downloads at once
+    val fetch = rememberFetch()
+    val again = { fetch { host.download(pack.id, layout) } }
     when (val s = pack.state) {
         is PackState.Downloading -> AddonCard(
             downloadingText(name, s.file, s.done, s.total), Glyph.UPDATE, primary, live,
             below = { LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth()) },
         ) { KaonTonalButton(stringResource(R.string.ui_pack_cancel), host::cancel) }
         is PackState.Failed -> AddonCard(stringResource(R.string.ui_pack_failed, name, errorText(s.error)), Glyph.INFO, bad, live) {
-            if (!host.busy) KaonButton(stringResource(R.string.ui_upd_try_again), { host.download(pack.id, layout) })
+            if (!host.busy) KaonButton(fetchLabel(R.string.ui_upd_try_again), again)
             KaonTonalButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
         }
         PackState.NotPublished -> AddonCard(stringResource(R.string.ui_pack_not_published, name), Glyph.INFO, calm, live) {
-            if (!host.busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(pack.id, layout) })
+            if (!host.busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), again)
             KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
         }
         // the pack is on the phone, but not what this layout needs (a Latin-letters table a newer release added): the last try
@@ -87,11 +90,11 @@ internal fun PackLayoutCard(name: String, layout: String, pack: PackRow, host: L
             val error = s.error
             when {
                 error != null -> AddonCard(stringResource(R.string.ui_pack_failed, name, errorText(error)), Glyph.INFO, bad, live) {
-                    if (!host.busy) KaonButton(stringResource(R.string.ui_upd_try_again), { host.download(pack.id, layout) })
+                    if (!host.busy) KaonButton(fetchLabel(R.string.ui_upd_try_again), again)
                     KaonTonalButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
                 }
                 s.notPublished -> AddonCard(stringResource(R.string.ui_pack_not_published, name), Glyph.INFO, calm, live) {
-                    if (!host.busy) KaonTonalButton(stringResource(R.string.ui_translate_check_again), { host.download(pack.id, layout) })
+                    if (!host.busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), again)
                     KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
                 }
                 else -> AddonCard(stringResource(R.string.ui_pack_needs_download, name) + "\n" + packPartText(pack), Glyph.GLOBE, calm, Modifier) {
@@ -117,7 +120,7 @@ internal fun PackConfirmDialog(layoutName: String, pack: PackRow, adding: Boolea
     AlertDialog(
         onDismissRequest = onNo,
         title = { Text(stringResource(if (adding) R.string.ui_pack_add_title else R.string.ui_pack_get_title, layoutName)) },
-        text = { Text("• " + packPartText(pack) + "\n" + stringResource(R.string.ui_pack_add_body)) },
+        text = { Text("• " + packPartText(pack) + "\n" + stringResource(R.string.ui_pack_add_body) + whereToGet(pack.releaseFiles)) },
         confirmButton = { KaonTextButton(stringResource(if (adding) R.string.ui_pack_add_yes else R.string.ui_pack_get_yes), onYes) },
         dismissButton = { KaonTextButton(stringResource(R.string.ui_pack_cancel), onNo) },
     )

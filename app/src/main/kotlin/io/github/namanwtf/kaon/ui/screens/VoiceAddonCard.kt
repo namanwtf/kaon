@@ -59,6 +59,14 @@ internal fun VoiceAddonCards(
         AddonCard(stringResource(R.string.ui_voice_unavailable), Glyph.INFO, calm, live) {}
         return
     }
+    // the offline edition downloads nothing: the add-on comes from its APK on the release page, or not at all
+    val offline = LocalOfflineEdition.current
+    if (state == VoiceAddonState.NOT_INSTALLED && offline) {
+        AddonCard(stringResource(R.string.ui_offline_addon), Glyph.MIC, primary, live) {
+            if (canOpenPage) KaonTextButton(stringResource(R.string.ui_voice_download_page), onOpenPage)
+        }
+        return
+    }
     if (state == VoiceAddonState.NOT_INSTALLED) {
         if (inFlight(flow)) {
             FlowCard(flow, install, installed = false, live = live, canOpenPage = canOpenPage, onOpenPage = onOpenPage)
@@ -80,7 +88,7 @@ internal fun VoiceAddonCards(
         }
         else -> AddonCard(stringResource(R.string.ui_voice_ready), Glyph.CHECK, if (ready) good else primary, live) {}
     }
-    if (state == VoiceAddonState.UNTRUSTED) return
+    if (state == VoiceAddonState.UNTRUSTED || offline) return
     when {
         inFlight(flow) -> FlowCard(flow, install, installed = true, live = live, canOpenPage = canOpenPage, onOpenPage = onOpenPage)
         flow is UpdateState.UpToDate ->

@@ -41,6 +41,9 @@ internal fun SpeechModelCards(builtIn: BuiltInVoice) {
     val bad = colors.errorContainer to colors.onErrorContainer
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
+    // the offline edition: Android's file picker first, then the same "download" from the files picked (see rememberFetch)
+    val fetch = rememberFetch()
+    val get = { fetch(host::download) }
 
     SectionTitle(stringResource(R.string.ui_voice_section_model))
     if (builtIn.engineOff) {
@@ -53,8 +56,8 @@ internal fun SpeechModelCards(builtIn: BuiltInVoice) {
     }
     when (state) {
         SpeechModelState.Missing ->
-            AddonCard(stringResource(R.string.ui_voice_model_missing, VoiceModels.APPROX_MEGABYTES), Glyph.MIC, primary, live) {
-                KaonButton(stringResource(R.string.ui_voice_model_download), host::download)
+            AddonCard(stringResource(R.string.ui_voice_model_missing, VoiceModels.APPROX_MEGABYTES) + whereToGet(speechFiles()), Glyph.MIC, primary, live) {
+                KaonButton(stringResource(R.string.ui_voice_model_download), get)
             }
         is SpeechModelState.Downloading -> {
             val fraction = state.fraction
@@ -71,7 +74,7 @@ internal fun SpeechModelCards(builtIn: BuiltInVoice) {
             }
         is SpeechModelState.Failed ->
             AddonCard(speechErrorText(state), Glyph.INFO, bad, live) {
-                KaonButton(stringResource(R.string.ui_upd_try_again), host::download)
+                KaonButton(fetchLabel(R.string.ui_upd_try_again), get)
                 KaonTonalButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
             }
     }
@@ -95,3 +98,8 @@ internal fun SpeechModelCards(builtIn: BuiltInVoice) {
         )
     }
 }
+
+/** Voice typing's two model files as the offline edition names them: assets of the release voice-models-1. */
+internal fun speechFiles(): List<io.github.namanwtf.kaon.ui.state.ReleaseFile> =
+    listOf(io.github.namanwtf.kaon.updater.VoiceModelSource.SPEECH, io.github.namanwtf.kaon.updater.VoiceModelSource.VAD)
+        .map { io.github.namanwtf.kaon.ui.state.ReleaseFile(it, io.github.namanwtf.kaon.updater.VoiceModelSource.TAG) }

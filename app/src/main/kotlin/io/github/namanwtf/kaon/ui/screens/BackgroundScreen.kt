@@ -49,13 +49,18 @@ fun BackgroundScreen(onBack: () -> Unit) {
 
         SectionTitle(stringResource(R.string.ui_bg_section_network))
         SettingsGroup {
-            Point(R.string.ui_bg_net_update)
-            RowDivider()
-            Point(R.string.ui_bg_net_hosts, BackgroundFacts.updateHosts.joinToString(", "))
-            RowDivider()
-            Point(R.string.ui_bg_net_option)
-            RowDivider()
-            Point(R.string.ui_bg_net_never_sent)
+            if (LocalOfflineEdition.current) {
+                // the offline edition: no internet permission at all, so nothing can go online
+                Point(R.string.ui_offline_bg_net)
+            } else {
+                Point(R.string.ui_bg_net_update)
+                RowDivider()
+                Point(R.string.ui_bg_net_hosts, BackgroundFacts.updateHosts.joinToString(", "))
+                RowDivider()
+                Point(R.string.ui_bg_net_option)
+                RowDivider()
+                Point(R.string.ui_bg_net_never_sent)
+            }
             RowDivider()
             Point(R.string.ui_bg_net_keyboard)
         }

@@ -1,0 +1,3 @@
+Fixed: the keyboard stays clear of the navigation bar after dark mode changes (Android 15 and later).
+Fixed: the small number in a key's corner stays inside the key.
+A new README with fresh pictures of the real keyboard.

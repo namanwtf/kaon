@@ -48,6 +48,8 @@ data class PackRow(
     val downloadBytes: Long,
     val diskBytes: Long,
     val state: PackState,
+    /** The files the user gets, as assets of Kaon's releases: what the offline edition says to fetch and import. */
+    val releaseFiles: List<ReleaseFile> = emptyList(),
 ) {
     /** The layout [layoutId] of this pack can be switched on without a download (a Latin-letters layout needs its table). */
     fun readyFor(layoutId: String): Boolean {

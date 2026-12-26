@@ -17,6 +17,12 @@ val whisperCppTag = "v1.9.6"
 
 android {
     namespace = "io.github.namanwtf.kaon.voice"
+    // No "dependency metadata" block in the APK's signature (docs/UPDATES.md, "F-Droid"): it is a blob encrypted with a key of
+    // Google Play's, which F-Droid's scanner refuses and nobody else can read. The APK's contents and behaviour are the same.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
     compileSdk = 37
     // the native library comes from :voiceengine; the NDK is still named here so that packaging can strip its debug symbols
     ndkVersion = "28.0.13004108"

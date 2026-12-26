@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The offline edition (docs/UPDATES.md, "The offline edition"): no internet permission; what the standard edition downloads on a
+     tap is imported from files the user picks. These strings are used by code shared by both editions (only the offline edition
+     shows them); app/src/offline/res overrides the standard edition's words where they would say "download". Every promise here
+     must stay true: Kaon reads only the files picked, uses one only if its SHA-256 is the pin built into the app, and sends
+     nothing anywhere. -->
+<resources>
+    <string name="ui_offline_import">Import files</string>
+    <string name="ui_offline_version">%1$s, offline edition</string>
+    <string name="ui_offline_where">This edition of Kaon has no internet access, so it never downloads. Get these files on any device (a computer, or a browser on this phone) from github.com/namanwtf/kaon/releases:</string>
+    <string name="ui_offline_from_release">Release %1$s:</string>
+    <string name="ui_offline_also_in">(or the same files from %1$s)</string>
+    <string name="ui_offline_how">Put them on this phone, tap Import files and pick them, all at once or a few at a time. Kaon reads only the files you pick, uses a file only if its SHA-256 is the one built into the app, and keeps its own copy in private storage, so you can delete what you picked afterwards.</string>
+    <string name="ui_offline_err_not_imported">Still needed: %1$s. Tap Import files and pick it; if you picked it already, it may have been moved, or it is from another version of Kaon.</string>
+    <string name="ui_offline_updates">Kaon %1$s. This edition has no internet permission: it never checks for updates and never downloads. New versions are on github.com/namanwtf/kaon/releases as kaon-offline-(version)-(phone type).apk; installing one over this app keeps everything you set and learned. The standard edition (kaon-(version)-(phone type).apk, from the same page) installs over it the same way, and back.</string>
+    <string name="ui_offline_sent_body">Nothing. Without the internet permission Android refuses any connection Kaon could try: nothing you type, say, import or set ever leaves the phone, and no one learns that you use Kaon.</string>
+    <string name="ui_offline_addon">The Kaon Voice add-on is not installed, and you do not need it: voice typing is built in. This edition does not download apps; the add-on, if you want it, is kaon-voice-(version)-(phone type).apk on the release page.</string>
+    <string name="ui_offline_bg_net">Nothing. This is the offline edition: it has no internet permission, so Android itself refuses every connection. The speech model, translation and the language and prediction packs are imported from files you pick, which needs no permission, and each is checked against the SHA-256 built into the app.</string>
+</resources>

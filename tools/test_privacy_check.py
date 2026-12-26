@@ -82,6 +82,19 @@ class PermissionPolicy(unittest.TestCase):
         self.assertTrue(pc.permission_problems({VIB, NET, INSTALL}))
         self.assertTrue(pc.permission_problems({VIB, INSTALL}))
 
+    def test_the_offline_edition_has_neither_network_permission(self):
+        self.assertEqual([], pc.permission_problems({VIB, REC}, offline=True))
+        for perms in ({VIB, REC, NET}, {VIB, REC, INSTALL}, {VIB, REC, NET, INSTALL}):
+            problems = pc.permission_problems(perms, offline=True)
+            self.assertTrue(problems, perms)
+            self.assertTrue(all("offline edition" in p for p in problems), problems)
+        # not even --allow can give it back
+        self.assertTrue(pc.permission_problems({VIB, NET}, offline=True, extra=[NET]))
+
+    def test_offline_cannot_be_combined_with_the_update_check_or_the_addon(self):
+        self.assertTrue(pc.permission_problems({VIB}, offline=True, updater=True))
+        self.assertTrue(pc.permission_problems({REC}, offline=True, voice=True))
+
     def test_allow_flag_cannot_open_a_way_to_record_in_the_background(self):
         wake = "android.permission.WAKE_LOCK"
         self.assertTrue(pc.permission_problems({REC, wake}, voice=True, extra=[wake]))
@@ -592,6 +605,17 @@ class DexPolicy(unittest.TestCase):
         self.assertEqual([], self.problems((UPD, []), lib))
         ours = ("Lio/github/namanwtf/kaon/ime/Foo;", ["invoke-static {v0}, Landroidx/core/net/ConnectivityManagerCompat;.isMetered:(Landroid/net/ConnectivityManager;)Z"])
         self.assertTrue(self.problems((UPD, []), ours))
+
+    def test_the_offline_edition_has_no_network_class_and_no_connection_class_at_all(self):
+        conn_class = "Lio/github/namanwtf/kaon/updater/UrlConnectionClient;"
+        # what its release build is: the updater's verifying code, without the connection class
+        self.assertEqual([], pc.dex_problems(scan((UPD, []), ("Lio/github/namanwtf/kaon/updater/PickedFilesClient;", [])), offline=True))
+        # a network reference anywhere, the updater package included, fails
+        self.assertTrue(pc.dex_problems(scan((UPD, [CONN])), offline=True))
+        # the connection class present, even with nothing in it that looks like a connection (a debug build, or a reference)
+        problems = pc.dex_problems(scan((UPD, []), (conn_class, [])), offline=True)
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("UrlConnectionClient", problems[0])
 
     def test_the_voice_addon_is_held_to_it_for_its_own_classes(self):
         self.assertTrue(self.problems(("Lio/github/namanwtf/kaon/voice/Foo;", [CONN]), updater=False, voice=True))

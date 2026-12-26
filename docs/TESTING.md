@@ -19,6 +19,12 @@ fixtures). No test talks to GitHub.
 Lint (`lintDebug`) and the privacy check (`tools/privacy_check.py`: permissions, components, network security config,
 the hosts and network classes in the dex files, no trackers) are in `ci.yml`.
 
+The offline edition (docs/UPDATES.md, "The offline edition") has `PickedFilesClientTest` (in `updater`: an import found by its
+SHA-256 whatever its name, a missing or wrong file refused, no file read that is too big) and `OfflineEditionTest` (in `app`:
+its Updates screen and import wording, rendered with `LocalOfflineEdition`, and its strings and manifest). Its release APKs are
+built and checked with `privacy_check.py --offline` by `ci.yml`'s `offline` job. The `reproducible` job builds the release
+APKs twice from clean and compares them (`tools/ci/compare_apks.py`).
+
 ## Running the emulator tests
 
 In CI: `e2e.yml` runs on every pull request and on pushes to `main` (not for changes that only touch docs). It boots an
