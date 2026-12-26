@@ -7,14 +7,17 @@
   ja  app/src/main/assets/dicts/ja.kconv  Kana to kanji: Mozc's open dictionary (IPAdic and the Okinawa dictionary, BSD-3 and
                                           the NAIST/ICOT notices) with its parts of speech and connection costs.
   zh  app/src/main/assets/dicts/zh.kconv  Pinyin to Simplified Chinese: rime-ice's base word list and 8105-character table
-                                          (GPL-3.0).
+                                          (GPL-3.0), with the words also by their syllables' initials and, where Pinyin
+                                          writes one, with the apostrophe between syllables (xi'an).
+      app/src/main/assets/dicts/zh-hant.kconv  Simplified to Traditional characters: OpenCC's STPhrases and STCharacters
+                                          (Apache-2.0), for the Traditional Chinese layout.
 
 Every source is downloaded from a pinned commit and checked against its SHA-256 before it is read; nothing else is fetched.
 The files are written exactly the same way on every machine (sorted, no time stamps), so CI rebuilds them and compares.
 
 Usage:
-  python3 -I build_cjk.py [--cache DIR] [ko ja zh]           # writes the files (all by default)
-  python3 -I build_cjk.py --check [--cache DIR] [ko ja zh]   # exit 1 if a committed file is not what the sources give
+  python3 -I build_cjk.py [--cache DIR] [ko ja zh zh-hant]           # writes the files (all by default)
+  python3 -I build_cjk.py --check [--cache DIR] [ko ja zh zh-hant]   # exit 1 if a committed file is not what the sources give
 """
 import argparse
 import hashlib
@@ -50,6 +53,9 @@ SOURCES["mozc-connection_single_column.txt"] = (MOZC + "connection_single_column
 RIME_ICE = RAW + "iDvel/rime-ice/1b6b7d8f02889df9a7fb17e6597bcb4b3835c8f9/cn_dicts/"
 SOURCES["rime-ice-8105.dict.yaml"] = (RIME_ICE + "8105.dict.yaml", "1f9a42b91dea6982baee2551981780271aeffd78876662b9c9f324e56b37b120")
 SOURCES["rime-ice-base.dict.yaml"] = (RIME_ICE + "base.dict.yaml", "1de30492140ebe050d221f29af612f8ec3c1e8045487c8777c89c131c8e715cb")
+OPENCC = RAW + "BYVoid/OpenCC/556ed22496d650bd0b13b6c163be9814637970ae/data/dictionary/"  # the tag ver.1.1.9
+SOURCES["opencc-STCharacters.txt"] = (OPENCC + "STCharacters.txt", "ed1d268e0ad028511dcf5b0089faed0a980ad332449ec11d481ceefde6879f41")
+SOURCES["opencc-STPhrases.txt"] = (OPENCC + "STPhrases.txt", "17fece21a28f3db2dc32397abd73d21ae73261c3f295fa6a3fe64b5e8d8b554b")
 
 
 def fetch(name, cache):
@@ -253,8 +259,15 @@ ZH_MAX_READING = 40      # letters (Converter.MAX_WORD_CHINESE)
 ZH_COST_SCALE = 500      # cost = 500 x -ln(the word's share of all the weights), as Mozc's for Japanese
 
 
+ZH_INITIALS_MIN = 2       # words of 2 or 3 syllables are also kept by their initials (zg: 中国), in capitals (ZG), a reading
+ZH_INITIALS_MAX = 3       # (4: 0.7 MB more to download); the app looks up only when everything typed is consonants
+ZH_INITIALS_WORDS = 8     # the likeliest words of each initials
+ZH_INITIALS_COST = 1000   # initials say less than syllables: a little dearer than the word typed in full
+VOWELS_START = "aoe"      # Pinyin writes an apostrophe before a syllable that starts with one of these (xi'an, fang'an)
+
+
 def rime_rows(text):
-    """The (word, letters, weight) of a rime dictionary: after its "..." line, word TAB syllables TAB weight; # is a comment."""
+    """The (word, syllables, weight) of a rime dictionary: after its "..." line, word TAB syllables TAB weight; # is a comment."""
     body = text.split("\n...\n", 1)[-1]
     for line in body.splitlines():
         if not line or line.startswith("#"):
@@ -265,27 +278,86 @@ def rime_rows(text):
         letters = p[1].replace(" ", "")
         if not letters.isascii() or not letters.isalpha() or not letters.islower():
             continue
-        yield p[0], letters, int(p[2])
+        yield p[0], tuple(p[1].split(" ")), int(p[2])
 
 
 def build_zh(cache):
     import math
     weights = {}
-    for word, letters, w in rime_rows(fetch("rime-ice-base.dict.yaml", cache).decode("utf-8")):
-        if w >= ZH_MIN_WEIGHT and len(letters) <= ZH_MAX_READING and len(word) <= 32:
-            weights[(letters, word)] = max(weights.get((letters, word), 0), w)
-    for word, letters, w in rime_rows(fetch("rime-ice-8105.dict.yaml", cache).decode("utf-8")):
-        if len(letters) <= ZH_MAX_READING:
-            weights[(letters, word)] = max(weights.get((letters, word), 0), int(w * ZH_CHAR_SCALE))
+    for word, syllables, w in rime_rows(fetch("rime-ice-base.dict.yaml", cache).decode("utf-8")):
+        if w >= ZH_MIN_WEIGHT and len("".join(syllables)) <= ZH_MAX_READING and len(word) <= 32:
+            weights[(syllables, word)] = max(weights.get((syllables, word), 0), w)
+    for word, syllables, w in rime_rows(fetch("rime-ice-8105.dict.yaml", cache).decode("utf-8")):
+        if len("".join(syllables)) <= ZH_MAX_READING:
+            weights[(syllables, word)] = max(weights.get((syllables, word), 0), int(w * ZH_CHAR_SCALE))
     total = sum(weights.values())
     entries = {}
-    for (letters, word), w in weights.items():
+    initials = {}
+    for (syllables, word), w in weights.items():
         cost = int(round(ZH_COST_SCALE * math.log(total / max(1, w))))
+        letters = "".join(syllables)
         entries.setdefault(letters, []).append((word, cost, 0, 0))
+        # the reading with the apostrophe Pinyin writes before a syllable starting with a, o or e (xi'an: 西安, not 先)
+        split = syllables[0] + "".join(("'" + x) if x[0] in VOWELS_START else x for x in syllables[1:])
+        if split != letters and len(split) <= ZH_MAX_READING:
+            entries.setdefault(split, []).append((word, cost, 0, 0))
+        if ZH_INITIALS_MIN <= len(syllables) <= ZH_INITIALS_MAX and all(x[0] not in VOWELS_START + "iuv" for x in syllables):
+            initials.setdefault("".join(x[0] for x in syllables).upper(), []).append((word, cost + ZH_INITIALS_COST, 0, 0))
+    for key, words in initials.items():
+        entries[key] = sorted(words, key=lambda w: (w[1], w[0].encode("utf-16-be")))[:ZH_INITIALS_WORDS]
     return {"zh.kconv": write_kcnv(entries)}
 
 
-BUILDERS = {"ko": build_ko, "ja": build_ja, "zh": build_zh}
+# ---- Traditional Chinese: OpenCC's Simplified to Traditional table ----
+
+ZH_HANT_MAX_PHRASE = 16  # Variant.MAX_PHRASE in the app
+
+
+def opencc_rows(text):
+    """OpenCC's dictionary lines: simplified TAB traditional [SPACE other traditional ...]; the first is OpenCC's default."""
+    for line in text.splitlines():
+        p = line.split("\t")
+        if len(p) == 2 and p[0] and p[1]:
+            yield p[0], p[1].split(" ")[0]
+
+
+def opencc_convert(text, table):
+    """OpenCC's conversion (Variant.convert in the app): from the start, the longest phrase of [table] the text starts with."""
+    out = []
+    i = 0
+    while i < len(text):
+        for n in range(min(ZH_HANT_MAX_PHRASE, len(text) - i), 0, -1):
+            t = table.get(text[i:i + n])
+            if t is not None:
+                out.append(t)
+                i += n
+                break
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def build_zh_hant(cache):
+    chars = dict(opencc_rows(fetch("opencc-STCharacters.txt", cache).decode("utf-8")))
+    phrases = dict(opencc_rows(fetch("opencc-STPhrases.txt", cache).decode("utf-8")))
+    assert max(len(p) for p in phrases) <= ZH_HANT_MAX_PHRASE
+    full = dict(chars)
+    full.update(phrases)
+    # only what changes the text: a character written the same, and a phrase that its characters (and the phrases kept) already
+    # convert the same way, are left out; the rest converts every OpenCC phrase exactly as OpenCC's full table does
+    table = {s: t for s, t in chars.items() if s != t}
+    while True:
+        added = {s: t for s, t in phrases.items() if s not in table and opencc_convert(s, table) != t}
+        if not added:
+            break
+        table.update(added)
+    for s, t in phrases.items():
+        assert opencc_convert(s, table) == opencc_convert(s, full), s
+    return {"zh-hant.kconv": write_kcnv({s: [(t, 0, 0, 0)] for s, t in table.items()})}
+
+
+BUILDERS = {"ko": build_ko, "ja": build_ja, "zh": build_zh, "zh-hant": build_zh_hant}
 
 
 def main():

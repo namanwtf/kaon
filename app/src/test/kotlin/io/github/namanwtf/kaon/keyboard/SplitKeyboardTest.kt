@@ -38,13 +38,16 @@ class SplitKeyboardTest {
         it.layoutSplit(s, viewW, 0f, viewW, rowH, hGap, 10f, padH, 8f, unit, unit * SplitSizing.REACH_KEYS)
     }
 
-    /** Every letters page of every language: each kind of field, with and without the number row, mic, emoji and globe keys. */
+    /**
+     * Every letters page of every language that is split: each kind of field, with and without the number row, mic, emoji and
+     * globe keys (a flick pad, the Japanese 12 keys, stays whole: flickPadsStayWholeLikeANumberPad).
+     */
     private fun letterPages(): List<KeyboardLayout> {
         val out = LinkedHashMap<String, KeyboardLayout>()
         for (lang in repo.languageIds) for (field in FieldVariant.entries) for (numberRow in listOf(false, true))
             for (voice in listOf(false, true)) for (emoji in listOf(false, true)) for (language in listOf(true, false)) {
                 val p = page(lang, LayerKind.LETTERS, numberRow, voice, emoji, language, field)
-                out["$lang|$field|$numberRow|$voice|$emoji|$language"] = p
+                if (!p.flick) out["$lang|$field|$numberRow|$voice|$emoji|$language"] = p
             }
         return out.values.toList()
     }
@@ -474,6 +477,20 @@ class SplitKeyboardTest {
             assertNull(SplitLayouts.build(page("en_qwerty", layer), repeatMiddle = true))
         }
         assertTrue(SplitLayouts.splits(LayerKind.LETTERS) && SplitLayouts.splits(LayerKind.SYMBOLS1) && SplitLayouts.splits(LayerKind.SYMBOLS2))
+    }
+
+    @Test fun flickPadsStayWholeLikeANumberPad() {
+        for (voice in listOf(false, true)) for (language in listOf(true, false)) {
+            val pad = page("ja_12key", LayerKind.LETTERS, voice = voice, language = language)
+            assertTrue(pad.flick)
+            assertFalse(SplitLayouts.splits(pad))
+            assertNull(SplitLayouts.build(pad, repeatMiddle = true))
+            assertNull(SplitLayouts.build(pad, repeatMiddle = false))
+        }
+        // its symbols pages and every other layout split as before
+        assertNotNull(SplitLayouts.build(page("ja_12key", LayerKind.SYMBOLS1), repeatMiddle = true))
+        assertNotNull(SplitLayouts.build(page("ja_romaji", LayerKind.LETTERS), repeatMiddle = true))
+        assertTrue(repo.languageIds.filter { it != "ja_12key" }.none { page(it, LayerKind.LETTERS).flick })
     }
 
     @Test fun everyPageKeepsEveryKeyWithAStableIdAndItsOrder() {

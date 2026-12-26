@@ -40,11 +40,12 @@ class LanguagePackCatalogTest {
         val layoutFiles = File("src/main/assets/layouts").list()!!.map { it.removeSuffix(".layout") }.toSet()
         for (l in catalog.layouts) assertTrue(l in layoutFiles, "$l has no layout file")
         // a pack has the dictionary of its layouts and the emoji names of its language (Korean, Japanese and Chinese: no emoji
-        // names, docs/CJK.md)
+        // names, docs/CJK.md; Traditional Chinese: the Chinese dictionary and OpenCC's table)
         for (p in catalog.packs) {
             val dicts = p.files.filter { it.kind == PackFileKind.DICTIONARY }.map { it.localName }
             if (p.layouts.all { Cjk.isLayout(it) }) {
-                assertEquals(1, dicts.size, p.id)
+                assertEquals(if (p.id == "zh-hant") listOf("zh.kconv", "zh-hant.kconv") else dicts.take(1), dicts, p.id)
+                assertEquals(1, dicts.size - (if (p.id == "zh-hant") 1 else 0), p.id)
                 assertEquals(0, p.files.count { it.kind == PackFileKind.EMOJI }, p.id)
                 continue
             }

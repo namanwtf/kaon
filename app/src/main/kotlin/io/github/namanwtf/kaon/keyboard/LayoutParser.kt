@@ -18,6 +18,8 @@ class LayoutParseException(val line: Int, message: String) : Exception(if (line 
  * digits: 1234567890       digits used by the number row                        (default Latin)
  * letters: qwerty...       optional; must equal the letter keys in reading order (separated by spaces if a letter is two
  *                          code points)
+ * flick: yes               optional: a flick layout (KeyboardLayout.flick), whose keys' popups are what a flick left, up,
+ *                          right and down types
  * ---
  * q[1] w[2] e[3éèê] ...    one row per line, keys separated by white space
  * {shift}*1.5 z x c {delete}*1.5
@@ -51,7 +53,7 @@ object LayoutParser {
             header[line.substring(0, colon).trim()] = line.substring(colon + 1).trim()
         }
         if (rowsStart < 0) throw LayoutParseException(0, "missing '---' line before the rows")
-        val known = setOf("name", "locale", "script", "kind", "dir", "lettersLabel", "digits", "letters")
+        val known = setOf("name", "locale", "script", "kind", "dir", "lettersLabel", "digits", "letters", "flick")
         header.keys.firstOrNull { it !in known }?.let { throw LayoutParseException(0, "unknown header '$it'") }
 
         val kindId = header["kind"] ?: "letters"
@@ -86,7 +88,12 @@ object LayoutParser {
         if (declared != null && declared != derived) {
             throw LayoutParseException(0, "'letters' header does not match the letter keys (expected ${derived.joinToString("")})")
         }
-        return KeyboardLayout(id, name, locale, header["script"] ?: "", kind, rtl, lettersLabel, digits, derived, rows)
+        val flick = when (header["flick"] ?: "no") {
+            "no" -> false
+            "yes" -> true
+            else -> throw LayoutParseException(0, "flick must be yes or no")
+        }
+        return KeyboardLayout(id, name, locale, header["script"] ?: "", kind, rtl, lettersLabel, digits, derived, rows, flick)
     }
 
     private class Context(val locale: Locale, val lettersLabel: String)

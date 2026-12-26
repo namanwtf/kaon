@@ -40,7 +40,7 @@ TAG_PATTERN = re.compile(r"^language-packs-[1-9][0-9]{0,3}$")
 FIRST_TAG = "language-packs-1"
 HEADER = "# pack\tlayouts\tkind\tname\tsha256\tbytes\tunpacked_sha256\tunpacked_bytes\tpath"
 LINE = re.compile(
-    r"^([a-z]{2}(?:-latn)?)\t([a-z_,]+)\t(dictionary|nextword|translit|rules|emoji)\t([A-Za-z0-9._-]+\.gz)\t([0-9a-f]{64})\t([0-9]+)"
+    r"^([a-z]{2}(?:-latn|-hant)?)\t([a-z0-9_,]+)\t(dictionary|nextword|translit|rules|emoji)\t([A-Za-z0-9._-]+\.gz)\t([0-9a-f]{64})\t([0-9]+)"
     r"\t([0-9a-f]{64})\t([0-9]+)\tapp/src/main/assets/(dicts|translit|emoji)/([A-Za-z0-9._-]+)$")
 
 # The layouts of the languages added after 0.1.30 (app/src/main/kotlin/.../ime/AddedLayouts.kt, which a test compares with the
@@ -66,15 +66,20 @@ PACKS = [
     # Korean, Japanese and Chinese (docs/CJK.md, from language-packs-3): one file each, built by tools/dicts/build_cjk.py. No
     # emoji names (emoji search uses the English ones there). Korean's dictionary holds each word as the keys it is typed with.
     ("ko", ["ko_dubeolsik"], "ko", None, None),
-    ("ja", ["ja_romaji"], "ja.kconv", None, None),
+    ("ja", ["ja_romaji", "ja_12key"], "ja.kconv", None, None),
     ("zh", ["zh_pinyin"], "zh.kconv", None, None),
+    # Traditional Chinese (from language-packs-4): the Chinese dictionary (the same file as zh's) and OpenCC's table that writes
+    # its words in Traditional characters, so the Simplified pack does not carry the table
+    ("zh-hant", ["zh_hant_pinyin"], ("zh.kconv", "zh-hant.kconv"), None, None),
 ]
 
 
 def files_of(pack):
     """(kind, path relative to the repository) of every file of a pack, in a fixed order."""
     _, _, dictionary, translit, emoji = pack
-    # a dictionary named by its language is its .kdic; a file name (ja.kconv) is that file
+    # a dictionary named by its language is its .kdic; a file name (ja.kconv) is that file; several (zh-hant) are those files
+    if isinstance(dictionary, tuple):
+        return [("dictionary", "app/src/main/assets/dicts/%s" % d) for d in dictionary]
     out = [("dictionary", "app/src/main/assets/dicts/%s" % (dictionary if "." in dictionary else dictionary + ".kdic"))]
     # the next-word table, when the dictionary has one (tools/dicts/build_dicts.py writes it for the languages after 0.1.30)
     if os.path.isfile(os.path.join(ROOT, "app/src/main/assets/dicts/%s.kdp" % dictionary)):

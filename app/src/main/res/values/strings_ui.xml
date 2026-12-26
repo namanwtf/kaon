@@ -196,6 +196,11 @@
     <string name="ui_vi_heading">Vietnamese</string>
     <string name="ui_vietnamese_telex">Telex</string>
     <string name="ui_vietnamese_telex_summary">Type Vietnamese marks and tones with letters: aa â, aw ă, ee ê, oo ô, ow ơ, uw or w ư, dd đ; s f r x j for the five tones, z takes the tone away; the same key again takes a change back (aaa aa); a word of another language in use, such as English "this", ends as typed. Swiped words come from the dictionary as they are. When off, every key types its own letter, as in 0.1.33.</string>
+    <string name="ui_cjk_heading">Japanese and Chinese</string>
+    <string name="ui_cjk_learn">Learn the words you convert</string>
+    <string name="ui_cjk_learn_summary">The word you pick on the strip for what you typed, such as 漢字 for かんじ, comes first for it next time. Kept on your phone, encrypted with your learned words, never in incognito or private fields. Off, the strip keeps the dictionary\'s order, as in 0.1.37.</string>
+    <string name="ui_zh_shortcuts">Chinese initials and apostrophe</string>
+    <string name="ui_zh_shortcuts_summary">Type only the first letters of a word\'s syllables, such as zg for 中国, and an apostrophe between two syllables, such as xi\'an for 西安. Off, the letters are only letters and the apostrophe is typed as it is, as in 0.1.37.</string>
     <string name="ui_translit_swipe">Swipes write the script</string>
     <string name="ui_translit_swipe_summary">On the layouts that type Latin letters and write an Indian script, such as Hindi (Latin → देवनागरी), a swiped word is written in that script (Devanagari there), with the Latin spelling on the strip to swap in. Off, swiped words stay in Latin letters.</string>
     <string name="ui_lang_move_up">Move %1$s up</string>

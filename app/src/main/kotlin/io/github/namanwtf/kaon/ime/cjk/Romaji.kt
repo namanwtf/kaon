@@ -98,6 +98,40 @@ object Romaji {
     /** Whether [text] holds only kana (and ー): what the conversion dictionary is asked with. */
     fun isKana(text: CharSequence): Boolean = text.isNotEmpty() && text.all { it in '\u3041'..'\u3096' || it == 'ー' }
 
+    /**
+     * The 12-key layout's marks key ([Cjk.JAPANESE_12KEY]): the kana [c] with the mark [mark] changed, or null when it takes none.
+     * A tap ([VOICED], ゛) goes round every form of the kana (か が, つ っ づ, は ば ぱ, あ ぁ); a flick to [SEMI_VOICED] (゜) or
+     * [SMALL] (小) goes to that form and back.
+     */
+    fun marked(c: Char, mark: String): Char? {
+        val forms = MARKS.firstOrNull { c in it } ?: return null
+        val at = forms.indexOf(c)
+        val next = when (mark) {
+            VOICED -> forms[(at + 1) % forms.length]
+            SEMI_VOICED -> SEMI[forms[0]]?.let { if (c == it) forms[0] else it }
+            SMALL -> LITTLE[forms[0]]?.let { if (c == it) forms[0] else it }
+            else -> null
+        }
+        return next?.takeIf { it != c }
+    }
+
+    const val VOICED = "\u309b"
+    const val SEMI_VOICED = "\u309c"
+    const val SMALL = "小"
+
+    /** Whether [text] is one of the marks of [marked]. */
+    fun isMark(text: String): Boolean = text == VOICED || text == SEMI_VOICED || text == SMALL
+
+    /** Every form of a kana, plain first, in the order a tap of ゛ goes round them. */
+    private val MARKS = listOf(
+        "あぁ", "いぃ", "うぅゔ", "えぇ", "おぉ", "かが", "きぎ", "くぐ", "けげ", "こご", "さざ", "しじ", "すず", "せぜ", "そぞ",
+        "ただ", "ちぢ", "つっづ", "てで", "とど", "はばぱ", "ひびぴ", "ふぶぷ", "へべぺ", "ほぼぽ", "やゃ", "ゆゅ", "よょ", "わゎ",
+    )
+    private val SEMI = mapOf('は' to 'ぱ', 'ひ' to 'ぴ', 'ふ' to 'ぷ', 'へ' to 'ぺ', 'ほ' to 'ぽ')
+    private val LITTLE = mapOf(
+        'あ' to 'ぁ', 'い' to 'ぃ', 'う' to 'ぅ', 'え' to 'ぇ', 'お' to 'ぉ', 'つ' to 'っ', 'や' to 'ゃ', 'ゆ' to 'ゅ', 'よ' to 'ょ', 'わ' to 'ゎ',
+    )
+
     /** Hiragana as katakana (ー stays). */
     fun katakana(text: CharSequence): String = buildString(text.length) {
         for (c in text) append(if (c in '\u3041'..'\u3096') c + 0x60 else c)

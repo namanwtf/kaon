@@ -59,6 +59,9 @@ val SHOWN_WITH_LAYOUT: Map<String, KaonPrefs.() -> Unit> = listOf(KaonPrefs.Keys
     .associateWith<String, KaonPrefs.() -> Unit> { { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.Transliteration.LAYOUT_ID } } +
     // the Telex switch, while the Vietnamese layout is in use
     (KaonPrefs.Keys.VIETNAMESE_TELEX to { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.VietnameseTelex.LAYOUT }) +
+    // the Japanese and Chinese switches, while such a layout is in use (the Chinese one only with a Chinese layout)
+    (KaonPrefs.Keys.CJK_LEARN to { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.cjk.Cjk.JAPANESE }) +
+    (KaonPrefs.Keys.ZH_SHORTCUTS to { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.cjk.Cjk.CHINESE }) +
     // "Type in several languages at once", while a second language of the same letters is in use
     (KaonPrefs.Keys.MIX_LANGUAGES to { enabledLayouts = enabledLayouts + "es_qwerty" })
 

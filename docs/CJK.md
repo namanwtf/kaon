@@ -1,7 +1,8 @@
 # Korean, Japanese and Chinese
 
-Status: built, all three experimental (not reviewed by native speakers): Korean (2-set Hangul), Japanese (romaji to kana,
-kana to kanji) and Chinese, Simplified (Pinyin).
+Status: built, all three experimental (not reviewed by native speakers): Korean (2-set Hangul), Japanese (romaji to kana, or
+the 12 flick kana keys; kana to kanji) and Chinese, Simplified and Traditional (Pinyin). The conversions the user picks are
+learned (after 0.1.37).
 
 Each is a layout of its own in Settings, Languages, *More layouts*, off until the user adds it, and each comes with a language
 pack (docs/MULTILANGUAGE.md, "Language packs") that is downloaded on that tap, never with the APK. The layouts themselves are a
@@ -99,6 +100,26 @@ whose reading is a piece of it (Viterbi), each word's cost plus the cost of its 
 Mozc's own model, so わたしはがくせいです is 私は学生です and でんしゃがおくれています 電車が遅れています
 (`JapaneseTest`). A piece no word covers stays kana.
 
+### The 12 kana keys
+
+`ja_12key`, "日本語 (12キー, experimental)": the kana keys of a Japanese phone, a layout of its own next to the romaji one (the
+same pack). Each key holds a row of the gojūon: a **tap** types its kana (か), a **flick** left, up, right or down the kana
+drawn small on that side of the key (き く け こ), and a **hold** opens them as a popup to slide to, like any key's long press.
+While a flick is under way the kana it will type shows above the key (also with the key preview off: it is the one sight of
+it). や has （ ゆ ） よ, わ has を ん ー, and the keys around them write 「 」『 』, 。 ？ ！ … and 、 ・. The **゛ key** changes
+the last kana: a tap goes round its forms (か が, つ っ づ, は ば ぱ, あ ぁ, や ゃ), a flick left to ゜ or up to 小 goes to that
+form and back (`Romaji.marked`). In a field without suggestions the kana are typed as they are and the ゛ key changes the one
+before the cursor. The kana convert exactly as on the romaji layout, through the same converter and pack; space, enter and
+backspace are the same too.
+
+A flick layout says so in its file (`flick: yes`, `KeyboardLayout.flick`), and only `ja_12key` does: on such a layout a
+typing key with popups types by direction (`KeyboardView`, `flickDirection`: a third of a key's height from where the finger
+went down, the axis it moved most along), and no swipe-typing stroke or gesture starts on it. Every other layout is drawn and
+touched exactly as before. A layout of the user's own made from it flicks too. The pad keeps its five columns when keys
+are added to its bottom row (the mic or emoji key goes before the space bar, the globe's place goes to the key after it, the
+comma's actions come after its directions), and on a split keyboard it stays whole, like a number pad (`SplitLayouts.splits`):
+its symbols pages split as before.
+
 **The dictionary** is Mozc's open dictionary (`src/data/dictionary_oss`, IPAdic's vocabulary with the Okinawa dictionary and
 words Google added; BSD-3 for Mozc, the NAIST/ICOT notice for IPAdic, public domain for the Okinawa dictionary: permissive
 licences, compatible with GPL-3.0, whose notices are carried in `assets/dicts/NOTICE.txt`, source 15). `tools/dicts/build_cjk.py`
@@ -126,24 +147,78 @@ Lab's word embeddings, checked against the standard dictionaries; this is record
 CC-CEDICT with wordfreq's Chinese frequencies was the other candidate (both CC BY-SA 4.0); its host could not be reached from
 the build machine, and its readings would have needed a frequency for each reading of a character.
 
+### Initials, the apostrophe, Traditional characters
+
+**Initials** (`zh_shortcuts`, on by default): letters that are all consonants are read as the first letters of a word's
+syllables, as Chinese keyboards do (jianpin): zg offers 中国 among 这个 and 整个, nh 你好, bj 北京, zgr 中国人, and nhzg converts
+to two words. The dictionary keeps the likeliest words of two and three syllables under their initials as well (in capitals,
+ZG, so they never meet a reading being typed; eight words for each, at their own cost plus 1000). Only a reading of consonants
+alone is read so: zhongg is still the start of zhongguo, and woaizg is not split into syllables and initials.
+
+**The apostrophe** (the same switch) splits two syllables where the letters could be read otherwise: xi'an is 西安 (xian is 先
+and 现 first), fang'an 方案. A long press on the comma gives it; after a letter it goes into the reading, once. The dictionary
+keeps every word with a syllable that starts with a, o or e under its reading with the apostrophe too. An apostrophe where none
+is needed is a break between two words (zhong'guo: 中 and a word of guo). With the switch off, consonants are only letters and
+an apostrophe ends the reading and is typed, exactly as in 0.1.37 (`ChineseTest.withTheShortcutsOff...`: every reading with a
+vowel converts the same either way; the readings of 0.1.37 are unchanged in the dictionary, record for record).
+
+**Traditional characters**: `zh_hant_pinyin`, "中文 (拼音, 繁體, experimental)", the same keys, readings and dictionary,
+writing every word of the strip through OpenCC's Simplified-to-Traditional table (`ime/cjk/Variant.kt`: the longest phrase of
+the table that matches, else character by character: 头发 → 頭髮, 发展 → 發展, 皇后 stays 皇后, 后来 → 後來). Its pack
+(`zh-hant`) is the Chinese dictionary and `zh-hant.kconv`, OpenCC's STPhrases and STCharacters (release 1.1.9, Apache-2.0,
+`assets/dicts/NOTICE.txt` source 17) cut down to what changes something: the characters written otherwise, and the phrases its
+characters alone would not convert the same way (build_cjk.py checks every phrase of the table converts as the full table
+does). A Simplified user downloads none of it; a phone with both packs keeps one copy of the dictionary. Without the table the
+layout types its letters as they are. The written forms are OpenCC's standard Traditional characters (臺灣, not the Taiwan
+variant 台灣); there is no Taiwan or Hong Kong phrasing table.
+
+## Learning what you pick
+
+Japanese and Chinese learn the word the user picks on the strip for what they typed (`cjk_learn`, "Learn the words you
+convert", on by default): tapping 漢字 for かんじ (Mozc's own first is 感じ) puts 漢字 first for かんじ from then on, and in a
+longer reading too (かんじをかく → 漢字を書く). The last word picked for a reading is the one kept; a space (the strip's first)
+only keeps a learned one fresh, so nothing is learned without a choice. A beginning taken (東京 for とうきょうにいきます) is
+learned for its own reading.
+
+The learned conversions are the keyboard's learned words (`UserDictionaryStore`, encrypted on the phone like every learned
+word, docs/PRIVACY.md), one word per reading stored as "かんじ·漢字" under the languages "ja", "zh" and "zh-hant" (the
+Traditional layout's words are written otherwise). Settings, Learned words lists them as 漢字 (かんじ), and forgets one or all
+from there; export, import and Clear all include them. Nothing is learned in incognito, password, no-learning or
+no-suggestion fields, nor with "Never learn" on (`InputLogic.learns`), nor before the first unlock. With the switch off,
+nothing is learned from a conversion and the strip is the dictionary's, exactly as in 0.1.37 (`ConversionLearningTest`); what
+was learned stays until it is forgotten. Korean learns as before, from the words typed.
+
+**Ranking**: a learned word costs 1500 less than the cheapest word of its reading (3000 where the dictionary has none), so a
+sentence takes it as well. No fixed rule was added to Mozc's ranking: with its costs かんじ is 感じ (4048 against 漢字's 5260
+alone), and every light rule tried moved more goldens the wrong way than it fixed (okurigana before all-kanji turned 割り当て
+into 割当 and 深い into 不快; a cost for a particle at the start fixed はし 橋 and のがす 逃す but broke したい 死体). One pick
+fixes such a reading for the user.
+
+**Next-word suggestions** are not built: neither Mozc's open dictionary nor rime-ice has word pairs, and a table of them
+would be a new data source of its own (a corpus to count, its licence, and megabytes more in each pack).
+
 ## Packs, memory and speed
 
 | Pack | File | To download | On the phone |
 |---|---|---|---|
 | ko | `ko.kdic` | 0.16 MB | 0.31 MB |
-| ja | `ja.kconv` | 4.6 MB | 14.7 MB |
-| zh | `zh.kconv` | 3.0 MB | 7.2 MB |
+| ja (both Japanese layouts) | `ja.kconv` | 4.6 MB | 14.7 MB |
+| zh | `zh.kconv` | 3.3 MB | 7.9 MB |
+| zh-hant | `zh.kconv`, `zh-hant.kconv` | 3.3 + 0.14 MB | 7.9 + 0.28 MB |
 
-They are in the release `language-packs-3` (docs/MULTILANGUAGE.md, "Language packs"), downloaded only when the user adds the
-language, and "not available yet" until the owner publishes it. Adding the language waits for its pack, as for every language of
-after 0.1.30. The APK grows only by the code and the three layouts. The offline edition imports them like every pack
-(docs/UPDATES.md, "The offline edition"): the confirmation names the file of `language-packs-3` (`ko.kdic.gz`, `ja.kconv.gz`,
-`zh.kconv.gz`) and Import files picks it.
+They are in the release `language-packs-4` (`language-packs-3` until 0.1.37; docs/MULTILANGUAGE.md, "Language packs"),
+downloaded only when the user adds the language, and "not available yet" until the owner publishes it. `zh.kconv` grew by
+0.3 MB (to download) for the initials and the apostrophe's readings; the other files are byte for byte those of
+language-packs-3. Adding the language waits for its pack, as for every language of after 0.1.30. The APK grows only by the
+code and the layouts. The offline edition imports them like every pack (docs/UPDATES.md, "The offline edition"): the
+confirmation names the files of `language-packs-4` (`ko.kdic.gz`, `ja.kconv.gz`, `zh.kconv.gz`, and for Traditional
+`zh.kconv.gz` and `zh-hant.kconv.gz`) and Import files picks them.
 
 A conversion dictionary is **memory-mapped** (`ConversionDictionary.open`): nothing of it is copied onto the heap, and only the
 pages a lookup touches are read from flash, so the 14.7 MB of Japanese cost no heap and little memory. It is mapped on a
 background thread when a field starts on the layout (`CjkSuggestionProvider`), and let go when the keyboard is hidden or another
-layout is used. A conversion runs only while typing, for the key just typed: 0.25 ms for 29 kana and 0.32 ms for 51 Pinyin
+layout is used (with OpenCC's table, for Traditional: 0.28 MB, mapped the same way). The learned conversions are read from the
+learned words already in memory, and their map is built again only when they change. A conversion runs only while typing, for the key just typed: 0.25 ms for 29 kana and 0.32 ms for 51 Pinyin
 letters on the build machine's JVM (`JapaneseTest`, `ChineseTest` measure it), well under a frame on a phone, so it runs where
 the key is handled. Nothing runs in the background otherwise, and nothing typed leaves the phone.
 
@@ -152,17 +227,21 @@ Noto Sans CJK); no font is shipped.
 
 ## Tests
 
-`KoreanTest`, `JapaneseTest`, `ChineseTest` (composition, conversion, typing through `InputLogic`, the packs' files),
-`ConversionRowTest` (the strip's row: a tap, a slide that scrolls, the row put back), and `KoreanTypingTest` on the emulator.
+`KoreanTest`, `JapaneseTest`, `ChineseTest` (composition, conversion, initials, the apostrophe, Traditional characters, typing
+through `InputLogic`, the packs' files, the shortcuts off), `JapaneseFlickTest` (the 12 keys: taps, flicks, the ゛ key, drawing,
+typing), `ConversionLearningTest` (learning, Learned words, forgetting, no learning where the keyboard learns nothing, the
+switch off), `ConversionRowTest` (the strip's row: a tap, a slide that scrolls, the row put back), and on the emulator
+`KoreanTypingTest` and `JapaneseFlickTypingTest` (taps and flicks on the real keyboard, the ゛ key).
 The layouts are also in `ShippedLayoutsTest`, and the packs in `LanguagePackCatalogTest`.
 
 ## Limits
 
 * Experimental: none of the three has been reviewed by a native speaker.
-* Japanese: no 12-key flick (kana) layout yet; no learning of the words picked (the same conversion comes first next time);
-  no conversion of a phrase split by hand (a candidate of the beginning is the way to convert in parts); no full-width
-  space; in a password or other no-suggestion field the layout types Latin letters.
-* Chinese: Simplified only; no initials-only abbreviations (zg for 中国), no apostrophe to split syllables (xi'an), no learning;
-  in a no-suggestion field the layout types Latin letters.
-* None of the three has next-word suggestions, emoji names of its own (emoji search uses English), the spell checker or swipe
-  typing.
+* Japanese: no conversion of a phrase split by hand (a candidate of the beginning is the way to convert in parts); no
+  full-width space; in a password or other no-suggestion field the romaji layout types Latin letters (the 12 keys type kana).
+  The 12 keys have no toggle input (several taps of あ for い) and no left/right cursor keys of their own.
+* Chinese: initials only for a reading of consonants alone (not mixed with syllables, as woaizg), and for words of two or
+  three syllables; an apostrophe where none is needed does not join two syllables into a word; Traditional is OpenCC's
+  standard characters (no Taiwan or Hong Kong phrasing); in a no-suggestion field the layout types Latin letters.
+* None of the three has next-word suggestions (no word pairs in the dictionaries' sources), emoji names of its own (emoji
+  search uses English), the spell checker or swipe typing.

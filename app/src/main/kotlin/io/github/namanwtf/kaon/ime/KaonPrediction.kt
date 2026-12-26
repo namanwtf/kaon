@@ -154,8 +154,10 @@ object KaonPrediction {
             ),
             learnedData(context), translitTables(context), loadOnCaller = false,
         ),
-        // the Japanese and Chinese conversion dictionaries of the packs on the phone (docs/CJK.md), mapped when a field starts
+        // the Japanese and Chinese conversion dictionaries of the packs on the phone (docs/CJK.md), mapped when a field starts, and
+        // Traditional Chinese's table (zh-hant.kconv); the conversions the user picks are learned words like any other
         conversions = { LanguagePacks.files(context.applicationContext)["$it.kconv"] },
+        learned = learnedData(context),
     )
 
     // ---- before the first unlock after a restart (docs/PRIVACY.md, "Before the first unlock") ----
@@ -172,6 +174,7 @@ object KaonPrediction {
                 KdicSuggestionProvider(dictionaries(context), nothingLearned, loadOnCaller = false),
                 nothingLearned, translitTables(context), loadOnCaller = false,
             ),
+            learned = nothingLearned,
         )
     }
 

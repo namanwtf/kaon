@@ -505,6 +505,16 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun theJapaneseAndChineseSwitchesAreFoundByTheWordsPeopleUse() {
+        for (q in listOf("learn conversions", "kanji order", "remember my choice kanji")) {
+            assertEquals("languages.cjk_learn", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("pinyin initials", "jianpin", "chinese apostrophe")) {
+            assertEquals("languages.zh_shortcuts", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+    }
+
+    @Test
     fun telexAndThePacksNextWordSwitchAreFoundByTheWordsPeopleUse() {
         for (q in listOf("telex", "vietnamese tones", "unikey")) {
             assertEquals("languages.vietnamese_telex", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")

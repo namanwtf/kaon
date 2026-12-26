@@ -76,7 +76,8 @@ class VoiceKeyTest {
             val mic = repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, true, voiceKey = true)
             assertEquals(1, mic.keys.count { it.type == KeyType.MIC }, id)
             assertEquals(bottom(plain).totalWeight, bottom(mic).totalWeight, 0.001f, id)
-            assertTrue(bottom(mic).keys.first { it.type == KeyType.SPACE }.weight >= 1.5f, "$id space bar stays usable")
+            // on a flick pad every key is a fifth of the row (wider than 1.5 keys of ten), so one key is enough
+            assertTrue(bottom(mic).keys.first { it.type == KeyType.SPACE }.weight >= if (plain.flick) 1f else 1.5f, "$id space bar stays usable")
             assertEquals(plain.letters, mic.letters, "$id swipe letters unchanged")
         }
     }

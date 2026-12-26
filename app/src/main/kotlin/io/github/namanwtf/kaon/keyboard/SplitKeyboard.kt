@@ -329,9 +329,15 @@ object SplitLayouts {
     /** Pages that are split: the letters and the two symbols pages. A number or phone pad stays whole (see docs). */
     fun splits(kind: LayerKind): Boolean = kind == LayerKind.LETTERS || kind == LayerKind.SYMBOLS1 || kind == LayerKind.SYMBOLS2
 
+    /**
+     * Whether [page] is split: a page of a kind that [splits], unless it is a flick pad (the Japanese 12 keys). That is a grid
+     * of five big keys a row like a number pad, whose middle column a split would cut in two, so it stays whole like one.
+     */
+    fun splits(page: KeyboardLayout): Boolean = splits(page.kind) && !page.flick
+
     /** The split form of [page], or null for a page that is not split ([splits]). Not on the draw or touch path. */
     fun build(page: KeyboardLayout, repeatMiddle: Boolean): SplitLayout? {
-        if (!splits(page.kind)) return null
+        if (!splits(page)) return null
         val rows = ArrayList<RowDef>(page.rows.size)
         val source = ArrayList<Int>()
         val second = ArrayList<Boolean>()

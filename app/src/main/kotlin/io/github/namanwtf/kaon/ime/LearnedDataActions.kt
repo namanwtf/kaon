@@ -251,7 +251,7 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun learnedWordCount(): Int? = runCatching { actions.learnedWordCount() }.getOrNull()
 
     // Korean words are kept as the keys they are typed with (ㄱㅏㅂㅅ, docs/CJK.md): shown as the syllables (값), and back to the keys
-    // to forget one
+    // to forget one; a conversion picked in Japanese or Chinese (かんじ·漢字) is shown as the word and its reading, 漢字 (かんじ)
     override fun learnedWords(): List<LearnedWordItem>? =
         runCatching {
             actions.learnedWords().map {
@@ -296,11 +296,17 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun clearOwnWords(): DataActionResult = attempt { actions.clearOwnWords(); DataActionResult.Done() }
 
     companion object {
-        private fun shown(language: String): (String) -> String =
-            if (language == "ko") { w -> io.github.namanwtf.kaon.ime.cjk.Hangul.compose(w) } else { w -> w }
+        private fun shown(language: String): (String) -> String = when (language) {
+            "ko" -> { w -> io.github.namanwtf.kaon.ime.cjk.Hangul.compose(w) }
+            in io.github.namanwtf.kaon.ime.cjk.Cjk.LEARNED_LANGUAGES -> { w -> io.github.namanwtf.kaon.ime.cjk.Cjk.learnedShown(w) }
+            else -> { w -> w }
+        }
 
-        private fun stored(language: String): (String) -> String =
-            if (language == "ko") { w -> io.github.namanwtf.kaon.ime.cjk.Hangul.keys(w) } else { w -> w }
+        private fun stored(language: String): (String) -> String = when (language) {
+            "ko" -> { w -> io.github.namanwtf.kaon.ime.cjk.Hangul.keys(w) }
+            in io.github.namanwtf.kaon.ime.cjk.Cjk.LEARNED_LANGUAGES -> { w -> io.github.namanwtf.kaon.ime.cjk.Cjk.learnedStored(w) }
+            else -> { w -> w }
+        }
 
         /** "12 words", and the own words and shortcuts when the backup brought any ("12 words, 3 shortcuts"). */
         internal fun importMessage(c: ImportCount): String {

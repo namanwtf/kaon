@@ -432,6 +432,23 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun theJapaneseAndChineseSwitchesAreLanguagesSwitchesAndSayWhatOffIs() {
+        val learn = assertNotNull(SettingsRegistry.byId("languages.cjk_learn"))
+        assertEquals(KaonPrefs.Keys.CJK_LEARN, learn.prefKey)
+        assertEquals(Route.LANGUAGES, learn.route)
+        assertEquals(SettingEntry.Kind.SETTING, learn.kind)
+        val learnSummary = context.getString(assertNotNull(learn.summary))
+        assertTrue("0.1.37" in learnSummary && "漢字" in learnSummary && "encrypted" in learnSummary, learnSummary)
+        val zh = assertNotNull(SettingsRegistry.byId("languages.zh_shortcuts"))
+        assertEquals(KaonPrefs.Keys.ZH_SHORTCUTS, zh.prefKey)
+        assertEquals(Route.LANGUAGES, zh.route)
+        val zhSummary = context.getString(assertNotNull(zh.summary))
+        assertTrue("0.1.37" in zhSummary && "zg" in zhSummary && "xi'an" in zhSummary, zhSummary)
+        val languages = entries.filter { it.route == Route.LANGUAGES }.map { it.id }
+        assertEquals(languages.indexOf("languages.cjk_learn") + 1, languages.indexOf("languages.zh_shortcuts"), "$languages")
+    }
+
+    @Test
     fun theWhileDictatingSwitchesAreVoiceSwitchesRightAfterDetectTheLanguageAndSayWhatOffIs() {
         val voice = entries.filter { it.route == Route.VOICE }.map { it.id }
         val ids = listOf("voice.stop_button" to KaonPrefs.Keys.VOICE_STOP_BUTTON, "voice.keep_screen_on" to KaonPrefs.Keys.VOICE_KEEP_SCREEN_ON,

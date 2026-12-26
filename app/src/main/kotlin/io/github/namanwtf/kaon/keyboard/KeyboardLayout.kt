@@ -122,6 +122,8 @@ class RowDef(val keys: List<KeyDef>) {
  * @property lettersLabel label of the key that returns to the letters page ("ABC", "АБВ", ...)
  * @property digits the ten digits (starting at 1, ending with 0) used by the number row
  * @property letters the letter keys' lowercase characters in reading order: what swipe typing is built on
+ * @property flick a flick layout (the Japanese 12 keys): a typing key with popups types them by the direction the finger flicks
+ *   it in, left, up, right and down, and shows them around its label; no swipe typing or gestures start on such a key
  */
 class KeyboardLayout(
     val id: String,
@@ -134,6 +136,7 @@ class KeyboardLayout(
     val digits: String,
     val letters: List<String>,
     val rows: List<RowDef>,
+    val flick: Boolean = false,
 ) {
     /** All real (non-gap) keys in row-major order. The index in this list is the key index used everywhere. */
     val keys: List<KeyDef> = rows.flatMap { r -> r.keys.filter { it.type != KeyType.GAP } }
@@ -151,7 +154,10 @@ class KeyboardLayout(
     val isLetterPage: Boolean get() = kind == LayerKind.LETTERS
 
     fun withRows(newRows: List<RowDef>, newLetters: List<String> = letters, newId: String = id) =
-        KeyboardLayout(newId, name, locale, script, kind, rtl, lettersLabel, digits, newLetters, newRows)
+        KeyboardLayout(newId, name, locale, script, kind, rtl, lettersLabel, digits, newLetters, newRows, flick)
+
+    /** On a [flick] layout, whether [key] is flicked: a typing key with popups (its directions). */
+    fun flicks(key: KeyDef): Boolean = flick && key.isTypingKey && key.popups.isNotEmpty()
 
     /** The row that contains the space bar (the bottom row), or -1. */
     fun bottomRowIndex(): Int = rows.indexOfLast { r -> r.keys.any { it.type == KeyType.SPACE } }

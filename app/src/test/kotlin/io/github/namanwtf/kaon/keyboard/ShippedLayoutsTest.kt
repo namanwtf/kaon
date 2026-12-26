@@ -25,7 +25,7 @@ class ShippedLayoutsTest {
         "ml_translit_qwerty", "pa_translit_qwerty",
         "vi_qwerty", "hr_qwertz", "bs_qwertz", "sr_latn_qwertz", "sr_cyrillic", "az_qwerty", "uz_qwerty", "sw_qwerty", "eu_qwerty",
         "gl_qwerty", "cy_qwerty", "ka_qwerty", "hy_phonetic",
-        "ko_dubeolsik", "ja_romaji", "zh_pinyin",
+        "ko_dubeolsik", "ja_romaji", "ja_12key", "zh_pinyin", "zh_hant_pinyin",
     )
 
     /** The InScript layouts of the Indian scripts: no case, a second (shift) form on most keys instead. */
@@ -53,7 +53,8 @@ class ShippedLayoutsTest {
             val l = repo.get(id)
             assertTrue(l.locale.isNotBlank(), "$id locale")
             assertTrue(l.script.isNotBlank(), "$id script")
-            assertTrue(l.letters.size >= 20, "$id has ${l.letters.size} letters")
+            // a flick layout's keys type five kana each (ja_12key): eleven keys
+            assertTrue(l.letters.size >= if (l.flick) 10 else 20, "$id has ${l.letters.size} letters")
             assertEquals(l.letters.toSet().size, l.letters.size, "$id repeats a letter")
         }
     }
@@ -107,7 +108,8 @@ class ShippedLayoutsTest {
             for (t in listOf(KeyType.DELETE, KeyType.ENTER, KeyType.SPACE, KeyType.LANGUAGE_SWITCH, KeyType.LAYER_SWITCH, KeyType.COMMA, KeyType.PERIOD)) {
                 assertTrue(t in types, "$id lacks $t")
             }
-            assertEquals(l.script !in setOf("hebrew", "arabic"), KeyType.SHIFT in types, "$id shift key")
+            // kana have no case: the 12 kana keys have no shift key either
+            assertEquals(l.script !in setOf("hebrew", "arabic", "japanese"), KeyType.SHIFT in types, "$id shift key")
         }
     }
 
@@ -156,7 +158,7 @@ class ShippedLayoutsTest {
     fun shiftedFormsExistForCasedScripts() {
         // Georgian has no case either: its shift writes seven other letters (ka_qwerty); Hangul neither: shift writes the five
         // doubled consonants and two vowels (ko_dubeolsik)
-        for (id in languages.filter { it !in inscript && repo.get(it).script !in setOf("hebrew", "arabic", "georgian", "hangul") }) {
+        for (id in languages.filter { it !in inscript && repo.get(it).script !in setOf("hebrew", "arabic", "georgian", "hangul", "japanese") }) {
             val l = repo.get(id)
             // (Japanese's long vowel mark ー is a kana of its own, typed as it is)
             assertTrue(l.keys.filter { it.type == KeyType.LETTER && it.text != "ß" && it.text != "ー" }.all { it.hasCase }, "$id has an uncased letter")

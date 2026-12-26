@@ -259,6 +259,9 @@ class KeyboardView(context: Context) : View(context) {
 
     /** Finger travel (px) that ends a pending long press: the finger is going somewhere, not holding the key. */
     private var longPressSlop = 0f
+
+    /** Finger travel (px) from where a key of a flick layout went down that makes it a flick. */
+    private var flickSlop = 0f
     private var baseTextSize = 0f
     private var laidOutWidth = -1
     private var needsRelayout = true
@@ -342,6 +345,10 @@ class KeyboardView(context: Context) : View(context) {
         var pb = 0f
         var lastX = 0f
         var lastY = 0f
+
+        /** A key of a flick layout ([KeyboardLayout.flicks]): no gesture, no swipe; [flickDir] is the direction so far, or -1. */
+        var flick = false
+        var flickDir = -1
         val longPress = Runnable { onLongPress(this) }
         val repeat = Runnable { onRepeat(this) }
     }
@@ -456,8 +463,8 @@ class KeyboardView(context: Context) : View(context) {
         baseLayout?.let { show(it, inMeasure = true) }
     }
 
-    /** Whether the page being shown has a split form (a number pad has none), for the frame's choice of width. */
-    val splittable: Boolean get() = baseLayout?.let { SplitLayouts.splits(it.kind) } == true
+    /** Whether the page being shown has a split form (a number pad or the 12 keys have none), for the frame's choice of width. */
+    val splittable: Boolean get() = baseLayout?.let { SplitLayouts.splits(it) } == true
 
     /**
      * The whole page the keys come from: [currentLayout] itself, or the page it is the split form of. Anything that gives a
@@ -765,6 +772,7 @@ class KeyboardView(context: Context) : View(context) {
         hysteresis = rowHeight * 0.22f
         swipeSlop = maxOf(rowHeight * 0.9f, SWIPE_SLOP_TOUCH_SLOPS * touchSlop)
         longPressSlop = maxOf(rowHeight * 0.45f, 2f * touchSlop)
+        flickSlop = maxOf(rowHeight * 0.3f, 1.5f * touchSlop)
         baseTextSize = LabelSize.letterSize(rowHeight, labelSizePercent)
         cornerRadius = theme.cornerRadiusFraction * (rowHeight - vGap)
         computeTextSizes(l)
@@ -1249,7 +1257,7 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.EMOJI -> drawIcon(c, icons.emoji, cx, cy, r - l)
             KeyType.ENTER -> drawEnter(c, cx, cy, r - l, fg)
             KeyType.SPACE -> drawSpaceBar(c, i, l, t, r, b)
-            else -> {
+            else -> if (layout?.flicks(key) == true) drawFlickKey(c, key, i, l, t, r, b, fg) else {
                 val label = key.labelFor(shifted)
                 val letter = key.type == KeyType.LETTER
                 if (label.isNotEmpty()) {
@@ -1301,6 +1309,31 @@ class KeyboardView(context: Context) : View(context) {
         val d = radius - maxOf(0f, dy)
         val cut = radius - kotlin.math.sqrt(maxOf(0f, radius * radius - d * d))
         return minOf(plain, r - edge - cut - DIGIT_CORNER_MARGIN_DP * density)
+    }
+
+    /**
+     * A key of a flick layout: its label, and what a flick types around it, small and low contrast, where the finger goes for it
+     * (left, up, right, down). No allocation.
+     */
+    private fun drawFlickKey(c: Canvas, key: KeyDef, i: Int, l: Float, t: Float, r: Float, b: Float, fg: Int) {
+        val cx = (l + r) * 0.5f
+        val cy = (t + b) * 0.5f
+        textPaint.color = fg
+        textPaint.textSize = minOf(sizeLower[i], (b - t) * 0.4f)
+        drawCenteredText(c, key.label, cx, cy)
+        flickPaint.color = theme.hintText
+        flickPaint.textSize = minOf(baseTextSize * 0.5f, (b - t) * 0.22f)
+        flickPaint.getFontMetrics(fm)
+        val mid = cy - (fm.ascent + fm.descent) * 0.5f
+        val p = key.popups
+        val dx = (r - l) * 0.32f
+        val dy = (b - t) * 0.3f
+        for (d in 0 until minOf(p.size, FLICK_DIRECTIONS)) {
+            if (PopupActions.isAction(p[d])) break // the comma's actions come after its directions, only on a hold
+            val x = when (d) { 0 -> cx - dx; 2 -> cx + dx; else -> cx }
+            val y = when (d) { 1 -> mid - dy; 3 -> mid + dy; else -> mid }
+            c.drawText(p[d], x, y, flickPaint)
+        }
     }
 
     /** The word a flick up on this key inserts: small, low contrast, at the bottom of the key, fading with [flickLevel]. */
@@ -1549,7 +1582,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun drawPreview(c: Canvas, t: Tracker, l: KeyboardLayout, shifted: Boolean) {
         val key = t.key ?: return
-        val text = key.labelFor(shifted)
+        val text = if (t.flick && t.flickDir >= 0) key.popups[t.flickDir] else key.labelFor(shifted)
         overlayPaint.color = theme.previewFill
         c.drawRoundRect(t.pl, t.pt, t.pr, t.pb, cornerRadius, cornerRadius, overlayPaint)
         textPaint.color = theme.previewText
@@ -1720,6 +1753,7 @@ class KeyboardView(context: Context) : View(context) {
         t.lastX = x; t.lastY = y
         t.claimed = false; t.swipeCandidate = false; t.swiping = false; t.dropOnUp = false
         t.longPressFired = false; t.longPressArmed = false; t.repeatCount = 0; t.popupOpen = false; t.previewShown = false
+        t.flick = false; t.flickDir = -1
         t.onSideButton = !restingFinger && k < 0 && handed != OneHandedMode.OFF && x >= sideLeft && x <= sideRight
         activePointers++
         // a second finger either keeps a flick that was already clear (the interpreter commits it) or ends it: no cue either way
@@ -1732,6 +1766,13 @@ class KeyboardView(context: Context) : View(context) {
         if (activePointers > 1) for (o in trackers) if (o !== t && o.active && o.swipeCandidate) cancelSwipe(o)
 
         fillSample(t, x, y, time)
+        if (l.flicks(key)) {
+            // a key of a flick layout types by its direction when the finger lifts: no gesture and no swipe word start on it
+            t.flick = true
+            InputViewEvents.touch { "keys down ${key.type}: flick" }
+            pressKey(t, k, key)
+            return
+        }
         if (touchInterpreter.onDown(sample, gestureHost) == TouchClaim.CLAIMED) {
             t.claimed = true
             InputViewEvents.touch { "keys down ${key.type}: taken by a gesture" }
@@ -1837,8 +1878,19 @@ class KeyboardView(context: Context) : View(context) {
                 t.longPressAt = 0L
             }
         }
-        val claim = touchInterpreter.onMove(sample, gestureHost)
-        if (claim != TouchClaim.CLAIMED) updateCue(t)
+        if (t.flick && !t.popupOpen) {
+            val d = flickDirection(t, x, y)
+            if (d != t.flickDir) {
+                t.flickDir = d
+                // what the lift types now, above the key (with the key preview off too: the one sight of a flick's letter)
+                val key = t.key
+                if (t.previewShown) invalidateRect(t.pl, t.pt, t.pr, t.pb)
+                else if (d >= 0 && key != null) showPreview(t, t.keyIndex, key)
+            }
+            return
+        }
+        val claim = if (t.flick) TouchClaim.NONE else touchInterpreter.onMove(sample, gestureHost)
+        if (claim != TouchClaim.CLAIMED && !t.flick) updateCue(t)
         if (claim == TouchClaim.CLAIMED) {
             hideCue()
             t.claimed = true
@@ -1948,7 +2000,7 @@ class KeyboardView(context: Context) : View(context) {
         if (t.claimed) {
             touchInterpreter.onUp(sample, gestureHost, true)
             handled = true
-        } else {
+        } else if (!t.flick) {
             up = touchInterpreter.onUp(sample, gestureHost, false)
             if (up == UpResult.CONSUMED) handled = true // a gesture finished with the lift: no key, no swipe word
         }
@@ -1964,6 +2016,7 @@ class KeyboardView(context: Context) : View(context) {
                 }
                 t.popupOpen -> commitPopup(t, key)
                 t.longPressFired -> {} // the long press already did its job (the language picker opened)
+                t.flick -> commitFlick(key, flickDirection(t, x, y))
                 t.swiping -> {
                     trailAdd(x, y)
                     hideBubble()
@@ -2019,6 +2072,27 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.EMOJI -> listener?.onEmojiKey()
             KeyType.SHIFT, KeyType.DELETE, KeyType.GAP -> {}
         }
+    }
+
+    /**
+     * The direction a key of a flick layout is flicked in so far: 0 left, 1 up, 2 right, 3 down, or -1 for none (the finger has
+     * not gone [flickSlop] yet, or the key types nothing that way).
+     */
+    private fun flickDirection(t: Tracker, x: Float, y: Float): Int {
+        val key = t.key ?: return -1
+        val dx = x - t.downX
+        val dy = y - t.downY
+        if (dx * dx + dy * dy < flickSlop * flickSlop) return -1
+        val d = if (kotlin.math.abs(dx) >= kotlin.math.abs(dy)) (if (dx < 0f) 0 else 2) else (if (dy < 0f) 1 else 3)
+        return if (d < key.popups.size && key.popups[d].isNotEmpty() && !PopupActions.isAction(key.popups[d])) d else -1
+    }
+
+    /** A key of a flick layout lifted: what it types in direction [dir], or the key itself for none. */
+    private fun commitFlick(key: KeyDef, dir: Int) {
+        if (dir < 0) return commitKey(key)
+        InputViewEvents.touch { "keys flick $dir" }
+        noteTyped()
+        listener?.onText(key.popups[dir], key, false)
     }
 
     private fun commitPopup(t: Tracker, key: KeyDef) {
@@ -2836,6 +2910,9 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Size of a key's flick hint relative to the key's own text size, and its strongest opacity (the theme's hint colour). */
         private const val FLICK_MAX_ALPHA = 0.9f
+
+        /** The directions of a key of a flick layout: left, up, right, down ([KeyboardLayout.flick]). */
+        private const val FLICK_DIRECTIONS = 4
 
         /** The cue bubble: text size relative to the key text, how far it rises and for how long. */
         private const val CUE_TEXT = 1.05f

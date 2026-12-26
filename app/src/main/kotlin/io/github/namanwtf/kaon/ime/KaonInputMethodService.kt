@@ -1321,6 +1321,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.translitSpace = prefs.translitSpace
         c.translitSwipe = prefs.translitSwipe
         c.vietnameseTelex = prefs.vietnameseTelex
+        c.zhShortcuts = prefs.zhShortcuts
+        c.cjkLearn = prefs.cjkLearn
         c.suggestions = prefs.suggestions
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation

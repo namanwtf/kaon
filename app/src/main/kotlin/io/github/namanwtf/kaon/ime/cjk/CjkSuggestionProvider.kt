@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.ime.CandidateKind
 import io.github.namanwtf.kaon.ime.ReadyNotifier
 import io.github.namanwtf.kaon.ime.SuggestionProvider
 import io.github.namanwtf.kaon.ime.SuggestionRequest
+import io.github.namanwtf.kaon.ime.UserDictionaryStore
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import java.io.File
 import java.util.concurrent.ExecutorService
@@ -27,11 +28,20 @@ import java.util.concurrent.RejectedExecutionException
  * its conversions ([Converter], [Candidate.covers] saying how much of the reading each replaces), from the language's
  * conversion dictionary ([conversions]: `ja.kconv` or `zh.kconv` of its pack). The dictionary is mapped on a background thread
  * when a field starts on such a layout (until then, and without the pack, Japanese is offered its kana as typed), and let go
- * when the keyboard is hidden or another layout is used. [inner] is never asked about these layouts.
+ * when the keyboard is hidden or another layout is used. [inner] is never asked about these layouts. Traditional Chinese
+ * ([Cjk.CHINESE_TRADITIONAL]) maps OpenCC's table (`zh-hant.kconv`, [Variant]) next to the Chinese dictionary.
+ *
+ * **What the user picks** ([onConversionTaken]) is kept in [learned], the keyboard's learned words (encrypted, Settings, Learned
+ * words, [Cjk.learnedLanguage]), as one word per reading ("かんじ·漢字", [Cjk.learnedKey]): the last word picked for a reading
+ * comes first for it from then on, and costs less in a longer reading. A tap on a word other than the first learns it; a space
+ * (or a tap on the first) only keeps a learned one fresh. Never in incognito, password or no-learning fields
+ * ([UserDictionaryStore.learningEnabled]); with "Learn the words you convert" off the keyboard reports no pick and asks without
+ * them ([SuggestionRequest.conversionsLearned]).
  */
 class CjkSuggestionProvider(
     private val inner: SuggestionProvider,
-    private val conversions: (language: String) -> File? = { null },
+    private val conversions: (name: String) -> File? = { null },
+    private val learned: UserDictionaryStore? = null,
     private val executorFactory: () -> ExecutorService = {
         Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-cjk").apply { isDaemon = true } }
     },
@@ -45,7 +55,7 @@ class CjkSuggestionProvider(
         (inner as? ReadyNotifier)?.setReadyListener(listener)
     }
 
-    /** The conversion dictionary held: its language and the converter over it (one at a time). */
+    /** The conversion dictionary held: its layout's [key] ("ja", "zh", "zh-hant") and the converter over it (one at a time). */
     private class Held(val language: String, val converter: Converter?)
 
     @Volatile
@@ -69,11 +79,15 @@ class CjkSuggestionProvider(
             val ex = executor ?: executorFactory().also { executor = it }
             try {
                 ex.execute {
-                    val dict = conversions(language)?.let { ConversionDictionary.open(it) }
+                    // Traditional Chinese: the Chinese dictionary, and the table that writes its words in Traditional characters
+                    val traditional = language == TRADITIONAL
+                    val dict = conversions(if (traditional) "zh" else language)?.let { ConversionDictionary.open(it) }
+                    val table = if (traditional && dict != null) conversions(TRADITIONAL)?.let { ConversionDictionary.open(it) } else null
+                    val ok = dict != null && (!traditional || table != null)
                     synchronized(lock) {
                         if (loading != language) return@execute // let go while it was read
                         loading = null
-                        held = Held(language, dict?.let { Converter(it, language == "ja") })
+                        held = Held(language, if (ok) Converter(dict!!, language == "ja", table) else null)
                     }
                     if (dict != null) readyListener?.run()
                 }
@@ -88,6 +102,7 @@ class CjkSuggestionProvider(
             held = null
             loading = null
         }
+        learnedHeld = null
     }
 
     private fun convert(request: SuggestionRequest, language: String): List<Candidate> {
@@ -96,9 +111,10 @@ class CjkSuggestionProvider(
         val japanese = language == "ja"
         // Japanese: the kana typed so far (a letter still waiting for its syllable is not converted); Chinese: the letters
         val reading = if (japanese) typed.takeWhile { !(it in 'a'..'z' || it == '\'') } else typed
-        val conv = converter(language)
-        if (reading.isEmpty() || (!japanese && !reading.all { it in 'a'..'z' })) return emptyList()
-        val found = conv?.candidates(reading, request.maxResults).orEmpty()
+        val conv = converter(heldKey(request.languageId))
+        if (reading.isEmpty() || (!japanese && !Cjk.isPinyinReading(reading))) return emptyList()
+        val learnedNow = if (request.conversionsLearned) learnedFor(request.languageId) else emptyMap()
+        val found = conv?.candidates(reading, request.maxResults, learnedNow, japanese || request.conversionShortcuts).orEmpty()
         val out = ArrayList<Candidate>(found.size + 2)
         for (r in found) out += Candidate(r.text, CandidateKind.COMPLETION, covers = r.covers)
         if (japanese && out.isEmpty()) {
@@ -106,6 +122,52 @@ class CjkSuggestionProvider(
             out += Candidate(Romaji.katakana(reading), CandidateKind.COMPLETION, covers = reading.length)
         }
         return out
+    }
+
+    /** The conversion dictionary a converting layout holds: "ja", "zh", or [TRADITIONAL] (the Chinese one and its table). */
+    private fun heldKey(languageId: String): String =
+        if (Cjk.traditional(languageId)) TRADITIONAL else Cjk.conversionLanguage(languageId) ?: ""
+
+    /** The learned conversions held in memory, by reading, for one learned-word language at one state of it. */
+    private class Learned(val language: String, val version: Long, val dictionary: Any, val byReading: Map<String, String>)
+
+    @Volatile
+    private var learnedHeld: Learned? = null
+
+    /**
+     * The conversions the user picked on [languageId]'s layout, reading to word: built again only when the learned words of
+     * that language changed ([io.github.namanwtf.kaon.prediction.UserDictionary.wordsVersion]); empty without any.
+     */
+    private fun learnedFor(languageId: String): Map<String, String> {
+        val store = learned ?: return emptyMap()
+        val language = Cjk.learnedLanguage(languageId) ?: return emptyMap()
+        val d = store.dictionaryNow(language) // never reads a file on this thread: one not read yet is merged in when it is
+        val version = d.wordsVersion
+        learnedHeld?.let { if (it.language == language && it.version == version && it.dictionary === d) return it.byReading }
+        val map = HashMap<String, String>()
+        for (w in d.learnedWordFrequencies()) { // strongest first: the first word of a reading is its own
+            val (reading, text) = Cjk.learnedParts(w.word) ?: continue
+            if (reading !in map) map[reading] = text
+        }
+        learnedHeld = Learned(language, version, d, map)
+        return map
+    }
+
+    override fun onConversionTaken(reading: String, text: String, first: Boolean, languageId: String) {
+        val store = learned ?: return
+        val language = Cjk.learnedLanguage(languageId) ?: return
+        if (!store.learningEnabled) return
+        val key = Cjk.learnedKey(reading, text) ?: return
+        val d = store.dictionaryNow(language)
+        // what a space takes (the first) is only kept fresh when it is a learned one: nothing new is learned without a choice
+        if (first && !d.isLearnedWord(key)) return
+        d.learnPick(key, inDictionary = false)
+        if (!d.isLearnedWord(key)) return
+        store.changed(language)
+        // one word per reading: the last one picked
+        for (other in d.completions(reading + Cjk.JOIN, MAX_PER_READING)) {
+            if (other.word != key && Cjk.learnedParts(other.word)?.first == reading) store.forgetLearnedWord(language, other.word, now = true)
+        }
     }
 
     override fun suggest(request: SuggestionRequest): List<Candidate> {
@@ -206,8 +268,7 @@ class CjkSuggestionProvider(
     override fun mixPartners(languageId: String): List<String> = if (Cjk.isLayout(languageId)) emptyList() else inner.mixPartners(languageId)
 
     override fun onInputStarted(languageId: String, incognito: Boolean) {
-        val language = Cjk.conversionLanguage(languageId)
-        if (language != null) load(language) else if (held != null || loading != null) letGo()
+        if (Cjk.converts(languageId)) load(heldKey(languageId)) else if (held != null || loading != null) letGo()
         inner.onInputStarted(languageId, incognito)
     }
     override fun onEnabledLanguages(languageIds: List<String>) = inner.onEnabledLanguages(languageIds)
@@ -223,6 +284,12 @@ class CjkSuggestionProvider(
     override fun onHidden() {
         letGo() // mapped again (in the background, a few milliseconds) when a field starts on the layout
         inner.onHidden()
+    }
+
+    private companion object {
+        /** The held dictionary of Traditional Chinese, and the name of its table in the pack (`zh-hant.kconv`). */
+        const val TRADITIONAL = "zh-hant"
+        const val MAX_PER_READING = 8
     }
 
     override fun release() {

@@ -274,16 +274,21 @@ class OfflineEditionTest {
     }
 
     /**
-     * Korean, Japanese and Chinese (language-packs-3) go through the language packs' import like every pack: each names its
-     * file in the release of the catalog, with no older release to fall back to; a pack of the first release names that too.
+     * Korean, Japanese and Chinese (language-packs-3, Traditional Chinese from language-packs-4) go through the language packs'
+     * import like every pack: each names its files in the release of the catalog, with no older release to fall back to; a pack
+     * of the first release names that too. Traditional Chinese names the Chinese dictionary and OpenCC's table.
      */
     @Test
     fun theOfflineLanguagePacksNameTheCjkFilesOfTheirRelease() {
         assumeTrue(Edition.OFFLINE)
         val packs = languagePacks().packs.associateBy { it.id }
-        assertEquals(listOf(ReleaseFile("ko.kdic.gz", "language-packs-3")), packs.getValue("ko").releaseFiles)
-        assertEquals(listOf(ReleaseFile("ja.kconv.gz", "language-packs-3")), packs.getValue("ja").releaseFiles)
-        assertEquals(listOf(ReleaseFile("zh.kconv.gz", "language-packs-3")), packs.getValue("zh").releaseFiles)
+        assertEquals(listOf(ReleaseFile("ko.kdic.gz", "language-packs-4")), packs.getValue("ko").releaseFiles)
+        assertEquals(listOf(ReleaseFile("ja.kconv.gz", "language-packs-4")), packs.getValue("ja").releaseFiles)
+        assertEquals(listOf(ReleaseFile("zh.kconv.gz", "language-packs-4")), packs.getValue("zh").releaseFiles)
+        assertEquals(
+            listOf(ReleaseFile("zh.kconv.gz", "language-packs-4"), ReleaseFile("zh-hant.kconv.gz", "language-packs-4")),
+            packs.getValue("zh-hant").releaseFiles,
+        )
         assertTrue(packs.getValue("bn").releaseFiles.any { it.alsoIn == "language-packs-1" })
     }
 
