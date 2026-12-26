@@ -140,6 +140,9 @@ class TranslateBar(
 
     private fun translateNow(onlyIfChanged: Boolean = false) {
         val p = pair ?: return
+        // a Japanese or Chinese reading still being typed: "As I type" waits until it is text, a tap writes it first
+        if (onlyIfChanged && logic.readingPending) return
+        if (!onlyIfChanged) logic.commitReadingForTranslation()
         val f = logic.fieldText(Translator.MAX_CHARS) ?: return
         if (onlyIfChanged && f.text == source?.text && p == sourcePair && (working || result != null)) return
         forget()
@@ -276,10 +279,20 @@ class TranslateBar(
         /** "As I type" waits this long after the last change. */
         const val PAUSE_MS = 600L
 
-        /** The language's name in the phone's language ("Hindi", "Spanish"), capitalised. */
+        /**
+         * The language's name in the phone's language ("Hindi", "Spanish"), capitalised. Chinese says which characters it is
+         * written in ("Chinese (Simplified)", and "Chinese (Traditional)" for the models' "zh_hant"); the models' "tl" is
+         * Filipino, as the keyboard calls it.
+         */
         fun nameOf(code: String): String {
-            val name = Locale(code).getDisplayLanguage(Locale.getDefault()).ifEmpty { code }
-            return name.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+            val shown = Locale.getDefault()
+            val name = when (code) {
+                "zh" -> Locale.forLanguageTag("zh-Hans").getDisplayName(shown)
+                "zh_hant" -> Locale.forLanguageTag("zh-Hant").getDisplayName(shown)
+                "tl" -> Locale("fil").getDisplayLanguage(shown)
+                else -> Locale(code).getDisplayLanguage(shown)
+            }.ifEmpty { code }
+            return name.replaceFirstChar { if (it.isLowerCase()) it.titlecase(shown) else it.toString() }
         }
     }
 }

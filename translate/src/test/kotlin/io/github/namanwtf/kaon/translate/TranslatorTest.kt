@@ -30,6 +30,27 @@ class TranslatorTest {
     }
 
     @Test
+    fun japaneseAndChineseSentencesGetTheGapTheyLackAndLoseItInTheirTranslation() {
+        // the engine keeps the gap that followed each sentence: none after "。", so a space is put there before translating
+        assertEquals("こんにちは。 お元気ですか？ 元気です！", SentenceGaps.open("こんにちは。お元気ですか？元気です！"))
+        // not before a closing quote or bracket, nor where a space or a line break is already
+        assertEquals("「行こう。」と言った。", SentenceGaps.open("「行こう。」と言った。"))
+        assertEquals("你好。\n再见。", SentenceGaps.open("你好。\n再见。"))
+        assertEquals("Hello. How", SentenceGaps.open("Hello. How"))
+        // a half-width mark after a Japanese character ends a sentence too; after Latin letters it is left alone
+        assertEquals("駅はどこですか? ありがとう!", SentenceGaps.open("駅はどこですか?ありがとう!"))
+        assertEquals("Kaon?ok", SentenceGaps.open("Kaon?ok"))
+        // and a translation into them loses the space after their full stops, keeping line breaks
+        assertEquals("こんにちは。お元気ですか？", SentenceGaps.close("こんにちは。 お元気ですか？"))
+        assertEquals("你好。\n再见。", SentenceGaps.close("你好。\n再见。"))
+        assertEquals("Hello. How are you?", SentenceGaps.close("Hello. How are you?"))
+        // what the English to Japanese model writes: half-width marks, a space after them from the English gap
+        assertEquals("おはようございます。駅はどこですか?ありがとう!", SentenceGaps.close("おはようございます。 駅はどこですか? ありがとう!"))
+        assertEquals("这是Kaon? OK", SentenceGaps.close("这是Kaon? OK"))
+        assertEquals(setOf("ja", "zh", "zh_hant"), Translator.WITHOUT_SPACES)
+    }
+
+    @Test
     fun twoLanguagesOtherThanEnglishGoThroughEnglish() {
         installAll()
         val r = assertIs<Translator.Result.Done>(Translator(engine, store).translate("नमस्ते दोस्त", "hi", "es"))

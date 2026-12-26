@@ -3,8 +3,8 @@
 # into the app (translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv) on the Kaon release that catalog
 # names on its release line (translate-models-N), the only place the app downloads them from.
 #
-# Without --run it only prepares: it downloads every file of the catalog from Mozilla's model registry (the URL in the
-# catalog's last column; files already in DIR with the right SHA-256 are kept), checks each against its pin and size, writes
+# Without --run it only prepares: it downloads every file of the catalog from Mozilla's model registry (the path in
+# tools/translate/sources.tsv; files already in DIR with the right SHA-256 are kept), checks each against its pin and size, writes
 # the release notes and Mozilla's licence next to them, and prints the command that would create the release. Nothing is
 # uploaded and nothing on GitHub changes.
 #
@@ -15,7 +15,7 @@
 # Usage: tools/translate/publish_models.sh [--dest DIR] [--run | --extras-only]
 #   --extras-only writes only the release notes and Mozilla's licence into DIR, from this checkout (the publish job's way of
 #   never taking them from the prepared files).
-#   DIR defaults to build/translate-release (about 460 MB).
+#   DIR defaults to build/translate-release (about 1.5 GB: 36 languages since translate-models-2).
 #
 # The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
 # second job that checks every prepared file again (tools/downloads/downloads.py verify) before uploading it.
@@ -26,6 +26,8 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 catalog="$root/translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv"
+sources="$root/tools/translate/sources.tsv"
+source_of() { awk -F'\t' -v n="$1" '!/^#/ && $1 == n { print $2 }' "$sources"; }
 mozilla="https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data"
 repo="namanwtf/kaon"
 tag="$(python3 -I "$root/tools/downloads/downloads.py" tag models)"
@@ -72,7 +74,7 @@ extras() {
     echo
     echo "| Direction | Model | File | SHA-256 | Source |"
     echo "| --- | --- | --- | --- | --- |"
-    awk -F'\t' '!/^#/ && NF == 8 { printf "| %s | %s | `%s` | `%s` | `%s` |\n", $1, $2, $4, $5, $8 }' "$catalog"
+    awk -F'\t' 'NR == FNR { if (!/^#/) src[$1] = $2; next } !/^#/ && NF == 7 { printf "| %s | %s | `%s` | `%s` | `%s` |\n", $1, $2, $4, $5, src[$4] }' "$sources" "$catalog"
   } > "$dest/notes.md"
 }
 
@@ -84,12 +86,14 @@ fi
 
 names=()
 total=0
-while IFS=$'\t' read -r direction arch kind name sha bytes unpacked source; do
-  case "$direction" in \#*|""|release) continue ;; esac
+while IFS=$'\t' read -r direction arch kind name sha bytes unpacked; do
+  case "$direction" in \#*|""|release|fallback) continue ;; esac
   names+=("$name")
   total=$((total + bytes))
   f="$dest/$name"
   if [ -f "$f" ] && [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$sha" ]; then continue; fi
+  source="$(source_of "$name")"
+  [ -n "$source" ] || { echo "error: $name is not in $sources" >&2; exit 1; }
   echo "fetching $name ($direction, $arch, $kind, $bytes bytes)"
   fetch "$mozilla/$source" "$f.part"
   got="$(sha256sum "$f.part" | cut -d' ' -f1)"

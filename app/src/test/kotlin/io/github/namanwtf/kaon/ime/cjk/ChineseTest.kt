@@ -130,6 +130,25 @@ class ChineseTest {
         assertEquals("你好zhongguo，|", ed.dump(), "a mark commits the letters as typed")
     }
 
+    /** The translation bar's Translate tap writes a reading still being typed as Space would, until all of it is text. */
+    @Test
+    fun aReadingIsWrittenBeforeItIsTranslated() {
+        start()
+        type("nihaozhongguo")
+        assertTrue(logic.readingPending)
+        logic.commitReadingForTranslation()
+        assertFalse(logic.readingPending)
+        assertEquals("你好中国|", ed.dump())
+        // nothing pending: nothing changes
+        logic.commitReadingForTranslation()
+        assertEquals("你好中国|", ed.dump())
+        // letters no word covers are written as typed rather than lost
+        type("xq")
+        logic.commitReadingForTranslation()
+        assertFalse(logic.readingPending)
+        assertFalse(ed.dump().contains('['), ed.dump())
+    }
+
     @Test
     fun pickingAWordOfTheStartLeavesTheRest() {
         start()

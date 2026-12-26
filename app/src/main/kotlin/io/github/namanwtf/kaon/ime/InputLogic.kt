@@ -2391,6 +2391,34 @@ class InputLogic(
     class FieldText(val text: String, val selection: Boolean, val before: Int, val after: Int, val selectionStart: Int = -1)
 
     /**
+     * A reading is being typed on the Japanese or Chinese keys (kana or pinyin not written as text yet): the translation bar's
+     * "As I type" waits until it is.
+     */
+    val readingPending: Boolean get() = converting() && composing.isNotEmpty()
+
+    /**
+     * Before the translation bar translates on a tap: a reading of the Japanese or Chinese keys still being typed is written as
+     * Space would write it (its best conversion, again for what is left, until all of it is text), so that the text is
+     * translated, not kana or pinyin, and what Replace puts back is what was translated. Any other layout: nothing changes.
+     */
+    fun commitReadingForTranslation() {
+        val ed = editor ?: return
+        if (!readingPending) return
+        ed.batch {
+            if (Cjk.conversionLanguage(languageId) == "ja") setComposing(ed, Romaji.finish(composing))
+            var steps = 0
+            while (composing.isNotEmpty() && steps++ < MAX_CONVERSION_STEPS) {
+                val left = composing.length
+                val best = conversionsOf(composing.toString()).firstOrNull()
+                if (best != null) pickConversion(ed, best) else commitReading(ed)
+                if (composing.length >= left) break
+            }
+            if (composing.isNotEmpty()) commitReading(ed)
+        }
+        afterEdit()
+    }
+
+    /**
      * The field's text for the translation bar, read through the field's connection and nothing else, changing nothing (the
      * word being typed stays as it is): the selection when there is one, else the text before and after the caret, at most
      * [max] + 1 characters each way (so a longer text is seen to be longer). Null when no field is attached.
@@ -2950,6 +2978,9 @@ class InputLogic(
 
         /** How many conversions the strip's row can scroll through (Japanese, Chinese). */
         const val MAX_CONVERSIONS = 40
+
+        /** At most this many conversions write a reading before a translation ([commitReadingForTranslation]). */
+        const val MAX_CONVERSION_STEPS = 64
         private const val STATE_HISTORY = 8
 
         /** A report that matches an older state of ours is a late echo only if the state was replaced less than this long ago. */

@@ -123,6 +123,41 @@ class BergamotEngineTest {
         engine.close()
     }
 
+    /**
+     * Japanese both ways (fetch_test_model.sh en-ja ja-en, in CI's translate job): Mozilla's English to Japanese model reads
+     * English with one vocabulary and writes Japanese with another (srcvocab, trgvocab), which the engine is given separately;
+     * Japanese has no space between sentences, which the translation must neither lose (into English) nor add (into Japanese);
+     * Japanese to Hindi goes through English.
+     */
+    @Test
+    fun translatesJapaneseBothWaysWithItsTwoVocabularies() {
+        ready()
+        val ok = store.installed(Direction("en", "ja")) && store.installed(Direction("ja", "en"))
+        if (required) assertTrue(ok, "the Japanese test models are required here, in $models")
+        assumeTrue("no Japanese test model", ok)
+        val engine = BergamotEngine(store, libraryPath = lib.absolutePath)
+        val translator = Translator(engine, store)
+        fun japanese(s: String) = s.any { it in '\u3040'..'\u30ff' || it in '\u4e00'..'\u9fff' }
+        val t0 = System.nanoTime()
+        val ja = assertIs<Translator.Result.Done>(translator.translate("Good morning. Where is the station? Thank you!", "en", "ja")).text
+        val firstMs = (System.nanoTime() - t0) / 1e6
+        assertTrue(japanese(ja), ja)
+        assertFalse(Regex("[。？！][ \u3000]").containsMatchIn(ja), "no space between Japanese sentences: $ja")
+        val en = assertIs<Translator.Result.Done>(translator.translate("おはようございます。駅はどこですか？ありがとう！", "ja", "en")).text
+        assertTrue(en.count { it == ' ' } >= 4 && !Regex("[.?!][A-Za-z]").containsMatchIn(en), "English sentences keep their spaces: $en")
+        val t1 = System.nanoTime()
+        val hi = assertIs<Translator.Result.Done>(translator.translate("駅はどこですか？", "ja", "hi")).text
+        val pivotMs = (System.nanoTime() - t1) / 1e6
+        assertTrue(hi.any { it in 'ऀ'..'ॿ' }, "Japanese to Hindi through English: $hi")
+        // one model open at a time: the engine cannot make a second Bergamot service while one lives
+        assertEquals(setOf(Direction("en", "hi")), engine.openDirections())
+        // and back: each direction opens again after another one was used
+        assertTrue(japanese(assertIs<Translator.Result.Done>(translator.translate("Thank you.", "en", "ja")).text))
+        println("Bergamot en-ja on this host: first translation (model load + three sentences) %.0f ms -> %s; ja-en -> %s; ja-hi through English %.0f ms (two models loaded one after the other) -> %s"
+            .format(firstMs, ja, en, pivotMs, hi))
+        engine.close()
+    }
+
     @Test
     fun aCutShortModelNeverReachesTheEngine() {
         ready()

@@ -59,6 +59,31 @@ class ManifestTest(unittest.TestCase):
                 self.assertIsNone(downloads.compare(kind, tag, pins, f.read()), kind)
 
 
+class ModelFallbackTest(unittest.TestCase):
+    """The translation models' `fallback` lines name a direction: every file of it may come from translate-models-1 while the
+    catalog's release is not published, each exactly a file of that release's manifest."""
+
+    def test_the_eleven_first_languages_fall_back_and_no_new_one(self):
+        tag, pins, fallbacks = downloads.read_catalog_fallbacks("models")
+        self.assertEqual("translate-models-2", tag)
+        self.assertEqual([], downloads.check_fallbacks("models", tag, pins, fallbacks))
+        with open(downloads.manifest_path("translate-models-1"), encoding="utf-8") as f:
+            first = set(downloads.read_manifest(f.read()))
+        self.assertEqual(first, {f[1:] for f in fallbacks}, "every file of the first release, and only those")
+
+    def test_a_direction_without_files_or_a_malformed_line_fails(self):
+        path = downloads.KINDS["models"][0]
+        with open(os.path.join(downloads.ROOT, path), encoding="utf-8") as f:
+            text = f.read()
+        with self.assertRaises(SystemExit):
+            downloads.read_catalog_fallbacks("models", text + "fallback\ttranslate-models-1\ten-xx\n")
+        with self.assertRaises(SystemExit):
+            downloads.read_catalog_fallbacks("models", text + "fallback\tlanguage-packs-1\ten-hi\n")
+        # a new model named as coming from the first release: its files are not in that manifest
+        tag, pins, fallbacks = downloads.read_catalog_fallbacks("models", text + "fallback\ttranslate-models-1\ten-ja\n")
+        self.assertTrue(downloads.check_fallbacks("models", tag, pins, fallbacks))
+
+
 class FallbackTest(unittest.TestCase):
     """The language packs' `fallback` lines: files the app may fetch from language-packs-1 while its own release is not
     published, each exactly (name, SHA-256, bytes) a file of that release's manifest and pinned so in the catalog."""

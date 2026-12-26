@@ -287,6 +287,33 @@ class OfflineEditionTest {
         assertTrue(packs.getValue("bn").releaseFiles.any { it.alsoIn == "language-packs-1" })
     }
 
+    /**
+     * The translation languages (models.tsv) go through the import too: each names its files in the catalog's release, a
+     * language of the first release (Hindi) also that one, a language new in it (Japanese, with a vocabulary for each side)
+     * only its own.
+     */
+    @Test
+    fun theOfflineTranslationLanguagesNameTheirFilesAndTheFirstRelease() {
+        assumeTrue(Edition.OFFLINE)
+        val catalog = io.github.namanwtf.kaon.translate.ModelCatalog.BUILT_IN
+        val root = Files.createTempDirectory("translate").toFile().also { it.deleteOnExit() }
+        val never = Executor { error("nothing runs in this test") }
+        val c = io.github.namanwtf.kaon.updates.TranslationModelsController(
+            io.github.namanwtf.kaon.translate.ModelStore(root, catalog), catalog,
+            { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files) },
+            background = never, onMain = { it() }, supported = true, disk = Executor { it.run() },
+        )
+        c.refresh()
+        val byCode = c.languages.associateBy { it.code }
+        val hi = byCode.getValue("hi").releaseFiles
+        assertEquals(6, hi.size)
+        assertTrue(hi.all { it.release == "translate-models-2" && it.alsoIn == "translate-models-1" }, hi.toString())
+        val ja = byCode.getValue("ja").releaseFiles
+        assertEquals(7, ja.size)
+        assertTrue(ja.all { it.release == "translate-models-2" && it.alsoIn == null }, ja.toString())
+        assertTrue(ja.any { it.name == "srcvocab.enja.spm.gz" } && ja.any { it.name == "trgvocab.enja.spm.gz" }, ja.toString())
+    }
+
     // ---- both ----
 
     /**

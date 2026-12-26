@@ -48,7 +48,7 @@ class TranslationModelsControllerTest {
                 val raw = "$kind of $d ".repeat(200).toByteArray()
                 val packed = gz(raw)
                 files["$name.gz"] = packed to raw
-                tsv.append("$d\ttiny\t$kind\t$name.gz\t${hex(packed)}\t${packed.size}\t${raw.size}\tmodels/$d/$name.gz\n")
+                tsv.append("$d\ttiny\t$kind\t$name.gz\t${hex(packed)}\t${packed.size}\t${raw.size}\n")
             }
         }
         ModelCatalog.parse(ByteArrayInputStream(tsv.toString().toByteArray()))
@@ -557,5 +557,20 @@ class TranslationModelsControllerTest {
         runBackground()
         assertTrue(requested.isEmpty())
         assertEquals(null, c.engine)
+    }
+
+    /**
+     * The built-in catalog's release is translate-models-2; the models translate-models-1 carries byte for byte may come from
+     * there while translate-models-2 is not published, the models it added only from translate-models-2.
+     */
+    @Test
+    fun theFirstReleasesModelsMayComeFromThereTheNewOnesNot() {
+        val catalog = io.github.namanwtf.kaon.translate.ModelCatalog.BUILT_IN
+        assertEquals("translate-models-2", catalog.release)
+        val hi = catalog.language("hi")!!.toLanguage.file(io.github.namanwtf.kaon.translate.FileKind.MODEL)
+        assertEquals("https://github.com/namanwtf/kaon/releases/download/translate-models-1/${hi.name}", TranslationModelsController.fallbackUrl(catalog, hi.name))
+        val ja = catalog.language("ja")!!.toLanguage.file(io.github.namanwtf.kaon.translate.FileKind.MODEL)
+        assertEquals(null, TranslationModelsController.fallbackUrl(catalog, ja.name))
+        assertEquals(null, TranslationModelsController.fallbackUrl(catalog, "not-a-model.gz"))
     }
 }

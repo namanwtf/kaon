@@ -150,7 +150,8 @@ incognito (the app's flag or Kaon's switch) or no-suggestions fields, nor before
 
 The only network traffic is the download of a language, and only when you tap Download in Settings, Translation (after a
 confirmation that names every file group, its size and its source): `GET` requests for the language's model files from
-Kaon's release `translate-models-1` and, whenever it is not on the phone (with the first language, and again after it was
+Kaon's release `translate-models-2` (a model that `translate-models-1` carries byte for byte also from there, while
+`translate-models-2` is not published) and, whenever it is not on the phone (with the first language, and again after it was
 deleted or after an update of Kaon pinned another engine), for the translation engine (`libkaontranslate-<abi>.so`) from
 Kaon's release `translate-engine-1`, on `github.com` (redirected to
 `release-assets.githubusercontent.com` or `objects.githubusercontent.com`), with the same headers as the update check and
@@ -189,7 +190,7 @@ headers (`User-Agent: Kaon-Updater`, no identifier):
 |---|---|---|---|
 | Settings, Updates, *Check for updates* | the release list, then `SHA256SUMS.txt` and the APK | `api.github.com`, the latest release | the release's SHA-256 list and Kaon's signing certificate |
 | Settings, Voice typing | voice typing's speech model (2 files) | `voice-models-1` | pins compiled from `tools/voice/models.sha256` |
-| Settings, Translation, *Download* | a language's model files (6) | `translate-models-1` | `models.tsv` in the app |
+| Settings, Translation, *Download* | a language's model files (6, or 7 for Japanese, Korean and Chinese) | `translate-models-2` (the 22 models of 0.1.31 also `translate-models-1`) | `models.tsv` in the app |
 | the same tap, when the engine is not on the phone (the first language; again after a delete, or an update that pins another engine) | the translation engine (1 file, for the ABI Kaon's own code was installed for) | `translate-engine-1` | `engine.tsv` in the app, and again in full before loading |
 | Settings, Writing help, *Download* | the writing help engine (1 file, for the ABI Kaon's own code was installed for) and its model (1 file) | `writing-help-1` | `writing.tsv` in the app, and the engine again in full before loading |
 | Settings, Languages, adding a language of after 0.1.30 (or the keyboard's *Download* notice, which opens that confirmation) | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |

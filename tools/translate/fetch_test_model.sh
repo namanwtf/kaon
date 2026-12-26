@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetches the English to Hindi model (about 14 MB) for the real-model test of :translateengine (BergamotEngineTest) into
+# Fetches the English to Hindi model (about 14 MB; and others named, such as en-ja ja-en) for the real-model tests of :translateengine (BergamotEngineTest) into
 # build/translate-test-models/, laid out as the app keeps it: unpacked, each file with its pin note. Every file is checked
 # against the SHA-256 of the catalog compiled into the app (translate/src/main/resources/.../models.tsv).
 #
@@ -25,7 +25,8 @@ for d in "${directions[@]}"; do
   rows="$(awk -F'\t' -v d="$d" '!/^#/ && $1 == d' "$catalog")"
   [ -n "$rows" ] || { echo "error: $d is not in the catalog" >&2; exit 2; }
   mkdir -p "$out/$d"
-  while IFS=$'\t' read -r _ _ _ name sha _ _ source; do
+  while IFS=$'\t' read -r _ _ _ name sha _ _; do
+    source="$(awk -F'\t' -v n="$name" '!/^#/ && $1 == n { print $2 }' "$root/tools/translate/sources.tsv")"
     local_name="${name%.gz}"
     if [ -f "$out/$d/$local_name" ] && [ "$(cat "$out/$d/$local_name.sha256" 2>/dev/null)" = "$sha" ]; then continue; fi
     got=""

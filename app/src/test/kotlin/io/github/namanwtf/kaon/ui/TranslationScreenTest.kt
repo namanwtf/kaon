@@ -59,4 +59,19 @@ class TranslationScreenTest {
         rule.onAllNodesWithText("Dismiss")[0].performScrollTo().performClick()
         assertEquals(listOf(host.languages[0].code), host.dismissed)
     }
+
+    /** The keyboard's languages first, in their order, then the others by name; the names say which Chinese, and Filipino. */
+    @Test
+    fun theKeyboardsLanguagesComeFirstThenTheOthersByName() {
+        fun lang(code: String) = TranslationLanguage(code, 1, 1, LanguageModelState.Missing)
+        val all = listOf("hi", "es", "ja", "zh", "zh_hant", "tl", "de").map(::lang)
+        val ordered = io.github.namanwtf.kaon.ui.screens.inSettingsOrder(all, listOf("ja", "en", "de", "ja")) {
+            io.github.namanwtf.kaon.ime.TranslateBar.nameOf(it)
+        }
+        assertEquals(listOf("ja", "de", "zh", "zh_hant", "tl", "hi", "es"), ordered.map { it.code })
+        assertEquals("Chinese (Simplified)", io.github.namanwtf.kaon.ime.TranslateBar.nameOf("zh"))
+        assertEquals("Chinese (Traditional)", io.github.namanwtf.kaon.ime.TranslateBar.nameOf("zh_hant"))
+        assertEquals("Filipino", io.github.namanwtf.kaon.ime.TranslateBar.nameOf("tl"))
+        assertEquals("Japanese", io.github.namanwtf.kaon.ime.TranslateBar.nameOf("ja"))
+    }
 }

@@ -135,7 +135,7 @@ class TranslationModelsController(
                 files = it.directions.sumOf { d -> d.files.size }, modelsOnPhone = it.code in modelsOnPhone,
                 modelsBytes = modelsBytes[it.code] ?: 0L,
                 // the files to import, named only in the offline edition
-                releaseFiles = if (Edition.OFFLINE) it.directions.flatMap { d -> d.files.map { f -> ReleaseFile(f.name, catalog.release) } } else emptyList(),
+                releaseFiles = if (Edition.OFFLINE) it.directions.flatMap { d -> d.files.map { f -> ReleaseFile(f.name, catalog.release, catalog.fallbackFor(f)) } } else emptyList(),
             )
         }
         engine = engineStore?.pin?.let { TranslationEngineInfo(it.abi, it.name, it.bytes, engineOnPhone, engineDisk, engineRelease) }
@@ -332,6 +332,14 @@ class TranslationModelsController(
         internal fun notPublished(error: UpdateError, firstFileFirst: Boolean, arrived: Boolean): Boolean =
             error.kind == ErrorKind.HTTP && error.detail == "404" && firstFileFirst && !arrived
 
+        /**
+         * Where else the file [name] may come from when the catalog's release answers "not found": the earlier release that
+         * carries it byte for byte (the catalog's `fallback` lines, the models of translate-models-1), or null for a model new in
+         * the catalog's release. The bytes are checked against the same pin.
+         */
+        fun fallbackUrl(catalog: ModelCatalog, name: String): String? =
+            catalog.file(name)?.let(catalog::fallbackFor)?.let { TranslationModelSource.url(it, name) }
+
         /** Room for a file that grew a little at its source; a bigger one is refused (and could not match its pin anyway). */
         private const val SLACK = 1L shl 20
 
@@ -361,7 +369,12 @@ class TranslationModelsController(
             return TranslationModelsController(
                 store = TranslationModels.store(app),
                 catalog = ModelCatalog.BUILT_IN,
-                downloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { TranslationModelSource.url(models, it) }) },
+                downloader = { dir, files ->
+                    ModelDownloader(
+                        Fetcher(Transport.forFiles(files)), dir, files, { TranslationModelSource.url(models, it) },
+                        fallbackUrl = { fallbackUrl(ModelCatalog.BUILT_IN, it) },
+                    )
+                },
                 engineStore = TranslationModels.engine(app).takeIf { supported && it.pin != null },
                 engineDownloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { TranslationEngineSource.url(engine, it) }) },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-translate-models").apply { isDaemon = true } },

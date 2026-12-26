@@ -18,6 +18,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.TranslateBar
+import io.github.namanwtf.kaon.ime.KdicDictionaries
+import io.github.namanwtf.kaon.translate.LanguagePairs
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.Callout
@@ -71,7 +73,9 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
         val languagesTitle = stringResource(R.string.ui_translate_section_languages)
         SectionTitle(languagesTitle, Modifier.settingAnchor(languagesTitle))
         val busy = host.busy
-        for (lang in host.languages) {
+        // the languages the keyboard types first (the ones most likely wanted), then the others by name: 36 are offered
+        val typed = model.read { enabledLayouts }.mapNotNull { LanguagePairs.languageOf(KdicDictionaries.languageOf(it)) }
+        for (lang in inSettingsOrder(host.languages, typed)) {
             val name = TranslateBar.nameOf(lang.code)
             when (val s = lang.state) {
                 // the models are on the phone but not the engine (deleted, not published yet, or another one pinned by an
@@ -217,6 +221,20 @@ internal fun confirmText(lang: TranslationLanguage, engine: TranslationEngineInf
 internal fun downloadingText(name: String, file: String?, done: Long, total: Long): String =
     if (file != null) stringResource(R.string.ui_download_progress_file, name, file, mbText(done), mbText(total))
     else stringResource(R.string.ui_download_progress, name, mbText(done), mbText(total))
+
+/**
+ * The order of Settings, Translation's languages: those of [keyboard] (the codes of the keyboard's languages, in their order)
+ * first, then the rest by their name in the phone's language. It does not change while the screen is open (a download does
+ * not move a row).
+ */
+internal fun inSettingsOrder(languages: List<TranslationLanguage>, keyboard: List<String>, name: (String) -> String = TranslateBar::nameOf): List<TranslationLanguage> {
+    val first = keyboard.distinct()
+    val collator = java.text.Collator.getInstance()
+    return languages.sortedWith(
+        compareBy<TranslationLanguage> { first.indexOf(it.code).let { i -> if (i < 0) Int.MAX_VALUE else i } }
+            .thenComparator { a, b -> collator.compare(name(a.code), name(b.code)) },
+    )
+}
 
 /** Megabytes, rounded up (a language is never shown as smaller than it is). */
 internal fun mb(bytes: Long): Int = ((bytes + 1_048_575) / 1_048_576).toInt()

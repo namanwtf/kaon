@@ -27,11 +27,13 @@ Usage:
   downloads.py write-manifest KIND       writes manifests/<tag>.tsv for a new tag (refuses to change an existing one)
   downloads.py check [--base REF] [--online]
                                          every catalog's pins are its tag's manifest, and every `fallback` line of the
-                                         packs' catalog is a file of that earlier tag's manifest with the same pin; with
+                                         packs' and the models' catalogs is a file of that earlier tag's manifest with the
+                                         same pin; with
                                          --base, no manifest that REF has was changed; with --online, a release that
                                          exists on GitHub has those files
   downloads.py unpublished               the releases the catalogs name that do not exist yet on GitHub: KIND<TAB>tag
-                                         (<TAB>earlier tag, for the packs, when their fallback release is published)
+                                         (<TAB>earlier tag, for the packs and the models, when their fallback release is
+                                         published)
 Only the standard library; the network only for verify-release, check --online and unpublished (api.github.com and
 github.com, with GITHUB_TOKEN or GH_TOKEN when set).
 """
@@ -65,6 +67,8 @@ KINDS = {
     "writing": ("writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv", "writing-help", (2, 3, 4),
                 {"LICENSE-model.txt", "NOTICE-engine.txt", "notes.md"}),
 }
+# the catalogs that may name files an earlier release of theirs carries byte for byte (`fallback` lines, docs/UPDATES.md)
+FALLBACK_KINDS = ("packs", "models")
 PIN = re.compile(r"^[0-9a-f]{64}$")
 NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 
@@ -80,8 +84,9 @@ def read_catalog(kind, text=None):
 
 
 def read_catalog_fallbacks(kind, text=None):
-    """(tag, pins, fallbacks) of a catalog; fallbacks: [(tag, name, sha256, bytes)], the files of the language packs the app
-    may also fetch from an earlier release while its own is not published (`fallback` lines, docs/UPDATES.md)."""
+    """(tag, pins, fallbacks) of a catalog; fallbacks: [(tag, name, sha256, bytes)], the files of the language packs or the
+    translation models the app may also fetch from an earlier release while its own is not published (`fallback` lines,
+    docs/UPDATES.md)."""
     path, prefix, (n, s, b), _ = KINDS[kind]
     if text is None:
         with open(os.path.join(ROOT, path), encoding="utf-8") as f:
@@ -89,6 +94,8 @@ def read_catalog_fallbacks(kind, text=None):
     tags = []
     files = {}
     fallbacks = []
+    directions = {}  # the models' files by direction, for their fallback lines (which name a direction)
+    model_fallbacks = []
     for line in text.splitlines():
         if not line.strip() or line.startswith("#"):
             continue
@@ -96,8 +103,14 @@ def read_catalog_fallbacks(kind, text=None):
         if f[0] == "release":
             tags.append(f[1] if len(f) == 2 else "")
             continue
+        if f[0] == "fallback" and kind == "models":
+            # fallback<TAB>translate-models-N<TAB>direction: every file of that direction, as pinned below
+            if len(f) != 3 or not re.match(r"^%s-[1-9][0-9]{0,3}$" % prefix, f[1]):
+                fail("%s: malformed fallback line %r" % (path, line))
+            model_fallbacks.append((f[1], f[2]))
+            continue
         if f[0] == "fallback":
-            if kind != "packs" or len(f) != 5 or not re.match(r"^%s-[1-9][0-9]{0,3}$" % prefix, f[1]) or not NAME.match(f[2]) \
+            if kind not in FALLBACK_KINDS or len(f) != 5 or not re.match(r"^%s-[1-9][0-9]{0,3}$" % prefix, f[1]) or not NAME.match(f[2]) \
                     or not PIN.match(f[3]) or not f[4].isdigit():
                 fail("%s: malformed fallback line %r" % (path, line))
             fallbacks.append((f[1], f[2], f[3], int(f[4])))
@@ -108,6 +121,13 @@ def read_catalog_fallbacks(kind, text=None):
         if name in files and files[name] != (sha, size):
             fail("%s: %s is pinned twice differently" % (path, name))
         files[name] = (sha, size)
+        if kind == "models":
+            directions.setdefault(f[0], []).append(name)
+    for ftag, d in model_fallbacks:
+        if d not in directions:
+            fail("%s: a fallback line for %s, which has no files" % (path, d))
+        for name in directions[d]:
+            fallbacks.append((ftag, name) + files[name])
     if len(tags) != 1 or not re.match(r"^%s-[1-9][0-9]{0,3}$" % prefix, tags[0]):
         fail("%s: needs exactly one line 'release<TAB>%s-N', has %r" % (path, prefix, tags))
     return tags[0], [(k, v[0], v[1]) for k, v in files.items()], fallbacks
