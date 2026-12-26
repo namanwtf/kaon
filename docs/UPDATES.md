@@ -36,6 +36,7 @@ trusts only the system certificate authorities):
 | Download | `GET` of `SHA256SUMS.txt` and of `kaon-<version>-<abi>.apk` from the release | `github.com`, which redirects to `release-assets.githubusercontent.com` or `objects.githubusercontent.com` |
 | Download add-on, Update add-on (Voice typing) | the same release request, then `GET` of `SHA256SUMS.txt` and of `kaon-voice-<version>-<abi>.apk` | the same hosts |
 | Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
+| Download more accurate voice (Settings, Voice typing, once the speech model is on the phone), on a tap | `GET` of `ggml-small-q5_1.bin` from the fixed release `voice-models-2` (app/voicemodels.tsv); a `Range` header when an interrupted download continues | the same hosts |
 | Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip) from the fixed release `translate-models-1`; a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | The same tap, for the first language only (or after the engine was deleted) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-1` | the same hosts |
 | Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, next-word table, Latin-letters table and rules, emoji names; 3 to 5 files, gzip) from the fixed release `language-packs-3`; for a file `language-packs-1` carries byte for byte, `language-packs-1` when `language-packs-3` answers "not found" (below, "Language packs from the first release") | the same hosts |
@@ -79,9 +80,10 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 
 ## Publishing the downloads (owner)
 
-The six releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`translate-models-1`, `translate-engine-1`, `language-packs-3` (after `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, and `language-packs-3` holds its files and those of Korean, Japanese and Chinese, docs/CJK.md), `prediction-packs-1`
-and `writing-help-1`. The last five are made by the **Publish downloads**
+The seven releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
+`voice-models-2` (the more accurate voice, docs/VOICE.md), `translate-models-1`, `translate-engine-1`, `language-packs-3` (after
+`language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, and `language-packs-3` holds its files and those
+of Korean, Japanese and Chinese, docs/CJK.md), `prediction-packs-1` and `writing-help-1`. The last six are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
