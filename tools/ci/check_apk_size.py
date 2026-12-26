@@ -4,6 +4,7 @@
 The language packs and the translation engine are downloads (docs/MULTILANGUAGE.md, docs/TRANSLATE.md): the APK must not grow
 again with data a user may never use. The limits are the sizes of the signed release APKs of v0.1.30 on GitHub plus
 500,000 bytes. An unsigned APK (CI has no release key) lacks the signing block, so it is held to a limit 16 KiB lower.
+What the APK is made of, and what was made smaller to give room back: docs/DECISIONS.md, "The APK's size".
 
 Usage: tools/ci/check_apk_size.py APK...   (app-<abi>-release[-unsigned].apk, every ABI and the universal APK)
 """

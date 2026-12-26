@@ -266,3 +266,107 @@ reproducible, developer-signed APK.
 
 *Why imports are matched by SHA-256.* Browsers and file managers rename downloads ("file (1).bin"); the pin is what the app
 trusts anyway. Matching by pin, the same size first, keeps one rule for both editions and never reads a file that is too big.
+
+## The APK's size: what it is made of, and what was made smaller without removing anything (after 0.1.37)
+
+CI holds every keyboard APK to its 0.1.30 size plus 0.5 MB (`tools/ci/check_apk_size.py`, the jobs "APK sizes" and "Offline
+edition"). After 0.1.37 only 49,102 bytes of that were left. These changes gave room back without removing a function, a
+language, a translation or a setting; what the app reads and runs is the same.
+
+What the arm64-v8a APK of 0.1.37 is made of (compressed bytes of each part in the published APK):
+
+| part | bytes | |
+|---|---:|---|
+| `libonnxruntime.so` (swipe typing's model runtime, from Maven) | 19,242,472 | stored, 16 KiB aligned |
+| the 33 dictionaries of the languages with a layout (`assets/dicts`) | 13,028,069 | stored until this change |
+| the swipe model (`swipe/kaon_swipe_encoder.onnx`) | 2,826,248 | half-precision weights, hardly compress |
+| `classes.dex` | 2,074,300 | R8 (full mode), Kotlin metadata already gone |
+| `libkaonwhisper.so` (voice typing's engine) | 1,729,488 | stored, 16 KiB aligned |
+| emoji names and keywords in 33 languages (`assets/emoji`) | 1,087,934 | |
+| `resources.arsc` (every string in every language) | 799,868 | stored, as Android requires from targetSdk 30 |
+| Hindi's Latin-letters table (`assets/translit/hi.tsv`) | 364,929 | |
+| everything else | 294,263 | |
+
+What changed, measured on the unsigned release APKs as CI builds them (bytes; CI's size tables give the totals):
+
+| change | arm64-v8a | armeabi-v7a | x86_64 | universal |
+|---|---:|---:|---:|---:|
+| `libkaonwhisper.so` linked with `--pack-dyn-relocs=android` | −65,536 | −16,384 | −49,152 | −131,072 |
+| the dictionaries compressed like every other asset | −4,738,721 | −4,738,721 | −4,738,721 | −4,738,721 |
+| build-tool-only files of the libraries left out | −24,863 | −24,863 | −24,863 | −24,863 |
+| **standard edition, all together** | **−4,829,120** | **−4,779,968** | **−4,812,736** | **−4,894,656** |
+| room left under the limit, standard edition | 4,878,222 | 4,829,070 | 4,861,838 | 4,943,758 |
+| room left, offline edition | 4,894,094 | 4,844,942 | 4,877,710 | 4,959,630 |
+| Kaon Voice add-on (the library and the builtins tables) | −78,034 | −36,458 | −74,930 | −156,850 |
+
+The offline edition gets the same savings as the standard one (arm64-v8a 41,508,234 to 36,679,110 bytes).
+
+The native libraries are stored and aligned to 16 KiB (for phones with 16 KiB pages), so a library that shrinks moves the
+ones after it by whole 16 KiB steps: the APK's change is the library's change rounded to such a step, which is why the same
+whisper change is worth 64 KiB on arm64 and 16 KiB on armeabi-v7a.
+
+* **Packed relocations.** The voice engine is linked with `-Wl,--pack-dyn-relocs=android`
+  (`voiceengine/src/main/cpp/CMakeLists.txt`): the table that tells the loader which addresses to fix up is written in
+  Android's packed form, which Android has read since 6.0 (minSdk is 26). The code is unchanged, only that table is smaller:
+  the library is 64,496 bytes smaller on arm64, 22,920 on armeabi-v7a and 61,392 on x86_64, in the keyboard and in the
+  Kaon Voice add-on. Still 16 KiB page aligned. Tried and not kept: `-fdata-sections` for all of whisper.cpp (no change),
+  `--icf=safe` (no change) and `--icf=all` (36 KB, but it may merge functions whose addresses are compared).
+* **Dictionaries compressed.** They were stored uncompressed "so that they are not decompressed twice", but nothing maps them
+  from the APK: `KdicDictionaries` reads each one on its loading thread into one array (`KdicDictionary.read(stream.readBytes())`),
+  and Android's asset stream inflates as it is read, without a second whole copy. So the only cost is the inflating, on the
+  loading thread, once per load: on a desktop JVM 4.3 ms for English (0.62 MB to 0.41 MB), 5.0 ms for German, 1.3 ms for
+  Hindi, next to the 2.2 ms the parsing itself takes (Kaon Bench, "Cost"); a phone takes a few times longer. Nothing is read
+  on the typing thread, and the bytes read are the same. The language packs' dictionaries are files and are not affected.
+* **Build-tool-only files.** `META-INF/*.version` (AndroidX version stamps for Android Studio's inspectors),
+  `kotlin/**.kotlin_builtins` (tables for kotlin-reflect, which Kaon does not use) and `DebugProbesKt.bin` (the coroutines
+  debug agent's) are left out of the keyboard and the add-on (`packaging.resources.excludes`). The licence files stay.
+
+Looked at and left as they are:
+
+* `classes.dex`: R8 already runs in full mode with resource shrinking (R8's own, which removes unused resources more
+  precisely than the old shrinker) and strips the Kotlin metadata. Kaon's own class names are kept on purpose: the privacy
+  check reads them (`app/proguard-rules.pro`); obfuscating them would save about 10 KB. `-keep class ai.onnxruntime.**` keeps
+  about 60 KB of ONNX Runtime's Java classes, some unused (training, other providers); a narrower rule would save perhaps
+  20 KB, but the JNI library looks classes and constructors up by name, so a mistake would only show as a crash at the first
+  swipe in a release build.
+* `resources.arsc`: aapt2's sparse and compact encodings would make it smaller, but aapt2 applies them only from minSdk 32
+  (`aapt2 optimize --enable-sparse-encoding` leaves this APK's table as it is). No locale or translation is removed (no
+  `localeFilters`).
+* No PNG or WebP is in the APK; the icons are vectors.
+* The text assets (emoji names, `hi.tsv`, Hinglish voice table) are already deflated; a binary format would save perhaps a
+  quarter of each, for new readers and writers.
+
+Options with a cost, left for a decision:
+
+* **ONNX Runtime built with the swipe model's operators only** (the largest by far). The Maven AAR carries every operator
+  and the XNNPACK and NNAPI providers for a model that uses 27 operator types. ONNX Runtime's own, documented way to drop
+  the rest is a *reduced operator build*: `tools/ci_build/build.py` of the same tag (v1.23.0) with `--include_ops_by_config`.
+  Built here for arm64-v8a with the official AAR's options (`--android --build_shared_lib --enable_lto --use_nnapi
+  --config Release`, NDK 28.0.13004108, without `--use_xnnpack`, plus `--disable_ml_ops`) and this operator list (the
+  model's operators before and after the runtime's graph optimisations, basic to all, so the optimiser finds every fused
+  kernel it would use):
+
+  ```
+  ai.onnx;17;Add,Atan,Cast,Concat,Constant,ConstantOfShape,Conv,Cos,CumSum,Div,Erf,Gather,Gemm,Greater,Less,LogSoftmax,MatMul,Mul,Pad,Reshape,Sin,Slice,Softplus,Split,Sqrt,Squeeze,Sub,Transpose,Unsqueeze,Where
+  com.microsoft;1;FusedMatMul,Gelu
+  ```
+
+  `libonnxruntime.so` is 10,033,088 bytes instead of 19,242,472, about 9.2 MB less in every arm64 APK (packing its 0.6 MB
+  of relocations as above would take roughly 0.5 MB more), with the same exported API (`OrtGetApiBase`, the CPU and NNAPI
+  provider entry points, `VERS_1.23.0`), so the Maven AAR's Java classes and JNI library would still be used. The model
+  stays the `.onnx` file and the session the same (`ALL_OPT`, CPU provider, one thread). A *minimal* build would be smaller
+  still but needs the model converted to the ORT format. Not done, because it needs decisions that are the owner's:
+  1. where the three built libraries come from at build time: a release asset pinned by SHA-256 (a new tag, published by
+     the owner) that Gradle fetches and checks, or the libraries committed to the repository (about 30 MB of binaries);
+     building ONNX Runtime inside every Gradle build (about 1,200 compile steps per ABI) would add tens of minutes per ABI
+     to each CI job that assembles a release;
+  2. a CI job that rebuilds them to their pins, as for the translation and writing help engines (the build fetches about
+     20 source archives from GitHub, pinned in ONNX Runtime's `cmake/deps.txt`);
+  3. a check on the emulators that the swipe model's output is the same with both libraries (the operators' code is the
+     same source; the risk is in flags and dependency versions, which the official build takes from vcpkg).
+
+* **The native libraries compressed in the APK** (`jniLibs.useLegacyPackaging = true`): about 13 MB less to download on
+  arm64, but Android then extracts the 21 MB of libraries on install, so the app takes about 8 MB *more* space on the phone,
+  and they can no longer be mapped straight from the APK.
+* **The emoji names of the languages other than English moved to the language packs**: about 1 MB, but emoji search in those
+  languages would then need a download (or a picked file in the offline edition), which it does not today.
