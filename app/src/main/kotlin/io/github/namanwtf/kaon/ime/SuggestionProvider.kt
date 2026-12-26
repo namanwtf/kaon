@@ -112,7 +112,7 @@ data class SuggestionRequest(
     val strongCorrection: Boolean = false,
     /** Japanese and Chinese: the conversions the user picked come first ("Learn the words you convert"; off: as in 0.1.37). */
     val conversionsLearned: Boolean = true,
-    /** Chinese: a reading of consonants alone is read as initials ("Chinese initials and apostrophe"; off: as in 0.1.37). */
+    /** Chinese: a reading of consonants alone is read as initials ("Pinyin initials and syllable breaks"; off: as in 0.1.37). */
     val conversionShortcuts: Boolean = true,
 )
 

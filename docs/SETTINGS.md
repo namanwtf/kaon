@@ -198,8 +198,8 @@ After them (after 0.1.37), a group *Japanese and Chinese*, shown only while a Ja
 finds it either way): "Learn the words you convert" (`languages.cjk_learn`, `cjk_learn`, on): the word picked on the strip for
 a reading comes first for it next time, kept with the learned words (encrypted; Settings, Learned words lists and forgets
 them; never in incognito, no-learning or no-suggestion fields, nor with "Never learn" on); off, nothing is learned from a
-conversion and the strip is the dictionary's, exactly as 0.1.37. Then, only while a Chinese layout is in use, "Chinese
-initials and apostrophe" (`languages.zh_shortcuts`, `zh_shortcuts`, on): consonants alone are read as words' initials (zg
+conversion and the strip is the dictionary's, exactly as 0.1.37. Then, only while a Chinese layout is in use, "Pinyin
+initials and syllable breaks" (`languages.zh_shortcuts`, `zh_shortcuts`, on): consonants alone are read as words' initials (zg
 中国) and an apostrophe after a letter splits two syllables (xi'an 西安); off, the consonants are only letters and the
 apostrophe ends the reading and is typed, exactly as 0.1.37. Both are booleans. See docs/CJK.md.
 
