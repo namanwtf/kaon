@@ -56,6 +56,7 @@ class ToolbarItem(val id: Int, val label: String, val iconRes: Int, val enabled:
 /**
  * What the strip shows while the user searches emoji: the [query] typed so far and the [results] to tap (what is drawn and
  * what is inserted; [labels] are their spoken names). [hint] is shown while the query is empty, [empty] when nothing matches.
+ * A sticker search has the results' [stickers] (drawn as their pictures, see [SuggestionStripView.stickerImage]).
  */
 class StripSearch(
     val query: String,
@@ -63,6 +64,7 @@ class StripSearch(
     val labels: List<String>,
     val hint: String,
     val empty: String,
+    val stickers: List<io.github.namanwtf.kaon.keyboard.stickers.Sticker>? = null,
 )
 
 /**
@@ -118,6 +120,9 @@ class SuggestionStripView(context: Context) : View(context) {
     var onClipDismiss: (() -> Unit)? = null
 
     var onSearchResult: ((Int) -> Unit)? = null
+
+    /** A sticker's picture for the sticker search, or null while it is being decoded (the strip is redrawn then). */
+    var stickerImage: ((io.github.namanwtf.kaon.keyboard.stickers.Sticker) -> android.graphics.Bitmap?)? = null
     var onSearchBack: (() -> Unit)? = null
 
     /** While not null the strip shows the dictation status instead of suggestions. */
@@ -308,6 +313,8 @@ class SuggestionStripView(context: Context) : View(context) {
         }
     }
     private val pill = RectF()
+    private val stickerDst = RectF()
+    private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private var voicePillPressed = false
     private val voiceClose = RectF()
     private var voiceClosePressed = false
@@ -1505,7 +1512,16 @@ class SuggestionStripView(context: Context) : View(context) {
                     paint.color = theme.specialKeyFill
                     canvas.drawRoundRect(x + 2f * density, 4f * density, x + cell - 2f * density, height - 4f * density, 10f * density, 10f * density, paint)
                 }
-                canvas.drawText(s.results[i], x + cell / 2f, eBase, emojiPaint)
+                val sticker = s.stickers?.getOrNull(i)
+                if (sticker != null) {
+                    val half = cell * 0.4f
+                    stickerImage?.invoke(sticker)?.let {
+                        stickerDst.set(x + cell / 2f - half, height / 2f - half, x + cell / 2f + half, height / 2f + half)
+                        canvas.drawBitmap(it, null, stickerDst, bitmapPaint)
+                    }
+                } else {
+                    canvas.drawText(s.results[i], x + cell / 2f, eBase, emojiPaint)
+                }
             }
         }
         canvas.restoreToCount(save)

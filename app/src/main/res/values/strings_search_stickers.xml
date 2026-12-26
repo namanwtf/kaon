@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the sticker entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_page_stickers">stickers, sticker pack, pictures, images, gif, emoji panel, fluent emoji, send picture</string>
+    <string name="ui_kw_stickers_switch">show stickers, hide stickers, stickers tab, sticker panel, turn off stickers</string>
+    <string name="ui_kw_stickers_download">download stickers, sticker pack, delete stickers, storage, megabytes, offline</string>
+    <string name="ui_kw_stickers_own">my stickers, own stickers, add pictures, photo picker, make sticker, remove sticker</string>
+</resources>

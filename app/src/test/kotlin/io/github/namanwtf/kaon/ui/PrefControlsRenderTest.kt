@@ -115,6 +115,7 @@ class PrefControlsRenderTest {
                 Route.TRANSLATION -> io.github.namanwtf.kaon.ui.screens.TranslationScreen(model, io.github.namanwtf.kaon.ui.state.NoTranslation) {}
                 Route.CUSTOM_LAYOUTS -> io.github.namanwtf.kaon.ui.screens.CustomLayoutsScreen(model) {}
                 Route.WRITING_HELP -> io.github.namanwtf.kaon.ui.screens.WritingHelpScreen(model, io.github.namanwtf.kaon.ui.state.NoWritingHelp) {}
+                Route.STICKERS -> io.github.namanwtf.kaon.ui.screens.StickersScreen(model, io.github.namanwtf.kaon.ui.state.NoStickers) {}
                 else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")
             }
         }
@@ -700,6 +701,25 @@ class PrefControlsRenderTest {
             io.github.namanwtf.kaon.ui.screens.mb(hi.downloadBytes), io.github.namanwtf.kaon.ui.screens.mb(hi.diskBytes),
         )
         assertTrue(rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty(), "'$text' is shown")
+    }
+
+    /** "Stickers tab" on Settings, Stickers: on at first, a click stores it; the pack and the user's own stickers are offered. */
+    @Test
+    fun theStickersSwitchIsOnAtFirstAndAClickStoresIt() {
+        prefs.resetAll()
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.STICKERS && it.route == Route.STICKERS })
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.STICKERS, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_stickers_switch)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.stickers, "the click is stored")
+        rule.onNode(row).assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.stickers)
+        rule.onNode(androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_stickers_add))).performScrollTo().assertIsEnabled()
     }
 
     /** "Writing help button" on Settings, Writing help: on at first, a click stores it; the download shows its sizes. */

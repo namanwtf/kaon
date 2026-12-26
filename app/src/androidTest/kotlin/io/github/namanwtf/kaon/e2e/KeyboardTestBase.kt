@@ -48,9 +48,15 @@ abstract class KeyboardTestBase {
      * Opens the test activity with a focused field of [inputType] and waits until the keyboard is showing.
      * The default is plain text with no automatic capitalisation.
      */
-    protected fun openEditor(inputType: Int = InputType.TYPE_CLASS_TEXT, language: String = LayoutRepository.DEFAULT_LANGUAGE): KeyboardRobot {
+    protected fun openEditor(
+        inputType: Int = InputType.TYPE_CLASS_TEXT,
+        language: String = LayoutRepository.DEFAULT_LANGUAGE,
+        /** The pictures the field takes (rich content); null: none, a plain field. */
+        contentTypes: Array<String>? = null,
+    ): KeyboardRobot {
         val intent = Intent(ApplicationProvider.getApplicationContext(), EditorTestActivity::class.java)
             .putExtra(EditorTestActivity.EXTRA_INPUT_TYPE, inputType)
+        if (contentTypes != null) intent.putExtra(EditorTestActivity.EXTRA_CONTENT_TYPES, contentTypes)
         val scenario = ActivityScenario.launch<EditorTestActivity>(intent)
         scenarios += scenario
         val robot = KeyboardRobot(instrumentation, scenario, language)

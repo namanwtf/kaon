@@ -36,6 +36,9 @@ sealed interface DownloadItem {
     /** Writing help: its model and this phone's engine (docs/WRITING_HELP.md), deleted together. */
     data class Writing(override val bytes: Long, override val release: String = "") : DownloadItem
 
+    /** The sticker pack (docs/STICKERS.md); the user's own stickers are not a download and stay. */
+    data class Stickers(override val bytes: Long, override val release: String = "") : DownloadItem
+
     /** Voice typing's speech model (its two files). */
     data class Speech(override val bytes: Long, override val release: String = io.github.namanwtf.kaon.updater.VoiceModelSource.TAG) : DownloadItem
 }

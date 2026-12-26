@@ -3,14 +3,21 @@ package io.github.namanwtf.kaon.keyboard.emoji
 /**
  * One emoji cell. [display] is what is drawn and inserted (the skin-tone variant when one was chosen), [entry] is the list
  * entry it belongs to (null for a recent emoji that is no longer in the list), [tone] is the tone [display] shows (-1 none).
+ * A sticker's cell has its [sticker] (and the emoji it shows as [display], or nothing for one of the user's own).
  */
-class EmojiItem(val display: String, val entry: EmojiEntry?, val tone: Int = -1)
+class EmojiItem(
+    val display: String,
+    val entry: EmojiEntry?,
+    val tone: Int = -1,
+    val sticker: io.github.namanwtf.kaon.keyboard.stickers.Sticker? = null,
+)
 
 /**
  * A titled run of cells: a category, the recent emoji, or a group of kaomoji. [tab] is the glyph on its tab; an empty [tab]
  * puts the section under the tab of the section before it (the kaomoji groups share one tab), [tabTitle] being what that
  * tab is called when it is not [title]. A cell is [span] columns wide (a kaomoji is wider than an emoji); [isText] cells
- * are text drawn in the key colour, not emoji.
+ * are text drawn in the key colour, not emoji. A row of a sticker section ([isSticker]) is [rowScale] cells tall; its tab
+ * shows the picture of [tabSticker].
  */
 class EmojiSection(
     val key: Int,
@@ -21,12 +28,18 @@ class EmojiSection(
     val span: Int = 1,
     val isText: Boolean = false,
     val tabTitle: String? = null,
+    val isSticker: Boolean = false,
+    val rowScale: Float = 1f,
+    val tabSticker: io.github.namanwtf.kaon.keyboard.stickers.Sticker? = null,
 ) {
     companion object {
         const val RECENTS_KEY = -1
 
         /** The first kaomoji group's key; the others follow. */
         const val KAOMOJI_KEY = 1000
+
+        /** The first sticker section's key; the others follow. */
+        const val STICKERS_KEY = 2000
     }
 }
 
@@ -88,7 +101,7 @@ class EmojiGridModel {
             var i = 0
             while (i < s.items.size) {
                 rowTop[r] = y; rowSection[r] = si; rowFirst[r] = i; r++
-                y += cellHeight
+                y += cellHeight * s.rowScale
                 i += perRow[si]
             }
         }
@@ -106,6 +119,15 @@ class EmojiGridModel {
 
     /** How many cells a row of section [index] holds: [columns], or fewer for wide cells. */
     fun perRow(index: Int): Int = perRow.getOrNull(index) ?: columns
+
+    /** The height of row [row] (a title row's, or its cells'). */
+    fun rowHeight(row: Int): Float = rowTop[row + 1] - rowTop[row]
+
+    /** The row that holds item [item] of section [section], or -1. */
+    fun rowOfItem(section: Int, item: Int): Int {
+        val start = sectionStart.getOrNull(section) ?: return -1
+        return if (start < 0) -1 else start + 1 + item / perRow(section)
+    }
 
     /** First item (index in its section) of cell row [row], or -1 for a title row. */
     fun firstItemOfRow(row: Int): Int = rowFirst[row]

@@ -29,6 +29,7 @@ class EditorTestActivity : Activity() {
         val field = NotingEditText(this)
         field.contentDescription = FIELD_DESCRIPTION
         field.inputType = intent.getIntExtra(EXTRA_INPUT_TYPE, InputType.TYPE_CLASS_TEXT)
+        field.contentTypes = intent.getStringArrayExtra(EXTRA_CONTENT_TYPES)
         // for the tests' failure messages: which key events the field was given (a key event, unlike committed text, is
         // dropped by the system when the window does not have the focus)
         field.setOnFocusChangeListener { _, has -> InputViewEvents.state { "test field ${if (has) "has" else "lost"} the focus in its window" } }
@@ -67,10 +68,32 @@ class EditorTestActivity : Activity() {
     private class NotingEditText(context: Context) : EditText(context) {
         private var connections = 0
 
+        /** The pictures the field says it takes ([EXTRA_CONTENT_TYPES]); null: none, as a plain EditText. */
+        var contentTypes: Array<String>? = null
+
         override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
-            val ic = super.onCreateInputConnection(outAttrs) ?: return null
+            val plain = super.onCreateInputConnection(outAttrs) ?: return null
             val n = ++connections
             InputViewEvents.state { "test field made connection $n" }
+            val types = contentTypes
+            val ic = if (types == null) plain else {
+                androidx.core.view.inputmethod.EditorInfoCompat.setContentMimeTypes(outAttrs, types)
+                // a picture sent by the keyboard: read at once with the grant it came with, then let go, as a messenger does
+                androidx.core.view.inputmethod.InputConnectionCompat.createWrapper(plain, outAttrs) { info, flags, _ ->
+                    val granted = flags and androidx.core.view.inputmethod.InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION != 0
+                    try {
+                        if (granted) info.requestPermission()
+                        val bytes = context.contentResolver.openInputStream(info.contentUri)?.use { it.readBytes() }
+                        received += Received(info.contentUri, info.description.getMimeType(0), granted, bytes)
+                        true
+                    } catch (e: Exception) {
+                        received += Received(info.contentUri, info.description.getMimeType(0), granted, null)
+                        false
+                    } finally {
+                        if (granted) info.releasePermission()
+                    }
+                }
+            }
             return object : InputConnectionWrapper(ic, false) {
                 override fun sendKeyEvent(event: KeyEvent): Boolean {
                     InputViewEvents.state {
@@ -87,8 +110,17 @@ class EditorTestActivity : Activity() {
         }
     }
 
+    /** A picture the field was given (rich content): its link, its type, whether a read grant came with it, its bytes as read. */
+    class Received(val uri: android.net.Uri, val mime: String, val granted: Boolean, val bytes: ByteArray?)
+
     companion object {
         const val EXTRA_INPUT_TYPE = "kaon.test.inputType"
+
+        /** String array: the MIME types of the pictures the field takes (EditorInfoCompat.setContentMimeTypes). */
+        const val EXTRA_CONTENT_TYPES = "kaon.test.contentTypes"
+
+        /** What the fields were given, newest last (the tests clear it). */
+        val received: MutableList<Received> = java.util.Collections.synchronizedList(ArrayList())
         const val FIELD_DESCRIPTION = "kaon-test-field"
     }
 }

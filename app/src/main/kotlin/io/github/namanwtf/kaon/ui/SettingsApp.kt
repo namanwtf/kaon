@@ -125,6 +125,8 @@ fun SettingsApp(
     translation: () -> TranslationHost = { NoTranslation },
     /** Settings, Writing help's download, made when that screen first opens (the app passes the real one). */
     writingHelp: () -> io.github.namanwtf.kaon.ui.state.WritingHelpHost = { io.github.namanwtf.kaon.ui.state.NoWritingHelp },
+    /** Settings, Stickers: the pack's download and the user's own stickers, made when that screen first opens. */
+    stickers: () -> io.github.namanwtf.kaon.ui.state.StickersHost = { io.github.namanwtf.kaon.ui.state.NoStickers },
     /** Settings, Languages' language packs, made when that screen first opens (the app passes the real one). */
     languagePacks: () -> LanguagePacksHost = { NoLanguagePacks },
     /** Settings, Typing's "Better suggestions" downloads, made when that screen first opens (the app passes the real one). */
@@ -252,7 +254,10 @@ fun SettingsApp(
                         onSkip = ::leaveOnboarding,
                         onFinish = ::leaveOnboarding,
                     )
-                    Route.TYPING -> TypingScreen(model, onOpenOwnWords = { nav = nav.push(Route.OWN_WORDS) }, predictions = remember(predictionPacks) { predictionPacks() }) { nav = nav.pop() }
+                    Route.TYPING -> TypingScreen(
+                        model, onOpenOwnWords = { nav = nav.push(Route.OWN_WORDS) }, predictions = remember(predictionPacks) { predictionPacks() },
+                        onOpenStickers = { nav = nav.push(Route.STICKERS) },
+                    ) { nav = nav.pop() }
                     Route.OWN_WORDS -> OwnWordsScreen(model, learned) { nav = nav.pop() }
                     Route.GESTURES -> GesturesScreen(model) { nav = nav.pop() }
                     Route.APPEARANCE -> AppearanceScreen(model, onOpenThemes = { nav = nav.push(Route.THEMES) }) { nav = nav.pop() }
@@ -302,6 +307,7 @@ fun SettingsApp(
                     Route.LICENCES -> LicencesScreen(platform::openUrl) { nav = nav.pop() }
                     Route.TRANSLATION -> TranslationScreen(model, remember(translation) { translation() }) { nav = nav.pop() }
                     Route.WRITING_HELP -> io.github.namanwtf.kaon.ui.screens.WritingHelpScreen(model, remember(writingHelp) { writingHelp() }) { nav = nav.pop() }
+                    Route.STICKERS -> io.github.namanwtf.kaon.ui.screens.StickersScreen(model, remember(stickers) { stickers() }) { nav = nav.pop() }
                 }
             }
         }

@@ -40,6 +40,12 @@ object Credits {
             usedFor = "The optional writing help model: proofreads and rewrites on your phone (a download).",
         ),
         Credit(
+            name = "Fluent Emoji (Microsoft)",
+            licence = "MIT",
+            url = "https://github.com/microsoft/fluentui-emoji",
+            usedFor = "The optional sticker pack: its 3D emoji pictures, made smaller (a download).",
+        ),
+        Credit(
             name = "whisper.cpp",
             licence = "MIT",
             url = "https://github.com/ggml-org/whisper.cpp",

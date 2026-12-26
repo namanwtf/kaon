@@ -45,6 +45,9 @@ class EmojiPanelView(context: Context) : View(context) {
         fun onBackspace(repeatCount: Int)
         fun onClose()
         fun onSearch()
+
+        /** The message over the grid ([notice]) was tapped: on its button ([act]) or elsewhere (it goes away). */
+        fun onNotice(act: Boolean) {}
     }
 
     var listener: Listener? = null
@@ -84,6 +87,38 @@ class EmojiPanelView(context: Context) : View(context) {
                 invalidate()
             }
         }
+
+    /** A sticker's picture at about [stickerPx], or null while it is decoded (the panel is redrawn when it is ready). */
+    var stickerImage: ((io.github.namanwtf.kaon.keyboard.stickers.Sticker) -> android.graphics.Bitmap?)? = null
+
+    /** The size a sticker is drawn at, in pixels (worked out with the layout). */
+    var stickerPx = 0
+        private set
+
+    /** A calm message at the foot of the grid (a field that takes no stickers), with a button ([noticeAction]) or none. */
+    var notice: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            relayout()
+            a11y.invalidateRoot()
+            invalidate()
+            if (value != null) announceForAccessibility(value)
+        }
+    var noticeAction: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            relayout()
+            invalidate()
+        }
+    private val noticeRect = RectF()
+    private val noticeButton = RectF()
+    private val stickerDst = RectF()
+    private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+
+    /** Whether the tab being read is the Stickers tab (the search then looks for stickers). */
+    fun onStickerTab(): Boolean = sections.getOrNull(currentSection())?.isSticker == true
 
     /** The text drawn in the middle of the grid while there is nothing to show yet (loading). */
     var placeholder: String? = null
@@ -305,6 +340,19 @@ class EmojiPanelView(context: Context) : View(context) {
         leftKey.set(gap, top, gap + side, bottom)
         rightKey.set(w - gap - side, top, w - gap, bottom)
         searchRect.set(leftKey.right + gap, top, rightKey.left - gap, bottom)
+        stickerPx = (minOf(cellW * EmojiController.STICKER_SPAN, cellH * EmojiController.STICKER_ROWS) - 2f * STICKER_PAD_DP * density).toInt()
+        noticeRect.setEmpty()
+        noticeButton.setEmpty()
+        if (notice != null) {
+            val nh = 44f * density
+            noticeRect.set(gap * 2, gridBottom - nh - gap * 2, w - gap * 2, gridBottom - gap * 2)
+            if (noticeAction != null) {
+                paint.textSize = sp(14f)
+                val bw = paint.measureText(noticeAction) + 32f * density
+                if (mirrored) noticeButton.set(noticeRect.left + gap, noticeRect.top + gap, noticeRect.left + gap + bw, noticeRect.bottom - gap)
+                else noticeButton.set(noticeRect.right - gap - bw, noticeRect.top + gap, noticeRect.right - gap, noticeRect.bottom - gap)
+            }
+        }
         pendingOffset?.let { if (model.rows > 0) { offset = it; pendingOffset = null } }
         clampOffset()
     }
@@ -342,6 +390,7 @@ class EmojiPanelView(context: Context) : View(context) {
         paint.color = theme.paintedBackground
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
         drawGrid(canvas)
+        if (notice != null) drawNotice(canvas)
         drawTabs(canvas)
         drawBottom(canvas)
         if (toneSection >= 0) drawTonePopup(canvas)
@@ -403,6 +452,10 @@ class EmojiPanelView(context: Context) : View(context) {
                 drawTextRow(canvas, model.sectionOfRow(r), s, firstItem, top, rtlNow)
                 continue
             }
+            if (s.isSticker) {
+                drawStickerRow(canvas, model.sectionOfRow(r), s, firstItem, top, model.rowHeight(r), rtlNow)
+                continue
+            }
             emojiPaint.getFontMetrics(fm)
             val base = top + model.cellHeight / 2f - (fm.ascent + fm.descent) / 2f
             for (c in 0 until columns) {
@@ -420,6 +473,53 @@ class EmojiPanelView(context: Context) : View(context) {
             }
         }
         canvas.restoreToCount(save)
+    }
+
+    /** A row of stickers: each picture centred in its cell, pressed like an emoji. */
+    private fun drawStickerRow(canvas: Canvas, si: Int, s: EmojiSection, firstItem: Int, top: Float, rowH: Float, rtlNow: Boolean) {
+        val n = model.perRow(si)
+        val slot = gridW / n
+        val half = stickerPx / 2f
+        for (c in 0 until n) {
+            val i = firstItem + c
+            if (i >= s.items.size) break
+            val col = if (rtlNow) n - 1 - c else c
+            val cx = col * slot + slot / 2f
+            val cy = top + rowH / 2f
+            if (si == pressedSection && i == pressedItem) {
+                paint.color = theme.specialKeyFill
+                rect.set(cx - half - 4f * density, cy - half - 4f * density, cx + half + 4f * density, cy + half + 4f * density)
+                canvas.drawRoundRect(rect, 14f * density, 14f * density, paint)
+            }
+            val sticker = s.items[i].sticker ?: continue
+            val bmp = stickerImage?.invoke(sticker) ?: continue
+            stickerDst.set(cx - half, cy - half, cx + half, cy + half)
+            canvas.drawBitmap(bmp, null, stickerDst, bitmapPaint)
+        }
+    }
+
+    /** The message at the foot of the grid, on the popup colour, with its button on the key colour. */
+    private fun drawNotice(canvas: Canvas) {
+        val text = notice ?: return
+        val radius = 12f * density
+        paint.color = theme.popupFill
+        canvas.drawRoundRect(noticeRect, radius, radius, paint)
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = sp(14f)
+        paint.getFontMetrics(fm)
+        val base = noticeRect.centerY() - (fm.ascent + fm.descent) / 2f
+        val rtlNow = isRtl()
+        val room = noticeRect.width() - noticeButton.width() - 28f * density
+        val shown = android.text.TextUtils.ellipsize(text, android.text.TextPaint(paint), room, android.text.TextUtils.TruncateAt.END).toString()
+        paint.color = theme.popupText
+        paint.textAlign = if (rtlNow) Paint.Align.RIGHT else Paint.Align.LEFT
+        canvas.drawText(shown, if (rtlNow) noticeRect.right - 14f * density else noticeRect.left + 14f * density, base, paint)
+        paint.textAlign = Paint.Align.CENTER
+        val action = noticeAction ?: return
+        keyBackground(canvas, noticeButton, region == REGION_NOTICE_BUTTON, theme.keyFill, theme.keyFillPressed, noticeButton.height() / 2f)
+        paint.color = theme.keyText
+        paint.typeface = boldFace
+        canvas.drawText(action, noticeButton.centerX(), base, paint)
     }
 
     /** A row of text cells (kaomoji): each on a key-coloured pill, in the keys' text colour, pressed like a key. */
@@ -475,7 +575,16 @@ class EmojiPanelView(context: Context) : View(context) {
                 paint.alpha = 255
                 emojiPaint.getFontMetrics(fm)
             } else {
-                canvas.drawText(sec.tab, cx, base, emojiPaint)
+                val icon = sec.tabSticker?.let { stickerImage?.invoke(it) }
+                if (icon != null) {
+                    val half = minOf(barH * 0.3f, tabW * 0.4f)
+                    stickerDst.set(cx - half, barH / 2f - half - 1f * density, cx + half, barH / 2f + half - 1f * density)
+                    bitmapPaint.alpha = if (i == cur) 255 else 150
+                    canvas.drawBitmap(icon, null, stickerDst, bitmapPaint)
+                    bitmapPaint.alpha = 255
+                } else {
+                    canvas.drawText(sec.tab, cx, base, emojiPaint)
+                }
             }
             if (i == cur) {
                 paint.color = theme.stripAccentText
@@ -602,7 +711,7 @@ class EmojiPanelView(context: Context) : View(context) {
                 listener?.onBackspace(0)
                 postDelayed(repeat, REPEAT_START_MS)
             }
-            REGION_ABC, REGION_SEARCH, REGION_TAB -> feedback?.invoke()
+            REGION_ABC, REGION_SEARCH, REGION_TAB, REGION_NOTICE_BUTTON -> feedback?.invoke()
         }
         invalidate()
     }
@@ -632,7 +741,7 @@ class EmojiPanelView(context: Context) : View(context) {
                     invalidate()
                 }
             }
-            REGION_TAB, REGION_ABC, REGION_SEARCH -> {
+            REGION_TAB, REGION_ABC, REGION_SEARCH, REGION_NOTICE_BUTTON -> {
                 if (regionAt(e.x, e.y) != region || (region == REGION_TAB && tabIndexAt(e.x) != regionIndex)) {
                     region = REGION_NONE
                     invalidate()
@@ -678,6 +787,8 @@ class EmojiPanelView(context: Context) : View(context) {
             REGION_TAB -> if (tabIndexAt(e.x) == regionIndex) scrollToTab(regionIndex)
             REGION_ABC -> if (abcRect.contains(e.x, e.y)) listener?.onClose()
             REGION_SEARCH -> if (searchRect.contains(e.x, e.y)) listener?.onSearch()
+            REGION_NOTICE_BUTTON -> if (noticeButton.contains(e.x, e.y)) listener?.onNotice(true)
+            REGION_NOTICE -> listener?.onNotice(false)
         }
         finishTouch()
     }
@@ -713,12 +824,12 @@ class EmojiPanelView(context: Context) : View(context) {
             pressedSection = -1
             pressedItem = -1
             listener?.onRemoveRecent(item)
-            announceForAccessibility(context.getString(R.string.emoji_removed_recent))
+            announceForAccessibility(context.getString(if (item.sticker != null) R.string.sticker_removed_recent else R.string.emoji_removed_recent))
             invalidate()
             return
         }
         val entry = item.entry ?: return
-        if (entry.tones == null || !tonesAvailable(entry)) return
+        if (item.sticker != null || entry.tones == null || !tonesAvailable(entry)) return
         longPressed = true
         longPressFeedback?.invoke()
         openTones(pressedSection, pressedItem, entry)
@@ -747,11 +858,7 @@ class EmojiPanelView(context: Context) : View(context) {
         invalidate()
     }
 
-    private fun rowOfItem(sectionIndex: Int, itemIndex: Int): Int {
-        // the row whose first item is the largest multiple of the column count not above the item
-        val y = model.sectionTop(sectionIndex) + model.headerHeight + (itemIndex / model.perRow(sectionIndex)) * model.cellHeight + 1f
-        return model.rowAt(y)
-    }
+    private fun rowOfItem(sectionIndex: Int, itemIndex: Int): Int = model.rowOfItem(sectionIndex, itemIndex)
 
     private fun dismissTones() {
         if (toneSection < 0) return
@@ -775,6 +882,8 @@ class EmojiPanelView(context: Context) : View(context) {
                 regionIndex = tabIndexAt(x)
                 if (regionIndex >= 0) REGION_TAB else REGION_NONE
             }
+            !noticeButton.isEmpty && noticeButton.contains(x, y) -> REGION_NOTICE_BUTTON
+            !noticeRect.isEmpty && noticeRect.contains(x, y) -> REGION_NOTICE
             y >= gridBottom -> when {
                 abcRect.contains(x, y) -> REGION_ABC
                 backRect.contains(x, y) -> REGION_BACKSPACE
@@ -805,6 +914,11 @@ class EmojiPanelView(context: Context) : View(context) {
     private fun itemDescription(s: EmojiSection, index: Int, item: EmojiItem): String {
         // a kaomoji read out as its characters is a string of punctuation: say what it is, its feeling and where it is
         if (s.isText) return context.getString(R.string.emoji_kaomoji_description, s.title, index + 1, s.items.size)
+        if (item.sticker != null) {
+            val name = item.entry?.name?.ifEmpty { null }
+            return if (name != null) context.getString(R.string.sticker_description, name)
+            else context.getString(R.string.sticker_own_description, index + 1, s.items.size)
+        }
         val entry = item.entry ?: return item.display
         if (item.tone in 0..4) {
             return context.getString(R.string.emoji_with_tone, entry.name.ifEmpty { item.display }, context.getString(TONE_NAMES[item.tone]))
@@ -826,6 +940,8 @@ class EmojiPanelView(context: Context) : View(context) {
                 REGION_ABC -> ID_ABC
                 REGION_SEARCH -> ID_SEARCH
                 REGION_BACKSPACE -> ID_BACKSPACE
+                REGION_NOTICE -> ID_NOTICE
+                REGION_NOTICE_BUTTON -> ID_NOTICE_BUTTON
                 REGION_GRID -> when {
                     model.cellAt(x, y - gridTop + offset, gridW, isRtl(), cellOut) -> gridId(cellOut[0], cellOut[1])
                     else -> textHeaderAt(model.rowAt(y - gridTop + offset))
@@ -851,6 +967,8 @@ class EmojiPanelView(context: Context) : View(context) {
                     for (i in from until minOf(from + model.perRow(si), s.items.size)) ids += gridId(si, i)
                 }
             }
+            if (notice != null) ids += ID_NOTICE
+            if (!noticeButton.isEmpty) ids += ID_NOTICE_BUTTON
             ids += ID_ABC
             ids += ID_SEARCH
             ids += ID_BACKSPACE
@@ -875,8 +993,9 @@ class EmojiPanelView(context: Context) : View(context) {
                     node.contentDescription = itemDescription(s, i, item)
                     cellBounds(section, i, r)
                     if (s.isRecents) {
-                        node.addAction(AccessibilityActionCompat(ACTION_REMOVE, context.getString(R.string.emoji_remove_recent)))
-                    } else if (item.entry?.tones != null && tonesAvailable(item.entry)) {
+                        val remove = if (item.sticker != null) R.string.sticker_remove_recent else R.string.emoji_remove_recent
+                        node.addAction(AccessibilityActionCompat(ACTION_REMOVE, context.getString(remove)))
+                    } else if (item.sticker == null && item.entry?.tones != null && tonesAvailable(item.entry)) {
                         node.addAction(AccessibilityActionCompat(ACTION_TONES[0], context.getString(R.string.emoji_tone_default)))
                         for (t in 0 until 5) {
                             node.addAction(
@@ -922,6 +1041,14 @@ class EmojiPanelView(context: Context) : View(context) {
                     node.contentDescription = context.getString(R.string.emoji_delete)
                     backRect.roundOut(r)
                 }
+                id == ID_NOTICE -> {
+                    node.contentDescription = notice ?: ""
+                    noticeRect.roundOut(r)
+                }
+                id == ID_NOTICE_BUTTON -> {
+                    node.contentDescription = noticeAction ?: ""
+                    noticeButton.roundOut(r)
+                }
             }
             node.setBoundsInParent(r)
         }
@@ -950,6 +1077,8 @@ class EmojiPanelView(context: Context) : View(context) {
                 id == ID_ABC -> listener?.onClose()
                 id == ID_SEARCH -> listener?.onSearch()
                 id == ID_BACKSPACE -> listener?.onBackspace(0)
+                id == ID_NOTICE -> listener?.onNotice(false)
+                id == ID_NOTICE_BUTTON -> listener?.onNotice(true)
                 else -> return false
             }
             return true
@@ -969,7 +1098,7 @@ class EmojiPanelView(context: Context) : View(context) {
             val col = if (isRtl()) n - 1 - colRaw else colRaw
             val top = model.rowTopOf(row) - offset + gridTop
             val w = gridW / n
-            out.set((col * w).toInt(), top.toInt(), ((col + 1) * w).toInt(), (top + model.cellHeight).toInt())
+            out.set((col * w).toInt(), top.toInt(), ((col + 1) * w).toInt(), (top + model.rowHeight(row)).toInt())
         }
     }
 
@@ -980,11 +1109,15 @@ class EmojiPanelView(context: Context) : View(context) {
         private const val REGION_ABC = 3
         private const val REGION_SEARCH = 4
         private const val REGION_BACKSPACE = 5
+        private const val REGION_NOTICE = 6
+        private const val REGION_NOTICE_BUTTON = 7
 
         private const val ID_TABS = 0
         private const val ID_ABC = 200
         private const val ID_SEARCH = 201
         private const val ID_BACKSPACE = 202
+        private const val ID_NOTICE = 203
+        private const val ID_NOTICE_BUTTON = 204
         private const val ID_HEADERS = 300
         private const val ID_CELLS = 1000
         private const val SECTION_SPAN = 4096
@@ -997,6 +1130,7 @@ class EmojiPanelView(context: Context) : View(context) {
         private val TONE_NAMES = intArrayOf(R.string.emoji_tone_0, R.string.emoji_tone_1, R.string.emoji_tone_2, R.string.emoji_tone_3, R.string.emoji_tone_4)
 
         private const val CELL_DP = 46f
+        private const val STICKER_PAD_DP = 6f
 
         /** A kaomoji's text size, as a share of the cell height at 100 % label size; and its margin in its cell. */
         private const val TEXT_SHARE = 0.34f

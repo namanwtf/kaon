@@ -1,0 +1,7 @@
+# Kaon's sticker pack, downloaded on a tap in Settings, Stickers (docs/STICKERS.md). Written by
+# tools/stickers/build_stickers.py from tools/stickers/ (never in the APK); the archive is attached to Kaon's release named
+# on the release line. The app downloads it only from that release and keeps it only if its SHA-256 is the one here. A
+# changed archive needs a new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).
+release	stickers-1
+# kind	pack	name	sha256	bytes	stickers
+pack	fluent-3d	kaon-stickers-fluent-3d-1.zip	ea070eb96bf933c82eaf45b3f43d7b26b69275039f0fceb9d10725055968e68e	2965374	596

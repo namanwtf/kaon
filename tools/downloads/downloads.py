@@ -11,6 +11,7 @@ Six catalogs compiled into the app pin every file the app downloads, and name th
   voice    app/voicemodels.tsv                                                        voice-models-N (N >= 2; voice-models-1,
            the base speech model, is the release workflow's, pinned in tools/voice/models.sha256)
   writing  writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv     writing-help-N
+  stickers app/src/main/assets/stickers.tsv                                           stickers-N
 
 A release is published once and never changed: a phone with this build asks that tag for exactly these files. So a pin that
 changes needs a new tag. tools/downloads/manifests/<tag>.tsv records, once and for good, the files of each tag (name, SHA-256,
@@ -64,6 +65,8 @@ KINDS = {
     # writing help (docs/WRITING_HELP.md): the model and the engine of each ABI, one catalog, one release
     "writing": ("writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv", "writing-help", (2, 3, 4),
                 {"LICENSE-model.txt", "NOTICE-engine.txt", "notes.md"}),
+    # stickers (docs/STICKERS.md): the optional sticker pack, one zip of WebP pictures
+    "stickers": ("app/src/main/assets/stickers.tsv", "stickers", (2, 3, 4), {"NOTICE-stickers.txt", "notes.md"}),
 }
 PIN = re.compile(r"^[0-9a-f]{64}$")
 NAME = re.compile(r"^[A-Za-z0-9._-]+$")

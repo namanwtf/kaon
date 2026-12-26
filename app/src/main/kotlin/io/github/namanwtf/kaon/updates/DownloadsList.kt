@@ -16,7 +16,8 @@ import io.github.namanwtf.kaon.ui.state.WritingHelpState
 
 /**
  * Everything Kaon downloaded and keeps (Settings, Updates, "What's downloaded"; docs/UPDATES.md): the language packs, the
- * translation languages and engine, voice typing's speech model, the "Better suggestions" models and writing help, read from the controllers that downloaded them (their
+ * translation languages and engine, voice typing's speech model, the "Better suggestions" models, writing help and the
+ * sticker pack, read from the controllers that downloaded them (their
  * Compose state, so the list follows a download or a deletion made elsewhere). Delete goes to the same controllers. Nothing
  * here goes online.
  */
@@ -28,12 +29,16 @@ class DownloadsList(
     private val predictions: LanguagePacksHost = NoLanguagePacks,
     /** Writing help's download (docs/WRITING_HELP.md); none in tests that do not ask. */
     private val writing: WritingHelpHost = NoWritingHelp,
+    /** The sticker pack (docs/STICKERS.md); none in tests that do not ask. */
+    private val stickers: io.github.namanwtf.kaon.ui.state.StickersHost = io.github.namanwtf.kaon.ui.state.NoStickers,
+    private val stickersRelease: String = "",
 ) : DownloadsHost {
 
     constructor(context: Context, speech: SpeechModelHost?) :
         this(
             LanguagePacksController.get(context), TranslationModelsController.get(context), speech, LanguagePacksController.predictions(context),
-            WritingHelpController.get(context),
+            WritingHelpController.get(context), StickersController.get(context),
+            StickersController.pins(context)?.release.orEmpty(),
         )
 
     override val items: List<DownloadItem>
@@ -64,6 +69,7 @@ class DownloadsList(
                 if (s is PackState.Ready) out += DownloadItem.Prediction(p.id, s.bytes, predictions.release)
             }
             (writing.state as? WritingHelpState.Ready)?.let { out += DownloadItem.Writing(it.bytes, io.github.namanwtf.kaon.writing.WritingCatalog.BUILT_IN.release) }
+            (stickers.state as? WritingHelpState.Ready)?.let { out += DownloadItem.Stickers(it.bytes, stickersRelease) }
             return out
         }
 
@@ -75,6 +81,7 @@ class DownloadsList(
             is DownloadItem.Speech -> speech?.remove()
             is DownloadItem.Prediction -> predictions.remove(item.id)
             is DownloadItem.Writing -> writing.remove()
+            is DownloadItem.Stickers -> stickers.remove()
         }
     }
 
@@ -84,5 +91,6 @@ class DownloadsList(
         speech?.refresh()
         predictions.refresh()
         writing.refresh()
+        stickers.refresh()
     }
 }

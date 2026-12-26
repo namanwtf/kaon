@@ -575,6 +575,19 @@ fun LicencesScreen(onOpenUrl: (String) -> Unit, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        // the sticker pack (a download) carries its MIT notice: shown once it is on the phone
+        val stickerNotice = remember { io.github.namanwtf.kaon.keyboard.stickers.StickerPack.notice(context.filesDir) }
+        if (stickerNotice != null) {
+            SectionTitle(stringResource(R.string.ui_stickers_notice_title))
+            SettingsGroup {
+                Text(
+                    stickerNotice,
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         KaonTonalButton(stringResource(R.string.ui_about_licence_text), { onOpenUrl(Credits.APP_LICENCE_URL) })
     }
 }

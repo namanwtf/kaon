@@ -38,6 +38,7 @@ on:
           - prediction
           - voice
           - writing
+          - stickers
 
 permissions:
   contents: read
@@ -106,6 +107,10 @@ jobs:
         if: inputs.kind == 'writing'
         run: tools/writing/publish.sh --dest "$RUNNER_TEMP/out"
 
+      - name: Stickers
+        if: inputs.kind == 'stickers'
+        run: tools/stickers/publish_stickers.sh --dest "$RUNNER_TEMP/out"
+
       - name: Check the files against the pins
         run: python3 -I tools/downloads/downloads.py verify "$KIND" "$RUNNER_TEMP/out"
 
@@ -154,6 +159,7 @@ jobs:
             prediction) tools/dicts/publish_prediction_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             voice) tools/voice/publish_voice_models.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             writing) tools/writing/publish.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            stickers) tools/stickers/publish_stickers.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
 
@@ -184,6 +190,7 @@ jobs:
             prediction) title="Better suggestions (prediction packs)" ;;
             voice) title="More accurate voice (speech model)" ;;
             writing) title="Writing help" ;;
+            stickers) title="Stickers" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
           cd "$RUNNER_TEMP/out"

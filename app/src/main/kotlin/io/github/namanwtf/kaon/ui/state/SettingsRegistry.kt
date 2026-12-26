@@ -17,6 +17,7 @@ import io.github.namanwtf.kaon.ui.state.registry.statsSettings
 import io.github.namanwtf.kaon.ui.state.registry.styleSettings
 import io.github.namanwtf.kaon.ui.state.registry.themeSettings
 import io.github.namanwtf.kaon.ui.state.registry.translationSettings
+import io.github.namanwtf.kaon.ui.state.registry.stickerSettings
 import io.github.namanwtf.kaon.ui.state.registry.writingSettings
 import io.github.namanwtf.kaon.ui.state.registry.typingSettings
 import io.github.namanwtf.kaon.ui.state.registry.updatesSettings
@@ -77,6 +78,8 @@ object SettingsRegistry {
             layoutEditorSettings,
             //
             writingSettings,
+            //
+            stickerSettings,
         ).flatten()
     }
 

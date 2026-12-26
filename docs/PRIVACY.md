@@ -179,6 +179,24 @@ before it is kept, and the engine is checked again in full before every load. Th
 out of backups and device-to-device transfers, not encrypted: they are public files) and deleted from Settings, Writing help
 or Settings, Updates, *What's downloaded*.
 
+## Stickers
+
+Stickers ([STICKERS.md](STICKERS.md)) are pictures on the phone: the optional sticker pack (in `files/stickers/pack/`) and the
+pictures you made stickers of (in `files/stickers/own/`, copies at most 512 pixels wide, re-encoded without EXIF, so without
+location, date or camera). Your pictures are picked with Android's photo picker, which needs no permission and shows Kaon
+only what you pick. A sticker leaves the keyboard only when you tap it, and only to the app you are typing in, through
+Android's rich content (`commitContent`) with a temporary read grant for that one picture; where the app does not take
+pictures nothing is inserted, and Share (on your tap) hands that one picture to the app you pick in Android's share sheet.
+The provider that serves the links (`StickerProvider`) is not exported, serves only those two folders, read-only, and nothing
+without a grant (`tools/privacy_check.py` fails the APK otherwise: its class, authority, grants and exact paths file). No new permission. The recent stickers are kept with the recent emoji (sealed, `kaon_emoji.xml`, left out of
+device transfers); *Clear recent emoji* and *Forget everything* forget them. No sticker is shown, sent or remembered in a
+password or incognito field, nor before the first unlock.
+
+The pack's download is a request for one file, `kaon-stickers-fluent-3d-1.zip`, from Kaon's release `stickers-1` on
+`github.com`, on a tap in Settings, Stickers (after a confirmation), first for its first byte (`Range: bytes=0-0`, to know
+whether the release is published), with the update check's headers and nothing else; kept only if its SHA-256 is the one
+compiled into the app. The offline edition imports it from a file you pick.
+
 ## What Kaon downloads, and from where
 
 Nothing is downloaded without a tap, and each download is named before it starts. Every request goes to `github.com` (which
@@ -193,6 +211,7 @@ headers (`User-Agent: Kaon-Updater`, no identifier):
 | the same tap, when the engine is not on the phone (the first language; again after a delete, or an update that pins another engine) | the translation engine (1 file, for the ABI Kaon's own code was installed for) | `translate-engine-1` | `engine.tsv` in the app, and again in full before loading |
 | Settings, Writing help, *Download* | the writing help engine (1 file, for the ABI Kaon's own code was installed for) and its model (1 file) | `writing-help-1` | `writing.tsv` in the app, and the engine again in full before loading |
 | Settings, Languages, adding a language of after 0.1.30 (or the keyboard's *Download* notice, which opens that confirmation) | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |
+| Settings, Stickers, *Download* | the sticker pack (1 file) | `stickers-1` | `stickers.tsv` in the app |
 
 Nothing in a request says what you type, which languages you use or who you are; what GitHub sees is the file asked for.
 The release names are the ones the catalogs compiled into the app name on their `release` line; a published release is never

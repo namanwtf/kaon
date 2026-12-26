@@ -57,7 +57,10 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
   after it (with the space a picked suggestion gets). An emoji offered for the beginning of a word ("happy birt") finishes the
   word when it is tapped ("happy birthday 🎂"). Rules in "Suggestion rules" below. "Fewer emoji suggestions" (default off)
   brings back the rarer rules of 0.1.6 exactly.
-* **Forgetting.** "Clear recent emoji" (Settings, Typing) asks first. Privacy, "Clear learned words" ("Forget everything Kaon has
+* **Stickers.** Once there are stickers on the phone (the optional sticker pack, or your own pictures, Settings, Typing,
+  Stickers), a Stickers tab ends the panel, with its own search; never in password or incognito fields. Without stickers, or
+  with "Stickers tab" off, the panel is that of 0.1.37. See [STICKERS.md](STICKERS.md).
+* **Forgetting.** "Clear recent emoji" (Settings, Typing) asks first, and forgets the recent stickers too. Privacy, "Clear learned words" ("Forget everything Kaon has
   learned") also forgets the recent emoji and the chosen skin tones, and says so. "Reset all settings" leaves the emoji memory
   alone, and its confirmation says so.
 

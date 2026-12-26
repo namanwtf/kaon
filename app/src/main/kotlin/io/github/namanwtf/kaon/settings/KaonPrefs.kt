@@ -608,6 +608,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val WRITING_HELP_BUTTON = "writing_help_button"
 
+        /**
+         * Boolean (after 0.1.37). "Stickers" (Settings, Typing, emoji): a Stickers tab at the end of the emoji panel, sending
+         * stickers into apps that take pictures (docs/STICKERS.md). On by default, but it changes nothing until there are
+         * stickers on the phone (the optional pack, or the user's own pictures): without any, or with this off, the panel is that
+         * of 0.1.37. Never shown in password or incognito fields, nor before the first unlock.
+         */
+        const val STICKERS = "stickers"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -650,6 +658,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SWIPE_MODEL_CONTEXT,
             VOICE_LIVE_IN_TEXT,
             WRITING_HELP_BUTTON,
+            STICKERS,
         )
     }
 
@@ -864,6 +873,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On, but nothing shows until writing help is downloaded: without it the toolbar is that of 0.1.36. */
         const val WRITING_HELP_BUTTON = true
+        const val STICKERS = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1343,6 +1353,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getString(Keys.CLIPBOARD_HISTORY_KEEP, null)?.takeIf { it in io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_CHOICES }
             ?: Defaults.CLIPBOARD_HISTORY_KEEP
         set(v) = put(Keys.CLIPBOARD_HISTORY_KEEP, v)
+
+    /** "Stickers" ([Keys.STICKERS]); the tab shows only once there are stickers on the phone. */
+    var stickers: Boolean
+        get() = prefs.getBoolean(Keys.STICKERS, Defaults.STICKERS)
+        set(v) = put(Keys.STICKERS, v)
 
     /** "Writing help button" ([Keys.WRITING_HELP_BUTTON]); it shows only once writing help is downloaded. */
     var writingHelpButton: Boolean
