@@ -124,6 +124,34 @@ class SwipeWordChoiceTest {
     }
 
     /**
+     * A short stroke, and a list whose best word has an apostrophe, keep the order of Kaon 0.1.37, whatever the weights: there
+     * the learned numbers read "I'd" as "is" and "id" as "is" ([SwipeReranker.keepsOrder]).
+     */
+    @Test
+    fun aShortStrokeAndAnApostropheKeepTheOrder() {
+        val letters = "abcdefghijklmnopqrstuvwxyz".toCharArray()
+        val layout = SwipeLayout(letters, FloatArray(26) { (it % 10) * 0.1f + 0.05f }, FloatArray(26) { (it / 10) * 0.33f + 0.17f })
+        val lex = SwipeLexiconBuilder.build(letters, listOf("ace" to 10, "bad" to 250, "id" to 10, "is" to 250))
+        // all the weight on the word's frequency: the commoner word first wherever the word choice runs
+        val rr = SwipeReranker(DoubleArray(SwipeReranker.FEATURES).also { it[0] = 10.0 })
+        fun stroke(length: Double) = SwipeReranker.Stroke(0.0, 0.0, 2.0, 0.0, length, 300.0)
+        val long = stroke(ShapeRescoring.SHORT_STROKE + 3.0)
+        val short = stroke(ShapeRescoring.SHORT_STROKE - 0.5)
+        val list = listOf(SwipeCandidate("ace", 1.0, 10), SwipeCandidate("bad", 0.5, 250))
+        assertEquals("bad", rr.rerank(list, emptyMap(), emptyMap(), long, layout, lex, 2)[0].surface)
+        assertEquals(list, rr.rerank(list, emptyMap(), emptyMap(), short, layout, lex, 2))
+        val id = listOf(SwipeCandidate("id", 1.0, 10), SwipeCandidate("is", 0.5, 250))
+        assertEquals(id, rr.rerank(id, emptyMap(), emptyMap(), short, layout, lex, 2))
+        for (word in listOf("I'd", "I\u2019d")) {
+            val apostrophe = listOf(SwipeCandidate(word, 1.0, 10), SwipeCandidate("is", 0.5, 250))
+            assertTrue(word, rr.keepsOrder(word, long))
+            assertEquals(apostrophe, rr.rerank(apostrophe, emptyMap(), emptyMap(), long, layout, lex, 2))
+        }
+        assertFalse(rr.keepsOrder("ace", long))
+        assertTrue(rr.keepsOrder("ace", short))
+    }
+
+    /**
      * The emulator case, a little off the keys: a stroke right through the keys of "there" or "hello", moved by up to a tenth of a
      * key and a row in any direction (a keyboard's key centres are never exactly where a test, or a finger, aims), is still read
      * as that word, at the start of a sentence (where "the" has the sentence's whole bonus) as after nothing, on the keyboard of

@@ -680,8 +680,9 @@ messages from 72.1 to 72.6 %.
 
 ## Swipe: a learned word choice and where you swipe (after 0.1.37)
 
-"Sharper word choice" (`swipe_word_choice`) puts the decoder's best 12 words in order once more by 21 fixed numbers
-(`SwipeReranker`); "Learn where you swipe" (`swipe_learn_offset`) learns how far a person's swipes lie from the keys and moves
+"Sharper word choice" (`swipe_word_choice`) puts the decoder's best 12 words in order once more by 16 fixed numbers
+(`SwipeReranker`), except on a short stroke and where the best word has an apostrophe, which keep the order of 0.1.37;
+"Learn where you swipe" (`swipe_learn_offset`) learns how far a person's swipes lie from the keys and moves
 each stroke back (docs/GESTURES.md; how they were made and what was tried: swipe/docs/swipe-accuracy.md, "A learned word
 choice" and "Where your finger goes"). Measured by `SwipeFailureLab` (`KAON_SWIPE_FAIL=report`, `KAON_SWIPE_FAIL_RR=shipped:`,
 `KAON_SWIPE_FAIL_ALLLANGS=1`) on data the weights were never fitted on: the FUTO swipe-1 test strokes (people; the fit used
@@ -695,89 +696,92 @@ strokes). Top-1 / top-3, every rule of the app applied after (apostrophes, the p
 
 | set | swipes | all | 1-2 letters | 3 | 4 | 5-7 | 8+ | doubled letter | fixed / broken |
 |---|---|---|---|---|---|---|---|---|---|
-| people, FUTO test, sentences held out | 1 464 | 90.3 / 93.9 → **90.5 / 94.1** | 89.7 → 89.7 | 94.0 → 94.3 | 94.6 → 95.1 | 87.3 → 87.6 | 86.9 → 86.9 | 85.6 → 83.5 | 9/6 |
-| people, FUTO test, all | 16 719 | 89.7 / 94.0 → **90.2 / 94.1** | 89.3 → 89.7 | 95.3 → 95.5 | 91.1 → 91.3 | 86.2 → 87.2 | 87.2 → 87.7 | 82.2 → 82.9 | 148/62 |
-| English | 3 346 | 90.4 / 96.7 → **90.8 / 96.8** | 95.9 → 95.3 | 92.8 → 93.4 | 89.4 → 91.5 | 85.7 → 85.7 | 88.5 → 88.3 | 78.8 → 80.2 | 42/28 |
-| German | 3 321 | 86.0 / 92.8 → **87.1 / 92.9** | 87.0 → 86.3 | 94.4 → 95.9 | 88.1 → 88.8 | 88.1 → 89.1 | 68.8 → 70.8 | 76.2 → 77.5 | 56/19 |
-| French | 3 209 | 78.4 / 86.3 → **79.2 / 87.0** | 92.8 → 92.8 | 82.4 → 84.0 | 74.8 → 75.4 | 70.8 → 72.2 | 66.5 → 67.5 | 62.5 → 62.1 | 62/34 |
-| Spanish | 2 979 | 87.8 / 93.8 → **88.7 / 94.5** | 95.8 → 95.8 | 91.1 → 94.2 | 78.4 → 79.3 | 84.4 → 85.1 | 84.7 → 85.6 | 74.4 → 76.9 | 43/16 |
-| Italian | 2 834 | 83.6 / 91.5 → **85.4 / 92.4** | 94.4 → 94.6 | 86.1 → 91.6 | 83.8 → 86.1 | 80.2 → 82.2 | 79.4 → 80.1 | 75.0 → 77.7 | 69/20 |
-| Portuguese | 2 276 | 88.2 / 95.5 → **89.5 / 96.0** | 91.7 → 92.4 | 90.0 → 92.1 | 86.1 → 88.1 | 86.7 → 87.9 | 87.6 → 89.0 | 75.5 → 79.6 | 42/11 |
-| English, the hand-written sentences, human-like | 5 553 | 91.6 / 97.3 → **92.2 / 97.5** | 92.9 → 92.8 | 93.9 → 94.4 | 91.3 → 91.6 | 89.3 → 90.8 | 90.3 → 91.2 | 84.6 → 85.3 | 59/22 |
-| English words, human-like (10 000 most frequent) | 10 000 | 87.8 / 97.3 → **88.5 / 97.6** | 63.8 → 56.8 | 66.4 → 67.2 | 77.0 → 78.0 | 87.6 → 88.5 | 96.1 → 96.7 | 84.8 → 85.5 | 164/97 |
-| the pairs sentences' words (were / we're...) | 2 810 | 65.8 / 96.8 → **66.7 / 96.5** | 24.3 → 16.1 | 69.8 → 69.8 | 68.4 → 71.3 | 77.7 → 78.1 |  | 69.2 → 70.2 | 55/31 |
-| Hinglish words, human-like | 2 000 | 79.6 / 94.8 → **81.3 / 95.8** | 73.5 → 73.5 | 67.9 → 72.2 | 78.8 → 81.3 | 81.6 → 82.5 | 87.9 → 88.6 | 57.2 → 59.3 | 52/19 |
-| Hinglish-English messages | 1 376 | 86.6 / 95.6 → **87.4 / 95.8** | 83.1 → 83.6 | 87.8 → 88.6 | 85.5 → 85.8 | 87.4 → 88.9 | 100.0 → 100.0 | 81.2 → 81.2 | 20/9 |
-| English-Spanish messages | 753 | 72.1 / 78.5 → **72.6 / 78.8** | 89.2 → 88.0 | 79.8 → 80.3 | 73.6 → 76.7 | 59.3 → 59.7 | 45.3 → 45.3 | 70.3 → 71.6 | 10/6 |
-| strokes through the keys, the ranking test's words | 445 | 90.8 / 99.1 → **94.6 / 100.0** | 100.0 → 100.0 | 69.2 → 78.5 | 93.8 → 97.8 | 95.0 → 96.4 | 100.0 → 100.0 | 90.5 → 93.1 | 17/0 |
-| strokes through the keys, words 3 001 to 6 000 | 3 000 | 94.7 / 99.0 → **96.1 / 99.3** | 79.6 → 79.6 | 79.7 → 84.2 | 85.2 → 89.8 | 94.8 → 96.3 | 99.2 → 99.5 | 91.7 → 94.0 | 47/4 |
+| people, FUTO test, sentences held out | 1 464 | 90.3 / 93.9 → **90.4 / 94.0** | 89.7 → 89.7 | 94.0 → 94.0 | 94.6 → 95.1 | 87.3 → 87.6 | 86.9 → 86.9 | 85.6 → 83.5 | 7/5 |
+| people, FUTO test, all | 16 719 | 89.7 / 94.0 → **90.1 / 94.1** | 89.3 → 89.3 | 95.3 → 95.4 | 91.1 → 91.2 | 86.2 → 87.2 | 87.2 → 87.7 | 82.2 → 83.0 | 125/58 |
+| English | 3 346 | 90.4 / 96.7 → **90.9 / 96.8** | 95.9 → 96.1 | 92.8 → 92.9 | 89.4 → 91.4 | 85.7 → 86.1 | 88.5 → 88.3 | 78.8 → 79.9 | 34/17 |
+| German | 3 321 | 86.0 / 92.8 → **87.1 / 92.9** | 87.0 → 87.4 | 94.4 → 94.6 | 88.1 → 89.0 | 88.1 → 89.5 | 68.8 → 70.8 | 76.2 → 77.5 | 43/9 |
+| French | 3 209 | 78.4 / 86.3 → **79.2 / 86.9** | 92.8 → 93.3 | 82.4 → 84.0 | 74.8 → 74.8 | 70.8 → 72.1 | 66.5 → 67.5 | 62.5 → 62.1 | 56/28 |
+| Spanish | 2 979 | 87.8 / 93.8 → **88.6 / 94.3** | 95.8 → 95.8 | 91.1 → 93.7 | 78.4 → 79.3 | 84.4 → 85.0 | 84.7 → 85.6 | 74.4 → 76.9 | 39/15 |
+| Italian | 2 834 | 83.6 / 91.5 → **84.9 / 92.2** | 94.4 → 94.2 | 86.1 → 88.3 | 83.8 → 85.3 | 80.2 → 82.2 | 79.4 → 80.1 | 75.0 → 77.7 | 52/17 |
+| Portuguese | 2 276 | 88.2 / 95.5 → **89.2 / 95.9** | 91.7 → 91.5 | 90.0 → 91.8 | 86.1 → 87.5 | 86.7 → 87.7 | 87.6 → 89.0 | 75.5 → 79.6 | 34/11 |
+| English, the hand-written sentences, human-like | 5 553 | 91.6 / 97.3 → **92.3 / 97.4** | 92.9 → 93.3 | 93.9 → 94.2 | 91.3 → 91.6 | 89.3 → 90.8 | 90.3 → 91.2 | 84.6 → 85.4 | 50/9 |
+| English words, human-like (10 000 most frequent) | 10 000 | 87.8 / 97.3 → **88.7 / 97.8** | 63.8 → 63.8 | 66.4 → 68.6 | 77.0 → 78.2 | 87.6 → 88.5 | 96.1 → 96.7 | 84.8 → 85.6 | 153/66 |
+| the pairs sentences' words (were / we're...) | 2 810 | 65.8 / 96.8 → **67.3 / 97.3** | 24.3 → 24.3 | 69.8 → 71.0 | 68.4 → 70.5 | 77.7 → 78.1 |  | 69.2 → 70.4 | 44/3 |
+| Hinglish words, human-like | 2 000 | 79.6 / 94.8 → **81.1 / 95.5** | 73.5 → 76.5 | 67.9 → 71.7 | 78.8 → 80.7 | 81.6 → 82.3 | 87.9 → 88.6 | 57.2 → 59.3 | 45/16 |
+| Hinglish-English messages | 1 376 | 86.6 / 95.6 → **87.3 / 95.8** | 83.1 → 83.6 | 87.8 → 87.8 | 85.5 → 86.0 | 87.4 → 88.9 | 100.0 → 100.0 | 81.2 → 81.2 | 16/7 |
+| English-Spanish messages | 753 | 72.1 / 78.5 → **72.6 / 78.6** | 89.2 → 89.8 | 79.8 → 79.8 | 73.6 → 75.2 | 59.3 → 59.7 | 45.3 → 45.3 | 70.3 → 71.6 | 6/2 |
+| strokes through the keys, the ranking test's words | 445 | 90.8 / 99.1 → **93.3 / 100.0** | 100.0 → 100.0 | 69.2 → 76.9 | 93.8 → 95.6 | 95.0 → 96.4 | 100.0 → 100.0 | 90.5 → 90.9 | 11/0 |
+| strokes through the keys, words 3 001 to 6 000 | 3 000 | 94.7 / 99.0 → **95.9 / 99.2** | 79.6 → 81.6 | 79.7 → 82.7 | 85.2 → 88.7 | 94.8 → 96.3 | 99.2 → 99.5 | 91.7 → 93.6 | 41/3 |
 
 **Every other swipe language**, Common Voice held out, human-like strokes, the same columns:
 
 | set | swipes | all | 1-2 letters | 3 | 4 | 5-7 | 8+ | doubled letter | fixed / broken |
 |---|---|---|---|---|---|---|---|---|---|
-| Arabic | 1 652 | 60.8 / 73.2 → **63.1 / 75.4** | 79.0 → 81.2 | 75.5 → 77.7 | 62.9 → 64.6 | 42.5 → 45.3 | 27.3 → 30.3 | 20.0 → 24.0 | 52/14 |
-| Azerbaijani | 2 266 | 91.4 / 94.9 → **92.3 / 95.0** | 98.3 → 98.3 | 94.4 → 93.3 | 94.0 → 94.0 | 91.2 → 92.1 | 88.6 → 90.3 | 91.7 → 92.5 | 27/8 |
-| Bulgarian | 2 583 | 71.4 / 78.6 → **72.4 / 79.0** | 90.2 → 91.0 | 83.2 → 85.9 | 83.9 → 85.2 | 67.4 → 68.1 | 44.6 → 45.2 | 18.2 → 18.2 | 45/20 |
-| Bengali | 975 | 8.7 / 21.7 → **8.9 / 21.9** | 9.6 → 9.7 | 4.2 → 4.9 | 0.0 → 0.0 |  |  | 0.0 → 0.0 | 5/3 |
-| Serbo-Croatian (Latin) | 2 311 | 80.6 / 88.4 → **83.0 / 88.9** | 92.8 → 95.0 | 87.3 → 92.6 | 87.5 → 87.9 | 78.8 → 81.2 | 67.0 → 69.4 | 0.0 → 25.0 | 70/16 |
-| Catalan | 2 832 | 81.1 / 88.7 → **82.0 / 89.2** | 91.4 → 91.7 | 85.9 → 87.6 | 75.9 → 77.7 | 76.8 → 77.3 | 73.4 → 74.5 | 67.3 → 68.3 | 44/18 |
-| Czech | 2 200 | 83.3 / 91.1 → **84.5 / 91.3** | 90.2 → 90.6 | 89.6 → 89.6 | 81.9 → 83.3 | 85.2 → 87.1 | 76.4 → 77.3 | 77.4 → 77.4 | 41/14 |
-| Welsh | 2 767 | 79.2 / 87.3 → **80.2 / 87.5** | 80.2 → 81.0 | 81.8 → 83.4 | 73.1 → 75.0 | 82.3 → 83.3 | 76.9 → 77.1 | 76.9 → 77.3 | 49/21 |
-| Danish | 2 644 | 80.8 / 87.7 → **81.8 / 87.9** | 85.7 → 86.4 | 91.6 → 91.5 | 87.1 → 87.1 | 79.7 → 82.1 | 54.5 → 56.1 | 72.2 → 74.4 | 50/24 |
-| Greek | 829 | 78.0 / 86.1 → **79.0 / 86.2** | 95.7 → 95.0 | 91.6 → 92.1 | 80.5 → 85.6 | 71.4 → 71.9 | 48.2 → 48.9 | 70.0 → 75.0 | 17/9 |
-| Basque | 2 253 | 82.6 / 88.9 → **82.9 / 89.0** | 98.2 → 98.2 | 83.4 → 84.3 | 93.2 → 93.2 | 83.4 → 83.9 | 74.6 → 74.7 | 73.2 → 75.1 | 22/15 |
-| Finnish | 2 129 | 71.0 / 79.4 → **71.4 / 80.1** | 98.2 → 97.0 | 90.5 → 94.0 | 83.8 → 85.2 | 74.9 → 75.6 | 55.8 → 55.8 | 60.6 → 61.3 | 25/15 |
-| Galician | 2 480 | 84.2 / 90.7 → **85.1 / 90.9** | 91.0 → 91.5 | 89.1 → 90.1 | 82.4 → 85.3 | 85.8 → 86.3 | 76.2 → 76.8 | 68.5 → 69.7 | 41/19 |
-| Gujarati | 1 143 | 7.4 / 15.6 → **7.4 / 15.7** | 7.5 → 7.5 | 6.3 → 6.3 | 18.8 → 18.8 | 0.0 → 0.0 |  | 7.1 → 7.1 | 3/3 |
-| Hebrew | 844 | 65.3 / 79.5 → **66.9 / 80.3** | 90.8 → 90.8 | 74.2 → 82.3 | 74.1 → 74.1 | 55.0 → 56.3 | 34.2 → 31.6 | 37.3 → 35.8 | 30/16 |
-| Hindi (InScript) | 594 | 22.6 / 30.3 → **21.9 / 30.6** | 25.4 → 24.7 | 11.0 → 10.2 | 33.3 → 33.3 |  |  | 0.0 → 0.0 | 1/5 |
-| Hungarian | 2 142 | 77.2 / 82.4 → **78.0 / 82.4** | 95.8 → 96.2 | 92.5 → 93.3 | 84.9 → 85.5 | 83.1 → 83.9 | 63.9 → 64.9 | 74.2 → 75.5 | 28/10 |
+| Arabic | 1 652 | 60.8 / 73.2 → **62.4 / 74.4** | 79.0 → 79.3 | 75.5 → 76.3 | 62.9 → 64.4 | 42.5 → 45.3 | 27.3 → 30.3 | 20.0 → 22.0 | 36/9 |
+| Azerbaijani | 2 266 | 91.4 / 94.9 → **92.2 / 95.0** | 98.3 → 98.3 | 94.4 → 92.2 | 94.0 → 94.0 | 91.2 → 92.1 | 88.6 → 90.3 | 91.7 → 92.5 | 25/8 |
+| Bulgarian | 2 583 | 71.4 / 78.6 → **72.1 / 78.9** | 90.2 → 90.5 | 83.2 → 85.0 | 83.9 → 84.5 | 67.4 → 68.1 | 44.6 → 45.2 | 18.2 → 18.2 | 35/17 |
+| Bengali | 975 | 8.7 / 21.7 → **8.7 / 21.9** | 9.6 → 9.6 | 4.2 → 4.2 | 0.0 → 0.0 |  |  | 0.0 → 0.0 | 0/0 |
+| Serbo-Croatian (Latin) | 2 311 | 80.6 / 88.4 → **82.6 / 88.9** | 92.8 → 93.2 | 87.3 → 93.1 | 87.5 → 87.9 | 78.8 → 81.2 | 67.0 → 69.4 | 0.0 → 25.0 | 60/13 |
+| Catalan | 2 832 | 81.1 / 88.7 → **81.7 / 89.1** | 91.4 → 91.1 | 85.9 → 87.2 | 75.9 → 76.8 | 76.8 → 77.4 | 73.4 → 74.3 | 67.3 → 67.8 | 34/17 |
+| Czech | 2 200 | 83.3 / 91.1 → **84.5 / 91.2** | 90.2 → 90.2 | 89.6 → 91.0 | 81.9 → 83.3 | 85.2 → 86.8 | 76.4 → 77.3 | 77.4 → 77.4 | 37/11 |
+| Welsh | 2 767 | 79.2 / 87.3 → **80.0 / 87.5** | 80.2 → 80.4 | 81.8 → 82.9 | 73.1 → 74.8 | 82.3 → 83.3 | 76.9 → 77.1 | 76.9 → 77.3 | 36/14 |
+| Danish | 2 644 | 80.8 / 87.7 → **81.7 / 87.9** | 85.7 → 85.7 | 91.6 → 92.2 | 87.1 → 86.7 | 79.7 → 81.9 | 54.5 → 56.1 | 72.2 → 74.4 | 38/13 |
+| Greek | 829 | 78.0 / 86.1 → **79.1 / 86.2** | 95.7 → 95.7 | 91.6 → 92.1 | 80.5 → 84.7 | 71.4 → 72.4 | 48.2 → 48.9 | 70.0 → 75.0 | 16/7 |
+| Basque | 2 253 | 82.6 / 88.9 → **82.8 / 89.0** | 98.2 → 98.2 | 83.4 → 83.4 | 93.2 → 93.2 | 83.4 → 83.9 | 74.6 → 74.7 | 73.2 → 75.1 | 20/15 |
+| Finnish | 2 129 | 71.0 / 79.4 → **71.3 / 79.9** | 98.2 → 97.6 | 90.5 → 90.5 | 83.8 → 84.8 | 74.9 → 75.6 | 55.8 → 55.8 | 60.6 → 61.1 | 19/13 |
+| Galician | 2 480 | 84.2 / 90.7 → **84.8 / 90.8** | 91.0 → 91.5 | 89.1 → 88.8 | 82.4 → 85.0 | 85.8 → 86.2 | 76.2 → 76.8 | 68.5 → 69.7 | 33/17 |
+| Gujarati | 1 143 | 7.4 / 15.6 → **7.4 / 15.5** | 7.5 → 7.5 | 6.3 → 6.3 | 18.8 → 18.8 | 0.0 → 0.0 |  | 7.1 → 7.1 | 0/0 |
+| Hebrew | 844 | 65.3 / 79.5 → **66.5 / 80.0** | 90.8 → 91.7 | 74.2 → 79.0 | 74.1 → 73.5 | 55.0 → 56.3 | 34.2 → 31.6 | 37.3 → 35.8 | 24/14 |
+| Hindi (InScript) | 594 | 22.6 / 30.3 → **22.4 / 30.3** | 25.4 → 25.4 | 11.0 → 10.2 | 33.3 → 33.3 |  |  | 0.0 → 0.0 | 0/1 |
+| Hungarian | 2 142 | 77.2 / 82.4 → **77.9 / 82.4** | 95.8 → 96.2 | 92.5 → 92.5 | 84.9 → 85.5 | 83.1 → 83.7 | 63.9 → 64.9 | 74.2 → 75.5 | 26/10 |
 | Armenian | 1 756 | 85.6 / 88.9 → **85.9 / 88.8** | 97.6 → 98.2 | 89.9 → 90.6 | 93.1 → 95.2 | 87.8 → 87.6 | 78.4 → 78.7 | 55.6 → 57.4 | 12/6 |
-| Indonesian | 2 037 | 91.1 / 95.8 → **92.2 / 96.3** | 90.8 → 96.6 | 93.2 → 93.6 | 91.2 → 91.2 | 91.7 → 92.9 | 87.6 → 88.9 | 84.6 → 84.6 | 30/8 |
-| Icelandic | 2 716 | 77.4 / 83.3 → **78.0 / 83.4** | 83.8 → 84.3 | 90.8 → 93.9 | 83.7 → 83.4 | 81.9 → 82.1 | 54.0 → 54.1 | 69.5 → 69.3 | 35/18 |
-| Georgian | 1 584 | 81.1 / 85.6 → **81.4 / 86.0** | 96.2 → 96.9 | 93.7 → 92.6 | 90.4 → 89.6 | 79.2 → 79.4 | 75.9 → 76.9 | 61.5 → 65.4 | 15/9 |
-| Kannada | 1 524 | 3.2 / 8.3 → **3.2 / 8.2** | 3.7 → 3.7 | 0.4 → 0.4 | 3.3 → 3.3 | 7.7 → 7.7 |  | 0.0 → 0.0 | 1/1 |
-| Lithuanian | 2 049 | 77.8 / 87.1 → **78.6 / 87.6** | 93.2 → 95.2 | 88.4 → 89.1 | 78.4 → 78.9 | 77.9 → 78.0 | 72.8 → 74.0 | 50.0 → 50.0 | 32/16 |
-| Latvian | 1 946 | 77.2 / 89.0 → **78.9 / 89.5** | 85.3 → 85.5 | 91.8 → 95.9 | 76.4 → 78.6 | 73.5 → 75.1 | 56.4 → 56.7 | 66.7 → 66.7 | 45/12 |
-| Malayalam | 1 215 | 2.6 / 6.4 → **2.6 / 6.2** | 3.2 → 3.2 | 0.0 → 0.0 | 0.0 → 0.0 | 0.0 → 0.0 |  | 0.0 → 0.0 | 1/1 |
-| Marathi | 908 | 12.0 / 19.8 → **11.9 / 19.7** | 13.2 → 13.2 | 5.8 → 5.0 | 5.9 → 5.9 | 0.0 → 0.0 |  | 0.0 → 0.0 | 4/5 |
-| Norwegian | 2 760 | 83.1 / 90.6 → **84.2 / 91.2** | 87.1 → 86.7 | 92.5 → 93.1 | 83.3 → 84.2 | 82.0 → 84.3 | 68.9 → 70.4 | 74.7 → 75.7 | 54/23 |
-| Dutch | 2 837 | 88.4 / 94.3 → **89.5 / 94.7** | 88.7 → 89.1 | 94.1 → 94.2 | 84.1 → 86.4 | 88.1 → 90.0 | 85.6 → 86.5 | 85.3 → 86.6 | 44/14 |
-| Punjabi | 835 | 11.6 / 18.0 → **12.2 / 18.8** | 13.5 → 13.9 | 3.9 → 5.2 | 11.1 → 11.1 | 0.0 → 0.0 |  | 0.0 → 0.0 | 8/3 |
-| Polish | 2 256 | 84.5 / 90.3 → **85.2 / 90.5** | 87.0 → 86.6 | 94.9 → 96.4 | 91.1 → 91.1 | 85.2 → 86.0 | 74.8 → 75.5 | 77.8 → 77.8 | 26/11 |
-| Romanian | 2 105 | 86.7 / 94.7 → **88.0 / 95.1** | 89.9 → 90.3 | 79.3 → 84.8 | 90.7 → 91.6 | 87.7 → 89.1 | 80.5 → 81.5 | 54.2 → 54.2 | 41/13 |
-| Russian | 2 416 | 75.5 / 80.6 → **76.6 / 81.2** | 90.0 → 90.0 | 83.7 → 86.7 | 79.0 → 80.0 | 77.2 → 78.3 | 66.7 → 67.8 | 71.6 → 74.1 | 42/14 |
-| Slovak | 2 274 | 72.1 / 80.8 → **72.8 / 80.9** | 82.1 → 81.0 | 83.3 → 83.7 | 73.3 → 75.6 | 73.6 → 74.6 | 59.5 → 60.5 | 41.2 → 41.2 | 38/22 |
-| Slovenian | 2 362 | 79.8 / 87.8 → **80.7 / 88.0** | 91.5 → 92.8 | 88.8 → 89.7 | 78.8 → 78.8 | 76.6 → 77.6 | 67.7 → 68.5 | 50.0 → 50.0 | 41/20 |
-| Serbian (Cyrillic) | 2 498 | 78.5 / 86.2 → **80.5 / 86.7** | 91.7 → 93.4 | 81.4 → 87.4 | 85.4 → 87.2 | 78.5 → 79.8 | 61.1 → 63.0 | 0.0 → 0.0 | 70/20 |
-| Swedish | 2 397 | 86.5 / 92.5 → **87.6 / 92.8** | 89.7 → 91.6 | 94.3 → 94.7 | 87.5 → 88.2 | 82.5 → 84.1 | 74.6 → 75.8 | 79.1 → 80.5 | 34/8 |
-| Swahili | 2 434 | 89.4 / 94.8 → **90.3 / 94.9** | 97.9 → 98.3 | 85.2 → 88.6 | 88.9 → 89.2 | 88.8 → 89.9 | 83.4 → 84.1 | 76.5 → 77.6 | 33/11 |
-| Tamil | 877 | 1.0 / 8.0 → **1.0 / 8.1** | 1.2 → 1.2 | 0.0 → 0.0 | 0.0 → 0.0 | 0.0 → 0.0 |  | 0.0 → 0.0 | 0/0 |
-| Telugu | 1 127 | 3.5 / 6.5 → **3.3 / 6.1** | 4.0 → 3.8 | 0.7 → 0.7 | 0.0 → 0.0 | 0.0 → 0.0 |  | 0.0 → 0.0 | 0/2 |
-| Turkish | 2 514 | 79.6 / 85.2 → **80.5 / 85.4** | 92.2 → 93.3 | 90.5 → 92.5 | 86.3 → 87.8 | 85.4 → 85.4 | 65.8 → 67.2 | 67.1 → 68.3 | 42/20 |
-| Ukrainian | 1 926 | 74.6 / 80.3 → **76.8 / 80.7** | 86.5 → 86.8 | 78.8 → 87.7 | 87.1 → 88.3 | 72.8 → 74.7 | 45.9 → 47.0 | 85.2 → 85.2 | 49/6 |
-| Urdu | 2 434 | 83.3 / 92.6 → **85.5 / 93.3** | 86.2 → 87.6 | 83.6 → 88.3 | 82.5 → 84.4 | 80.0 → 81.0 | 62.5 → 62.5 | 69.6 → 69.6 | 71/17 |
-| Uzbek | 2 080 | 79.2 / 84.8 → **79.9 / 85.0** | 95.1 → 95.1 | 94.5 → 94.5 | 88.9 → 90.2 | 84.9 → 85.1 | 59.7 → 61.1 | 68.8 → 69.6 | 26/12 |
-| Vietnamese | 1 773 | 49.0 / 73.5 → **52.0 / 76.4** | 58.9 → 59.6 | 45.6 → 50.2 | 45.0 → 47.5 | 50.0 → 52.9 | 0.0 → 0.0 |  | 67/13 |
+| Indonesian | 2 037 | 91.1 / 95.8 → **91.8 / 96.1** | 90.8 → 90.8 | 93.2 → 93.2 | 91.2 → 91.0 | 91.7 → 92.8 | 87.6 → 88.9 | 84.6 → 84.6 | 22/8 |
+| Icelandic | 2 716 | 77.4 / 83.3 → **77.5 / 83.4** | 83.8 → 83.8 | 90.8 → 91.0 | 83.7 → 84.0 | 81.9 → 82.1 | 54.0 → 54.1 | 69.5 → 69.3 | 21/16 |
+| Georgian | 1 584 | 81.1 / 85.6 → **81.4 / 85.9** | 96.2 → 96.2 | 93.7 → 93.7 | 90.4 → 88.9 | 79.2 → 79.4 | 75.9 → 76.9 | 61.5 → 65.4 | 13/8 |
+| Kannada | 1 524 | 3.2 / 8.3 → **3.2 / 8.3** | 3.7 → 3.7 | 0.4 → 0.4 | 3.3 → 3.3 | 7.7 → 7.7 |  | 0.0 → 0.0 | 1/1 |
+| Lithuanian | 2 049 | 77.8 / 87.1 → **78.5 / 87.5** | 93.2 → 93.2 | 88.4 → 89.1 | 78.4 → 78.4 | 77.9 → 78.0 | 72.8 → 74.3 | 50.0 → 50.0 | 30/16 |
+| Latvian | 1 946 | 77.2 / 89.0 → **78.5 / 89.6** | 85.3 → 85.3 | 91.8 → 94.4 | 76.4 → 78.0 | 73.5 → 75.1 | 56.4 → 56.7 | 66.7 → 66.7 | 30/5 |
+| Malayalam | 1 215 | 2.6 / 6.4 → **2.6 / 6.4** | 3.2 → 3.2 | 0.0 → 0.0 | 0.0 → 0.0 | 0.0 → 0.0 |  | 0.0 → 0.0 | 0/0 |
+| Marathi | 908 | 12.0 / 19.8 → **12.1 / 19.8** | 13.2 → 13.4 | 5.8 → 5.0 | 5.9 → 5.9 | 0.0 → 0.0 |  | 0.0 → 0.0 | 2/1 |
+| Norwegian | 2 760 | 83.1 / 90.6 → **84.1 / 91.1** | 87.1 → 86.9 | 92.5 → 92.7 | 83.3 → 83.9 | 82.0 → 84.2 | 68.9 → 70.4 | 74.7 → 75.3 | 44/17 |
+| Dutch | 2 837 | 88.4 / 94.3 → **89.1 / 94.5** | 88.7 → 88.7 | 94.1 → 94.2 | 84.1 → 84.9 | 88.1 → 89.8 | 85.6 → 86.5 | 85.3 → 86.3 | 31/10 |
+| Punjabi | 835 | 11.6 / 18.0 → **11.6 / 17.8** | 13.5 → 13.5 | 3.9 → 3.9 | 11.1 → 11.1 | 0.0 → 0.0 |  | 0.0 → 0.0 | 0/0 |
+| Polish | 2 256 | 84.5 / 90.3 → **85.1 / 90.5** | 87.0 → 87.4 | 94.9 → 95.2 | 91.1 → 91.1 | 85.2 → 86.0 | 74.8 → 75.5 | 77.8 → 77.8 | 22/9 |
+| Romanian | 2 105 | 86.7 / 94.7 → **87.6 / 95.0** | 89.9 → 90.1 | 79.3 → 82.9 | 90.7 → 91.3 | 87.7 → 88.8 | 80.5 → 81.5 | 54.2 → 54.2 | 30/9 |
+| Russian | 2 416 | 75.5 / 80.6 → **76.4 / 81.0** | 90.0 → 89.6 | 83.7 → 85.2 | 79.0 → 80.0 | 77.2 → 78.3 | 66.7 → 67.8 | 71.6 → 74.1 | 34/11 |
+| Slovak | 2 274 | 72.1 / 80.8 → **72.9 / 80.9** | 82.1 → 82.4 | 83.3 → 83.3 | 73.3 → 75.1 | 73.6 → 74.4 | 59.5 → 60.5 | 41.2 → 41.2 | 35/17 |
+| Slovenian | 2 362 | 79.8 / 87.8 → **80.4 / 88.1** | 91.5 → 92.2 | 88.8 → 89.7 | 78.8 → 78.8 | 76.6 → 77.3 | 67.7 → 68.5 | 50.0 → 50.0 | 33/17 |
+| Serbian (Cyrillic) | 2 498 | 78.5 / 86.2 → **80.2 / 86.3** | 91.7 → 92.5 | 81.4 → 85.6 | 85.4 → 86.9 | 78.5 → 79.9 | 61.1 → 63.0 | 0.0 → 0.0 | 57/16 |
+| Swedish | 2 397 | 86.5 / 92.5 → **87.3 / 92.7** | 89.7 → 89.7 | 94.3 → 94.5 | 87.5 → 88.2 | 82.5 → 84.1 | 74.6 → 75.8 | 79.1 → 80.5 | 26/7 |
+| Swahili | 2 434 | 89.4 / 94.8 → **90.1 / 94.9** | 97.9 → 97.9 | 85.2 → 86.4 | 88.9 → 89.2 | 88.8 → 89.9 | 83.4 → 84.1 | 76.5 → 76.5 | 27/11 |
+| Tamil | 877 | 1.0 / 8.0 → **1.0 / 8.0** | 1.2 → 1.2 | 0.0 → 0.0 | 0.0 → 0.0 | 0.0 → 0.0 |  | 0.0 → 0.0 | 0/0 |
+| Telugu | 1 127 | 3.5 / 6.5 → **3.5 / 6.5** | 4.0 → 4.0 | 0.7 → 0.7 | 0.0 → 0.0 | 0.0 → 0.0 |  | 0.0 → 0.0 | 0/0 |
+| Turkish | 2 514 | 79.6 / 85.2 → **80.2 / 85.4** | 92.2 → 92.2 | 90.5 → 89.5 | 86.3 → 88.1 | 85.4 → 85.4 | 65.8 → 67.2 | 67.1 → 68.3 | 32/17 |
+| Ukrainian | 1 926 | 74.6 / 80.3 → **75.8 / 80.5** | 86.5 → 86.5 | 78.8 → 80.9 | 87.1 → 88.0 | 72.8 → 74.5 | 45.9 → 47.0 | 85.2 → 85.2 | 27/4 |
+| Urdu | 2 434 | 83.3 / 92.6 → **84.3 / 93.1** | 86.2 → 86.3 | 83.6 → 85.6 | 82.5 → 83.5 | 80.0 → 81.0 | 62.5 → 62.5 | 69.6 → 69.6 | 35/12 |
+| Uzbek | 2 080 | 79.2 / 84.8 → **79.8 / 84.9** | 95.1 → 95.1 | 94.5 → 94.5 | 88.9 → 88.9 | 84.9 → 85.3 | 59.7 → 60.8 | 68.8 → 68.8 | 18/7 |
+| Vietnamese | 1 773 | 49.0 / 73.5 → **50.4 / 75.0** | 58.9 → 58.9 | 45.6 → 46.8 | 45.0 → 47.5 | 50.0 → 52.9 | 0.0 → 0.0 |  | 34/9 |
 
 (The Indic InScript layouts, Bengali to Telugu, read a swipe 1 to 23 % of the time before and after: they are left out of the
 fit, and nothing there changes by more than a word or two in a hundred.)
 
-**With "Better suggestions"** (the next-word model of the language open), 0.1.37 with the download → with the word choice too:
+**With "Better suggestions"** (the next-word model of the language open), 0.1.37 with the download → with the word choice
+too. Measured with the models of the release `prediction-packs-2`, as `tools/downloads/manifests/prediction-packs-2.tsv` pins
+them (English `en.kdlm.gz`, SHA-256 `de061508da9a641ddc3743f4c7d09940a2c5910424edc0b615b1eaa73851bbb1`; German, French and
+Portuguese new too; Spanish and Italian the same files as in `prediction-packs-1`):
 
 | set | swipes | all | 1-2 letters | 3 | 4 | 5-7 | 8+ | doubled letter |
 |---|---|---|---|---|---|---|---|---|
-| English | 3 346 | 92.1 / 97.0 → **92.6 / 97.0** | 96.1 → 95.9 | 94.1 → 95.5 | 92.1 → 92.9 | 88.5 → 88.4 | 89.1 → 89.9 | 84.2 → 85.4 |
-| German | 3 321 | 87.3 / 92.9 → **87.9 / 92.9** | 87.8 → 85.5 | 95.3 → 96.4 | 90.7 → 92.4 | 89.7 → 89.6 | 69.2 → 70.4 | 78.8 → 79.1 |
-| French | 3 209 | 80.1 / 86.8 → **80.4 / 87.2** | 92.7 → 92.3 | 82.6 → 84.0 | 78.1 → 79.2 | 74.2 → 74.7 | 67.5 → 66.8 | 65.2 → 64.4 |
-| Spanish | 2 979 | 89.7 / 94.4 → **90.0 / 94.6** | 95.8 → 95.6 | 93.2 → 93.4 | 83.6 → 86.4 | 87.0 → 87.4 | 86.5 → 86.7 | 79.3 → 81.0 |
-| Italian | 2 834 | 86.8 / 92.5 → **87.8 / 92.8** | 94.9 → 95.3 | 89.3 → 92.6 | 87.3 → 87.6 | 85.6 → 86.4 | 81.2 → 82.0 | 80.6 → 82.1 |
-| Portuguese | 2 276 | 89.2 / 95.3 → **89.9 / 96.0** | 91.3 → 92.7 | 90.6 → 90.6 | 88.9 → 90.6 | 88.1 → 88.5 | 88.2 → 88.8 | 77.6 → 82.7 |
-| English, the hand-written sentences, human-like | 5 553 | 93.1 / 97.6 → **93.6 / 97.7** | 94.5 → 94.4 | 95.1 → 95.9 | 92.7 → 93.6 | 91.4 → 91.8 | 90.6 → 91.4 | 87.2 → 89.2 |
-| the pairs sentences' words (were / we're...) | 2 810 | 72.4 / 98.4 → **75.3 / 98.4** | 41.4 → 42.5 | 74.4 → 75.4 | 73.0 → 77.3 | 86.6 → 87.7 |  | 74.7 → 76.2 |
-| people, FUTO test, sentences held out | 1 464 | 90.6 / 93.7 → **90.6 / 93.9** | 89.0 → 89.0 | 95.1 → 95.7 | 96.1 → 95.6 | 87.3 → 87.6 | 86.9 → 86.0 | 84.9 → 82.7 |
-| people, FUTO test, all (the model saw 99 %) | 16 719 | 90.9 / 94.1 → **91.1 / 94.2** | 89.6 → 89.8 | 96.5 → 96.8 | 92.9 → 92.8 | 87.7 → 88.2 | 88.2 → 88.2 | 83.9 → 85.1 |
+| English | 3 346 | 92.4 / 97.0 → **92.7 / 97.1** | 95.9 → 96.1 | 94.5 → 94.9 | 93.0 → 93.9 | 89.0 → 89.0 | 88.8 → 89.3 | 84.8 → 84.8 |
+| German | 3 321 | 87.5 / 93.0 → **88.6 / 93.0** | 88.2 → 88.5 | 95.6 → 96.0 | 90.9 → 92.4 | 89.9 → 91.1 | 69.3 → 70.8 | 79.1 → 79.6 |
+| French | 3 209 | 81.0 / 86.9 → **81.4 / 87.3** | 93.5 → 93.5 | 83.2 → 84.4 | 79.0 → 79.2 | 75.5 → 76.1 | 68.0 → 68.5 | 66.0 → 65.6 |
+| Spanish | 2 979 | 89.7 / 94.4 → **90.0 / 94.5** | 95.8 → 95.6 | 93.2 → 95.0 | 83.6 → 83.6 | 87.0 → 87.3 | 86.5 → 86.7 | 79.3 → 81.0 |
+| Italian | 2 834 | 86.8 / 92.5 → **87.4 / 92.8** | 94.9 → 95.1 | 89.3 → 90.9 | 87.3 → 86.9 | 85.6 → 86.3 | 81.2 → 81.9 | 80.6 → 81.6 |
+| Portuguese | 2 276 | 89.9 / 95.6 → **90.5 / 95.9** | 91.3 → 91.3 | 91.8 → 93.0 | 90.0 → 89.7 | 88.7 → 89.8 | 88.8 → 89.3 | 79.6 → 83.7 |
+| English, the hand-written sentences, human-like | 5 553 | 93.4 / 97.7 → **94.2 / 97.7** | 94.4 → 94.7 | 95.1 → 95.8 | 94.1 → 95.0 | 91.9 → 92.9 | 90.1 → 91.4 | 87.9 → 90.0 |
+| the pairs sentences' words (were / we're...) | 2 810 | 76.0 / 98.3 → **76.5 / 98.5** | 52.9 → 53.2 | 85.8 → 86.3 | 75.6 → 76.3 | 81.1 → 81.1 |  | 76.8 → 77.7 |
+| people, FUTO test, sentences held out | 1 464 | 90.7 / 93.8 → **90.7 / 93.9** | 89.7 → 89.3 | 95.1 → 95.4 | 95.1 → 95.6 | 87.8 → 87.6 | 86.5 → 86.5 | 84.2 → 82.7 |
+| people, FUTO test, all (the model saw 99 %) | 16 719 | 90.9 / 94.1 → **91.2 / 94.2** | 89.8 → 89.8 | 96.6 → 96.8 | 92.7 → 93.0 | 87.9 → 88.3 | 88.1 → 88.3 | 84.1 → 84.9 |
 
 **Where you swipe.** A person who swipes off the keys, simulated by moving every FUTO test stroke by the same amount, the
 offset learned within each FUTO session (a median of 36 swipes) from the word meant as the app does from the word kept (10
@@ -785,27 +789,40 @@ swipes of prior, capped at 0.4 key). Top-1, all 16 719 strokes, the word choice 
 
 | the strokes | 0.1.37 | learning off | learning on | with Better suggestions, learning off | on |
 |---|---|---|---|---|---|
-| as drawn (FUTO's people barely have an offset) | 89.7 | 90.2 | 90.2 | 91.1 | 91.2 |
-| 0.2 row low | 88.8 | 89.3 | 90.0 | 90.5 | 91.0 |
-| 0.2 key left, 0.3 row high | 87.2 | 88.0 | 89.5 | 89.4 | 90.6 |
-| 0.3 key right, 0.35 row low | 83.8 | 84.5 | 88.4 | 86.6 | 89.8 |
+| as drawn (FUTO's people barely have an offset) | 89.7 | 90.1 | 90.1 | 91.2 | 91.2 |
+| 0.2 row low | 88.8 | 89.2 | 89.9 | 90.6 | 91.0 |
+| 0.2 key left, 0.3 row high | 87.2 | 87.7 | 89.4 | 89.3 | 90.6 |
+| 0.3 key right, 0.35 row low | 83.8 | 84.2 | 88.3 | 86.3 | 89.6 |
 
 * **Time**, per stroke, desktop JVM on the build machine: the word choice alone 0.004 ms at the median, 0.007 ms at p95
-  (12 candidates, one pass over the stroke). The whole decode after the encoder, as the lab times it (each variant in turn
-  on the same strokes), 0.1.37 → with the word choice: FUTO test 0.68 / 0.92 → 0.61 / 0.83 ms p50 / p95, the hand-written
-  sentences 0.75 / 0.99 → 0.67 / 0.90 ms, Hinglish 0.72 / 1.01 → 0.67 / 0.94 ms; the later variant runs warmer, so read these as
-  "no slower", the work added being the 0.004 ms. The encoder's 1.2 / 1.4 ms does not change. The learned offset is two
-  numbers read from memory once a stroke and one copy of the stroke's points when it is not zero.
+  (12 candidates, one pass over the stroke; on a short stroke only its length). The whole decode after the encoder, as the lab
+  times it (each variant in turn on the same strokes), 0.1.37 → with the word choice: FUTO test 0.69 / 0.96 → 0.61 / 0.86 ms
+  p50 / p95, the hand-written sentences 0.80 / 1.25 → 0.70 / 1.15 ms, Hinglish 0.89 / 1.27 → 0.79 / 1.18 ms; the later variant
+  runs warmer, so read these as "no slower", the work added being the 0.004 ms. The encoder's 1.3 / 1.7 ms does not change. The
+  learned offset is two numbers read from memory once a stroke and one copy of the stroke's points when it is not zero.
 * **Memory and battery**: no data file, nothing loaded; two numbers more per keyboard in "Learn how you type"'s file. Nothing
   runs between swipes: the offset is learned when the word is kept, on the swipe's own path, and saved with the taps.
-* **Size**: code only: the arm64 APK 41 524 102 → 41 527 386 bytes unsigned (+3 284; `check_apk_size.py`, 45 818 bytes of room
-  left).
-* **Fixed / broken**, people, FUTO test: 148 / 62 without the download, and with it 358 / 126 against 0.1.37 without it.
-  The breaks are mostly words the stroke fits as well as the word meant: "on" / "in", "male" / "make".
-  "I'd" and "I'm" lose against "is" and "if" on the pairs sentences without the download (one- and two-letter words there
-  24.3 → 16.1 %); with the download they gain (41.4 → 42.5 %).
+* **Size**: code only: the arm64 APK 41 524 102 → 41 527 386 bytes unsigned (+3 284; `check_apk_size.py`, 45 818 bytes of
+  room left).
+* **Fixed / broken**, people, FUTO test: 125 / 58 without the download, and with it 327 / 80 against 0.1.37 without it.
+  The breaks are mostly words the stroke fits as well as the word meant: "male" / "make", "have" / "gave".
+* **Short words and apostrophes.** Without the download the first fit read "I'd" as "is" or "if" and "id" as "is" on the
+  pairs sentences (one- and two-letter words there 24.3 → 16.1 %) and the English word list's fragments as the words they start
+  ("ha" as "has", "th" as "the"; 63.8 → 56.8 %). A short stroke (under 5 key widths) and a list whose best word has an
+  apostrophe now keep the order of 0.1.37: those rows are 24.3 → 24.3 and 63.8 → 63.8, and with the download 52.9 → 53.2 on
+  the pairs. The price is a little of the gain elsewhere (FUTO test +0.4 instead of +0.5, strokes through the keys +2.5 instead
+  of +3.8, Italian +1.3 instead of +1.8). Against 0.1.37 no class of 100 swipes or more loses more than 2.2 points, and the
+  few that lose 1 point or more are 2 to 4 swipes each (FUTO held-out doubled letters, Azerbaijani and Turkish 3-letter words,
+  Georgian 4-letter words, Basque "another word along the path").
+* **The new English model.** With `prediction-packs-2` the prior's weight that fits the training strokes best (the FUTO
+  validation strokes and the six languages' tuning sentences, with the download) is about −0.4, against the −0.25 fitted with
+  `prediction-packs-1` for both priors together; without the download any value from −0.5 to 0 reads the same within 0.1
+  point. That one weight was refitted, to −0.40, the others kept. With `prediction-packs-1` the same code reads, 0.1.37
+  with the download → with the word choice too: FUTO test 90.9 → 91.0 %, its held-out sentences 90.6 → 90.5, English 92.1 →
+  92.5, German 87.3 → 88.0, French 80.1 → 80.9, Portuguese 89.2 → 89.7, the hand-written sentences 93.1 → 93.7, the pairs
+  72.4 → 73.2.
 * **Swipe typing on by default?** Not on these numbers alone. The gains are real and in every swipe language, but modest
-  for people's English strokes (about half a point top-1, to 90.2 %, 91.1 % with the download); swipe typing was made
+  for people's English strokes (about half a point top-1, to 90.1 %, 91.2 % with the download); swipe typing was made
   opt-in for a crash that could not be reproduced on one phone (docs/GESTURES.md), and nothing here tells on that. Proposing it
   on by default needs a run on real phones, which this does not replace.
 

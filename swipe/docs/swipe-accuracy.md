@@ -928,23 +928,24 @@ alone, and none sees where the stroke starts and ends against the word's first a
 keys' path, or how fast it was drawn.
 
 **The re-ranker** (`SwipeReranker`, "Sharper word choice", `swipe_word_choice`). For each of the 12 candidates, after the
-shape check and the prior, the score becomes `score + w · f`, with 21 numbers `f`:
+shape check and the prior, the score becomes `score + w · f`, with 16 numbers `f`:
 
 * the parts of the score: the word's log frequency, the shape penalty, the prior's bonus, the decoder's score, the number of
   keys the word visits;
 * where the stroke is against the word: the distance from its first point to the word's first key and from its last point to
   the last key (key widths, capped at 2), how far the drawn length is from the length of the keys' straight path (the log of
   their ratio, either way);
-* the same frequency, shape, decoder, start and end again for a short stroke (under 5 key widths), where the encoder is least
-  sure; the log of the time per key (times the keys, over 10); a word of two keys or fewer; the decoder's score again for a word
+* the log of the time per key (times the keys, over 10); a word of two keys or fewer; the decoder's score again for a word
   of 7 keys or more;
 * a doubled letter, an apostrophe, a capital (measured, weighted 0, see below);
 * two list-level numbers: the shape penalty again, times how close the best-fitting word of the list comes to the stroke
   (1 right on its keys, falling evenly to 0 at a shape penalty of 0.5 and of 1.0; 0.2 is a stroke 0.05 key off the keys, 1.0
   the median of people's strokes). A stroke drawn right through a word's keys should be that word, whatever its frequency.
 
-A word the layout cannot draw keeps its score. The cost is one pass over the stroke and the 12 paths: 0.004 ms at the
-median, 0.007 ms at p95 a stroke on the build machine's JVM, nothing allocated per point. The 21 weights are numbers in the
+A word the layout cannot draw keeps its score. Two kinds of list keep the order of 0.1.37 whole (`SwipeReranker.keepsOrder`):
+a short stroke (under 5 key widths, `ShapeRescoring.SHORT_STROKE`), and a list whose best word has an apostrophe (see
+"Short words and apostrophes" below). The cost is one pass over the stroke and the 12 paths: 0.004 ms at the
+median, 0.007 ms at p95 a stroke on the build machine's JVM, nothing allocated per point. The 16 weights are numbers in the
 code, the same for every phone; nothing is learned or stored and there is no data file.
 
 **Fitted** by a listwise softmax (the probability of the word meant among the 12, Adam, L2 0.001; `SwipeFailureLab` dumps the
@@ -957,28 +958,66 @@ strokes, those of them whose sentence the models never counted, every language's
 sentences (bucket 0), Kaon's own hand-written sentences, the Hinglish sets and words drawn through their keys
 (docs/BENCHMARK.md, "Swipe: a learned word choice").
 
-**What it changes** (top-1, after every rule of the app; 0.1.37 → word choice; with "Better suggestions" → with it as well):
+**What it changes** (top-1, after every rule of the app; 0.1.37 → word choice; with "Better suggestions", the models of
+`prediction-packs-2`, → with it as well):
 
 | set | swipes | 0.1.37 | word choice | with Better suggestions, 0.1.37 | and word choice |
 |---|---|---|---|---|---|
-| people, FUTO test, sentences held out | 1 464 | 90.3 | 90.5 | 90.6 | 90.6 |
-| people, FUTO test, all | 16 719 | 89.7 | 90.2 | 90.9 | 91.1 |
-| English, Common Voice held out | 3 346 | 90.4 | 90.8 | 92.1 | 92.6 |
-| German | 3 321 | 86.0 | 87.1 | 87.3 | 87.9 |
-| French | 3 209 | 78.4 | 79.2 | 80.1 | 80.4 |
-| Spanish | 2 979 | 87.8 | 88.7 | 89.7 | 90.0 |
-| Italian | 2 834 | 83.6 | 85.4 | 86.8 | 87.8 |
-| Portuguese | 2 276 | 88.2 | 89.5 | 89.2 | 89.9 |
-| the 35 other languages with a readable swipe | | | +0.3 to +3.0, median +1.0 | | |
-| English, the hand-written sentences | 5 553 | 91.6 | 92.2 | 93.1 | 93.6 |
-| the pairs sentences' words | 2 810 | 65.8 | 66.7 | 72.4 | 75.3 |
-| Hinglish words | 2 000 | 79.6 | 81.3 | | |
-| strokes through the keys | 445 | 90.8 | 94.6 | | |
+| people, FUTO test, sentences held out | 1 464 | 90.3 | 90.4 | 90.7 | 90.7 |
+| people, FUTO test, all | 16 719 | 89.7 | 90.1 | 90.9 | 91.2 |
+| English, Common Voice held out | 3 346 | 90.4 | 90.9 | 92.4 | 92.7 |
+| German | 3 321 | 86.0 | 87.1 | 87.5 | 88.6 |
+| French | 3 209 | 78.4 | 79.2 | 81.0 | 81.4 |
+| Spanish | 2 979 | 87.8 | 88.6 | 89.7 | 90.0 |
+| Italian | 2 834 | 83.6 | 84.9 | 86.8 | 87.4 |
+| Portuguese | 2 276 | 88.2 | 89.2 | 89.9 | 90.5 |
+| the 35 other languages with a readable swipe | | | +0.1 to +2.0, median +0.8 | | |
+| English, the hand-written sentences | 5 553 | 91.6 | 92.3 | 93.4 | 94.2 |
+| the pairs sentences' words | 2 810 | 65.8 | 67.3 | 76.0 | 76.5 |
+| their words of one or two letters | 280 | 24.3 | 24.3 | 52.9 | 53.2 |
+| Hinglish words | 2 000 | 79.6 | 81.1 | | |
+| strokes through the keys | 445 | 90.8 | 93.3 | | |
 
-On people's strokes it fixes more than twice what it breaks (FUTO test 148 / 62). The most frequent fixes: "four" for
-"for", "of" for "if" and "is", "art" for "at", "county" for "country"; the most frequent breaks: "in" for "on", "make" for
-"male". On strokes drawn through the keys it fixes 17 and breaks none (90.8 → 94.6 %): "tree" (was "te"), "top" ("to"),
-"thus" ("this"), "hello" ("help"), "there" ("the"), which 0.1.37 put below a shorter or more frequent neighbour.
+On people's strokes it fixes twice what it breaks (FUTO test 125 / 58): mostly a word against a neighbour of nearly the same
+keys ("three" for "the", "favour" for "favor", "preach" for "peach"); the breaks are words the stroke fits as well as the word
+meant ("make" for "male", "gave" for "have"). On strokes drawn through the keys it fixes 11 and breaks none (90.8 → 93.3 %):
+"top" (was "to"), "thus" ("this"), "hello" ("help"), "there" ("the"), "here" ("he"), which 0.1.37 put below a shorter or more
+frequent neighbour.
+
+**Short words and apostrophes.** As first fitted, the word choice also ran on short strokes and with five more numbers for
+them. Without the download it then read "I'd" as "is" or "if" and "id" (after "caller") as "is" on the pairs sentences: their
+280 words of one or two letters came first 16.1 % of the time against 24.3 % in 0.1.37, and their capitalised words fell
+64.7 → 61.0. The English word list's fragments were read as the words they start ("ha" as "has", "th" as "the": 63.8 →
+56.8 %), and the one- and two-letter words of German and English lost 0.6 to 0.7 point (about 2 with the download, German). The
+FUTO strokes it learned from have no apostrophes, and on a short stroke it mostly traded a short word for a commoner one. Now a
+short stroke and a list whose best word has an apostrophe keep the order of 0.1.37: those rows are 24.3 %, 65.5 and 63.8 %
+again, with the download 53.2 against 52.9, and no class of 100 swipes or more is more than 2.2 points below 0.1.37 (the few
+1 point or more below it are 2 to 4 swipes each). It costs a little of the gain: FUTO test +0.4 instead of +0.5, strokes
+through the keys +2.5 instead of +3.8 (a short "tree" again "te"), Italian +1.3 instead of +1.8. Also tried, without the
+download unless said:
+
+| keep the order of 0.1.37 when | pairs, all | its 1-2 letters | word list, 1-2 letters | FUTO test | through the keys | Italian |
+|---|---|---|---|---|---|---|
+| never (the first fit) | 66.7 | 16.1 | 56.8 | 90.2 | 94.6 | 85.4 |
+| the best word has an apostrophe | 67.5 | 23.9 | 56.8 | 90.2 | 94.6 | 85.4 |
+| an apostrophe, or the best word visits two keys or fewer | 66.4 | 24.3 | 63.8 | 90.1 | 91.9 | 84.7 |
+| an apostrophe, or a short stroke unless the new first word wins by 0.2 | 67.5 | 24.3 | 60.8 | 90.1 | 93.3 | 85.2 |
+| **an apostrophe, or a short stroke** (as shipped) | 67.3 | 24.3 | 63.8 | 90.1 | 93.3 | 84.9 |
+
+The apostrophe alone leaves "id" read as "is" and the fragments; two keys or fewer loses the three-letter words a short stroke
+gains ("the" over "th"); a margin keeps half the fragments lost. The rule is the same with and without the download (with
+it, a short stroke kept as it was is +1.8 on the pairs' short words and +2.2 on German's, and costs 0.3 on the pairs and 0.5 on
+Portuguese).
+
+**The new English model.** "Better suggestions" now has the models of `prediction-packs-2` (English, German, French and
+Portuguese counted from Common Voice and Tatoeba; branch `next-word-2`). The word choice's numbers are shared by both priors,
+so its weight on the prior's bonus was checked with them: on the training strokes with the download (FUTO validation, the
+six languages' tuning sentences) the best is about −0.4 against the −0.25 fitted with `prediction-packs-1` for both priors
+together; without the download any value from −0.5 to 0 reads the same within 0.1 point. It was refitted alone to −0.40, the
+others kept; on held-out data that is −0.1 to +0.4 point with the download. The table above is with `prediction-packs-2` (`KAON_SWIPE_FAIL_PREDPACKS`
+points the lab at a folder of another release's models); with `prediction-packs-1` the same code reads, 0.1.37 with the download → with
+the word choice too: FUTO test 90.9 → 91.0 %, its held-out sentences 90.6 → 90.5, English 92.1 → 92.5, German 87.3 → 88.0,
+French 80.1 → 80.9, Portuguese 89.2 → 89.7, the hand-written sentences 93.1 → 93.7, the pairs 72.4 → 73.2.
 
 **Tried and left out:**
 
@@ -1001,19 +1040,17 @@ On people's strokes it fixes more than twice what it breaks (FUTO test 148 / 62)
 * *Other scales*: steps at 0.1, 0.2 and 0.4 instead of two, the same to 0.1 point on every held-out set; an even fall to 0.3
   and 1.0, 0.02 point below 0.5 and 1.0 over all the held-out sets; more of the fit's weight on the strokes through the keys
   (12 % instead of 8 %), up to 0.4 point less on the languages' strokes.
-* *A small network* instead of a weighted sum: not tried. A sum of 21 numbers is easy to read, check and switch off, and it
+* *A small network* instead of a weighted sum: not tried. A sum of 16 numbers is easy to read, check and switch off, and it
   needs no data file.
 
 **Off is 0.1.37** (`SwipeEngine.rerank`; `SwipeWordChoiceTest` checks every combination of the other swipe switches on the
 golden strokes; the golden files themselves are unchanged and run with it off). The model-free fallback and the matching of
 0.1.22 never use it.
 
-**Limits.** A modest gain: about half a point on people's English strokes, 0.3 to 3.0 points (a median of 1.0) on the
-languages' human-like strokes; the human-like strokes are synthetic. "I'd" loses on the pairs sentences without the download
-(the 280 one- and two-letter words there 24 → 16 %, mostly "I'd" read as "is"; with the download they gain, 41 → 43 %), and the
-English word list's fragments ("ha", "pa", "wa", "th") are now read as the words they start ("has", "pass", "was", "the");
-people's short words gain (FUTO test 89.3 → 89.7 %). The Indic InScript layouts, where a swipe is read 1 to 23 % of the time,
-do not change by more than a word or two in a hundred.
+**Limits.** A modest gain: about half a point on people's English strokes, 0.1 to 2.0 points (a median of 0.8) on the
+languages' human-like strokes; the human-like strokes are synthetic. Short strokes and words with an apostrophe are left as
+0.1.37 reads them, so what it gains there is the prior's and the shape check's alone. The Indic InScript layouts, where a
+swipe is read 1 to 23 % of the time, do not change by more than a word or two in a hundred.
 
 ## Where your finger goes (after 0.1.37)
 

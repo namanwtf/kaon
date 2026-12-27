@@ -580,11 +580,14 @@ class SwipeFailureLab {
 
     private val models = HashMap<String, io.github.namanwtf.kaon.prediction.KdlmModel?>()
 
+    /** Where the next-word models are: KAON_SWIPE_FAIL_PREDPACKS (a folder of `<lang>.kdlm.gz`, as a newer release's), else tools/dicts/predpacks. */
+    private val modelDirs = listOfNotNull(System.getenv("KAON_SWIPE_FAIL_PREDPACKS"), "../tools/dicts/predpacks", "tools/dicts/predpacks")
+
     /** Any model, for form 3 (which reads none) where the language has no model. */
-    private val EMPTY_MODEL by lazy { models.values.firstOrNull { it != null } ?: io.github.namanwtf.kaon.prediction.KdlmModel.read(GZIPInputStream(File(listOf("../tools/dicts/predpacks", "tools/dicts/predpacks").map(::File).first { it.isDirectory }, "pt.kdlm.gz").inputStream()).use { it.readBytes() }) }
+    private val EMPTY_MODEL by lazy { models.values.firstOrNull { it != null } ?: io.github.namanwtf.kaon.prediction.KdlmModel.read(GZIPInputStream(File(modelDirs.map(::File).first { it.isDirectory }, "pt.kdlm.gz").inputStream()).use { it.readBytes() }) }
 
     fun modelOf(lang: Lang): io.github.namanwtf.kaon.prediction.KdlmModel? = models.getOrPut(lang.id) {
-        val gz = listOf("../tools/dicts/predpacks", "tools/dicts/predpacks").map { File(it, "${lang.id}.kdlm.gz") }.firstOrNull { it.isFile }
+        val gz = modelDirs.map { File(it, "${lang.id}.kdlm.gz") }.firstOrNull { it.isFile }
         gz?.let { f -> io.github.namanwtf.kaon.prediction.KdlmModel.read(GZIPInputStream(f.inputStream()).use { it.readBytes() }) }
     }
 
