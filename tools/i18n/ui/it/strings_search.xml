@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Cerca</string>
+    <string name="ui_search_entry">Cerca nelle impostazioni</string>
+    <string name="ui_search_hint">Scrivi una parola, ad esempio vibrazione</string>
+    <string name="ui_search_clear">Cancella la ricerca</string>
+    <string name="ui_search_intro">Trova un\'impostazione per nome, per ciò che fa o per una parola che ti viene in mente. Funziona senza internet e guarda solo le impostazioni di Kaon.</string>
+    <string name="ui_search_try">Prova a cercare</string>
+    <string name="ui_search_try_1">vibrazione</string>
+    <string name="ui_search_try_2">scuro</string>
+    <string name="ui_search_try_3">privacy</string>
+    <string name="ui_search_try_4">lingua</string>
+    <string name="ui_search_none">Nessun risultato per “%1$s”.</string>
+    <string name="ui_search_none_hint">Prova una parola più breve o più semplice, oppure sfoglia l\'elenco nella schermata iniziale.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d risultato</item>
+        <item quantity="many">%d di risultati</item>
+        <item quantity="other">%d risultati</item>
+    </plurals>
+    <string name="ui_search_count_of">Mostrati %1$d di %2$d risultati</string>
+    <string name="ui_search_show_all">Mostra tutti i %1$d risultati</string>
+    <string name="ui_search_turn_on_to_see">Attivalo per vedere %1$s</string>
+    <string name="ui_search_open_in">Mostra in %1$s</string>
+    <string name="ui_search_screen">Schermata</string>
+    <string name="ui_search_showing">Viene mostrato %1$s</string>
+    <string name="ui_search_languages_in_use">Lingue in uso</string>
+    <string name="ui_search_theme_summary">Segui il sistema, oppure sempre chiaro o scuro.</string>
+    <string name="ui_group_expanded">Espanso</string>
+    <string name="ui_group_collapsed">Compresso</string>
+    <string name="ui_group_open">espandi</string>
+    <string name="ui_group_close">comprimi</string>
+    <string name="ui_typing_fine_tuning">Regolazioni fini</string>
+    <string name="ui_typing_fine_tuning_summary">Quanto tenere premuto un tasto prima che compaiano i caratteri extra</string>
+    <string name="ui_g_advanced">Scorrimenti per eliminare e annullare</string>
+    <string name="ui_g_advanced_summary">Scorri a sinistra per eliminare parole, a destra per riportarle. %1$d di %2$d attivi.</string>
+</resources>

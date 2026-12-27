@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">editor di layout, modifica layout, layout personalizzato, il mio layout, layout proprio, personalizza i tasti, cambia i tasti, rimappa i tasti, mappatura dei tasti, caratteri della pressione prolungata, accenti, fila dei numeri, layout della tastiera, crea layout, fai un layout, copia layout, importa layout, carica layout, file di layout, layout condiviso, esporta layout, condividi layout</string>
+</resources>

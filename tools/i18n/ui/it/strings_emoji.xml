@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Emoji</string>
+    <string name="emoji_cat_recents">Recenti</string>
+    <string name="emoji_cat_smileys">Faccine</string>
+    <string name="emoji_cat_people">Persone</string>
+    <string name="emoji_cat_animals">Animali</string>
+    <string name="emoji_cat_food">Cibo</string>
+    <string name="emoji_cat_activities">Attività</string>
+    <string name="emoji_cat_travel">Viaggi</string>
+    <string name="emoji_cat_objects">Oggetti</string>
+    <string name="emoji_cat_symbols">Simboli</string>
+    <string name="emoji_cat_flags">Bandiere</string>
+    <string name="emoji_tone_0">Carnagione chiara</string>
+    <string name="emoji_tone_1">Carnagione medio-chiara</string>
+    <string name="emoji_tone_2">Carnagione media</string>
+    <string name="emoji_tone_3">Carnagione medio-scura</string>
+    <string name="emoji_tone_4">Carnagione scura</string>
+    <string name="emoji_tone_default">Carnagione predefinita</string>
+    <string name="emoji_tone_action">Carnagione: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">Torna alle lettere</string>
+    <string name="emoji_search_button">Cerca emoji</string>
+    <string name="emoji_delete">Elimina</string>
+    <string name="emoji_remove_recent">Rimuovi dalle recenti</string>
+    <string name="emoji_removed_recent">Rimossa dalle recenti</string>
+    <string name="emoji_loading">Caricamento delle emoji…</string>
+    <string name="emoji_load_failed">Impossibile caricare le emoji</string>
+    <string name="emoji_empty_search">Nessuna emoji trovata</string>
+    <string name="emoji_search_hint">Scrivi per cercare</string>
+    <string name="emoji_search_back">Chiudi la ricerca</string>
+    <string name="toolbar_open">Mostra la barra degli strumenti</string>
+    <string name="toolbar_close">Nascondi la barra degli strumenti</string>
+    <string name="toolbar_emoji">Emoji</string>
+    <string name="toolbar_settings">Impostazioni</string>
+    <string name="undo_chip">Annulla</string>
+    <string name="undo_chip_word">Annulla: ripristina la parola eliminata</string>
+    <string name="undo_chip_correction">Annulla: torna a ciò che hai scritto</string>
+    <string name="ui_toolbar_section">Barra degli strumenti ed emoji</string>
+    <string name="ui_toolbar_button">Mostra il pulsante della barra degli strumenti</string>
+    <string name="ui_toolbar_button_summary">Mostra una fila di pulsanti nella barra dei suggerimenti: tasti di modifica, annulla e ripeti, emoji e impostazioni, o i pulsanti che scegli qui sotto. Riempie la barra dei suggerimenti vuota; mentre ci sono suggerimenti si apre con un piccolo pulsante. Con questa opzione disattivata il pannello emoji non può essere aperto dalla tastiera, ma i suggerimenti di emoji funzionano comunque.</string>
+    <string name="ui_suggest_emoji">Suggerimenti di emoji</string>
+    <string name="ui_suggest_emoji_summary">Mostra un piccolo pulsante emoji nella barra dei suggerimenti quando ciò che scrivi ha un\'emoji, come pizza, ti amo o buon compleanno. Non suggerisce mai nulla nei campi password, email, indirizzi web e privati, e cerca le parole solo su questo telefono.</string>
+    <string name="ui_fewer_emoji">Meno suggerimenti di emoji</string>
+    <string name="ui_fewer_emoji_summary">Come il primo Kaon: suggerisce solo per una singola parola, mai per due parole insieme, e sempre meno spesso ogni volta che ne salti uno. Disattivato: include anche frasi come buona notte, e un tema come la pioggia o il caffè mantiene la sua emoji per le cinque parole successive della frase.</string>
+    <string name="emoji_suggestion_description">Inserisci emoji: %1$s</string>
+    <string name="ui_emoji_clear">Cancella le emoji recenti</string>
+    <string name="ui_emoji_clear_summary">Dimentica le emoji usate di recente e le carnagioni scelte. Sono solo su questo telefono.</string>
+    <string name="ui_emoji_clear_confirm_title">Cancellare le emoji recenti?</string>
+    <string name="ui_emoji_clear_confirm_body">Dimentica in un colpo solo le emoji usate di recente e le carnagioni scelte. Non si può annullare.</string>
+    <string name="ui_emoji_clear_confirm_yes">Cancella</string>
+    <string name="ui_emoji_cleared">Fatto. Emoji recenti e carnagioni dimenticate.</string>
+</resources>

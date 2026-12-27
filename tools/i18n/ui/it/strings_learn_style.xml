@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Apprendimento</string>
+    <string name="ui_learn_touch">Impara come scrivo</string>
+    <string name="ui_learn_touch_summary">Impara dove il tuo dito si posa su ogni tasto delle lettere e sposta un po\' i bordi tra le lettere di conseguenza. Impara separatamente per ogni dimensione dello schermo. Solo dalle parole che scrivi e mantieni, mai nei campi password o in incognito, e solo su questo telefono. Disattivato: i tasti restano come prima.</string>
+    <string name="ui_learn_names">Impara nomi e luoghi</string>
+    <string name="ui_learn_names_summary">Suggerisce un nome che hai scritto dopo parole come ciao o con, ti permette di scrivere scorrendo le parole che Kaon ha imparato e lascia minuscola una parola che era maiuscola solo perché iniziava la frase. Disattivato: come prima.</string>
+    <string name="ui_learn_corrections">Impara dalle mie correzioni</string>
+    <string name="ui_learn_corrections_summary">Quando correggi tu lo stesso errore due volte, Kaon lo corregge per te da allora in poi; una correzione che annulli due volte viene dimenticata. Mai nomi, indirizzi email, numeri di telefono o indirizzi, mai nei campi password o in incognito, e solo su questo telefono. Disattivato: come prima.</string>
+    <string name="ui_chat_shorthand">Lascia le abbreviazioni da chat come sono</string>
+    <string name="ui_chat_shorthand_summary">Parole come gng, rn e idk restano come le hai scritte, con la forma completa proposta nella barra. Disattivato: come prima.</string>
+    <string name="ui_learn_touch_reset">Ripristina il mio stile di scrittura</string>
+    <string name="ui_learn_touch_reset_hint">Dimentica dove tocchi i tasti, per ogni dimensione dello schermo. Conserva solo i punti in cui tocchi, mai ciò che scrivi.</string>
+    <string name="ui_learn_touch_reset_empty">Non ha ancora imparato nulla. Conserva solo i punti in cui tocchi, mai ciò che scrivi.</string>
+    <string name="ui_learn_touch_reset_summary">Tocchi appresi: %1$d, dimensioni dello schermo: %2$d. Conserva solo i punti in cui tocchi, mai ciò che scrivi.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Ripristinare il tuo stile di scrittura?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon dimentica dove il tuo dito si posa sui tasti, per ogni dimensione dello schermo, e torna ai bordi standard dei tasti. Non si può annullare.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Ripristina</string>
+    <string name="ui_learn_touch_reset_done">Fatto. I tasti usano di nuovo i bordi standard.</string>
+</resources>

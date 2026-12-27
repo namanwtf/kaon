@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Statistiche di scrittura</string>
+    <string name="ui_nav_stats_summary">Parole, scorrimenti e tocchi risparmiati, solo su questo telefono</string>
+    <string name="ui_stats_title">Statistiche di scrittura</string>
+    <string name="ui_stats_empty">I numeri crescono mentre scrivi.</string>
+    <string name="ui_stats_off">Il conteggio è disattivato. Nulla viene contato finché non lo riattivi. I numeri qui sotto sono di prima.</string>
+    <string name="ui_stats_off_empty">Il conteggio è disattivato. Nulla viene contato.</string>
+    <string name="ui_stats_learned">Parole apprese</string>
+    <string name="ui_stats_learned_note">Cresce mentre scrivi. Resta su questo telefono.</string>
+    <string name="ui_stats_words">Parole scritte</string>
+    <string name="ui_stats_share">Quota di parole scritte scorrendo</string>
+    <string name="ui_stats_swiped">Parole scritte scorrendo</string>
+    <string name="ui_stats_picked">Dai suggerimenti</string>
+    <string name="ui_stats_flicked">Con un colpetto in su</string>
+    <string name="ui_stats_saved">Tocchi risparmiati (stima)</string>
+    <string name="ui_stats_corrected">Correzioni automatiche</string>
+    <string name="ui_stats_undone">Correzioni annullate</string>
+    <string name="ui_stats_emoji">Emoji scelte</string>
+    <string name="ui_stats_unknown">Non disponibile</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">I tocchi risparmiati sono una stima. Per una parola scritta scorrendo, suggerita o con un colpetto conta le lettere che non hai toccato, meno uno per il tocco che hai fatto al loro posto.</string>
+    <string name="ui_stats_section_counting">Conteggio</string>
+    <string name="ui_stats_switch">Conta la mia scrittura</string>
+    <string name="ui_stats_switch_summary">Conserva alcuni totali su come scrivi. Nulla viene contato nei campi password o nella scrittura privata.</string>
+    <string name="ui_stats_reset">Azzera le statistiche</string>
+    <string name="ui_stats_reset_summary">Riporta a zero i conteggi qui sopra. Le parole apprese restano.</string>
+    <string name="ui_stats_reset_confirm_title">Azzerare le statistiche di scrittura?</string>
+    <string name="ui_stats_reset_confirm_body">I conteggi di questa pagina tornano a zero. Le parole apprese e le impostazioni non vengono toccate.</string>
+    <string name="ui_stats_reset_confirm_yes">Azzera</string>
+    <string name="ui_stats_kept_title">Cosa viene conservato</string>
+    <string name="ui_stats_kept_body">Solo i totali mostrati qui, come semplici numeri, nello spazio privato di Kaon su questo telefono. Kaon non conserva mai le parole, le app, il tipo di campo né un registro di quando hai scritto. Nulla viene contato nei campi password, nei campi email e indirizzi web, nei campi che chiedono di non avere suggerimenti o mentre la scrittura privata è attiva. Nulla viene condiviso e non c\'è modo di inviare o esportare questi numeri.</string>
+    <string name="ui_priv_point_stats">Le statistiche di scrittura sono alcuni totali su questo telefono, mai le tue parole. Puoi disattivarle o azzerarle in Statistiche di scrittura.</string>
+</resources>

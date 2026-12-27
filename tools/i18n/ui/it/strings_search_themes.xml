@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">temi, tema, skin, galleria, aspetti, stili, colori, sfondi</string>
+    <string name="ui_kw_gallery">temi, galleria dei temi, colori, aspetto, skin, stile, sfondo, sfumatura, sfondo dello schermo, immagine, nero, alto contrasto, accessibilità, natura, kaon violet</string>
+    <string name="ui_kw_key_borders">bordi dei tasti, contorno, bordo, margini, linee dei tasti, tasti separati</string>
+    <string name="ui_kw_key_corners">angoli, arrotondati, tasti tondi, tasti quadrati, forma dei tasti, raggio</string>
+    <string name="ui_kw_key_gap">spaziatura, spazio, spazio tra i tasti, margine, distanza tra i tasti, compatto, largo</string>
+    <string name="ui_kw_photo_choose">foto, immagine, figura, foto propria, sfondo personalizzato, immagine della galleria, sfondo dello schermo</string>
+    <string name="ui_kw_photo_dim">attenua, scurisci, buio, luminosità, luminosità della foto</string>
+    <string name="ui_kw_photo_blur">sfoca, ammorbidisci, morbido, nitidezza, sfocatura della foto, blur</string>
+</resources>
