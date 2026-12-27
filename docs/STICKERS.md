@@ -116,8 +116,8 @@ Nothing runs while the panel is closed: no thread, no file read, no timer.
 
 ## Measured
 
-* The APK: the stickers' code and resources add MEASURED bytes to the arm64 release APK (CI's size job on the branch); the
-  pack is never in it. Most of it is code: the panel's tab, the sender and provider, the pack's unpacking, the photo import
+* The APK: the stickers' code and resources add 25,357 bytes to the arm64 release APK (CI's size job: 41,549,459 bytes
+  unsigned, against 41,524,102 for 0.1.37); the pack is never in it. Most of it is code: the panel's tab, the sender and provider, the pack's unpacking, the photo import
   and Settings, Stickers. To keep it small, Settings, Stickers and Writing help now share one card for a download's state and
   one confirmation (`ui/screens/PackCards.kt`), and only the texts that must be string resources are (the settings search,
   the switch, the page of background facts): a `<string>` costs the APK about 350 bytes besides its text, because the table
