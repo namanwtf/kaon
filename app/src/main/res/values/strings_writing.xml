@@ -36,7 +36,7 @@
     <string name="ui_writing_unsupported">Writing help needs Android 9 or later on a 64-bit phone (x86-64, or ARM from about 2018 on, with the ARMv8.2 dot product instructions). Nothing changes on this phone.</string>
     <string name="ui_writing_section_keyboard">On the keyboard</string>
     <string name="ui_writing_button">Writing help button</string>
-    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is downloaded. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.36.</string>
+    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is downloaded. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the earlier toolbar.</string>
     <string name="ui_writing_section_download">The model</string>
     <string name="ui_writing_download_summary">Download or delete writing help\'s model and engine. Downloaded only on your tap, each file checked against the SHA-256 in the app.</string>
     <string name="ui_writing_missing">Writing help: %1$s to download, %2$s on the phone</string>

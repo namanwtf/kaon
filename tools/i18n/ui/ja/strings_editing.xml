@@ -40,7 +40,7 @@
     <string name="float_resized">キーボードの幅 %1$d dp、キーは %2$d パーセント</string>
     <string name="float_cannot_resize">キーボードはその方向にはこれ以上変えられません</string>
     <string name="ui_toolbar_classic">従来のツールバー</string>
-    <string name="ui_toolbar_classic_summary">Kaon 0.1.13 と同じく絵文字と設定だけです。オフにすると、下で選んだボタンがツールバーに並びます。</string>
+    <string name="ui_toolbar_classic_summary">以前と同じく絵文字と設定だけです。オフにすると、下で選んだボタンがツールバーに並びます。</string>
     <string name="ui_toolbar_items">ツールバーのボタン</string>
     <string name="ui_toolbar_items_none">ボタンなし</string>
     <string name="ui_toolbar_items_dialog">ボタンとその順番を選びます。[編集] は編集キー (矢印、選択、コピー、切り取り、貼り付け、元に戻す、やり直す) を開きます。</string>
@@ -58,5 +58,5 @@
     <string name="ui_toolbar_item_emoji">絵文字</string>
     <string name="ui_toolbar_item_settings">設定</string>
     <string name="ui_g_trackpad_select">トラックパッドでテキストを選択</string>
-    <string name="ui_g_trackpad_select_summary">スペースバーでスライドしている間に、2 本目の指をキーのどこかに置くと、カーソルを動かす代わりにテキストを選択します。スライドを始めるときに Shift を押していても同じです。オフにすると Kaon 0.1.13 と同じく 2 本目の指はそのキーを入力します。スペースバーのトラックパッドのスイッチが必要です。</string>
+    <string name="ui_g_trackpad_select_summary">スペースバーでスライドしている間に、2 本目の指をキーのどこかに置くと、カーソルを動かす代わりにテキストを選択します。スライドを始めるときに Shift を押していても同じです。オフにすると 以前と同じく 2 本目の指はそのキーを入力します。スペースバーのトラックパッドのスイッチが必要です。</string>
 </resources>

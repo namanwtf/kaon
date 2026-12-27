@@ -2,15 +2,15 @@
 <!-- es translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
 <resources>
     <string name="ui_ap_label_size">Tamaño de las letras</string>
-    <string name="ui_ap_label_size_summary">Lo grandes que son las letras de las teclas. Las pistas pequeñas, los símbolos y los emoji crecen y se encogen con ellas; las teclas mantienen su tamaño. 100% es el tamaño de 0.1.13.</string>
+    <string name="ui_ap_label_size_summary">Lo grandes que son las letras de las teclas. Las pistas pequeñas, los símbolos y los emoji crecen y se encogen con ellas; las teclas mantienen su tamaño. 100% es el tamaño habitual.</string>
     <string name="ui_ap_light">Teclado más ligero</string>
-    <string name="ui_ap_light_summary">Para ahorrar batería: sin sonido de teclas, sin vibración al pulsar, sin burbujas de teclas y sin animaciones. Mientras el Ahorro de batería está activado es lo predeterminado; Desactivado mantiene todos los efectos, como en 0.1.13.</string>
+    <string name="ui_ap_light_summary">Para ahorrar batería: sin sonido de teclas, sin vibración al pulsar, sin burbujas de teclas y sin animaciones. Mientras el Ahorro de batería está activado es lo predeterminado; Desactivado mantiene todos los efectos, como antes.</string>
     <string name="ui_light_off">Desactivado</string>
     <string name="ui_light_battery_saver">Mientras el Ahorro de batería está activado</string>
     <string name="ui_light_always">Siempre</string>
     <string name="ui_light_now_on">El Ahorro de batería está activado, así que el teclado es más ligero.</string>
     <string name="ui_emoji_local_search">Nombres de emoji en tu idioma</string>
-    <string name="ui_emoji_local_search_summary">Busca los emoji y ve sus nombres en el idioma del teclado, como hindi, alemán o hinglish; los nombres en inglés también los encuentran. Desactivado busca solo en inglés, como en 0.1.13.</string>
+    <string name="ui_emoji_local_search_summary">Busca los emoji y ve sus nombres en el idioma del teclado, como hindi, alemán o hinglish; los nombres en inglés también los encuentran. Desactivado busca solo en inglés, como antes.</string>
     <string name="ui_kaomoji_tab">Pestaña de kaomoji</string>
     <string name="ui_kaomoji_tab_summary">Una última pestaña en el panel de emoji con caras hechas de letras, como (^‿^) y ¯\\_(ツ)_/¯, agrupadas por sentimiento.</string>
     <string name="ui_lang_per_app">Recordar el idioma de cada app</string>

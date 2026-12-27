@@ -44,7 +44,7 @@
     <string name="ui_suggest_emoji">Sugerir emoji</string>
     <string name="ui_suggest_emoji_summary">Muestra un pequeño botón de emoji en la fila de sugerencias cuando lo que escribes lo pide, como pizza, amor o feliz cumpleaños. No se sugiere nada en campos de contraseña, correo, dirección web o privados, y las palabras se buscan solo en este teléfono.</string>
     <string name="ui_fewer_emoji">Menos sugerencias de emoji</string>
-    <string name="ui_fewer_emoji_summary">Solo para palabras sueltas, nunca para dos palabras seguidas, y cada vez menos a menudo cuando pasas de una, como en Kaon 0.1.6. Desactivado, también cuentan frases como buenas noches, y un tema como lluvia o café mantiene su emoji hasta cinco palabras más de su frase.</string>
+    <string name="ui_fewer_emoji_summary">Solo para palabras sueltas, nunca para dos palabras seguidas, y cada vez menos a menudo cuando pasas de una, como antes. Desactivado, también cuentan frases como buenas noches, y un tema como lluvia o café mantiene su emoji hasta cinco palabras más de su frase.</string>
     <string name="emoji_suggestion_description">Insertar emoji: %1$s</string>
     <string name="ui_emoji_clear">Borrar los emoji recientes</string>
     <string name="ui_emoji_clear_summary">Olvida los emoji que usaste últimamente y los tonos de piel que elegiste. Se guardan solo en este teléfono.</string>

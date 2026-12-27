@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">La ayuda para escribir necesita Android 9 o posterior en un teléfono de 64 bits (x86-64, o ARM de 2018 en adelante, con las instrucciones de producto escalar de ARMv8.2). En este teléfono no cambia nada.</string>
     <string name="ui_writing_section_keyboard">En el teclado</string>
     <string name="ui_writing_button">Botón de ayuda para escribir</string>
-    <string name="ui_writing_button_summary">Muestra Ayuda para escribir en la barra de herramientas (Escritura, Mostrar el botón de la barra de herramientas) en los campos de texto una vez descargada. Nunca en campos de contraseña, correo, dirección web o incógnito, ni en campos que piden no tener sugerencias. Desactivado: la barra de herramientas de 0.1.36.</string>
+    <string name="ui_writing_button_summary">Muestra Ayuda para escribir en la barra de herramientas (Escritura, Mostrar el botón de la barra de herramientas) en los campos de texto una vez descargada. Nunca en campos de contraseña, correo, dirección web o incógnito, ni en campos que piden no tener sugerencias. Desactivado: la barra de herramientas anterior.</string>
     <string name="ui_writing_section_download">El modelo</string>
     <string name="ui_writing_download_summary">Descarga o elimina el modelo y el motor de la ayuda para escribir. Solo se descargan cuando tocas, y cada archivo se comprueba con el SHA-256 de la app.</string>
     <string name="ui_writing_missing">Ayuda para escribir: %1$s para descargar, %2$s en el teléfono</string>

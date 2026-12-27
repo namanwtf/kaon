@@ -43,7 +43,7 @@
     <string name="float_cannot_resize">The keyboard can\'t change further that way</string>
     <!-- Settings, Typing: the toolbar -->
     <string name="ui_toolbar_classic">Classic toolbar</string>
-    <string name="ui_toolbar_classic_summary">Only Emoji and Settings, as in Kaon 0.1.13. Off, the toolbar has the buttons you choose below.</string>
+    <string name="ui_toolbar_classic_summary">Only Emoji and Settings, the earlier toolbar. Off, the toolbar has the buttons you choose below.</string>
     <string name="ui_toolbar_items">Toolbar buttons</string>
     <string name="ui_toolbar_items_none">No buttons</string>
     <string name="ui_toolbar_items_dialog">Choose the buttons and their order. Edit opens the editing keys: arrows, select, copy, cut, paste, undo and redo.</string>
@@ -62,5 +62,5 @@
     <string name="ui_toolbar_item_settings">Settings</string>
     <!-- Settings, Gestures: selecting with the trackpad -->
     <string name="ui_g_trackpad_select">Select text with the trackpad</string>
-    <string name="ui_g_trackpad_select_summary">While you slide on the space bar, put a second finger down anywhere on the keys and the slide selects text instead of moving the cursor. Holding shift as you start the slide does the same. Off, a second finger types its key, as in Kaon 0.1.13. Needs the space-bar trackpad switch.</string>
+    <string name="ui_g_trackpad_select_summary">While you slide on the space bar, put a second finger down anywhere on the keys and the slide selects text instead of moving the cursor. Holding shift as you start the slide does the same. Off, a second finger types its key, as before. Needs the space-bar trackpad switch.</string>
 </resources>

@@ -3,13 +3,13 @@
 <resources>
     <string name="ui_learning_section">Aprendizaje</string>
     <string name="ui_learn_touch">Aprender cómo escribes</string>
-    <string name="ui_learn_touch_summary">Aprende dónde caen tus dedos en cada tecla de letra y mueve un poco los bordes entre letras para ajustarse, por separado para cada tamaño de pantalla. Solo a partir de palabras que escribiste y conservaste, nunca en campos de contraseña o incógnito, y solo en este teléfono. Desactivado, las teclas son como en Kaon 0.1.8.</string>
+    <string name="ui_learn_touch_summary">Aprende dónde caen tus dedos en cada tecla de letra y mueve un poco los bordes entre letras para ajustarse, por separado para cada tamaño de pantalla. Solo a partir de palabras que escribiste y conservaste, nunca en campos de contraseña o incógnito, y solo en este teléfono. Desactivado, las teclas son como antes.</string>
     <string name="ui_learn_names">Aprender nombres y lugares</string>
-    <string name="ui_learn_names_summary">Ofrece los nombres que escribes después de palabras como hola y con, te permite deslizar las palabras que Kaon ha aprendido, y deja una palabra en minúsculas cuando solo el inicio de una frase le dio mayúscula. Desactivado, como en Kaon 0.1.8.</string>
+    <string name="ui_learn_names_summary">Ofrece los nombres que escribes después de palabras como hola y con, te permite deslizar las palabras que Kaon ha aprendido, y deja una palabra en minúsculas cuando solo el inicio de una frase le dio mayúscula. Desactivado, como antes.</string>
     <string name="ui_learn_corrections">Aprender de tus correcciones</string>
-    <string name="ui_learn_corrections_summary">Cuando corriges a mano la misma errata dos veces, Kaon la corrige por ti a partir de entonces, y una corrección que deshaces dos veces se olvida. Nunca nombres, direcciones de correo, números de teléfono ni direcciones, nunca en campos de contraseña o incógnito, y solo en este teléfono. Desactivado, como en Kaon 0.1.10.</string>
+    <string name="ui_learn_corrections_summary">Cuando corriges a mano la misma errata dos veces, Kaon la corrige por ti a partir de entonces, y una corrección que deshaces dos veces se olvida. Nunca nombres, direcciones de correo, números de teléfono ni direcciones, nunca en campos de contraseña o incógnito, y solo en este teléfono. Desactivado, como antes.</string>
     <string name="ui_chat_shorthand">Dejar las abreviaturas de chat como las escribes</string>
-    <string name="ui_chat_shorthand_summary">Palabras como gng, rn e idk se quedan como las escribes, y la forma completa se ofrece en la barra. Desactivado, como en Kaon 0.1.10.</string>
+    <string name="ui_chat_shorthand_summary">Palabras como gng, rn e idk se quedan como las escribes, y la forma completa se ofrece en la barra. Desactivado, como antes.</string>
     <string name="ui_learn_touch_reset">Restablecer cómo escribes</string>
     <string name="ui_learn_touch_reset_hint">Olvida dónde caen tus toques en las teclas, para todos los tamaños de pantalla. Solo se guarda dónde caen los toques, nunca lo que escribes.</string>
     <string name="ui_learn_touch_reset_empty">Nada aprendido todavía. Solo se guarda dónde caen los toques, nunca lo que escribes.</string>

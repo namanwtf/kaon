@@ -26,7 +26,7 @@
     <string name="ui_translate_section_languages">Idiomas, con inglés en ambos sentidos</string>
     <string name="ui_translate_section_keyboard">En el teclado</string>
     <string name="ui_translate_button">Botón Traducir</string>
-    <string name="ui_translate_button_summary">Muestra Traducir en la barra de herramientas del teclado (Escritura, Mostrar el botón de la barra de herramientas) en los campos de texto cuando hay un idioma en este teléfono. Nunca en campos de contraseña, correo, dirección web o incógnito, ni en campos que piden no tener sugerencias. Desactivado: la barra de herramientas de 0.1.30.</string>
+    <string name="ui_translate_button_summary">Muestra Traducir en la barra de herramientas del teclado (Escritura, Mostrar el botón de la barra de herramientas) en los campos de texto cuando hay un idioma en este teléfono. Nunca en campos de contraseña, correo, dirección web o incógnito, ni en campos que piden no tener sugerencias. Desactivado: la barra de herramientas anterior.</string>
     <string name="ui_translate_language_missing">%1$s: %2$d MB para descargar, %3$d MB en el teléfono</string>
     <string name="ui_translate_download">Descargar</string>
     <string name="ui_translate_delete">Eliminar</string>

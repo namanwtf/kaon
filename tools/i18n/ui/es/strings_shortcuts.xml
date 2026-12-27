@@ -6,7 +6,7 @@
     <string name="ui_own_intro">Las palabras que añades nunca se corrigen y se ofrecen mientras escribes. Un atajo ofrece su texto en la barra cuando lo escribes.</string>
     <string name="ui_own_privacy">Se guardan cifradas en este teléfono y nunca se envían a ninguna parte. Exportar las palabras aprendidas las incluye. Borrar las palabras aprendidas las deja aquí.</string>
     <string name="ui_text_shortcuts">Ofrecer tus atajos</string>
-    <string name="ui_text_shortcuts_summary">Escribir un atajo ofrece su texto en el centro de la barra. Desactivado, los atajos no se ofrecen, como en Kaon 0.1.13.</string>
+    <string name="ui_text_shortcuts_summary">Escribir un atajo ofrece su texto en el centro de la barra. Desactivado, los atajos no se ofrecen, como antes.</string>
     <string name="ui_shortcuts_on_space">Expandir los atajos con espacio</string>
     <string name="ui_shortcuts_on_space_summary">El espacio pone el texto por ti. Un retroceso justo después recupera el atajo. Nunca en campos de contraseña, correo o dirección web.</string>
     <string name="ui_own_section_shortcuts">Atajos</string>

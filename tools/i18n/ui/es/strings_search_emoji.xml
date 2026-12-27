@@ -7,6 +7,6 @@
     <string name="ui_kw_emoji_clear">emoji recientes, historial de emoji, olvidar emoji, tono de piel, borrar, eliminar, privacidad</string>
     <string name="ui_kw_emoji_key">tecla de emoji, tecla de carita, fila inferior, botón de emoji, tecla junto a la coma</string>
     <string name="ui_kw_comma_settings">tecla de coma, pulsación larga, mantener la coma, atajo a ajustes, engranaje</string>
-    <string name="ui_kw_toolbar_classic">barra de herramientas, barra antigua, solo emoji y ajustes, clásica, sencilla, 0.1.13</string>
+    <string name="ui_kw_toolbar_classic">barra de herramientas, barra antigua, solo emoji y ajustes, clásica, sencilla, barra anterior</string>
     <string name="ui_kw_toolbar_items">barra de herramientas, botones, editar, teclas de edición, deshacer, rehacer, pegar, una mano, incógnito, orden, personalizar, acciones rápidas</string>
 </resources>

@@ -27,7 +27,7 @@
     <string name="pack_notice_words">%1$s needs a %2$s file for its suggestions</string>
     <string name="pack_notice_download">Import</string>
     <string name="ui_next_word_pack_languages">Next-word suggestions in imported languages</string>
-    <string name="ui_next_word_pack_languages_summary">Uses the next-word tables of the language packs (Bengali, Vietnamese, Welsh and the other languages you import) to suggest the next word and rank suggestions. When off, those languages suggest as in 0.1.33, without them.</string>
+    <string name="ui_next_word_pack_languages_summary">Uses the next-word tables of the language packs (Bengali, Vietnamese, Welsh and the other languages you import) to suggest the next word and rank suggestions. When off, those languages suggest as before, without them.</string>
 
     <!-- what was imported (Settings, Updates) -->
     <string name="ui_downloads_title">What\'s imported</string>
@@ -101,7 +101,7 @@
     <string name="writing_panel_missing">Writing help is no longer on the phone. Import it again in Settings, Writing help.</string>
     <string name="ui_nav_writing_summary">Off until you import it</string>
     <string name="ui_writing_intro">Proofread what you wrote, or rewrite it clearer, friendlier, more formal or shorter, on this phone. Import it below and a Writing help button joins the toolbar. You see each suggestion before anything changes. Your text is never sent anywhere, kept or learned.</string>
-    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is imported. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.36.</string>
+    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is imported. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the earlier toolbar.</string>
     <string name="ui_writing_download_summary">Import or delete writing help\'s model and engine. Imported only from files you pick, each file checked against the SHA-256 in the app.</string>
     <string name="ui_writing_missing">Writing help: %1$s to import, %2$s on the phone</string>
     <string name="ui_writing_download">Import</string>
@@ -114,7 +114,7 @@
     <string name="ui_bg_c_writing_what">A service of Kaon\'s own, in a process of its own, that no other app can start (not exported). Only the keyboard starts it, and only when you tap one of the buttons of its writing help panel, which shows only once you imported writing help in Settings, Writing help. It rewrites the text it is handed on this phone with the imported model and hands back a suggestion; it keeps, learns, logs and sends nothing of it. A minute after the last suggestion, or when the keyboard closes, the keyboard lets it go, and it frees its memory and ends.</string>
 
     <!-- swipe typing -->
-    <string name="ui_swipe_model_context_summary">With the Better suggestions file of the language imported on this phone (Settings, Typing), a swiped word is also picked by the two words before it, so his head is no longer read as his had. Without that file nothing changes. Off, swiped words are picked as in Kaon 0.1.36.</string>
+    <string name="ui_swipe_model_context_summary">With the Better suggestions file of the language imported on this phone (Settings, Typing), a swiped word is also picked by the two words before it, so his head is no longer read as his had. Without that file nothing changes. Off, swiped words are picked as before.</string>
 
     <!-- privacy -->
     <string name="ui_bg_headline">This is the offline edition: Kaon has no internet permission and never connects to anything. It has no background jobs: it runs when you type and when you use its settings.</string>

@@ -26,7 +26,7 @@
     <string name="ui_translate_section_languages">言語 (英語との双方向)</string>
     <string name="ui_translate_section_keyboard">キーボード</string>
     <string name="ui_translate_button">翻訳ボタン</string>
-    <string name="ui_translate_button_summary">言語がこの端末にあると、テキスト欄でキーボードのツールバー ([入力] > [ツールバーボタンを表示]) に [翻訳] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 0.1.30 のツールバーです。</string>
+    <string name="ui_translate_button_summary">言語がこの端末にあると、テキスト欄でキーボードのツールバー ([入力] > [ツールバーボタンを表示]) に [翻訳] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 以前のツールバーです。</string>
     <string name="ui_translate_language_missing">%1$s: ダウンロード %2$d MB、端末で %3$d MB</string>
     <string name="ui_translate_download">ダウンロード</string>
     <string name="ui_translate_delete">削除</string>

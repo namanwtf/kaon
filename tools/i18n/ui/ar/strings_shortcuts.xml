@@ -6,7 +6,7 @@
     <string name="ui_own_intro">الكلمات التي تضيفها لا تُصحَّح أبدًا، وتُعرض أثناء الكتابة. يعرض الاختصار نصه في الشريط عندما تكتبه.</string>
     <string name="ui_own_privacy">تُحفظ مشفّرة على هذا الهاتف ولا تُرسَل إلى أي مكان أبدًا. يشملها تصدير الكلمات المُتعلَّمة. حذف الكلمات المُتعلَّمة يتركها هنا.</string>
     <string name="ui_text_shortcuts">عرض اختصاراتك</string>
-    <string name="ui_text_shortcuts_summary">كتابة اختصار تعرض نصه في وسط الشريط. عند الإيقاف، لا تُعرض الاختصارات، كما في Kaon 0.1.13.</string>
+    <string name="ui_text_shortcuts_summary">كتابة اختصار تعرض نصه في وسط الشريط. عند الإيقاف، لا تُعرض الاختصارات، كما من قبل.</string>
     <string name="ui_shortcuts_on_space">توسيع الاختصارات بالمسافة</string>
     <string name="ui_shortcuts_on_space_summary">تُدخل المسافة النص لك. والمسافة للخلف مباشرة بعدها تعيد الاختصار. أبدًا في حقول كلمات المرور أو البريد الإلكتروني أو عناوين الويب.</string>
     <string name="ui_own_section_shortcuts">الاختصارات</string>

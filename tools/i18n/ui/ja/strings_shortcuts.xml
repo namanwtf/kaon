@@ -6,7 +6,7 @@
     <string name="ui_own_intro">追加した単語が自動修正で消されることはなく、入力中に提案されます。ショートカットは、入力すると候補バーにそのテキストが表示されます。</string>
     <string name="ui_own_privacy">この端末に暗号化して保存され、どこにも送信されません。学習した単語のエクスポートに含まれます。学習した単語を削除してもここには残ります。</string>
     <string name="ui_text_shortcuts">ショートカットを提案</string>
-    <string name="ui_text_shortcuts_summary">ショートカットを入力すると、そのテキストが候補バーの中央に表示されます。オフにすると、Kaon 0.1.13 と同じくショートカットは提案されません。</string>
+    <string name="ui_text_shortcuts_summary">ショートカットを入力すると、そのテキストが候補バーの中央に表示されます。オフにすると以前と同じくショートカットは提案されません。</string>
     <string name="ui_shortcuts_on_space">スペースでショートカットを展開</string>
     <string name="ui_shortcuts_on_space_summary">スペースでテキストが入力されます。直後にバックスペースを押すとショートカットに戻ります。パスワード、メール、ウェブアドレスの欄では行いません。</string>
     <string name="ui_own_section_shortcuts">ショートカット</string>

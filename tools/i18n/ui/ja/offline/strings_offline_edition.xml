@@ -20,7 +20,7 @@
     <string name="pack_notice_words">%1$s の候補には %2$s のファイルが必要です</string>
     <string name="pack_notice_download">インポート</string>
     <string name="ui_next_word_pack_languages">インポートした言語で次の単語を提案</string>
-    <string name="ui_next_word_pack_languages_summary">言語パック (ベンガル語、ベトナム語、ウェールズ語など、インポートした言語) の次の単語の表を使って、次の単語を提案し、候補を並べます。オフにすると、それらの言語は 0.1.33 と同じく表なしで提案します。</string>
+    <string name="ui_next_word_pack_languages_summary">言語パック (ベンガル語、ベトナム語、ウェールズ語など、インポートした言語) の次の単語の表を使って、次の単語を提案し、候補を並べます。オフにすると、それらの言語は 以前と同じく表なしで提案します。</string>
     <string name="ui_downloads_title">インポートしたもの</string>
     <string name="ui_downloads_intro">選んだファイルから Kaon がインポートしたものすべてと、その容量と属する Kaon のリリースです。各ファイルはアプリ内の SHA-256 で確認されています。</string>
     <string name="ui_downloads_none">まだありません。このエディションは選んだファイルだけをインポートします。</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">文章ヘルプは端末からなくなっています。[設定] > [文章ヘルプ] でもう一度インポートしてください。</string>
     <string name="ui_nav_writing_summary">インポートするまでオフ</string>
     <string name="ui_writing_intro">書いた内容を校正したり、よりわかりやすく、親しみやすく、丁寧に、短く書き直したりします。この端末上で動作します。下でインポートすると、ツールバーに [文章ヘルプ] ボタンが加わります。何かが変わる前に必ず提案が表示されます。テキストがどこかに送信、保存、学習されることはありません。</string>
-    <string name="ui_writing_button_summary">インポートすると、テキスト欄でツールバー ([入力] > [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 0.1.36 のツールバーです。</string>
+    <string name="ui_writing_button_summary">インポートすると、テキスト欄でツールバー ([入力] > [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 以前のツールバーです。</string>
     <string name="ui_writing_download_summary">文章ヘルプのモデルとエンジンをインポートまたは削除します。選んだファイルからだけインポートし、各ファイルはアプリ内の SHA-256 で確認されます。</string>
     <string name="ui_writing_missing">文章ヘルプ: インポート %1$s、端末で %2$s</string>
     <string name="ui_writing_download">インポート</string>
@@ -93,7 +93,7 @@
     <string name="ui_writing_delete_body">%1$s を解放します。もう一度インポートするまで [文章ヘルプ] ボタンはなくなります。</string>
     <string name="ui_downloads_from_writing">github.com/namanwtf/kaon のリリース %1$s (IBM Granite 4.0 350M、llama.cpp)</string>
     <string name="ui_bg_c_writing_what">Kaon 独自のプロセスで動く Kaon 独自のサービスで、他のアプリは起動できません (エクスポートされていません)。起動するのはキーボードだけで、それも文章ヘルプのパネルのボタンをタップしたときだけです。パネルは [設定] > [文章ヘルプ] で文章ヘルプをインポートした後にのみ表示されます。渡されたテキストをインポートしたモデルでこの端末上で書き直して提案を返し、その内容を保存、学習、記録、送信することはありません。最後の提案から 1 分経つか、キーボードが閉じるとキーボードが解放し、メモリを解放して終了します。</string>
-    <string name="ui_swipe_model_context_summary">その言語の [より良い候補] のファイルがこの端末にインポートされている場合 ([設定] > [入力])、スワイプした単語は前の 2 つの単語でも選ばれ、his head が his had と読まれなくなります。ファイルがなければ何も変わりません。オフにすると Kaon 0.1.36 と同じように選びます。</string>
+    <string name="ui_swipe_model_context_summary">その言語の [より良い候補] のファイルがこの端末にインポートされている場合 ([設定] > [入力])、スワイプした単語は前の 2 つの単語でも選ばれ、his head が his had と読まれなくなります。ファイルがなければ何も変わりません。オフにすると 以前と同じように選びます。</string>
     <string name="ui_bg_headline">これはオフライン版です: Kaon にはインターネットの権限がなく、どこにも接続しません。バックグラウンドの処理はなく、入力しているときと設定を使っているときだけ動作します。</string>
     <string name="ui_bg_c_voice_setup_what">音声入力を設定する前にマイクキーをタップすると、キーボードが開く小さな画面です。マイクの許可を求め、音声モデルのインポートを提案します。開けるのは Kaon だけで、開いている間だけ動作します。</string>
     <string name="ui_bg_c_translate_what">Kaon 独自のプロセスで動く Kaon 独自のサービスで、他のアプリは起動できません (エクスポートされていません)。起動するのはキーボードだけで、それも翻訳バーの [翻訳] をタップしたときだけです。翻訳バーは [設定] > [翻訳] で言語をインポートした後にのみ表示されます。渡されたテキストをインポートしたモデルでこの端末上で翻訳して返し、その内容を保存、学習、記録、送信することはありません。最後の翻訳から 1 分経つとキーボードが解放し、メモリを解放して終了します。</string>

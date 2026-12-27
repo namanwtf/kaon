@@ -1,5 +1,5 @@
 # The files of Kaon's release ui-translations-1, as the app pins them: name, SHA-256, bytes. Written once by
 # tools/downloads/downloads.py write-manifest and never changed: a pin that changes needs a new release tag.
-ar.kui.gz	ed5245913b410bed10f603927d03ae4c9b430fca8bddc49a7a55c4a2c6a67ff1	47373
-es.kui.gz	87f4c9b8c109a1fb00929c6d36ab62c8ed783b5482019689239a5b23a5652831	43715
-ja.kui.gz	919abfa835db5ab6a454f0b74d0a679f601821c3b43d193f9982d95ff3071747	44893
+ar.kui.gz	a298591d0c8238011854d11ef043ab80680f07ea18176c84b88025954f69e1eb	47279
+es.kui.gz	af57f51f350860e6aace9d0883c526e0e3064c6646e5bd94d39c7d8701031721	43618
+ja.kui.gz	691b9a156e3d0bb9903d72f68db8c1ce6016f81c1bacb4c620adaff5496f675c	44782

@@ -33,6 +33,9 @@ Usage:
   tools/i18n/translations.py lint [LANG...]        the checks above (CI)
   tools/i18n/translations.py write [--release TAG] the packs and the catalog from the translations
   tools/i18n/translations.py check                 lint, and the packs and catalog are what write would make (CI)
+  tools/i18n/translations.py regenerate            lint, write (same tag) and the tag's manifest again: the one step
+                                                   after texts changed, only while that release is not published
+  tools/i18n/translations.py todo LANG [--since REF]  the English texts LANG lacks (and, with REF, those changed since)
   tools/i18n/translations.py status                per language: texts translated of all, what is missing
   tools/i18n/translations.py stage DIR             the release's files and notes (no upload)
   tools/i18n/translations.py extras DIR            only the notes
@@ -456,6 +459,70 @@ def cmd_write(tag):
     return 0
 
 
+def cmd_regenerate():
+    """The one step after Kaon's English texts or a translation changed, while the release is not published yet: the packs,
+    the catalog (same tag), locales_config.xml and the tag's manifest, all written again from the sources."""
+    if cmd_lint([]):
+        return 1
+    tag = release()
+    cmd_write(tag)
+    built = build_all()
+    sys.path.insert(0, os.path.join(ROOT, "tools", "downloads"))
+    import downloads  # the manifest's own format, from the script that checks it
+    pins = [(lang + ".kui.gz", sha256(packed), len(packed)) for lang, (_, packed) in built.items()]
+    path = downloads.manifest_path(tag)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(downloads.manifest_text(tag, pins))
+    print("wrote %s (%s must not be published yet: a published release is never changed)" % (os.path.relpath(path, ROOT), tag))
+    return cmd_check()
+
+
+def english_at(ref):
+    """The English texts (main, flattened as in a pack: name, name#quantity) of the git revision [ref]."""
+    import subprocess
+    import tempfile
+    out = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        names = subprocess.run(["git", "-C", ROOT, "ls-tree", "--name-only", ref, "app/src/main/res/values/"],
+                               capture_output=True, text=True, check=True).stdout.split()
+        for name in names:
+            if not os.path.basename(name).startswith("strings") or not name.endswith(".xml"):
+                continue
+            text = subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (ref, name)], capture_output=True, check=True).stdout
+            path = os.path.join(tmp, os.path.basename(name))
+            with open(path, "wb") as f:
+                f.write(text)
+            s, p, fixed = read_xml(path)
+            out.update({k: unescape(v) for k, v in s.items() if k not in fixed})
+            for k, forms in p.items():
+                out.update({k + "#" + q: unescape(v) for q, v in forms.items()})
+    return out
+
+
+def cmd_todo(lang, since):
+    """What [lang] still needs, as `name<TAB>English` lines (new line and tab written \\n, \\t): the texts it lacks and, with
+    [since], those whose English changed after that git revision (the translation is then out of date)."""
+    en_s, en_p, fixed, _, _ = english()
+    now = {k: v for k, v in en_s.items() if k not in fixed}
+    for k, forms in en_p.items():
+        now.update({k + "#" + q: v for q, v in forms.items()})
+    s, p, _, _ = read_language(lang)
+    have = set(s) | {k + "#" for k in p}
+    before = english_at(since) if since else {}
+    rows = []
+    for key, text in now.items():
+        name = key.partition("#")[0]
+        if name.startswith("subtype_") or name == "app_name":
+            continue
+        lacks = name not in s and name not in p
+        changed = since and before.get(key) is not None and before[key] != text
+        if lacks or changed:
+            rows.append("%s\t%s" % (key, text.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")))
+    print("\n".join(rows))
+    print("%s: %d texts to translate" % (lang, len(rows)), file=sys.stderr)
+    return 0
+
+
 def cmd_check():
     built = build_all()
     problems = []
@@ -542,6 +609,10 @@ def main():
     w = sub.add_parser("write")
     w.add_argument("--release", metavar="TAG")
     sub.add_parser("check")
+    sub.add_parser("regenerate")
+    t = sub.add_parser("todo")
+    t.add_argument("lang")
+    t.add_argument("--since", metavar="REF")
     sub.add_parser("status")
     sub.add_parser("stage").add_argument("dir")
     sub.add_parser("extras").add_argument("dir")
@@ -555,6 +626,10 @@ def main():
         return cmd_write(a.release)
     if a.cmd == "check":
         return cmd_lint([]) or cmd_check()
+    if a.cmd == "regenerate":
+        return cmd_regenerate()
+    if a.cmd == "todo":
+        return cmd_todo(a.lang, a.since)
     if a.cmd == "status":
         return cmd_status()
     if a.cmd == "stage":

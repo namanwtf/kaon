@@ -2,15 +2,15 @@
 <!-- ar translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
 <resources>
     <string name="ui_ap_label_size">حجم الأحرف</string>
-    <string name="ui_ap_label_size_summary">حجم الأحرف على المفاتيح. تكبر التلميحات الصغيرة والرموز والرموز التعبيرية وتصغر معها؛ ويبقى حجم المفاتيح كما هو. 100% هو حجم الإصدار 0.1.13.</string>
+    <string name="ui_ap_label_size_summary">حجم الأحرف على المفاتيح. تكبر التلميحات الصغيرة والرموز والرموز التعبيرية وتصغر معها؛ ويبقى حجم المفاتيح كما هو. 100% هو الحجم المعتاد.</string>
     <string name="ui_ap_light">لوحة مفاتيح أخف</string>
-    <string name="ui_ap_light_summary">لتوفير البطارية: بلا صوت للمفاتيح، وبلا اهتزاز عند الضغط، وبلا فقاعات للمفاتيح، وبلا حركات. «أثناء تشغيل توفير البطارية» هو الإعداد الافتراضي؛ و«متوقف» يُبقي كل المؤثرات، كما في 0.1.13.</string>
+    <string name="ui_ap_light_summary">لتوفير البطارية: بلا صوت للمفاتيح، وبلا اهتزاز عند الضغط، وبلا فقاعات للمفاتيح، وبلا حركات. «أثناء تشغيل توفير البطارية» هو الإعداد الافتراضي؛ و«متوقف» يُبقي كل المؤثرات، كما من قبل.</string>
     <string name="ui_light_off">متوقف</string>
     <string name="ui_light_battery_saver">أثناء تشغيل توفير البطارية</string>
     <string name="ui_light_always">دائمًا</string>
     <string name="ui_light_now_on">توفير البطارية مفعّل الآن، لذا لوحة المفاتيح أخف.</string>
     <string name="ui_emoji_local_search">أسماء الرموز التعبيرية بلغتك</string>
-    <string name="ui_emoji_local_search_summary">ابحث في الرموز التعبيرية واعرض أسماءها بلغة لوحة المفاتيح، مثل العربية أو الهندية أو الألمانية؛ ولا تزال الأسماء الإنجليزية تجدها. عند الإيقاف يكون البحث بالإنجليزية فقط، كما في 0.1.13.</string>
+    <string name="ui_emoji_local_search_summary">ابحث في الرموز التعبيرية واعرض أسماءها بلغة لوحة المفاتيح، مثل العربية أو الهندية أو الألمانية؛ ولا تزال الأسماء الإنجليزية تجدها. عند الإيقاف يكون البحث بالإنجليزية فقط، كما من قبل.</string>
     <string name="ui_kaomoji_tab">علامة تبويب الوجوه النصية</string>
     <string name="ui_kaomoji_tab_summary">علامة تبويب أخيرة في لوحة الرموز التعبيرية فيها وجوه مصنوعة من الأحرف، مثل (^‿^) و ¯\\_(ツ)_/¯، مجمّعة حسب الشعور.</string>
     <string name="ui_lang_per_app">تذكّر اللغة لكل تطبيق</string>

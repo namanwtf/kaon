@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">文章ヘルプには、Android 9 以降の 64 ビットの端末 (x86-64、または ARMv8.2 のドット積命令を持つ 2018 年頃以降の ARM) が必要です。この端末では何も変わりません。</string>
     <string name="ui_writing_section_keyboard">キーボード</string>
     <string name="ui_writing_button">文章ヘルプのボタン</string>
-    <string name="ui_writing_button_summary">ダウンロードすると、テキスト欄でツールバー ([入力] > [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 0.1.36 のツールバーです。</string>
+    <string name="ui_writing_button_summary">ダウンロードすると、テキスト欄でツールバー ([入力] > [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 以前のツールバーです。</string>
     <string name="ui_writing_section_download">モデル</string>
     <string name="ui_writing_download_summary">文章ヘルプのモデルとエンジンをダウンロードまたは削除します。ダウンロードはタップしたときだけで、各ファイルはアプリ内の SHA-256 で確認されます。</string>
     <string name="ui_writing_missing">文章ヘルプ: ダウンロード %1$s、端末で %2$s</string>

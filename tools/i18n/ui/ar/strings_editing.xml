@@ -40,7 +40,7 @@
     <string name="float_resized">عرض لوحة المفاتيح %1$d dp، والمفاتيح بنسبة %2$d بالمائة</string>
     <string name="float_cannot_resize">لا يمكن تغيير لوحة المفاتيح أكثر في هذا الاتجاه</string>
     <string name="ui_toolbar_classic">شريط الأدوات الكلاسيكي</string>
-    <string name="ui_toolbar_classic_summary">الرموز التعبيرية والإعدادات فقط، كما في Kaon 0.1.13. عند الإيقاف، يحتوي شريط الأدوات على الأزرار التي تختارها أدناه.</string>
+    <string name="ui_toolbar_classic_summary">الرموز التعبيرية والإعدادات فقط، كما من قبل. عند الإيقاف، يحتوي شريط الأدوات على الأزرار التي تختارها أدناه.</string>
     <string name="ui_toolbar_items">أزرار شريط الأدوات</string>
     <string name="ui_toolbar_items_none">بلا أزرار</string>
     <string name="ui_toolbar_items_dialog">اختر الأزرار وترتيبها. يفتح «تحرير» مفاتيح التحرير: الأسهم والتحديد والنسخ والقص واللصق والتراجع والإعادة.</string>
@@ -58,5 +58,5 @@
     <string name="ui_toolbar_item_emoji">الرموز التعبيرية</string>
     <string name="ui_toolbar_item_settings">الإعدادات</string>
     <string name="ui_g_trackpad_select">تحديد النص بلوحة التتبع</string>
-    <string name="ui_g_trackpad_select_summary">أثناء التمرير على مفتاح المسافة، ضع إصبعًا ثانيًا في أي مكان على المفاتيح فيحدد التمرير النص بدلًا من تحريك المؤشر. والضغط على Shift عند بدء التمرير يفعل الشيء نفسه. عند الإيقاف، يكتب الإصبع الثاني مفتاحه، كما في Kaon 0.1.13. يحتاج إلى مفتاح لوحة التتبع في مفتاح المسافة.</string>
+    <string name="ui_g_trackpad_select_summary">أثناء التمرير على مفتاح المسافة، ضع إصبعًا ثانيًا في أي مكان على المفاتيح فيحدد التمرير النص بدلًا من تحريك المؤشر. والضغط على Shift عند بدء التمرير يفعل الشيء نفسه. عند الإيقاف، يكتب الإصبع الثاني مفتاحه، كما من قبل. يحتاج إلى مفتاح لوحة التتبع في مفتاح المسافة.</string>
 </resources>

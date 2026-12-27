@@ -2,15 +2,15 @@
 <!-- ja translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
 <resources>
     <string name="ui_ap_label_size">文字の大きさ</string>
-    <string name="ui_ap_label_size_summary">キーに表示される文字の大きさです。小さなヒント、記号、絵文字も一緒に拡大・縮小し、キーの大きさは変わりません。100% は 0.1.13 の大きさです。</string>
+    <string name="ui_ap_label_size_summary">キーに表示される文字の大きさです。小さなヒント、記号、絵文字も一緒に拡大・縮小し、キーの大きさは変わりません。100% は標準の大きさです。</string>
     <string name="ui_ap_light">軽量キーボード</string>
-    <string name="ui_ap_light_summary">電池を節約します: キー音、キーを押したときの振動、キーの吹き出し、アニメーションをなくします。デフォルトは [バッテリー セーバーがオンのとき] です。[オフ] では 0.1.13 と同じくすべての効果を残します。</string>
+    <string name="ui_ap_light_summary">電池を節約します: キー音、キーを押したときの振動、キーの吹き出し、アニメーションをなくします。デフォルトは [バッテリー セーバーがオンのとき] です。[オフ] では 以前と同じくすべての効果を残します。</string>
     <string name="ui_light_off">オフ</string>
     <string name="ui_light_battery_saver">バッテリー セーバーがオンのとき</string>
     <string name="ui_light_always">常に</string>
     <string name="ui_light_now_on">現在バッテリー セーバーがオンなので、キーボードは軽量になっています。</string>
     <string name="ui_emoji_local_search">自分の言語の絵文字名</string>
-    <string name="ui_emoji_local_search_summary">キーボードの言語 (ヒンディー語、ドイツ語、ヒングリッシュなど) で絵文字を検索し、名前を表示します。英語の名前でも見つかります。オフにすると 0.1.13 と同じく英語だけで検索します。</string>
+    <string name="ui_emoji_local_search_summary">キーボードの言語 (ヒンディー語、ドイツ語、ヒングリッシュなど) で絵文字を検索し、名前を表示します。英語の名前でも見つかります。オフにすると 以前と同じく英語だけで検索します。</string>
     <string name="ui_kaomoji_tab">顔文字タブ</string>
     <string name="ui_kaomoji_tab_summary">絵文字パネルの最後に、(^‿^) や ¯\\_(ツ)_/¯ のような文字でできた顔を気持ちごとにまとめたタブを追加します。</string>
     <string name="ui_lang_per_app">アプリごとに言語を記憶</string>

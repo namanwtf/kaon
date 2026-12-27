@@ -32,7 +32,7 @@
     <string name="ui_translate_section_languages">Languages, with English both ways</string>
     <string name="ui_translate_section_keyboard">On the keyboard</string>
     <string name="ui_translate_button">Translate button</string>
-    <string name="ui_translate_button_summary">Shows Translate on the keyboard\'s toolbar (Typing, Show toolbar button) in text fields once a language is on this phone. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.30.</string>
+    <string name="ui_translate_button_summary">Shows Translate on the keyboard\'s toolbar (Typing, Show toolbar button) in text fields once a language is on this phone. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the earlier toolbar.</string>
     <string name="ui_translate_language_missing">%1$s: %2$d MB to download, %3$d MB on the phone</string>
     <string name="ui_translate_download">Download</string>
     <string name="ui_translate_delete">Delete</string>

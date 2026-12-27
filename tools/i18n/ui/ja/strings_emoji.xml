@@ -44,7 +44,7 @@
     <string name="ui_suggest_emoji">絵文字を提案</string>
     <string name="ui_suggest_emoji_summary">ピザ、愛、誕生日おめでとうなど、入力した内容に合うときに候補の列に小さな絵文字ボタンを表示します。パスワード、メール、ウェブアドレス、プライベートな欄では何も提案せず、単語はこの端末上でだけ調べます。</string>
     <string name="ui_fewer_emoji">絵文字の提案を減らす</string>
-    <string name="ui_fewer_emoji_summary">Kaon 0.1.6 と同じく、1 単語のときだけ提案し、2 単語の組み合わせには提案せず、見送るたびに頻度を下げます。オフにすると「おやすみ」のような語句も対象になり、雨やコーヒーのような話題は文の中で最大 5 単語先まで絵文字を残します。</string>
+    <string name="ui_fewer_emoji_summary">以前と同じく、1 単語のときだけ提案し、2 単語の組み合わせには提案せず、見送るたびに頻度を下げます。オフにすると「おやすみ」のような語句も対象になり、雨やコーヒーのような話題は文の中で最大 5 単語先まで絵文字を残します。</string>
     <string name="emoji_suggestion_description">絵文字を挿入: %1$s</string>
     <string name="ui_emoji_clear">最近使った絵文字を消去</string>
     <string name="ui_emoji_clear_summary">最近使った絵文字と選んだ肌の色を忘れます。これらはこの端末にだけ保存されています。</string>

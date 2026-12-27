@@ -40,7 +40,7 @@
     <string name="float_resized">Teclado de %1$d dp de ancho, teclas al %2$d por ciento</string>
     <string name="float_cannot_resize">El teclado no puede cambiar más en ese sentido</string>
     <string name="ui_toolbar_classic">Barra de herramientas clásica</string>
-    <string name="ui_toolbar_classic_summary">Solo Emoji y Ajustes, como en Kaon 0.1.13. Desactivado, la barra tiene los botones que elijas abajo.</string>
+    <string name="ui_toolbar_classic_summary">Solo Emoji y Ajustes, como antes. Desactivado, la barra tiene los botones que elijas abajo.</string>
     <string name="ui_toolbar_items">Botones de la barra</string>
     <string name="ui_toolbar_items_none">Ningún botón</string>
     <string name="ui_toolbar_items_dialog">Elige los botones y su orden. Editar abre las teclas de edición: flechas, seleccionar, copiar, cortar, pegar, deshacer y rehacer.</string>
@@ -58,5 +58,5 @@
     <string name="ui_toolbar_item_emoji">Emoji</string>
     <string name="ui_toolbar_item_settings">Ajustes</string>
     <string name="ui_g_trackpad_select">Seleccionar texto con el trackpad</string>
-    <string name="ui_g_trackpad_select_summary">Mientras deslizas por la barra espaciadora, pon un segundo dedo en cualquier parte de las teclas y el deslizamiento selecciona texto en lugar de mover el cursor. Mantener Mayúsculas al empezar a deslizar hace lo mismo. Desactivado, un segundo dedo escribe su tecla, como en Kaon 0.1.13. Necesita el interruptor del trackpad de la barra espaciadora.</string>
+    <string name="ui_g_trackpad_select_summary">Mientras deslizas por la barra espaciadora, pon un segundo dedo en cualquier parte de las teclas y el deslizamiento selecciona texto en lugar de mover el cursor. Mantener Mayúsculas al empezar a deslizar hace lo mismo. Desactivado, un segundo dedo escribe su tecla, como antes. Necesita el interruptor del trackpad de la barra espaciadora.</string>
 </resources>
