@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">traduire, traduction, traducteur, traduction hors ligne, autre langue, langue étrangère, français vers anglais, anglais vers français, hinglish</string>
+    <string name="ui_kw_translate_button">bouton traduire, barre d\'outils, touche de traduction, barre de traduction, afficher la traduction, masquer la traduction</string>
+    <string name="ui_kw_translate_languages">télécharger une langue, pack de langue, modèle de traduction, supprimer une langue, stockage, mégaoctets, hors ligne, modèles</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">sombre, mode sombre, clair, mode clair, nuit, jour, mode, couleur, système, apparence, thème</string>
+    <string name="ui_kw_dynamic">material you, fond d\'écran, couleur, accent, monet, dynamique, android 12, assorti</string>
+    <string name="ui_kw_amoled">noir, oled, amoled, batterie, sombre, noir pur, énergie, économie</string>
+    <string name="ui_kw_key_height">taille, haut, bas, grand, petit, plus grand, plus haut, échelle, hauteur, redimensionner</string>
+    <string name="ui_kw_one_handed">une main, pouce, réduire, petit clavier, étroit, portée, une seule main</string>
+    <string name="ui_kw_side">gauche, droite, gaucher, droitier, main, côté, bord</string>
+    <string name="ui_kw_floating">flottant, clavier flottant, déplaçable, déplacer le clavier, faire glisser le clavier, détacher, désancrer, panneau, redimensionner le clavier, petit clavier, position du clavier, mini clavier</string>
+    <string name="ui_kw_floating_reset">réinitialiser la position, réinitialiser la taille, remettre, position du clavier flottant, taille du clavier flottant, clavier perdu, place par défaut</string>
+    <string name="ui_kw_haptics">vibrer, vibration, vrombissement, haptique, retour haptique, retour, appui, tremblement</string>
+    <string name="ui_kw_strength">vibration, intensité, haptique, fort, faible, plus forte, plus douce</string>
+    <string name="ui_kw_sound">clic, bruit, audio, son des touches, fort, silencieux, muet, cliquetis, son</string>
+    <string name="ui_kw_volume">volume du clic, fort, doux, plus fort, moins fort, niveau sonore</string>
+    <string name="ui_kw_big_width">tablette, pliable, plié, déplié, écran large, grand écran, largeur du clavier, plus étroit, centré, gauche, droite, étirer, pleine largeur</string>
+    <string name="ui_kw_space_full">barre d\'espace, espace, libellé, nom de la langue, nom de la disposition, qwerty, azerty, dvorak, nom complet</string>
+</resources>

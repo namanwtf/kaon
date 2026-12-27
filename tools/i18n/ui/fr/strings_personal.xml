@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Apprendre les adresses e-mail, numéros de téléphone et adresses</string>
+    <string name="ui_personal_learn_summary">Ce que vous tapez dans les champs prévus pour cela, une fois utilisé deux fois. Proposé seulement dans les champs correspondants, gardé sur ce téléphone, chiffré. Désactivé : rien n\'est appris ni proposé, et ce qui a été appris reste jusqu\'à ce que vous le supprimiez.</string>
+    <string name="ui_personal_delete">Supprimer les adresses e-mail, numéros de téléphone et adresses</string>
+    <string name="ui_personal_delete_summary">Oublier ceux que Kaon a appris. Vos mots sont gardés.</string>
+    <string name="ui_personal_delete_title">Supprimer les adresses e-mail, numéros de téléphone et adresses appris ?</string>
+    <string name="ui_personal_delete_body">Kaon oublie tous ceux qu\'il a appris, sur ce téléphone. C\'est irréversible.</string>
+    <string name="ui_personal_delete_yes">Supprimer</string>
+    <string name="ui_personal_deleted">Supprimé.</string>
+</resources>

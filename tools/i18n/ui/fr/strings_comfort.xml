@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Taille des lettres</string>
+    <string name="ui_ap_label_size_summary">La taille des lettres sur les touches. Les petits indices, les symboles et les emoji grandissent et rétrécissent avec elles ; les touches gardent la même taille. 100 % est la taille habituelle.</string>
+    <string name="ui_ap_light">Clavier allégé</string>
+    <string name="ui_ap_light_summary">Pour économiser la batterie : ni son des touches, ni vibration à l\'appui, ni bulles des touches, ni animations. Quand l\'économiseur de batterie est activé est le réglage par défaut ; Désactivé garde tous les effets, comme avant.</string>
+    <string name="ui_light_off">Désactivé</string>
+    <string name="ui_light_battery_saver">Quand l\'économiseur de batterie est activé</string>
+    <string name="ui_light_always">Toujours</string>
+    <string name="ui_light_now_on">L\'économiseur de batterie est activé, le clavier est donc allégé.</string>
+    <string name="ui_emoji_local_search">Noms des emoji dans votre langue</string>
+    <string name="ui_emoji_local_search_summary">Cherchez les emoji et voyez leurs noms dans la langue du clavier, comme l\'hindi, l\'allemand ou le hinglish ; les noms anglais les trouvent toujours. Désactivé, la recherche se fait en anglais seulement, comme avant.</string>
+    <string name="ui_kaomoji_tab">Onglet kaomoji</string>
+    <string name="ui_kaomoji_tab_summary">Un dernier onglet dans le panneau des emoji avec des visages faits de caractères, comme (^‿^) et ¯\\_(ツ)_/¯, regroupés par émotion.</string>
+    <string name="ui_lang_per_app">Retenir la langue de chaque appli</string>
+    <string name="ui_lang_per_app_summary">Le clavier s\'ouvre dans la langue choisie en dernier dans cette appli. Gardé sur ce téléphone seulement : le nom de l\'appli et la langue, jamais ce que vous tapez. Pas dans les champs privés ou de mot de passe.</string>
+    <string name="ui_lang_per_app_forget">Oublier les langues des applis</string>
+    <string name="ui_lang_per_app_count">Retenue pour %1$d applis.</string>
+    <string name="ui_lang_per_app_none">Aucune appli retenue pour l\'instant.</string>
+    <string name="ui_lang_per_app_forgotten">C\'est fait. Chaque appli s\'ouvre de nouveau dans la dernière langue.</string>
+    <string name="ui_backup_section">Vos paramètres</string>
+    <string name="ui_backup_save">Enregistrer les paramètres dans un fichier</string>
+    <string name="ui_backup_save_summary">Tous les paramètres du clavier dans un petit fichier de votre choix, pour configurer un nouveau téléphone ou revenir en arrière plus tard. Rien de ce que vous avez tapé ou que Kaon a appris n\'y figure.</string>
+    <string name="ui_backup_restore">Restaurer les paramètres depuis un fichier</string>
+    <string name="ui_backup_restore_summary">Règle le clavier comme le dit le fichier. Les paramètres absents du fichier reprennent leur valeur par défaut, sauf les interrupteurs de confidentialité ; ce que Kaon a appris n\'est pas touché.</string>
+    <string name="ui_backup_restore_confirm_title">Restaurer les paramètres depuis ce fichier ?</string>
+    <string name="ui_backup_restore_confirm_body">Les paramètres de votre clavier deviennent ceux du fichier. Ceux qui n\'y figurent pas reprennent leur valeur par défaut. « Ne jamais apprendre », ce que Kaon peut apprendre et « Afficher le texte copié récemment » restent tels quels, sauf si le fichier les définit. Rien de ce que Kaon a appris n\'est touché.</string>
+    <string name="ui_backup_restore_confirm_yes">Restaurer</string>
+    <string name="ui_backup_saved">%1$d paramètres différents des valeurs par défaut ont été enregistrés.</string>
+    <string name="ui_backup_restored">%1$d paramètres restaurés.</string>
+    <string name="ui_backup_restored_skipped">%1$d paramètres restaurés. %2$d du fichier n\'ont pas pu être utilisés ici et ont été laissés de côté.</string>
+    <string name="ui_backup_open_language_moved">La langue dans laquelle le fichier ouvre le clavier ne fait pas partie de ses langues, le clavier s\'ouvre donc dans la première d\'entre elles.</string>
+    <string name="ui_backup_not_settings">Ce fichier n\'est pas un fichier de paramètres Kaon. Rien n\'a changé.</string>
+    <string name="ui_backup_failed">Le fichier n\'a pas pu être ouvert. Rien n\'a changé.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d sur %3$d</string>
+    <string name="kaomoji_joy">Joie</string>
+    <string name="kaomoji_love">Amour</string>
+    <string name="kaomoji_hello">Bonjour et au revoir</string>
+    <string name="kaomoji_cheer">Encouragements</string>
+    <string name="kaomoji_shy">Timide</string>
+    <string name="kaomoji_unsure">Hésitant</string>
+    <string name="kaomoji_surprise">Surpris</string>
+    <string name="kaomoji_sad">Triste</string>
+    <string name="kaomoji_angry">En colère</string>
+    <string name="kaomoji_sleepy">Fatigué</string>
+    <string name="kaomoji_animals">Animaux</string>
+</resources>

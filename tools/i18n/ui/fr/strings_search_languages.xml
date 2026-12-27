@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">langue, disposition, dispositions, langue du clavier, globe, qwerty, azerty, qwertz, ajouter une langue, changer de langue, multilingue, bilingue, inscript, langues indiennes, bengali, marathi, tamoul, télougou, gujarati, kannada, malayalam, pendjabi, gurmukhi, ourdou, vietnamien, croate, bosnien, serbe, cyrillique, azerbaïdjanais, ouzbek, swahili, basque, galicien, gallois, géorgien, arménien, coréen, hangul, dubeolsik, 한국어, japonais, romaji, kana, kanji, 日本語, chinois, mandarin, pinyin, simplifié, 中文, français</string>
+    <string name="ui_kw_one_language_globe">touche globe, touche de langue, nom sur la barre d\'espace, nom de la langue, une disposition, une langue, langue unique</string>
+    <string name="ui_kw_mix_languages">saisie multilingue, langues mélangées, mélange de langues, deux langues, bilingue, hinglish, franglais, sans changer, plusieurs langues, langues en même temps, suggérer dans toutes mes langues, toutes mes langues, chaque langue, correction automatique en deux langues</string>
+    <string name="ui_kw_translit_space">hindi, devanagari, translittération, translittérer, hindi en lettres latines, hindi romanisé, latin vers devanagari, taper l\'hindi phonétiquement, l\'espace convertit, convertir en hindi, bengali, marathi, tamoul, télougou, gujarati, kannada, malayalam, pendjabi, gurmukhi, langues indiennes en lettres latines, écriture d\'origine</string>
+    <string name="ui_kw_vietnamese_telex">vietnamien, telex, tieng viet, tiếng việt, tons, diacritiques, accents, dấu, vni, unikey, aa, dd, đ</string>
+    <string name="ui_kw_translit_swipe">hindi, devanagari, translittération, glisser en hindi, saisie gestuelle en hindi, glisser en lettres latines, latin vers devanagari, le geste convertit, bengali, marathi, tamoul, télougou, gujarati, kannada, malayalam, pendjabi, gurmukhi</string>
+    <string name="ui_kw_kaon_language">langue de l\'appli, langue de kaon, langue de l\'interface, langue des menus, langue d\'affichage, traduction, traduire kaon, ma langue, français, english, anglais</string>
+    <string name="ui_kw_kaon_language_suggest">suggérer, proposer, traduction, langue du téléphone, carte sur l\'accueil, pas maintenant</string>
+</resources>

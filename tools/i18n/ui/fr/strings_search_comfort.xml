@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">taille des lettres, taille des libellés, taille de police, taille du texte, lettres plus grandes, lettres plus petites, grandes lettres, gros texte, lisible, vue, libellés des touches</string>
+    <string name="ui_kw_light_mode">batterie, économiseur de batterie, économie d\'énergie, économiser la batterie, allégé, basse consommation, moins d\'effets, animations, plus fluide, performances, sans vibration, sans retour haptique, sans son, sans son des touches</string>
+    <string name="ui_kw_emoji_local_search">recherche d\'emoji, noms des emoji, langue des emoji, emoji en hindi, emoji en hinglish, emoji locaux, emoji traduits, trouver un emoji, annotations</string>
+    <string name="ui_kw_kaomoji">kaomoji, émoticônes, visages en texte, émoticônes japonaises, haussement d\'épaules, visages, smileys, visages ascii</string>
+    <string name="ui_kw_app_language">langue par appli, langue de l\'appli, chaque appli, retenir la langue, langue automatique, changer de langue, par appli</string>
+    <string name="ui_kw_app_language_forget">oublier les langues des applis, effacer les langues des applis, supprimer, réinitialiser, langue par appli</string>
+    <string name="ui_kw_backup_save">sauvegarde, sauvegarder, enregistrer les paramètres, exporter les paramètres, fichier de paramètres, nouveau téléphone, copier les paramètres, json</string>
+    <string name="ui_kw_backup_restore">restaurer, importer les paramètres, charger les paramètres, fichier de paramètres, nouveau téléphone, sauvegarde</string>
+</resources>

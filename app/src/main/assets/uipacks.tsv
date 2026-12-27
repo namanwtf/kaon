@@ -6,6 +6,7 @@ release	ui-translations-1
 # pack	layouts	kind	name	sha256	bytes	unpacked_sha256	unpacked_bytes	path
 es	es	strings	es.kui.gz	af57f51f350860e6aace9d0883c526e0e3064c6646e5bd94d39c7d8701031721	43618	08be652b83aaf7c1edd3069afdb18a3791d83b3ed81df4f0ed61ee1ca4fcda2b	156296	tools/i18n/packs/es.kui.gz
 pt	pt-BR	strings	pt.kui.gz	e195934c4317ac93ef2befb03aba12950adb059ab8033f506029b814f38825a6	42702	8cbe6f38369c6ca8a08ff386c994eb67514984d847df87804b42a8c8b9aa0bb1	152747	tools/i18n/packs/pt.kui.gz
+fr	fr	strings	fr.kui.gz	993380cabae1ee65f2cbf4cdf47b0eeb958f2d8c76c883cf17e594e1b056847b	44831	fc56c531bb2ae58b570d9473b620cff6facc3ac035c7c4c309f349c0609c2283	162305	tools/i18n/packs/fr.kui.gz
 hi	hi	strings	hi.kui.gz	49c009562c4b06ef2b08fb972208042046ee0f0b3248bc120d589364bb50c092	51857	ee44070483ecced8bd1504eca8767859d4257401242243014c55ff987717bae5	290980	tools/i18n/packs/hi.kui.gz
 ar	ar	strings	ar.kui.gz	a298591d0c8238011854d11ef043ab80680f07ea18176c84b88025954f69e1eb	47279	8b82ea27d8f8d01461968eec3c049a6e77c9b6bfa8659635830947b6ec7157bd	200689	tools/i18n/packs/ar.kui.gz
 ja	ja	strings	ja.kui.gz	691b9a156e3d0bb9903d72f68db8c1ce6016f81c1bacb4c620adaff5496f675c	44782	bec39aed26c67483e1606dfb75d54931bef55ae025e50fa01f2d4ce85a95fe67	177625	tools/i18n/packs/ja.kui.gz

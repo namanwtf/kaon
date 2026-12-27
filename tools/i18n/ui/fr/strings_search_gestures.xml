@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">mot au-dessus du doigt, mot flottant, mot en direct, aperçu du geste, aperçu de la saisie gestuelle, voir le mot en glissant</string>
+    <string name="ui_kw_swipe_context">contexte du geste, phrase, mot précédent, paires de mots, apostrophe, précision des gestes, saisie gestuelle plus intelligente</string>
+    <string name="ui_kw_swipe_model_context">contexte du geste, deux mots avant, mots précédents, modèle du mot suivant, meilleures suggestions, télécharger, précision des gestes, saisie gestuelle plus intelligente, mauvais mot glissé</string>
+    <string name="ui_kw_swipe_sharper">précision des gestes, geste plus précis, meilleure saisie gestuelle, lettres doubles, lettres doublées, correspondance des gestes, mauvais mot glissé</string>
+    <string name="ui_kw_swipe_long_words">mots longs, geste long, mots plus longs, grands mots, précision des gestes, correspondance des gestes, mauvais mot long</string>
+    <string name="ui_kw_swipe_record">enregistrer les gestes, enregistrement des gestes, données de geste, exporter les gestes, partager les gestes, supprimer les gestes, améliorer la saisie gestuelle, tracés, journal des gestes</string>
+    <string name="ui_kw_swipe_short_words">mots courts, geste court, petits mots, mots de deux lettres, mots de trois lettres, précision des gestes, correspondance des gestes</string>
+    <string name="ui_kw_swipe_typing">glisser, saisie gestuelle, balayer, swipe, geste de mot, tracer, dessiner les mots, écriture par forme</string>
+    <string name="ui_kw_flick">flick, mot rapide, mot prédit, glisser vers le haut, insérer un mot, raccourci, haut</string>
+    <string name="ui_kw_flick_hints">indice, indices, libellés, petits mots, mots sur les touches, mots prédits</string>
+    <string name="ui_kw_flick_fill">remplir les touches, chaque touche, toutes les touches, plus de mots, moins de mots, mots au hasard, mots sur les touches, phrase, mot suivant</string>
+    <string name="ui_kw_symbols">chiffres, nombres, caractères spéciaux, ponctuation, glisser vers le bas, symbole, bas</string>
+    <string name="ui_kw_trackpad">curseur, caret, déplacer le curseur, barre d\'espace, glisser, pointeur, pavé tactile, trackpad, modifier le texte</string>
+    <string name="ui_kw_delete">effacer un mot, retour arrière, gommer, supprimer un mot, glisser vers la gauche, par erreur</string>
+    <string name="ui_kw_undo">restaurer, remettre, faire revenir, récupérer, glisser vers la droite, rétablir</string>
+    <string name="ui_kw_trackpad_hold">curseur, caret, déplacer le curseur, maintenir, appui long, faire glisser, pavé tactile</string>
+    <string name="ui_kw_sensitivity">sensibilité, légère, ferme, normale, gestes, flick, glisser, quelle distance, par erreur, trop facile, trop difficile</string>
+    <string name="ui_kw_backspace_slide">glisser depuis retour arrière, glisser sur la touche effacer, sélectionner des mots, effacer des mots, glisser vers la gauche, gommer, supprimer des mots</string>
+    <string name="ui_kw_delete_run">effacer des mots, gestes répétés, effacer en glissant, plus vite, plusieurs mots, série</string>
+    <string name="ui_kw_trackpad_select">sélectionner, sélection, surligner, deuxième doigt, deux doigts, maj, pavé tactile, curseur, copier</string>
+</resources>

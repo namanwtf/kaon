@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">Aide à la rédaction</string>
+    <string name="writing_style_proofread">Relire</string>
+    <string name="writing_style_clearer">Plus clair</string>
+    <string name="writing_style_friendlier">Plus amical</string>
+    <string name="writing_style_formal">Formel</string>
+    <string name="writing_style_shorter">Plus court</string>
+    <string name="writing_panel_replace">Remplacer</string>
+    <string name="writing_panel_cancel">Annuler</string>
+    <string name="writing_panel_close">Fermer l\'aide à la rédaction</string>
+    <string name="writing_panel_hint">Choisissez une option pour le texte de ce champ, ou pour la sélection. Vous voyez d\'abord la suggestion ; rien ne change avant que vous touchiez Remplacer.</string>
+    <string name="writing_panel_working">Rédaction d\'une suggestion sur ce téléphone…</string>
+    <string name="writing_panel_empty">Rien à traiter dans ce champ pour l\'instant.</string>
+    <string name="writing_panel_too_long">Trop long pour l\'aide à la rédaction : %1$d caractères au plus. Sélectionnez-en une partie.</string>
+    <string name="writing_panel_too_long_selection">La sélection est trop longue : %1$d caractères au plus.</string>
+    <string name="writing_panel_no_change">Cela semble correct : rien à changer.</string>
+    <string name="writing_panel_nothing">Pas de suggestion cette fois. Essayez-en une autre.</string>
+    <string name="writing_panel_missing">L\'aide à la rédaction n\'est plus sur le téléphone. Téléchargez-la à nouveau dans Paramètres, Aide à la rédaction.</string>
+    <string name="writing_panel_unsupported">L\'aide à la rédaction ne fonctionne pas sur ce téléphone.</string>
+    <string name="writing_panel_failed">L\'aide à la rédaction s\'est arrêtée. Réessayez.</string>
+    <string name="writing_panel_changed">Le texte a changé. Choisissez de nouveau une option.</string>
+    <string name="writing_panel_replaced">Remplacé. Annuler le remet.</string>
+    <string name="ui_nav_writing">Aide à la rédaction</string>
+    <string name="ui_nav_writing_summary">Désactivée tant que vous ne l\'avez pas téléchargée</string>
+    <string name="ui_nav_writing_ready">Sur ce téléphone</string>
+    <string name="ui_writing_title">Aide à la rédaction</string>
+    <string name="ui_writing_intro">Relisez ce que vous avez écrit, ou réécrivez-le plus clair, plus amical, plus formel ou plus court, sur ce téléphone. Téléchargez-la ci-dessous et un bouton Aide à la rédaction rejoint la barre d\'outils. Vous voyez chaque suggestion avant que quoi que ce soit change. Votre texte n\'est jamais envoyé nulle part, gardé ni appris.</string>
+    <string name="ui_writing_unsupported">L\'aide à la rédaction nécessite Android 9 ou plus récent sur un téléphone 64 bits (x86-64, ou ARM d\'environ 2018 ou plus récent, avec les instructions de produit scalaire ARMv8.2). Rien ne change sur ce téléphone.</string>
+    <string name="ui_writing_section_keyboard">Sur le clavier</string>
+    <string name="ui_writing_button">Bouton Aide à la rédaction</string>
+    <string name="ui_writing_button_summary">Affiche Aide à la rédaction dans la barre d\'outils (Saisie, Afficher le bouton de la barre d\'outils) dans les champs de texte une fois téléchargée. Jamais dans les champs de mot de passe, d\'e-mail, d\'adresse web ou privés, ni dans les champs qui ne veulent pas de suggestions. Désactivé : la barre d\'outils d\'avant.</string>
+    <string name="ui_writing_section_download">Le modèle</string>
+    <string name="ui_writing_download_summary">Téléchargez ou supprimez le modèle et le moteur de l\'aide à la rédaction. Téléchargés seulement quand vous touchez, chaque fichier vérifié avec le SHA-256 de l\'appli.</string>
+    <string name="ui_writing_missing">Aide à la rédaction : %1$s à télécharger, %2$s sur le téléphone</string>
+    <string name="ui_writing_download">Télécharger</string>
+    <string name="ui_writing_cancel">Annuler</string>
+    <string name="ui_writing_delete">Supprimer</string>
+    <string name="ui_writing_stored">Aide à la rédaction : sur ce téléphone, %1$s</string>
+    <string name="ui_writing_not_published">L\'aide à la rédaction n\'est pas encore disponible. Rien n\'a été téléchargé, et Kaon ne réessaiera pas de lui-même.</string>
+    <string name="ui_writing_check_again">Revérifier</string>
+    <string name="ui_writing_failed">Aide à la rédaction : le téléchargement s\'est arrêté. %1$s</string>
+    <string name="ui_writing_confirm_title">Télécharger l\'aide à la rédaction ?</string>
+    <string name="ui_writing_part_model">Le modèle : IBM Granite 4.0 350M (Apache-2.0), %1$s, depuis github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">Le moteur (%1$s) : llama.cpp (MIT), construit par Kaon, %2$s, depuis github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">En tout %1$s à télécharger, %2$s sur ce téléphone, dans le stockage privé de Kaon. Chaque fichier est vérifié avec le SHA-256 de l\'appli. Le Wi-Fi est recommandé. Rien d\'autre n\'est envoyé : seulement la demande des fichiers.</string>
+    <string name="ui_writing_confirm_yes">Télécharger</string>
+    <string name="ui_writing_delete_title">Supprimer l\'aide à la rédaction ?</string>
+    <string name="ui_writing_delete_body">Libère %1$s. Le bouton Aide à la rédaction disparaît jusqu\'à ce que vous la téléchargiez à nouveau.</string>
+    <string name="ui_writing_delete_yes">Supprimer</string>
+    <string name="ui_writing_notice_title">Licence du moteur de l\'aide à la rédaction</string>
+    <string name="ui_writing_note">Le modèle ne tourne que pendant que vous utilisez le panneau : il est chargé quand vous touchez l\'un de ses boutons et libéré une minute après la dernière suggestion, ou quand le clavier se ferme. Il fonctionne le mieux en anglais ; il connaît aussi l\'allemand, l\'espagnol, le français, le japonais, le portugais, l\'arabe, le tchèque, l\'italien, le coréen, le néerlandais et le chinois. Les suggestions peuvent être fausses : lisez-les avant de remplacer.</string>
+</resources>
