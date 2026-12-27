@@ -16,7 +16,8 @@ sealed interface PackState {
     /**
      * On the phone and verified; [bytes] is the room it takes. A pack of an older release types as before and lacks the files a
      * newer one added ([missing], e.g. the next-word table): [update] bytes to download them. The last try to get them found
-     * them not published yet ([notPublished]) or stopped on [error]; the pack stays usable either way.
+     * them not published yet ([notPublished]) or stopped on [error]; the pack stays usable either way. Of [missing], [older] is
+     * on the phone in an older release's version, still used (the catalog's `older` lines): its newer version is the update.
      */
     data class Ready(
         val bytes: Long,
@@ -24,7 +25,11 @@ sealed interface PackState {
         val missing: List<PackFileKind> = emptyList(),
         val notPublished: Boolean = false,
         val error: UpdateError? = null,
-    ) : PackState
+        val older: List<PackFileKind> = emptyList(),
+    ) : PackState {
+        /** What is on the phone of [kinds] (a pack's): all but what is [missing] and not there in an [older] version. */
+        fun stored(kinds: List<PackFileKind>): List<PackFileKind> = kinds - (missing - older.toSet()).toSet()
+    }
 
     /** The last download stopped: [error] says why. The language was not added. */
     data class Failed(val error: UpdateError) : PackState

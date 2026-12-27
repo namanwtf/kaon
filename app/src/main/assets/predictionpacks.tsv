@@ -25,3 +25,8 @@ fi	fi	prediction	fi.kdlm.gz	7cb70d08f3730ef1d5f185d6ee53c4904dd3fcb535414e24a643
 lt	lt	prediction	lt.kdlm.gz	27e64a81f9eb07f7542a0f50fba641ef84b161e8e22ccc44bee68a4ce5ea83e4	641739	9dc2efd689336ae170585daa8b850f811203b62f7903aefb425550c7bb0f47b9	1303245	tools/dicts/predpacks/lt.kdlm.gz
 he	he	prediction	he.kdlm.gz	21c69b273b3e3d9d99d4b4b184c85c34e81f1987e6beee5220121465f88d3d00	536775	685799eb47005557cbb72bf81aa078eb91b088e24192903ba2bec256bf70f499	1241020	tools/dicts/predpacks/he.kdlm.gz
 hi-latn	hi-latn	prediction	hi-latn.kdlm.gz	47f7acf17cc02eb45ddc164c5930d19b133f4abcadca50926f526616e1c1c7ad	327127	82d701647fa4687579811c7c64fe97ef2cb618c9697c7e73f60405d1431daff2	581891	tools/dicts/predpacks/hi-latn.kdlm.gz
+# older	release	name	sha256	bytes	unpacked_bytes: an earlier release's version a phone may still have (kept in use)
+older	prediction-packs-1	en.kdlm.gz	0e3e60be6ac9c16583c55af0c086f653341306be23b326eb8ef041399eaf0925	4098155	6314296
+older	prediction-packs-1	de.kdlm.gz	55796a05e2bc8421eba31e99746baeba7f5562b0d26f165eec0eb6363f364d1d	4430245	6878813
+older	prediction-packs-1	fr.kdlm.gz	1bcfd2012398569cbf5de7ccc294c05b2c34f6d0fd38bced45c15c7ed7363417	3680542	5901644
+older	prediction-packs-1	pt.kdlm.gz	1bb5f6b3ab796ee6801523cddff62ca22d80b56d3c8e022cfe858dcacfdca07c	392902	904079

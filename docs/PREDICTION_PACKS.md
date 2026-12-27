@@ -152,9 +152,12 @@ loading thread, outside any lock the main thread takes).
   `no_backup/predictionpacks/`; a download that fails or is cancelled keeps nothing. A release that is not published yet
   says so and downloads nothing.
 * A phone with a model of `prediction-packs-1` whose file changed in `prediction-packs-2` (English, German, French,
-  Portuguese) does not use it after the update: the file is no longer the pinned one, so the card shows Download again (the
-  new file replaces it). Spanish and Italian are the same files and stay. So `prediction-packs-2` should be published before
-  the app release that names it, or those users see "not published yet" until it is.
+  Portuguese) keeps using it after the update, with nothing downloaded: the catalog's `older` lines name those files
+  (docs/UPDATES.md, "Updating keeps what is on the phone"), and the card offers the newer model ("New for this language: ...",
+  Download), which comes only on a tap and replaces the older file once verified. Spanish and Italian are the same files and
+  stay as they are. While `prediction-packs-2` is not published, a phone without a model gets the older one of those four
+  from `prediction-packs-1` (the other languages say "not available yet"); the offline edition imports either version.
+  (`PackUpgradeTest`.)
 * Publishing is the owner's: the Publish downloads workflow, kind `prediction` (`tools/dicts/publish_prediction_packs.sh`),
   as for the other downloads (docs/UPDATES.md). A changed model needs a new tag (`prediction_packs.py --write --release
   prediction-packs-3`, then `downloads.py write-manifest prediction`).

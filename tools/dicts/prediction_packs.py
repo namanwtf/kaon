@@ -76,6 +76,7 @@ def lines(tag=None):
         "release\t" + tag,
         HEADER,
     ]
+    pins = []
     for lang in langs():
         name = lang + ".kdlm.gz"
         path = "tools/dicts/predpacks/" + name
@@ -83,13 +84,52 @@ def lines(tag=None):
             packed = f.read()
         raw = gzip.decompress(packed)
         out.append("\t".join([lang, lang, "prediction", name, sha256(packed), str(len(packed)), sha256(raw), str(len(raw)), path]))
+        pins.append((name, sha256(packed)))
+    out += older_lines(tag, pins)
     return out
+
+
+OLDER_HEADER = "# older\trelease\tname\tsha256\tbytes\tunpacked_bytes: an earlier release's version a phone may still have (kept in use)"
+
+
+def older_lines(tag, pins, text=None):
+    """The catalog's `older` lines (docs/UPDATES.md, "Updating keeps what is on the phone"): the earlier releases' versions of
+    files whose pin changed, which a phone that has them keeps using (the pinned version is offered as an update, on a tap).
+    Kept from the catalog on disk; with a new release tag, a file whose pin differs from the catalog's on disk gets a line for
+    the version it replaces (that release's SHA-256 and sizes, from the catalog). A line for a file no longer pinned, or whose
+    version is the pinned one again, goes. [pins]: (name, sha256) of this catalog, in its order."""
+    if text is None:
+        text = ""
+        if os.path.isfile(CATALOG):
+            with open(CATALOG, encoding="utf-8") as f:
+                text = f.read()
+    old_tag = release(text) if text else None
+    old_pins = {}
+    older = []
+    for line in text.splitlines():
+        f = line.split("\t")
+        if f[0] == "older" and len(f) == 6:
+            older.append(tuple(f[1:]))
+        elif not line.startswith("#") and len(f) == 9:
+            old_pins[f[3]] = (f[4], f[5], f[7])
+    pinned = dict(pins)
+    if old_tag and old_tag != tag:
+        for name, sha in pins:
+            was = old_pins.get(name)
+            if was is not None and was[0] != sha and not any(o[0] == old_tag and o[1] == name for o in older):
+                older.append((old_tag, name) + was)
+    order = {name: i for i, (name, _) in enumerate(pins)}
+    keep = sorted({o for o in older if o[1] in pinned and o[2] != pinned[o[1]]},
+                  key=lambda o: (order[o[1]], -int(o[0].rpartition("-")[2])))
+    if not keep:
+        return []
+    return [OLDER_HEADER] + ["\t".join(("older",) + o) for o in keep]
 
 
 def parse(text):
     rows = []
     for line in text.splitlines():
-        if not line or line.startswith("#") or line.startswith("release\t"):
+        if not line or line.startswith("#") or line.startswith("release\t") or line.startswith("older\t"):
             continue
         if not LINE.match(line):
             raise ValueError("malformed catalog line: %r" % line)

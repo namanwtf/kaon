@@ -68,6 +68,12 @@ class LanguagePacksController(
      * neither downloaded nor offered as an update.
      */
     private val nextWords: () -> Boolean = { true },
+    /**
+     * The download of an older version of a file from its own release (the catalog's `older` lines, e.g. prediction-packs-1's
+     * English model): asked only when the catalog's release answers "not found" for the file before a byte of it arrived, or, in
+     * the offline edition, when it is not among the imported files. The bytes are checked against the older pin. Null: never.
+     */
+    private val olderDownloader: ((release: String, dir: File, files: List<ModelFile>) -> ModelDownloader)? = null,
 ) : LanguagePacksHost {
 
     private val catalog = store.catalog
@@ -109,7 +115,9 @@ class LanguagePacksController(
         if (!store.usable(id)) return PackState.Missing
         val want = wanted(pack).toSet()
         val missing = store.missing(id).filter { it in want }
-        return PackState.Ready(store.bytesOnDisk(id), missing.sumOf { it.bytes }, missing.map { it.kind }.distinct())
+        // a file kept in an older release's version is used as it is; its newer version is the update, on a tap
+        val older = missing.filter { store.olderInPlace(it) != null }.map { it.kind }.distinct()
+        return PackState.Ready(store.bytesOnDisk(id), missing.sumOf { it.bytes }, missing.map { it.kind }.distinct(), older = older)
     }
 
     private fun take(read: Map<String, PackState>) {
@@ -132,7 +140,8 @@ class LanguagePacksController(
             PackRow(it.id, it.layouts, want.map { f -> f.kind }.distinct(), want.size, want.sumOf { f -> f.bytes }, want.sumOf { f -> f.unpackedBytes },
                 states[it.id] ?: PackState.Missing,
                 // the files to import, named only in the offline edition (none are listed in the standard edition's build)
-                if (Edition.OFFLINE) want.map { f -> ReleaseFile(f.name, catalog.release, catalog.fallbackFor(f)) } else emptyList())
+                // (a file of an `older` line may also be the earlier release's version: the import accepts either)
+                if (Edition.OFFLINE) want.map { f -> ReleaseFile(f.name, catalog.release, catalog.fallbackFor(f) ?: catalog.olderFor(f).firstOrNull()?.release) } else emptyList())
         }
     }
 
@@ -188,6 +197,8 @@ class LanguagePacksController(
         var optionalNotPublished = false
         var optionalError: UpdateError? = null
         var requiredDone = false
+        // the release did not have a required file (or it was not imported): what came instead is the older version
+        var olderInstead: UpdateError? = null
         val onFile: (ModelFile) -> Unit = { f ->
             file = f.name
             fileArrived = false
@@ -210,7 +221,12 @@ class LanguagePacksController(
         val result: PackState = try {
             val d = downloader(store.root, required.map(::modelFile))
             val todo = d.missing().sumOf { it.approxBytes }
-            d.download(t, onFile, progress)
+            try {
+                d.download(t, onFile, progress)
+            } catch (e: UpdateException) {
+                if (!olderInstead(e.error, fileArrived) || !fetchOlder(required, t, onFile, progress)) throw e
+                olderInstead = e.error
+            }
             requiredDone = true
             base += todo
             for (f in optional) {
@@ -221,13 +237,19 @@ class LanguagePacksController(
                     one.download(t, onFile, progress)
                 } catch (e: UpdateException) {
                     if (e.error.kind == ErrorKind.CANCELLED) throw e
+                    // its older version, when the release does not have it and the phone has none
+                    if (olderInstead(e.error, fileArrived)) runCatching { fetchOlder(listOf(f), t, onFile, progress) }.onFailure { if (t.isCancelled) throw it }
                     // a file only a newer release has, which is not published yet, or one that did not come: the pack types without it
                     if (TranslationModelsController.notPublished(e.error, true, fileArrived)) optionalNotPublished = true else optionalError = e.error
                 }
                 base += f.bytes
             }
-            if (store.usable(id) && required.all(store::inPlace)) {
-                (stateOf(id) as? PackState.Ready)?.copy(notPublished = optionalNotPublished, error = optionalError)
+            val instead = olderInstead
+            if (store.usable(id) && required.all(store::usableFile)) {
+                // with an older version instead, its update says why it did not come (not published yet, or not imported)
+                val notPublished = optionalNotPublished || (instead != null && instead.kind != ErrorKind.NOT_IMPORTED)
+                val error = optionalError ?: instead?.takeIf { it.kind == ErrorKind.NOT_IMPORTED }
+                (stateOf(id) as? PackState.Ready)?.copy(notPublished = notPublished, error = error)
                     ?: PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
             } else {
                 PackState.Failed(UpdateError(ErrorKind.STORAGE, "verify"))
@@ -249,7 +271,7 @@ class LanguagePacksController(
             if (brought.isNotEmpty()) synchronized(lock) { runCatching { store.remove(id, only = brought) } }
         }
         // what the layout needs came (an optional file that did not is only noted on the row)
-        val came = requiredDone && !t.isCancelled && result is PackState.Ready && required.all(store::inPlace)
+        val came = requiredDone && !t.isCancelled && result is PackState.Ready && required.all(store::usableFile)
         // the keyboard lets go of what it read once the pack it can type with changed (not for a refused, unusable download)
         if (result is PackState.Ready && arrived) runCatching(onChanged)
         if (came) runCatching { onPublished(null) }
@@ -263,6 +285,38 @@ class LanguagePacksController(
                 // only now, with every file it needs on the phone and verified, is the layout added
                 if (came && thenAdd != null && io.github.namanwtf.kaon.keyboard.custom.CustomLayoutIds.baseOf(thenAdd) in pack.layouts) runCatching { addLayout(thenAdd) }
             }
+        }
+    }
+
+    /**
+     * Whether [error] (for a file of the catalog's release) lets an older version come instead: "not found" before a byte of it
+     * arrived (the release is not published yet), or a file not among the imported ones (the offline edition).
+     */
+    private fun olderInstead(error: UpdateError, arrived: Boolean): Boolean = olderDownloader != null &&
+        (TranslationModelsController.notPublished(error, true, arrived) || error.kind == ErrorKind.NOT_IMPORTED)
+
+    /**
+     * The [files] not usable on the phone, each from where it can come while the catalog's release cannot give it: its older
+     * version from that version's release (`older` lines, checked against the older pin), a file without one as before (the
+     * catalog's release, or the release of its `fallback` line). False when a file has neither or did not come; a cancel is
+     * thrown. An older version already on the phone is kept as it is.
+     */
+    private fun fetchOlder(files: List<PackFile>, t: CancelToken, onFile: (ModelFile) -> Unit, progress: (Long, Long) -> Unit): Boolean {
+        val from = olderDownloader ?: return false
+        val lacking = files.filterNot(store::usableFile)
+        // nothing older can help: the error stays the catalog release's
+        if (lacking.isNotEmpty() && lacking.none { catalog.olderFor(it).isNotEmpty() }) return false
+        return try {
+            for (f in files) {
+                if (store.usableFile(f)) continue
+                val older = catalog.olderFor(f).firstOrNull()
+                if (older != null) from(older.release, store.root, listOf(olderFile(f, older))).download(t, onFile, progress)
+                else downloader(store.root, listOf(modelFile(f))).download(t, onFile, progress)
+            }
+            files.all(store::usableFile)
+        } catch (e: UpdateException) {
+            if (e.error.kind == ErrorKind.CANCELLED) throw e
+            false
         }
     }
 
@@ -320,6 +374,17 @@ class LanguagePacksController(
             unpackTo = f.localName,
             maxUnpackedBytes = f.unpackedBytes,
             exactBytes = f.unpackedBytes,
+        )
+
+        /** The downloader's view of the older version [older] of [f]: its release name, the older pin and sizes. */
+        fun olderFile(f: PackFile, older: io.github.namanwtf.kaon.langpacks.LanguagePackCatalog.Older): ModelFile = ModelFile(
+            name = f.name,
+            sha256 = older.sha256,
+            approxBytes = older.bytes,
+            maxBytes = older.bytes + SLACK,
+            unpackTo = f.localName,
+            maxUnpackedBytes = older.unpackedBytes,
+            exactBytes = older.unpackedBytes,
         )
 
         @Volatile
@@ -393,6 +458,7 @@ class LanguagePacksController(
                 onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
                 addLayout = {},
                 onChanged = changed,
+                olderDownloader = { tag, dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { url(tag, it) }) },
             )
         }
 
@@ -416,6 +482,7 @@ class LanguagePacksController(
                 onChanged = LanguagePacks::changed,
                 onPublished = { PackNotice.from(app, BuildConfig.VERSION_CODE).markUnpublished(it) },
                 nextWords = { prefs.nextWordPackLanguages },
+                olderDownloader = { tag, dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { LanguagePackSource.url(tag, it) }) },
             )
         }
     }

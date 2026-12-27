@@ -164,6 +164,50 @@ class OlderEngineTest(unittest.TestCase):
             downloads.read_older_engines("older\ttranslate-engine-1\tarm64-v8a\tother.so\t%s\t9\n" % A)
 
 
+class OlderFileTest(unittest.TestCase):
+    """The files of the published releases whose pin changed since (language-packs-3's zh.kconv.gz, prediction-packs-1's four
+    models) stay accepted on a phone: their catalogs name them on `older` lines (docs/UPDATES.md)."""
+
+    def test_the_real_older_files_are_those_of_the_last_published_releases(self):
+        for kind, earlier, names in (("packs", "language-packs-3", {"zh.kconv.gz"}),
+                                     ("prediction", "prediction-packs-1", {"en.kdlm.gz", "de.kdlm.gz", "fr.kdlm.gz", "pt.kdlm.gz"})):
+            tag, pins = downloads.read_catalog(kind)
+            older = downloads.read_older_files(kind)
+            self.assertEqual({earlier}, {o[0] for o in older})
+            self.assertEqual(names, {o[1] for o in older})
+            self.assertEqual([], downloads.check_older(tag, pins, older, kind))
+        for kind in ("emoji", "ui", "voice"):
+            self.assertEqual([], downloads.read_older_files(kind) if kind in downloads.OLDER_FILE_KINDS else [])
+
+    def test_older_lines_are_not_pins(self):
+        text = "release\tprediction-packs-2\nen\ten\tprediction\ten.kdlm.gz\t%s\t10\t%s\t20\ttools/dicts/predpacks/en.kdlm.gz\n" \
+               "older\tprediction-packs-1\ten.kdlm.gz\t%s\t9\t19\n" % (A, A, B)
+        self.assertEqual([("en.kdlm.gz", A, 10)], downloads.read_catalog("prediction", text)[1])
+        self.assertEqual([("prediction-packs-1", "en.kdlm.gz", B, 9)], downloads.read_older_files("prediction", text))
+
+    def test_an_older_file_not_exactly_of_an_earlier_manifest_fails(self):
+        tag, pins = downloads.read_catalog("prediction")
+        good = [o for o in downloads.read_older_files("prediction") if o[1] == "en.kdlm.gz"]
+        self.assertEqual([], downloads.check_older(tag, pins, good, "prediction"))
+        o = good[0]
+        self.assertTrue(downloads.check_older(tag, pins, [(o[0], o[1], A, o[3])], "prediction"))  # another SHA-256
+        self.assertTrue(downloads.check_older(tag, pins, [(tag, o[1], o[2], o[3])], "prediction"))  # its own release
+        self.assertTrue(downloads.check_older(tag, pins, [("prediction-packs-9", o[1], o[2], o[3])], "prediction"))  # later
+        self.assertTrue(downloads.check_older(tag, pins, [(o[0], "xx.kdlm.gz", o[2], o[3])], "prediction"))  # not pinned
+        self.assertTrue(downloads.check_older(tag, pins, good + good, "prediction"))  # named twice
+        current = [p for p in pins if p[0] == "es.kdlm.gz"][0]
+        self.assertTrue(downloads.check_older(tag, pins, [(o[0], "es.kdlm.gz", current[1], current[2])], "prediction"))
+
+    def test_malformed_older_lines_fail(self):
+        for line in ("older\tprediction-packs-1\ten.kdlm.gz\t%s\t9\n" % A,  # no unpacked size
+                     "older\tlanguage-packs-1\ten.kdlm.gz\t%s\t9\t19\n" % A,  # another catalog's release
+                     "older\tprediction-packs-1\ten.kdlm.gz\tnot-a-pin\t9\t19\n"):
+            with self.assertRaises(SystemExit):
+                downloads.read_older_files("prediction", line)
+        with self.assertRaises(SystemExit):
+            downloads.read_older_files("voice", "older\tvoice-models-1\ta.bin\t%s\t9\t19\n" % A)
+
+
 class VerifyTest(unittest.TestCase):
     """The check both publish jobs run on the prepared files: every pin exactly, the release's extras, nothing else."""
 

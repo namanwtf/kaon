@@ -331,12 +331,29 @@ class OfflineEditionTest {
         val packs = languagePacks().packs.associateBy { it.id }
         assertEquals(listOf(ReleaseFile("ko.kdic.gz", "language-packs-4")), packs.getValue("ko").releaseFiles)
         assertEquals(listOf(ReleaseFile("ja.kconv.gz", "language-packs-4")), packs.getValue("ja").releaseFiles)
-        assertEquals(listOf(ReleaseFile("zh.kconv.gz", "language-packs-4")), packs.getValue("zh").releaseFiles)
+        // the Chinese dictionary of language-packs-3 (its `older` line) is accepted on import as well
+        assertEquals(listOf(ReleaseFile("zh.kconv.gz", "language-packs-4", alsoIn = "language-packs-3")), packs.getValue("zh").releaseFiles)
         assertEquals(
-            listOf(ReleaseFile("zh.kconv.gz", "language-packs-4"), ReleaseFile("zh-hant.kconv.gz", "language-packs-4")),
+            listOf(ReleaseFile("zh.kconv.gz", "language-packs-4", alsoIn = "language-packs-3"), ReleaseFile("zh-hant.kconv.gz", "language-packs-4")),
             packs.getValue("zh-hant").releaseFiles,
         )
         assertTrue(packs.getValue("bn").releaseFiles.any { it.alsoIn == "language-packs-1" })
+    }
+
+    /**
+     * The "Better suggestions" models name their release, and the four whose model changed since prediction-packs-1 (English,
+     * German, French, Portuguese) that release too: its older model is accepted on import (docs/UPDATES.md, "Updating keeps
+     * what is on the phone").
+     */
+    @Test
+    fun theOfflinePredictionModelsNameTheReleaseOfTheirOlderVersion() {
+        assumeTrue(Edition.OFFLINE)
+        val packs = languagePacks(PackFlavor.PREDICTION).packs.associateBy { it.id }
+        for (id in listOf("en", "de", "fr", "pt")) {
+            assertEquals(listOf(ReleaseFile("$id.kdlm.gz", "prediction-packs-2", alsoIn = "prediction-packs-1")), packs.getValue(id).releaseFiles)
+        }
+        assertEquals(listOf(ReleaseFile("es.kdlm.gz", "prediction-packs-2")), packs.getValue("es").releaseFiles)
+        assertEquals(listOf(ReleaseFile("nl.kdlm.gz", "prediction-packs-2")), packs.getValue("nl").releaseFiles)
     }
 
     @Test

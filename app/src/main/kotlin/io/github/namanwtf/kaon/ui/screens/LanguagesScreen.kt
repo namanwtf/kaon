@@ -242,7 +242,7 @@ fun LanguagesScreen(
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(packName(pack.id), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text(
-                                stringResource(R.string.ui_pack_stored, packParts(pack.kinds - ready.missing.toSet()).replaceFirstChar { it.uppercase() }, mbText(bytes)),
+                                stringResource(R.string.ui_pack_stored, packParts(ready.stored(pack.kinds)).replaceFirstChar { it.uppercase() }, mbText(bytes)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

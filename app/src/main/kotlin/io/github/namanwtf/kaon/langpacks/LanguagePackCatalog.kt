@@ -125,9 +125,25 @@ class LanguagePackCatalog(
      * not published, such a file may come from there instead ([fallbackFor]). CI checks each against that release's manifest.
      */
     val fallbacks: Map<String, Fallback> = emptyMap(),
+    /**
+     * The files an earlier release carried in another version (the catalog's `older` lines, by file name): what an earlier Kaon
+     * put on the phone from there stays in use after an update ([LanguagePackStore.usableFile]), with this catalog's version
+     * offered as an update, downloaded only on a tap; and while [release] is not published (or, in the offline edition, not
+     * imported) the older version may still come from its own release. CI checks each against that release's manifest.
+     */
+    val olders: Map<String, List<Older>> = emptyMap(),
 ) {
     /** A `fallback` line: the file [name] is also in the release [release], with this SHA-256 and size. */
     data class Fallback(val release: String, val name: String, val sha256: String, val bytes: Long)
+
+    /**
+     * An `older` line: the release [release] carries another version of the file [name], the SHA-256 [sha256] and size [bytes] of
+     * its compressed file (what the phone downloaded and checked, and what its pin note holds) and [unpackedBytes] once unpacked.
+     */
+    data class Older(val release: String, val name: String, val sha256: String, val bytes: Long, val unpackedBytes: Long)
+
+    /** The older versions of [file] this build still accepts, newest first (none for a file no earlier release had otherwise). */
+    fun olderFor(file: PackFile): List<Older> = olders[file.name].orEmpty()
 
     /**
      * The earlier release [file] may also be fetched from, or null: only when its `fallback` line pins exactly the file's own
@@ -166,15 +182,16 @@ class LanguagePackCatalog(
 
         /**
          * Reads the catalog's lines (`pack layouts kind name sha256 bytes unpacked_sha256 unpacked_bytes path`, tab separated;
-         * `#` starts a comment), its one `release<TAB>language-packs-N` line, and its `fallback<TAB>release<TAB>name<TAB>sha256<TAB>bytes`
-         * lines. A malformed line is an error: the file is part
-         * of the build, and a test reads it.
+         * `#` starts a comment), its one `release<TAB>language-packs-N` line, its `fallback<TAB>release<TAB>name<TAB>sha256<TAB>bytes`
+         * lines and its `older<TAB>release<TAB>name<TAB>sha256<TAB>bytes<TAB>unpacked_bytes` lines. A malformed line is an error: the
+         * file is part of the build, and a test reads it.
          */
         fun parse(input: InputStream, flavor: PackFlavor = PackFlavor.LANGUAGE): LanguagePackCatalog {
             val files = LinkedHashMap<String, MutableList<PackFile>>()
             val layouts = HashMap<String, List<String>>()
             val releases = ArrayList<String>()
             val fallbacks = LinkedHashMap<String, Fallback>()
+            val olders = LinkedHashMap<String, MutableList<Older>>()
             input.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
                 val line = raw.trimEnd('\r')
                 if (line.isBlank() || line.startsWith("#")) return@forEachLine
@@ -189,6 +206,14 @@ class LanguagePackCatalog(
                     val bytes = f[4].toLong()
                     require(bytes > 0 && f[2] !in fallbacks) { "bad fallback line: $line" }
                     fallbacks[f[2]] = Fallback(f[1], f[2], f[3], bytes)
+                    return@forEachLine
+                }
+                if (f[0] == "older") {
+                    require(f.size == 6 && flavor.release.matches(f[1]) && NAME.matches(f[2]) && PIN.matches(f[3])) { "bad older line: $line" }
+                    val bytes = f[4].toLong()
+                    val unpacked = f[5].toLong()
+                    require(bytes > 0 && unpacked > 0 && olders[f[2]].orEmpty().none { it.release == f[1] }) { "bad older line: $line" }
+                    olders.getOrPut(f[2]) { mutableListOf() } += Older(f[1], f[2], f[3], bytes, unpacked)
                     return@forEachLine
                 }
                 require(f.size == 9) { "pack line has ${f.size} fields: $line" }
@@ -217,7 +242,14 @@ class LanguagePackCatalog(
             val names = packs.flatMap { it.files }.map { it.name }.toSet()
             require(fallbacks.keys.all { it in names }) { "a fallback line names a file the catalog does not pin" }
             require(fallbacks.values.none { it.release == releases[0] }) { "a fallback to the catalog's own release" }
-            return LanguagePackCatalog(packs, releases[0], flavor, fallbacks)
+            val pins = packs.flatMap { it.files }.associateBy { it.name }
+            for ((name, list) in olders) {
+                val pin = requireNotNull(pins[name]) { "an older line names a file the catalog does not pin: $name" }
+                require(list.none { it.release == releases[0] }) { "an older line for the catalog's own release: $name" }
+                require(list.none { it.sha256 == pin.sha256 }) { "an older line pins the current file: $name" }
+                require(name !in fallbacks) { "$name has a fallback and an older line" }
+            }
+            return LanguagePackCatalog(packs, releases[0], flavor, fallbacks, olders)
         }
     }
 }
@@ -227,24 +259,36 @@ class LanguagePackCatalog(
  * download was verified against, as the translation models ([ModelStore]). [root] is in the app's private no-backup folder.
  *
  * A file is in place only when its note equals this build's pin and its size is the catalog's unpacked size: a file without a
- * note, verified for another pin (an older or newer Kaon), or cut short, counts as missing. Checking is a few file lookups
- * and a 64-byte read, never a hash of the whole file. Nothing here touches the network.
+ * note, verified for another pin (an older or newer Kaon), or cut short, counts as missing; one verified for the pin of an
+ * `older` line (an earlier release's version, kept from an earlier Kaon) is still used, with this build's version offered as an
+ * update. Checking is a few file lookups and a 64-byte read, never a hash of the whole file (the whole file was hashed when it
+ * was downloaded or imported). Nothing here touches the network.
  */
 class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
 
-    /** [file] is on the phone, verified. */
+    /** [file] is on the phone, verified: this build's version of it. */
     fun inPlace(file: PackFile): Boolean = ModelStore.verified(root, file.localName, file.sha256, file.unpackedBytes)
+
+    /**
+     * The older version of [file] on the phone ([LanguagePackCatalog.olderFor]: what an earlier Kaon downloaded and verified, its
+     * pin note and size those of an earlier release), or null. The same check as [inPlace], against that release's pin.
+     */
+    fun olderInPlace(file: PackFile): LanguagePackCatalog.Older? =
+        catalog.olderFor(file).firstOrNull { ModelStore.verified(root, file.localName, it.sha256, it.unpackedBytes) }
+
+    /** [file] can be used: this build's version, or an older one this build still accepts ([olderInPlace]). */
+    fun usableFile(file: PackFile): Boolean = inPlace(file) || olderInPlace(file) != null
 
     /** Every file of the pack [id] is on the phone, verified. */
     fun installed(id: String): Boolean = catalog.pack(id)?.files?.all(::inPlace) == true
 
     /**
      * The pack [id] can be typed with: its [LanguagePack.core] files are on the phone, verified (a pack of an older release, without
-     * a file a newer one added, such as the next-word table, still is).
+     * a file a newer one added, such as the next-word table, still is; so is one whose file is an older version, [usableFile]).
      */
-    fun usable(id: String): Boolean = catalog.pack(id)?.core?.all(::inPlace) == true
+    fun usable(id: String): Boolean = catalog.pack(id)?.core?.all(::usableFile) == true
 
-    /** The files of [id] not on the phone (all of them for a pack never downloaded). */
+    /** The files of [id] not on the phone in this build's version (all of them for a pack never downloaded; an older one too). */
     fun missing(id: String): List<PackFile> = catalog.pack(id)?.files?.filterNot(::inPlace).orEmpty()
 
     /** The packs on the phone, in the catalog's order. */
@@ -252,13 +296,14 @@ class LanguagePackStore(val root: File, val catalog: LanguagePackCatalog) {
 
     /**
      * The files on the phone that a pack put there, verified, by their local name (`bn.kdic` to its file): what the keyboard
-     * reads instead of an asset. Empty, after one lookup of a folder that does not exist, for whoever never added a language.
+     * reads instead of an asset; an older version this build accepts ([usableFile]) as well. Empty, after one lookup of a folder
+     * that does not exist, for whoever never added a language.
      */
     fun verifiedFiles(): Map<String, File> {
         if (!root.isDirectory) return emptyMap()
         val out = HashMap<String, File>()
         for (f in catalog.packs.flatMap { it.files }.distinctBy { it.localName }) {
-            if (inPlace(f)) out[f.localName] = File(root, f.localName)
+            if (usableFile(f)) out[f.localName] = File(root, f.localName)
         }
         return out
     }

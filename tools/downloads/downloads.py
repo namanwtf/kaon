@@ -78,6 +78,9 @@ KINDS = {
 }
 # the catalogs that may name files an earlier release of theirs carries byte for byte (`fallback` lines, docs/UPDATES.md)
 FALLBACK_KINDS = ("packs", "models")
+# the catalogs that may name the older version of a file an earlier release of theirs carries (`older` lines, docs/UPDATES.md,
+# "Updating keeps what is on the phone"): a phone that has it keeps using it, the pinned version is offered as an update
+OLDER_FILE_KINDS = ("packs", "prediction", "emoji", "ui")
 PIN = re.compile(r"^[0-9a-f]{64}$")
 NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 
@@ -114,6 +117,9 @@ def read_catalog_fallbacks(kind, text=None):
             continue
         if f[0] == "older" and kind == "engine":
             # older<TAB>translate-engine-M<TAB>abi name sha256 bytes: an engine a phone may still have (read_older_engines)
+            continue
+        if f[0] == "older" and kind in OLDER_FILE_KINDS:
+            # older<TAB>tag<TAB>name sha256 bytes unpacked_bytes: a file's older version a phone may still have (read_older_files)
             continue
         if f[0] == "fallback" and kind == "models":
             # fallback<TAB>translate-models-N<TAB>direction: every file of that direction, as pinned below
@@ -164,26 +170,52 @@ def read_older_engines(text=None):
     return older
 
 
-def check_older(tag, pins, older):
-    """What is wrong with the older engines: each of an earlier release than [tag] that has a manifest, exactly a file of that
-    manifest, and not one of the current pins (which a new release replaces)."""
+def read_older_files(kind, text=None):
+    """[(tag, name, sha256, bytes)]: the older versions of files of a catalog per language (langpacks.tsv, predictionpacks.tsv,
+    ...) that the app still accepts on a phone (`older<TAB>tag<TAB>name<TAB>sha256<TAB>bytes<TAB>unpacked_bytes` lines,
+    docs/UPDATES.md): used where an earlier Kaon put them, the pinned version offered as an update; downloaded from their own
+    release only while the catalog's release is not published (or, in the offline edition, imported)."""
+    path, prefix, _, _ = KINDS[kind]
+    if text is None:
+        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+            text = f.read()
+    older = []
+    for line in text.splitlines():
+        f = line.split("\t")
+        if f[0] != "older":
+            continue
+        if kind not in OLDER_FILE_KINDS or len(f) != 6 or not re.match(r"^%s-[1-9][0-9]{0,3}$" % prefix, f[1]) \
+                or not NAME.match(f[2]) or not PIN.match(f[3]) or not f[4].isdigit() or not f[5].isdigit() or int(f[5]) <= 0:
+            fail("%s: malformed older line %r" % (path, line))
+        older.append((f[1], f[2], f[3], int(f[4])))
+    return older
+
+
+def check_older(tag, pins, older, kind="engine"):
+    """What is wrong with the older files (the engines, or a catalog's per language): each of an earlier release than [tag]
+    that has a manifest, exactly a file of that manifest, a file the catalog pins under that name (an engine: of its ABI), and
+    not one of the current pins (which a new release replaces)."""
     problems = []
     current = {(p[1], p[2]) for p in pins}
+    names = {p[0] for p in pins}
+    what = "older engine" if kind == "engine" else "older file"
     for otag, name, sha, size in older:
         if not earlier_release(otag, tag):
-            problems.append("engine: older engine %s of %s, which is not earlier than %s" % (name, otag, tag))
+            problems.append("%s: %s %s of %s, which is not earlier than %s" % (kind, what, name, otag, tag))
             continue
         mp = manifest_path(otag)
         if not os.path.exists(mp):
-            problems.append("engine: older release %s has no manifest" % otag)
+            problems.append("%s: older release %s has no manifest" % (kind, otag))
             continue
         with open(mp, encoding="utf-8") as f:
             if (name, sha, size) not in set(read_manifest(f.read())):
-                problems.append("engine: older %s is not exactly the file of %s's manifest" % (name, otag))
+                problems.append("%s: older %s is not exactly the file of %s's manifest" % (kind, name, otag))
         if (sha, size) in current:
-            problems.append("engine: older %s of %s is a current pin" % (name, otag))
+            problems.append("%s: older %s of %s is a current pin" % (kind, name, otag))
+        if name not in names:
+            problems.append("%s: older %s of %s is not a file the catalog pins" % (kind, name, otag))
     if len({(o[0], o[1]) for o in older}) != len(older):
-        problems.append("engine: an older engine is named twice")
+        problems.append("%s: an %s is named twice" % (kind, what))
     return problems
 
 
@@ -353,6 +385,10 @@ def cmd_check(base, online):
         problems += check_fallbacks(kind, tag, pins, fallbacks)
         if kind == "engine":
             problems += check_older(tag, pins, read_older_engines())
+        older_files = read_older_files(kind) if kind in OLDER_FILE_KINDS else []
+        problems += check_older(tag, pins, older_files, kind)
+        fallback_names = {f[1] for f in fallbacks}
+        problems += ["%s: %s has a fallback and an older line" % (kind, o[1]) for o in older_files if o[1] in fallback_names]
         path = manifest_path(tag)
         rel = os.path.relpath(path, ROOT)
         if not os.path.exists(path):
@@ -378,13 +414,15 @@ def cmd_check(base, online):
                         problems.append("%s: the published %s holds another %s than the pin" % (kind, tag, name))
                 if not rel_info.get("prerelease"):
                     problems.append("%s: %s is not a pre-release (the update check could take it for an app release)" % (kind, tag))
-            # the files the app may fetch from an earlier release: there, as pinned, once that release is published
-            for ftag in sorted({f[0] for f in fallbacks}):
+            # the files the app may fetch from an earlier release (the same file, or its older version): there, as pinned, once
+            # that release is published
+            earlier = fallbacks + older_files
+            for ftag in sorted({f[0] for f in earlier}):
                 older = release_of(ftag)
                 if older is None:
                     continue
                 assets = {a["name"]: a for a in older.get("assets", [])}
-                for _, name, sha, size in (f for f in fallbacks if f[0] == ftag):
+                for _, name, sha, size in (f for f in earlier if f[0] == ftag):
                     a = assets.get(name)
                     digest = (a or {}).get("digest") or ""
                     if a is None or a.get("size") != size or (digest.startswith("sha256:") and digest[7:] != sha):

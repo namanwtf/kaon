@@ -147,3 +147,5 @@ fallback	language-packs-1	ka.kdic.gz	de25cd6f8bada5256356b2b9e2a7c4405fa27dd5355
 fallback	language-packs-1	names_ka.txt.gz	f0dc5262c447b7b77956a3972effd1c73e3dc706bb562267ecfb948a242c64a5	27484
 fallback	language-packs-1	hy.kdic.gz	6bea23c439e1d43e658d75645ffe755ec74445cb58d704d8290ceba71450fc22	145423
 fallback	language-packs-1	names_hy.txt.gz	fa489f547810b35ff472cadde3632534febdfc39dcec36d695c83b9e342e8824	25299
+# older	release	name	sha256	bytes	unpacked_bytes: an earlier release's version a phone may still have (kept in use)
+older	language-packs-3	zh.kconv.gz	0693ff4cf9700771492537d1e21dc361b308ee323e14034c90330f2133296062	2953066	7211979

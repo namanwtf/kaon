@@ -125,6 +125,35 @@ class TestBuild(unittest.TestCase):
         self.assertGreater(p_sat, 5 * p_on)
 
 
+class TestOlderLines(unittest.TestCase):
+    """The catalog writers' `older` lines (prediction_packs.py, language_packs.py): with a new release tag a file whose pin
+    changed keeps a line for the version it replaces; the lines stay with the same tag and go once the file is that version."""
+
+    def test_a_new_tag_keeps_the_replaced_version(self):
+        import prediction_packs as pp
+        a, b, c = "a" * 64, "b" * 64, "c" * 64
+        old = ("release\tprediction-packs-1\n"
+               "en\ten\tprediction\ten.kdlm.gz\t%s\t10\t%s\t20\ttools/dicts/predpacks/en.kdlm.gz\n"
+               "es\tes\tprediction\tes.kdlm.gz\t%s\t11\t%s\t21\ttools/dicts/predpacks/es.kdlm.gz\n") % (a, a, c, c)
+        lines = pp.older_lines("prediction-packs-2", [("en.kdlm.gz", b), ("es.kdlm.gz", c)], text=old)
+        self.assertEqual(["older\tprediction-packs-1\ten.kdlm.gz\t%s\t10\t20" % a], lines[1:])
+        self.assertTrue(lines[0].startswith("#"))
+        # the same tag: the lines on disk stay as they are
+        now = old.replace("prediction-packs-1", "prediction-packs-2", 1) + "\n".join(lines) + "\n"
+        self.assertEqual(lines, pp.older_lines("prediction-packs-2", [("en.kdlm.gz", b), ("es.kdlm.gz", c)], text=now))
+        # the file back at that version: no older line for it
+        self.assertEqual([], pp.older_lines("prediction-packs-2", [("en.kdlm.gz", a), ("es.kdlm.gz", c)], text=now))
+
+    def test_the_language_packs_writer_does_the_same(self):
+        sys.path.insert(0, HERE)
+        import language_packs as lp
+        a, b = "a" * 64, "b" * 64
+        old = ("release\tlanguage-packs-3\n"
+               "zh\tzh_pinyin\tdictionary\tzh.kconv.gz\t%s\t10\t%s\t20\tapp/src/main/assets/dicts/zh.kconv\n") % (a, a)
+        self.assertEqual(["older\tlanguage-packs-3\tzh.kconv.gz\t%s\t10\t20" % a],
+                         lp.older_lines("language-packs-4", [("zh.kconv.gz", b)], text=old)[1:])
+
+
 class TestTatoebaNames(unittest.TestCase):
     """Tatoeba's stock names are unknown words in its text (tatoeba_names); everyday words, also capitalised ones, are not."""
 

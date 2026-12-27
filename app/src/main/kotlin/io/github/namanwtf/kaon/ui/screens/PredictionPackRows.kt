@@ -131,8 +131,26 @@ internal fun PredictionPackCard(pack: PackRow, host: LanguagePacksHost, texts: P
             if (!host.busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), again)
             KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
         }
-        is PackState.Ready -> AddonCard(stringResource(texts.ready, name, mbText(s.bytes)), Glyph.CHECK, calm, Modifier) {
-            KaonTextButton(stringResource(R.string.ui_pack_delete), onDelete)
+        is PackState.Ready -> {
+            // kept from an earlier Kaon in an older release's version (it is used as it is): the newer one, on a tap only
+            val error = s.error
+            val update = when {
+                s.update <= 0 -> ""
+                error != null -> "\n" + stringResource(R.string.ui_pack_update_failed, packParts(s.missing), errorText(error))
+                s.notPublished -> "\n" + stringResource(R.string.ui_pack_update_not_published, packParts(s.missing))
+                else -> "\n" + stringResource(R.string.ui_pack_update, packParts(s.missing), mbText(s.update))
+            }
+            AddonCard(stringResource(texts.ready, name, mbText(s.bytes)) + update, Glyph.CHECK, calm, Modifier) {
+                if (s.update > 0 && !host.busy) {
+                    val label = when {
+                        error != null -> R.string.ui_upd_try_again
+                        s.notPublished -> R.string.ui_translate_check_again
+                        else -> R.string.ui_pack_download
+                    }
+                    KaonTextButton(if (label == R.string.ui_pack_download) stringResource(label) else fetchLabel(label), onGet)
+                }
+                KaonTextButton(stringResource(R.string.ui_pack_delete), onDelete)
+            }
         }
         else -> AddonCard(
             stringResource(texts.offer, name, mbText(pack.downloadBytes), mbText(pack.diskBytes)), Glyph.UPDATE, calm, Modifier,

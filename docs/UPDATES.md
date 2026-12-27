@@ -203,6 +203,34 @@ check`) checks every file of such a direction against the first release's manife
 * `translate-models-2` published too (the *Publish downloads* workflow, "models", once this is on `main`): every file comes
   from it. Phones on 0.1.37 keep asking `translate-models-1`, which stays.
 
+### Updating keeps what is on the phone
+
+An update of Kaon never takes away what a download already gave: a file whose pin changed since the last published release
+stays in use where an earlier Kaon put it, and its newer version is only offered. Each such file has an `older` line in its
+catalog (`older<TAB>release<TAB>name<TAB>sha256<TAB>bytes<TAB>unpacked_bytes`: that release's compressed file and its size once
+unpacked); in this build:
+
+* `langpacks.tsv`: `zh.kconv.gz` of `language-packs-3` (the Chinese dictionary of 0.1.37; `language-packs-4` adds the
+  readings of initials and apostrophes, which the older dictionary does not have, so those two shortcuts find nothing with it).
+* `predictionpacks.tsv`: `en.kdlm.gz`, `de.kdlm.gz`, `fr.kdlm.gz` and `pt.kdlm.gz` of `prediction-packs-1` (the models
+  0.1.37 downloads, read by the same code: the `.kdlm` format did not change).
+* `engine.tsv`: `translate-engine-1` (docs/TRANSLATE.md, "Updating from 0.1.37"), the same rule with its own line format.
+
+On the phone (`LanguagePackStore.usableFile`) a file whose pin note and size are those of an `older` line counts as there: the
+keyboard reads it as before (Chinese converts, Better suggestions suggests), nothing is fetched, and Settings shows the newer
+version as an update ("New for this language: ...", with Download) that comes only on a tap and replaces the older file only
+once it is verified. A newer version that is not published yet, does not match its pin or stops leaves the older one in use.
+The whole file was hashed against the older pin when it was downloaded (or imported); the later checks are, as for every
+pack, its note and its size. While the catalog's release answers "not found" (before a byte arrived), a phone without the file
+gets the older version from its own release, checked against the older pin, with the newer one still offered; in the offline
+edition an imported file of either version is accepted (the dialog names both releases).
+
+The writers keep these lines (`language_packs.py --write`, `prediction_packs.py --write`): with a new release tag, a file
+whose pin differs from the catalog's on disk gets a line for the version it replaces, and a line goes once the file is that
+version again or no longer pinned. CI (`downloads.py check`) fails unless every `older` line is exactly a file of an earlier
+release's manifest, a file the catalog pins under that name, and not its current pin (with `--online`, also present in that
+release once published). The emoji and interface translation catalogs accept such lines too; they have none yet.
+
 ## How the download is checked
 
 Before the installer sees the file (and the file is deleted when any of these fails):

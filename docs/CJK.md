@@ -216,6 +216,16 @@ code and the layouts. The offline edition imports them like every pack (docs/UPD
 confirmation names the files of `language-packs-4` (`ko.kdic.gz`, `ja.kconv.gz`, `zh.kconv.gz`, and for Traditional
 `zh.kconv.gz` and `zh-hant.kconv.gz`) and Import files picks them.
 
+A phone that has the Chinese dictionary of 0.1.37 (`language-packs-3`) keeps it after the update and keeps typing Chinese
+with it, with nothing downloaded: `langpacks.tsv` names it on an `older` line (docs/UPDATES.md, "Updating keeps what is on the
+phone"), and Settings, Languages offers the newer dictionary, which comes only on a tap. The older dictionary lacks the
+readings `language-packs-4` added, so the two shortcuts do not work with it: initials such as `zg` find nothing, and an
+apostrophe does not split two syllables. A one-off check with the published `language-packs-3` file (not part of the test
+suite, which has no copy of it) converted zhongguo, nihao, woshixuesheng and jintiantianqihenhao as expected and gave the
+same candidates as `language-packs-4`'s file, with the shortcuts off, for zhongguo, zhongg, xian, nihao, woaini,
+jintiantianqihenhao and shi. `PackUpgradeTest` checks the path a kept older file takes to the keyboard, with this build's
+dictionary standing in for it. The offline edition imports either version.
+
 A conversion dictionary is **memory-mapped** (`ConversionDictionary.open`): nothing of it is copied onto the heap, and only the
 pages a lookup touches are read from flash, so the 14.7 MB of Japanese cost no heap and little memory. It is mapped on a
 background thread when a field starts on the layout (`CjkSuggestionProvider`), and let go when the keyboard is hidden or another

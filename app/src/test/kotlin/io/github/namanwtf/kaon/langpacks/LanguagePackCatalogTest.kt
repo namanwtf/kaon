@@ -113,6 +113,63 @@ class LanguagePackCatalogTest {
         assertTrue(catalog.packs.flatMap { it.files }.filter { it.kind == PackFileKind.NEXT_WORDS }.none { catalog.fallbackFor(it) != null })
     }
 
+    /**
+     * Updating keeps what is on the phone (docs/UPDATES.md): every file of the last published releases whose pin changed since
+     * (language-packs-3's Chinese dictionary, prediction-packs-1's English, German, French and Portuguese models) has an `older`
+     * line naming exactly that release's file, so a phone that downloaded it keeps using it; no other file has one.
+     */
+    @Test
+    fun everyFileWhosePinChangedSinceThePublishedReleaseKeepsItsOlderVersion() {
+        for ((flavor, earlier) in listOf(PackFlavor.LANGUAGE to "language-packs-3", PackFlavor.PREDICTION to "prediction-packs-1")) {
+            val c = File("src/main/assets/" + flavor.asset).inputStream().use { LanguagePackCatalog.parse(it, flavor) }
+            val manifest = File(repo, "tools/downloads/manifests/$earlier.tsv").readLines()
+                .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.associateBy { it[0] }
+            val changed = c.packs.flatMap { it.files }.distinctBy { it.name }.filter { f ->
+                val old = manifest[f.name]
+                old != null && (old[1] != f.sha256 || old[2].toLong() != f.bytes)
+            }.map { it.name }.toSet()
+            assertTrue(changed.isNotEmpty(), "$earlier: nothing changed")
+            for (f in c.packs.flatMap { it.files }) {
+                val older = c.olderFor(f)
+                if (f.name in changed) {
+                    val o = older.singleOrNull { it.release == earlier }
+                    assertTrue(o != null, "${f.name} has no older line for $earlier: $older")
+                    assertEquals(manifest.getValue(f.name)[1], o.sha256, f.name)
+                    assertEquals(manifest.getValue(f.name)[2].toLong(), o.bytes, f.name)
+                    assertTrue(o.unpackedBytes > 0 && o.sha256 != f.sha256, f.name)
+                } else {
+                    assertEquals(emptyList(), older, f.name)
+                }
+            }
+        }
+        val packs = File("src/main/assets/" + PackFlavor.LANGUAGE.asset).inputStream().use { LanguagePackCatalog.parse(it) }
+        assertEquals(setOf("zh.kconv.gz"), packs.olders.keys)
+        val models = File("src/main/assets/" + PackFlavor.PREDICTION.asset).inputStream().use { LanguagePackCatalog.parse(it, PackFlavor.PREDICTION) }
+        assertEquals(setOf("en.kdlm.gz", "de.kdlm.gz", "fr.kdlm.gz", "pt.kdlm.gz"), models.olders.keys)
+    }
+
+    /** An `older` line names an earlier version of a file the catalog pins, of another release; anything else is refused. */
+    @Test
+    fun aMalformedOlderLineIsRefused() {
+        val pin = "a".repeat(64)
+        val other = "b".repeat(64)
+        val base = "release\tlanguage-packs-4\nzh\tzh_pinyin\tdictionary\tzh.kconv.gz\t$pin\t10\t$pin\t20\tapp/src/main/assets/dicts/zh.kconv\n"
+        fun parse(extra: String) = LanguagePackCatalog.parse((base + extra).byteInputStream())
+        val ok = parse("older\tlanguage-packs-3\tzh.kconv.gz\t$other\t9\t19\n")
+        val zh = ok.pack("zh")!!.files.single()
+        assertEquals(listOf(LanguagePackCatalog.Older("language-packs-3", "zh.kconv.gz", other, 9, 19)), ok.olderFor(zh))
+        for (bad in listOf(
+            "older\tlanguage-packs-4\tzh.kconv.gz\t$other\t9\t19\n", // its own release
+            "older\tlanguage-packs-3\tzh.kconv.gz\t$pin\t10\t20\n", // the pinned version
+            "older\tlanguage-packs-3\tja.kconv.gz\t$other\t9\t19\n", // a file it does not pin
+            "older\tlanguage-packs-3\tzh.kconv.gz\t$other\t9\n", // no unpacked size
+            "older\tprediction-packs-1\tzh.kconv.gz\t$other\t9\t19\n", // another catalog's release
+            "older\tlanguage-packs-3\tzh.kconv.gz\t$other\t9\t19\nolder\tlanguage-packs-3\tzh.kconv.gz\t$other\t9\t19\n",
+        )) {
+            assertTrue(runCatching { parse(bad) }.isFailure, bad)
+        }
+    }
+
     /** Every pack whose dictionary has a next-word table carries it (`<lang>.kdp`, from language-packs-2 on). */
     @Test
     fun everyPackCarriesTheNextWordTableOfItsDictionary() {
