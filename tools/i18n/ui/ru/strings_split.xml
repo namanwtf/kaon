@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Разделённая клавиатура</string>
+    <string name="ui_ap_split_summary">На большом экране буквы расходятся по двум сторонам, под большие пальцы, со спокойным пустым пространством между ними. «Автоматически» разделяет внутренний экран разложенного складного телефона и планшет в горизонтальном положении; «Всегда на больших экранах» разделяет и планшет в вертикальном положении; «Выкл.» оставляет клавиатуру целой, как раньше. Телефоны и внешний экран никогда не разделяются, а цифровые клавиатуры остаются целыми, посередине. Там, где клавиатура разделена, режим одной руки и ширина на больших экранах не применяются; они действуют там, где она целая, например на внешнем экране.</string>
+    <string name="ui_split_auto">Автоматически</string>
+    <string name="ui_split_big_screens">Всегда на больших экранах</string>
+    <string name="ui_split_off">Выкл.</string>
+    <string name="ui_split_sketch">Схема широкого экрана с клавиатурой внизу: %1$s.</string>
+    <string name="ui_split_sketch_split">две половины по краям</string>
+    <string name="ui_split_sketch_whole">целая, посередине</string>
+    <string name="ui_ap_split_repeat">Повторять средние клавиши</string>
+    <string name="ui_ap_split_gap">Расстояние между половинами</string>
+    <string name="ui_ap_split_gap_summary">Насколько широка пустая середина разделённой клавиатуры. «Среднее» — размер половин Gboard; «Узкое» делает половины и их клавиши чуть больше; «Широкое» — разделённая клавиатура, как была до сих пор, с самыми маленькими клавишами. На большом планшете половины заканчиваются примерно там, куда дотягивается большой палец, а середина занимает остальное.</string>
+    <string name="ui_split_gap_narrow">Узкое</string>
+    <string name="ui_split_gap_medium">Среднее</string>
+    <string name="ui_split_gap_wide">Широкое</string>
+    <string name="ui_ap_split_repeat_summary">Клавиша, которую середина ряда режет пополам, например G и V, есть на обеих половинах, так что до неё дотянется любой большой палец.</string>
+    <string name="ui_ap_one_handed_split">Не используется на этом экране: здесь клавиатура разделена, поэтому половины уже под большими пальцами. Действует там, где клавиатура целая, например на внешнем экране. Чтобы использовать это на этом экране, установите для разделённой клавиатуры значение «Выкл.».</string>
+    <string name="ui_ap_one_handed_auto_split">Сжимает клавиши к одной стороне экрана там, где клавиатура целая, например на внешнем экране. На этом экране «Автоматически» разделяет клавиатуру, поэтому половины уже под большими пальцами и здесь это ни на что не влияет.</string>
+    <string name="ui_ap_big_width_split">Не используется на этом экране: здесь клавиатура разделена, поэтому половины уходят к краям, а цифровые клавиатуры остаются посередине. Действует там, где клавиатура целая. Чтобы выбрать ширину для этого экрана, установите для разделённой клавиатуры значение «Выкл.».</string>
+    <string name="ui_split_last">Последнее решение клавиатуры: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Последнее решение клавиатуры: %1$s.</string>
+    <string name="ui_split_estimate">Оценка для этого экрана, пока клавиатура не показана с этой настройкой: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d при стандартном размере экрана</string>
+    <string name="ui_split_here_size_unknown">размер неизвестен</string>
+    <string name="ui_split_here_split">разделена</string>
+    <string name="ui_split_here_off">целая, потому что разделённая клавиатура выключена</string>
+    <string name="ui_split_here_phone">целая, потому что экран размером с телефон, например внешний экран</string>
+    <string name="ui_split_here_tablet_upright">целая, потому что «Автоматически» разделяет планшет только в горизонтальном положении</string>
+    <string name="ui_split_here_narrow">целая, потому что клавиатура слишком узкая для двух половин</string>
+    <string name="ui_split_here_unknown">целая, потому что размер экрана неизвестен</string>
+    <string name="key_right_half">%1$s, правая половина</string>
+</resources>

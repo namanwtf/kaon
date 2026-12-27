@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">темы, тема, скины, галерея, внешний вид, стили, цвета, фоны</string>
+    <string name="ui_kw_gallery">темы, галерея тем, цвета, внешний вид, скин, стиль, фон, градиент, обои, картинка, чёрная, высокий контраст, специальные возможности, природа, kaon фиолетовая</string>
+    <string name="ui_kw_key_borders">границы клавиш, контур, рамка, края, линии клавиш, отдельные клавиши</string>
+    <string name="ui_kw_key_corners">углы, скруглённые, круглые клавиши, квадратные клавиши, форма клавиш, радиус</string>
+    <string name="ui_kw_key_gap">расстояние, промежуток, пространство между клавишами, отступ, зазор клавиш, плотно, широко</string>
+    <string name="ui_kw_photo_choose">фото, картинка, изображение, своё фото, свой фон, изображение из галереи, обои</string>
+    <string name="ui_kw_photo_dim">затемнить, темнее, темнота, яркость, яркость фото</string>
+    <string name="ui_kw_photo_blur">размытие, смягчить, мягкий, резкость, размытие фото</string>
+</resources>

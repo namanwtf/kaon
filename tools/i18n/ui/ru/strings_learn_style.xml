@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Обучение</string>
+    <string name="ui_learn_touch">Учиться тому, как вы печатаете</string>
+    <string name="ui_learn_touch_summary">Запоминает, куда попадают пальцы на каждой буквенной клавише, и немного сдвигает границы между буквами, отдельно для каждого размера экрана. Только по словам, которые вы напечатали и оставили, никогда в полях паролей или инкогнито и только на этом телефоне. Выкл.: клавиши как раньше.</string>
+    <string name="ui_learn_names">Запоминать имена и места</string>
+    <string name="ui_learn_names_summary">Предлагает имена, которые вы печатаете после слов вроде «привет» и «с», позволяет вводить свайпом выученные Kaon слова и оставляет слово строчным, если заглавная буква была только из-за начала предложения. Выкл.: как раньше.</string>
+    <string name="ui_learn_corrections">Учиться на ваших исправлениях</string>
+    <string name="ui_learn_corrections_summary">Если вы дважды исправите одну и ту же опечатку вручную, дальше Kaon будет исправлять её за вас, а исправление, которое вы дважды отменили, забывается. Никогда имена, адреса электронной почты, номера телефонов или адреса, никогда в полях паролей или инкогнито и только на этом телефоне. Выкл.: как раньше.</string>
+    <string name="ui_chat_shorthand">Не трогать сокращения из чатов</string>
+    <string name="ui_chat_shorthand_summary">Слова вроде gng, rn и idk остаются как напечатаны, а полная форма предлагается на панели. Выкл.: как раньше.</string>
+    <string name="ui_learn_touch_reset">Сбросить данные о том, как вы печатаете</string>
+    <string name="ui_learn_touch_reset_hint">Забывает, куда попадают ваши нажатия на клавишах, для всех размеров экрана. Хранится только место нажатий, никогда не то, что вы печатаете.</string>
+    <string name="ui_learn_touch_reset_empty">Пока ничего не выучено. Хранится только место нажатий, никогда не то, что вы печатаете.</string>
+    <string name="ui_learn_touch_reset_summary">Выучено нажатий: %1$d, размеров экрана: %2$d. Хранится только место нажатий, никогда не то, что вы печатаете.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Сбросить данные о том, как вы печатаете?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon забудет, куда попадают ваши пальцы на клавишах, для всех размеров экрана, и вернёт стандартные границы клавиш. Это нельзя отменить.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Сбросить</string>
+    <string name="ui_learn_touch_reset_done">Готово. У клавиш снова стандартные границы.</string>
+</resources>

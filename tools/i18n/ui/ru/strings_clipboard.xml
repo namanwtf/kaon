@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">Буфер обмена</string>
+    <string name="clip_history_title">Буфер обмена</string>
+    <string name="clip_history_clear">Очистить всё</string>
+    <string name="clip_history_clear_description">Удалить все незакреплённые фрагменты</string>
+    <string name="clip_history_abc">АБВ</string>
+    <string name="clip_history_empty">Пока пусто. Здесь появится скопированный текст.</string>
+    <string name="clip_history_paste_action">Вставить</string>
+    <string name="clip_history_pin">Закрепить: %1$s</string>
+    <string name="clip_history_unpin">Открепить: %1$s</string>
+    <string name="clip_history_delete">Удалить: %1$s</string>
+    <string name="clip_history_pinned_item">Закреплено. %1$s</string>
+    <string name="clip_history_pinned_full">Закрепить можно не больше 10 фрагментов</string>
+    <string name="clip_history_cleared">Фрагменты удалены</string>
+    <string name="ui_clipboard_history">Хранить историю буфера обмена</string>
+    <string name="ui_clipboard_history_summary">Скопированный текст какое-то время хранится в зашифрованном виде, чтобы снова вставить его кнопкой «Буфер обмена». Никогда — конфиденциальный или похожий на пароль текст, поля паролей или инкогнито и экран блокировки; ничего не запоминается. Только текст. При выключении история удаляется.</string>
+    <string name="ui_clipboard_history_keep">Забывать незакреплённые фрагменты через</string>
+    <string name="ui_clip_keep_15m">15 мин</string>
+    <string name="ui_clip_keep_1h">1 час</string>
+    <string name="ui_clip_keep_1d">1 день</string>
+</resources>

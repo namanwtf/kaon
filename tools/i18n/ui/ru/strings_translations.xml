@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Язык Kaon</string>
+    <string name="ui_applang_title">Язык приложения</string>
+    <string name="ui_applang_summary">Язык собственных экранов, панелей и сообщений Kaon. То, что печатают клавиши, выбирается выше.</string>
+    <string name="ui_applang_phone">Язык телефона (%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s, загрузка %2$s</string>
+    <string name="ui_applang_offer">Kaon (%1$s), загрузка %2$s</string>
+    <string name="ui_applang_offer_note">Экраны и тексты клавиатуры Kaon на языке: %1$s. Первый перевод, ещё не проверенный носителями языка.</string>
+    <string name="ui_applang_ready">Kaon (%1$s) уже на этом телефоне (%2$s).</string>
+    <string name="ui_applang_failed">Kaon (%1$s): загрузка прервалась, ничего не сохранено. %2$s</string>
+    <string name="ui_applang_not_published">Kaon (%1$s) пока недоступен. Ничего не скачано.</string>
+    <string name="ui_applang_suggest">Предлагать Kaon на языке телефона</string>
+    <string name="ui_applang_suggest_summary">Главный экран предлагает перевод, если на телефоне выбран язык, для которого у Kaon он есть. Без нажатия ничего не скачивается.</string>
+    <string name="ui_downloads_ui">Kaon (%1$s): его экраны и тексты клавиатуры</string>
+    <string name="ui_downloads_from_ui">С github.com/namanwtf/kaon, выпуск %1$s (переводы, написанные для Kaon, GPL-3.0)</string>
+</resources>

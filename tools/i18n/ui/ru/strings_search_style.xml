@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">учиться тому, как я печатаю, стиль печати, модель касаний, границы клавиш, толстые пальцы, большой палец, точность, не та клавиша, подстраиваться, личное</string>
+    <string name="ui_kw_learn_names">имена, места, контакты, люди, запоминать имена, заглавные буквы, свайп выученных слов, личные слова</string>
+    <string name="ui_kw_learn_corrections">учиться на исправлениях, мои опечатки, мои ошибки, исправить слова, teh, becuase, отменить исправление, личное автоисправление, автоисправление учится</string>
+    <string name="ui_kw_chat_shorthand">сокращения, чат, сленг, аббревиатуры, gng, rn, idk, ngl, tbh, u, ur, переписка, хинглиш, nhi, kr, апостроф, cest, спс, пжл, норм</string>
+    <string name="ui_kw_learn_touch_reset">сбросить стиль печати, забыть касания, границы клавиш, начать заново, очистить, удалить, конфиденциальность</string>
+</resources>

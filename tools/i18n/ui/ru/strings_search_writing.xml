@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">помощь в написании, помощник по письму, вычитка, грамматика, правописание, переписать, тон, официально, дружелюбно, короче, понятнее, офлайн ии, языковая модель</string>
+    <string name="ui_kw_writing_button">кнопка помощи в написании, панель инструментов, кнопка вычитки, кнопка переписать, показать помощь в написании, скрыть помощь в написании</string>
+    <string name="ui_kw_writing_download">скачать помощь в написании, модель, удалить помощь в написании, хранилище, мегабайты, офлайн, granite</string>
+</resources>

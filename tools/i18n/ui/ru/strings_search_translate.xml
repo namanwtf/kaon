@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">перевести, перевод, переводчик, офлайн-перевод, другой язык, иностранный язык, с русского на английский, с английского на русский, хинглиш</string>
+    <string name="ui_kw_translate_button">кнопка перевода, панель инструментов, клавиша перевода, панель перевода, показать перевод, скрыть перевод</string>
+    <string name="ui_kw_translate_languages">скачать язык, языковой пакет, модель перевода, удалить язык, хранилище, мегабайты, офлайн, модели</string>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">Помощь в написании</string>
+    <string name="writing_style_proofread">Вычитать</string>
+    <string name="writing_style_clearer">Понятнее</string>
+    <string name="writing_style_friendlier">Дружелюбнее</string>
+    <string name="writing_style_formal">Официально</string>
+    <string name="writing_style_shorter">Короче</string>
+    <string name="writing_panel_replace">Заменить</string>
+    <string name="writing_panel_cancel">Отмена</string>
+    <string name="writing_panel_close">Закрыть помощь в написании</string>
+    <string name="writing_panel_hint">Выберите вариант для текста этого поля или выделенного. Сначала вы увидите предложение; ничего не изменится, пока вы не нажмёте «Заменить».</string>
+    <string name="writing_panel_working">Пишем предложение на этом телефоне…</string>
+    <string name="writing_panel_empty">В этом поле пока не с чем работать.</string>
+    <string name="writing_panel_too_long">Слишком длинно для помощи в написании: не больше %1$d символов. Выделите часть.</string>
+    <string name="writing_panel_too_long_selection">Выделение слишком длинное: не больше %1$d символов.</string>
+    <string name="writing_panel_no_change">Выглядит правильно: менять нечего.</string>
+    <string name="writing_panel_nothing">На этот раз предложений нет. Попробуйте другой вариант.</string>
+    <string name="writing_panel_missing">Помощи в написании больше нет на телефоне. Скачайте её снова в «Настройки», «Помощь в написании».</string>
+    <string name="writing_panel_unsupported">Помощь в написании не работает на этом телефоне.</string>
+    <string name="writing_panel_failed">Помощь в написании прервалась. Попробуйте снова.</string>
+    <string name="writing_panel_changed">Текст изменился. Выберите снова.</string>
+    <string name="writing_panel_replaced">Заменено. Отмена вернёт прежнее.</string>
+    <string name="ui_nav_writing">Помощь в написании</string>
+    <string name="ui_nav_writing_summary">Выключена, пока вы её не скачаете</string>
+    <string name="ui_nav_writing_ready">На этом телефоне</string>
+    <string name="ui_writing_title">Помощь в написании</string>
+    <string name="ui_writing_intro">Вычитайте написанное или перепишите его понятнее, дружелюбнее, официальнее или короче, прямо на этом телефоне. Скачайте её ниже, и на панели инструментов появится кнопка «Помощь в написании». Вы видите каждое предложение, прежде чем что-либо изменится. Ваш текст никуда не отправляется, не хранится и не запоминается.</string>
+    <string name="ui_writing_unsupported">Для помощи в написании нужен Android 9 или новее на 64-битном телефоне (x86-64 или ARM примерно с 2018 года, с инструкциями скалярного произведения ARMv8.2). На этом телефоне ничего не меняется.</string>
+    <string name="ui_writing_section_keyboard">На клавиатуре</string>
+    <string name="ui_writing_button">Кнопка «Помощь в написании»</string>
+    <string name="ui_writing_button_summary">Показывает «Помощь в написании» на панели инструментов («Ввод», «Кнопка панели инструментов») в текстовых полях после загрузки. Никогда в полях паролей, электронной почты, веб-адресов или инкогнито и в полях без подсказок. Выкл.: прежняя панель.</string>
+    <string name="ui_writing_section_download">Модель</string>
+    <string name="ui_writing_download_summary">Скачать или удалить модель и движок помощи в написании. Скачивается только по нажатию, каждый файл сверяется с SHA-256 в приложении.</string>
+    <string name="ui_writing_missing">Помощь в написании: %1$s для загрузки, %2$s на телефоне</string>
+    <string name="ui_writing_download">Скачать</string>
+    <string name="ui_writing_cancel">Отмена</string>
+    <string name="ui_writing_delete">Удалить</string>
+    <string name="ui_writing_stored">Помощь в написании: на этом телефоне, %1$s</string>
+    <string name="ui_writing_not_published">Помощь в написании пока недоступна. Ничего не скачано, и Kaon не будет пытаться снова сам.</string>
+    <string name="ui_writing_check_again">Проверить снова</string>
+    <string name="ui_writing_failed">Помощь в написании: загрузка прервалась. %1$s</string>
+    <string name="ui_writing_confirm_title">Скачать помощь в написании?</string>
+    <string name="ui_writing_part_model">Модель: IBM Granite 4.0 350M (Apache-2.0), %1$s, с github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">Движок (%1$s): llama.cpp (MIT), собран Kaon, %2$s, с github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">Всего %1$s для загрузки, %2$s на этом телефоне, в закрытом хранилище Kaon. Каждый файл сверяется с SHA-256 в приложении. Рекомендуется Wi-Fi. Больше ничего не отправляется: только запрос файлов.</string>
+    <string name="ui_writing_confirm_yes">Скачать</string>
+    <string name="ui_writing_delete_title">Удалить помощь в написании?</string>
+    <string name="ui_writing_delete_body">Освобождает %1$s. Кнопка «Помощь в написании» пропадёт, пока вы снова её не скачаете.</string>
+    <string name="ui_writing_delete_yes">Удалить</string>
+    <string name="ui_writing_notice_title">Лицензия движка помощи в написании</string>
+    <string name="ui_writing_note">Модель работает только пока вы пользуетесь панелью: она загружается, когда вы нажимаете одну из её кнопок, и выгружается через минуту после последнего предложения или при закрытии клавиатуры. Лучше всего она работает на английском; ещё она знает немецкий, испанский, французский, японский, португальский, арабский, чешский, итальянский, корейский, нидерландский и китайский. Предложения могут быть неверными: прочитайте их, прежде чем заменять.</string>
+</resources>

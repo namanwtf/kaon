@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Поиск</string>
+    <string name="ui_search_entry">Поиск по настройкам</string>
+    <string name="ui_search_hint">Введите слово, например вибрация</string>
+    <string name="ui_search_clear">Очистить поиск</string>
+    <string name="ui_search_intro">Найдите настройку по названию, по тому, что она делает, или по слову, которым вы бы её назвали. Работает без интернета и смотрит только на собственные настройки Kaon.</string>
+    <string name="ui_search_try">Попробуйте</string>
+    <string name="ui_search_try_1">вибрация</string>
+    <string name="ui_search_try_2">тёмная</string>
+    <string name="ui_search_try_3">конфиденциальность</string>
+    <string name="ui_search_try_4">язык</string>
+    <string name="ui_search_none">По запросу «%1$s» ничего не найдено.</string>
+    <string name="ui_search_none_hint">Попробуйте более короткое или простое слово или посмотрите списки на главном экране.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d результат</item>
+        <item quantity="few">%d результата</item>
+        <item quantity="many">%d результатов</item>
+        <item quantity="other">%d результата</item>
+    </plurals>
+    <string name="ui_search_count_of">Показано %1$d из %2$d результатов</string>
+    <string name="ui_search_show_all">Показать все результаты (%1$d)</string>
+    <string name="ui_search_turn_on_to_see">Включите это, чтобы увидеть «%1$s»</string>
+    <string name="ui_search_open_in">Показать в разделе «%1$s»</string>
+    <string name="ui_search_screen">Экран</string>
+    <string name="ui_search_showing">Показано: %1$s</string>
+    <string name="ui_search_languages_in_use">Используемые языки</string>
+    <string name="ui_search_theme_summary">Как в системе, или всегда светлая, или всегда тёмная.</string>
+    <string name="ui_group_expanded">Развёрнуто</string>
+    <string name="ui_group_collapsed">Свёрнуто</string>
+    <string name="ui_group_open">Развернуть</string>
+    <string name="ui_group_close">Свернуть</string>
+    <string name="ui_typing_fine_tuning">Тонкая настройка</string>
+    <string name="ui_typing_fine_tuning_summary">Сколько удерживать клавишу, прежде чем появятся её дополнительные символы</string>
+    <string name="ui_g_advanced">Свайпы удаления и отмены</string>
+    <string name="ui_g_advanced_summary">Проведите влево, чтобы удалить слово, вправо — чтобы вернуть его. Включено %1$d из %2$d.</string>
+</resources>

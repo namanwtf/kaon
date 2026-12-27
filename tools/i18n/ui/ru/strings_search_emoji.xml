@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">панель инструментов, кнопка эмодзи, кнопка настроек, ярлык, строка, панель подсказок, кнопки над клавишами</string>
+    <string name="ui_kw_suggest_emoji">эмодзи, эмотиконы, подсказки, смайлы, подсказки эмодзи, сердечки, рожицы</string>
+    <string name="ui_kw_fewer_emoji">меньше эмодзи, реже эмодзи, редкие эмодзи, слишком много эмодзи, фразы эмодзи, старые подсказки эмодзи</string>
+    <string name="ui_kw_emoji_clear">недавние эмодзи, история эмодзи, забыть эмодзи, тон кожи, очистить, удалить, конфиденциальность</string>
+    <string name="ui_kw_emoji_key">клавиша эмодзи, клавиша смайлов, нижний ряд, кнопка эмодзи, клавиша рядом с запятой</string>
+    <string name="ui_kw_comma_settings">клавиша запятой, долгое нажатие, удерживать запятую, ярлык настроек, шестерёнка</string>
+    <string name="ui_kw_toolbar_classic">панель инструментов, старая панель, прежняя панель, только эмодзи и настройки, классическая, простая</string>
+    <string name="ui_kw_toolbar_items">панель инструментов, кнопки, правка, клавиши редактирования, отменить, повторить, вставить, одной рукой, инкогнито, порядок, настроить, быстрые действия</string>
+</resources>

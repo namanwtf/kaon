@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">разделённая, разделённая клавиатура, две половины, разделить, большие пальцы, клавиатура для больших пальцев, складной, разложенный, внутренний экран, планшет, альбомная, горизонтально, промежуток, split</string>
+    <string name="ui_kw_split_repeat">повтор клавиш, дублировать клавиши, средние клавиши, обе половины, обе стороны, g и v, скрытые клавиши, разделённая</string>
+    <string name="ui_kw_split_gap">промежуток, пространство, середина, пустая середина, расстояние, половины ближе, половины больше, клавиши больше, разделённая</string>
+</resources>

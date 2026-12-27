@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Эмодзи</string>
+    <string name="emoji_cat_recents">Недавние</string>
+    <string name="emoji_cat_smileys">Смайлы</string>
+    <string name="emoji_cat_people">Люди</string>
+    <string name="emoji_cat_animals">Животные</string>
+    <string name="emoji_cat_food">Еда</string>
+    <string name="emoji_cat_activities">Занятия</string>
+    <string name="emoji_cat_travel">Путешествия</string>
+    <string name="emoji_cat_objects">Предметы</string>
+    <string name="emoji_cat_symbols">Символы</string>
+    <string name="emoji_cat_flags">Флаги</string>
+    <string name="emoji_tone_0">светлый тон кожи</string>
+    <string name="emoji_tone_1">умеренно светлый тон кожи</string>
+    <string name="emoji_tone_2">средний тон кожи</string>
+    <string name="emoji_tone_3">умеренно тёмный тон кожи</string>
+    <string name="emoji_tone_4">тёмный тон кожи</string>
+    <string name="emoji_tone_default">Тон кожи по умолчанию</string>
+    <string name="emoji_tone_action">Тон кожи: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">АБВ</string>
+    <string name="emoji_back_to_letters">Назад к буквам</string>
+    <string name="emoji_search_button">Поиск эмодзи</string>
+    <string name="emoji_delete">Удалить</string>
+    <string name="emoji_remove_recent">Убрать из недавних эмодзи</string>
+    <string name="emoji_removed_recent">Убрано из недавних эмодзи</string>
+    <string name="emoji_loading">Загрузка эмодзи…</string>
+    <string name="emoji_load_failed">Не удалось загрузить эмодзи</string>
+    <string name="emoji_empty_search">Эмодзи не найдены</string>
+    <string name="emoji_search_hint">Начните вводить для поиска</string>
+    <string name="emoji_search_back">Закрыть поиск</string>
+    <string name="toolbar_open">Показать панель</string>
+    <string name="toolbar_close">Скрыть панель</string>
+    <string name="toolbar_emoji">Эмодзи</string>
+    <string name="toolbar_settings">Настройки</string>
+    <string name="undo_chip">Отменить</string>
+    <string name="undo_chip_word">Отменить: вернуть удалённое слово</string>
+    <string name="undo_chip_correction">Отменить: вернуть слово, как вы его напечатали</string>
+    <string name="ui_toolbar_section">Панель инструментов и эмодзи</string>
+    <string name="ui_toolbar_button">Кнопка панели инструментов</string>
+    <string name="ui_toolbar_button_summary">Ряд кнопок в строке подсказок: клавиши редактирования, отмена и повтор, «Эмодзи» и «Настройки» или те, что вы выберете ниже. Он заполняет пустую строку, а пока видны подсказки, его открывает маленькая кнопка. Если выключить, панель эмодзи нельзя открыть с клавиатуры, но подсказки эмодзи продолжают работать.</string>
+    <string name="ui_suggest_emoji">Подсказывать эмодзи</string>
+    <string name="ui_suggest_emoji_summary">Показывает маленькую кнопку эмодзи в строке подсказок, когда напечатанное к этому располагает, например пицца, люблю или с днём рождения. В полях паролей, электронной почты, веб-адресов и личных полях ничего не подсказывается, а слова ищутся только на этом телефоне.</string>
+    <string name="ui_fewer_emoji">Меньше подсказок эмодзи</string>
+    <string name="ui_fewer_emoji_summary">Только для отдельных слов, никогда для двух слов подряд, и всё реже, когда вы их пропускаете, как поначалу делал Kaon. Выкл.: учитываются и фразы вроде спокойной ночи, а тема вроде дождя или кофе сохраняет свой эмодзи ещё до пяти слов предложения.</string>
+    <string name="emoji_suggestion_description">Вставить эмодзи: %1$s</string>
+    <string name="ui_emoji_clear">Очистить недавние эмодзи</string>
+    <string name="ui_emoji_clear_summary">Забывает недавно использованные эмодзи и выбранные тона кожи. Они хранятся только на этом телефоне.</string>
+    <string name="ui_emoji_clear_confirm_title">Очистить недавние эмодзи?</string>
+    <string name="ui_emoji_clear_confirm_body">Недавно использованные эмодзи и выбранные тона кожи будут сразу забыты. Это нельзя отменить.</string>
+    <string name="ui_emoji_clear_confirm_yes">Очистить</string>
+    <string name="ui_emoji_cleared">Готово. Недавние эмодзи и тона кожи забыты.</string>
+</resources>

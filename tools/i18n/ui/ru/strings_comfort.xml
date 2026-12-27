@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Размер букв</string>
+    <string name="ui_ap_label_size_summary">Насколько крупные буквы на клавишах. Мелкие подсказки, символы и эмодзи увеличиваются и уменьшаются вместе с ними; сами клавиши остаются прежнего размера. 100% — обычный размер.</string>
+    <string name="ui_ap_light">Облегчённая клавиатура</string>
+    <string name="ui_ap_light_summary">Для экономии батареи: без звука клавиш, без вибрации при нажатии, без всплывающих клавиш и без анимаций. По умолчанию — «Когда включена экономия заряда»; «Выкл.» сохраняет все эффекты, как раньше.</string>
+    <string name="ui_light_off">Выкл.</string>
+    <string name="ui_light_battery_saver">Когда включена экономия заряда</string>
+    <string name="ui_light_always">Всегда</string>
+    <string name="ui_light_now_on">Сейчас включена экономия заряда, поэтому клавиатура облегчена.</string>
+    <string name="ui_emoji_local_search">Названия эмодзи на вашем языке</string>
+    <string name="ui_emoji_local_search_summary">Ищите эмодзи и смотрите их названия на языке клавиатуры, например на хинди, немецком или хинглише; английские названия по-прежнему находят их. Выкл.: поиск только на английском, как раньше.</string>
+    <string name="ui_kaomoji_tab">Вкладка каомодзи</string>
+    <string name="ui_kaomoji_tab_summary">Последняя вкладка панели эмодзи с рожицами из символов, например (^‿^) и ¯\\_(ツ)_/¯, сгруппированными по настроению.</string>
+    <string name="ui_lang_per_app">Запоминать язык для каждого приложения</string>
+    <string name="ui_lang_per_app_summary">Клавиатура открывается на языке, на который вы в последний раз переключились в этом приложении. Хранится только на этом телефоне: название приложения и язык, никогда не то, что вы печатаете. Не в полях инкогнито и паролей.</string>
+    <string name="ui_lang_per_app_forget">Забыть языки приложений</string>
+    <string name="ui_lang_per_app_count">Запомнено приложений: %1$d.</string>
+    <string name="ui_lang_per_app_none">Пока ни одного приложения.</string>
+    <string name="ui_lang_per_app_forgotten">Готово. Каждое приложение снова открывается на последнем языке.</string>
+    <string name="ui_backup_section">Ваши настройки</string>
+    <string name="ui_backup_save">Сохранить настройки в файл</string>
+    <string name="ui_backup_save_summary">Все настройки клавиатуры в небольшом файле, который вы выберете, чтобы настроить новый телефон или вернуться к ним позже. Ничего из напечатанного и выученного Kaon в нём нет.</string>
+    <string name="ui_backup_restore">Восстановить настройки из файла</string>
+    <string name="ui_backup_restore_summary">Настраивает клавиатуру по файлу. Настройки, которых нет в файле, возвращаются к значениям по умолчанию, кроме переключателей конфиденциальности; выученное Kaon не затрагивается.</string>
+    <string name="ui_backup_restore_confirm_title">Восстановить настройки из этого файла?</string>
+    <string name="ui_backup_restore_confirm_body">Настройки клавиатуры станут такими, как в файле. Настройки, которых нет в файле, вернутся к значениям по умолчанию. «Ничего не запоминать», то, что Kaon может запоминать, и «Показывать недавно скопированный текст» останутся как есть, если файл их не задаёт. Выученное Kaon не затрагивается.</string>
+    <string name="ui_backup_restore_confirm_yes">Восстановить</string>
+    <string name="ui_backup_saved">Сохранено настроек, отличных от значений по умолчанию: %1$d.</string>
+    <string name="ui_backup_restored">Восстановлено настроек: %1$d.</string>
+    <string name="ui_backup_restored_skipped">Восстановлено настроек: %1$d. Не удалось применить здесь, поэтому пропущено: %2$d.</string>
+    <string name="ui_backup_open_language_moved">Язык, на котором файл открывает клавиатуру, не входит в её языки, поэтому клавиатура открывается на первом из них.</string>
+    <string name="ui_backup_not_settings">Это не файл настроек Kaon. Ничего не изменилось.</string>
+    <string name="ui_backup_failed">Не удалось открыть файл. Ничего не изменилось.</string>
+    <string name="emoji_kaomoji">Каомодзи</string>
+    <string name="emoji_kaomoji_description">Каомодзи, %1$s, %2$d из %3$d</string>
+    <string name="kaomoji_joy">Радость</string>
+    <string name="kaomoji_love">Любовь</string>
+    <string name="kaomoji_hello">Привет и пока</string>
+    <string name="kaomoji_cheer">Ура</string>
+    <string name="kaomoji_shy">Смущение</string>
+    <string name="kaomoji_unsure">Сомнение</string>
+    <string name="kaomoji_surprise">Удивление</string>
+    <string name="kaomoji_sad">Грусть</string>
+    <string name="kaomoji_angry">Злость</string>
+    <string name="kaomoji_sleepy">Сонливость</string>
+    <string name="kaomoji_animals">Животные</string>
+</resources>

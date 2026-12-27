@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">свои слова, добавить слово, мои слова, личный словарь, пользовательский словарь, словарь, особые слова, сокращения, текстовые сокращения, расширение текста, аббревиатуры, фразы, omw</string>
+    <string name="ui_kw_text_shortcuts">сокращения, текстовые сокращения, расширение текста, развернуть, аббревиатуры, фразы, шаблоны, omw, on my way, заменить</string>
+    <string name="ui_kw_shortcuts_on_space">разворачивать пробелом, пробел, автоматически разворачивать, расширение текста, заменять автоматически, сокращения</string>
+    <string name="ui_kw_own_delete_all">удалить мои слова, удалить сокращения, очистить словарь, удалить всё, конфиденциальность</string>
+    <string name="ui_kw_inline_autofill">автозаполнение, автозаполнить, пароли, менеджер паролей, адреса, логины, сохранённые логины, адреса электронной почты, кредитная карта, одноразовый код, otp, чипы, чипы автозаполнения, встроенные подсказки</string>
+</resources>

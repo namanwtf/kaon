@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">осторожно, автоисправление, автозамена, исправление, неверное исправление, короткие слова, имена, языки, смешанные языки, отменить</string>
+    <string name="ui_kw_fix_apostrophes">апостроф, апострофы, сокращение, сокращения, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, автоисправление, автозамена, хинглиш</string>
+    <string name="ui_kw_fix_apostrophes_swipe">свайп, введённые свайпом, ввод свайпом, слова свайпом, glide, жестовый ввод, апостроф</string>
+    <string name="ui_kw_pairs_word_after">следующее слово, слово после, исправить предыдущее слово, предыдущее слово исправлено, пара свайпом, вернуть слово свайпа</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, пары, путаемые слова, предыдущее слово, контекст предложения, по предложению, апостроф</string>
+    <string name="ui_kw_pairs_de_fr">немецкий, французский, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, немецкие пары, французские пары, по предложению</string>
+    <string name="ui_kw_light_grammar">грамматика, проверка грамматики, a or an, an apple, артикль, двойное слово, повтор слова, the the, should of, could of, would of, should have, alot, a lot, заглавная i, строчная i, грамматические исправления</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, притяжательное, притяжательное its, it is, грамматика, по предложению, предыдущее слово, контекст предложения, неверное its, апостроф</string>
+    <string name="ui_kw_page_learned">словарь, мои слова, удалить слово, забыть слово, выученные, лексика, опечатка, неверное слово, что знает kaon, имена, места, адреса электронной почты, номера телефонов, адреса, личные данные, зашифровано, конфиденциальность</string>
+</resources>
