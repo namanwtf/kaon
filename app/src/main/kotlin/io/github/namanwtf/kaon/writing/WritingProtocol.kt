@@ -15,6 +15,10 @@ object WritingProtocol {
     const val KEY_ID = "id"
     const val KEY_TEXT = "text"
     const val KEY_STYLE = "style"
+    const val KEY_VARIANT = "variant"
+
+    /** True: *Check suggestions* is off (the prompt and the cleaning as Writing help first came); absent: checked. */
+    const val KEY_PLAIN = "plain"
     const val KEY_KIND = "kind"
     const val KEY_MILLIS = "millis"
 
@@ -24,10 +28,13 @@ object WritingProtocol {
     /** What the keyboard is told. */
     data class Answer(val id: Int, val kind: Kind, val text: String = "", val millis: Long = 0)
 
-    fun request(id: Int, text: String, style: WritingStyle): Bundle = Bundle().apply {
+    /** [variant]: 0 for the likeliest suggestion, more for another version (Try again); [plain]: *Check suggestions* off. */
+    fun request(id: Int, text: String, style: WritingStyle, variant: Int = 0, plain: Boolean = false): Bundle = Bundle().apply {
         putInt(KEY_ID, id)
         putString(KEY_TEXT, text)
         putString(KEY_STYLE, style.id)
+        if (variant > 0) putInt(KEY_VARIANT, variant)
+        if (plain) putBoolean(KEY_PLAIN, true)
     }
 
     fun styleOf(b: Bundle): WritingStyle? = b.getString(KEY_STYLE)?.let { id -> WritingStyle.entries.firstOrNull { it.id == id } }

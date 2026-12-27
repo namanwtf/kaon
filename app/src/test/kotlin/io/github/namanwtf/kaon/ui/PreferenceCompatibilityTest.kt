@@ -1559,4 +1559,58 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("cjk_learn", false))
         file.edit().clear().commit()
     }
+
+    /** The keys new after 0.1.37 for writing help's panel (added, never changed later). */
+    private val writing0137: Map<String, Any> = linkedMapOf(
+        "writing_show_changes" to true,
+        "writing_try_again" to true,
+        "writing_selection_first" to true,
+        "writing_check_suggestions" to true,
+    )
+
+    @Test
+    fun theWritingHelpPanelKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132, pairsDeFr0133, swipe0133, packs0133, clipboard0133, strong0133,
+            swipe0136, voiceLive0136, writing0136, cjk0137)
+        for (key in writing0137.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("writing_show_changes", KaonPrefs.Keys.WRITING_SHOW_CHANGES)
+        assertEquals("writing_try_again", KaonPrefs.Keys.WRITING_TRY_AGAIN)
+        assertEquals("writing_selection_first", KaonPrefs.Keys.WRITING_SELECTION_FIRST)
+        assertEquals("writing_check_suggestions", KaonPrefs.Keys.WRITING_CHECK_SUGGESTIONS)
+        assertEquals(writing0137["writing_show_changes"], KaonPrefs.Defaults.WRITING_SHOW_CHANGES)
+        assertEquals(writing0137["writing_try_again"], KaonPrefs.Defaults.WRITING_TRY_AGAIN)
+        assertEquals(writing0137["writing_selection_first"], KaonPrefs.Defaults.WRITING_SELECTION_FIRST)
+        assertEquals(writing0137["writing_check_suggestions"], KaonPrefs.Defaults.WRITING_CHECK_SUGGESTIONS)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.writingShowChanges)
+        assertEquals(true, p.writingTryAgain)
+        assertEquals(true, p.writingSelectionFirst)
+        assertEquals(true, p.writingCheckSuggestions)
+        // the Writing help button they go with keeps its key and default
+        assertEquals(writing0136["writing_help_button"], p.writingHelpButton)
+        // an update finds nothing to bring up to date for them
+        p.migrate()
+        assertTrue(writing0137.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putBoolean("writing_show_changes", false).putBoolean("writing_try_again", false)
+            .putBoolean("writing_selection_first", false).putBoolean("writing_check_suggestions", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.writingShowChanges, "the user's own choice is kept")
+        assertEquals(false, q.writingTryAgain, "the user's own choice is kept")
+        assertEquals(false, q.writingSelectionFirst, "the user's own choice is kept")
+        assertEquals(false, q.writingCheckSuggestions, "the user's own choice is kept")
+        q.writingTryAgain = true
+        assertEquals(true, file.getBoolean("writing_try_again", false))
+        file.edit().clear().commit()
+    }
 }

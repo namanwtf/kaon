@@ -15,6 +15,7 @@
     <string name="writing_panel_cancel">Cancel</string>
     <string name="writing_panel_close">Close writing help</string>
     <string name="writing_panel_hint">Pick one for the text of this field, or what is selected. You see the suggestion first; nothing changes until you tap Replace.</string>
+    <string name="writing_panel_hint_small">Proofread the text of this field, or what is selected. You see the suggestion first; nothing changes until you tap Replace. Clearer, Friendlier, Formal and Shorter come with the larger model: Settings, Writing help.</string>
     <string name="writing_panel_working">Writing a suggestion on this phone…</string>
     <string name="writing_panel_empty">Nothing to work on in this field yet.</string>
     <string name="writing_panel_too_long">Too long for writing help: at most %1$d characters. Select a part of it.</string>
@@ -26,6 +27,8 @@
     <string name="writing_panel_failed">Writing help stopped. Try again.</string>
     <string name="writing_panel_changed">The text changed. Pick one again.</string>
     <string name="writing_panel_replaced">Replaced. Undo takes it back.</string>
+    <string name="writing_panel_try_again">Try again: another version</string>
+    <string name="writing_panel_check">Check before you replace: it leaves out %1$s.</string>
 
     <!-- Settings, Writing help -->
     <string name="ui_nav_writing">Writing help</string>
@@ -36,7 +39,15 @@
     <string name="ui_writing_unsupported">Writing help needs Android 9 or later on a 64-bit phone (x86-64, or ARM from about 2018 on, with the ARMv8.2 dot product instructions). Nothing changes on this phone.</string>
     <string name="ui_writing_section_keyboard">On the keyboard</string>
     <string name="ui_writing_button">Writing help button</string>
-    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is downloaded. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: the toolbar of 0.1.36.</string>
+    <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is downloaded. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: no Writing help button on the toolbar.</string>
+    <string name="ui_writing_show_changes">Show what changed</string>
+    <string name="ui_writing_show_changes_summary">The suggestion marks the words it changed, and a line under it names a number, link, address, emoji or name of your text that it left out, so you can check before you replace. Off: the suggestion as plain text.</string>
+    <string name="ui_writing_try_again">Try again button</string>
+    <string name="ui_writing_try_again_summary">↻ beside Replace writes another version of the suggestion, for the same text and kind. Off: Replace only.</string>
+    <string name="ui_writing_check_suggestions">Check suggestions before showing them</string>
+    <string name="ui_writing_check_suggestions_summary">A suggestion that translated your text, talks about itself, leaves a blank to fill in or, for Shorter, dropped a number, link, address, name or emoji is not shown. Off: every suggestion is shown as the model wrote it.</string>
+    <string name="ui_writing_selection_first">First when text is selected</string>
+    <string name="ui_writing_selection_first_summary">While you have text selected, the Writing help button moves to the front of the toolbar, one tap away. Off: it stays at the end of the toolbar.</string>
     <string name="ui_writing_section_download">The model</string>
     <string name="ui_writing_download_summary">Download or delete writing help\'s model and engine. Downloaded only on your tap, each file checked against the SHA-256 in the app.</string>
     <string name="ui_writing_missing">Writing help: %1$s to download, %2$s on the phone</string>
@@ -44,11 +55,17 @@
     <string name="ui_writing_cancel">Cancel</string>
     <string name="ui_writing_delete">Delete</string>
     <string name="ui_writing_stored">Writing help: on this phone, %1$s</string>
+    <string name="ui_writing_stored_larger">Writing help, the larger model: on this phone, %1$s</string>
+    <string name="ui_writing_larger">Larger model</string>
+    <string name="ui_writing_smaller">Small model</string>
+    <string name="ui_writing_models">Download takes the small model: a quick download, for proofreading English. Larger model takes a model that rewrites better and knows more languages, %1$s in all. One is kept on the phone; you can switch later.</string>
     <string name="ui_writing_not_published">Writing help is not available yet. Nothing was downloaded, and Kaon will not try again by itself.</string>
     <string name="ui_writing_check_again">Check again</string>
     <string name="ui_writing_failed">Writing help: the download stopped. %1$s</string>
     <string name="ui_writing_confirm_title">Download writing help?</string>
     <string name="ui_writing_part_model">The model: IBM Granite 4.0 350M (Apache-2.0), %1$s, from github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_model_small">The model: SmolLM2 135M Instruct by Hugging Face (Apache-2.0), %1$s, from github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_switch">Once it has arrived, it takes the place of the model on the phone now.</string>
     <string name="ui_writing_part_engine">The engine (%1$s): llama.cpp (MIT), built by Kaon, %2$s, from github.com/namanwtf/kaon</string>
     <string name="ui_writing_confirm_total">In all %1$s to download, %2$s on this phone, in Kaon\'s private storage. Each file is checked against the SHA-256 in the app. Wi-Fi is recommended. Nothing else is sent: only the request for the files.</string>
     <string name="ui_writing_confirm_yes">Download</string>
@@ -56,5 +73,5 @@
     <string name="ui_writing_delete_body">Frees %1$s. The Writing help button goes until you download it again.</string>
     <string name="ui_writing_delete_yes">Delete</string>
     <string name="ui_writing_notice_title">Writing help engine licence</string>
-    <string name="ui_writing_note">The model runs only while you use the panel: it is loaded when you tap one of its buttons and let go a minute after the last suggestion, or when the keyboard closes. It works best in English; it also knows German, Spanish, French, Japanese, Portuguese, Arabic, Czech, Italian, Korean, Dutch and Chinese. Suggestions can be wrong: read them before you replace.</string>
+    <string name="ui_writing_note">The model runs only while you use the panel: it is loaded when you tap one of its buttons and let go when the panel or the keyboard closes, or a minute after the last suggestion. The small model knows English only. The larger one works best in English and also knows German, Spanish, French, Japanese, Portuguese, Arabic, Czech, Italian, Korean, Dutch and Chinese. Suggestions can be wrong: read them before you replace.</string>
 </resources>

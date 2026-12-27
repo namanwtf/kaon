@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.WritingPanelView
 import io.github.namanwtf.kaon.writing.WritingClient
+import io.github.namanwtf.kaon.writing.WritingDiff
 import io.github.namanwtf.kaon.writing.WritingHelper
 import io.github.namanwtf.kaon.writing.WritingProtocol
 import io.github.namanwtf.kaon.writing.WritingProtocol.Kind
@@ -32,17 +33,37 @@ class WritingPanel(
 
         /** A suggestion was written into the field: the strip, the capitals and the toolbar follow. */
         fun textReplaced()
+
+        /** *Show what changed* (Settings, Writing help): the suggestion marks its changes and warns of a lost detail. */
+        fun showChanges(): Boolean = false
+
+        /** *Try again button* (Settings, Writing help): ↻ beside Replace asks for another version. */
+        fun tryAgain(): Boolean = false
+
+        /** *Check suggestions* (Settings, Writing help): false asks for the prompt and the cleaning as they first came. */
+        fun checkSuggestions(): Boolean = true
+
+        /** The kinds of help offered: those of the model on the phone (Proofread alone with the small one). */
+        fun styles(): Set<WritingStyle> = WritingStyle.entries.toSet()
     }
 
     /** Where the text goes: the service, or a test's stand-in. */
     interface Requests {
         fun rewrite(text: String, style: WritingStyle): Int
+
+        /** Another version ([variant] 1, 2, …) of the suggestion for [text] (Try again). */
+        fun rewrite(text: String, style: WritingStyle, variant: Int): Int = rewrite(text, style)
+
+        /** As [rewrite], with *Check suggestions* off ([WritingHelper.rewrite]'s `checked` false). */
+        fun rewritePlain(text: String, style: WritingStyle, variant: Int): Int = rewrite(text, style, variant)
         fun cancel()
         fun release()
     }
 
     private class ClientRequests(private val client: WritingClient) : Requests {
         override fun rewrite(text: String, style: WritingStyle) = client.rewrite(text, style)
+        override fun rewrite(text: String, style: WritingStyle, variant: Int) = client.rewrite(text, style, variant)
+        override fun rewritePlain(text: String, style: WritingStyle, variant: Int) = client.rewrite(text, style, variant, plain = true)
         override fun cancel() = client.cancel()
         override fun release() = client.release()
     }
@@ -63,6 +84,16 @@ class WritingPanel(
     private var source: InputLogic.FieldText? = null
     private var waitingFor = -1
 
+    /** The version of the suggestion asked last for this text and kind (0: the first; Try again counts up). */
+    private var variant = 0
+
+    /** What the shown suggestion changed, and the details of the text it lost (Show what changed); found once per answer. */
+    private var marks: List<IntRange> = emptyList()
+    private var warning: String? = null
+
+    /** The field's text when the last answer was "No suggestion this time": Try again may ask for another version of it. */
+    private var nothingFor: String? = null
+
     fun attach(v: WritingPanelView) {
         view = v
         v.listener = Listener()
@@ -81,14 +112,18 @@ class WritingPanel(
             return
         }
         open = true
-        message = context.getString(R.string.writing_panel_hint)
+        message = hint()
         render()
         host.panelChanged()
     }
 
-    /** Closes the panel and forgets its text (a new field, a field where it is not allowed, the keyboard hidden). */
+    /**
+     * Closes the panel and forgets its text (a new field, a field where it is not allowed, the keyboard hidden). The service is
+     * let go too: the model stays open only while the panel is (the next tap opens it again, in well under a second).
+     */
     fun close() {
         if (working && requestsMade) requests.cancel()
+        if (open && requestsMade) requests.release()
         val was = open
         open = false
         working = false
@@ -101,8 +136,10 @@ class WritingPanel(
 
     /** The keyboard goes away or hides: the panel closes and the service is let go now (the model is closed). */
     fun release() {
+        val was = open
         close()
-        if (requestsMade) requests.release()
+        // (an open panel's close let it go already)
+        if (requestsMade && !was) requests.release()
     }
 
     /**
@@ -115,7 +152,7 @@ class WritingPanel(
         val now = logic.fieldText(WritingHelper.MAX_CHARS) ?: return
         if (now.text != s.text) {
             forget()
-            message = context.getString(R.string.writing_panel_hint)
+            message = hint()
             style = null
             render()
         }
@@ -125,11 +162,17 @@ class WritingPanel(
         result = null
         source = null
         waitingFor = -1
+        marks = emptyList()
+        warning = null
+        nothingFor = null
     }
 
-    private fun run(s: WritingStyle) {
+    private fun run(s: WritingStyle, again: Boolean = false) {
         if (working) return
         val f = logic.fieldText(WritingHelper.MAX_CHARS) ?: return
+        // Try again: the next version, for the same text and kind; anything else starts at the first
+        val same = s == style && ((result != null && source?.text == f.text) || (result == null && nothingFor == f.text))
+        variant = if (again && same) variant + 1 else 0
         forget()
         message = null
         style = s
@@ -144,7 +187,12 @@ class WritingPanel(
                 source = f
                 working = true
                 requestsMade = true
-                waitingFor = requests.rewrite(f.text.trim(), s)
+                val t = f.text.trim()
+                waitingFor = when {
+                    !host.checkSuggestions() -> requests.rewritePlain(t, s, variant)
+                    variant > 0 -> requests.rewrite(t, s, variant)
+                    else -> requests.rewrite(t, s)
+                }
             }
         }
         render()
@@ -156,7 +204,7 @@ class WritingPanel(
         forget()
         style = null
         if (requestsMade) requests.cancel()
-        message = context.getString(R.string.writing_panel_hint)
+        message = hint()
         render()
     }
 
@@ -172,12 +220,27 @@ class WritingPanel(
             Kind.TOO_LONG -> context.getString(R.string.writing_panel_too_long, WritingHelper.MAX_CHARS)
             Kind.NOT_INSTALLED -> context.getString(R.string.writing_panel_missing)
             Kind.UNSUPPORTED -> context.getString(R.string.writing_panel_unsupported)
-            Kind.CANCELLED -> context.getString(R.string.writing_panel_hint)
+            Kind.CANCELLED -> hint()
             Kind.FAILED, Kind.SKIPPED -> context.getString(R.string.writing_panel_failed)
         }
+        if (a.kind == Kind.NOTHING || (a.kind == Kind.DONE && a.text.isBlank())) nothingFor = source?.text
         if (result == null) source = null
+        val from = source?.text?.trim()
+        val r = result
+        if (r != null && from != null && host.showChanges()) {
+            marks = WritingDiff.changes(from, r)
+            warning = WritingDiff.lost(from, r).takeIf { it.isNotEmpty() }?.let { context.getString(R.string.writing_panel_check, it.joinToString(", ")) }
+        }
         render()
     }
+
+    private fun tryAgain() {
+        val s = style ?: return
+        if (canTryAgain()) run(s, again = true)
+    }
+
+    /** ↻ is offered: a suggestion is shown, or there was none this time, for the text still in the field ([run] checks it). */
+    private fun canTryAgain(): Boolean = !working && style != null && host.tryAgain() && ((result != null && source != null) || nothingFor != null)
 
     private fun replace() {
         val s = source ?: return
@@ -197,6 +260,10 @@ class WritingPanel(
         render()
     }
 
+    /** What the panel says before a kind is picked: with the small model, also where the other kinds are. */
+    private fun hint(): String =
+        context.getString(if (host.styles().size == 1) R.string.writing_panel_hint_small else R.string.writing_panel_hint)
+
     private fun render() {
         val v = view ?: return
         v.shown = open
@@ -208,6 +275,10 @@ class WritingPanel(
                 text = if (working) context.getString(R.string.writing_panel_working) else result ?: message,
                 isMessage = working || result == null,
                 canReplace = !working && result != null && source != null,
+                marks = if (working) emptyList() else marks,
+                warning = warning.takeIf { !working },
+                canTryAgain = canTryAgain(),
+                styles = host.styles(),
             ),
         )
     }
@@ -215,6 +286,7 @@ class WritingPanel(
     private inner class Listener : WritingPanelView.Listener {
         override fun onStyle(style: WritingStyle) = run(style)
         override fun onReplace() = replace()
+        override fun onTryAgain() = tryAgain()
         override fun onCancel() = cancel()
         override fun onClose() = close()
     }

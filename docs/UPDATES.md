@@ -44,7 +44,7 @@ trusts only the system certificate authorities):
 | Download the files a newer release added to a pack already on the phone (Settings, Languages, *Downloaded languages*, Download), on a tap | `GET` of only those files (the next-word table; for Malayalam and Punjabi also the Latin-letters table and rules) from `language-packs-4` | the same hosts |
 | Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-2` | the same hosts |
 | Download "Emoji in your languages" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's two emoji lists (for Korean also its emoji names; gzip) from the fixed release `emoji-packs-1` | the same hosts |
-| Download writing help (Settings, Writing help), on a tap after a confirmation | the first byte of the model (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of the engine `libkaonwriting-<abi>.so` and of the model `granite-4.0-350m-Q4_K_M.gguf` from the fixed release `writing-help-1`; a `Range` header when an interrupted download continues | the same hosts |
+| Download writing help (Settings, Writing help), on a tap after a confirmation | the first byte of the model (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of the engine `libkaonwriting-<abi>.so` and of the model `SmolLM2-135M-Instruct-Q4_K_M.gguf` (or, with *Larger model*, `granite-4.0-350m-Q4_K_M.gguf`) from the fixed release `writing-help-2`; a `Range` header when an interrupted download continues | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
 are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
@@ -91,7 +91,8 @@ open two models at once; a phone that has it keeps using it, one model at a time
 "Updating from 0.1.37"), `language-packs-4` (after
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
-docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1` and `writing-help-1`. The last seven are made by the **Publish downloads**
+docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1` and `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
+bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md). The last seven are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
@@ -402,8 +403,8 @@ any connection the app could try. Everything works as in the standard edition, e
   more accurate voice, a translation language and the translation engine, a language pack (Korean, Japanese and Chinese
   included), a "Better suggestions" pack, writing help's model and engine), the offline edition offers **Import files**. Its
   confirmation names every file to get and the GitHub release it is in (for example `voice-models-1`: `ggml-base-q5_1.bin`
-  and `ggml-silero-v6.2.0.bin`; `voice-models-2`: `ggml-small-q5_1.bin`; `writing-help-1`: `granite-4.0-350m-Q4_K_M.gguf`
-  and `libkaonwriting-<abi>.so`; `language-packs-4`: `ja.kconv.gz`). Writing help's first question to its release (is it
+  and `ggml-silero-v6.2.0.bin`; `voice-models-2`: `ggml-small-q5_1.bin`; `writing-help-2`: `SmolLM2-135M-Instruct-Q4_K_M.gguf`
+  (or `granite-4.0-350m-Q4_K_M.gguf`) and `libkaonwriting-<abi>.so`; `language-packs-4`: `ja.kconv.gz`). Writing help's first question to its release (is it
   published?) is answered by the picked files too: a file not picked is named as still needed, never "not available yet". Get them on any device from
   [the releases page](https://github.com/namanwtf/kaon/releases), put them on the phone, tap Import files and pick them. Picking
   several at once, or a few at a time, both work.

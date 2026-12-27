@@ -2527,6 +2527,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (!writing && writingPanel.open) writingPanel.close()
         editing.writingOffered = writing
         editing.writingOpen = writingPanel.open
+        editing.writingFirst = writing && prefs.writingSelectionFirst
         // the Clipboard button: only where the history may be shown; an open panel closes where it may not (a password shown)
         val clips = clipHistoryAllowedHere()
         if (!clips) closeClipboardPanel()
@@ -2609,6 +2610,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             refreshUndo()
             refreshToolbar()
         }
+        override fun showChanges(): Boolean = prefs.writingShowChanges
+        override fun tryAgain(): Boolean = prefs.writingTryAgain
+        override fun checkSuggestions(): Boolean = prefs.writingCheckSuggestions
+        override fun styles(): Set<io.github.namanwtf.kaon.writing.WritingStyle> = io.github.namanwtf.kaon.writing.WritingFiles.styles(this@KaonInputMethodService)
     }
 
     private inner class TranslateHost : TranslateBar.Host {

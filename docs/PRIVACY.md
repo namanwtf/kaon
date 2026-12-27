@@ -175,8 +175,8 @@ incognito (the app's flag or Kaon's switch) or no-suggestions fields, nor before
 The only network traffic is its download, and only when you tap Download in Settings, Writing help (after a confirmation that
 names both files, their size and their source): first a request for the first byte of the model only (`Range: bytes=0-0`,
 so that a release not published yet is known before anything is downloaded), then `GET` requests for the engine of the
-phone's ABI (`libkaonwriting-<abi>.so`) and the model (`granite-4.0-350m-Q4_K_M.gguf`) from Kaon's release `writing-help-1`
-on `github.com`, with the update check's headers and nothing else. Each file must match the SHA-256 compiled into the app
+phone's ABI (`libkaonwriting-<abi>.so`) and the model (`SmolLM2-135M-Instruct-Q4_K_M.gguf`, or with *Larger model*
+`granite-4.0-350m-Q4_K_M.gguf`) from Kaon's release `writing-help-2` on `github.com`, with the update check's headers and nothing else. Each file must match the SHA-256 compiled into the app
 before it is kept, and the engine is checked again in full before every load. They are kept in `no_backup/writing/` (left
 out of backups and device-to-device transfers, not encrypted: they are public files) and deleted from Settings, Writing help
 or Settings, Updates, *What's downloaded*.
@@ -193,7 +193,7 @@ headers (`User-Agent: Kaon-Updater`, no identifier):
 | Settings, Voice typing | voice typing's speech model (2 files) | `voice-models-1` | pins compiled from `tools/voice/models.sha256` |
 | Settings, Translation, *Download* | a language's model files (6, or 7 or 8 for Japanese, Korean and Chinese) | `translate-models-2` (the 22 models of 0.1.31 also `translate-models-1`) | `models.tsv` in the app |
 | the same tap, when the engine is not on the phone (the first language; again after a delete), or a language new in `translate-models-2` with the engine of 0.1.37; Settings, Translation, *Update* (that engine kept) | the translation engine (1 file, for the ABI Kaon's own code was installed for) | `translate-engine-2` (`translate-engine-1` for the 11 first languages while it is not published) | `engine.tsv` in the app, and again in full before loading |
-| Settings, Writing help, *Download* | the writing help engine (1 file, for the ABI Kaon's own code was installed for) and its model (1 file) | `writing-help-1` | `writing.tsv` in the app, and the engine again in full before loading |
+| Settings, Writing help, *Download* | the writing help engine (1 file, for the ABI Kaon's own code was installed for) and its model (1 file: the small one, or the larger one) | `writing-help-2` | `writing.tsv` in the app, and the engine again in full before loading |
 | Settings, Languages, adding a language of after 0.1.30 (or the keyboard's *Download* notice, which opens that confirmation) | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |
 
 Nothing in a request says what you type, which languages you use or who you are; what GitHub sees is the file asked for.

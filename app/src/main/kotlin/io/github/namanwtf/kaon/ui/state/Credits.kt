@@ -34,10 +34,16 @@ object Credits {
             usedFor = "Runs the optional writing help model on your phone (downloaded with it).",
         ),
         Credit(
+            name = "SmolLM2 135M Instruct",
+            licence = "Apache-2.0",
+            url = "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+            usedFor = "The small writing help model: proofreads and rewrites on your phone (a download).",
+        ),
+        Credit(
             name = "IBM Granite 4.0 350M",
             licence = "Apache-2.0",
             url = "https://huggingface.co/ibm-granite/granite-4.0-350m",
-            usedFor = "The optional writing help model: proofreads and rewrites on your phone (a download).",
+            usedFor = "The larger writing help model: proofreads and rewrites on your phone (a download).",
         ),
         Credit(
             name = "whisper.cpp",

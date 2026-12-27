@@ -261,13 +261,17 @@ class OfflineEditionTest {
         assumeTrue(Edition.OFFLINE)
         val host = writingHelp()
         val release = WritingCatalog.BUILT_IN.release
-        assertEquals("writing-help-1", release)
+        assertEquals("writing-help-2", release)
+        assertEquals(listOf(ReleaseFile("SmolLM2-135M-Instruct-Q4_K_M.gguf", release), ReleaseFile("libkaonwriting-arm64-v8a.so", release)), host.releaseFiles)
+        // the larger model, when picked, is the one named
+        host.select(true)
         assertEquals(listOf(ReleaseFile("granite-4.0-350m-Q4_K_M.gguf", release), ReleaseFile("libkaonwriting-arm64-v8a.so", release)), host.releaseFiles)
+        host.select(false)
         rule.setContent { KaonTheme(theme) { WritingHelpScreen(rememberPrefsModel(KaonPrefs.from(context())), host) {} } }
         rule.onNodeWithText("Writing help: ", substring = true).assertExists()
         rule.onNodeWithText("Import").performScrollTo().performClick()
         val body = text("In all ")
-        assertTrue("Release $release:\n• granite-4.0-350m-Q4_K_M.gguf\n• libkaonwriting-arm64-v8a.so" in body, body)
+        assertTrue("Release $release:\n• SmolLM2-135M-Instruct-Q4_K_M.gguf\n• libkaonwriting-arm64-v8a.so" in body, body)
         assertTrue("github.com/namanwtf/kaon/releases" in body, body)
         rule.onNodeWithText("Import writing help?").assertExists()
         rule.onNodeWithText("Import files").assertExists()

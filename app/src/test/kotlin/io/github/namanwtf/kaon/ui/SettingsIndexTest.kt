@@ -460,6 +460,10 @@ class SettingsSearchScenarioTest {
         }
         assertEquals("writing.button", index().search("writing help button").firstOrNull()?.item?.id, titles("writing help button").toString())
         assertTrue(index().search("download writing help").any { it.item.id == "writing.download" }, titles("download writing help").toString())
+        assertEquals("writing.show_changes", index().search("show what changed").firstOrNull()?.item?.id, titles("show what changed").toString())
+        assertTrue(index().search("try again").take(3).any { it.item.id == "writing.try_again" }, titles("try again").toString())
+        assertTrue(index().search("selected text").take(3).any { it.item.id == "writing.selection_first" }, titles("selected text").toString())
+        assertTrue(index().search("check suggestions").take(3).any { it.item.id == "writing.check_suggestions" }, titles("check suggestions").toString())
     }
 
     /** The "Better suggestions" downloads (docs/PREDICTION_PACKS.md): found by their title and the words people use. */

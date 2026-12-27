@@ -623,6 +623,32 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val ZH_SHORTCUTS = "zh_shortcuts"
 
+        /**
+         * Boolean (after 0.1.37). "Show what changed" (Settings, Writing help): the panel's suggestion marks the words it changed
+         * with a light wash of the accent, and a line under it names a number, link, address, emoji or name of the text that
+         * the suggestion lost. Off: the suggestion is shown as plain text, as in 0.1.37.
+         */
+        const val WRITING_SHOW_CHANGES = "writing_show_changes"
+
+        /**
+         * Boolean (after 0.1.37). "Try again button" (Settings, Writing help): ↻ beside Replace asks for another version of the
+         * suggestion. Off: Replace alone, as in 0.1.37.
+         */
+        const val WRITING_TRY_AGAIN = "writing_try_again"
+
+        /**
+         * Boolean (after 0.1.37). "Check suggestions" (Settings, Writing help): the prompt that asks to keep the language and
+         * emoji, and the checks that keep a translation, a lost detail of Shorter, the model's own talk and the like from being
+         * shown. Off: the prompt and the cleaning of 0.1.37, every suggestion shown.
+         */
+        const val WRITING_CHECK_SUGGESTIONS = "writing_check_suggestions"
+
+        /**
+         * Boolean (after 0.1.37). "First when text is selected" (Settings, Writing help): while text is selected, the Writing
+         * help button moves to the front of the toolbar. Off: it stays at the toolbar's end, as in 0.1.37.
+         */
+        const val WRITING_SELECTION_FIRST = "writing_selection_first"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -666,6 +692,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             VOICE_LIVE_IN_TEXT,
             WRITING_HELP_BUTTON,
             CJK_LEARN, ZH_SHORTCUTS,
+            WRITING_SHOW_CHANGES, WRITING_TRY_AGAIN, WRITING_SELECTION_FIRST, WRITING_CHECK_SUGGESTIONS,
         )
     }
 
@@ -886,6 +913,18 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On: Chinese initials (zg) and the apostrophe (xi'an); off types them as 0.1.37 did. */
         const val ZH_SHORTCUTS = true
+
+        /** On: the suggestion shows what it changed (off: plain text, as before). */
+        const val WRITING_SHOW_CHANGES = true
+
+        /** On: ↻ beside Replace (off: Replace alone, as before). */
+        const val WRITING_TRY_AGAIN = true
+
+        /** On: suggestions are checked before they are shown (off: the prompt and cleaning as before, every one shown). */
+        const val WRITING_CHECK_SUGGESTIONS = true
+
+        /** On: the Writing help button comes first while text is selected (off: at the end, as before). */
+        const val WRITING_SELECTION_FIRST = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1380,6 +1419,26 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var zhShortcuts: Boolean
         get() = prefs.getBoolean(Keys.ZH_SHORTCUTS, Defaults.ZH_SHORTCUTS)
         set(v) = put(Keys.ZH_SHORTCUTS, v)
+
+    /** "Show what changed" ([Keys.WRITING_SHOW_CHANGES]). */
+    var writingShowChanges: Boolean
+        get() = prefs.getBoolean(Keys.WRITING_SHOW_CHANGES, Defaults.WRITING_SHOW_CHANGES)
+        set(v) = put(Keys.WRITING_SHOW_CHANGES, v)
+
+    /** "Try again button" ([Keys.WRITING_TRY_AGAIN]). */
+    var writingTryAgain: Boolean
+        get() = prefs.getBoolean(Keys.WRITING_TRY_AGAIN, Defaults.WRITING_TRY_AGAIN)
+        set(v) = put(Keys.WRITING_TRY_AGAIN, v)
+
+    /** "Check suggestions" ([Keys.WRITING_CHECK_SUGGESTIONS]). */
+    var writingCheckSuggestions: Boolean
+        get() = prefs.getBoolean(Keys.WRITING_CHECK_SUGGESTIONS, Defaults.WRITING_CHECK_SUGGESTIONS)
+        set(v) = put(Keys.WRITING_CHECK_SUGGESTIONS, v)
+
+    /** "First when text is selected" ([Keys.WRITING_SELECTION_FIRST]). */
+    var writingSelectionFirst: Boolean
+        get() = prefs.getBoolean(Keys.WRITING_SELECTION_FIRST, Defaults.WRITING_SELECTION_FIRST)
+        set(v) = put(Keys.WRITING_SELECTION_FIRST, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the

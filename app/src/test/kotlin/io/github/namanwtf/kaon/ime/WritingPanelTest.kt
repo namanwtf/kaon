@@ -43,11 +43,28 @@ class WritingPanelTest {
 
     private class FakeRequests : WritingPanel.Requests {
         val sent = ArrayList<Pair<String, WritingStyle>>()
+        val variants = ArrayList<Int>()
+        /** Per request: sent with *Check suggestions* off. */
+        val plain = ArrayList<Boolean>()
         var cancelled = 0
         var released = 0
         private var id = 0
         override fun rewrite(text: String, style: WritingStyle): Int {
             sent += text to style
+            variants += 0
+            plain += false
+            return ++id
+        }
+        override fun rewrite(text: String, style: WritingStyle, variant: Int): Int {
+            sent += text to style
+            variants += variant
+            plain += false
+            return ++id
+        }
+        override fun rewritePlain(text: String, style: WritingStyle, variant: Int): Int {
+            sent += text to style
+            variants += variant
+            plain += true
             return ++id
         }
         override fun cancel() { cancelled++ }
@@ -58,6 +75,14 @@ class WritingPanelTest {
     private class Host : WritingPanel.Host {
         var changed = 0
         var replaced = 0
+        var changes = false
+        var again = false
+        var kinds = WritingStyle.entries.toSet()
+        var checks = false
+        override fun checkSuggestions() = checks
+        override fun showChanges() = changes
+        override fun tryAgain() = again
+        override fun styles() = kinds
         override fun panelChanged() { changed++ }
         override fun textReplaced() { replaced++ }
     }
@@ -234,11 +259,104 @@ class WritingPanelTest {
         assertFalse(panel.open)
         assertEquals(View.GONE, view.visibility)
         assertEquals(1, requests.cancelled, "a running request is stopped")
+        assertEquals(1, requests.released, "the model stays open only while the panel is")
         reply("Hello.")
         panel.toggle()
         assertFalse(shown().contains("Hello."), "nothing is kept: ${shown()}")
         panel.release()
-        assertEquals(1, requests.released)
+        assertEquals(2, requests.released)
         assertFalse(panel.open)
+        panel.release()
+        assertEquals(3, requests.released, "the keyboard hidden lets it go whatever the panel")
+    }
+
+    private fun againShown(): Boolean =
+        runCatching { view.findTextView("↻").visibility == View.VISIBLE }.getOrDefault(false)
+
+    private fun marks(): List<String> {
+        val tv = view.findTextView("We have an apple at 8.") as android.widget.TextView
+        val sp = tv.text as? android.text.Spanned ?: return emptyList()
+        return sp.getSpans(0, sp.length, android.text.style.BackgroundColorSpan::class.java).map { sp.subSequence(sp.getSpanStart(it), sp.getSpanEnd(it)).toString() }
+    }
+
+    /** The small model: Proofread alone, and the hint says where the other kinds are; the larger one: all five, as before. */
+    @Test
+    fun withTheSmallModelOnlyProofreadIsOffered() {
+        field("we has a apple")
+        host.kinds = setOf(WritingStyle.PROOFREAD)
+        panel.toggle()
+        val labels = WritingStyle.entries.map { context.getString(WritingPanelView.labelOf(it)) }
+        assertEquals(listOf(labels[0]), labels.filter { it in view.texts() }, shown())
+        assertTrue(shown().contains(context.getString(R.string.writing_panel_hint_small)), shown())
+        panel.toggle()
+        host.kinds = WritingStyle.entries.toSet()
+        panel.toggle()
+        assertEquals(labels, labels.filter { it in view.texts() }, shown())
+        assertTrue(shown().contains(context.getString(R.string.writing_panel_hint)), shown())
+    }
+
+    @Test
+    fun withTheSwitchesOffThePanelIsAsItWas() {
+        field("we has a apple at 8")
+        panel.toggle()
+        tapStyle(WritingStyle.PROOFREAD)
+        reply("We have an apple at 8.")
+        assertFalse(againShown(), "no Try again: ${shown()}")
+        assertEquals(emptyList(), marks(), "plain text")
+        assertEquals(listOf(0), requests.variants)
+        assertEquals(listOf(true), requests.plain, "the prompt and cleaning as they first came")
+        assertFalse(shown().contains("leaves out"), shown())
+        // Check suggestions on: the request asks for the checks
+        host.checks = true
+        tapStyle(WritingStyle.SHORTER)
+        assertEquals(listOf(true, false), requests.plain)
+    }
+
+    @Test
+    fun showWhatChangedMarksTheChangedWordsAndWarnsOfALostNumber() {
+        host.changes = true
+        field("we has a apple at 8")
+        panel.toggle()
+        tapStyle(WritingStyle.PROOFREAD)
+        reply("We have an apple at 8.")
+        assertEquals(listOf("We have an", "8."), marks())
+        assertFalse(shown().contains(context.getString(R.string.writing_panel_check, "8")), shown())
+        tapStyle(WritingStyle.SHORTER)
+        reply("An apple at nine.")
+        assertTrue(shown().contains(context.getString(R.string.writing_panel_check, "8")), shown())
+    }
+
+    @Test
+    fun tryAgainAsksForTheNextVersionOfTheSameTextAndKind() {
+        host.again = true
+        val ed = field("we has a apple")
+        panel.toggle()
+        assertFalse(againShown(), "nothing to try again yet")
+        tapStyle(WritingStyle.FRIENDLIER)
+        assertFalse(againShown(), "not while it writes")
+        reply("We have an apple!")
+        assertTrue(againShown(), shown())
+        tap("↻")
+        assertEquals(listOf(0, 1), requests.variants)
+        reply("We've got an apple!")
+        tap("↻")
+        assertEquals(listOf(0, 1, 2), requests.variants)
+        reply("An apple, we have!")
+        // no suggestion this time: ↻ asks for the next version all the same
+        tapStyle(WritingStyle.SHORTER)
+        assertEquals(0, requests.variants.last())
+        reply("", Kind.NOTHING)
+        assertTrue(shown().contains(context.getString(R.string.writing_panel_nothing)), shown())
+        assertTrue(againShown(), shown())
+        tap("↻")
+        assertEquals(1, requests.variants.last())
+        reply("Apple.")
+        // another kind starts again from its first suggestion
+        tapStyle(WritingStyle.FORMAL)
+        assertEquals(0, requests.variants.last())
+        reply("We possess an apple.")
+        tapReplace()
+        assertEquals("We possess an apple.|", ed.dump())
+        assertFalse(againShown(), "nothing to try again after Replace")
     }
 }

@@ -110,6 +110,33 @@ class WritingToolbarTest {
         }
     }
 
+    /** *First when text is selected*: the button comes first while text is selected, last again after; off is exactly last. */
+    @Test
+    fun withTextSelectedTheButtonComesFirstOnlyWithItsSwitch() {
+        for (first in listOf(false, true)) {
+            prefs.toolbarClassic = false
+            val t = tools(clipboard = true, translate = true)
+            t.writingOffered = true
+            t.writingFirst = first
+            val last = t.toolbarItems().map { it.key() }
+            assertEquals(EditingTools.WRITING_ID, last.last()[0])
+            t.onSelection(2, 6)
+            val selected = t.toolbarItems().map { it.key() }
+            if (first) {
+                assertEquals(listOf(last.last()) + last.dropLast(1), selected, "Writing help moves to the front, the rest keep their order")
+            } else {
+                assertEquals(last, selected, "off: the toolbar of 0.1.37, selection or not")
+            }
+            t.onSelection(6, 6)
+            assertEquals(last, t.toolbarItems().map { it.key() }, "back at the end once nothing is selected")
+        }
+        // without the download nothing is offered, so nothing moves
+        val t = tools(clipboard = false, translate = false)
+        t.writingFirst = true
+        t.onSelection(0, 3)
+        assertTrue(t.toolbarItems().none { it.id == EditingTools.WRITING_ID })
+    }
+
     @Test
     fun theButtonsIdIsNoneOfTheOthers() {
         val ids = ToolbarChoice.ALL.map(EditingTools::idOf) + EditingTools.TRANSLATE_ID + EditingTools.CLIPBOARD_ID

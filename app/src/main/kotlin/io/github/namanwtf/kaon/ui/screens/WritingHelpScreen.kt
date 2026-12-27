@@ -33,9 +33,9 @@ import io.github.namanwtf.kaon.ui.state.WritingHelpHost
 import io.github.namanwtf.kaon.ui.state.WritingHelpState
 
 /**
- * Settings, Writing help (docs/WRITING_HELP.md): the download (the model and this phone's engine, with their sizes), Delete once
- * it is on the phone, and the *Writing help button* switch. Nothing goes online by itself: only Download, after a prompt that
- * names both files, their size and where they come from, does.
+ * Settings, Writing help (docs/WRITING_HELP.md): the download (the model and this phone's engine, with their sizes: the small
+ * model, or the larger one with Larger model), Delete once it is on the phone, and the *Writing help button* switch. Nothing
+ * goes online by itself: only Download, after a prompt that names both files, their size and where they come from, does.
  */
 @Composable
 fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Unit) {
@@ -63,13 +63,30 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
 
         SectionTitle(stringResource(R.string.ui_writing_section_keyboard))
         PrefSwitchRow(model, R.string.ui_writing_button, KaonPrefs::writingHelpButton, summary = R.string.ui_writing_button_summary)
+        // the panel's extras (off: the panel and toolbar as they first came); only with the button above on
+        val withButton = model.read { writingHelpButton }
+        PrefSwitchRow(model, R.string.ui_writing_show_changes, KaonPrefs::writingShowChanges, summary = R.string.ui_writing_show_changes_summary, enabled = withButton)
+        PrefSwitchRow(model, R.string.ui_writing_try_again, KaonPrefs::writingTryAgain, summary = R.string.ui_writing_try_again_summary, enabled = withButton)
+        PrefSwitchRow(model, R.string.ui_writing_check_suggestions, KaonPrefs::writingCheckSuggestions, summary = R.string.ui_writing_check_suggestions_summary, enabled = withButton)
+        PrefSwitchRow(model, R.string.ui_writing_selection_first, KaonPrefs::writingSelectionFirst, summary = R.string.ui_writing_selection_first_summary, enabled = withButton)
 
         val downloadTitle = stringResource(R.string.ui_writing_section_download)
         SectionTitle(downloadTitle, Modifier.settingAnchor(downloadTitle))
         when (val s = host.state) {
             WritingHelpState.Missing ->
                 AddonCard(stringResource(R.string.ui_writing_missing, mbText(host.downloadBytes), mbText(host.diskBytes)), Glyph.PEN, calm, Modifier) {
-                    if (host.supported) KaonTonalButton(stringResource(R.string.ui_writing_download), { confirmDownload = true })
+                    if (host.supported) {
+                        KaonTonalButton(stringResource(R.string.ui_writing_download), {
+                            host.select(false)
+                            confirmDownload = true
+                        })
+                        if (host.largerBytes > 0) {
+                            KaonTextButton(stringResource(R.string.ui_writing_larger), {
+                                host.select(true)
+                                confirmDownload = true
+                            })
+                        }
+                    }
                 }
             is WritingHelpState.Downloading ->
                 AddonCard(
@@ -78,8 +95,18 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
                     below = { LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth()) },
                 ) { KaonTonalButton(stringResource(R.string.ui_writing_cancel), host::cancel) }
             is WritingHelpState.Ready ->
-                AddonCard(stringResource(R.string.ui_writing_stored, mbText(s.bytes)), Glyph.CHECK, good, Modifier) {
+                AddonCard(
+                    stringResource(if (host.usingLarger) R.string.ui_writing_stored_larger else R.string.ui_writing_stored, mbText(s.bytes)),
+                    Glyph.CHECK, good, Modifier,
+                ) {
                     KaonTonalButton(stringResource(R.string.ui_writing_delete), { confirmDelete = true })
+                    // the other model, in its place (downloaded on the confirmation; this one stays until it has arrived)
+                    if (host.largerBytes > 0 && host.supported) {
+                        KaonTextButton(stringResource(if (host.usingLarger) R.string.ui_writing_smaller else R.string.ui_writing_larger), {
+                            host.select(!host.usingLarger)
+                            confirmDownload = true
+                        })
+                    }
                 }
             // the release is not published yet: said calmly, as a fact, not as a fault; checked again only on a tap
             WritingHelpState.NotPublished ->
@@ -93,12 +120,18 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
                     KaonTonalButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
                 }
         }
+        if (host.largerBytes > 0) BodyNote(stringResource(R.string.ui_writing_models, mbText(host.largerBytes + host.engineBytes)))
         BodyNote(stringResource(R.string.ui_writing_note))
     }
 
     if (confirmDownload) {
+        val dismiss = {
+            confirmDownload = false
+            // back to the model on the phone (or the first one)
+            host.select(host.usingLarger)
+        }
         AlertDialog(
-            onDismissRequest = { confirmDownload = false },
+            onDismissRequest = dismiss,
             title = { Text(stringResource(R.string.ui_writing_confirm_title)) },
             text = { Text(writingConfirmText(host) + whereToGet(host.releaseFiles)) },
             confirmButton = {
@@ -107,7 +140,7 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
                     get()
                 })
             },
-            dismissButton = { KaonTextButton(stringResource(R.string.ui_writing_cancel), { confirmDownload = false }) },
+            dismissButton = { KaonTextButton(stringResource(R.string.ui_writing_cancel), dismiss) },
         )
     }
     if (confirmDelete) {
@@ -131,7 +164,12 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
 @Composable
 internal fun writingConfirmText(host: WritingHelpHost): String {
     val parts = ArrayList<String>()
-    if (host.modelMissing) parts += stringResource(R.string.ui_writing_part_model, mbText(host.modelBytes))
+    val small = host.largerBytes > 0 && !host.larger
+    if (host.modelMissing) parts += stringResource(if (small) R.string.ui_writing_part_model_small else R.string.ui_writing_part_model, mbText(host.modelBytes))
     if (host.engineMissing) parts += stringResource(R.string.ui_writing_part_engine, host.abi, mbText(host.engineBytes))
-    return (parts.map { "• $it" } + stringResource(R.string.ui_writing_confirm_total, mbText(host.downloadBytes), mbText(host.diskBytes))).joinToString("\n")
+    val end = listOfNotNull(
+        stringResource(R.string.ui_writing_confirm_total, mbText(host.downloadBytes), mbText(host.diskBytes)),
+        stringResource(R.string.ui_writing_confirm_switch).takeIf { host.state is WritingHelpState.Ready },
+    )
+    return (parts.map { "• $it" } + end).joinToString("\n")
 }

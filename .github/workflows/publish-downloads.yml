@@ -15,7 +15,7 @@ name: Publish downloads
 #                                 (tools/emoji/publish_emoji_packs.sh)
 #   voice    voice-models-N (N >= 2)  the optional "More accurate voice" speech model, fetched from Hugging Face at a pinned
 #                                 commit (tools/voice/publish_voice_models.sh); voice-models-1 is the release workflow's
-#   writing  writing-help-N       writing help: IBM's Granite model, fetched from IBM's repository at the pinned revision, and
+#   writing  writing-help-N       writing help: its models, fetched from Hugging Face at their pinned revisions, and
 #                                 the engine, built from the pinned llama.cpp submodule (tools/writing/publish.sh)
 #
 # Two jobs, so that no code but this repository's own small checker ever runs with a token that can write:

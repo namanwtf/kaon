@@ -26,6 +26,31 @@ class WritingHelperTest {
     }
 
     @Test
+    fun anImplausibleSuggestionIsNothingAndTryAgainAsksTheEngineForAnotherVersion() {
+        val e = FakeWritingEngine(answer = { Generation.Text("Hello, I can't come tonight.", 30, 6) })
+        assertEquals(Result.Nothing, helper(e).rewrite("salut, je peux pas venir ce soir", WritingStyle.PROOFREAD), "a translation is not shown")
+        e.answer = { Generation.Text("Salut, je ne peux pas venir ce soir.", 30, 6) }
+        assertTrue(helper(e).rewrite("salut, je peux pas venir ce soir", WritingStyle.PROOFREAD, variant = 2) is Result.Done)
+        // Try again: the instruction in other words, the same system message (the engine keeps it)
+        assertEquals(e.prompts[0].prefix, e.prompts[1].prefix)
+        assertTrue(e.prompts[1].rest.startsWith(WritingPrompt.instruction(WritingStyle.PROOFREAD, 2)))
+        helper(e).rewrite("salut, je peux pas venir ce soir", WritingStyle.PROOFREAD, variant = 3)
+        assertEquals(e.prompts[0].rest, e.prompts[2].rest, "after the third version, the first again")
+    }
+
+    /** *Check suggestions* off: every suggestion is shown, as Writing help first came, from the prompt as it first came. */
+    @Test
+    fun withoutTheChecksEverySuggestionIsShown() {
+        val e = FakeWritingEngine(answer = { Generation.Text("Hello, I can't come tonight.", 30, 6) })
+        assertEquals(Result.Done("Hello, I can't come tonight.", 0), helper(e).rewrite("salut, je peux pas venir ce soir", WritingStyle.PROOFREAD, checked = false))
+        assertEquals(WritingPrompt.PLAIN_PREFIX, e.prompts.single().prefix)
+        assertTrue(e.prompts.single().rest.startsWith(WritingPrompt.PLAIN_PROOFREAD))
+        e.answer = { Generation.Text("It is already correct.", 30, 6) }
+        assertEquals(Result.Done("It is already correct.", 0), helper(e).rewrite("no.", WritingStyle.PROOFREAD, checked = false))
+        assertEquals(Result.NoChange, helper(e).rewrite("no.", WritingStyle.PROOFREAD))
+    }
+
+    @Test
     fun emptyAndTooLongNeverReachTheEngine() {
         val e = FakeWritingEngine()
         assertEquals(Result.Empty, helper(e).rewrite("  \n ", WritingStyle.CLEARER))
