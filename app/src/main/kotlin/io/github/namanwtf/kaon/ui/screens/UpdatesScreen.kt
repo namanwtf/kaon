@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -29,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.Edition
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.TranslateBar
-import io.github.namanwtf.kaon.keyboard.stickers.StickerText
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.Callout
 import io.github.namanwtf.kaon.ui.components.Glyph
@@ -217,17 +215,14 @@ private fun downloadName(item: DownloadItem): String = when (item) {
 }
 
 @Composable
-private fun downloadSource(item: DownloadItem): String = if (item is DownloadItem.Stickers) {
-    // a line of sticker_pack_texts, not a string resource (res/values/strings_stickers.xml says why)
-    StickerText.format(stringArrayResource(R.array.sticker_pack_texts)[StickerText.Pack.FROM], arrayOf(item.release))
-} else stringResource(
+private fun downloadSource(item: DownloadItem): String = stringResource(
     when (item) {
         is DownloadItem.Pack -> R.string.ui_downloads_from_packs
         is DownloadItem.Translation -> R.string.ui_downloads_from_models
         is DownloadItem.Engine -> R.string.ui_downloads_from_engine
         is DownloadItem.Speech -> R.string.ui_downloads_from_speech
         is DownloadItem.Writing -> R.string.ui_downloads_from_writing
-        is DownloadItem.Stickers -> error("said above")
+        is DownloadItem.Stickers -> R.string.ui_downloads_from_stickers
         is DownloadItem.Prediction -> R.string.ui_downloads_from_prediction
     },
     item.release,

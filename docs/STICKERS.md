@@ -116,14 +116,13 @@ Nothing runs while the panel is closed: no thread, no file read, no timer.
 
 ## Measured
 
-* The APK: the stickers' code and resources add 25,357 bytes to the arm64 release APK (CI's size job: 41,549,459 bytes
-  unsigned, against 41,524,102 for 0.1.37); the pack is never in it. Most of it is code: the panel's tab, the sender and provider, the pack's unpacking, the photo import
-  and Settings, Stickers. To keep it small, Settings, Stickers and Writing help now share one card for a download's state and
-  one confirmation (`ui/screens/PackCards.kt`), and only the texts that must be string resources are (the settings search,
-  the switch, the page of background facts): a `<string>` costs the APK about 350 bytes besides its text, because the table
-  of strings holds a slot for it in each of the ~86 languages the libraries bring, while a line of a `<string-array>` costs
-  only its text. The other texts are the lines of `sticker_texts` and `sticker_pack_texts` (the offline edition has its own),
-  read by their index in `keyboard/stickers/StickerText.kt`; `StickersTest` checks that both agree.
+* The APK: the stickers' code and resources add @DELTA@ bytes to the arm64 release APK (CI's size job: @SIZE@ bytes
+  unsigned, against 41,524,102 for 0.1.37); the pack is never in it. Most of it is code: the panel's tab, the sender and
+  provider, the pack's unpacking, the photo import and Settings, Stickers. To keep it small, Settings, Stickers and Writing
+  help share one card for a download's state and one confirmation (`ui/screens/PackCards.kt`). Every text is a `<string>`,
+  so that it can be translated like the rest of Kaon's texts, and lint and the placeholder check cover it; each costs the
+  APK about 350 bytes besides its text, because the table of strings holds a slot for it in each of the ~86 languages the
+  libraries bring.
 * The pack: 596 stickers, 2,965,374 bytes to download, 2,909,132 bytes on the phone once unpacked (the pictures are stored,
   not compressed, in the archive, being WebP already).
 
@@ -148,7 +147,7 @@ The pack and your stickers are files, not settings: a settings file neither carr
 ## Code
 
 `keyboard/stickers/` (`Stickers.kt`: the catalog, the files, the MIME check; `StickerPack.kt`, `StickerImport.kt`,
-`StickerThumbs.kt`, `StickerPins.kt`, `StickerProvider.kt`, `StickerText.kt`), `ime/StickerSender.kt`, the Stickers tab in
+`StickerThumbs.kt`, `StickerPins.kt`, `StickerProvider.kt`), `ime/StickerSender.kt`, the Stickers tab in
 `keyboard/emoji/EmojiController.kt` and `EmojiPanelView.kt`, the strip's pictures in `keyboard/SuggestionStripView.kt`,
 Settings in `updates/StickersController.kt`, `ui/screens/StickersScreen.kt` and `ui/screens/PackCards.kt`. Tests: `StickersTest`,
 `StickerProviderTest`, `EmojiStickersTest`, `StickerInsertTest` (emulator), and the settings tests.

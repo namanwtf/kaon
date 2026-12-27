@@ -2722,8 +2722,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (mode != EmojiController.Mode.CLOSED) loadStickers() else closeStickers()
         pv.notice = when {
             !panelOn -> null
-            emoji.unsent != null -> io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.NOT_ACCEPTED)
-            emoji.sendFailed -> io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.FAILED)
+            emoji.unsent != null -> getString(R.string.sticker_not_accepted)
+            emoji.sendFailed -> getString(R.string.sticker_failed)
             else -> null
         }
         pv.noticeAction = if (panelOn && emoji.unsent != null) getString(R.string.ui_cl_share) else null
@@ -3220,9 +3220,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
 
         override val stickersTitle: String get() = getString(R.string.stickers)
-        override val recentStickersTitle: String get() = io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.RECENT)
+        override val recentStickersTitle: String get() = getString(R.string.sticker_recent)
         override val ownStickersTitle: String get() = getString(R.string.ui_stickers_own)
-        override val stickerSearchHint: String get() = io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.SEARCH_HINT)
+        override val stickerSearchHint: String get() = getString(R.string.sticker_search_hint)
     }
 
     companion object {

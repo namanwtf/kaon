@@ -719,7 +719,7 @@ class PrefControlsRenderTest {
         rule.onNode(row).performClick()
         rule.waitForIdle()
         assertEquals(true, prefs.stickers)
-        rule.onNode(androidx.compose.ui.test.hasText(io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(context.resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.ADD))).performScrollTo().assertIsEnabled()
+        rule.onNode(androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_stickers_add))).performScrollTo().assertIsEnabled()
     }
 
     /** "Writing help button" on Settings, Writing help: on at first, a click stores it; the download shows its sizes. */

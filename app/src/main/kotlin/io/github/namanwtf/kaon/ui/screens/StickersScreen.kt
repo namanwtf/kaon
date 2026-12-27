@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -41,8 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.stickers.StickerImport
-import io.github.namanwtf.kaon.keyboard.stickers.StickerText
-import io.github.namanwtf.kaon.keyboard.stickers.StickerText.Pack
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.Glyph
@@ -70,8 +67,6 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
         host.refresh()
         onDispose {}
     }
-    val t = stringArrayResource(R.array.sticker_texts)
-    val p = stringArrayResource(R.array.sticker_pack_texts)
     var confirmDownload by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var removing by remember { mutableStateOf<File?>(null) }
@@ -85,18 +80,18 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
     val remove = stringResource(R.string.ui_learned_remove)
 
     SettingsScaffold(title = stringResource(R.string.stickers), onBack = onBack) {
-        BodyNote(p[Pack.INTRO])
+        BodyNote(stringResource(R.string.ui_stickers_intro))
         PrefSwitchRow(model, R.string.ui_stickers_switch, KaonPrefs::stickers, summary = R.string.ui_stickers_switch_summary)
 
         val packTitle = stringResource(R.string.ui_stickers_pack)
         SectionTitle(packTitle, Modifier.settingAnchor(packTitle))
         val s = host.state
         val text = when (s) {
-            WritingHelpState.Missing -> p.stickerLine(Pack.MISSING, host.packCount, mbText(host.packBytes))
+            WritingHelpState.Missing -> stringResource(R.string.ui_stickers_missing, host.packCount, mbText(host.packBytes))
             is WritingHelpState.Downloading -> downloadingText(packTitle, s.file, s.done, s.total)
-            is WritingHelpState.Ready -> t.stickerLine(StickerText.STORED, mbText(s.bytes))
-            WritingHelpState.NotPublished -> t[StickerText.NOT_PUBLISHED]
-            is WritingHelpState.Failed -> p.stickerLine(Pack.FAILED, errorText(s.error))
+            is WritingHelpState.Ready -> stringResource(R.string.ui_stickers_stored, mbText(s.bytes))
+            WritingHelpState.NotPublished -> stringResource(R.string.ui_stickers_not_published)
+            is WritingHelpState.Failed -> stringResource(R.string.ui_stickers_failed, errorText(s.error))
         }
         PackStateCard(s, text, Glyph.LAYERS, host.packBytes > 0, { confirmDownload = true }, get, host::cancel, { confirmDelete = true }, host::dismiss)
 
@@ -105,21 +100,21 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
         val own = host.own
         AddonCard(
             when {
-                host.adding -> t[StickerText.ADDING]
+                host.adding -> stringResource(R.string.ui_stickers_adding)
                 own.isEmpty() -> stringResource(R.string.ui_stickers_own_summary)
                 else -> pluralStringResource(R.plurals.ui_stickers_own_count, own.size, own.size, StickerImport.MAX_OWN)
             },
             Glyph.PALETTE, MaterialTheme.colorScheme.surfaceContainer to MaterialTheme.colorScheme.onSurface, live,
         ) {
             if (!host.adding && own.size < StickerImport.MAX_OWN) {
-                KaonTonalButton(t[StickerText.ADD], { runCatching { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } })
+                KaonTonalButton(stringResource(R.string.ui_stickers_add), { runCatching { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } })
             }
         }
         host.added?.let { r ->
             val parts = ArrayList<String>()
             if (r.added > 0) parts += pluralStringResource(R.plurals.ui_stickers_added, r.added, r.added)
             if (r.unreadable > 0) parts += pluralStringResource(R.plurals.ui_stickers_unreadable, r.unreadable, r.unreadable)
-            if (r.full > 0) parts += t.stickerLine(StickerText.FULL, StickerImport.MAX_OWN)
+            if (r.full > 0) parts += stringResource(R.string.ui_stickers_full, StickerImport.MAX_OWN)
             if (parts.isNotEmpty()) BodyNote(parts.joinToString(" "), live)
         }
         if (own.isNotEmpty()) {
@@ -128,26 +123,26 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                own.forEachIndexed { i, f -> OwnSticker(host, f, t.stickerLine(StickerText.OWN_ITEM, i + 1, own.size), remove) { removing = f } }
+                own.forEachIndexed { i, f -> OwnSticker(host, f, stringResource(R.string.sticker_own_item, i + 1, own.size), remove) { removing = f } }
             }
         }
-        BodyNote(t[StickerText.NOTE])
+        BodyNote(stringResource(R.string.ui_stickers_note))
     }
 
     if (confirmDownload) {
         ConfirmDialog(
-            p[Pack.CONFIRM_TITLE], p.stickerLine(Pack.CONFIRM_BODY, host.packCount, mbText(host.packBytes)) + whereToGet(host.releaseFiles),
+            stringResource(R.string.ui_stickers_confirm_title), stringResource(R.string.ui_stickers_confirm_body, host.packCount, mbText(host.packBytes)) + whereToGet(host.releaseFiles),
             stringResource(R.string.ui_writing_confirm_yes), get,
         ) { confirmDownload = false }
     }
     if (confirmDelete) {
         val bytes = (host.state as? WritingHelpState.Ready)?.bytes ?: host.packBytes
-        ConfirmDialog(t[StickerText.DELETE_TITLE], t.stickerLine(StickerText.DELETE_BODY, mbText(bytes)), stringResource(R.string.ui_writing_delete_yes), host::remove) {
+        ConfirmDialog(stringResource(R.string.ui_stickers_delete_title), stringResource(R.string.ui_stickers_delete_body, mbText(bytes)), stringResource(R.string.ui_writing_delete_yes), host::remove) {
             confirmDelete = false
         }
     }
     removing?.let { f ->
-        ConfirmDialog(t[StickerText.REMOVE_TITLE], t[StickerText.REMOVE_BODY], remove, { host.removeOwn(f) }) { removing = null }
+        ConfirmDialog(stringResource(R.string.ui_stickers_remove_title), stringResource(R.string.ui_stickers_remove_body), remove, { host.removeOwn(f) }) { removing = null }
     }
 }
 
@@ -177,7 +172,6 @@ private fun OwnSticker(host: StickersHost, file: File, label: String, remove: St
     )
 }
 
-private fun Array<String>.stickerLine(index: Int, vararg args: Any): String = StickerText.format(this[index], args)
 
 private val THUMB = 72.dp
 private const val PICK_AT_ONCE = 20

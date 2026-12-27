@@ -832,7 +832,7 @@ class EmojiPanelView(context: Context) : View(context) {
             pressedSection = -1
             pressedItem = -1
             listener?.onRemoveRecent(item)
-            announceForAccessibility(if (item.sticker != null) io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.REMOVED_RECENT) else context.getString(R.string.emoji_removed_recent))
+            announceForAccessibility(if (item.sticker != null) context.getString(R.string.sticker_removed_recent) else context.getString(R.string.emoji_removed_recent))
             invalidate()
             return
         }
@@ -924,8 +924,8 @@ class EmojiPanelView(context: Context) : View(context) {
         if (s.isText) return context.getString(R.string.emoji_kaomoji_description, s.title, index + 1, s.items.size)
         if (item.sticker != null) {
             val name = item.entry?.name?.ifEmpty { null }
-            return if (name != null) io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.DESCRIPTION, name)
-            else io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.OWN_ITEM, index + 1, s.items.size)
+            return if (name != null) context.getString(R.string.sticker_description, name)
+            else context.getString(R.string.sticker_own_item, index + 1, s.items.size)
         }
         val entry = item.entry ?: return item.display
         if (item.tone in 0..4) {
@@ -1001,7 +1001,7 @@ class EmojiPanelView(context: Context) : View(context) {
                     node.contentDescription = itemDescription(s, i, item)
                     cellBounds(section, i, r)
                     if (s.isRecents) {
-                        val remove = if (item.sticker != null) io.github.namanwtf.kaon.keyboard.stickers.StickerText.get(resources, io.github.namanwtf.kaon.keyboard.stickers.StickerText.REMOVE_RECENT) else context.getString(R.string.emoji_remove_recent)
+                        val remove = if (item.sticker != null) context.getString(R.string.sticker_remove_recent) else context.getString(R.string.emoji_remove_recent)
                         node.addAction(AccessibilityActionCompat(ACTION_REMOVE, remove))
                     } else if (item.sticker == null && item.entry?.tones != null && tonesAvailable(item.entry)) {
                         node.addAction(AccessibilityActionCompat(ACTION_TONES[0], context.getString(R.string.emoji_tone_default)))

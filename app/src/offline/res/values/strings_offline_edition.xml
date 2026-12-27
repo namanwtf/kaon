@@ -115,15 +115,12 @@
 
     <!-- stickers (Settings, Stickers) -->
     <string name="ui_stickers_download_summary">Import or delete the optional sticker pack. Imported only from the file you pick, checked against the SHA-256 in the app.</string>
-    <!-- in the order of StickerText.Pack (app/src/main/res/values/strings_stickers.xml) -->
-    <string-array name="sticker_pack_texts">
-        <item>Sticker pack: %1$d stickers, %2$s to import</item>
-        <item>Sticker pack: the import stopped. %1$s</item>
-        <item>Import the sticker pack?</item>
-        <item>%1$d stickers from Microsoft\'s Fluent Emoji in 3D (MIT License), %2$s, kept in Kaon\'s private storage and checked against the SHA-256 in the app.</item>
-        <item>Release %1$s of github.com/namanwtf/kaon (Microsoft Fluent Emoji, MIT)</item>
-        <item>Send stickers from the emoji panel to apps that take pictures, such as most messengers: import the sticker pack, add your own pictures, or both. Stickers stay on this phone; an app gets one only when you tap it.</item>
-    </string-array>
+    <string name="ui_stickers_missing">Sticker pack: %1$d stickers, %2$s to import</string>
+    <string name="ui_stickers_failed">Sticker pack: the import stopped. %1$s</string>
+    <string name="ui_stickers_confirm_title">Import the sticker pack?</string>
+    <string name="ui_stickers_confirm_body">%1$d stickers from Microsoft\'s Fluent Emoji in 3D (MIT License), %2$s, kept in Kaon\'s private storage and checked against the SHA-256 in the app.</string>
+    <string name="ui_downloads_from_stickers">Release %1$s of github.com/namanwtf/kaon (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Send stickers from the emoji panel to apps that take pictures, such as most messengers: import the sticker pack, add your own pictures, or both. Stickers stay on this phone; an app gets one only when you tap it.</string>
 
     <!-- swipe typing -->
     <string name="ui_swipe_model_context_summary">With the Better suggestions file of the language imported on this phone (Settings, Typing), a swiped word is also picked by the two words before it, so his head is no longer read as his had. Without that file nothing changes. Off, swiped words are picked as in Kaon 0.1.36.</string>
