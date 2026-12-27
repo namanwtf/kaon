@@ -433,13 +433,24 @@ Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/i
 
 ## What's new
 
-**0.1.37, the current release**
+**0.1.38, the current release**
+
+- **About 4.7 MB smaller**, with nothing taken out.
+- **Stickers** in the emoji panel, and your own pictures as stickers.
+- **Kaon's own screens in 15 languages**, translation for **48 languages**, and better next words for **20 languages**.
+- **Emoji in your language**, a **lighter Writing help** (111 MB), and **sharper swipe** with no download.
+- **Japanese 12 keys**, **Traditional Chinese** and pinyin shortcuts.
+
+<details>
+<summary><b>Earlier: 0.1.37</b></summary>
 
 - **Korean, Japanese and Chinese** (experimental), each off until you add it; dictionaries are small downloads.
 - **Writing help on the phone:** proofread, clearer, friendlier, formal, shorter. Preview first, nothing sent anywhere.
 - **Words appear in the field while you speak,** and an optional **more accurate voice** model.
 - **Swipe reads the sentence** with the Better suggestions download.
 - **Kaon Offline:** the same keyboard with no internet permission; you import the files yourself.
+
+</details>
 
 <details>
 <summary><b>Earlier: 0.1.36</b></summary>

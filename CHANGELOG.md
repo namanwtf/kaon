@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.1.38
+
+A smaller app with more in it. The keyboard is about 4.7 MB smaller than 0.1.37 on every phone, and it adds stickers,
+Kaon's own screens in 15 languages, translation for 48 languages, better next words for 20 languages, emoji in your
+language, a lighter Writing help, sharper swipe and more for Chinese and Japanese. Everything new that needs data is a
+download you tap for. Nothing has been taken out: every new behaviour that is on by default has a switch that brings back
+0.1.37 exactly, and files you already downloaded keep working after the update (a newer version is offered, never fetched
+on its own). As before, nothing here has been tried on a real phone yet; it is checked by unit tests and by the emulators
+in CI.
+
+### Added
+
+- **Stickers.** A Stickers tab at the end of the emoji panel: 596 Fluent Emoji 3D stickers (MIT) as a 3 MB download in
+  the new `stickers-1` release, and your own pictures added through the system photo picker (no permission; copied
+  without their photo details, at most 512 px). Sent only to apps that accept them; elsewhere a note offers Share. Never
+  in password or incognito fields. Turn off "Stickers tab" (Settings › Typing) for 0.1.37's panel. See `docs/STICKERS.md`.
+- **Kaon in your language.** Kaon's own settings and menus in Hindi, Bengali, Spanish, Brazilian Portuguese, French,
+  German, Italian, Russian, Turkish, Indonesian, Vietnamese, Korean, Simplified Chinese, Japanese and Arabic, each a
+  41–55 KB download in the new `ui-translations-1` release. Choose under Settings › Languages › App language; Home offers
+  your phone's language once, with Not now. Machine-drafted, awaiting native-speaker review. See `docs/TRANSLATIONS.md`.
+- **Translation for 37 more languages**, 48 in all, among them Japanese, Korean, Chinese (Simplified and Traditional),
+  Turkish, Dutch, Polish, Indonesian, Vietnamese, Ukrainian, Thai, Urdu, Marathi, Gujarati and Filipino, in the new
+  `translate-models-2` release.
+- **Emoji in your language.** Phrase and topic emoji for Spanish, French, German, Italian, Portuguese, Dutch, Hindi,
+  Hinglish, Russian, Turkish, Polish, Indonesian and Korean (2–42 KB each, in the new `emoji-packs-1` release), and emoji
+  search in Korean.
+- **Better next words for 14 more languages** (20 in all): Dutch, Polish, Russian, Turkish, Ukrainian, Czech, Hungarian,
+  Catalan, Danish, Swedish, Finnish, Lithuanian, Hebrew and Hinglish, and new English, German, French and Portuguese
+  models, in the new `prediction-packs-2` release.
+- **Japanese 12 keys** (flick input), **Traditional Chinese** in pinyin, **pinyin initials** (zg → 中国) and syllable
+  breaks (xi'an → 西安), and Japanese and Chinese **learn the conversions you pick**, in the new `language-packs-4` release.
+  Switches under Settings › Languages › Japanese and Chinese.
+- **Swipe: "Sharper word choice"** re-checks the top words against the shape of your stroke (no download), and **"Learn
+  where you swipe"** corrects for swiping a little off the keys (kept encrypted on the phone). Both are in Gestures and
+  swipe; off is 0.1.37's swipe.
+- **Writing help: Try again, Show what changed, and the button first when text is selected**, each with its own switch.
+
+### Changed
+
+- **The app is about 4.7 MB smaller:** the built-in word lists are stored compressed (read once in the background as
+  before) and the voice engine is packed tighter. Every translation of the app's texts is kept.
+- **Writing help is a 111 MB download instead of 242 MB.** New downloads get a smaller model (SmolLM2 135M, Apache-2.0)
+  for Proofread; the larger model with all five kinds stays available as "Larger model", and a phone that has it keeps
+  it. Suggestions that drop a detail, translate your text or talk like an assistant are no longer shown; turn off "Check
+  suggestions before showing them" for 0.1.37's Writing help.
+- **Translation through English and switching direction are fast:** a new engine (`translate-engine-2`, about 8 MB) keeps
+  both models open, so switching back takes milliseconds. A phone with 0.1.37's engine keeps translating with it and is
+  offered the update in Settings › Translation.
+- **Setting texts no longer name versions:** "Off, as before."
+
+### Fixed
+
+- **Translating between two languages other than English, or switching direction, no longer fails.**
+- Japanese and Chinese sentences no longer run together in translations, and a reading still being typed is converted
+  before it is translated.
+- Filipino now matches its translation model.
+- A tab tap in the emoji panel no longer does nothing on rare occasions.
+
 ## 0.1.37
 
 Korean, Japanese and Chinese; writing help that works without the internet; words in the field while you speak; swipe
