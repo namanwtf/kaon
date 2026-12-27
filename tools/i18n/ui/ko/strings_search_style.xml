@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">입력 습관 학습, 입력 방식, 터치 모델, 키 경계, 굵은 손가락, 엄지, 정확도, 잘못된 키, 적응, 개인</string>
+    <string name="ui_kw_learn_names">이름, 장소, 연락처, 사람, 이름 학습, 대문자, 학습한 단어 스와이프, 개인 단어</string>
+    <string name="ui_kw_learn_corrections">수정 학습, 내 오타, 내 실수, 단어 고치기, teh, becuase, 수정 실행취소, 개인 자동 수정, 학습하는 자동 수정</string>
+    <string name="ui_kw_chat_shorthand">줄임말, 채팅, 은어, 약어, gng, rn, idk, ngl, tbh, u, ur, 문자, 힝글리시, nhi, kr, 아포스트로피, cest, ㅋㅋ, ㄱㄱ</string>
+    <string name="ui_kw_learn_touch_reset">입력 습관 초기화, 터치 잊기, 키 경계, 다시 시작, 지우기, 삭제, 개인정보</string>
+</resources>

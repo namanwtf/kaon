@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">파일 가져오기</string>
+    <string name="ui_offline_version">%1$s, 오프라인 에디션</string>
+    <string name="ui_offline_where">이 Kaon 에디션에는 인터넷 권한이 없어 아무것도 다운로드하지 않습니다. 이 파일들은 아무 기기(컴퓨터 또는 이 휴대전화의 브라우저)에서나 github.com/namanwtf/kaon/releases에서 받으세요:</string>
+    <string name="ui_offline_from_release">릴리스 %1$s:</string>
+    <string name="ui_offline_also_in">(또는 %1$s에 있는 같은 파일)</string>
+    <string name="ui_offline_how">파일을 이 휴대전화에 넣고 파일 가져오기를 탭한 다음 고르세요. 전부 한 번에, 또는 몇 개씩 골라도 됩니다. Kaon은 고른 파일만 읽고, SHA-256이 앱에 내장된 값과 같은 파일만 사용하며, 비공개 저장공간에 자체 사본을 보관하므로 고른 파일은 나중에 삭제해도 됩니다.</string>
+    <string name="ui_offline_err_not_imported">아직 필요함: %1$s. 파일 가져오기를 탭하고 그 파일을 고르세요. 이미 골랐다면 파일이 옮겨졌거나 다른 Kaon 버전의 파일입니다.</string>
+    <string name="ui_offline_updates">Kaon %1$s. 이 에디션에는 인터넷 권한이 없어 업데이트를 확인하거나 다운로드하지 않습니다. 새 버전은 github.com/namanwtf/kaon/releases에 kaon-offline-(버전)-(휴대전화 종류).apk로 있으며, 이 앱 위에 설치하면 설정한 것과 학습한 것이 모두 유지됩니다. 표준 에디션(같은 페이지의 kaon-(버전)-(휴대전화 종류).apk)도 같은 방식으로 이 위에 설치되며, 그 반대도 마찬가지입니다.</string>
+    <string name="ui_offline_sent_body">아무것도 없습니다. 인터넷 권한이 없으므로 Android가 Kaon의 모든 연결 시도를 거부합니다. 입력하거나 말하거나 가져오거나 설정한 어떤 것도 휴대전화를 떠나지 않으며, 누구도 Kaon을 사용한다는 사실을 알 수 없습니다.</string>
+    <string name="ui_offline_addon">Kaon Voice 애드온은 설치되어 있지 않으며 필요하지도 않습니다: 음성 입력이 내장되어 있습니다. 이 에디션은 앱을 다운로드하지 않습니다. 원한다면 애드온은 릴리스 페이지의 kaon-voice-(버전)-(휴대전화 종류).apk입니다.</string>
+    <string name="ui_offline_bg_net">아무것도 없습니다. 오프라인 에디션입니다: 인터넷 권한이 없어 Android 자체가 모든 연결을 거부합니다. 음성 모델과 더 정확한 음성, 번역, 글쓰기 도우미, 언어 및 예측 팩은 권한이 필요 없는, 직접 고른 파일에서 가져오며, 각각 앱에 내장된 SHA-256과 대조합니다.</string>
+</resources>

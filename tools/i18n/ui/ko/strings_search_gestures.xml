@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">손가락 위 단어, 떠 있는 단어, 실시간 단어, 스와이프 미리보기, 미리보기, 스와이프하는 동안 단어 보기</string>
+    <string name="ui_kw_swipe_context">스와이프 문맥, 문장, 앞 단어, 단어 쌍, 아포스트로피, 스와이프 정확도, 똑똑한 스와이프</string>
+    <string name="ui_kw_swipe_model_context">스와이프 문맥, 앞의 두 단어, 앞 단어들, 다음 단어 모델, 추천 개선, 다운로드, 스와이프 정확도, 똑똑한 스와이프, 잘못 스와이프된 단어</string>
+    <string name="ui_kw_swipe_sharper">스와이프 정확도, 더 정확한 스와이프, 더 나은 스와이프, 겹글자, 중복 글자, 스와이프 인식, 잘못 스와이프된 단어</string>
+    <string name="ui_kw_swipe_long_words">긴 단어, 긴 스와이프, 더 긴 단어, 큰 단어, 스와이프 정확도, 스와이프 인식, 잘못된 긴 단어</string>
+    <string name="ui_kw_swipe_record">스와이프 기록, 스와이프 녹화, 스와이프 데이터, 스와이프 내보내기, 스와이프 공유, 스와이프 삭제, 스와이프 입력 개선, 스와이프 궤적, 스와이프 로그</string>
+    <string name="ui_kw_swipe_short_words">짧은 단어, 짧은 스와이프, 작은 단어, 두 글자 단어, 세 글자 단어, 스와이프 정확도, 스와이프 인식</string>
+    <string name="ui_kw_swipe_typing">글라이드, 제스처 입력, 밀기, 스와이프, 단어 제스처, 따라 그리기, 단어 그리기, swipe</string>
+    <string name="ui_kw_flick">플릭, 빠른 단어, 예측 단어, 위로 스와이프, 단어 넣기, 바로가기, 위로, flick</string>
+    <string name="ui_kw_flick_hints">힌트, 라벨, 작은 단어, 키 위의 단어, 예측 단어</string>
+    <string name="ui_kw_flick_fill">키 채우기, 모든 키, 전체 키, 더 많은 단어, 더 적은 단어, 임의의 단어, 키 위의 단어, 문장, 다음 단어</string>
+    <string name="ui_kw_symbols">숫자, 특수 문자, 문장 부호, 아래로 스와이프, 기호, 아래로</string>
+    <string name="ui_kw_trackpad">커서, 커서 이동, 스페이스바, 스페이스, 밀기, 포인터, 터치패드, 트랙패드, 텍스트 편집, trackpad</string>
+    <string name="ui_kw_delete">단어 삭제, 백스페이스, 지우기, 단어 제거, 왼쪽으로 스와이프, 왼쪽으로 밀기, 실수로</string>
+    <string name="ui_kw_undo">되돌리기, 복원, 다시 넣기, 삭제 취소, 오른쪽으로 스와이프, 다시 실행</string>
+    <string name="ui_kw_trackpad_hold">커서, 커서 이동, 누르고 있기, 길게 누르기, 드래그, 트랙패드</string>
+    <string name="ui_kw_sensitivity">민감도, 가볍게, 강하게, 보통, 제스처, 플릭, 스와이프, 얼마나 멀리, 실수로, 너무 쉬움, 너무 어려움</string>
+    <string name="ui_kw_backspace_slide">백스페이스 밀기, 삭제 키 밀기, 단어 선택, 단어 삭제, 왼쪽으로 밀기, 지우기, 단어 제거</string>
+    <string name="ui_kw_delete_run">단어 삭제, 반복 스와이프, 스와이프 삭제, 더 빠르게, 여러 단어, 연속</string>
+    <string name="ui_kw_trackpad_select">선택, 텍스트 선택, 강조, 두 번째 손가락, 두 손가락, shift, 트랙패드, 커서, 복사</string>
+</resources>

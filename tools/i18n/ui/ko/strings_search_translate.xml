@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">번역, 번역기, 오프라인 번역, 다른 언어, 외국어, 한국어를 영어로, 영어를 한국어로, 힌디어를 영어로, 힝글리시, translate</string>
+    <string name="ui_kw_translate_button">번역 버튼, 툴바, 번역 키, 번역 막대, 번역 표시, 번역 숨기기</string>
+    <string name="ui_kw_translate_languages">언어 다운로드, 언어 팩, 번역 모델, 언어 삭제, 저장공간, 메가바이트, 오프라인, 모델</string>
+</resources>

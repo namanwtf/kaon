@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">이모티콘</string>
+    <string name="strip_mic">음성 입력</string>
+    <string name="popup_keyboards">키보드 선택</string>
+    <string name="clip_chip_dismiss">닫기</string>
+    <string name="clip_chip_paste">붙여넣기</string>
+    <string name="clip_chip_description">복사한 텍스트 붙여넣기: %1$s</string>
+    <string name="clip_chip_description_hidden">복사한 텍스트 붙여넣기, 비공개 정보처럼 보여 숨김</string>
+    <string name="ui_voice_strip_mic">추천 막대의 마이크</string>
+    <string name="ui_voice_strip_mic_summary">마이크가 추천 막대 오른쪽 끝에 있습니다. 사용 안함: 이전처럼 아래 줄의 키입니다.</string>
+    <string name="ui_lang_one_globe">자판이 하나일 때 지구본 키와 언어 이름</string>
+    <string name="ui_lang_one_globe_summary">자판이 하나뿐이면 전환할 것이 없으므로 지구본 키와 스페이스바의 이름을 숨기고, 쉼표 키를 길게 누르면 다른 키보드를 제안합니다. 그래도 표시하려면 켜세요.</string>
+    <string name="ui_emoji_key">아래 줄의 이모티콘 키</string>
+    <string name="ui_emoji_key_summary">쉼표 옆의 키가 이모티콘 패널을 엽니다. 사용 안함: 대신 쉼표 키를 길게 누르면 이모티콘을 제안합니다.</string>
+    <string name="ui_clipboard_suggest">최근 복사한 텍스트 표시</string>
+    <string name="ui_clipboard_suggest_summary">텍스트를 복사한 후 1분 동안, 키보드가 열리면 추천 막대가 붙여넣기를 제안합니다. 비밀번호, 추천 없음, 시크릿 입력란에서는 절대 하지 않습니다. 비공개 정보처럼 보이는 텍스트는 내용을 표시하지 않고 제안합니다. 텍스트는 저장되지 않습니다.</string>
+    <string name="ui_comma_settings">쉼표 키에 설정</string>
+    <string name="ui_comma_settings_summary">쉼표 키를 길게 누르고 톱니바퀴로 밀면 Kaon 설정이 열립니다. 길게 눌렀다 놓으면 여전히 쉼표가 입력됩니다.</string>
+</resources>

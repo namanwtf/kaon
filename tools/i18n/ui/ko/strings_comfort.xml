@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">글자 크기</string>
+    <string name="ui_ap_label_size_summary">키에 표시되는 글자의 크기입니다. 작은 힌트, 기호, 이모티콘도 함께 커지고 작아지며, 키 크기는 그대로입니다. 100%가 보통 크기입니다.</string>
+    <string name="ui_ap_light">가벼운 키보드</string>
+    <string name="ui_ap_light_summary">배터리를 아끼기 위해 키 소리, 키 진동, 키 말풍선, 애니메이션을 없앱니다. 기본값은 절전 모드가 켜져 있을 때이며, 사용 안함은 이전처럼 모든 효과를 유지합니다.</string>
+    <string name="ui_light_off">사용 안함</string>
+    <string name="ui_light_battery_saver">절전 모드가 켜져 있을 때</string>
+    <string name="ui_light_always">항상</string>
+    <string name="ui_light_now_on">지금 절전 모드가 켜져 있어 키보드가 가벼워졌습니다.</string>
+    <string name="ui_emoji_local_search">내 언어로 된 이모티콘 이름</string>
+    <string name="ui_emoji_local_search_summary">힌디어, 독일어, 힝글리시 등 키보드 언어로 이모티콘을 검색하고 이름을 볼 수 있습니다. 영어 이름으로도 계속 찾을 수 있습니다. 사용 안함: 이전처럼 영어로만 검색합니다.</string>
+    <string name="ui_kaomoji_tab">카오모지 탭</string>
+    <string name="ui_kaomoji_tab_summary">이모티콘 패널의 마지막 탭으로, (^‿^)나 ¯\\_(ツ)_/¯처럼 문자로 만든 얼굴을 감정별로 모아 보여 줍니다.</string>
+    <string name="ui_lang_per_app">앱마다 언어 기억</string>
+    <string name="ui_lang_per_app_summary">키보드가 그 앱에서 마지막으로 바꾼 언어로 열립니다. 이 휴대전화에만 보관되며, 앱 이름과 언어만 저장하고 입력한 내용은 절대 저장하지 않습니다. 시크릿 및 비밀번호 입력란에서는 하지 않습니다.</string>
+    <string name="ui_lang_per_app_forget">앱별 언어 잊기</string>
+    <string name="ui_lang_per_app_count">앱 %1$d개에 대해 기억하고 있습니다.</string>
+    <string name="ui_lang_per_app_none">아직 기억한 앱이 없습니다.</string>
+    <string name="ui_lang_per_app_forgotten">완료. 모든 앱이 다시 마지막 언어로 열립니다.</string>
+    <string name="ui_backup_section">내 설정</string>
+    <string name="ui_backup_save">설정을 파일로 저장</string>
+    <string name="ui_backup_save_summary">모든 키보드 설정을 직접 고른 작은 파일에 저장해 새 휴대전화를 설정하거나 나중에 되돌릴 수 있습니다. 입력한 내용이나 Kaon이 학습한 내용은 들어 있지 않습니다.</string>
+    <string name="ui_backup_restore">파일에서 설정 복원</string>
+    <string name="ui_backup_restore_summary">파일 내용대로 키보드를 설정합니다. 파일에 없는 설정은 개인정보 보호 스위치를 제외하고 기본값으로 돌아가며, Kaon이 학습한 내용은 건드리지 않습니다.</string>
+    <string name="ui_backup_restore_confirm_title">이 파일에서 설정을 복원할까요?</string>
+    <string name="ui_backup_restore_confirm_body">키보드 설정이 파일의 설정으로 바뀝니다. 파일에 없는 설정은 기본값으로 돌아갑니다. \"학습 안함\", Kaon이 학습할 수 있는 항목, \"최근 복사한 텍스트 표시\"는 파일에 설정되어 있지 않으면 그대로 유지됩니다. Kaon이 학습한 내용은 건드리지 않습니다.</string>
+    <string name="ui_backup_restore_confirm_yes">복원</string>
+    <string name="ui_backup_saved">기본값과 다른 설정 %1$d개를 저장했습니다.</string>
+    <string name="ui_backup_restored">설정 %1$d개를 복원했습니다.</string>
+    <string name="ui_backup_restored_skipped">설정 %1$d개를 복원했습니다. 파일의 %2$d개는 여기서 사용할 수 없어 제외했습니다.</string>
+    <string name="ui_backup_open_language_moved">파일에 지정된 시작 언어가 키보드 언어에 없어서, 키보드는 첫 번째 언어로 열립니다.</string>
+    <string name="ui_backup_not_settings">이 파일은 Kaon 설정 파일이 아닙니다. 아무것도 바뀌지 않았습니다.</string>
+    <string name="ui_backup_failed">파일을 열 수 없습니다. 아무것도 바뀌지 않았습니다.</string>
+    <string name="emoji_kaomoji">카오모지</string>
+    <string name="emoji_kaomoji_description">카오모지, %1$s, %3$d개 중 %2$d번째</string>
+    <string name="kaomoji_joy">행복</string>
+    <string name="kaomoji_love">사랑</string>
+    <string name="kaomoji_hello">인사</string>
+    <string name="kaomoji_cheer">응원</string>
+    <string name="kaomoji_shy">수줍음</string>
+    <string name="kaomoji_unsure">망설임</string>
+    <string name="kaomoji_surprise">놀람</string>
+    <string name="kaomoji_sad">슬픔</string>
+    <string name="kaomoji_angry">화남</string>
+    <string name="kaomoji_sleepy">졸림</string>
+    <string name="kaomoji_animals">동물</string>
+</resources>

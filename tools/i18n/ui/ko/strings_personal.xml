@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">이메일 주소, 전화번호, 주소 학습</string>
+    <string name="ui_personal_learn_summary">전용 입력란에 입력한 내용을 두 번 사용한 후 학습합니다. 맞는 입력란에서만 추천하며, 이 휴대전화에 암호화해 보관합니다. 사용 안함: 아무것도 학습하거나 추천하지 않으며, 이미 학습한 내용은 삭제할 때까지 남습니다.</string>
+    <string name="ui_personal_delete">이메일 주소, 전화번호, 주소 삭제</string>
+    <string name="ui_personal_delete_summary">Kaon이 학습한 항목을 잊습니다. 단어는 유지됩니다.</string>
+    <string name="ui_personal_delete_title">학습한 이메일 주소, 전화번호, 주소를 삭제할까요?</string>
+    <string name="ui_personal_delete_body">Kaon이 이 휴대전화에서 학습한 항목을 모두 잊습니다. 되돌릴 수 없습니다.</string>
+    <string name="ui_personal_delete_yes">삭제</string>
+    <string name="ui_personal_deleted">삭제했습니다.</string>
+</resources>

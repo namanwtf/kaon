@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">소스 코드, github, 오픈소스, 코드, 저장소, 개발자, open source</string>
+    <string name="ui_kw_licence">라이선스, licence, license, gpl, 법적 고지, 약관, 오픈소스</string>
+    <string name="ui_kw_reset">초기화, 기본값, 기본 설정, 복원, 공장 초기화, 설정 지우기, 다시 시작, reset</string>
+</resources>

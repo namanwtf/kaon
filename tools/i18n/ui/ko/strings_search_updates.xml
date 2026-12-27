@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_updates.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_updates_auto">자동, 자동으로, 확인, 버전, 시작할 때, 열기, 인터넷, 네트워크, 개인정보, 새 버전</string>
+</resources>

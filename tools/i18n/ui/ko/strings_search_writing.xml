@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">글쓰기 도우미, 글쓰기 어시스턴트, 교정, 문법, 맞춤법, 다시 쓰기, 어조, 격식, 친근하게, 짧게, 명확하게, 오프라인 ai, 언어 모델</string>
+    <string name="ui_kw_writing_button">글쓰기 도우미 버튼, 툴바, 교정 버튼, 다시 쓰기 버튼, 글쓰기 도우미 표시, 글쓰기 도우미 숨기기</string>
+    <string name="ui_kw_writing_download">글쓰기 도우미 다운로드, 모델, 글쓰기 도우미 삭제, 저장공간, 메가바이트, 오프라인, granite</string>
+</resources>

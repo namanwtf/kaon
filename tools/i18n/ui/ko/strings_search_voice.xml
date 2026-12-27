@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">마이크, 받아쓰기, 음성, 말하기, 음성 버튼, mic</string>
+    <string name="ui_kw_voice_quiet_speech">조용히, 작게, 멀리, 거리, 팔 길이, 가깝지 않음, 크게, 더 크게, 음량, 게인, 증폭, 마이크 감도, 듣기, 안 들림</string>
+    <string name="ui_kw_voice_live">실시간 텍스트, 부분, 말하는 동안 단어, 전사, 배터리</string>
+    <string name="ui_kw_voice_accurate">더 정확한 음성, 더 나은 인식, 더 큰 모델, whisper small, 정확도, 잘못 들은 단어, 더 나은 음성 입력</string>
+    <string name="ui_kw_voice_live_in_text">말하는 대로 단어, 말하는 대로 입력, 실시간 입력, 실시간 받아쓰기, 입력란의 단어, 실시간, 스트리밍, gboard, 말하면서 단어 보기, 밑줄</string>
+    <string name="ui_kw_voice_use_addon">kaon voice 앱, 애드온, 별도 앱, 이전 음성 앱, 지금은</string>
+    <string name="ui_kw_voice_auto_language">언어 감지, 말하는 언어, 음성 언어, 자동 언어</string>
+    <string name="ui_kw_voice_strip_mic">추천 막대의 마이크, 오른쪽 마이크, 음성 버튼, 이모티콘 키, 아래 줄</string>
+    <string name="ui_kw_voice_hindi_script">힝글리시, 힌디어, 데바나가리, 라틴 문자, 영문자, 로마자, 문자, 음역, hinglish, hindi</string>
+    <string name="ui_kw_voice_stop_button">중지 버튼, 받아쓰기 중지, 녹음, 녹음 표시, 애니메이션, 맥박, 듣는 중, 마이크 애니메이션, 취소</string>
+    <string name="ui_kw_voice_keep_screen_on">화면 켜짐, 화면 꺼짐, 화면 자동 꺼짐, 디스플레이, 깨어 있음, 절전, 화면이 꺼짐, 받아쓰기가 멈춤</string>
+    <string name="ui_kw_voice_keep_interrupted">중단됨, 잃어버린 단어, 텍스트 손실, 모두 사라짐, 전원 버튼, 화면 꺼짐, 키보드 닫힘, 앱 전환, 텍스트 유지</string>
+</resources>
