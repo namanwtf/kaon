@@ -92,11 +92,11 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
         SectionTitle(packTitle, Modifier.settingAnchor(packTitle))
         val s = host.state
         val text = when (s) {
-            WritingHelpState.Missing -> p.f(Pack.MISSING, host.packCount, mbText(host.packBytes))
+            WritingHelpState.Missing -> p.stickerLine(Pack.MISSING, host.packCount, mbText(host.packBytes))
             is WritingHelpState.Downloading -> downloadingText(packTitle, s.file, s.done, s.total)
-            is WritingHelpState.Ready -> t.f(StickerText.STORED, mbText(s.bytes))
+            is WritingHelpState.Ready -> t.stickerLine(StickerText.STORED, mbText(s.bytes))
             WritingHelpState.NotPublished -> t[StickerText.NOT_PUBLISHED]
-            is WritingHelpState.Failed -> p.f(Pack.FAILED, errorText(s.error))
+            is WritingHelpState.Failed -> p.stickerLine(Pack.FAILED, errorText(s.error))
         }
         PackStateCard(s, text, Glyph.LAYERS, host.packBytes > 0, { confirmDownload = true }, get, host::cancel, { confirmDelete = true }, host::dismiss)
 
@@ -119,7 +119,7 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
             val parts = ArrayList<String>()
             if (r.added > 0) parts += pluralStringResource(R.plurals.ui_stickers_added, r.added, r.added)
             if (r.unreadable > 0) parts += pluralStringResource(R.plurals.ui_stickers_unreadable, r.unreadable, r.unreadable)
-            if (r.full > 0) parts += t.f(StickerText.FULL, StickerImport.MAX_OWN)
+            if (r.full > 0) parts += t.stickerLine(StickerText.FULL, StickerImport.MAX_OWN)
             if (parts.isNotEmpty()) BodyNote(parts.joinToString(" "), live)
         }
         if (own.isNotEmpty()) {
@@ -128,7 +128,7 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                own.forEachIndexed { i, f -> OwnSticker(host, f, t.f(StickerText.OWN_ITEM, i + 1, own.size), remove) { removing = f } }
+                own.forEachIndexed { i, f -> OwnSticker(host, f, t.stickerLine(StickerText.OWN_ITEM, i + 1, own.size), remove) { removing = f } }
             }
         }
         BodyNote(t[StickerText.NOTE])
@@ -136,13 +136,13 @@ fun StickersScreen(model: PrefsModel, host: StickersHost, onBack: () -> Unit) {
 
     if (confirmDownload) {
         ConfirmDialog(
-            p[Pack.CONFIRM_TITLE], p.f(Pack.CONFIRM_BODY, host.packCount, mbText(host.packBytes)) + whereToGet(host.releaseFiles),
+            p[Pack.CONFIRM_TITLE], p.stickerLine(Pack.CONFIRM_BODY, host.packCount, mbText(host.packBytes)) + whereToGet(host.releaseFiles),
             stringResource(R.string.ui_writing_confirm_yes), get,
         ) { confirmDownload = false }
     }
     if (confirmDelete) {
         val bytes = (host.state as? WritingHelpState.Ready)?.bytes ?: host.packBytes
-        ConfirmDialog(t[StickerText.DELETE_TITLE], t.f(StickerText.DELETE_BODY, mbText(bytes)), stringResource(R.string.ui_writing_delete_yes), host::remove) {
+        ConfirmDialog(t[StickerText.DELETE_TITLE], t.stickerLine(StickerText.DELETE_BODY, mbText(bytes)), stringResource(R.string.ui_writing_delete_yes), host::remove) {
             confirmDelete = false
         }
     }
@@ -177,7 +177,7 @@ private fun OwnSticker(host: StickersHost, file: File, label: String, remove: St
     )
 }
 
-private fun Array<String>.f(index: Int, vararg args: Any): String = StickerText.format(this[index], args)
+private fun Array<String>.stickerLine(index: Int, vararg args: Any): String = StickerText.format(this[index], args)
 
 private val THUMB = 72.dp
 private const val PICK_AT_ONCE = 20
