@@ -556,23 +556,47 @@ section of the language's dictionary.
 
 ## Better suggestions (optional download)
 
-The optional next-word models ([PREDICTION_PACKS.md](PREDICTION_PACKS.md): a trigram model per language, 0.4 to 4.2 MB to
-download, never in the APK) measured on the same held-out samples by `PredictionPackBench`
-(`./gradlew :app:testDebugUnitTest --tests '*PredictionPackBench*' -Pkaon.benchPacks=run`), without → with the model:
+The optional next-word models ([PREDICTION_PACKS.md](PREDICTION_PACKS.md): a trigram model per language, 0.3 to 6.0 MB to
+download, never in the APK; release `prediction-packs-2`, 20 languages) measured on the same held-out samples by
+`PredictionPackBench` (`./gradlew :app:testDebugUnitTest --tests '*PredictionPackBench*' -Pkaon.benchPacks=run`), without
+→ with the model (for the six of `prediction-packs-1`: without → its model → `prediction-packs-2`'s):
 
 | text | next top-1 | next top-3 | KSR |
 |---|---|---|---|
-| English, Kaon's chat and prose | 14.3 → 15.7 | 27.1 → 28.0 | 40.2 → 40.9 |
-| English, Common Voice | 10.4 → 13.7 | 21.0 → 24.1 | 34.6 → 36.2 |
-| German | 6.2 → 9.8 | 13.6 → 17.0 | 32.4 → 34.0 |
-| French | 7.5 → 10.7 | 14.7 → 19.0 | 29.8 → 31.6 |
-| Spanish | 14.2 → 19.4 | 24.8 → 31.9 | 33.2 → 36.9 |
-| Italian | 9.6 → 15.4 | 18.8 → 26.4 | 31.9 → 36.1 |
-| Portuguese | 10.4 → 12.3 | 20.0 → 23.3 | 33.4 → 34.9 |
+| English, Kaon's chat and prose | 14.3 → 15.7 → 18.3 | 27.1 → 28.0 → 32.5 | 40.2 → 40.9 → 42.8 |
+| English, Common Voice | 10.4 → 13.7 → 14.7 | 21.0 → 24.1 → 25.6 | 34.6 → 36.2 → 36.8 |
+| German | 6.2 → 9.8 → 10.9 | 13.6 → 17.0 → 18.9 | 32.4 → 34.0 → 34.7 |
+| French | 7.5 → 10.7 → 11.8 | 14.7 → 19.0 → 20.8 | 29.8 → 31.6 → 32.2 |
+| Spanish (unchanged) | 14.2 → 19.4 | 24.8 → 31.9 | 33.2 → 36.9 |
+| Italian (unchanged) | 9.6 → 15.4 | 18.8 → 26.4 | 31.9 → 36.1 |
+| Portuguese | 10.4 → 12.3 → 13.8 | 20.0 → 23.3 → 25.4 | 33.4 → 34.9 → 35.7 |
+| Dutch | 11.1 → 14.5 | 21.8 → 26.9 | 40.6 → 42.2 |
+| Polish | 6.9 → 9.8 | 12.7 → 18.1 | 27.0 → 29.2 |
+| Russian | 9.7 → 14.2 | 18.1 → 21.4 | 27.4 → 30.1 |
+| Turkish | 7.5 → 10.3 | 13.0 → 16.8 | 27.1 → 29.4 |
+| Ukrainian | 5.8 → 8.0 | 11.6 → 14.9 | 21.7 → 23.1 |
+| Czech | 8.7 → 13.2 | 14.9 → 21.7 | 26.2 → 30.3 |
+| Hungarian | 13.7 → 18.2 | 21.0 → 26.9 | 25.5 → 28.9 |
+| Catalan | 16.1 → 22.7 | 28.5 → 35.8 | 33.4 → 36.8 |
+| Danish | 9.4 → 11.5 | 18.8 → 21.0 | 29.1 → 29.9 |
+| Swedish | 9.4 → 11.3 | 18.1 → 22.0 | 31.9 → 33.1 |
+| Finnish | 5.5 → 6.7 | 10.4 → 11.9 | 24.2 → 25.2 |
+| Lithuanian | 7.9 → 10.7 | 12.4 → 16.6 | 27.4 → 30.1 |
+| Hebrew | 3.9 → 6.4 | 8.1 → 11.1 | 20.9 → 22.7 |
+| Hinglish, Hinglish-TOP test | 12.7 → 28.5 | 23.0 → 41.9 | 32.6 → 43.5 |
 
-The rest of this page is measured without a model (a new install), as before. The bar's time per key grows by 14 to 31 µs
-at the median (JVM) and its allocations by 2 to 3.4 kB per key; completions after 2 letters gain 0.4 to 3.1 points top-1;
-auto-correct is within 0.05 points of WER either way, false corrections unchanged.
+The rest of this page is measured without a model (a new install), as before. With `prediction-packs-1` the bar's time per
+key grew by 14 to 31 µs at the median (JVM) and its allocations by 2 to 3.4 kB per key; `prediction-packs-2` is measured in
+PREDICTION_PACKS.md (most languages +10 to +30 µs at the median). Completions after 2 letters gain 0.4 to 6.5 points top-1;
+auto-correct is within 0.05 points of WER either way, false corrections unchanged but Lithuanian clean typing (0.39 → 0.43 %).
+
+"Next words: what you typed before" (`NextWordBench`, `-Pkaon.benchNext=run`): the same samples typed sentence after sentence
+by one keyboard, so what was typed before is learned (pairs after two uses), next to the new install above, no model. Top-1
+/ top-3, new → learning: English Kaon 14.3 / 27.1 → 14.7 / 27.1, English Common Voice 10.4 / 21.0 → 10.6 / 20.9, German 6.2 /
+13.6 → 6.1 / 12.9, French 7.5 / 14.7 → 7.3 / 14.6, Spanish 14.2 / 24.8 → 13.9 / 24.5, Hinglish-TOP 12.7 / 23.0 → 16.0 / 28.0
+(keystroke savings 32.6 → 38.7). Learning pays where the text repeats itself (requests to an assistant, a person's own
+habits) and costs up to 0.7 point of top-3 on samples of unrelated sentences, where a pair typed twice outranks the
+dictionary's pairs; left as is (a person's text repeats itself more than these samples).
 
 ## Swipe: strokes drawn by people
 

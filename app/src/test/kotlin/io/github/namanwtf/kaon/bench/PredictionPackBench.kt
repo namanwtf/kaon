@@ -19,13 +19,14 @@ import java.util.zip.GZIPInputStream
  * tools/dicts/predpacks/ and memory-mapped as the keyboard maps them.
  *
  *     ./gradlew :app:testDebugUnitTest --tests '*PredictionPackBench*' -Pkaon.benchPacks=run [-Pkaon.benchPacksSplit=tune]
- *         [-Pkaon.benchPacksLangs=en,de] [-Pkaon.benchPacksGrid=0.8/2.0/0.3,0.7/2.5/0.4]
+ *         [-Pkaon.benchPacksLangs=en,de] [-Pkaon.benchPacksGrid=0.8/2.0/0.3,0.7/2.5/0.4] [-Pkaon.benchPacksDir=/path]
  *
  * Measuring only (skipped unless asked); writes build/kaon-bench/prediction-packs.tsv.
  */
 class PredictionPackBench {
     private val root = File("..").canonicalFile
-    private val packs = File(root, "tools/dicts/predpacks")
+    // -Pkaon.benchPacksDir=/path: models built elsewhere (trying a new build before it is committed)
+    private val packs = System.getProperty("kaon.benchPacksDir")?.takeIf { it.isNotBlank() }?.let(::File) ?: File(root, "tools/dicts/predpacks")
     private val m = LinkedHashMap<String, Double>()
 
     @Test fun bench() {

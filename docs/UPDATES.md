@@ -41,7 +41,7 @@ trusts only the system certificate authorities):
 | The same tap, for the first language only (or after the engine was deleted) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-1` | the same hosts |
 | Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, next-word table, Latin-letters table and rules, emoji names; 3 to 5 files, gzip) from the fixed release `language-packs-3`; for a file `language-packs-1` carries byte for byte, `language-packs-1` when `language-packs-3` answers "not found" (below, "Language packs from the first release") | the same hosts |
 | Download the files a newer release added to a pack already on the phone (Settings, Languages, *Downloaded languages*, Download), on a tap | `GET` of only those files (the next-word table; for Malayalam and Punjabi also the Latin-letters table and rules) from `language-packs-3` | the same hosts |
-| Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-1` | the same hosts |
+| Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-2` | the same hosts |
 | Download writing help (Settings, Writing help), on a tap after a confirmation | the first byte of the model (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of the engine `libkaonwriting-<abi>.so` and of the model `granite-4.0-350m-Q4_K_M.gguf` from the fixed release `writing-help-1`; a `Range` header when an interrupted download continues | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
@@ -61,7 +61,7 @@ The translation models are accepted the same way, against the SHA-256 of the cat
 unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that is never marked latest too. So are
 `translate-engine-1` (the engine, against `engine.tsv`, see [TRANSLATE.md](TRANSLATE.md), "The engine is a download") and
 `language-packs-3` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
-[MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs") and `prediction-packs-1` (the "Better suggestions" models, against
+[MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs") and `prediction-packs-2` (the "Better suggestions" models, against
 `app/src/main/assets/predictionpacks.tsv`, see [PREDICTION_PACKS.md](PREDICTION_PACKS.md)).
 
 ## What's downloaded
@@ -83,7 +83,7 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 The seven releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
 `voice-models-2` (the more accurate voice, docs/VOICE.md), `translate-models-1`, `translate-engine-1`, `language-packs-3` (after
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, and `language-packs-3` holds its files and those
-of Korean, Japanese and Chinese, docs/CJK.md), `prediction-packs-1` and `writing-help-1`. The last six are made by the **Publish downloads**
+of Korean, Japanese and Chinese, docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names) and `writing-help-1`. The last six are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
@@ -125,7 +125,7 @@ never changed, because phones of every build that names it download from it. So 
   manifest (a pin changed with the same tag fails), no manifest `main` has may change or go, and a release already published
   must carry exactly those files (by name, size and GitHub's SHA-256 digest) and be a pre-release.
 * To change the files: give the catalog a new tag (`language_packs.py --write --release language-packs-2`,
-  `prediction_packs.py --write --release prediction-packs-2`,
+  `prediction_packs.py --write --release prediction-packs-3`,
   `make_catalog.py --release translate-models-2`, or the engine's line by hand), run `downloads.py write-manifest KIND`,
   merge, then run the Publish downloads workflow for it.
 

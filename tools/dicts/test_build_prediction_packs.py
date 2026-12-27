@@ -125,6 +125,25 @@ class TestBuild(unittest.TestCase):
         self.assertGreater(p_sat, 5 * p_on)
 
 
+class TestTatoebaNames(unittest.TestCase):
+    """Tatoeba's stock names are unknown words in its text (tatoeba_names); everyday words, also capitalised ones, are not."""
+
+    def test_stock_names_only(self):
+        lines = ["I told Tom that the cat sat.", "Then Mary saw the dog.", "I think I saw Tom with Mary."] * 40
+        lines += ["the Dog ran there"] * 3 + ["the dog ran there"] * 60
+        # dictionary frequencies (zipf * 32): the names are rare in the dictionary, the everyday words frequent
+        freq = {"i": 9 * 32, "told": 5 * 32, "tom": 3 * 32, "that": 7 * 32, "the": 7 * 32, "cat": 5 * 32, "sat": 5 * 32,
+                "then": 6 * 32, "mary": 3 * 32, "saw": 5 * 32, "dog": 5 * 32, "think": 6 * 32, "with": 7 * 32,
+                "ran": 5 * 32, "there": 6 * 32}
+        self.assertEqual(bp.tatoeba_names("en", lines, freq), {"tom", "mary"})
+
+    def test_german_nouns_after_an_article_are_no_names(self):
+        lines = ["Ich gab Tom den Regenschirm.", "Wo ist der Regenschirm von Tom?"] * 40
+        freq = {"ich": 7 * 32, "gab": 5 * 32, "tom": 3 * 32, "den": 7 * 32, "regenschirm": 3 * 32, "wo": 6 * 32,
+                "ist": 7 * 32, "der": 7 * 32, "von": 7 * 32}
+        self.assertEqual(bp.tatoeba_names("de", lines, freq), {"tom"})
+
+
 if __name__ == "__main__":
     if "--write" in sys.argv:
         sys.argv.remove("--write")

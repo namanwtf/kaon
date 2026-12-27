@@ -39,7 +39,7 @@ HEADER = "# pack\tlayouts\tkind\tname\tsha256\tbytes\tunpacked_sha256\tunpacked_
 LINE = re.compile(r"^([a-z]{2}(?:-latn)?)\t\1\tprediction\t(\1\.kdlm\.gz)\t([0-9a-f]{64})\t([0-9]+)\t([0-9a-f]{64})\t([0-9]+)"
                   r"\ttools/dicts/predpacks/\2$")
 # the languages with a model, in the catalog's order
-LANGS = ["en", "de", "fr", "es", "it", "pt"]
+LANGS = ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "ru", "tr", "uk", "cs", "hu", "ca", "da", "sv", "fi", "lt", "he", "hi-latn"]
 
 
 def sha256(data):
@@ -151,8 +151,10 @@ def extras(dest, rows=None):
                 "Settings, Typing, and keeps it only if its SHA-256 is the one compiled into the app "
                 "(app/src/main/assets/predictionpacks.tsv). Without it Kaon works exactly as before.\n\n")
         n.write("The models are built by tools/dicts/build_prediction_packs.py over the words of Kaon's dictionaries (CC BY-SA "
-                "4.0, adapted from wordfreq and its sources) from Mozilla Common Voice sentences (CC0 1.0) and, for Portuguese, "
-                "two Universal Dependencies treebanks (CC BY-SA 4.0). The models are licensed under CC BY-SA 4.0 "
+                "4.0, adapted from wordfreq and its sources) from Mozilla Common Voice sentences (CC0 1.0), Tatoeba sentences "
+                "(CC BY 2.0 FR), for Portuguese, Russian, Danish, Swedish, Finnish and Hebrew also Universal Dependencies "
+                "treebanks (CC BY-SA 4.0, one CC BY 4.0), and for Hinglish Google Research's Hinglish-TOP (Apache-2.0). "
+                "The models are licensed under CC BY-SA 4.0 "
                 "(https://creativecommons.org/licenses/by-sa/4.0/). Sources, licences and credit: NOTICE-prediction.txt.\n\n")
         n.write("| Language | File | SHA-256 | Bytes |\n| --- | --- | --- | --- |\n")
         for lang, _, _, name, sha, size, *_ in rows:

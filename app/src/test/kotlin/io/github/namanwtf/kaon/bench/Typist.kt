@@ -68,6 +68,11 @@ class Typist(
     private val lightGrammar: Boolean = KaonPrefs.Defaults.LIGHT_GRAMMAR,
     /** The "Better suggestions" downloads on the phone ([KdicSuggestionProvider]'s models): none by default, as a new install. */
     private val models: (String) -> KdlmModel? = { null },
+    /**
+     * One provider for every field, so what was typed in one sentence is learned for the next (a person who typed the
+     * sentences before, in order: [NextWordBench]); false, the default, is a new install per sentence.
+     */
+    private val learnAcross: Boolean = false,
 ) {
     /** CPU time of each key while [timing] is on and [wholeKey] asked for it: the typing logic, the bar, flick words, emoji. */
     val keyNanos = ArrayList<Long>()
@@ -106,6 +111,11 @@ class Typist(
         }
     }
 
+    private fun newProvider() = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config, mixConfig = mixConfig, models = models))
+
+    /** The provider of every field with [learnAcross]. */
+    private val shared: Timed by lazy { newProvider() }
+
     private var clockMs = 1_000_000L
     private val debug = System.getProperty("kaon.benchDebug") == "true"
 
@@ -114,7 +124,7 @@ class Typist(
         constructor(corpus: BenchCorpus) : this(corpus.layoutId, corpus.locale, corpus.enabled)
 
         val editor = FakeTextEditor()
-        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config, mixConfig = mixConfig, models = models))
+        private val provider = if (learnAcross) shared else newProvider()
         private val listener = object : InputLogic.Listener {
             override fun onSuggestions(candidates: List<Candidate>) {}
             override fun onAutoShift(shift: AutoShift) {}
@@ -204,6 +214,9 @@ class Typist(
         var nextAfterWordPositions = 0
         var nextAfterWordTop1 = 0
         var nextAfterWordTop3 = 0
+        /** Positions after a word where the bar offered that same word again (and how often it was the next word). */
+        var repeatOffered = 0
+        var repeatWanted = 0
         val completionPositions = IntArray(4)
         val completionTop1 = IntArray(4)
         val completionTop3 = IntArray(4)
@@ -216,8 +229,16 @@ class Typist(
             val words = BenchText.words(s).associateBy { it.start }
             var current: BenchText.Word? = null
             var first = true
+            var before: BenchText.Word? = null
             for ((i, c) in s.withIndex()) {
                 words[i]?.let { w ->
+                    before?.let { b ->
+                        if (s.substring(b.end, w.start).isBlank() && f.slotOf(b.text) >= 0) {
+                            p.repeatOffered++
+                            if (BenchText.same(b.text, w.text)) p.repeatWanted++
+                        }
+                    }
+                    before = w
                     current = w
                     val slot = f.slotOf(w.text)
                     p.nextPositions++
