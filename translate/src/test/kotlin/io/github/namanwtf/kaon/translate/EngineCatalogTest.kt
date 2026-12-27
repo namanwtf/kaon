@@ -132,6 +132,7 @@ class EngineCatalogTest {
         store.file!!.writeBytes(old.copyOf().also { it[3] = (it[3] + 1).toByte() })
         assertNull(store.verifiedFile())
         // the pinned engine replaces it
+        store.file!!.setWritable(true)
         store.file!!.writeBytes(new)
         File(store.dir, store.pin!!.name + ModelStore.NOTE_SUFFIX).writeText(store.pin!!.sha256)
         assertEquals(store.pin, store.installedPin())
