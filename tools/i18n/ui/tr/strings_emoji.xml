@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Emoji</string>
+    <string name="emoji_cat_recents">Son kullanılanlar</string>
+    <string name="emoji_cat_smileys">Gülen yüzler</string>
+    <string name="emoji_cat_people">İnsanlar</string>
+    <string name="emoji_cat_animals">Hayvanlar</string>
+    <string name="emoji_cat_food">Yiyecek</string>
+    <string name="emoji_cat_activities">Etkinlikler</string>
+    <string name="emoji_cat_travel">Seyahat</string>
+    <string name="emoji_cat_objects">Nesneler</string>
+    <string name="emoji_cat_symbols">Semboller</string>
+    <string name="emoji_cat_flags">Bayraklar</string>
+    <string name="emoji_tone_0">açık ten rengi</string>
+    <string name="emoji_tone_1">orta açık ten rengi</string>
+    <string name="emoji_tone_2">orta ten rengi</string>
+    <string name="emoji_tone_3">orta koyu ten rengi</string>
+    <string name="emoji_tone_4">koyu ten rengi</string>
+    <string name="emoji_tone_default">Varsayılan ten rengi</string>
+    <string name="emoji_tone_action">Ten rengi: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">Harflere dön</string>
+    <string name="emoji_search_button">Emoji ara</string>
+    <string name="emoji_delete">Sil</string>
+    <string name="emoji_remove_recent">Son kullanılan emojilerden kaldır</string>
+    <string name="emoji_removed_recent">Son kullanılan emojilerden kaldırıldı</string>
+    <string name="emoji_loading">Emojiler yükleniyor…</string>
+    <string name="emoji_load_failed">Emojiler yüklenemedi</string>
+    <string name="emoji_empty_search">Emoji bulunamadı</string>
+    <string name="emoji_search_hint">Aramak için yazın</string>
+    <string name="emoji_search_back">Aramayı kapat</string>
+    <string name="toolbar_open">Araç çubuğunu göster</string>
+    <string name="toolbar_close">Araç çubuğunu gizle</string>
+    <string name="toolbar_emoji">Emoji</string>
+    <string name="toolbar_settings">Ayarlar</string>
+    <string name="undo_chip">Geri al</string>
+    <string name="undo_chip_word">Geri al: silinen kelimeyi geri koy</string>
+    <string name="undo_chip_correction">Geri al: kelimeyi yazdığınız gibi geri koy</string>
+    <string name="ui_toolbar_section">Araç çubuğu ve emoji</string>
+    <string name="ui_toolbar_button">Araç çubuğu düğmesini göster</string>
+    <string name="ui_toolbar_button_summary">Öneri şeridinde bir sıra düğme: düzenleme tuşları, geri al ve yinele, Emoji ve Ayarlar ya da aşağıda seçtikleriniz. Boş şeridi doldurur; öneriler görünürken küçük bir düğme onu açar. Bu kapalıyken emoji paneli klavyeden açılamaz, ama emoji önerileri çalışmaya devam eder.</string>
+    <string name="ui_suggest_emoji">Emoji öner</string>
+    <string name="ui_suggest_emoji_summary">Yazdığınız şey bir emoji gerektirdiğinde, örneğin pizza, seviyorum ya da iyi ki doğdun, öneri sırasında küçük bir emoji düğmesi gösterir. Şifre, e-posta, web adresi ya da gizli alanlarda hiçbir şey önerilmez ve kelimelere yalnızca bu telefonda bakılır.</string>
+    <string name="ui_fewer_emoji">Daha az emoji önerisi</string>
+    <string name="ui_fewer_emoji_summary">Yalnızca tek kelimeler için, art arda iki kelime için asla ve her geçip gittiğinizde daha seyrek; Kaon\'un ilk yaptığı gibi. Kapalı: iyi geceler gibi ifadeler de sayılır ve yağmur ya da kahve gibi bir konu, cümlesinin beş kelimesi boyunca emojisini korur.</string>
+    <string name="emoji_suggestion_description">Emoji ekle: %1$s</string>
+    <string name="ui_emoji_clear">Son kullanılan emojileri temizle</string>
+    <string name="ui_emoji_clear_summary">Son kullandığınız emojileri ve seçtiğiniz ten renklerini unutur. Bunlar yalnızca bu telefonda kalır.</string>
+    <string name="ui_emoji_clear_confirm_title">Son kullanılan emojiler temizlensin mi?</string>
+    <string name="ui_emoji_clear_confirm_body">Bu, son kullandığınız emojileri ve seçtiğiniz ten renklerini hemen unutur. Geri alınamaz.</string>
+    <string name="ui_emoji_clear_confirm_yes">Temizle</string>
+    <string name="ui_emoji_cleared">Tamam. Son kullanılan emojiler ve ten renkleri unutuldu.</string>
+</resources>

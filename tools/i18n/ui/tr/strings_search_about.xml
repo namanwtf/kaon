@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">kaynak kodu, github, açık kaynak, kod, depo, geliştirici, open source</string>
+    <string name="ui_kw_licence">lisans, licence, license, gpl, yasal, koşullar, açık kaynak</string>
+    <string name="ui_kw_reset">sıfırla, sıfırlama, varsayılanlar, varsayılan ayarlar, geri yükle, fabrika, ayarları temizle, baştan başla</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">düzen düzenleyici, düzeni düzenle, özel düzen, düzenim, kendi düzenim, tuşları özelleştir, tuşları değiştir, tuşları yeniden eşle, tuş eşleme, uzun basma karakterleri, aksanlar, rakam sırası, klavye düzeni, düzen oluştur, düzen yap, düzeni kopyala, düzen içe aktar, düzen yükle, düzen dosyası, paylaşılan düzen, düzeni dışa aktar, düzeni paylaş</string>
+</resources>

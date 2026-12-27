@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Ara</string>
+    <string name="ui_search_entry">Ayarlarda ara</string>
+    <string name="ui_search_hint">Bir kelime yazın, örneğin titreşim</string>
+    <string name="ui_search_clear">Aramayı temizle</string>
+    <string name="ui_search_intro">Bir ayarı adıyla, ne yaptığıyla ya da onun için kullanacağınız bir kelimeyle bulun. İnternetsiz çalışır ve Kaon\'un kendi ayarları dışında hiçbir şeye bakmaz.</string>
+    <string name="ui_search_try">Deneyin</string>
+    <string name="ui_search_try_1">titreşim</string>
+    <string name="ui_search_try_2">karanlık</string>
+    <string name="ui_search_try_3">gizlilik</string>
+    <string name="ui_search_try_4">dil</string>
+    <string name="ui_search_none">“%1$s” için bir şey bulunamadı.</string>
+    <string name="ui_search_none_hint">Daha kısa ya da daha basit bir kelime deneyin veya ana ekrandaki listelere bakın.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d sonuç</item>
+        <item quantity="other">%d sonuç</item>
+    </plurals>
+    <string name="ui_search_count_of">%2$d sonuçtan %1$d tanesi gösteriliyor</string>
+    <string name="ui_search_show_all">%1$d sonucun tümünü göster</string>
+    <string name="ui_search_turn_on_to_see">%1$s öğesini görmek için bunu açın</string>
+    <string name="ui_search_open_in">%1$s içinde göster</string>
+    <string name="ui_search_screen">Ekran</string>
+    <string name="ui_search_showing">%1$s gösteriliyor</string>
+    <string name="ui_search_languages_in_use">Kullanılan diller</string>
+    <string name="ui_search_theme_summary">Sistemi izle ya da her zaman açık veya koyu.</string>
+    <string name="ui_group_expanded">Genişletildi</string>
+    <string name="ui_group_collapsed">Daraltıldı</string>
+    <string name="ui_group_open">Genişlet</string>
+    <string name="ui_group_close">Daralt</string>
+    <string name="ui_typing_fine_tuning">İnce ayar</string>
+    <string name="ui_typing_fine_tuning_summary">Ek karakterleri görünmeden önce bir tuşun ne kadar basılı tutulacağı</string>
+    <string name="ui_g_advanced">Silme ve geri alma kaydırmaları</string>
+    <string name="ui_g_advanced_summary">Bir kelimeyi silmek için sola, geri getirmek için sağa kaydırın. %2$d anahtardan %1$d tanesi açık.</string>
+</resources>

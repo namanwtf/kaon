@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">özel, asla öğrenme, öğrenme, geçmiş, bellek, öğrenmeyi durdur, hatırla, unut, gizlilik, gizli mod</string>
+    <string name="ui_kw_clear">sil, unut, temizle, öğrenilen kelimeler, kişisel sözlük, kelimeleri kaldır, sıfırla, gizlilik, veri</string>
+    <string name="ui_kw_export">yedek, aktarma, başka telefona taşı, kelimeleri kaydet, dosya, öğrenilen kelimeler, gizlilik, veri</string>
+    <string name="ui_kw_import">geri yükle, aktarma, bu telefona taşı, kelimeleri yükle, dosya, öğrenilen kelimeler, veri</string>
+    <string name="ui_kw_clipboard_suggest">pano, kopyalanan metin, yapıştır, kopyala, son kopyalanan, kırpıntı</string>
+    <string name="ui_kw_clipboard_history">pano geçmişi, pano yöneticisi, pano, kopyalama geçmişi, kopyalanan öğeler, yapıştırma geçmişi, sabitle, sabitlenmiş kırpıntılar, kayıtlı kırpıntılar, son kopyalar</string>
+    <string name="ui_kw_clipboard_history_keep">pano geçmişi, süresi dolsun, sona erme, kırpıntıları unut, ne kadar süre, kırpıntıları sakla, sonra sil, dakika, saat, gün</string>
+    <string name="ui_kw_before_unlock">kilit ekranı, kilitli, yeniden başlat, yeniden başlatma, yeniden başlatmadan sonra, kilit açmadan önce, ilk kilit açma, direct boot, pin, şifre, kilit açma ekranı, açılış, şifreli, cihaz korumalı depolama</string>
+    <string name="ui_kw_spell_accept_learned">yazım denetleyicisi, yazım, yazım denetimi, kırmızı alt çizgi, alt çizgi, yazım hatası, sözlük, öğrenilen kelimeler, kelimelerim, kendi kelimelerim, kişisel sözlük, kabul et, diğer uygulamalar</string>
+    <string name="ui_kw_learn_personal">e-posta, eposta, email, e-posta adresi, telefon, telefon numarası, cep telefonu, adres, posta adresi, ev adresi, kişisel bilgiler, iletişim bilgileri, otomatik doldurma, doldur, e-postamı hatırla</string>
+    <string name="ui_kw_personal_delete">e-postayı sil, telefon numarasını sil, adresi sil, e-postayı unut, adresi unut, kişisel bilgileri kaldır, temizle, sıfırla</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Kendi düzenleriniz</string>
+    <string name="ui_cl_intro">Herhangi bir düzeni kopyalayın ve tuşlarını, uzun basma karakterlerini ve sıralarını değiştirin. Kopyalandığı düzenin dilinde yazar. Kaydettiğiniz bir düzeni Diller altında açın. Kaon ile gelen düzenler asla değişmez.</string>
+    <string name="ui_cl_new">Yeni düzen</string>
+    <string name="ui_cl_import">Düzen dosyası içe aktar</string>
+    <string name="ui_cl_share">Paylaş</string>
+    <string name="ui_cl_save_file">Dosyaya kaydet</string>
+    <string name="ui_cl_default_name">%1$s (Özel)</string>
+    <string name="ui_cl_too_many">%1$d kendi düzeniniz var; Kaon\'un tuttuğu en fazla sayı bu.</string>
+    <string name="ui_cl_import_failed">Bu dosya bir Kaon düzeni değil ya da çok büyük.</string>
+    <string name="ui_cl_import_newer">Bu düzen için Kaon\'un daha yeni bir sürümü gerekir.</string>
+    <string name="ui_cl_import_line">Bu düzen dosyasının %1$d. satırı okunamıyor.</string>
+    <string name="ui_cl_tap_hint">Değiştirmek için klavyede ya da aşağıda bir tuşa dokunun.</string>
+    <string name="ui_cl_name">Ad</string>
+    <string name="ui_cl_row">%1$d. sıra</string>
+    <string name="ui_cl_add_row">Sıra ekle</string>
+    <string name="ui_cl_key_title">%2$d. sıranın %1$d. tuşu</string>
+    <string name="ui_cl_character">Karakter</string>
+    <string name="ui_cl_shifted">Shift ile (boş: büyük harf)</string>
+    <string name="ui_cl_popups">Uzun basma (aralarında boşluk)</string>
+    <string name="ui_cl_width">Genişlik %1$s</string>
+    <string name="ui_cl_narrower">Daha dar</string>
+    <string name="ui_cl_wider">Daha geniş</string>
+    <string name="ui_cl_move_left">Sola taşı</string>
+    <string name="ui_cl_move_right">Sağa taşı</string>
+    <string name="ui_cl_add_key">Tuş ekle</string>
+    <string name="ui_cl_add_gap">Boşluk ekle</string>
+    <string name="ui_cl_key_gap">Boşluk</string>
+    <string name="ui_cl_discard">Kaydetmeden çıkılsın mı?</string>
+    <string name="ui_cl_leave">Çık</string>
+    <string name="ui_cl_p_name">Tamamı gösterilebilen en fazla %1$d karakterlik bir ad verin.</string>
+    <string name="ui_cl_p_layout">Bir düzende 1 ile %1$d arası sıra, en fazla %2$d tuş ve en az bir harf bulunur.</string>
+    <string name="ui_cl_p_row">%1$d. sıra: 1 ile %2$d arası tuş, en fazla %3$d genişlik (boşluk çubuğunun sırası en az 2).</string>
+    <string name="ui_cl_p_key">%1$s: karakteri, Shift\'li ya da uzun basma karakterleri veya genişliği kullanılamaz ya da başka bir tuş aynı harfi yazıyor.</string>
+    <string name="ui_cl_p_special">Bir tane %1$s tuşu gerekir, yalnızca bir tane.</string>
+</resources>

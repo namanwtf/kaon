@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">parmağın üstündeki kelime, kayan kelime, canlı kelime, kaydırma önizlemesi, önizleme, kaydırırken kelimeyi gör</string>
+    <string name="ui_kw_swipe_context">kaydırma bağlamı, cümle, önceki kelime, kelime çiftleri, kesme işareti, kaydırma doğruluğu, akıllı kaydırma</string>
+    <string name="ui_kw_swipe_model_context">kaydırma bağlamı, önceki iki kelime, önceki kelimeler, sonraki kelime modeli, daha iyi öneriler, indir, kaydırma doğruluğu, akıllı kaydırma, yanlış kaydırılan kelime</string>
+    <string name="ui_kw_swipe_sharper">kaydırma doğruluğu, daha keskin kaydırma, daha iyi kaydırma, çift harfler, ikili harfler, kaydırma eşleştirme, yanlış kaydırılan kelime</string>
+    <string name="ui_kw_swipe_long_words">uzun kelimeler, uzun kaydırma, daha uzun kelimeler, büyük kelimeler, kaydırma doğruluğu, kaydırma eşleştirme, yanlış uzun kelime</string>
+    <string name="ui_kw_swipe_record">kaydırmaları kaydet, kaydırma kaydı, kaydırma verisi, kaydırmaları dışa aktar, kaydırmaları paylaş, kaydırmaları sil, kaydırarak yazmayı iyileştir, kaydırma izleri, kaydırma günlüğü</string>
+    <string name="ui_kw_swipe_short_words">kısa kelimeler, kısa kaydırma, küçük kelimeler, iki harfli kelimeler, üç harfli kelimeler, kaydırma doğruluğu, kaydırma eşleştirme</string>
+    <string name="ui_kw_swipe_typing">kaydırma, kaydırarak yazma, hareketle yazma, parmakla çizme, swipe, glide, kelime hareketi, iz, kelime çiz, şekille yazma</string>
+    <string name="ui_kw_flick">fiske, hızlı kelime, tahmin edilen kelime, yukarı kaydır, kelime ekle, kısayol, yukarı, flick</string>
+    <string name="ui_kw_flick_hints">ipucu, ipuçları, etiketler, küçük kelimeler, tuşlardaki kelimeler, tahmin edilen kelimeler</string>
+    <string name="ui_kw_flick_fill">tuşları doldur, her tuş, tüm tuşlar, daha fazla kelime, daha az kelime, rastgele kelimeler, tuşlardaki kelimeler, cümle, sonraki kelime</string>
+    <string name="ui_kw_symbols">rakamlar, sayılar, özel karakterler, noktalama, aşağı kaydır, simge, aşağı</string>
+    <string name="ui_kw_trackpad">imleç, imleci taşı, boşluk çubuğu, boşluk tuşu, kaydır, işaretçi, dokunmatik yüzey, izleme dörtgeni, trackpad, metin düzenle</string>
+    <string name="ui_kw_delete">kelime sil, backspace, sil, kelimeyi kaldır, sola kaydır, yanlışlıkla</string>
+    <string name="ui_kw_undo">geri yükle, geri getir, geri koy, silmeyi geri al, sağa kaydır, yinele</string>
+    <string name="ui_kw_trackpad_hold">imleç, imleci taşı, basılı tut, uzun basma, sürükle, izleme dörtgeni</string>
+    <string name="ui_kw_sensitivity">hassasiyet, hafif, sıkı, normal, hareketler, fiske, kaydırma, ne kadar uzak, yanlışlıkla, çok kolay, çok zor</string>
+    <string name="ui_kw_backspace_slide">backspace kaydırma, silme tuşu kaydırma, kelime seç, kelimeleri sil, sola kaydır, sil, kelimeleri kaldır</string>
+    <string name="ui_kw_delete_run">kelimeleri sil, tekrarlanan kaydırmalar, kaydırarak silme, daha hızlı, birkaç kelime, art arda</string>
+    <string name="ui_kw_trackpad_select">seç, seçim, vurgula, ikinci parmak, iki parmak, shift, izleme dörtgeni, imleç, kopyala</string>
+</resources>

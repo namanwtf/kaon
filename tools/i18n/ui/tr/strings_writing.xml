@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">Yazma yardımı</string>
+    <string name="writing_style_proofread">Düzelti</string>
+    <string name="writing_style_clearer">Daha açık</string>
+    <string name="writing_style_friendlier">Daha samimi</string>
+    <string name="writing_style_formal">Resmi</string>
+    <string name="writing_style_shorter">Daha kısa</string>
+    <string name="writing_panel_replace">Değiştir</string>
+    <string name="writing_panel_cancel">İptal</string>
+    <string name="writing_panel_close">Yazma yardımını kapat</string>
+    <string name="writing_panel_hint">Bu alanın metni ya da seçili olan için birini seçin. Önce öneriyi görürsünüz; Değiştir\'e dokunana kadar hiçbir şey değişmez.</string>
+    <string name="writing_panel_working">Bu telefonda bir öneri yazılıyor…</string>
+    <string name="writing_panel_empty">Bu alanda henüz üzerinde çalışılacak bir şey yok.</string>
+    <string name="writing_panel_too_long">Yazma yardımı için çok uzun: en fazla %1$d karakter. Bir kısmını seçin.</string>
+    <string name="writing_panel_too_long_selection">Seçim çok uzun: en fazla %1$d karakter.</string>
+    <string name="writing_panel_no_change">Doğru görünüyor: değiştirilecek bir şey yok.</string>
+    <string name="writing_panel_nothing">Bu sefer öneri yok. Başka birini deneyin.</string>
+    <string name="writing_panel_missing">Yazma yardımı artık telefonda değil. Ayarlar, Yazma yardımı\'ndan yeniden indirin.</string>
+    <string name="writing_panel_unsupported">Yazma yardımı bu telefonda çalışmıyor.</string>
+    <string name="writing_panel_failed">Yazma yardımı durdu. Yeniden deneyin.</string>
+    <string name="writing_panel_changed">Metin değişti. Yeniden seçin.</string>
+    <string name="writing_panel_replaced">Değiştirildi. Geri al onu geri getirir.</string>
+    <string name="ui_nav_writing">Yazma yardımı</string>
+    <string name="ui_nav_writing_summary">İndirene kadar kapalı</string>
+    <string name="ui_nav_writing_ready">Bu telefonda</string>
+    <string name="ui_writing_title">Yazma yardımı</string>
+    <string name="ui_writing_intro">Yazdıklarınızı bu telefonda düzeltin ya da daha açık, daha samimi, daha resmi veya daha kısa olacak şekilde yeniden yazın. Aşağıdan indirin; araç çubuğuna bir Yazma yardımı düğmesi eklenir. Bir şey değişmeden önce her öneriyi görürsünüz. Metniniz asla hiçbir yere gönderilmez, saklanmaz ya da öğrenilmez.</string>
+    <string name="ui_writing_unsupported">Yazma yardımı, 64 bit bir telefonda (x86-64 ya da ARMv8.2 nokta çarpımı komutlarına sahip, yaklaşık 2018 sonrası ARM) Android 9 veya üstünü gerektirir. Bu telefonda hiçbir şey değişmez.</string>
+    <string name="ui_writing_section_keyboard">Klavyede</string>
+    <string name="ui_writing_button">Yazma yardımı düğmesi</string>
+    <string name="ui_writing_button_summary">İndirildikten sonra metin alanlarında araç çubuğunda (Yazma, Araç çubuğu düğmesini göster) Yazma yardımı\'nı gösterir. Şifre, e-posta, web adresi ya da gizli alanlarda ya da öneri istemeyen alanlarda asla. Kapalı: önceki araç çubuğu.</string>
+    <string name="ui_writing_section_download">Model</string>
+    <string name="ui_writing_download_summary">Yazma yardımının modelini ve motorunu indirin ya da silin. Yalnızca siz dokunduğunuzda indirilir, her dosya uygulamadaki SHA-256 ile denetlenir.</string>
+    <string name="ui_writing_missing">Yazma yardımı: indirilecek %1$s, telefonda %2$s</string>
+    <string name="ui_writing_download">İndir</string>
+    <string name="ui_writing_cancel">İptal</string>
+    <string name="ui_writing_delete">Sil</string>
+    <string name="ui_writing_stored">Yazma yardımı: bu telefonda, %1$s</string>
+    <string name="ui_writing_not_published">Yazma yardımı henüz mevcut değil. Hiçbir şey indirilmedi ve Kaon kendiliğinden yeniden denemeyecek.</string>
+    <string name="ui_writing_check_again">Yeniden denetle</string>
+    <string name="ui_writing_failed">Yazma yardımı: indirme durdu. %1$s</string>
+    <string name="ui_writing_confirm_title">Yazma yardımı indirilsin mi?</string>
+    <string name="ui_writing_part_model">Model: IBM Granite 4.0 350M (Apache-2.0), %1$s, github.com/namanwtf/kaon adresinden</string>
+    <string name="ui_writing_part_engine">Motor (%1$s): llama.cpp (MIT), Kaon tarafından derlendi, %2$s, github.com/namanwtf/kaon adresinden</string>
+    <string name="ui_writing_confirm_total">Toplam indirilecek %1$s, bu telefonda %2$s, Kaon\'un özel depolamasında. Her dosya uygulamadaki SHA-256 ile denetlenir. Wi-Fi önerilir. Başka hiçbir şey gönderilmez: yalnızca dosya isteği.</string>
+    <string name="ui_writing_confirm_yes">İndir</string>
+    <string name="ui_writing_delete_title">Yazma yardımı silinsin mi?</string>
+    <string name="ui_writing_delete_body">%1$s boşaltır. Yazma yardımı düğmesi siz yeniden indirene kadar kaybolur.</string>
+    <string name="ui_writing_delete_yes">Sil</string>
+    <string name="ui_writing_notice_title">Yazma yardımı motoru lisansı</string>
+    <string name="ui_writing_note">Model yalnızca siz paneli kullanırken çalışır: düğmelerinden birine dokunduğunuzda yüklenir ve son öneriden bir dakika sonra ya da klavye kapandığında bırakılır. En iyi İngilizcede çalışır; Almanca, İspanyolca, Fransızca, Japonca, Portekizce, Arapça, Çekçe, İtalyanca, Korece, Felemenkçe ve Çinceyi de bilir. Öneriler yanlış olabilir: değiştirmeden önce okuyun.</string>
+</resources>

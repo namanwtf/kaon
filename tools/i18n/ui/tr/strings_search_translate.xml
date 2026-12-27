@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">çevir, çeviri, çevirmen, çevrimdışı çeviri, başka dil, yabancı dil, türkçeden ingilizceye, ingilizceden türkçeye, hinglish</string>
+    <string name="ui_kw_translate_button">çeviri düğmesi, araç çubuğu, çeviri tuşu, çeviri çubuğu, çeviriyi göster, çeviriyi gizle</string>
+    <string name="ui_kw_translate_languages">dil indir, dil paketi, çeviri modeli, dili sil, depolama, megabayt, çevrimdışı, modeller</string>
+</resources>

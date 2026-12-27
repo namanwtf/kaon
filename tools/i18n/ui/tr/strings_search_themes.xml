@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">temalar, tema, kaplamalar, galeri, görünümler, stiller, renkler, arka planlar</string>
+    <string name="ui_kw_gallery">temalar, tema galerisi, renkler, görünüm, kaplama, stil, arka plan, gradyan, duvar kâğıdı, resim, siyah, yüksek kontrast, erişilebilirlik, doğa, kaon mor</string>
+    <string name="ui_kw_key_borders">tuş kenarlıkları, dış çizgi, kenarlık, kenarlar, tuş çizgileri, ayrı tuşlar</string>
+    <string name="ui_kw_key_corners">köşeler, yuvarlatılmış, yuvarlak tuşlar, kare tuşlar, tuş şekli, yarıçap</string>
+    <string name="ui_kw_key_gap">aralık, boşluk, tuşlar arası boşluk, dolgu, tuş aralığı, sıkışık, geniş</string>
+    <string name="ui_kw_photo_choose">fotoğraf, resim, görsel, kendi fotoğrafım, özel arka plan, galeri resmi, duvar kâğıdı</string>
+    <string name="ui_kw_photo_dim">karart, koyulaştır, karanlık, parlaklık, fotoğraf parlaklığı</string>
+    <string name="ui_kw_photo_blur">bulanıklaştır, yumuşat, yumuşak, netlik, fotoğraf bulanıklığı</string>
+</resources>

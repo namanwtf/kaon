@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">dikkatli, otomatik düzeltme, düzeltme, yanlış düzeltme, kısa kelimeler, adlar, diller, karışık diller, geri al</string>
+    <string name="ui_kw_fix_apostrophes">kesme işareti, kesme işaretleri, kısaltma, kısaltmalar, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, otomatik düzeltme, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">kaydırma, kaydırılan, kaydırarak yazma, kaydırılan kelimeler, glide, hareketle yazma, kesme işareti</string>
+    <string name="ui_kw_pairs_word_after">sonraki kelime, ardından gelen kelime, önceki kelimeyi düzelt, önceki kelime düzeltildi, kaydırılan çift, kaydırılan kelimeyi geri koy</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, çiftler, karıştırılan kelimeler, önceki kelime, cümle bağlamı, cümleye göre, kesme işareti</string>
+    <string name="ui_kw_pairs_de_fr">almanca, fransızca, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, almanca çiftler, fransızca çiftler, cümleye göre</string>
+    <string name="ui_kw_light_grammar">dil bilgisi, dil bilgisi denetimi, a or an, an apple, tanımlık, çift kelime, tekrarlanan kelime, the the, should of, could of, would of, should have, alot, a lot, büyük i, küçük i, dil bilgisi düzeltmeleri</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, iyelik, iyelik its, it is, dil bilgisi, cümleye göre, önceki kelime, cümle bağlamı, yanlış its, kesme işareti</string>
+    <string name="ui_kw_page_learned">sözlük, kelimelerim, kelime kaldır, kelimeyi unut, kelime sil, öğrenilen, kelime hazinesi, yazım hatası, yanlış kelime, kaon\'un bildikleri, adlar, yerler, e-posta adresleri, telefon numaraları, adresler, kişisel bilgiler, şifreli, gizlilik</string>
+</resources>

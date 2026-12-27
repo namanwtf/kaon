@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Kaon\'un dili</string>
+    <string name="ui_applang_title">Uygulama dili</string>
+    <string name="ui_applang_summary">Kaon\'un kendi ekranlarının, panellerinin ve mesajlarının dili. Tuşların ne yazdığı yukarıda seçilir.</string>
+    <string name="ui_applang_phone">Telefonun dili (%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s, %2$s indirme</string>
+    <string name="ui_applang_offer">%1$s Kaon, %2$s indirme</string>
+    <string name="ui_applang_offer_note">Kaon\'un ekranları ve klavye metinleri %1$s dilinde. İlk çeviri, henüz anadili konuşanlarca denetlenmedi.</string>
+    <string name="ui_applang_ready">%1$s Kaon bu telefonda (%2$s).</string>
+    <string name="ui_applang_failed">%1$s Kaon: indirme durdu, hiçbir şey saklanmadı. %2$s</string>
+    <string name="ui_applang_not_published">%1$s Kaon henüz mevcut değil. Hiçbir şey indirilmedi.</string>
+    <string name="ui_applang_suggest">Telefonun dilinde Kaon öner</string>
+    <string name="ui_applang_suggest_summary">Telefon, Kaon\'un çevirisi olan bir dile ayarlandığında ana ekran çeviriyi önerir. Dokunmadan hiçbir şey indirilmez.</string>
+    <string name="ui_downloads_ui">%1$s Kaon (ekranları ve klavye metinleri)</string>
+    <string name="ui_downloads_from_ui">github.com/namanwtf/kaon, %1$s sürümünden (Kaon için yazılmış çeviriler, GPL-3.0)</string>
+</resources>

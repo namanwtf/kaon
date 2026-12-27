@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Harf boyutu</string>
+    <string name="ui_ap_label_size_summary">Tuşlardaki harflerin ne kadar büyük olduğu. Küçük ipuçları, simgeler ve emojiler onlarla birlikte büyür ve küçülür; tuşlar aynı boyutta kalır. %100 olağan boyuttur.</string>
+    <string name="ui_ap_light">Daha hafif klavye</string>
+    <string name="ui_ap_light_summary">Pil tasarrufu için: tuş sesi yok, tuşa basınca titreşim yok, tuş balonu yok ve animasyon yok. Varsayılan Pil Tasarrufu açıkken\'dir; Kapalı, eskisi gibi tüm efektleri korur.</string>
+    <string name="ui_light_off">Kapalı</string>
+    <string name="ui_light_battery_saver">Pil Tasarrufu açıkken</string>
+    <string name="ui_light_always">Her zaman</string>
+    <string name="ui_light_now_on">Şu anda Pil Tasarrufu açık, bu yüzden klavye daha hafif.</string>
+    <string name="ui_emoji_local_search">Dilinizde emoji adları</string>
+    <string name="ui_emoji_local_search_summary">Emojileri klavyenin dilinde, örneğin Hintçe, Almanca ya da Hinglish ile arayın ve adlarını görün; İngilizce adlar da onları bulmaya devam eder. Kapalı: eskisi gibi yalnızca İngilizce arama.</string>
+    <string name="ui_kaomoji_tab">Kaomoji sekmesi</string>
+    <string name="ui_kaomoji_tab_summary">Emoji panelinde, harflerden yapılmış ve duyguya göre gruplanmış yüzlerin bulunduğu son bir sekme, örneğin (^‿^) ve ¯\\_(ツ)_/¯.</string>
+    <string name="ui_lang_per_app">Her uygulama için dili hatırla</string>
+    <string name="ui_lang_per_app_summary">Klavye, o uygulamada en son geçtiğiniz dilde açılır. Yalnızca bu telefonda tutulur: uygulamanın adı ve dil, yazdıklarınız asla. Gizli ya da şifre alanlarında değil.</string>
+    <string name="ui_lang_per_app_forget">Uygulamaların dillerini unut</string>
+    <string name="ui_lang_per_app_count">%1$d uygulama için hatırlanıyor.</string>
+    <string name="ui_lang_per_app_none">Henüz hiçbir uygulama hatırlanmadı.</string>
+    <string name="ui_lang_per_app_forgotten">Tamam. Her uygulama yeniden son dilde açılır.</string>
+    <string name="ui_backup_section">Ayarlarınız</string>
+    <string name="ui_backup_save">Ayarları dosyaya kaydet</string>
+    <string name="ui_backup_save_summary">Tüm klavye ayarları, seçtiğiniz küçük bir dosyada; yeni bir telefonu kurmak ya da daha sonra geri dönmek için. Yazdığınız ya da Kaon\'un öğrendiği hiçbir şey içinde değildir.</string>
+    <string name="ui_backup_restore">Ayarları dosyadan geri yükle</string>
+    <string name="ui_backup_restore_summary">Klavyeyi dosyada yazdığı gibi ayarlar. Dosyada olmayan ayarlar, gizlilik anahtarları dışında varsayılanlarına döner; Kaon\'un öğrendiklerine dokunulmaz.</string>
+    <string name="ui_backup_restore_confirm_title">Ayarlar bu dosyadan geri yüklensin mi?</string>
+    <string name="ui_backup_restore_confirm_body">Klavye ayarlarınız dosyadakiler olur. Dosyada olmayan ayarlar varsayılanlarına döner. \"Asla öğrenme\", Kaon\'un neleri öğrenebileceği ve \"Son kopyalanan metni göster\", dosya bunları ayarlamadıkça olduğu gibi kalır. Kaon\'un öğrendiklerine dokunulmaz.</string>
+    <string name="ui_backup_restore_confirm_yes">Geri yükle</string>
+    <string name="ui_backup_saved">Varsayılandan farklı %1$d ayar kaydedildi.</string>
+    <string name="ui_backup_restored">%1$d ayar geri yüklendi.</string>
+    <string name="ui_backup_restored_skipped">%1$d ayar geri yüklendi. Dosyadaki %2$d ayar burada kullanılamadığı için atlandı.</string>
+    <string name="ui_backup_open_language_moved">Dosyanın klavyeyi açtığı dil, klavyenin dillerinden biri değil; bu yüzden klavye ilk dilinde açılır.</string>
+    <string name="ui_backup_not_settings">Bu dosya bir Kaon ayar dosyası değil. Hiçbir şey değişmedi.</string>
+    <string name="ui_backup_failed">Dosya açılamadı. Hiçbir şey değişmedi.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d / %3$d</string>
+    <string name="kaomoji_joy">Mutlu</string>
+    <string name="kaomoji_love">Sevgi</string>
+    <string name="kaomoji_hello">Merhaba ve hoşça kal</string>
+    <string name="kaomoji_cheer">Coşku</string>
+    <string name="kaomoji_shy">Utangaç</string>
+    <string name="kaomoji_unsure">Kararsız</string>
+    <string name="kaomoji_surprise">Şaşkın</string>
+    <string name="kaomoji_sad">Üzgün</string>
+    <string name="kaomoji_angry">Kızgın</string>
+    <string name="kaomoji_sleepy">Uykulu</string>
+    <string name="kaomoji_animals">Hayvanlar</string>
+</resources>

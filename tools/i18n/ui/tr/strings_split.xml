@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Bölünmüş klavye</string>
+    <string name="ui_ap_split_summary">Büyük bir ekranda harfler başparmaklarınızın altına, iki yana gider ve aralarında sakin bir boş alan kalır. Otomatik, katlanabilir telefonun açılmış iç ekranını ve yatay tutulan tableti böler; Büyük ekranlarda her zaman, dik tutulan tableti de böler; Kapalı, eskisi gibi klavyeyi bütün tutar. Telefonlar ve dış ekran asla bölünmez; sayı tuş takımları bütün kalır, ortada. Klavyenin bölündüğü yerde tek el modu ve büyük ekran genişliği bir kenara bırakılır; dış ekran gibi bütün olduğu yerlerde geçerliliklerini korurlar.</string>
+    <string name="ui_split_auto">Otomatik</string>
+    <string name="ui_split_big_screens">Büyük ekranlarda her zaman</string>
+    <string name="ui_split_off">Kapalı</string>
+    <string name="ui_split_sketch">Altta klavye olan geniş bir ekranın çizimi: %1$s.</string>
+    <string name="ui_split_sketch_split">kenarlarda iki yarı hâlinde</string>
+    <string name="ui_split_sketch_whole">bütün, ortada</string>
+    <string name="ui_ap_split_repeat">Orta tuşları tekrarla</string>
+    <string name="ui_ap_split_gap">Yarılar arasındaki boşluk</string>
+    <string name="ui_ap_split_gap_summary">Bölünmüş klavyenin boş ortasının ne kadar geniş olduğu. Orta, Gboard\'un yarıları boyutundadır; Dar, yarıları ve tuşlarını biraz büyütür; Geniş, şimdiye kadarki gibi en küçük tuşlarla bölünmüş klavyedir. Büyük bir tablette yarılar yaklaşık bir başparmak erişiminde durur ve geri kalanını orta kaplar.</string>
+    <string name="ui_split_gap_narrow">Dar</string>
+    <string name="ui_split_gap_medium">Orta</string>
+    <string name="ui_split_gap_wide">Geniş</string>
+    <string name="ui_ap_split_repeat_summary">Bir sıranın ortasının ikiye böldüğü G ve V gibi bir tuş iki yarıda da bulunur, böylece iki başparmak da ona ulaşır.</string>
+    <string name="ui_ap_one_handed_split">Bu ekranda kullanılmaz: klavye burada bölünmüştür, bu yüzden yarılar zaten başparmaklarınızın altındadır. Dış ekran gibi klavyenin bütün olduğu yerlerde geçerliliğini korur. Bu ekranda kullanmak için Bölünmüş klavye\'yi Kapalı olarak ayarlayın.</string>
+    <string name="ui_ap_one_handed_auto_split">Dış ekran gibi klavyenin bütün olduğu yerlerde tuşları ekranın bir yanına sıkıştırır. Bu ekranda Otomatik klavyeyi böler; bu yüzden yarılar zaten başparmaklarınızın altındadır ve bunun burada bir etkisi yoktur.</string>
+    <string name="ui_ap_big_width_split">Bu ekranda kullanılmaz: klavye burada bölünmüştür, bu yüzden yarılar kenarlara gider ve sayı tuş takımları ortada kalır. Klavyenin bütün olduğu yerlerde geçerliliğini korur. Bu ekran için bir genişlik seçmek üzere Bölünmüş klavye\'yi Kapalı olarak ayarlayın.</string>
+    <string name="ui_split_last">Klavyenin son kararı: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Klavyenin son kararı: %1$s.</string>
+    <string name="ui_split_estimate">Klavye bu ayarla gösterilene kadar bu ekran için tahmin: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, varsayılan ekran boyutunda %3$d × %4$d</string>
+    <string name="ui_split_here_size_unknown">boyut bilinmiyor</string>
+    <string name="ui_split_here_split">bölünmüş</string>
+    <string name="ui_split_here_off">bütün, çünkü Bölünmüş klavye Kapalı</string>
+    <string name="ui_split_here_phone">bütün, çünkü ekran telefon boyutunda, dış ekran gibi</string>
+    <string name="ui_split_here_tablet_upright">bütün, çünkü Otomatik bir tableti yalnızca yatay tutulduğunda böler</string>
+    <string name="ui_split_here_narrow">bütün, çünkü klavye iki yarı için çok dar</string>
+    <string name="ui_split_here_unknown">bütün, çünkü ekranın boyutu bilinmiyor</string>
+    <string name="key_right_half">%1$s, sağ yarı</string>
+</resources>

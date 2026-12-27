@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">karanlık, karanlık mod, koyu, koyu mod, açık, açık mod, gece, gündüz, mod, renk, sistem, görünüm, tema, dark mode</string>
+    <string name="ui_kw_dynamic">material you, duvar kâğıdı, duvar kağıdı, renk, vurgu rengi, monet, dinamik, android 12, uyumlu</string>
+    <string name="ui_kw_amoled">siyah, oled, amoled, pil, karanlık, tam siyah, güç, tasarruf</string>
+    <string name="ui_kw_key_height">boyut, uzun, kısa, büyük, küçük, daha büyük, daha uzun, ölçek, yükseklik, yeniden boyutlandır</string>
+    <string name="ui_kw_one_handed">tek el, başparmak, küçült, küçük klavye, dar, erişim, tek elle</string>
+    <string name="ui_kw_side">sol, sağ, solak, sağlak, el, taraf, kenar</string>
+    <string name="ui_kw_floating">kayan, kayan klavye, hareketli, klavyeyi taşı, klavyeyi sürükle, ayır, sabitlemeyi kaldır, panel, klavyeyi yeniden boyutlandır, küçük klavye, klavye konumu, mini klavye, float</string>
+    <string name="ui_kw_floating_reset">konumu sıfırla, boyutu sıfırla, geri taşı, kayan klavye konumu, kayan klavye boyutu, kaybolan klavye, varsayılan yer</string>
+    <string name="ui_kw_haptics">titreşim, titreşmek, titret, dokunsal, dokunsal geri bildirim, geri bildirim, dokunma, haptic</string>
+    <string name="ui_kw_strength">titreşim, yoğunluk, dokunsal, güçlü, zayıf, titreşim gücü, daha güçlü, daha yumuşak</string>
+    <string name="ui_kw_sound">tık, ses, tıklama sesi, dokunma sesi, yüksek, sessiz, sesi kapat, tıklama</string>
+    <string name="ui_kw_volume">tıklama ses düzeyi, yüksek, alçak, daha yüksek, daha alçak, ses seviyesi</string>
+    <string name="ui_kw_big_width">tablet, katlanabilir, katlanır, açılmış, geniş ekran, büyük ekran, klavye genişliği, daha dar, ortalanmış, ortada, sol, sağ, uzat, tam genişlik</string>
+    <string name="ui_kw_space_full">boşluk çubuğu, boşluk tuşu, etiket, dil adı, düzen adı, qwerty, f klavye, dvorak, tam ad</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">E-posta adreslerini, telefon numaralarını ve adresleri öğren</string>
+    <string name="ui_personal_learn_summary">Bunlar için yapılmış alanlara yazdıklarınız, iki kez kullandıktan sonra. Yalnızca uygun alanlarda önerilir, bu telefonda şifreli tutulur. Kapalı: hiçbir şey öğrenilmez ya da önerilmez ve öğrenilenler siz silene kadar kalır.</string>
+    <string name="ui_personal_delete">E-posta adreslerini, telefon numaralarını ve adresleri sil</string>
+    <string name="ui_personal_delete_summary">Kaon\'un öğrendiklerini unut. Kelimeleriniz korunur.</string>
+    <string name="ui_personal_delete_title">Öğrenilen e-posta adresleri, telefon numaraları ve adresler silinsin mi?</string>
+    <string name="ui_personal_delete_body">Kaon bu telefonda öğrendiği her birini unutur. Geri alınamaz.</string>
+    <string name="ui_personal_delete_yes">Sil</string>
+    <string name="ui_personal_deleted">Silindi.</string>
+</resources>

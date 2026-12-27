@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">Pano</string>
+    <string name="clip_history_title">Pano</string>
+    <string name="clip_history_clear">Tümünü temizle</string>
+    <string name="clip_history_clear_description">Sabitlenmemiş tüm kırpıntıları temizle</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">Henüz bir şey yok. Kopyaladığınız metin burada görünür.</string>
+    <string name="clip_history_paste_action">Yapıştır</string>
+    <string name="clip_history_pin">Sabitle: %1$s</string>
+    <string name="clip_history_unpin">Sabitlemeyi kaldır: %1$s</string>
+    <string name="clip_history_delete">Sil: %1$s</string>
+    <string name="clip_history_pinned_item">Sabitlendi. %1$s</string>
+    <string name="clip_history_pinned_full">En fazla 10 kırpıntı sabitlenebilir</string>
+    <string name="clip_history_cleared">Kırpıntılar temizlendi</string>
+    <string name="ui_clipboard_history">Pano geçmişini sakla</string>
+    <string name="ui_clipboard_history_summary">Kopyaladığınız metin, Pano düğmesinden yeniden yapıştırmak için bir süre şifreli olarak saklanır. Hassas ya da şifreye benzeyen metin, şifre ya da gizli alanlar ve kilit ekranı asla; asla öğrenilmez. Yalnızca metin. Kapatmak geçmişi siler.</string>
+    <string name="ui_clipboard_history_keep">Sabitlenmemiş kırpıntıları şu süreden sonra unut</string>
+    <string name="ui_clip_keep_15m">15 dk</string>
+    <string name="ui_clip_keep_1h">1 saat</string>
+    <string name="ui_clip_keep_1d">1 gün</string>
+</resources>
