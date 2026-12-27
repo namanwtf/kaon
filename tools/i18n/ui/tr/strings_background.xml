@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">Kendiniz denetleyin</string>
     <string name="ui_bg_check_android">Android Ayarları, Uygulamalar, Kaon, İzinler neye izin verildiğini gösterir. Yukarıdaki liste tam listedir.</string>
     <string name="ui_bg_check_build">Kaon\'un kaynak kodu açıktır. Yeni bir izin, hizmet, alıcı ya da ağ kodu ortaya çıktığında derlemesi başarısız olur ve bu sayfa ile uygulama uyuşmadığında bir test başarısız olur.</string>
+    <string name="ui_bg_c_stickers">Çıkartma gönderme</string>
+    <string name="ui_bg_c_stickers_what">Yalnızca bir çıkartmaya dokunduğunuzda, yazdığınız uygulamanın o tek resmi okumasına ya da Paylaş\'a dokunduğunuzda paylaşım ekranında seçtiğiniz uygulamanın okumasına izin verir. Yalnızca çıkartmalarınızı sunar, başka hiçbir uygulamaya değil, ve başka bir şey yapmaz.</string>
 </resources>

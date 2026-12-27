@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">Tự kiểm tra</string>
     <string name="ui_bg_check_android">Cài đặt Android, Ứng dụng, Kaon, Quyền cho thấy nó được phép làm gì. Danh sách ở trên là tất cả.</string>
     <string name="ui_bg_check_build">Mã nguồn của Kaon là công khai. Bản dựng thất bại nếu có thêm quyền, dịch vụ, bộ nhận hay mã mạng mới, và các bài kiểm thử thất bại nếu trang này và ứng dụng không khớp nhau.</string>
+    <string name="ui_bg_c_stickers">Gửi nhãn dán</string>
+    <string name="ui_bg_c_stickers_what">Chỉ khi bạn nhấn một nhãn dán, nó cho ứng dụng bạn đang gõ đọc đúng một hình ảnh đó, hoặc ứng dụng bạn chọn trong bảng chia sẻ khi nhấn Chia sẻ. Nó chỉ cung cấp nhãn dán của bạn, không cho ứng dụng nào khác, và không làm gì khác.</string>
 </resources>

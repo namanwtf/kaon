@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">Version %1$s de github.com/namanwtf/kaon (construit par Kaon à partir de listes de mots libres et d\'Unicode CLDR)</string>
     <string name="ui_downloads_from_models">Version %1$s de github.com/namanwtf/kaon (modèles de traduction de Mozilla)</string>
     <string name="ui_downloads_from_engine">Version %1$s de github.com/namanwtf/kaon (construit par Kaon à partir des sources Bergamot de Mozilla)</string>
-    <string name="ui_downloads_from_prediction">Version %1$s de github.com/namanwtf/kaon (construit par Kaon à partir de ses dictionnaires et de phrases de Mozilla Common Voice ; pour le portugais, aussi des treebanks Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">Version %1$s de github.com/namanwtf/kaon (construit par Kaon à partir de ses dictionnaires, de phrases de Mozilla Common Voice et de Tatoeba, pour certaines langues de treebanks Universal Dependencies, pour le hinglish de Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">Version %1$s de github.com/namanwtf/kaon (modèles de whisper.cpp)</string>
     <string name="ui_downloads_delete_body">Libère %1$s. Il peut être importé à nouveau à tout moment.</string>
     <string name="ui_predict_intro">Un fichier facultatif par langue : un modèle du mot suivant plus grand, construit par Kaon à partir de phrases sous licence libre, qui suggère mieux le mot suivant et complète mieux les mots. Importé seulement quand vous touchez Importer ; sans lui, Kaon suggère exactement comme avant.</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">L\'aide à la rédaction n\'est plus sur le téléphone. Importez-la à nouveau dans Paramètres, Aide à la rédaction.</string>
     <string name="ui_nav_writing_summary">Désactivée tant que vous ne l\'avez pas importée</string>
     <string name="ui_writing_intro">Relisez ce que vous avez écrit, ou réécrivez-le plus clair, plus amical, plus formel ou plus court, sur ce téléphone. Importez-la ci-dessous et un bouton Aide à la rédaction rejoint la barre d\'outils. Vous voyez chaque suggestion avant que quoi que ce soit change. Votre texte n\'est jamais envoyé nulle part, gardé ni appris.</string>
-    <string name="ui_writing_button_summary">Affiche Aide à la rédaction dans la barre d\'outils (Saisie, Afficher le bouton de la barre d\'outils) dans les champs de texte une fois importée. Jamais dans les champs de mot de passe, d\'e-mail, d\'adresse web ou privés, ni dans les champs qui ne veulent pas de suggestions. Désactivé : la barre d\'outils d\'avant.</string>
+    <string name="ui_writing_button_summary">Affiche Aide à la rédaction dans la barre d\'outils (Saisie, Afficher le bouton de la barre d\'outils) dans les champs de texte une fois importée. Jamais dans les champs de mot de passe, d\'e-mail, d\'adresse web ou privés, ni dans les champs qui ne veulent pas de suggestions. Désactivé : pas de bouton Aide à la rédaction dans la barre d\'outils.</string>
     <string name="ui_writing_download_summary">Importez ou supprimez le modèle et le moteur de l\'aide à la rédaction. Importés seulement depuis des fichiers que vous choisissez, chaque fichier vérifié avec le SHA-256 de l\'appli.</string>
     <string name="ui_writing_missing">Aide à la rédaction : %1$s à importer, %2$s sur le téléphone</string>
     <string name="ui_writing_download">Importer</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">En tout %1$s à importer, %2$s sur ce téléphone, dans le stockage privé de Kaon. Chaque fichier est vérifié avec le SHA-256 de l\'appli.</string>
     <string name="ui_writing_confirm_yes">Importer des fichiers</string>
     <string name="ui_writing_delete_body">Libère %1$s. Le bouton Aide à la rédaction disparaît jusqu\'à ce que vous l\'importiez à nouveau.</string>
-    <string name="ui_downloads_from_writing">Version %1$s de github.com/namanwtf/kaon (IBM Granite 4.0 350M ; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">Version %1$s de github.com/namanwtf/kaon (SmolLM2 135M ou IBM Granite 4.0 350M ; llama.cpp)</string>
     <string name="ui_bg_c_writing_what">Un service propre à Kaon, dans son propre processus, qu\'aucune autre appli ne peut démarrer (non exporté). Seul le clavier le démarre, et seulement quand vous touchez l\'un des boutons de son panneau d\'aide à la rédaction, qui ne s\'affiche qu\'une fois l\'aide à la rédaction importée dans Paramètres, Aide à la rédaction. Il réécrit sur ce téléphone le texte qu\'on lui donne avec le modèle importé et renvoie une suggestion ; il n\'en garde, n\'en apprend, n\'en journalise et n\'en envoie rien. Une minute après la dernière suggestion, ou quand le clavier se ferme, le clavier le libère : il libère sa mémoire et s\'arrête.</string>
     <string name="ui_swipe_model_context_summary">Avec le fichier Meilleures suggestions de la langue importé sur ce téléphone (Paramètres, Saisie), un mot glissé est aussi choisi d\'après les deux mots qui le précèdent : his head n\'est plus lu comme his had. Sans ce fichier, rien ne change. Désactivé, les mots glissés sont choisis comme avant.</string>
     <string name="ui_bg_headline">Ceci est l\'édition hors ligne : Kaon n\'a pas l\'autorisation internet et ne se connecte jamais à rien. Il n\'a aucune tâche en arrière-plan : il tourne quand vous tapez et quand vous utilisez ses paramètres.</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">Kaon en %1$s n\'est pas encore disponible. Rien n\'a été importé.</string>
     <string name="ui_applang_suggest_summary">L\'accueil propose la traduction quand le téléphone est réglé sur une langue pour laquelle Kaon en a une. Rien n\'est importé sans un appui.</string>
     <string name="ui_downloads_from_ui">Version %1$s de github.com/namanwtf/kaon (traductions écrites pour Kaon, GPL-3.0)</string>
+    <string name="ui_emojipack_intro">Un petit fichier facultatif par langue : les emoji que les mots, les expressions courtes et les sujets suggèrent pendant que vous tapez dans cette langue, comme joyeux anniversaire ou गुड नाइट, écrits pour Kaon. Importé uniquement quand vous touchez Importer ; sans lui, les emoji sont suggérés comme avant. Suggérer des emoji, ci-dessus, les désactive tous.</string>
+    <string name="ui_emojipack_none">Un petit fichier facultatif par langue qui suggère des emoji pour ses mots et expressions. Aucun n\'est encore proposé pour les langues dans lesquelles vous tapez.</string>
+    <string name="ui_emojipack_offer">%1$s : %2$s à importer (%3$s sur ce téléphone)</string>
+    <string name="ui_emojipack_failed">%1$s : l\'importation s\'est arrêtée, rien n\'a été gardé. %2$s</string>
+    <string name="ui_emojipack_get_title">Importer les emoji pour %1$s ?</string>
+    <string name="ui_emojipack_get_body">%1$s à importer (%2$s sur ce téléphone). Les fichiers sont vérifiés avec le SHA-256 de l\'appli et copiés dans le stockage privé de Kaon.</string>
+    <string name="ui_emojipack_delete_body">Libère %1$s. Kaon suggère alors les emoji comme il le fait sans les fichiers.</string>
+    <string name="ui_downloads_from_emoji">Version %1$s de github.com/namanwtf/kaon (listes de mots écrites pour Kaon ; noms d\'emoji CLDR)</string>
+    <string name="ui_writing_models">Importer prend le petit modèle : un fichier plus petit, pour relire de l\'anglais. Modèle plus grand prend un modèle qui réécrit mieux et connaît plus de langues, %1$s en tout. Un seul est gardé sur le téléphone ; vous pouvez changer plus tard.</string>
+    <string name="ui_stickers_download_summary">Importez ou supprimez le pack d\'autocollants facultatif. Importé uniquement depuis le fichier que vous choisissez, et vérifié avec le SHA-256 de l\'appli.</string>
+    <string name="ui_stickers_missing">Pack d\'autocollants : %1$d autocollants, %2$s à importer</string>
+    <string name="ui_stickers_failed">Pack d\'autocollants : l\'importation s\'est arrêtée. %1$s</string>
+    <string name="ui_stickers_confirm_title">Importer le pack d\'autocollants ?</string>
+    <string name="ui_stickers_confirm_body">%1$d autocollants de Fluent Emoji en 3D de Microsoft (licence MIT), %2$s, gardés dans le stockage privé de Kaon et vérifiés avec le SHA-256 de l\'appli.</string>
+    <string name="ui_downloads_from_stickers">Version %1$s de github.com/namanwtf/kaon (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Envoyez des autocollants depuis le panneau des emoji aux applis qui acceptent les images, comme la plupart des messageries : importez le pack d\'autocollants, ajoutez vos propres images, ou les deux. Les autocollants restent sur ce téléphone ; une appli n\'en reçoit un que quand vous le touchez.</string>
 </resources>

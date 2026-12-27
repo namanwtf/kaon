@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">保持聊天缩写原样</string>
     <string name="ui_chat_shorthand_summary">gng、rn 和 idk 这类词会保持原样，完整形式在建议栏中提供。关闭：与以前相同。</string>
     <string name="ui_learn_touch_reset">重置打字方式</string>
-    <string name="ui_learn_touch_reset_hint">忘记您在所有屏幕尺寸上点按按键的位置。只保存点按的位置，从不保存您输入的内容。</string>
+    <string name="ui_learn_touch_reset_hint">忘记您在所有屏幕尺寸上点按按键的位置以及滑动经过的位置。只保存落点，从不保存您输入的内容。</string>
     <string name="ui_learn_touch_reset_empty">还没有学到任何内容。只保存点按的位置，从不保存您输入的内容。</string>
     <string name="ui_learn_touch_reset_summary">已学习的点按：%1$d，屏幕尺寸：%2$d。只保存点按的位置，从不保存您输入的内容。</string>
     <string name="ui_learn_touch_reset_confirm_title">重置您的打字方式？</string>
-    <string name="ui_learn_touch_reset_confirm_body">Kaon 会忘记您的手指在所有屏幕尺寸上落在键上的位置，并恢复标准按键边界。此操作无法撤销。</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon 会忘记您在所有屏幕尺寸上点按和滑动时手指落在键上的位置，并恢复标准按键边界。此操作无法撤销。</string>
     <string name="ui_learn_touch_reset_confirm_yes">重置</string>
     <string name="ui_learn_touch_reset_done">完成。按键已恢复使用标准边界。</string>
 </resources>

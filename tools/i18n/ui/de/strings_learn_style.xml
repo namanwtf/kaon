@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">Chat-Abkürzungen so lassen, wie du sie tippst</string>
     <string name="ui_chat_shorthand_summary">Wörter wie gng, rn und idk bleiben so, wie du sie tippst, und die volle Form wird in der Leiste angeboten. Aus: wie bisher.</string>
     <string name="ui_learn_touch_reset">Tippverhalten zurücksetzen</string>
-    <string name="ui_learn_touch_reset_hint">Vergisst, wo deine Fingertipps auf den Tasten landen, für jede Bildschirmgröße. Nur wo die Tipps landen, wird behalten, nie, was du tippst.</string>
+    <string name="ui_learn_touch_reset_hint">Vergisst, wo deine Fingertipps auf den Tasten landen und wo deine Wischgesten verlaufen, für jede Bildschirmgröße. Nur wo sie landen, wird behalten, nie, was du tippst.</string>
     <string name="ui_learn_touch_reset_empty">Noch nichts gelernt. Nur wo die Tipps landen, wird behalten, nie, was du tippst.</string>
     <string name="ui_learn_touch_reset_summary">Gelernte Tipps: %1$d, Bildschirmgrößen: %2$d. Nur wo die Tipps landen, wird behalten, nie, was du tippst.</string>
     <string name="ui_learn_touch_reset_confirm_title">Tippverhalten zurücksetzen?</string>
-    <string name="ui_learn_touch_reset_confirm_body">Kaon vergisst, wo deine Finger auf den Tasten landen, für jede Bildschirmgröße, und kehrt zu den Standardgrenzen der Tasten zurück. Das lässt sich nicht rückgängig machen.</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon vergisst, wo deine Finger auf den Tasten landen, beim Tippen und beim Wischen, für jede Bildschirmgröße, und kehrt zu den Standardgrenzen der Tasten zurück. Das lässt sich nicht rückgängig machen.</string>
     <string name="ui_learn_touch_reset_confirm_yes">Zurücksetzen</string>
     <string name="ui_learn_touch_reset_done">Erledigt. Die Tasten haben wieder ihre Standardgrenzen.</string>
 </resources>

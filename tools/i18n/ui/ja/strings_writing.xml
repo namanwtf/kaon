@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">文章ヘルプには、Android 9 以降の 64 ビットの端末 (x86-64、または ARMv8.2 のドット積命令を持つ 2018 年頃以降の ARM) が必要です。この端末では何も変わりません。</string>
     <string name="ui_writing_section_keyboard">キーボード</string>
     <string name="ui_writing_button">文章ヘルプのボタン</string>
-    <string name="ui_writing_button_summary">ダウンロードすると、テキスト欄でツールバー ([入力] > [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 以前のツールバーです。</string>
+    <string name="ui_writing_button_summary">ダウンロードすると、テキスト欄でツールバー ([入力] &gt; [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにするとツールバーに [文章ヘルプ] ボタンはありません。</string>
     <string name="ui_writing_section_download">モデル</string>
     <string name="ui_writing_download_summary">文章ヘルプのモデルとエンジンをダウンロードまたは削除します。ダウンロードはタップしたときだけで、各ファイルはアプリ内の SHA-256 で確認されます。</string>
     <string name="ui_writing_missing">文章ヘルプ: ダウンロード %1$s、端末で %2$s</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">%1$s を解放します。もう一度ダウンロードするまで [文章ヘルプ] ボタンはなくなります。</string>
     <string name="ui_writing_delete_yes">削除</string>
     <string name="ui_writing_notice_title">文章ヘルプのエンジンのライセンス</string>
-    <string name="ui_writing_note">モデルが動くのはパネルを使っている間だけです: ボタンのどれかをタップすると読み込まれ、最後の提案から 1 分後か、キーボードが閉じると解放されます。英語で最もよく動作し、ドイツ語、スペイン語、フランス語、日本語、ポルトガル語、アラビア語、チェコ語、イタリア語、韓国語、オランダ語、中国語も扱えます。提案が間違っていることもあるので、置き換える前に読んでください。</string>
+    <string name="ui_writing_note">モデルが動くのはパネルを使っている間だけです: ボタンのどれかをタップすると読み込まれ、パネルやキーボードが閉じたとき、または最後の提案から 1 分後に解放されます。小さいモデルは英語だけを扱えます。大きいモデルは英語で最もよく動作し、ドイツ語、スペイン語、フランス語、日本語、ポルトガル語、アラビア語、チェコ語、イタリア語、韓国語、オランダ語、中国語も扱えます。提案が間違っていることもあるので、置き換える前に読んでください。</string>
+    <string name="writing_panel_hint_small">この欄のテキスト、または選択した部分を校正します。先に提案が表示され、[置き換え] をタップするまで何も変わりません。[わかりやすく]、[親しみやすく]、[丁寧に]、[短く] は大きいモデルで使えます: [設定] &gt; [文章ヘルプ]。</string>
+    <string name="writing_panel_try_again">やり直す: 別のバージョン</string>
+    <string name="writing_panel_check">置き換える前に確認してください: %1$s が抜けています。</string>
+    <string name="ui_writing_show_changes">変更箇所を表示</string>
+    <string name="ui_writing_show_changes_summary">提案で変更した単語に印を付け、その下の行に、元のテキストから抜けた数字、リンク、住所、絵文字、名前を示します。置き換える前に確認できます。オフにすると提案は普通のテキストです。</string>
+    <string name="ui_writing_try_again">[やり直す] ボタン</string>
+    <string name="ui_writing_try_again_summary">[置き換え] の横の ↻ で、同じテキストと同じ種類の別のバージョンを書きます。オフにすると [置き換え] だけです。</string>
+    <string name="ui_writing_check_suggestions">提案を表示する前に確認</string>
+    <string name="ui_writing_check_suggestions_summary">テキストを翻訳してしまった提案、自分について語る提案、埋めるべき空欄を残した提案、[短く] で数字、リンク、住所、名前、絵文字を落とした提案は表示しません。オフにすると、モデルが書いたとおりにすべての提案を表示します。</string>
+    <string name="ui_writing_selection_first">テキストを選択しているときは先頭に</string>
+    <string name="ui_writing_selection_first_summary">テキストを選択している間、[文章ヘルプ] ボタンがツールバーの先頭に移り、すぐにタップできます。オフにするとツールバーの最後のままです。</string>
+    <string name="ui_writing_stored_larger">文章ヘルプ (大きいモデル): この端末に %1$s</string>
+    <string name="ui_writing_larger">大きいモデル</string>
+    <string name="ui_writing_smaller">小さいモデル</string>
+    <string name="ui_writing_models">[ダウンロード] では小さいモデルを取得します: すぐに終わるダウンロードで、英語の校正用です。[大きいモデル] では、書き直しがうまく、より多くの言語を扱えるモデルを取得します (合計 %1$s)。端末に保存されるのは 1 つで、あとで切り替えられます。</string>
+    <string name="ui_writing_part_model_small">モデル: Hugging Face の SmolLM2 135M Instruct (Apache-2.0)、%1$s、github.com/namanwtf/kaon から</string>
+    <string name="ui_writing_confirm_switch">届いたら、いま端末にあるモデルと置き換わります。</string>
 </resources>

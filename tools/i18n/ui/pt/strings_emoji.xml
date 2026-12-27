@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Só para palavras soltas, nunca para duas palavras seguidas, e com menos frequência cada vez que você ignora uma, como o Kaon fazia no começo. Desativado, expressões como boa noite também contam, e um assunto como chuva ou café mantém seu emoji por até mais cinco palavras da frase.</string>
     <string name="emoji_suggestion_description">Inserir emoji: %1$s</string>
     <string name="ui_emoji_clear">Apagar os emojis recentes</string>
-    <string name="ui_emoji_clear_summary">Esquece os emojis que você usou recentemente e os tons de pele que escolheu. Eles ficam só neste celular.</string>
+    <string name="ui_emoji_clear_summary">Esquece os emojis e as figurinhas que você usou recentemente e os tons de pele que escolheu. Eles ficam só neste celular.</string>
     <string name="ui_emoji_clear_confirm_title">Apagar os emojis recentes?</string>
-    <string name="ui_emoji_clear_confirm_body">Isso esquece na hora os emojis que você usou recentemente e os tons de pele que escolheu. Não pode ser desfeito.</string>
+    <string name="ui_emoji_clear_confirm_body">Isso esquece na hora os emojis e as figurinhas que você usou recentemente e os tons de pele que escolheu. Não pode ser desfeito.</string>
     <string name="ui_emoji_clear_confirm_yes">Apagar</string>
     <string name="ui_emoji_cleared">Pronto. Os emojis recentes e os tons de pele foram esquecidos.</string>
 </resources>

@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Только для отдельных слов, никогда для двух слов подряд, и всё реже, когда вы их пропускаете, как поначалу делал Kaon. Выкл.: учитываются и фразы вроде спокойной ночи, а тема вроде дождя или кофе сохраняет свой эмодзи ещё до пяти слов предложения.</string>
     <string name="emoji_suggestion_description">Вставить эмодзи: %1$s</string>
     <string name="ui_emoji_clear">Очистить недавние эмодзи</string>
-    <string name="ui_emoji_clear_summary">Забывает недавно использованные эмодзи и выбранные тона кожи. Они хранятся только на этом телефоне.</string>
+    <string name="ui_emoji_clear_summary">Забывает недавно использованные эмодзи и стикеры и выбранные тона кожи. Они хранятся только на этом телефоне.</string>
     <string name="ui_emoji_clear_confirm_title">Очистить недавние эмодзи?</string>
-    <string name="ui_emoji_clear_confirm_body">Недавно использованные эмодзи и выбранные тона кожи будут сразу забыты. Это нельзя отменить.</string>
+    <string name="ui_emoji_clear_confirm_body">Недавно использованные эмодзи и стикеры и выбранные тона кожи будут сразу забыты. Это нельзя отменить.</string>
     <string name="ui_emoji_clear_confirm_yes">Очистить</string>
     <string name="ui_emoji_cleared">Готово. Недавние эмодзи и тона кожи забыты.</string>
 </resources>

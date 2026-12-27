@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">翻译引擎（%1$s）</string>
     <string name="ui_downloads_speech">语音输入的语音模型</string>
     <string name="ui_downloads_writing">写作助手（模型和引擎）</string>
-    <string name="ui_downloads_from_writing">来自 github.com/namanwtf/kaon，版本 %1$s（IBM Granite 4.0 350M；llama.cpp）</string>
+    <string name="ui_downloads_from_writing">来自 github.com/namanwtf/kaon，版本 %1$s（SmolLM2 135M 或 IBM Granite 4.0 350M；llama.cpp）</string>
     <string name="ui_downloads_prediction">%1$s 的更好建议（下一个词模型）</string>
     <string name="ui_downloads_from_packs">来自 github.com/namanwtf/kaon，版本 %1$s（由 Kaon 根据开放词表和 Unicode CLDR 构建）</string>
     <string name="ui_downloads_from_models">来自 github.com/namanwtf/kaon，版本 %1$s（Mozilla 的翻译模型）</string>
     <string name="ui_downloads_from_engine">来自 github.com/namanwtf/kaon，版本 %1$s（由 Kaon 根据 Mozilla 的 Bergamot 源代码构建）</string>
-    <string name="ui_downloads_from_prediction">来自 github.com/namanwtf/kaon，版本 %1$s（由 Kaon 根据其词典和 Mozilla Common Voice 句子构建；葡萄牙语还使用了 Universal Dependencies 树库）</string>
+    <string name="ui_downloads_from_prediction">来自 github.com/namanwtf/kaon，版本 %1$s（由 Kaon 根据其词典以及 Mozilla Common Voice 和 Tatoeba 的句子构建，部分语言使用了 Universal Dependencies 树库，印式英语使用了 Hinglish-TOP）</string>
     <string name="ui_downloads_from_speech">来自 github.com/namanwtf/kaon，版本 %1$s（whisper.cpp 模型）</string>
     <string name="ui_downloads_delete_title">删除 %1$s？</string>
     <string name="ui_downloads_delete_body">释放 %1$s。可随时重新下载。</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">下载 %1$s（在此手机上占 %2$s），来自 github.com/namanwtf/kaon（Kaon 预测包）。文件会与应用内的 SHA-256 核对，并保存在 Kaon 的私有存储中。不发送您输入的任何内容：只有文件请求。</string>
     <string name="ui_predict_delete_title">删除 %1$s 的更好建议？</string>
     <string name="ui_predict_delete_body">释放 %1$s。之后 Kaon 的建议会像没有下载时一样。</string>
+    <string name="ui_pack_part_emojiwords">表情建议</string>
+    <string name="ui_downloads_emoji">%1$s表情（词语和短语）</string>
+    <string name="ui_downloads_from_emoji">来自 github.com/namanwtf/kaon，版本 %1$s（为 Kaon 编写的词表；CLDR 表情名称）</string>
+    <string name="ui_emojipack_section">您所用语言的表情</string>
+    <string name="ui_emojipack_intro">每种语言一个可选的小下载：您用该语言输入时，词语、短语和话题所建议的表情，例如 生日快乐 或 गुड नाइट，专为 Kaon 编写。只在您点按“下载”时下载；没有它，表情建议与以前一样。上方的“表情建议”可将它们全部关闭。</string>
+    <string name="ui_emojipack_none">每种语言一个可选的小下载，为该语言的词语和短语建议表情。您所用的语言暂时还没有。</string>
+    <string name="ui_emojipack_offer">%1$s：下载 %2$s（在此手机上占 %3$s）</string>
+    <string name="ui_emojipack_ready">%1$s：已在此手机上（%2$s）。用于该语言的表情建议。</string>
+    <string name="ui_emojipack_failed">%1$s：下载已停止，未保留任何内容。%2$s</string>
+    <string name="ui_emojipack_get_title">要下载%1$s表情吗？</string>
+    <string name="ui_emojipack_get_body">下载 %1$s（在此手机上占 %2$s），来自 github.com/namanwtf/kaon（Kaon 的表情包）。文件会与应用中的 SHA-256 核对，并保存在 Kaon 的私有存储中。您输入的任何内容都不会发送：只请求文件。</string>
+    <string name="ui_emojipack_delete_title">要删除%1$s表情吗？</string>
+    <string name="ui_emojipack_delete_body">释放 %1$s。之后 Kaon 会像没有此下载时一样建议表情。</string>
 </resources>

@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">yazma yardımı, yazma asistanı, düzelti, dil bilgisi, yazım, yeniden yaz, ton, resmi, samimi, daha kısa, daha açık, çevrimdışı yapay zekâ, dil modeli</string>
     <string name="ui_kw_writing_button">yazma yardımı düğmesi, araç çubuğu, düzelti düğmesi, yeniden yazma düğmesi, yazma yardımını göster, yazma yardımını gizle</string>
-    <string name="ui_kw_writing_download">yazma yardımını indir, model, yazma yardımını sil, depolama, megabayt, çevrimdışı, granite</string>
+    <string name="ui_kw_writing_download">yazma yardımını indir, model, yazma yardımını sil, depolama, megabayt, çevrimdışı, granite, smollm, küçük model, büyük model, daha küçük indirme, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">neyin değiştiğini göster, değişiklikleri göster, değişiklikleri vurgula, farklar, kaybolan sayılar, adları denetle, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">yeniden dene, başka sürüm, yeniden yaz, başka öneri, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">önerileri denetle, filtre, kötü önerileri gizle, yanlış dil, kalite denetimi, ayrıntıları koru, check suggestions, filter, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">seçili metin, seçim, önce yazma yardımı, hızlı erişim, araç çubuğu sırası, seçimi düzelt, selected text, selection, quick access, toolbar order</string>
 </resources>

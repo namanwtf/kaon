@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">El motor de traducción sin conexión se compila, sin cambios, a partir de Firefox Translations de Mozilla (MPL-2.0) y de las bibliotecas que incluye. Cada una con su código, derechos de autor y licencia, completos:</string>
     <string name="ui_translate_notice_show">Mostrar los avisos</string>
     <string name="ui_translate_models_note">Los modelos son los modelos de Firefox Translations de Mozilla, bajo la Mozilla Public License 2.0.</string>
+    <string name="ui_translate_engine_name">Motor de traducción</string>
+    <string name="ui_translate_engine_update">Cambio de idioma más rápido: actualización de %1$s</string>
+    <string name="ui_translate_engine_update_button">Actualizar</string>
+    <string name="ui_translate_engine_update_title">¿Actualizar el motor de traducción?</string>
+    <string name="ui_translate_engine_update_note">La traducción ya funciona con el motor de este teléfono. La actualización mantiene dos modelos abiertos a la vez, así que cambiar de sentido y traducir pasando por el inglés ya no vuelve a cargar un modelo. Tus idiomas se quedan como están.</string>
+    <string name="ui_translate_engine_update_not_published">La actualización aún no está disponible. La traducción sigue funcionando como ahora; Kaon no lo volverá a intentar por su cuenta.</string>
 </resources>

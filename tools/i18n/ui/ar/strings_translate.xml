@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">محرك الترجمة بلا إنترنت مبني، دون تغيير، من Firefox Translations من Mozilla (MPL-2.0) والمكتبات التي يتضمنها. كل منها بمصدره وحقوق نشره وترخيصه، كاملة:</string>
     <string name="ui_translate_notice_show">عرض الإشعارات</string>
     <string name="ui_translate_models_note">النماذج هي نماذج Firefox Translations من Mozilla، بموجب رخصة Mozilla العامة 2.0.</string>
+    <string name="ui_translate_engine_name">محرك الترجمة</string>
+    <string name="ui_translate_engine_update">تبديل أسرع بين اللغات: تحديث بحجم %1$s</string>
+    <string name="ui_translate_engine_update_button">تحديث</string>
+    <string name="ui_translate_engine_update_title">تحديث محرك الترجمة؟</string>
+    <string name="ui_translate_engine_update_note">الترجمة تعمل أصلًا بالمحرك الموجود على هذا الهاتف. يُبقي التحديث نموذجين مفتوحين معًا، فلا يعود تغيير الاتجاه والترجمة عبر الإنجليزية يعيدان تحميل نموذج. تبقى لغاتك كما هي.</string>
+    <string name="ui_translate_engine_update_not_published">التحديث غير متوفر بعد. تستمر الترجمة في العمل كما هي؛ ولن يعيد Kaon المحاولة من تلقاء نفسه.</string>
 </resources>

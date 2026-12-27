@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">Rilis %1$s dari github.com/namanwtf/kaon (dibuat Kaon dari daftar kata terbuka dan Unicode CLDR)</string>
     <string name="ui_downloads_from_models">Rilis %1$s dari github.com/namanwtf/kaon (model terjemahan Mozilla)</string>
     <string name="ui_downloads_from_engine">Rilis %1$s dari github.com/namanwtf/kaon (dibuat Kaon dari sumber Bergamot Mozilla)</string>
-    <string name="ui_downloads_from_prediction">Rilis %1$s dari github.com/namanwtf/kaon (dibuat Kaon dari kamusnya dan kalimat Mozilla Common Voice; untuk Portugis juga treebank Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">Rilis %1$s dari github.com/namanwtf/kaon (dibuat Kaon dari kamusnya, kalimat Mozilla Common Voice dan Tatoeba, untuk beberapa bahasa treebank Universal Dependencies, untuk Hinglish Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">Rilis %1$s dari github.com/namanwtf/kaon (model whisper.cpp)</string>
     <string name="ui_downloads_delete_body">Mengosongkan %1$s. Bisa diimpor lagi kapan saja.</string>
     <string name="ui_predict_intro">File opsional per bahasa: model kata berikutnya yang lebih besar, dibuat Kaon dari kalimat berlisensi terbuka, yang lebih baik menyarankan kata berikutnya dan melengkapi kata. Hanya diimpor saat Anda mengetuk Impor; tanpanya Kaon menyarankan persis seperti sebelumnya.</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">Bantuan menulis sudah tidak ada di ponsel. Impor lagi di Setelan, Bantuan menulis.</string>
     <string name="ui_nav_writing_summary">Nonaktif sampai Anda mengimpornya</string>
     <string name="ui_writing_intro">Periksa yang Anda tulis, atau tulis ulang agar lebih jelas, lebih ramah, lebih formal, atau lebih singkat, di ponsel ini. Impor di bawah dan tombol Bantuan menulis akan muncul di toolbar. Anda melihat setiap saran sebelum ada yang berubah. Teks Anda tidak pernah dikirim ke mana pun, disimpan, atau dipelajari.</string>
-    <string name="ui_writing_button_summary">Menampilkan Bantuan menulis di toolbar (Mengetik, Tampilkan tombol toolbar) di kolom teks setelah diimpor. Tidak pernah di kolom sandi, email, alamat web, atau mode samaran, atau kolom yang tidak meminta saran. Nonaktif: toolbar yang lama.</string>
+    <string name="ui_writing_button_summary">Menampilkan Bantuan menulis di toolbar (Mengetik, Tampilkan tombol toolbar) di kolom teks setelah diimpor. Tidak pernah di kolom sandi, email, alamat web, atau mode samaran, atau kolom yang tidak meminta saran. Nonaktif: tidak ada tombol Bantuan menulis di toolbar.</string>
     <string name="ui_writing_download_summary">Impor atau hapus model dan mesin bantuan menulis. Hanya diimpor dari file yang Anda pilih, setiap file dicocokkan dengan SHA-256 di aplikasi.</string>
     <string name="ui_writing_missing">Bantuan menulis: %1$s untuk diimpor, %2$s di ponsel</string>
     <string name="ui_writing_download">Impor</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">Total %1$s untuk diimpor, %2$s di ponsel ini, di penyimpanan pribadi Kaon. Setiap file dicocokkan dengan SHA-256 di aplikasi.</string>
     <string name="ui_writing_confirm_yes">Impor file</string>
     <string name="ui_writing_delete_body">Mengosongkan %1$s. Tombol Bantuan menulis hilang sampai Anda mengimpornya lagi.</string>
-    <string name="ui_downloads_from_writing">Rilis %1$s dari github.com/namanwtf/kaon (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">Rilis %1$s dari github.com/namanwtf/kaon (SmolLM2 135M atau IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_bg_c_writing_what">Layanan milik Kaon sendiri, dalam prosesnya sendiri, yang tidak bisa dimulai aplikasi lain (tidak diekspor). Hanya keyboard yang memulainya, dan hanya saat Anda mengetuk salah satu tombol panel bantuan menulisnya, yang baru muncul setelah Anda mengimpor bantuan menulis di Setelan, Bantuan menulis. Ia menulis ulang teks yang diberikan di ponsel ini dengan model yang diimpor dan mengembalikan saran; ia tidak menyimpan, mempelajari, mencatat, atau mengirim apa pun darinya. Satu menit setelah saran terakhir, atau saat keyboard ditutup, keyboard melepaskannya, lalu ia mengosongkan memorinya dan berhenti.</string>
     <string name="ui_swipe_model_context_summary">Dengan file Saran yang lebih baik untuk bahasa itu diimpor di ponsel ini (Setelan, Mengetik), kata yang digeser juga dipilih berdasarkan dua kata sebelumnya, jadi his head tidak lagi terbaca his had. Tanpa file itu tidak ada yang berubah. Nonaktif: kata yang digeser dipilih seperti sebelumnya.</string>
     <string name="ui_bg_headline">Ini edisi offline: Kaon tidak punya izin internet dan tidak pernah terhubung ke apa pun. Tidak ada tugas latar belakang: Kaon berjalan saat Anda mengetik dan saat Anda memakai setelannya.</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">Kaon dalam %1$s belum tersedia. Tidak ada yang diimpor.</string>
     <string name="ui_applang_suggest_summary">Beranda menawarkan terjemahan saat ponsel disetel ke bahasa yang punya terjemahan Kaon. Tidak ada yang diimpor tanpa ketukan.</string>
     <string name="ui_downloads_from_ui">Rilis %1$s dari github.com/namanwtf/kaon (terjemahan yang ditulis untuk Kaon, GPL-3.0)</string>
+    <string name="ui_emojipack_intro">File kecil opsional per bahasa: emoji yang disarankan oleh kata, frasa pendek, dan topik saat Anda mengetik dalam bahasa itu, seperti selamat ulang tahun atau गुड नाइट, ditulis untuk Kaon. Hanya diimpor saat Anda mengetuk Impor; tanpanya emoji disarankan seperti sebelumnya. Sarankan emoji di atas mematikan semuanya.</string>
+    <string name="ui_emojipack_none">File kecil opsional per bahasa yang menyarankan emoji untuk kata dan frasanya. Belum ada yang tersedia untuk bahasa yang Anda pakai.</string>
+    <string name="ui_emojipack_offer">%1$s: impor %2$s (%3$s di ponsel ini)</string>
+    <string name="ui_emojipack_failed">%1$s: impor berhenti, tidak ada yang disimpan. %2$s</string>
+    <string name="ui_emojipack_get_title">Impor emoji untuk %1$s?</string>
+    <string name="ui_emojipack_get_body">Impor %1$s (%2$s di ponsel ini). File dicocokkan dengan SHA-256 di aplikasi dan disalin ke penyimpanan pribadi Kaon.</string>
+    <string name="ui_emojipack_delete_body">Mengosongkan %1$s. Kaon lalu menyarankan emoji seperti tanpa file ini.</string>
+    <string name="ui_downloads_from_emoji">Rilis %1$s dari github.com/namanwtf/kaon (daftar kata yang ditulis untuk Kaon; nama emoji CLDR)</string>
+    <string name="ui_writing_models">Impor mengambil model kecil: file yang lebih kecil, untuk memeriksa teks bahasa Inggris. Model lebih besar mengambil model yang menulis ulang lebih baik dan mengenal lebih banyak bahasa, total %1$s. Hanya satu yang disimpan di ponsel; Anda bisa beralih nanti.</string>
+    <string name="ui_stickers_download_summary">Impor atau hapus paket stiker opsional. Hanya diimpor dari file yang Anda pilih, dan dicocokkan dengan SHA-256 di aplikasi.</string>
+    <string name="ui_stickers_missing">Paket stiker: %1$d stiker, impor %2$s</string>
+    <string name="ui_stickers_failed">Paket stiker: impor berhenti. %1$s</string>
+    <string name="ui_stickers_confirm_title">Impor paket stiker?</string>
+    <string name="ui_stickers_confirm_body">%1$d stiker dari Fluent Emoji in 3D milik Microsoft (Lisensi MIT), %2$s, disimpan di penyimpanan pribadi Kaon dan dicocokkan dengan SHA-256 di aplikasi.</string>
+    <string name="ui_downloads_from_stickers">Rilis %1$s dari github.com/namanwtf/kaon (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Kirim stiker dari panel emoji ke aplikasi yang menerima gambar, seperti kebanyakan aplikasi pesan: impor paket stiker, tambahkan gambar Anda sendiri, atau keduanya. Stiker tetap di ponsel ini; aplikasi hanya mendapat satu saat Anda mengetuknya.</string>
 </resources>

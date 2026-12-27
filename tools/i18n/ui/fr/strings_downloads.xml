@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">Moteur de traduction (%1$s)</string>
     <string name="ui_downloads_speech">Modèle vocal de la saisie vocale</string>
     <string name="ui_downloads_writing">Aide à la rédaction (modèle et moteur)</string>
-    <string name="ui_downloads_from_writing">Depuis github.com/namanwtf/kaon, version %1$s (IBM Granite 4.0 350M ; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">Depuis github.com/namanwtf/kaon, version %1$s (SmolLM2 135M ou IBM Granite 4.0 350M ; llama.cpp)</string>
     <string name="ui_downloads_prediction">Meilleures suggestions pour %1$s (modèle du mot suivant)</string>
     <string name="ui_downloads_from_packs">Depuis github.com/namanwtf/kaon, version %1$s (construit par Kaon à partir de listes de mots libres et d\'Unicode CLDR)</string>
     <string name="ui_downloads_from_models">Depuis github.com/namanwtf/kaon, version %1$s (modèles de traduction de Mozilla)</string>
     <string name="ui_downloads_from_engine">Depuis github.com/namanwtf/kaon, version %1$s (construit par Kaon à partir des sources Bergamot de Mozilla)</string>
-    <string name="ui_downloads_from_prediction">Depuis github.com/namanwtf/kaon, version %1$s (construit par Kaon à partir de ses dictionnaires et de phrases de Mozilla Common Voice ; pour le portugais, aussi des treebanks Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">Depuis github.com/namanwtf/kaon, version %1$s (construit par Kaon à partir de ses dictionnaires, de phrases de Mozilla Common Voice et de Tatoeba, pour certaines langues de treebanks Universal Dependencies, pour le hinglish de Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">Depuis github.com/namanwtf/kaon, version %1$s (modèles de whisper.cpp)</string>
     <string name="ui_downloads_delete_title">Supprimer %1$s ?</string>
     <string name="ui_downloads_delete_body">Libère %1$s. Il peut être téléchargé à nouveau à tout moment.</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">%1$s à télécharger (%2$s sur ce téléphone), depuis github.com/namanwtf/kaon (packs de prédiction de Kaon). Le fichier est vérifié avec le SHA-256 de l\'appli et gardé dans le stockage privé de Kaon. Rien de ce que vous tapez n\'est envoyé : seul le fichier est demandé.</string>
     <string name="ui_predict_delete_title">Supprimer les meilleures suggestions pour %1$s ?</string>
     <string name="ui_predict_delete_body">Libère %1$s. Kaon suggère alors comme il le fait sans le téléchargement.</string>
+    <string name="ui_pack_part_emojiwords">suggestions d\'emoji</string>
+    <string name="ui_downloads_emoji">Emoji pour %1$s (mots et expressions)</string>
+    <string name="ui_downloads_from_emoji">Depuis github.com/namanwtf/kaon, version %1$s (listes de mots écrites pour Kaon ; noms d\'emoji CLDR)</string>
+    <string name="ui_emojipack_section">Emoji dans vos langues</string>
+    <string name="ui_emojipack_intro">Un petit téléchargement facultatif par langue : les emoji que les mots, les expressions courtes et les sujets suggèrent pendant que vous tapez dans cette langue, comme joyeux anniversaire ou गुड नाइट, écrits pour Kaon. Téléchargé uniquement quand vous touchez Télécharger ; sans lui, les emoji sont suggérés comme avant. Suggérer des emoji, ci-dessus, les désactive tous.</string>
+    <string name="ui_emojipack_none">Un petit téléchargement facultatif par langue qui suggère des emoji pour ses mots et expressions. Aucun n\'est encore proposé pour les langues dans lesquelles vous tapez.</string>
+    <string name="ui_emojipack_offer">%1$s : %2$s à télécharger (%3$s sur ce téléphone)</string>
+    <string name="ui_emojipack_ready">%1$s : sur ce téléphone (%2$s). Utilisé pour les suggestions d\'emoji dans cette langue.</string>
+    <string name="ui_emojipack_failed">%1$s : le téléchargement s\'est arrêté, rien n\'a été gardé. %2$s</string>
+    <string name="ui_emojipack_get_title">Télécharger les emoji pour %1$s ?</string>
+    <string name="ui_emojipack_get_body">%1$s à télécharger (%2$s sur ce téléphone), depuis github.com/namanwtf/kaon (les packs d\'emoji de Kaon). Les fichiers sont vérifiés avec le SHA-256 de l\'appli et gardés dans le stockage privé de Kaon. Rien de ce que vous tapez n\'est envoyé : seuls les fichiers sont demandés.</string>
+    <string name="ui_emojipack_delete_title">Supprimer les emoji pour %1$s ?</string>
+    <string name="ui_emojipack_delete_body">Libère %1$s. Kaon suggère alors les emoji comme il le fait sans le téléchargement.</string>
 </resources>

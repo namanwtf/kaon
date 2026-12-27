@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">सिर्फ़ अकेले शब्दों के लिए, लगातार दो शब्दों के लिए कभी नहीं, और हर बार छोड़ने पर और कम, जैसा Kaon शुरू में करता था। बंद पर, good night जैसे वाक्यांश भी गिने जाते हैं, और बारिश या कॉफ़ी जैसा विषय अपने वाक्य के अगले पाँच शब्दों तक अपना इमोजी बनाए रखता है।</string>
     <string name="emoji_suggestion_description">इमोजी डालें: %1$s</string>
     <string name="ui_emoji_clear">हाल के इमोजी मिटाएँ</string>
-    <string name="ui_emoji_clear_summary">हाल में इस्तेमाल किए इमोजी और चुने गए त्वचा रंग भूल जाता है। ये सिर्फ़ इसी फ़ोन पर रहते हैं।</string>
+    <string name="ui_emoji_clear_summary">हाल में इस्तेमाल किए इमोजी और स्टिकर, और चुने गए त्वचा रंग भूल जाता है। ये सिर्फ़ इसी फ़ोन पर रहते हैं।</string>
     <string name="ui_emoji_clear_confirm_title">हाल के इमोजी मिटाएँ?</string>
-    <string name="ui_emoji_clear_confirm_body">इससे हाल में इस्तेमाल किए इमोजी और चुने गए त्वचा रंग तुरंत भूल जाते हैं। इसे पहले जैसा नहीं किया जा सकता।</string>
+    <string name="ui_emoji_clear_confirm_body">इससे हाल में इस्तेमाल किए इमोजी और स्टिकर, और चुने गए त्वचा रंग तुरंत भूल जाते हैं। इसे पहले जैसा नहीं किया जा सकता।</string>
     <string name="ui_emoji_clear_confirm_yes">मिटाएँ</string>
     <string name="ui_emoji_cleared">हो गया। हाल के इमोजी और त्वचा रंग भुला दिए गए।</string>
 </resources>

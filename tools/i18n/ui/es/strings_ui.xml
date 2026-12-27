@@ -322,4 +322,13 @@
         <item quantity="many">%1$d de deslizamientos grabados (%2$s)</item>
         <item quantity="other">%1$d deslizamientos grabados (%2$s)</item>
     </plurals>
+    <string name="ui_swipe_word_choice">Elección de palabra más precisa</string>
+    <string name="ui_swipe_word_choice_summary">Las mejores palabras para un deslizamiento se sopesan una vez más, según dónde empieza y termina el trazo, cuánto mide y lo común que es cada palabra, así que four se lee menos veces como for, y county como country. Desactivado, los deslizamientos se comparan como antes.</string>
+    <string name="ui_swipe_learn_offset">Aprender dónde deslizas</string>
+    <string name="ui_swipe_learn_offset_summary">Si tus deslizamientos caen un poco fuera de las teclas, por ejemplo siempre algo bajos, Kaon lo aprende de las palabras que conservas y lee tus trazos como los quieres decir. Se guarda cifrado en este teléfono con tu forma de escribir, nunca se aprende en campos privados. Desactivado, no se aprende nada y los deslizamientos se comparan como antes.</string>
+    <string name="ui_cjk_heading">Japonés y chino</string>
+    <string name="ui_cjk_learn">Aprender las palabras que conviertes</string>
+    <string name="ui_cjk_learn_summary">La palabra que eliges en la barra para lo que escribiste, como 漢字 (kanji) para かんじ, sale primero la próxima vez. Se guarda en tu teléfono, cifrada con tus palabras aprendidas, nunca en campos de incógnito o privados. Desactivado, la barra mantiene el orden del diccionario, como antes.</string>
+    <string name="ui_zh_shortcuts">Iniciales de pinyin y separación de sílabas</string>
+    <string name="ui_zh_shortcuts_summary">Escribe solo las primeras letras de las sílabas de una palabra, como zg para 中国, y un apóstrofo entre dos sílabas, como xi\'an para 西安. Desactivado, las letras son solo letras y el apóstrofo se escribe tal cual, como antes.</string>
 </resources>

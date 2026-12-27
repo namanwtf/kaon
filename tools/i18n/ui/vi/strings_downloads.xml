@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">Công cụ dịch (%1$s)</string>
     <string name="ui_downloads_speech">Mô hình giọng nói cho gõ bằng giọng nói</string>
     <string name="ui_downloads_writing">Trợ giúp viết (mô hình và công cụ)</string>
-    <string name="ui_downloads_from_writing">Từ github.com/namanwtf/kaon, bản phát hành %1$s (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">Từ github.com/namanwtf/kaon, bản phát hành %1$s (SmolLM2 135M hoặc IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_prediction">Gợi ý tốt hơn cho %1$s (mô hình từ tiếp theo)</string>
     <string name="ui_downloads_from_packs">Từ github.com/namanwtf/kaon, bản phát hành %1$s (Kaon dựng từ danh sách từ mở và Unicode CLDR)</string>
     <string name="ui_downloads_from_models">Từ github.com/namanwtf/kaon, bản phát hành %1$s (mô hình dịch của Mozilla)</string>
     <string name="ui_downloads_from_engine">Từ github.com/namanwtf/kaon, bản phát hành %1$s (Kaon dựng từ mã nguồn Bergamot của Mozilla)</string>
-    <string name="ui_downloads_from_prediction">Từ github.com/namanwtf/kaon, bản phát hành %1$s (Kaon dựng từ từ điển của mình và các câu của Mozilla Common Voice; với tiếng Bồ Đào Nha còn có treebank của Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">Từ github.com/namanwtf/kaon, bản phát hành %1$s (Kaon dựng từ từ điển của mình, các câu của Mozilla Common Voice và Tatoeba, với một số ngôn ngữ từ treebank của Universal Dependencies, với Hinglish từ Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">Từ github.com/namanwtf/kaon, bản phát hành %1$s (mô hình whisper.cpp)</string>
     <string name="ui_downloads_delete_title">Xoá %1$s?</string>
     <string name="ui_downloads_delete_body">Giải phóng %1$s. Bạn có thể tải lại bất cứ lúc nào.</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">Tải %1$s (%2$s trên điện thoại này), từ github.com/namanwtf/kaon (gói dự đoán Kaon). Tệp được đối chiếu với SHA-256 trong ứng dụng và lưu vào bộ nhớ riêng của Kaon. Không gửi gì từ những gì bạn gõ: chỉ yêu cầu lấy tệp.</string>
     <string name="ui_predict_delete_title">Xoá gợi ý tốt hơn cho %1$s?</string>
     <string name="ui_predict_delete_body">Giải phóng %1$s. Sau đó Kaon gợi ý như khi chưa có gói tải này.</string>
+    <string name="ui_pack_part_emojiwords">gợi ý biểu tượng cảm xúc</string>
+    <string name="ui_downloads_emoji">Biểu tượng cảm xúc cho %1$s (từ và cụm từ)</string>
+    <string name="ui_downloads_from_emoji">Từ github.com/namanwtf/kaon, bản phát hành %1$s (danh sách từ viết cho Kaon; tên biểu tượng cảm xúc của CLDR)</string>
+    <string name="ui_emojipack_section">Biểu tượng cảm xúc theo ngôn ngữ của bạn</string>
+    <string name="ui_emojipack_intro">Một bản tải nhỏ, tuỳ chọn cho mỗi ngôn ngữ: những biểu tượng cảm xúc mà từ, cụm từ ngắn và chủ đề gợi ý khi bạn gõ bằng ngôn ngữ đó, như chúc mừng sinh nhật hay गुड नाइट, viết cho Kaon. Chỉ tải khi bạn nhấn Tải xuống; không có nó, biểu tượng cảm xúc được gợi ý như trước. Gợi ý biểu tượng cảm xúc ở trên tắt tất cả.</string>
+    <string name="ui_emojipack_none">Một bản tải nhỏ, tuỳ chọn cho mỗi ngôn ngữ, gợi ý biểu tượng cảm xúc cho từ và cụm từ của ngôn ngữ đó. Chưa có bản nào cho các ngôn ngữ bạn gõ.</string>
+    <string name="ui_emojipack_offer">%1$s: tải %2$s (%3$s trên điện thoại này)</string>
+    <string name="ui_emojipack_ready">%1$s: trên điện thoại này (%2$s). Dùng để gợi ý biểu tượng cảm xúc bằng ngôn ngữ này.</string>
+    <string name="ui_emojipack_failed">%1$s: quá trình tải đã dừng, không giữ lại gì. %2$s</string>
+    <string name="ui_emojipack_get_title">Tải biểu tượng cảm xúc cho %1$s?</string>
+    <string name="ui_emojipack_get_body">Tải %1$s (%2$s trên điện thoại này), từ github.com/namanwtf/kaon (các gói biểu tượng cảm xúc của Kaon). Các tệp được đối chiếu với SHA-256 trong ứng dụng và giữ trong bộ nhớ riêng của Kaon. Không gửi gì từ những gì bạn gõ: chỉ yêu cầu các tệp.</string>
+    <string name="ui_emojipack_delete_title">Xoá biểu tượng cảm xúc cho %1$s?</string>
+    <string name="ui_emojipack_delete_body">Giải phóng %1$s. Sau đó Kaon gợi ý biểu tượng cảm xúc như khi không có bản tải này.</string>
 </resources>

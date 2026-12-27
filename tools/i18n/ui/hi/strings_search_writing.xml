@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">लेखन सहायता, लेखन सहायक, प्रूफ़रीड, व्याकरण, वर्तनी, दोबारा लिखें, लहजा, औपचारिक, दोस्ताना, छोटा, साफ़, ऑफ़लाइन ai, भाषा मॉडल, grammar, rewrite</string>
     <string name="ui_kw_writing_button">लेखन सहायता बटन, टूलबार, प्रूफ़रीड बटन, दोबारा लिखें बटन, लेखन सहायता दिखाएँ, लेखन सहायता छिपाएँ</string>
-    <string name="ui_kw_writing_download">लेखन सहायता डाउनलोड करें, मॉडल, लेखन सहायता मिटाएँ, स्टोरेज, मेगाबाइट, ऑफ़लाइन, granite</string>
+    <string name="ui_kw_writing_download">लेखन सहायता डाउनलोड करें, मॉडल, लेखन सहायता मिटाएँ, स्टोरेज, मेगाबाइट, ऑफ़लाइन, granite, smollm, छोटा मॉडल, बड़ा मॉडल, छोटा डाउनलोड, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">क्या बदला दिखाएँ, बदलाव दिखाएँ, बदलाव हाइलाइट करें, अंतर, छूटे नंबर, नाम जाँचें, show changes, highlight changes, differences, diff</string>
+    <string name="ui_kw_writing_try_again">फिर से कोशिश करें, दूसरा वर्ज़न, दोबारा लिखें, दूसरा सुझाव, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">सुझाव जाँचें, फ़िल्टर, खराब सुझाव छिपाएँ, गलत भाषा, क्वालिटी जाँच, check suggestions, filter, guard, wrong language, quality check, keep details</string>
+    <string name="ui_kw_writing_selection_first">चुना गया टेक्स्ट, चयन, लेखन सहायता पहले, जल्दी पहुँच, टूलबार क्रम, selected text, selection, quick access, toolbar order, proofread selection</string>
 </resources>

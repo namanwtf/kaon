@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Yalnızca tek kelimeler için, art arda iki kelime için asla ve her geçip gittiğinizde daha seyrek; Kaon\'un ilk yaptığı gibi. Kapalı: iyi geceler gibi ifadeler de sayılır ve yağmur ya da kahve gibi bir konu, cümlesinin beş kelimesi boyunca emojisini korur.</string>
     <string name="emoji_suggestion_description">Emoji ekle: %1$s</string>
     <string name="ui_emoji_clear">Son kullanılan emojileri temizle</string>
-    <string name="ui_emoji_clear_summary">Son kullandığınız emojileri ve seçtiğiniz ten renklerini unutur. Bunlar yalnızca bu telefonda kalır.</string>
+    <string name="ui_emoji_clear_summary">Son kullandığınız emojileri ve çıkartmaları, seçtiğiniz ten renklerini unutur. Bunlar yalnızca bu telefonda kalır.</string>
     <string name="ui_emoji_clear_confirm_title">Son kullanılan emojiler temizlensin mi?</string>
-    <string name="ui_emoji_clear_confirm_body">Bu, son kullandığınız emojileri ve seçtiğiniz ten renklerini hemen unutur. Geri alınamaz.</string>
+    <string name="ui_emoji_clear_confirm_body">Bu, son kullandığınız emojileri ve çıkartmaları, seçtiğiniz ten renklerini hemen unutur. Geri alınamaz.</string>
     <string name="ui_emoji_clear_confirm_yes">Temizle</string>
     <string name="ui_emoji_cleared">Tamam. Son kullanılan emojiler ve ten renkleri unutuldu.</string>
 </resources>

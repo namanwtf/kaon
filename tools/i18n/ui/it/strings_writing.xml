@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">L\'aiuto alla scrittura richiede Android 9 o versioni successive su un telefono a 64 bit (x86-64, o ARM con le istruzioni di prodotto scalare di ARMv8.2, all\'incirca dal 2018 in poi). Su questo telefono non cambia nulla.</string>
     <string name="ui_writing_section_keyboard">Sulla tastiera</string>
     <string name="ui_writing_button">Pulsante Aiuto alla scrittura</string>
-    <string name="ui_writing_button_summary">Mostra Aiuto alla scrittura nella barra degli strumenti (Scrittura, Mostra il pulsante della barra degli strumenti) nei campi di testo dopo che è stato scaricato. Mai nei campi password, email, indirizzi web o in incognito, né nei campi che chiedono di non avere suggerimenti. Disattivato: la barra di prima.</string>
+    <string name="ui_writing_button_summary">Mostra Aiuto alla scrittura nella barra degli strumenti (Scrittura, Mostra il pulsante della barra degli strumenti) nei campi di testo dopo che è stato scaricato. Mai nei campi password, email, indirizzi web o in incognito, né nei campi che chiedono di non avere suggerimenti. Disattivato: nessun pulsante Aiuto alla scrittura nella barra.</string>
     <string name="ui_writing_section_download">Modello</string>
     <string name="ui_writing_download_summary">Scarica o elimina il modello e il motore dell\'aiuto alla scrittura. Viene scaricato solo quando tocchi, e ogni file viene confrontato con lo SHA-256 nell\'app.</string>
     <string name="ui_writing_missing">Aiuto alla scrittura: %1$s da scaricare, %2$s sul telefono</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">Libera %1$s. Il pulsante Aiuto alla scrittura scompare finché non lo scarichi di nuovo.</string>
     <string name="ui_writing_delete_yes">Elimina</string>
     <string name="ui_writing_notice_title">Licenza del motore dell\'aiuto alla scrittura</string>
-    <string name="ui_writing_note">Il modello funziona solo mentre usi il pannello: viene caricato quando tocchi uno dei suoi pulsanti e rilasciato un minuto dopo l\'ultimo suggerimento o quando la tastiera si chiude. Funziona meglio in inglese; conosce anche tedesco, spagnolo, francese, giapponese, portoghese, arabo, ceco, italiano, coreano, olandese e cinese. I suggerimenti possono essere sbagliati: leggili prima di sostituire.</string>
+    <string name="ui_writing_note">Il modello funziona solo mentre usi il pannello: viene caricato quando tocchi uno dei suoi pulsanti e rilasciato quando il pannello o la tastiera si chiude, o un minuto dopo l\'ultimo suggerimento. Il modello piccolo conosce solo l\'inglese. Quello più grande funziona meglio in inglese e conosce anche tedesco, spagnolo, francese, giapponese, portoghese, arabo, ceco, italiano, coreano, olandese e cinese. I suggerimenti possono essere sbagliati: leggili prima di sostituire.</string>
+    <string name="writing_panel_hint_small">Correggi il testo di questo campo, o quello selezionato. Vedi prima il suggerimento; nulla cambia finché non tocchi Sostituisci. Più chiaro, Più cordiale, Formale e Più breve arrivano con il modello più grande: Impostazioni, Aiuto alla scrittura.</string>
+    <string name="writing_panel_try_again">Riprova: un\'altra versione</string>
+    <string name="writing_panel_check">Controlla prima di sostituire: manca %1$s.</string>
+    <string name="ui_writing_show_changes">Mostra cosa è cambiato</string>
+    <string name="ui_writing_show_changes_summary">Il suggerimento segna le parole che ha cambiato, e una riga sotto nomina un numero, un link, un indirizzo, un\'emoji o un nome del tuo testo che ha omesso, così puoi controllare prima di sostituire. Disattivato: il suggerimento come testo semplice.</string>
+    <string name="ui_writing_try_again">Pulsante Riprova</string>
+    <string name="ui_writing_try_again_summary">↻ accanto a Sostituisci scrive un\'altra versione del suggerimento, per lo stesso testo e lo stesso tipo. Disattivato: solo Sostituisci.</string>
+    <string name="ui_writing_check_suggestions">Controlla i suggerimenti prima di mostrarli</string>
+    <string name="ui_writing_check_suggestions_summary">Un suggerimento che ha tradotto il tuo testo, parla di sé, lascia uno spazio da riempire o, per Più breve, ha tolto un numero, un link, un indirizzo, un nome o un\'emoji non viene mostrato. Disattivato: ogni suggerimento è mostrato come l\'ha scritto il modello.</string>
+    <string name="ui_writing_selection_first">Per primo quando c\'è testo selezionato</string>
+    <string name="ui_writing_selection_first_summary">Mentre hai del testo selezionato, il pulsante Aiuto alla scrittura passa all\'inizio della barra degli strumenti, a un tocco. Disattivato: resta alla fine della barra.</string>
+    <string name="ui_writing_stored_larger">Aiuto alla scrittura, il modello più grande: su questo telefono, %1$s</string>
+    <string name="ui_writing_larger">Modello più grande</string>
+    <string name="ui_writing_smaller">Modello piccolo</string>
+    <string name="ui_writing_models">Scarica prende il modello piccolo: un download veloce, per correggere testi in inglese. Modello più grande prende un modello che riscrive meglio e conosce più lingue, %1$s in tutto. Sul telefono ne resta uno; puoi cambiare in seguito.</string>
+    <string name="ui_writing_part_model_small">Il modello: SmolLM2 135M Instruct di Hugging Face (Apache-2.0), %1$s, da github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_switch">Una volta arrivato, prende il posto del modello che ora è sul telefono.</string>
 </resources>

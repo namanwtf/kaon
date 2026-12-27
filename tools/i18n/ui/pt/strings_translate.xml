@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">O motor de tradução off-line é feito, sem alterações, a partir do Firefox Translations da Mozilla (MPL-2.0) e das bibliotecas que ele inclui. Cada um com seu código-fonte, direitos autorais e licença, por completo:</string>
     <string name="ui_translate_notice_show">Mostrar os avisos</string>
     <string name="ui_translate_models_note">Os modelos são os modelos do Firefox Translations da Mozilla, sob a Mozilla Public License 2.0.</string>
+    <string name="ui_translate_engine_name">Mecanismo de tradução</string>
+    <string name="ui_translate_engine_update">Troca de idioma mais rápida: atualização de %1$s</string>
+    <string name="ui_translate_engine_update_button">Atualizar</string>
+    <string name="ui_translate_engine_update_title">Atualizar o mecanismo de tradução?</string>
+    <string name="ui_translate_engine_update_note">A tradução já funciona com o mecanismo deste celular. A atualização mantém dois modelos abertos ao mesmo tempo, então trocar de direção e traduzir passando pelo inglês não recarregam mais um modelo. Seus idiomas ficam como estão.</string>
+    <string name="ui_translate_engine_update_not_published">A atualização ainda não está disponível. A tradução continua funcionando como está; o Kaon não vai tentar de novo sozinho.</string>
 </resources>

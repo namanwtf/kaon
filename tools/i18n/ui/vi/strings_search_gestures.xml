@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">trượt backspace, trượt phím xoá, chọn từ, xoá từ, trượt sang trái, xoá, bỏ từ, backspace slide, select words, delete words, slide left</string>
     <string name="ui_kw_delete_run">xoá từ, vuốt lặp lại, vuốt để xoá, nhanh hơn, nhiều từ, delete words, repeated swipes, swipe delete, faster</string>
     <string name="ui_kw_trackpad_select">chọn, vùng chọn, tô sáng, ngón thứ hai, hai ngón, shift, trackpad, con trỏ, sao chép, select, selection, highlight, two fingers, copy</string>
+    <string name="ui_kw_swipe_word_choice">chọn từ, từ vuốt sai, độ chính xác khi vuốt, vuốt tốt hơn, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">học vị trí vuốt, độ lệch khi vuốt, hiệu chỉnh vuốt, ngón cái, vuốt cá nhân, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

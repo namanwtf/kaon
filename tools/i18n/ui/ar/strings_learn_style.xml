@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">ترك اختصارات الدردشة كما تكتبها</string>
     <string name="ui_chat_shorthand_summary">تبقى كلمات مثل gng و rn و idk كما تكتبها، ويُعرض الشكل الكامل في الشريط. عند الإيقاف، كما من قبل.</string>
     <string name="ui_learn_touch_reset">إعادة ضبط طريقة كتابتك</string>
-    <string name="ui_learn_touch_reset_hint">ينسى أين تقع نقراتك على المفاتيح، لكل أحجام الشاشات. لا يُحفظ إلا موضع النقرات، وليس ما تكتبه أبدًا.</string>
+    <string name="ui_learn_touch_reset_hint">ينسى أين تقع نقراتك على المفاتيح وأين تمرّ حركات سحبك، لكل أحجام الشاشات. لا يُحفظ إلا موضع وقوعها، وليس ما تكتبه أبدًا.</string>
     <string name="ui_learn_touch_reset_empty">لم يُتعلَّم شيء بعد. لا يُحفظ إلا موضع النقرات، وليس ما تكتبه أبدًا.</string>
     <string name="ui_learn_touch_reset_summary">النقرات المُتعلَّمة: %1$d، أحجام الشاشات: %2$d. لا يُحفظ إلا موضع النقرات، وليس ما تكتبه أبدًا.</string>
     <string name="ui_learn_touch_reset_confirm_title">إعادة ضبط طريقة كتابتك؟</string>
-    <string name="ui_learn_touch_reset_confirm_body">ينسى Kaon أين تقع أصابعك على المفاتيح، لكل أحجام الشاشات، ويعود إلى حدود المفاتيح القياسية. لا يمكن التراجع عن ذلك.</string>
+    <string name="ui_learn_touch_reset_confirm_body">ينسى Kaon أين تقع أصابعك على المفاتيح، عند النقر وعند السحب، لكل أحجام الشاشات، ويعود إلى حدود المفاتيح القياسية. لا يمكن التراجع عن ذلك.</string>
     <string name="ui_learn_touch_reset_confirm_yes">إعادة ضبط</string>
     <string name="ui_learn_touch_reset_done">تم. عادت للمفاتيح حدودها القياسية.</string>
 </resources>

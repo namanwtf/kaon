@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Stickers</string>
+    <string name="ui_stickers_switch">Pestaña de stickers</string>
+    <string name="ui_stickers_switch_summary">Una pestaña Stickers al final del panel de emoji cuando hay stickers en este teléfono, con los stickers recientes y una búsqueda. Nunca en campos de contraseña o incógnito. Desactivado: el panel de emoji como antes.</string>
+    <string name="ui_stickers_pack">Paquete de stickers</string>
+    <string name="ui_stickers_download_summary">Descarga o borra el paquete de stickers opcional. Solo se descarga cuando tocas, y se comprueba con el SHA-256 de la app.</string>
+    <string name="ui_stickers_own">Tus stickers</string>
+    <string name="ui_stickers_own_summary">Convierte tus propias imágenes en stickers. El selector de fotos de Android solo le muestra a Kaon lo que eliges: no hace falta ningún permiso.</string>
+    <string name="sticker_recent">Stickers recientes</string>
+    <string name="sticker_search_hint">Buscar stickers</string>
+    <string name="sticker_description">Sticker: %1$s</string>
+    <string name="sticker_own_item">Tu sticker %1$d de %2$d</string>
+    <string name="sticker_not_accepted">Esta app no acepta stickers. No se envió nada.</string>
+    <string name="sticker_failed">No se pudo enviar el sticker. No se insertó nada.</string>
+    <string name="sticker_remove_recent">Quitar de los stickers recientes</string>
+    <string name="sticker_removed_recent">Quitado de los stickers recientes</string>
+    <string name="ui_stickers_stored">Paquete de stickers: en este teléfono, %1$s</string>
+    <string name="ui_stickers_not_published">El paquete de stickers aún no está disponible. No se descargó nada y Kaon no lo volverá a intentar por su cuenta.</string>
+    <string name="ui_stickers_delete_title">¿Borrar el paquete de stickers?</string>
+    <string name="ui_stickers_delete_body">Libera %1$s. Tus propios stickers se quedan.</string>
+    <string name="ui_stickers_add">Añadir imágenes</string>
+    <string name="ui_stickers_adding">Creando stickers con tus imágenes…</string>
+    <string name="ui_stickers_full">Tienes %1$d stickers, el máximo posible: quita algunos para añadir otros.</string>
+    <string name="ui_stickers_remove_title">¿Quitar este sticker?</string>
+    <string name="ui_stickers_remove_body">Se borra de este teléfono. La imagen con la que lo creaste se queda donde está.</string>
+    <string name="ui_stickers_note">Cada imagen se copia en el almacenamiento privado de Kaon, con 512 píxeles de ancho como máximo, sin su ubicación ni otros datos. Si una app no acepta imágenes, no se inserta nada; Compartir abre entonces el menú para compartir de Android. Borrar los emoji recientes también olvida los stickers recientes.</string>
+    <string name="ui_stickers_notice_title">Licencia del paquete de stickers</string>
+    <string name="ui_nav_stickers_summary">Una pestaña Stickers en el panel de emoji cuando hay stickers en este teléfono</string>
+    <string name="ui_stickers_missing">Paquete de stickers: %1$d stickers, %2$s de descarga</string>
+    <string name="ui_stickers_failed">Paquete de stickers: la descarga se detuvo. %1$s</string>
+    <string name="ui_stickers_confirm_title">¿Descargar el paquete de stickers?</string>
+    <string name="ui_stickers_confirm_body">%1$d stickers de Fluent Emoji en 3D de Microsoft (licencia MIT), %2$s, de github.com/namanwtf/kaon, guardados en el almacenamiento privado de Kaon y comprobados con el SHA-256 de la app. Solo se envía la petición del archivo.</string>
+    <string name="ui_downloads_from_stickers">De github.com/namanwtf/kaon, versión %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Envía stickers desde el panel de emoji a las apps que aceptan imágenes, como la mayoría de las de mensajería: descarga el paquete de stickers, añade tus propias imágenes, o ambas cosas. Los stickers se quedan en este teléfono; una app recibe uno solo cuando lo tocas.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d de tus stickers (como máximo %2$d). Toca uno para quitarlo.</item>
+        <item quantity="many">%1$d de tus stickers (como máximo %2$d). Toca uno para quitarlo.</item>
+        <item quantity="other">%1$d de tus stickers (como máximo %2$d). Toca uno para quitarlo.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">Se añadió %1$d sticker.</item>
+        <item quantity="many">Se añadieron %1$d de stickers.</item>
+        <item quantity="other">Se añadieron %1$d stickers.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">No se pudo leer %1$d imagen.</item>
+        <item quantity="many">No se pudieron leer %1$d de imágenes.</item>
+        <item quantity="other">No se pudieron leer %1$d imágenes.</item>
+    </plurals>
+</resources>

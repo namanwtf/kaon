@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Come il primo Kaon: suggerisce solo per una singola parola, mai per due parole insieme, e sempre meno spesso ogni volta che ne salti uno. Disattivato: include anche frasi come buona notte, e un tema come la pioggia o il caffè mantiene la sua emoji per le cinque parole successive della frase.</string>
     <string name="emoji_suggestion_description">Inserisci emoji: %1$s</string>
     <string name="ui_emoji_clear">Cancella le emoji recenti</string>
-    <string name="ui_emoji_clear_summary">Dimentica le emoji usate di recente e le carnagioni scelte. Sono solo su questo telefono.</string>
+    <string name="ui_emoji_clear_summary">Dimentica le emoji e gli sticker usati di recente e le carnagioni scelte. Sono solo su questo telefono.</string>
     <string name="ui_emoji_clear_confirm_title">Cancellare le emoji recenti?</string>
-    <string name="ui_emoji_clear_confirm_body">Dimentica in un colpo solo le emoji usate di recente e le carnagioni scelte. Non si può annullare.</string>
+    <string name="ui_emoji_clear_confirm_body">Dimentica in un colpo solo le emoji e gli sticker usati di recente e le carnagioni scelte. Non si può annullare.</string>
     <string name="ui_emoji_clear_confirm_yes">Cancella</string>
     <string name="ui_emoji_cleared">Fatto. Emoji recenti e carnagioni dimenticate.</string>
 </resources>

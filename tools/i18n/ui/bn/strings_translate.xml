@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">অফলাইন অনুবাদ ইঞ্জিনটি Mozilla-র Firefox Translations (MPL-2.0) এবং এতে থাকা লাইব্রেরিগুলো থেকে অপরিবর্তিতভাবে তৈরি। প্রতিটি তার সোর্স, কপিরাইট ও লাইসেন্স সহ, পুরোটা:</string>
     <string name="ui_translate_notice_show">নোটিস দেখান</string>
     <string name="ui_translate_models_note">মডেলগুলো Mozilla-র Firefox Translations মডেল, Mozilla Public License 2.0-এর অধীনে।</string>
+    <string name="ui_translate_engine_name">অনুবাদ ইঞ্জিন</string>
+    <string name="ui_translate_engine_update">আরও দ্রুত ভাষা বদল: %1$s আপডেট</string>
+    <string name="ui_translate_engine_update_button">আপডেট করুন</string>
+    <string name="ui_translate_engine_update_title">অনুবাদ ইঞ্জিন আপডেট করবেন?</string>
+    <string name="ui_translate_engine_update_note">এই ফোনের ইঞ্জিনেই অনুবাদ ইতিমধ্যে কাজ করে। আপডেটটি একসঙ্গে দুটি মডেল খোলা রাখে, তাই দিক বদলানো এবং ইংরেজির মাধ্যমে অনুবাদ করায় আর মডেল আবার লোড হয় না। আপনার ভাষাগুলো যেমন আছে তেমনই থাকে।</string>
+    <string name="ui_translate_engine_update_not_published">আপডেটটি এখনও পাওয়া যাচ্ছে না। অনুবাদ এখন যেভাবে চলছে সেভাবেই চলবে; Kaon নিজে থেকে আবার চেষ্টা করবে না।</string>
 </resources>

@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">写作助手, 写作辅助, 校对, 语法, 拼写, 改写, 语气, 正式, 友好, 更短, 更清楚, 离线 ai, 语言模型</string>
     <string name="ui_kw_writing_button">写作助手按钮, 工具栏, 校对按钮, 改写按钮, 显示写作助手, 隐藏写作助手</string>
-    <string name="ui_kw_writing_download">下载写作助手, 模型, 删除写作助手, 存储, 兆字节, 离线, granite</string>
+    <string name="ui_kw_writing_download">下载写作助手, 模型, 删除写作助手, 存储, 兆字节, 离线, granite, smollm, 小模型, 大模型, 更小的下载, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">显示改动, 显示更改, 突出显示更改, 差异, 遗漏的数字, 检查名字, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">再试一次, 另一个版本, 重新生成, 重写, 其他建议, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">检查建议, 过滤, 隐藏不好的建议, 语言错误, 质量检查, 保留细节, check suggestions, filter, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">所选文本, 选择, 写作助手优先, 快速访问, 工具栏顺序, 校对所选内容, selected text, selection, quick access, toolbar order</string>
 </resources>

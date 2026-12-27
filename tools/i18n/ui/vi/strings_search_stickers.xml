@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stickers">nhãn dán, sticker, gói nhãn dán, hình ảnh, ảnh, gif, bảng biểu tượng cảm xúc, fluent emoji, gửi ảnh, tải nhãn dán, nhãn dán của tôi, stickers, sticker pack, pictures, images, my stickers, photo picker</string>
+    <string name="ui_kw_stickers_switch">hiện nhãn dán, ẩn nhãn dán, thẻ nhãn dán, tắt nhãn dán, show stickers, hide stickers, stickers tab</string>
+</resources>

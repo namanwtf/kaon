@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">글쓰기 도우미에는 64비트 휴대전화(x86-64 또는 ARMv8.2 내적 명령을 지원하는 ARM, 대략 2018년 이후)의 Android 9 이상이 필요합니다. 이 휴대전화에서는 아무것도 바뀌지 않습니다.</string>
     <string name="ui_writing_section_keyboard">키보드에서</string>
     <string name="ui_writing_button">글쓰기 도우미 버튼</string>
-    <string name="ui_writing_button_summary">다운로드한 후 텍스트 입력란에서 툴바(입력, 툴바 버튼 표시)에 글쓰기 도우미를 표시합니다. 비밀번호, 이메일, 웹 주소, 시크릿 입력란이나 추천을 원하지 않는 입력란에서는 절대 표시하지 않습니다. 사용 안함: 이전 툴바.</string>
+    <string name="ui_writing_button_summary">다운로드한 후 텍스트 입력란에서 툴바(입력, 툴바 버튼 표시)에 글쓰기 도우미를 표시합니다. 비밀번호, 이메일, 웹 주소, 시크릿 입력란이나 추천을 원하지 않는 입력란에서는 절대 표시하지 않습니다. 사용 안함: 툴바에 글쓰기 도우미 버튼이 없습니다.</string>
     <string name="ui_writing_section_download">모델</string>
     <string name="ui_writing_download_summary">글쓰기 도우미의 모델과 엔진을 다운로드하거나 삭제합니다. 탭할 때만 다운로드되며, 각 파일은 앱에 있는 SHA-256과 대조됩니다.</string>
     <string name="ui_writing_missing">글쓰기 도우미: 다운로드 %1$s, 휴대전화에서 %2$s</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">%1$s을(를) 확보합니다. 다시 다운로드할 때까지 글쓰기 도우미 버튼이 사라집니다.</string>
     <string name="ui_writing_delete_yes">삭제</string>
     <string name="ui_writing_notice_title">글쓰기 도우미 엔진 라이선스</string>
-    <string name="ui_writing_note">모델은 패널을 사용하는 동안에만 실행됩니다. 버튼 중 하나를 탭하면 불러오고, 마지막 제안 1분 후 또는 키보드가 닫히면 해제합니다. 영어에서 가장 잘 작동하며, 독일어, 스페인어, 프랑스어, 일본어, 포르투갈어, 아랍어, 체코어, 이탈리아어, 한국어, 네덜란드어, 중국어도 압니다. 제안이 틀릴 수 있으니 바꾸기 전에 읽어 보세요.</string>
+    <string name="ui_writing_note">모델은 패널을 사용하는 동안에만 실행됩니다. 버튼 중 하나를 탭하면 불러오고, 패널이나 키보드가 닫히거나 마지막 제안 1분 후에 해제합니다. 작은 모델은 영어만 압니다. 더 큰 모델은 영어에서 가장 잘 작동하며, 독일어, 스페인어, 프랑스어, 일본어, 포르투갈어, 아랍어, 체코어, 이탈리아어, 한국어, 네덜란드어, 중국어도 압니다. 제안이 틀릴 수 있으니 바꾸기 전에 읽어 보세요.</string>
+    <string name="writing_panel_hint_small">이 입력란의 텍스트나 선택한 부분을 교정합니다. 제안을 먼저 보며, 바꾸기를 탭할 때까지 아무것도 바뀌지 않습니다. 더 명확하게, 더 친근하게, 격식체, 더 짧게는 더 큰 모델과 함께 제공됩니다: 설정, 글쓰기 도우미.</string>
+    <string name="writing_panel_try_again">다시 시도: 다른 버전</string>
+    <string name="writing_panel_check">바꾸기 전에 확인하세요: %1$s이(가) 빠졌습니다.</string>
+    <string name="ui_writing_show_changes">바뀐 내용 표시</string>
+    <string name="ui_writing_show_changes_summary">제안에서 바꾼 단어를 표시하고, 그 아래 줄에 원문에서 빠진 숫자, 링크, 주소, 이모티콘, 이름을 알려 주므로 바꾸기 전에 확인할 수 있습니다. 사용 안함: 제안을 일반 텍스트로 표시합니다.</string>
+    <string name="ui_writing_try_again">다시 시도 버튼</string>
+    <string name="ui_writing_try_again_summary">바꾸기 옆의 ↻가 같은 텍스트와 같은 종류로 제안의 다른 버전을 씁니다. 사용 안함: 바꾸기만 있습니다.</string>
+    <string name="ui_writing_check_suggestions">표시하기 전에 제안 확인</string>
+    <string name="ui_writing_check_suggestions_summary">텍스트를 번역해 버린 제안, 스스로에 대해 말하는 제안, 채워야 할 빈칸을 남긴 제안, 더 짧게에서 숫자, 링크, 주소, 이름, 이모티콘을 뺀 제안은 표시하지 않습니다. 사용 안함: 모델이 쓴 그대로 모든 제안을 표시합니다.</string>
+    <string name="ui_writing_selection_first">텍스트를 선택하면 맨 앞에</string>
+    <string name="ui_writing_selection_first_summary">텍스트를 선택한 동안 글쓰기 도우미 버튼이 툴바 맨 앞으로 옮겨져 한 번에 탭할 수 있습니다. 사용 안함: 툴바 끝에 그대로 있습니다.</string>
+    <string name="ui_writing_stored_larger">글쓰기 도우미, 더 큰 모델: 이 휴대전화에 있음, %1$s</string>
+    <string name="ui_writing_larger">더 큰 모델</string>
+    <string name="ui_writing_smaller">작은 모델</string>
+    <string name="ui_writing_models">다운로드는 작은 모델을 가져옵니다. 빠른 다운로드로, 영어 교정용입니다. 더 큰 모델은 더 잘 다시 쓰고 더 많은 언어를 아는 모델을 가져오며, 모두 %1$s입니다. 휴대전화에는 하나만 보관하며, 나중에 바꿀 수 있습니다.</string>
+    <string name="ui_writing_part_model_small">모델: Hugging Face의 SmolLM2 135M Instruct(Apache-2.0), %1$s, github.com/namanwtf/kaon에서 제공</string>
+    <string name="ui_writing_confirm_switch">도착하면 지금 휴대전화에 있는 모델을 대신합니다.</string>
 </resources>

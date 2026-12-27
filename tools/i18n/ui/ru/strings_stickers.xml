@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Стикеры</string>
+    <string name="ui_stickers_switch">Вкладка «Стикеры»</string>
+    <string name="ui_stickers_switch_summary">Вкладка «Стикеры» в конце панели эмодзи, когда на телефоне есть стикеры, с недавними стикерами и поиском. Никогда в полях паролей и инкогнито. Выкл.: панель эмодзи как раньше.</string>
+    <string name="ui_stickers_pack">Набор стикеров</string>
+    <string name="ui_stickers_download_summary">Скачайте или удалите необязательный набор стикеров. Загружается только по нажатию и сверяется с SHA-256 в приложении.</string>
+    <string name="ui_stickers_own">Ваши стикеры</string>
+    <string name="ui_stickers_own_summary">Превратите свои изображения в стикеры. Средство выбора фото Android показывает Kaon только то, что вы выбрали: разрешения не нужны.</string>
+    <string name="sticker_recent">Недавние стикеры</string>
+    <string name="sticker_search_hint">Поиск стикеров</string>
+    <string name="sticker_description">Стикер: %1$s</string>
+    <string name="sticker_own_item">Ваш стикер %1$d из %2$d</string>
+    <string name="sticker_not_accepted">Это приложение не принимает стикеры. Ничего не отправлено.</string>
+    <string name="sticker_failed">Не удалось отправить стикер. Ничего не вставлено.</string>
+    <string name="sticker_remove_recent">Убрать из недавних стикеров</string>
+    <string name="sticker_removed_recent">Убрано из недавних стикеров</string>
+    <string name="ui_stickers_stored">Набор стикеров: на этом телефоне, %1$s</string>
+    <string name="ui_stickers_not_published">Набор стикеров пока недоступен. Ничего не загружено, и Kaon не будет пробовать снова сам.</string>
+    <string name="ui_stickers_delete_title">Удалить набор стикеров?</string>
+    <string name="ui_stickers_delete_body">Освобождает %1$s. Ваши собственные стикеры остаются.</string>
+    <string name="ui_stickers_add">Добавить изображения</string>
+    <string name="ui_stickers_adding">Делаем стикеры из ваших изображений…</string>
+    <string name="ui_stickers_full">Стикеров: %1$d, это максимум. Удалите несколько, чтобы добавить другие.</string>
+    <string name="ui_stickers_remove_title">Удалить этот стикер?</string>
+    <string name="ui_stickers_remove_body">Он удаляется с этого телефона. Изображение, из которого вы его сделали, остаётся на месте.</string>
+    <string name="ui_stickers_note">Каждое изображение копируется в личное хранилище Kaon, шириной не больше 512 пикселей, без местоположения и других сведений. Если приложение не принимает изображения, ничего не вставляется; тогда «Поделиться» открывает меню «Поделиться» Android. «Очистить недавние эмодзи» забывает и недавние стикеры.</string>
+    <string name="ui_stickers_notice_title">Лицензия набора стикеров</string>
+    <string name="ui_nav_stickers_summary">Вкладка «Стикеры» на панели эмодзи, когда на телефоне есть стикеры</string>
+    <string name="ui_stickers_missing">Набор стикеров: %1$d шт., загрузка %2$s</string>
+    <string name="ui_stickers_failed">Набор стикеров: загрузка прервалась. %1$s</string>
+    <string name="ui_stickers_confirm_title">Скачать набор стикеров?</string>
+    <string name="ui_stickers_confirm_body">Стикеры из Fluent Emoji in 3D от Microsoft (лицензия MIT), %1$d шт., %2$s, с github.com/namanwtf/kaon, хранятся в личном хранилище Kaon и сверяются с SHA-256 в приложении. Отправляется только запрос файла.</string>
+    <string name="ui_downloads_from_stickers">С github.com/namanwtf/kaon, выпуск %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Отправляйте стикеры с панели эмодзи в приложения, которые принимают изображения, например в большинство мессенджеров: скачайте набор стикеров, добавьте свои изображения или и то, и другое. Стикеры остаются на этом телефоне; приложение получает стикер, только когда вы на него нажимаете.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">Ваши стикеры: %1$d (не больше %2$d). Нажмите на стикер, чтобы удалить его.</item>
+        <item quantity="few">Ваши стикеры: %1$d (не больше %2$d). Нажмите на стикер, чтобы удалить его.</item>
+        <item quantity="many">Ваши стикеры: %1$d (не больше %2$d). Нажмите на стикер, чтобы удалить его.</item>
+        <item quantity="other">Ваши стикеры: %1$d (не больше %2$d). Нажмите на стикер, чтобы удалить его.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">Добавлен %1$d стикер.</item>
+        <item quantity="few">Добавлено %1$d стикера.</item>
+        <item quantity="many">Добавлено %1$d стикеров.</item>
+        <item quantity="other">Добавлено %1$d стикера.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">Не удалось прочитать %1$d изображение.</item>
+        <item quantity="few">Не удалось прочитать %1$d изображения.</item>
+        <item quantity="many">Не удалось прочитать %1$d изображений.</item>
+        <item quantity="other">Не удалось прочитать %1$d изображения.</item>
+    </plurals>
+</resources>

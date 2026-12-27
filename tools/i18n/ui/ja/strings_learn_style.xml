@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">チャットの略語は入力したままにする</string>
     <string name="ui_chat_shorthand_summary">gng、rn、idk のような単語は入力したとおりに残り、正式な形は候補バーに表示されます。オフにすると 以前と同じです。</string>
     <string name="ui_learn_touch_reset">入力のくせをリセット</string>
-    <string name="ui_learn_touch_reset_hint">すべての画面サイズで、キーをタップした位置を忘れます。保存されるのはタップした位置だけで、入力した内容は保存されません。</string>
+    <string name="ui_learn_touch_reset_hint">すべての画面サイズで、キーをタップした位置とスワイプの通り道を忘れます。保存されるのは触れた位置だけで、入力した内容は保存されません。</string>
     <string name="ui_learn_touch_reset_empty">まだ何も学習していません。保存されるのはタップした位置だけで、入力した内容は保存されません。</string>
     <string name="ui_learn_touch_reset_summary">学習したタップ: %1$d、画面サイズ: %2$d。保存されるのはタップした位置だけで、入力した内容は保存されません。</string>
     <string name="ui_learn_touch_reset_confirm_title">入力のくせをリセットしますか？</string>
-    <string name="ui_learn_touch_reset_confirm_body">すべての画面サイズで指が触れる位置を忘れ、標準のキーの境目に戻ります。元に戻すことはできません。</string>
+    <string name="ui_learn_touch_reset_confirm_body">すべての画面サイズで、タップやスワイプで指が触れる位置を忘れ、標準のキーの境目に戻ります。元に戻すことはできません。</string>
     <string name="ui_learn_touch_reset_confirm_yes">リセット</string>
     <string name="ui_learn_touch_reset_done">完了しました。キーは標準の境目に戻りました。</string>
 </resources>

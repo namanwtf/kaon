@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon, রিলিজ %1$s (খোলা শব্দ তালিকা ও Unicode CLDR থেকে Kaon তৈরি করেছে)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon, রিলিজ %1$s (Mozilla-র অনুবাদ মডেল)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon, রিলিজ %1$s (Mozilla-র Bergamot সোর্স থেকে Kaon তৈরি করেছে)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, রিলিজ %1$s (Kaon-এর অভিধান ও Mozilla Common Voice-এর বাক্য থেকে Kaon তৈরি করেছে; পর্তুগিজের জন্য Universal Dependencies ট্রিব্যাঙ্কও)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon-এর রিলিজ %1$s (Kaon-এর অভিধান, Mozilla Common Voice ও Tatoeba-র বাক্য থেকে Kaon তৈরি করেছে, কিছু ভাষার জন্য Universal Dependencies ট্রিব্যাঙ্ক, হিংলিশের জন্য Hinglish-TOP থেকে)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon, রিলিজ %1$s (whisper.cpp মডেল)</string>
     <string name="ui_downloads_delete_body">%1$s খালি হয়। যেকোনো সময় আবার ইমপোর্ট করা যায়।</string>
     <string name="ui_predict_intro">প্রতিটি ভাষার জন্য একটি ঐচ্ছিক ফাইল: খোলা লাইসেন্সের বাক্য থেকে Kaon-এর তৈরি একটি বড় পরের শব্দের মডেল, যা পরের শব্দ আরও ভালো সাজেশন করে ও শব্দ আরও ভালো সম্পূর্ণ করে। শুধু ইমপোর্টে ট্যাপ করলে ইমপোর্ট হয়; এটি ছাড়া Kaon ঠিক আগের মতোই সাজেশন দেয়।</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">লেখার সহায়তা আর ফোনে নেই। সেটিংস, লেখার সহায়তা-এ আবার ইমপোর্ট করুন।</string>
     <string name="ui_nav_writing_summary">ইমপোর্ট না করা পর্যন্ত বন্ধ</string>
     <string name="ui_writing_intro">আপনি যা লেখেন তা প্রুফরিড করুন, অথবা আরও স্পষ্ট, বন্ধুত্বপূর্ণ, আনুষ্ঠানিক বা ছোট করে নতুন করে লিখুন, এই ফোনেই। নিচে ইমপোর্ট করুন, আর টুলবারে একটি লেখার সহায়তা বোতাম যোগ হবে। কিছু বদলানোর আগে প্রতিটি সাজেশন দেখবেন। আপনার টেক্সট কখনও কোথাও পাঠানো, রাখা বা শেখা হয় না।</string>
-    <string name="ui_writing_button_summary">ইমপোর্টের পরে টেক্সট ফিল্ডে টুলবারে (টাইপিং, টুলবার বোতাম দেখান) লেখার সহায়তা দেখায়। পাসওয়ার্ড, ইমেল, ওয়েব ঠিকানা বা ইনকগনিটো ফিল্ডে, বা সাজেশন চায় না এমন ফিল্ডে কখনও নয়। বন্ধ থাকলে: আগের টুলবার।</string>
+    <string name="ui_writing_button_summary">ইমপোর্টের পরে টেক্সট ফিল্ডে টুলবারে (টাইপিং, টুলবার বোতাম দেখান) লেখার সহায়তা দেখায়। পাসওয়ার্ড, ইমেল, ওয়েব ঠিকানা বা ইনকগনিটো ফিল্ডে, বা সাজেশন চায় না এমন ফিল্ডে কখনও নয়। বন্ধ থাকলে: টুলবারে লেখার সহায়তা বোতাম থাকে না।</string>
     <string name="ui_writing_download_summary">লেখার সহায়তার মডেল ও ইঞ্জিন ইমপোর্ট বা মুছুন। শুধু আপনার বেছে নেওয়া ফাইল থেকে ইমপোর্ট হয়, প্রতিটি ফাইল অ্যাপের SHA-256-এর সঙ্গে মিলিয়ে দেখা হয়।</string>
     <string name="ui_writing_missing">লেখার সহায়তা: %1$s ইমপোর্ট, ফোনে %2$s</string>
     <string name="ui_writing_download">ইমপোর্ট</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">মোট %1$s ইমপোর্ট, এই ফোনে %2$s, Kaon-এর প্রাইভেট স্টোরেজে। প্রতিটি ফাইল অ্যাপের SHA-256-এর সঙ্গে মিলিয়ে দেখা হয়।</string>
     <string name="ui_writing_confirm_yes">ফাইল ইমপোর্ট করুন</string>
     <string name="ui_writing_delete_body">%1$s খালি হয়। আবার ইমপোর্ট না করা পর্যন্ত লেখার সহায়তা বোতাম চলে যায়।</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, রিলিজ %1$s (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon-এর রিলিজ %1$s (SmolLM2 135M বা IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_bg_c_writing_what">আলাদা প্রসেসে Kaon-এর নিজস্ব সার্ভিস, যা অন্য কোনো অ্যাপ চালু করতে পারে না (এক্সপোর্ট করা নয়)। শুধু কীবোর্ড এটি চালু করে, এবং শুধু যখন আপনি লেখার সহায়তা প্যানেলের কোনো বোতামে ট্যাপ করেন, যা সেটিংস, লেখার সহায়তা-এ লেখার সহায়তা ইমপোর্ট করার পরেই দেখা যায়। এটি পাওয়া টেক্সট এই ফোনে ইমপোর্ট করা মডেল দিয়ে নতুন করে লেখে এবং একটি সাজেশন ফেরত দেয়; কিছুই রাখে না, শেখে না, লগ করে না বা পাঠায় না। শেষ সাজেশনের এক মিনিট পরে বা কীবোর্ড বন্ধ হলে কীবোর্ড এটি ছেড়ে দেয়; তখন এটি মেমরি খালি করে শেষ হয়।</string>
     <string name="ui_swipe_model_context_summary">ভাষার আরও ভালো সাজেশন ফাইল এই ফোনে ইমপোর্ট করা থাকলে (সেটিংস, টাইপিং), সোয়াইপ করা শব্দ তার আগের দুটি শব্দ দেখেও বাছা হয়, তাই his head আর his had হিসেবে পড়া হয় না। সেই ফাইল ছাড়া কিছুই বদলায় না। বন্ধ থাকলে: আগের মতো সোয়াইপ করা শব্দ বাছা হয়।</string>
     <string name="ui_bg_headline">এটি অফলাইন সংস্করণ: Kaon-এর ইন্টারনেটের অনুমতি নেই এবং কখনও কোথাও সংযোগ করে না। কোনো ব্যাকগ্রাউন্ড কাজ নেই: আপনি টাইপ করার সময় এবং এর সেটিংস ব্যবহার করার সময়ই এটি চলে।</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">%1$s-এ Kaon এখনও পাওয়া যাচ্ছে না। কিছুই ইমপোর্ট হয়নি।</string>
     <string name="ui_applang_suggest_summary">ফোনটি এমন কোনো ভাষায় সেট থাকলে যার অনুবাদ Kaon-এর আছে, হোম অনুবাদটির প্রস্তাব দেয়। ট্যাপ ছাড়া কিছুই ইমপোর্ট হয় না।</string>
     <string name="ui_downloads_from_ui">github.com/namanwtf/kaon, রিলিজ %1$s (Kaon-এর জন্য লেখা অনুবাদ, GPL-3.0)</string>
+    <string name="ui_emojipack_intro">প্রতিটি ভাষার জন্য একটি ছোট ঐচ্ছিক ফাইল: সেই ভাষায় টাইপ করার সময় শব্দ, ছোট বাক্যাংশ ও বিষয় যে ইমোজি সাজেস্ট করে, যেমন শুভ জন্মদিন বা गुड नाइट, Kaon-এর জন্য লেখা। শুধু ইমপোর্টে ট্যাপ করলে ইমপোর্ট হয়; এটি ছাড়া ইমোজি আগের মতোই সাজেস্ট হয়। ওপরের ইমোজি সাজেশন সবগুলো বন্ধ করে।</string>
+    <string name="ui_emojipack_none">প্রতিটি ভাষার জন্য একটি ছোট ঐচ্ছিক ফাইল, যা সেই ভাষার শব্দ ও বাক্যাংশের জন্য ইমোজি সাজেস্ট করে। আপনি যে ভাষাগুলোতে টাইপ করেন সেগুলোর জন্য এখনও কিছু নেই।</string>
+    <string name="ui_emojipack_offer">%1$s: %2$s ইমপোর্ট (এই ফোনে %3$s)</string>
+    <string name="ui_emojipack_failed">%1$s: ইমপোর্ট থেমে গেছে, কিছুই রাখা হয়নি। %2$s</string>
+    <string name="ui_emojipack_get_title">%1$s-এর ইমোজি ইমপোর্ট করবেন?</string>
+    <string name="ui_emojipack_get_body">%1$s ইমপোর্ট (এই ফোনে %2$s)। ফাইলগুলো অ্যাপে থাকা SHA-256-এর সঙ্গে মিলিয়ে দেখা হয় এবং Kaon-এর ব্যক্তিগত স্টোরেজে কপি করা হয়।</string>
+    <string name="ui_emojipack_delete_body">%1$s খালি করে। এরপর Kaon এই ফাইলগুলো ছাড়া যেভাবে করে সেভাবেই ইমোজি সাজেস্ট করে।</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon-এর রিলিজ %1$s (Kaon-এর জন্য লেখা শব্দতালিকা; CLDR-এর ইমোজির নাম)</string>
+    <string name="ui_writing_models">ইমপোর্ট ছোট মডেলটি আনে: একটি ছোট ফাইল, ইংরেজি প্রুফরিডের জন্য। বড় মডেল এমন একটি মডেল আনে যা আরও ভালো আবার লেখে এবং আরও ভাষা জানে, মোট %1$s। ফোনে একটিই থাকে; পরে বদলাতে পারবেন।</string>
+    <string name="ui_stickers_download_summary">ঐচ্ছিক স্টিকার প্যাক ইমপোর্ট করুন বা মুছুন। শুধু আপনার বেছে নেওয়া ফাইল থেকে ইমপোর্ট হয়, অ্যাপে থাকা SHA-256-এর সঙ্গে মিলিয়ে দেখা হয়।</string>
+    <string name="ui_stickers_missing">স্টিকার প্যাক: %1$dটি স্টিকার, %2$s ইমপোর্ট</string>
+    <string name="ui_stickers_failed">স্টিকার প্যাক: ইমপোর্ট থেমে গেছে। %1$s</string>
+    <string name="ui_stickers_confirm_title">স্টিকার প্যাক ইমপোর্ট করবেন?</string>
+    <string name="ui_stickers_confirm_body">Microsoft-এর Fluent Emoji in 3D (MIT লাইসেন্স) থেকে %1$dটি স্টিকার, %2$s, Kaon-এর ব্যক্তিগত স্টোরেজে রাখা হয় এবং অ্যাপে থাকা SHA-256-এর সঙ্গে মিলিয়ে দেখা হয়।</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon-এর রিলিজ %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">ইমোজি প্যানেল থেকে যেসব অ্যাপ ছবি নেয়, যেমন বেশিরভাগ মেসেঞ্জার, সেগুলোতে স্টিকার পাঠান: স্টিকার প্যাক ইমপোর্ট করুন, নিজের ছবি যোগ করুন, বা দুটোই। স্টিকার এই ফোনেই থাকে; কোনো অ্যাপ স্টিকার পায় শুধু আপনি তাতে ট্যাপ করলে।</string>
 </resources>

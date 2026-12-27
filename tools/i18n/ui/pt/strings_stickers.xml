@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Figurinhas</string>
+    <string name="ui_stickers_switch">Aba de figurinhas</string>
+    <string name="ui_stickers_switch_summary">Uma aba Figurinhas no fim do painel de emojis quando há figurinhas neste celular, com as figurinhas recentes e uma busca. Nunca em campos de senha ou anônimos. Desativado: o painel de emojis como antes.</string>
+    <string name="ui_stickers_pack">Pacote de figurinhas</string>
+    <string name="ui_stickers_download_summary">Baixe ou apague o pacote de figurinhas opcional. Só é baixado quando você toca, e é conferido com o SHA-256 do app.</string>
+    <string name="ui_stickers_own">Suas figurinhas</string>
+    <string name="ui_stickers_own_summary">Transforme suas próprias imagens em figurinhas. O seletor de fotos do Android só mostra ao Kaon o que você escolhe: nenhuma permissão é necessária.</string>
+    <string name="sticker_recent">Figurinhas recentes</string>
+    <string name="sticker_search_hint">Buscar figurinhas</string>
+    <string name="sticker_description">Figurinha: %1$s</string>
+    <string name="sticker_own_item">Sua figurinha %1$d de %2$d</string>
+    <string name="sticker_not_accepted">Este app não aceita figurinhas. Nada foi enviado.</string>
+    <string name="sticker_failed">Não foi possível enviar a figurinha. Nada foi inserido.</string>
+    <string name="sticker_remove_recent">Remover das figurinhas recentes</string>
+    <string name="sticker_removed_recent">Removida das figurinhas recentes</string>
+    <string name="ui_stickers_stored">Pacote de figurinhas: neste celular, %1$s</string>
+    <string name="ui_stickers_not_published">O pacote de figurinhas ainda não está disponível. Nada foi baixado, e o Kaon não vai tentar de novo sozinho.</string>
+    <string name="ui_stickers_delete_title">Apagar o pacote de figurinhas?</string>
+    <string name="ui_stickers_delete_body">Libera %1$s. Suas próprias figurinhas ficam.</string>
+    <string name="ui_stickers_add">Adicionar imagens</string>
+    <string name="ui_stickers_adding">Criando figurinhas com suas imagens…</string>
+    <string name="ui_stickers_full">Você tem %1$d figurinhas, o máximo possível: remova algumas para adicionar outras.</string>
+    <string name="ui_stickers_remove_title">Remover esta figurinha?</string>
+    <string name="ui_stickers_remove_body">Ela é apagada deste celular. A imagem com que você a criou fica onde está.</string>
+    <string name="ui_stickers_note">Cada imagem é copiada para o armazenamento privado do Kaon, com no máximo 512 pixels de largura, sem a localização nem outros detalhes. Onde um app não aceita imagens, nada é inserido; Compartilhar abre então a tela de compartilhamento do Android. Apagar os emojis recentes também esquece as figurinhas recentes.</string>
+    <string name="ui_stickers_notice_title">Licença do pacote de figurinhas</string>
+    <string name="ui_nav_stickers_summary">Uma aba Figurinhas no painel de emojis quando há figurinhas neste celular</string>
+    <string name="ui_stickers_missing">Pacote de figurinhas: %1$d figurinhas, %2$s para baixar</string>
+    <string name="ui_stickers_failed">Pacote de figurinhas: o download parou. %1$s</string>
+    <string name="ui_stickers_confirm_title">Baixar o pacote de figurinhas?</string>
+    <string name="ui_stickers_confirm_body">%1$d figurinhas do Fluent Emoji em 3D da Microsoft (licença MIT), %2$s, de github.com/namanwtf/kaon, guardadas no armazenamento privado do Kaon e conferidas com o SHA-256 do app. Só o pedido do arquivo é enviado.</string>
+    <string name="ui_downloads_from_stickers">De github.com/namanwtf/kaon, versão %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Envie figurinhas do painel de emojis para apps que aceitam imagens, como a maioria dos mensageiros: baixe o pacote de figurinhas, adicione suas próprias imagens, ou as duas coisas. As figurinhas ficam neste celular; um app só recebe uma quando você toca nela.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d das suas figurinhas (no máximo %2$d). Toque em uma para removê-la.</item>
+        <item quantity="many">%1$d das suas figurinhas (no máximo %2$d). Toque em uma para removê-la.</item>
+        <item quantity="other">%1$d das suas figurinhas (no máximo %2$d). Toque em uma para removê-la.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d figurinha adicionada.</item>
+        <item quantity="many">%1$d de figurinhas adicionadas.</item>
+        <item quantity="other">%1$d figurinhas adicionadas.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">Não foi possível ler %1$d imagem.</item>
+        <item quantity="many">Não foi possível ler %1$d de imagens.</item>
+        <item quantity="other">Não foi possível ler %1$d imagens.</item>
+    </plurals>
+</resources>

@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">تمرير مسافة للخلف, تمرير مفتاح الحذف, تحديد الكلمات, حذف الكلمات, التمرير لليسار, مسح</string>
     <string name="ui_kw_delete_run">حذف الكلمات, سحبات متكررة, الحذف بالسحب, أسرع, عدة كلمات</string>
     <string name="ui_kw_trackpad_select">تحديد, تظليل, إصبع ثانٍ, إصبعان, shift, لوحة التتبع, مؤشر, نسخ</string>
+    <string name="ui_kw_swipe_word_choice">اختيار الكلمة, كلمة مسحوبة خاطئة, دقة السحب, سحب أفضل, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">تعلّم أين تسحب, انحراف السحب, معايرة السحب, الإبهام, سحب شخصي, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

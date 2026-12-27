@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon, 릴리스 %1$s(공개 단어 목록과 Unicode CLDR로 Kaon이 제작)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon, 릴리스 %1$s(Mozilla 번역 모델)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon, 릴리스 %1$s(Mozilla Bergamot 소스로 Kaon이 제작)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, 릴리스 %1$s(Kaon의 사전과 Mozilla Common Voice 문장으로 Kaon이 제작, 포르투갈어는 Universal Dependencies 트리뱅크도 사용)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, 릴리스 %1$s(Kaon의 사전과 Mozilla Common Voice 및 Tatoeba 문장으로 Kaon이 제작, 일부 언어는 Universal Dependencies 트리뱅크, 힝글리시는 Hinglish-TOP도 사용)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon, 릴리스 %1$s(whisper.cpp 모델)</string>
     <string name="ui_downloads_delete_body">%1$s을(를) 확보합니다. 언제든지 다시 가져올 수 있습니다.</string>
     <string name="ui_predict_intro">언어별 선택 파일입니다. 공개 라이선스 문장으로 Kaon이 만든 더 큰 다음 단어 모델로, 다음 단어를 더 잘 추천하고 단어를 더 잘 완성합니다. 가져오기를 탭할 때만 가져오며, 없으면 Kaon은 이전과 똑같이 추천합니다.</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">글쓰기 도우미가 더 이상 휴대전화에 없습니다. 설정의 글쓰기 도우미에서 다시 가져오세요.</string>
     <string name="ui_nav_writing_summary">가져오기 전까지 꺼짐</string>
     <string name="ui_writing_intro">입력한 내용을 이 휴대전화에서 교정하거나 더 명확하게, 더 친근하게, 더 격식 있게, 더 짧게 다시 씁니다. 아래에서 가져오면 툴바에 글쓰기 도우미 버튼이 추가됩니다. 무엇이든 바뀌기 전에 모든 제안을 먼저 봅니다. 텍스트는 어디에도 전송되지 않고, 보관되지 않으며, 학습되지 않습니다.</string>
-    <string name="ui_writing_button_summary">가져온 후 텍스트 입력란에서 툴바(입력, 툴바 버튼 표시)에 글쓰기 도우미를 표시합니다. 비밀번호, 이메일, 웹 주소, 시크릿 입력란이나 추천을 원하지 않는 입력란에서는 절대 표시하지 않습니다. 사용 안함: 이전 툴바.</string>
+    <string name="ui_writing_button_summary">가져온 후 텍스트 입력란에서 툴바(입력, 툴바 버튼 표시)에 글쓰기 도우미를 표시합니다. 비밀번호, 이메일, 웹 주소, 시크릿 입력란이나 추천을 원하지 않는 입력란에서는 절대 표시하지 않습니다. 사용 안함: 툴바에 글쓰기 도우미 버튼이 없습니다.</string>
     <string name="ui_writing_download_summary">글쓰기 도우미의 모델과 엔진을 가져오거나 삭제합니다. 고른 파일에서만 가져오며, 각 파일은 앱에 있는 SHA-256과 대조됩니다.</string>
     <string name="ui_writing_missing">글쓰기 도우미: 가져오기 %1$s, 휴대전화에서 %2$s</string>
     <string name="ui_writing_download">가져오기</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">가져오기 총 %1$s, 이 휴대전화에서 %2$s, Kaon의 비공개 저장공간에 보관. 각 파일은 앱에 있는 SHA-256과 대조됩니다.</string>
     <string name="ui_writing_confirm_yes">파일 가져오기</string>
     <string name="ui_writing_delete_body">%1$s을(를) 확보합니다. 다시 가져올 때까지 글쓰기 도우미 버튼이 사라집니다.</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, 릴리스 %1$s(IBM Granite 4.0 350M, llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, 릴리스 %1$s(SmolLM2 135M 또는 IBM Granite 4.0 350M, llama.cpp)</string>
     <string name="ui_bg_c_writing_what">다른 앱이 시작할 수 없는(내보내지 않은) 별도 프로세스의 Kaon 자체 서비스입니다. 키보드만 시작할 수 있으며, 글쓰기 도우미 패널의 버튼 중 하나를 탭할 때만 시작합니다. 이 패널은 설정의 글쓰기 도우미에서 글쓰기 도우미를 가져온 후에만 나타납니다. 전달받은 텍스트를 이 휴대전화에서 가져온 모델로 다시 써서 제안을 돌려주며, 그 내용을 보관하거나 학습하거나 기록하거나 전송하지 않습니다. 마지막 제안 1분 후 또는 키보드가 닫히면 키보드가 서비스를 놓아 주고, 메모리를 비우고 종료됩니다.</string>
     <string name="ui_swipe_model_context_summary">이 휴대전화에 그 언어의 추천 개선 파일을 가져왔다면(설정, 입력) 스와이프한 단어를 앞의 두 단어로도 고르므로, his head가 더 이상 his had로 읽히지 않습니다. 그 파일이 없으면 아무것도 바뀌지 않습니다. 사용 안함: 이전처럼 스와이프한 단어를 고릅니다.</string>
     <string name="ui_bg_headline">오프라인 에디션입니다: Kaon에는 인터넷 권한이 없고 어디에도 연결하지 않습니다. 백그라운드 작업이 없으며, 입력할 때와 설정을 사용할 때만 실행됩니다.</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">Kaon %1$s 버전은 아직 사용할 수 없습니다. 아무것도 가져오지 않았습니다.</string>
     <string name="ui_applang_suggest_summary">휴대전화가 Kaon 번역이 있는 언어로 설정되어 있으면 홈에서 번역을 제안합니다. 탭하지 않으면 아무것도 가져오지 않습니다.</string>
     <string name="ui_downloads_from_ui">github.com/namanwtf/kaon, 릴리스 %1$s(Kaon을 위해 작성한 번역, GPL-3.0)</string>
+    <string name="ui_emojipack_intro">언어별 작은 선택 파일입니다. 그 언어로 입력할 때 단어, 짧은 문구, 주제가 추천하는 이모티콘으로, 생일 축하해나 गुड नाइट 같은 예가 있으며 Kaon을 위해 썼습니다. 가져오기를 탭할 때만 가져오며, 없으면 이모티콘은 이전처럼 추천됩니다. 위의 이모티콘 추천을 끄면 모두 꺼집니다.</string>
+    <string name="ui_emojipack_none">언어별 작은 선택 파일로, 그 언어의 단어와 문구에 이모티콘을 추천합니다. 입력하는 언어용은 아직 없습니다.</string>
+    <string name="ui_emojipack_offer">%1$s: 가져오기 %2$s(이 휴대전화에서 %3$s)</string>
+    <string name="ui_emojipack_failed">%1$s: 가져오기가 중단되어 아무것도 보관하지 않았습니다. %2$s</string>
+    <string name="ui_emojipack_get_title">%1$s 이모티콘을 가져올까요?</string>
+    <string name="ui_emojipack_get_body">가져오기 %1$s(이 휴대전화에서 %2$s). 파일은 앱의 SHA-256과 대조한 뒤 Kaon의 비공개 저장공간에 복사합니다.</string>
+    <string name="ui_emojipack_delete_body">%1$s를 확보합니다. 그 후 Kaon은 이 파일이 없을 때처럼 이모티콘을 추천합니다.</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon, 릴리스 %1$s(Kaon을 위해 쓴 단어 목록, CLDR 이모티콘 이름)</string>
+    <string name="ui_writing_models">가져오기는 작은 모델을 가져옵니다. 더 작은 파일로, 영어 교정용입니다. 더 큰 모델은 더 잘 다시 쓰고 더 많은 언어를 아는 모델을 가져오며, 모두 %1$s입니다. 휴대전화에는 하나만 보관하며, 나중에 바꿀 수 있습니다.</string>
+    <string name="ui_stickers_download_summary">선택 사항인 스티커 팩을 가져오거나 삭제합니다. 직접 고른 파일에서만 가져오며, 앱의 SHA-256과 대조합니다.</string>
+    <string name="ui_stickers_missing">스티커 팩: 스티커 %1$d개, 가져오기 %2$s</string>
+    <string name="ui_stickers_failed">스티커 팩: 가져오기가 중단되었습니다. %1$s</string>
+    <string name="ui_stickers_confirm_title">스티커 팩을 가져올까요?</string>
+    <string name="ui_stickers_confirm_body">Microsoft의 Fluent Emoji in 3D(MIT 라이선스) 스티커 %1$d개, %2$s. Kaon의 비공개 저장공간에 보관하며 앱의 SHA-256과 대조합니다.</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon, 릴리스 %1$s(Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">이모티콘 패널에서 대부분의 메신저처럼 이미지를 받는 앱으로 스티커를 보냅니다. 스티커 팩을 가져오거나, 내 이미지를 추가하거나, 둘 다 할 수 있습니다. 스티커는 이 휴대전화에 남고, 앱은 사용자가 탭한 스티커만 받습니다.</string>
 </resources>

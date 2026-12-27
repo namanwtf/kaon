@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">文章ヘルプ, 文章アシスタント, 校正, 文法, スペル, 書き直し, 口調, 丁寧, 親しみやすい, 短く, わかりやすく, オフライン ai, 言語モデル</string>
     <string name="ui_kw_writing_button">文章ヘルプのボタン, ツールバー, 校正ボタン, 書き直しボタン, 文章ヘルプを表示, 文章ヘルプを非表示</string>
-    <string name="ui_kw_writing_download">文章ヘルプをダウンロード, モデル, 文章ヘルプを削除, ストレージ, メガバイト, オフライン, granite</string>
+    <string name="ui_kw_writing_download">文章ヘルプをダウンロード, モデル, 文章ヘルプを削除, ストレージ, メガバイト, オフライン, granite, smollm, 小さいモデル, 大きいモデル, 小さいダウンロード, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">変更箇所を表示, 変更を表示, 変更を強調, 差分, 抜けた数字, 名前の確認, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">やり直す, 別のバージョン, 再生成, 書き直す, 別の提案, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">提案の確認, フィルター, 悪い提案を隠す, 言語の誤り, 品質チェック, 詳細を残す, check suggestions, filter, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">選択したテキスト, 選択, 文章ヘルプを先頭に, すぐに使う, ツールバーの順番, 選択部分を校正, selected text, selection, quick access, toolbar order</string>
 </resources>

@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">Mesin terjemahan (%1$s)</string>
     <string name="ui_downloads_speech">Model suara untuk ketik dengan suara</string>
     <string name="ui_downloads_writing">Bantuan menulis (model dan mesin)</string>
-    <string name="ui_downloads_from_writing">Dari github.com/namanwtf/kaon, rilis %1$s (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">Dari github.com/namanwtf/kaon, rilis %1$s (SmolLM2 135M atau IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_prediction">Saran yang lebih baik untuk %1$s (model kata berikutnya)</string>
     <string name="ui_downloads_from_packs">Dari github.com/namanwtf/kaon, rilis %1$s (dibuat Kaon dari daftar kata terbuka dan Unicode CLDR)</string>
     <string name="ui_downloads_from_models">Dari github.com/namanwtf/kaon, rilis %1$s (model terjemahan Mozilla)</string>
     <string name="ui_downloads_from_engine">Dari github.com/namanwtf/kaon, rilis %1$s (dibuat Kaon dari sumber Bergamot Mozilla)</string>
-    <string name="ui_downloads_from_prediction">Dari github.com/namanwtf/kaon, rilis %1$s (dibuat Kaon dari kamusnya dan kalimat Mozilla Common Voice; untuk Portugis juga treebank Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">Dari github.com/namanwtf/kaon, rilis %1$s (dibuat Kaon dari kamusnya, kalimat Mozilla Common Voice dan Tatoeba, untuk beberapa bahasa treebank Universal Dependencies, untuk Hinglish Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">Dari github.com/namanwtf/kaon, rilis %1$s (model whisper.cpp)</string>
     <string name="ui_downloads_delete_title">Hapus %1$s?</string>
     <string name="ui_downloads_delete_body">Mengosongkan %1$s. Bisa diunduh lagi kapan saja.</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">%1$s untuk diunduh (%2$s di ponsel ini), dari github.com/namanwtf/kaon (paket prediksi Kaon). File dicocokkan dengan SHA-256 di aplikasi dan disimpan di penyimpanan pribadi Kaon. Tidak ada yang Anda ketik yang dikirim: hanya file yang diminta.</string>
     <string name="ui_predict_delete_title">Hapus saran yang lebih baik untuk %1$s?</string>
     <string name="ui_predict_delete_body">Mengosongkan %1$s. Kaon lalu menyarankan seperti tanpa unduhan itu.</string>
+    <string name="ui_pack_part_emojiwords">saran emoji</string>
+    <string name="ui_downloads_emoji">Emoji untuk %1$s (kata dan frasa)</string>
+    <string name="ui_downloads_from_emoji">Dari github.com/namanwtf/kaon, rilis %1$s (daftar kata yang ditulis untuk Kaon; nama emoji CLDR)</string>
+    <string name="ui_emojipack_section">Emoji dalam bahasa Anda</string>
+    <string name="ui_emojipack_intro">Unduhan kecil opsional per bahasa: emoji yang disarankan oleh kata, frasa pendek, dan topik saat Anda mengetik dalam bahasa itu, seperti selamat ulang tahun atau गुड नाइट, ditulis untuk Kaon. Hanya diunduh saat Anda mengetuk Unduh; tanpanya emoji disarankan seperti sebelumnya. Sarankan emoji di atas mematikan semuanya.</string>
+    <string name="ui_emojipack_none">Unduhan kecil opsional per bahasa yang menyarankan emoji untuk kata dan frasanya. Belum ada yang tersedia untuk bahasa yang Anda pakai.</string>
+    <string name="ui_emojipack_offer">%1$s: unduh %2$s (%3$s di ponsel ini)</string>
+    <string name="ui_emojipack_ready">%1$s: di ponsel ini (%2$s). Dipakai untuk saran emoji dalam bahasa ini.</string>
+    <string name="ui_emojipack_failed">%1$s: unduhan berhenti, tidak ada yang disimpan. %2$s</string>
+    <string name="ui_emojipack_get_title">Unduh emoji untuk %1$s?</string>
+    <string name="ui_emojipack_get_body">Unduh %1$s (%2$s di ponsel ini), dari github.com/namanwtf/kaon (paket emoji Kaon). File dicocokkan dengan SHA-256 di aplikasi dan disimpan di penyimpanan pribadi Kaon. Tidak ada yang Anda ketik yang dikirim: hanya file yang diminta.</string>
+    <string name="ui_emojipack_delete_title">Hapus emoji untuk %1$s?</string>
+    <string name="ui_emojipack_delete_body">Mengosongkan %1$s. Kaon lalu menyarankan emoji seperti tanpa unduhan ini.</string>
 </resources>

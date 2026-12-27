@@ -322,4 +322,13 @@
     <string name="ui_ob_back">Voltar</string>
     <string name="ui_ob_skip">Pular a configuração</string>
     <string name="ui_ob_finish">Concluir</string>
+    <string name="ui_swipe_word_choice">Escolha de palavra mais precisa</string>
+    <string name="ui_swipe_word_choice_summary">As melhores palavras para um deslize são pesadas mais uma vez, por onde o traço começa e termina, pelo comprimento dele e por quão comum cada palavra é, então four é lido menos vezes como for, e county como country. Desativado, os deslizes são comparados como antes.</string>
+    <string name="ui_swipe_learn_offset">Aprender onde você desliza</string>
+    <string name="ui_swipe_learn_offset_summary">Se seus deslizes caem um pouco fora das teclas, por exemplo sempre um pouco abaixo, o Kaon aprende isso com as palavras que você mantém e lê seus traços como você quer. Guardado criptografado neste celular com o seu jeito de digitar, nunca aprendido em campos privados. Desativado, nada é aprendido e os deslizes são comparados como antes.</string>
+    <string name="ui_cjk_heading">Japonês e chinês</string>
+    <string name="ui_cjk_learn">Aprender as palavras que você converte</string>
+    <string name="ui_cjk_learn_summary">A palavra que você escolhe na barra para o que digitou, como 漢字 (kanji) para かんじ, vem primeiro na próxima vez. Guardado no seu celular, criptografado com suas palavras aprendidas, nunca em campos anônimos ou privados. Desativado, a barra mantém a ordem do dicionário, como antes.</string>
+    <string name="ui_zh_shortcuts">Iniciais do pinyin e separação de sílabas</string>
+    <string name="ui_zh_shortcuts_summary">Digite só as primeiras letras das sílabas de uma palavra, como zg para 中国, e um apóstrofo entre duas sílabas, como xi\'an para 西安. Desativado, as letras são só letras e o apóstrofo é digitado como é, como antes.</string>
 </resources>

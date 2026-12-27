@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">बैकस्पेस स्लाइड, डिलीट कुंजी स्लाइड, शब्द चुनें, शब्द मिटाएँ, बाएँ खिसकाएँ, मिटाना, शब्द हटाएँ</string>
     <string name="ui_kw_delete_run">शब्द मिटाएँ, बार-बार स्वाइप, स्वाइप से मिटाएँ, तेज़, कई शब्द, लगातार</string>
     <string name="ui_kw_trackpad_select">चुनें, चयन, हाइलाइट, दूसरी उँगली, दो उँगलियाँ, shift, ट्रैकपैड, कर्सर, कॉपी, select</string>
+    <string name="ui_kw_swipe_word_choice">शब्द का चुनाव, गलत स्वाइप शब्द, स्वाइप सटीकता, बेहतर स्वाइप, word choice, sharper word choice, swipe accuracy, swipe matching, wrong swiped word, swipe ranking, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">स्वाइप कहाँ करते हैं सीखें, स्वाइप ऑफ़सेट, स्वाइप कैलिब्रेशन, अंगूठा, learn where you swipe, swipe offset, swipe adapts, personal swipe, thumb, swipe calibration, swipe accuracy</string>
 </resources>

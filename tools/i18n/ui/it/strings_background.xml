@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">Verificalo tu</string>
     <string name="ui_bg_check_android">Impostazioni di Android, App, Kaon, Autorizzazioni mostra cosa gli è consentito. L\'elenco qui sopra è tutto.</string>
     <string name="ui_bg_check_build">Il codice sorgente di Kaon è pubblico. Una nuova autorizzazione, un servizio, un ricevitore o del codice di rete fanno fallire la compilazione, e se questa pagina e l\'app non coincidono falliscono i test.</string>
+    <string name="ui_bg_c_stickers">Invio di sticker</string>
+    <string name="ui_bg_c_stickers_what">Solo quando tocchi uno sticker, permette all\'app in cui stai scrivendo di leggere quell\'unica immagine, o all\'app che scegli nel menu di condivisione quando tocchi Condividi. Fornisce solo i tuoi sticker, a nessun\'altra app, e non fa nient\'altro.</string>
 </resources>

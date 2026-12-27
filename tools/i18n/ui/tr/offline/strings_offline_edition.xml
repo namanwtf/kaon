@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon, %1$s sürümü (Kaon tarafından açık kelime listelerinden ve Unicode CLDR\'den oluşturuldu)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon, %1$s sürümü (Mozilla\'nın çeviri modelleri)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon, %1$s sürümü (Kaon tarafından Mozilla\'nın Bergamot kaynaklarından oluşturuldu)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, %1$s sürümü (Kaon tarafından sözlüklerinden ve Mozilla Common Voice cümlelerinden oluşturuldu; Portekizce için ayrıca Universal Dependencies ağaç bankaları)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, %1$s sürümü (Kaon tarafından sözlüklerinden, Mozilla Common Voice ve Tatoeba cümlelerinden, bazı diller için Universal Dependencies ağaç bankalarından, Hinglish için Hinglish-TOP\'tan oluşturuldu)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon, %1$s sürümü (whisper.cpp modelleri)</string>
     <string name="ui_downloads_delete_body">%1$s boşaltır. İstediğiniz zaman yeniden içe aktarılabilir.</string>
     <string name="ui_predict_intro">Her dil için isteğe bağlı bir dosya: Kaon\'un açık lisanslı cümlelerden oluşturduğu, sonraki kelimeyi daha iyi öneren ve kelimeleri daha iyi tamamlayan daha büyük bir sonraki kelime modeli. Yalnızca İçe aktar\'a dokunduğunuzda içe aktarılır; o olmadan Kaon tam olarak eskisi gibi önerir.</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">Yazma yardımı artık telefonda değil. Ayarlar, Yazma yardımı\'ndan yeniden içe aktarın.</string>
     <string name="ui_nav_writing_summary">İçe aktarana kadar kapalı</string>
     <string name="ui_writing_intro">Yazdıklarınızı bu telefonda düzeltin ya da daha açık, daha samimi, daha resmi veya daha kısa olacak şekilde yeniden yazın. Aşağıdan içe aktarın; araç çubuğuna bir Yazma yardımı düğmesi eklenir. Bir şey değişmeden önce her öneriyi görürsünüz. Metniniz asla hiçbir yere gönderilmez, saklanmaz ya da öğrenilmez.</string>
-    <string name="ui_writing_button_summary">İçe aktarıldıktan sonra metin alanlarında araç çubuğunda (Yazma, Araç çubuğu düğmesini göster) Yazma yardımı\'nı gösterir. Şifre, e-posta, web adresi ya da gizli alanlarda ya da öneri istemeyen alanlarda asla. Kapalı: önceki araç çubuğu.</string>
+    <string name="ui_writing_button_summary">İçe aktarıldıktan sonra metin alanlarında araç çubuğunda (Yazma, Araç çubuğu düğmesini göster) Yazma yardımı\'nı gösterir. Şifre, e-posta, web adresi ya da gizli alanlarda ya da öneri istemeyen alanlarda asla. Kapalı: araç çubuğunda Yazma yardımı düğmesi olmaz.</string>
     <string name="ui_writing_download_summary">Yazma yardımının modelini ve motorunu içe aktarın ya da silin. Yalnızca seçtiğiniz dosyalardan içe aktarılır, her dosya uygulamadaki SHA-256 ile denetlenir.</string>
     <string name="ui_writing_missing">Yazma yardımı: içe aktarılacak %1$s, telefonda %2$s</string>
     <string name="ui_writing_download">İçe aktar</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">Toplam içe aktarılacak %1$s, bu telefonda %2$s, Kaon\'un özel depolamasında. Her dosya uygulamadaki SHA-256 ile denetlenir.</string>
     <string name="ui_writing_confirm_yes">Dosyaları içe aktar</string>
     <string name="ui_writing_delete_body">%1$s boşaltır. Yazma yardımı düğmesi siz yeniden içe aktarana kadar kaybolur.</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, %1$s sürümü (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, %1$s sürümü (SmolLM2 135M ya da IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_bg_c_writing_what">Kaon\'un kendi işleminde çalışan, başka hiçbir uygulamanın başlatamayacağı (dışa aktarılmamış) kendi hizmeti. Onu yalnızca klavye başlatır ve yalnızca yazma yardımı panelinin düğmelerinden birine dokunduğunuzda; bu panel de ancak Ayarlar, Yazma yardımı\'nda yazma yardımını içe aktardıktan sonra görünür. Verilen metni bu telefonda içe aktarılan modelle yeniden yazar ve bir öneri döndürür; hiçbirini saklamaz, öğrenmez, günlüğe yazmaz ya da göndermez. Son öneriden bir dakika sonra ya da klavye kapandığında klavye onu bırakır; o da belleğini boşaltır ve sona erer.</string>
     <string name="ui_swipe_model_context_summary">Bu telefona o dilin Daha iyi öneriler dosyası içe aktarılmışken (Ayarlar, Yazma), kaydırılan kelime önündeki iki kelimeye göre de seçilir; böylece his head artık his had olarak okunmaz. O dosya olmadan hiçbir şey değişmez. Kapalı: kaydırılan kelimeler eskisi gibi seçilir.</string>
     <string name="ui_bg_headline">Bu çevrimdışı sürümdür: Kaon\'un internet izni yoktur ve asla hiçbir şeye bağlanmaz. Arka plan işi yoktur: siz yazarken ve ayarlarını kullanırken çalışır.</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">%1$s Kaon henüz mevcut değil. Hiçbir şey içe aktarılmadı.</string>
     <string name="ui_applang_suggest_summary">Telefon, Kaon\'un çevirisi olan bir dile ayarlandığında ana ekran çeviriyi önerir. Dokunmadan hiçbir şey içe aktarılmaz.</string>
     <string name="ui_downloads_from_ui">github.com/namanwtf/kaon, %1$s sürümü (Kaon için yazılmış çeviriler, GPL-3.0)</string>
+    <string name="ui_emojipack_intro">Dil başına küçük, isteğe bağlı bir dosya: o dilde yazarken kelimelerin, kısa ifadelerin ve konuların önerdiği emojiler, örneğin iyi ki doğdun ya da गुड नाइट, Kaon için yazıldı. Yalnızca İçe aktar\'a dokunduğunuzda içe aktarılır; o olmadan emojiler eskisi gibi önerilir. Yukarıdaki Emoji öner hepsini kapatır.</string>
+    <string name="ui_emojipack_none">Dil başına küçük, isteğe bağlı bir dosya; o dilin kelimeleri ve ifadeleri için emoji önerir. Yazdığınız diller için henüz sunulan yok.</string>
+    <string name="ui_emojipack_offer">%1$s: içe aktarılacak %2$s (bu telefonda %3$s)</string>
+    <string name="ui_emojipack_failed">%1$s: içe aktarma durdu, hiçbir şey tutulmadı. %2$s</string>
+    <string name="ui_emojipack_get_title">%1$s için emojiler içe aktarılsın mı?</string>
+    <string name="ui_emojipack_get_body">İçe aktarılacak %1$s (bu telefonda %2$s). Dosyalar uygulamadaki SHA-256 ile denetlenir ve Kaon\'un özel depolama alanına kopyalanır.</string>
+    <string name="ui_emojipack_delete_body">%1$s boşaltır. Kaon bundan sonra emojileri bu dosyalar olmadan önerdiği gibi önerir.</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon, %1$s sürümü (Kaon için yazılmış kelime listeleri; CLDR emoji adları)</string>
+    <string name="ui_writing_models">İçe aktar küçük modeli alır: İngilizce metinleri düzeltmek için daha küçük bir dosya. Büyük model, daha iyi yeniden yazan ve daha çok dil bilen bir modeli alır, toplam %1$s. Telefonda biri tutulur; sonra değiştirebilirsiniz.</string>
+    <string name="ui_stickers_download_summary">İsteğe bağlı çıkartma paketini içe aktarın ya da silin. Yalnızca seçtiğiniz dosyadan içe aktarılır ve uygulamadaki SHA-256 ile denetlenir.</string>
+    <string name="ui_stickers_missing">Çıkartma paketi: %1$d çıkartma, içe aktarılacak %2$s</string>
+    <string name="ui_stickers_failed">Çıkartma paketi: içe aktarma durdu. %1$s</string>
+    <string name="ui_stickers_confirm_title">Çıkartma paketi içe aktarılsın mı?</string>
+    <string name="ui_stickers_confirm_body">Microsoft\'un Fluent Emoji in 3D\'sinden (MIT Lisansı) %1$d çıkartma, %2$s, Kaon\'un özel depolama alanında tutulur ve uygulamadaki SHA-256 ile denetlenir.</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon, %1$s sürümü (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Emoji panelinden, çoğu mesajlaşma uygulaması gibi resim kabul eden uygulamalara çıkartma gönderin: çıkartma paketini içe aktarın, kendi resimlerinizi ekleyin ya da ikisini birden yapın. Çıkartmalar bu telefonda kalır; bir uygulama çıkartmayı yalnızca siz ona dokunduğunuzda alır.</string>
 </resources>

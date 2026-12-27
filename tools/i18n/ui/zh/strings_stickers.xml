@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">贴纸</string>
+    <string name="ui_stickers_switch">贴纸标签页</string>
+    <string name="ui_stickers_switch_summary">此手机上有贴纸后，表情面板末尾会有一个“贴纸”标签页，包含最近使用的贴纸和搜索。在密码或无痕输入框中从不显示。关闭：表情面板与以前一样。</string>
+    <string name="ui_stickers_pack">贴纸包</string>
+    <string name="ui_stickers_download_summary">下载或删除可选的贴纸包。只在您点按时下载，并与应用中的 SHA-256 核对。</string>
+    <string name="ui_stickers_own">您的贴纸</string>
+    <string name="ui_stickers_own_summary">把您自己的图片做成贴纸。Android 的照片选择器只向 Kaon 显示您选择的内容：不需要任何权限。</string>
+    <string name="sticker_recent">最近使用的贴纸</string>
+    <string name="sticker_search_hint">搜索贴纸</string>
+    <string name="sticker_description">贴纸：%1$s</string>
+    <string name="sticker_own_item">您的贴纸，第 %1$d 张，共 %2$d 张</string>
+    <string name="sticker_not_accepted">此应用不接受贴纸。未发送任何内容。</string>
+    <string name="sticker_failed">无法发送贴纸。未插入任何内容。</string>
+    <string name="sticker_remove_recent">从最近使用的贴纸中移除</string>
+    <string name="sticker_removed_recent">已从最近使用的贴纸中移除</string>
+    <string name="ui_stickers_stored">贴纸包：已在此手机上，%1$s</string>
+    <string name="ui_stickers_not_published">贴纸包暂不可用。未下载任何内容，Kaon 也不会自行重试。</string>
+    <string name="ui_stickers_delete_title">要删除贴纸包吗？</string>
+    <string name="ui_stickers_delete_body">释放 %1$s。您自己的贴纸会保留。</string>
+    <string name="ui_stickers_add">添加图片</string>
+    <string name="ui_stickers_adding">正在用您的图片制作贴纸…</string>
+    <string name="ui_stickers_full">您有 %1$d 张贴纸，已达上限：请移除一些再添加其他贴纸。</string>
+    <string name="ui_stickers_remove_title">要移除这张贴纸吗？</string>
+    <string name="ui_stickers_remove_body">它会从此手机上删除。您用来制作它的图片保留在原处。</string>
+    <string name="ui_stickers_note">每张图片都会复制到 Kaon 的私有存储中，宽度最多 512 像素，不含位置信息或其他详情。在不接受图片的应用中不会插入任何内容；此时“分享”会打开 Android 的分享面板。“清除最近表情”也会忘记最近使用的贴纸。</string>
+    <string name="ui_stickers_notice_title">贴纸包许可</string>
+    <string name="ui_nav_stickers_summary">此手机上有贴纸后，表情面板中的“贴纸”标签页</string>
+    <string name="ui_stickers_missing">贴纸包：%1$d 张贴纸，下载 %2$s</string>
+    <string name="ui_stickers_failed">贴纸包：下载已停止。%1$s</string>
+    <string name="ui_stickers_confirm_title">要下载贴纸包吗？</string>
+    <string name="ui_stickers_confirm_body">来自 Microsoft Fluent Emoji 3D 版（MIT 许可）的 %1$d 张贴纸，%2$s，来自 github.com/namanwtf/kaon，保存在 Kaon 的私有存储中，并与应用中的 SHA-256 核对。只发送文件请求。</string>
+    <string name="ui_downloads_from_stickers">来自 github.com/namanwtf/kaon，版本 %1$s（Microsoft Fluent Emoji，MIT）</string>
+    <string name="ui_stickers_intro">从表情面板向接受图片的应用（例如大多数聊天应用）发送贴纸：下载贴纸包、添加您自己的图片，或两者都用。贴纸保存在此手机上；只有在您点按时，应用才会收到一张贴纸。</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="other">您的贴纸 %1$d 张（最多 %2$d 张）。点按一张即可移除。</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="other">已添加 %1$d 张贴纸。</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="other">有 %1$d 张图片无法读取。</item>
+    </plurals>
+</resources>

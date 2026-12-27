@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">Mesin terjemahan offline dibuat, tanpa perubahan, dari Firefox Translations milik Mozilla (MPL-2.0) dan pustaka yang disertakannya. Masing-masing dengan sumber, hak cipta, dan lisensinya, secara lengkap:</string>
     <string name="ui_translate_notice_show">Tampilkan pemberitahuan</string>
     <string name="ui_translate_models_note">Modelnya adalah model Firefox Translations milik Mozilla, di bawah Mozilla Public License 2.0.</string>
+    <string name="ui_translate_engine_name">Mesin terjemahan</string>
+    <string name="ui_translate_engine_update">Ganti bahasa lebih cepat: pembaruan %1$s</string>
+    <string name="ui_translate_engine_update_button">Perbarui</string>
+    <string name="ui_translate_engine_update_title">Perbarui mesin terjemahan?</string>
+    <string name="ui_translate_engine_update_note">Terjemahan sudah berfungsi dengan mesin di ponsel ini. Pembaruan ini membuka dua model sekaligus, jadi mengganti arah dan menerjemahkan lewat bahasa Inggris tidak lagi memuat ulang model. Bahasa Anda tetap seperti adanya.</string>
+    <string name="ui_translate_engine_update_not_published">Pembaruan belum tersedia. Terjemahan tetap berfungsi seperti sekarang; Kaon tidak akan mencoba lagi dengan sendirinya.</string>
 </resources>

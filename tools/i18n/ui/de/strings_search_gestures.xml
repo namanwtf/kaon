@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">von der Rücktaste gleiten, Löschtaste ziehen, Wörter auswählen, Wörter löschen, nach links gleiten, radieren, Wörter entfernen</string>
     <string name="ui_kw_delete_run">Wörter löschen, wiederholtes Wischen, Wischlöschen, schneller, mehrere Wörter, Serie</string>
     <string name="ui_kw_trackpad_select">auswählen, Auswahl, markieren, zweiter Finger, zwei Finger, Umschalt, shift, Trackpad, Cursor, kopieren</string>
+    <string name="ui_kw_swipe_word_choice">wortwahl, falsches gewischtes wort, wischgenauigkeit, besseres wischen, wischabgleich, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">lernen, wo du wischst, wischversatz, wischen kalibrieren, daumen, persönliches wischen, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">glisser depuis retour arrière, glisser sur la touche effacer, sélectionner des mots, effacer des mots, glisser vers la gauche, gommer, supprimer des mots</string>
     <string name="ui_kw_delete_run">effacer des mots, gestes répétés, effacer en glissant, plus vite, plusieurs mots, série</string>
     <string name="ui_kw_trackpad_select">sélectionner, sélection, surligner, deuxième doigt, deux doigts, maj, pavé tactile, curseur, copier</string>
+    <string name="ui_kw_swipe_word_choice">choix du mot, mauvais mot glissé, précision du geste, meilleur geste, saisie gestuelle, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">apprendre où vous glissez, décalage du geste, calibrer le geste, pouce, geste personnel, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

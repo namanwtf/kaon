@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">Công cụ dịch ngoại tuyến được dựng, không chỉnh sửa, từ Firefox Translations của Mozilla (MPL-2.0) và các thư viện đi kèm. Mỗi thành phần kèm mã nguồn, bản quyền và giấy phép, đầy đủ:</string>
     <string name="ui_translate_notice_show">Hiện thông báo</string>
     <string name="ui_translate_models_note">Các mô hình là mô hình Firefox Translations của Mozilla, theo Mozilla Public License 2.0.</string>
+    <string name="ui_translate_engine_name">Công cụ dịch</string>
+    <string name="ui_translate_engine_update">Đổi ngôn ngữ nhanh hơn: bản cập nhật %1$s</string>
+    <string name="ui_translate_engine_update_button">Cập nhật</string>
+    <string name="ui_translate_engine_update_title">Cập nhật công cụ dịch?</string>
+    <string name="ui_translate_engine_update_note">Tính năng dịch đã hoạt động với công cụ trên điện thoại này. Bản cập nhật giữ hai mô hình mở cùng lúc, nên đổi chiều dịch và dịch qua tiếng Anh không còn tải lại mô hình. Các ngôn ngữ của bạn vẫn như cũ.</string>
+    <string name="ui_translate_engine_update_not_published">Bản cập nhật chưa có. Tính năng dịch vẫn hoạt động như hiện tại; Kaon sẽ không tự thử lại.</string>
 </resources>

@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">ব্যাকস্পেস টানা, মোছার কী টানা, শব্দ বাছাই, শব্দ মুছুন, বাঁয়ে টানুন, মোছা, backspace slide, select words, delete words, slide left</string>
     <string name="ui_kw_delete_run">শব্দ মুছুন, বারবার সোয়াইপ, সোয়াইপে মোছা, দ্রুত, কয়েকটি শব্দ, delete words, repeated swipes, swipe delete, faster</string>
     <string name="ui_kw_trackpad_select">বাছাই, নির্বাচন, হাইলাইট, দ্বিতীয় আঙুল, দুই আঙুল, শিফট, ট্র্যাকপ্যাড, কার্সর, কপি, select, selection, highlight, two fingers, shift</string>
+    <string name="ui_kw_swipe_word_choice">শব্দ বাছাই, ভুল সোয়াইপ শব্দ, সোয়াইপের নির্ভুলতা, আরও ভালো সোয়াইপ, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">কোথায় সোয়াইপ করেন শিখুন, সোয়াইপ অফসেট, সোয়াইপ ক্যালিব্রেশন, বুড়ো আঙুল, ব্যক্তিগত সোয়াইপ, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

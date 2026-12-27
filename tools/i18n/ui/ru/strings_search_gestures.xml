@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">провести от backspace, провести от клавиши удаления, выделить слова, удалить слова, провести влево, стереть, убрать слова</string>
     <string name="ui_kw_delete_run">удалить слова, повторные свайпы, удаление свайпом, быстрее, несколько слов, серия</string>
     <string name="ui_kw_trackpad_select">выделить, выделение, подсветить, второй палец, два пальца, shift, трекпад, курсор, копировать</string>
+    <string name="ui_kw_swipe_word_choice">выбор слова, неверное слово при свайпе, точность свайпа, лучше свайп, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">учиться, где вы проводите, смещение свайпа, калибровка свайпа, большой палец, личный свайп, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

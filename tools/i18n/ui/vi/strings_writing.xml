@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">Trợ giúp viết cần Android 9 trở lên trên điện thoại 64-bit (x86-64, hoặc ARM có lệnh tích vô hướng của ARMv8.2, khoảng từ 2018 trở đi). Không có gì thay đổi trên điện thoại này.</string>
     <string name="ui_writing_section_keyboard">Trên bàn phím</string>
     <string name="ui_writing_button">Nút Trợ giúp viết</string>
-    <string name="ui_writing_button_summary">Hiện Trợ giúp viết trên thanh công cụ (Gõ phím, Hiện nút thanh công cụ) trong các ô văn bản sau khi đã tải. Không bao giờ trong ô mật khẩu, email, địa chỉ web hay ẩn danh, hoặc ô yêu cầu không gợi ý. Tắt: thanh công cụ như trước.</string>
+    <string name="ui_writing_button_summary">Hiện Trợ giúp viết trên thanh công cụ (Gõ phím, Hiện nút thanh công cụ) trong các ô văn bản sau khi đã tải. Không bao giờ trong ô mật khẩu, email, địa chỉ web hay ẩn danh, hoặc ô yêu cầu không gợi ý. Tắt: không có nút Trợ giúp viết trên thanh công cụ.</string>
     <string name="ui_writing_section_download">Mô hình</string>
     <string name="ui_writing_download_summary">Tải hoặc xoá mô hình và công cụ của trợ giúp viết. Chỉ tải khi bạn nhấn, và mỗi tệp được đối chiếu với SHA-256 trong ứng dụng.</string>
     <string name="ui_writing_missing">Trợ giúp viết: tải %1$s, %2$s trên điện thoại</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">Giải phóng %1$s. Nút Trợ giúp viết biến mất cho đến khi bạn tải lại.</string>
     <string name="ui_writing_delete_yes">Xoá</string>
     <string name="ui_writing_notice_title">Giấy phép của công cụ trợ giúp viết</string>
-    <string name="ui_writing_note">Mô hình chỉ chạy khi bạn dùng bảng: nó được tải khi bạn nhấn một nút của bảng và được giải phóng một phút sau gợi ý cuối hoặc khi bàn phím đóng. Nó hoạt động tốt nhất với tiếng Anh; nó cũng biết tiếng Đức, Tây Ban Nha, Pháp, Nhật, Bồ Đào Nha, Ả Rập, Séc, Ý, Hàn, Hà Lan và Trung. Gợi ý có thể sai: hãy đọc trước khi thay thế.</string>
+    <string name="ui_writing_note">Mô hình chỉ chạy khi bạn dùng bảng: nó được tải khi bạn nhấn một nút của bảng và được giải phóng khi bảng hoặc bàn phím đóng, hoặc một phút sau gợi ý cuối. Mô hình nhỏ chỉ biết tiếng Anh. Mô hình lớn hơn hoạt động tốt nhất với tiếng Anh và cũng biết tiếng Đức, Tây Ban Nha, Pháp, Nhật, Bồ Đào Nha, Ả Rập, Séc, Ý, Hàn, Hà Lan và Trung. Gợi ý có thể sai: hãy đọc trước khi thay thế.</string>
+    <string name="writing_panel_hint_small">Soát lỗi văn bản của ô này hoặc phần được chọn. Bạn xem gợi ý trước; không có gì thay đổi cho đến khi bạn nhấn Thay thế. Rõ hơn, Thân thiện hơn, Trang trọng và Ngắn hơn đi kèm mô hình lớn hơn: Cài đặt, Trợ giúp viết.</string>
+    <string name="writing_panel_try_again">Thử lại: một phiên bản khác</string>
+    <string name="writing_panel_check">Kiểm tra trước khi thay thế: nó bỏ sót %1$s.</string>
+    <string name="ui_writing_show_changes">Hiện những gì đã đổi</string>
+    <string name="ui_writing_show_changes_summary">Gợi ý đánh dấu các từ nó đã đổi, và một dòng bên dưới nêu số, liên kết, địa chỉ, biểu tượng cảm xúc hay tên trong văn bản của bạn mà nó bỏ sót, để bạn kiểm tra trước khi thay thế. Tắt: gợi ý ở dạng văn bản thường.</string>
+    <string name="ui_writing_try_again">Nút Thử lại</string>
+    <string name="ui_writing_try_again_summary">↻ cạnh Thay thế viết một phiên bản khác của gợi ý, cho cùng văn bản và cùng kiểu. Tắt: chỉ có Thay thế.</string>
+    <string name="ui_writing_check_suggestions">Kiểm tra gợi ý trước khi hiện</string>
+    <string name="ui_writing_check_suggestions_summary">Gợi ý nào đã dịch văn bản của bạn, nói về chính nó, chừa chỗ trống để điền hoặc, với Ngắn hơn, bỏ mất số, liên kết, địa chỉ, tên hay biểu tượng cảm xúc sẽ không được hiện. Tắt: mọi gợi ý được hiện đúng như mô hình đã viết.</string>
+    <string name="ui_writing_selection_first">Đứng đầu khi có văn bản được chọn</string>
+    <string name="ui_writing_selection_first_summary">Khi bạn đang chọn văn bản, nút Trợ giúp viết chuyển lên đầu thanh công cụ, chỉ cách một lần nhấn. Tắt: nó ở cuối thanh công cụ.</string>
+    <string name="ui_writing_stored_larger">Trợ giúp viết, mô hình lớn hơn: trên điện thoại này, %1$s</string>
+    <string name="ui_writing_larger">Mô hình lớn hơn</string>
+    <string name="ui_writing_smaller">Mô hình nhỏ</string>
+    <string name="ui_writing_models">Tải xuống lấy mô hình nhỏ: bản tải nhanh, để soát lỗi tiếng Anh. Mô hình lớn hơn lấy một mô hình viết lại tốt hơn và biết nhiều ngôn ngữ hơn, tổng cộng %1$s. Điện thoại chỉ giữ một; bạn có thể đổi sau.</string>
+    <string name="ui_writing_part_model_small">Mô hình: SmolLM2 135M Instruct của Hugging Face (Apache-2.0), %1$s, từ github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_switch">Khi đã về, nó thay cho mô hình đang có trên điện thoại.</string>
 </resources>

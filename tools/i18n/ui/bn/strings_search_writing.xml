@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">লেখার সহায়তা, লেখার সহকারী, প্রুফরিড, ব্যাকরণ, বানান, নতুন করে লেখা, সুর, আনুষ্ঠানিক, বন্ধুত্বপূর্ণ, ছোট, স্পষ্ট, অফলাইন এআই, ভাষার মডেল, writing help, writing assistant, proofread, grammar, rewrite, tone, formal, friendly, shorter, clearer, offline ai, language model</string>
     <string name="ui_kw_writing_button">লেখার সহায়তা বোতাম, টুলবার, প্রুফরিড বোতাম, নতুন করে লেখার বোতাম, লেখার সহায়তা দেখান, লেখার সহায়তা লুকান, writing help button, toolbar, proofread button, rewrite button</string>
-    <string name="ui_kw_writing_download">লেখার সহায়তা ডাউনলোড, মডেল, লেখার সহায়তা মুছুন, স্টোরেজ, মেগাবাইট, অফলাইন, download writing help, model, delete writing help, storage, megabytes, offline, granite</string>
+    <string name="ui_kw_writing_download">লেখার সহায়তা ডাউনলোড, মডেল, লেখার সহায়তা মুছুন, স্টোরেজ, মেগাবাইট, অফলাইন, download writing help, model, delete writing help, storage, megabytes, offline, granite, smollm, ছোট মডেল, বড় মডেল, ছোট ডাউনলোড, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">কী বদলেছে দেখান, পরিবর্তন দেখান, পরিবর্তন হাইলাইট, পার্থক্য, বাদ পড়া সংখ্যা, নাম যাচাই, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">আবার চেষ্টা, অন্য সংস্করণ, আবার লিখুন, অন্য সাজেশন, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">সাজেশন যাচাই, ফিল্টার, খারাপ সাজেশন লুকান, ভুল ভাষা, মান যাচাই, বিস্তারিত রাখুন, check suggestions, filter, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">বাছাই করা টেক্সট, বাছাই, লেখার সহায়তা আগে, দ্রুত পৌঁছানো, টুলবারের ক্রম, selected text, selection, quick access, toolbar order</string>
 </resources>

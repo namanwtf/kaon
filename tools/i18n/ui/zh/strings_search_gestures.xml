@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">退格滑动, 删除键滑动, 选择词语, 删除词语, 向左滑, 擦除, 移除词语</string>
     <string name="ui_kw_delete_run">删除词语, 连续滑动, 滑动删除, 更快, 多个词, 连删</string>
     <string name="ui_kw_trackpad_select">选择, 选中, 高亮, 第二根手指, 两根手指, shift, 触控板, 光标, 复制</string>
+    <string name="ui_kw_swipe_word_choice">选词, 滑动选错词, 滑动准确度, 更好的滑动, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">学习滑动位置, 滑动偏移, 滑动校准, 拇指, 个人滑动, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">aiuto alla scrittura, assistente di scrittura, correggi bozze, grammatica, ortografia, riscrivi, tono, formale, cordiale, più breve, più chiaro, ia offline, modello linguistico</string>
     <string name="ui_kw_writing_button">pulsante aiuto alla scrittura, barra degli strumenti, pulsante correggi, pulsante riscrivi, mostra aiuto alla scrittura, nascondi aiuto alla scrittura</string>
-    <string name="ui_kw_writing_download">scarica aiuto alla scrittura, modello, elimina aiuto alla scrittura, spazio, megabyte, offline, granite</string>
+    <string name="ui_kw_writing_download">scarica aiuto alla scrittura, modello, elimina aiuto alla scrittura, spazio, megabyte, offline, granite, smollm, modello piccolo, modello più grande, download più piccolo, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">mostra cosa è cambiato, mostra modifiche, evidenzia modifiche, differenze, numeri persi, controlla i nomi, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">riprova, altra versione, riscrivi, altro suggerimento, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">controlla i suggerimenti, filtro, nascondi suggerimenti sbagliati, lingua sbagliata, controllo qualità, mantieni i dettagli, check suggestions, filter, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">testo selezionato, selezione, aiuto alla scrittura per primo, accesso rapido, ordine della barra, correggi la selezione, selected text, selection, quick access, toolbar order</string>
 </resources>

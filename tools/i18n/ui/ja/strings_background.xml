@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">自分で確認する</string>
     <string name="ui_bg_check_android">Android の [設定] > [アプリ] > [Kaon] > [権限] で、許可されているものを確認できます。上の一覧がすべてです。</string>
     <string name="ui_bg_check_build">Kaon のソースは公開されています。新しい権限、サービス、レシーバー、ネットワークのコードが現れるとビルドが失敗し、このページとアプリが食い違うとテストが失敗します。</string>
+    <string name="ui_bg_c_stickers">ステッカーの送信</string>
+    <string name="ui_bg_c_stickers_what">ステッカーをタップしたときだけ、入力中のアプリ、または [共有] をタップして共有シートで選んだアプリに、その 1 枚の画像を読み取らせます。提供するのはステッカーだけで、ほかのアプリには渡さず、ほかには何もしません。</string>
 </resources>

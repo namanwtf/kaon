@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">الإصدار %1$s من github.com/namanwtf/kaon (بناه Kaon من قوائم كلمات مفتوحة و Unicode CLDR)</string>
     <string name="ui_downloads_from_models">الإصدار %1$s من github.com/namanwtf/kaon (نماذج الترجمة من Mozilla)</string>
     <string name="ui_downloads_from_engine">الإصدار %1$s من github.com/namanwtf/kaon (بناه Kaon من مصادر Bergamot من Mozilla)</string>
-    <string name="ui_downloads_from_prediction">الإصدار %1$s من github.com/namanwtf/kaon (بناه Kaon من قواميسه ومن جمل Mozilla Common Voice؛ والبرتغالية أيضًا من بنوك الأشجار Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">الإصدار %1$s من github.com/namanwtf/kaon (بناه Kaon من قواميسه ومن جمل Mozilla Common Voice وTatoeba، ولبعض اللغات من بنوك الأشجار Universal Dependencies، وللهنغليزية من Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">الإصدار %1$s من github.com/namanwtf/kaon (نماذج whisper.cpp)</string>
     <string name="ui_downloads_delete_body">يحرّر %1$s. يمكن استيراده مرة أخرى في أي وقت.</string>
     <string name="ui_predict_intro">ملف اختياري لكل لغة: نموذج أكبر للكلمة التالية، بناه Kaon من جمل ذات تراخيص مفتوحة، يقترح الكلمة التالية ويكمل الكلمات بشكل أفضل. لا يُستورد إلا عندما تنقر على «استيراد»؛ وبدونه يقترح Kaon تمامًا كما كان.</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">لم تعد مساعدة الكتابة على الهاتف. استوردها مرة أخرى في «الإعدادات»، «مساعدة الكتابة».</string>
     <string name="ui_nav_writing_summary">متوقفة حتى تستوردها</string>
     <string name="ui_writing_intro">دقّق ما كتبته، أو أعد كتابته بشكل أوضح أو أكثر ودًا أو أكثر رسمية أو أقصر، على هذا الهاتف. استوردها أدناه فينضم زر «مساعدة الكتابة» إلى شريط الأدوات. ترى كل اقتراح قبل أن يتغير أي شيء. لا يُرسَل نصك إلى أي مكان أبدًا، ولا يُحتفظ به ولا يُتعلَّم.</string>
-    <string name="ui_writing_button_summary">يُظهر «مساعدة الكتابة» في شريط الأدوات («الكتابة»، «إظهار زر شريط الأدوات») في حقول النص بعد استيرادها. أبدًا في حقول كلمات المرور أو البريد الإلكتروني أو عناوين الويب أو التصفح المتخفي، أو الحقول التي تطلب عدم الاقتراح. عند الإيقاف: شريط الأدوات السابق.</string>
+    <string name="ui_writing_button_summary">يُظهر «مساعدة الكتابة» في شريط الأدوات («الكتابة»، «إظهار زر شريط الأدوات») في حقول النص بعد استيرادها. أبدًا في حقول كلمات المرور أو البريد الإلكتروني أو عناوين الويب أو التصفح المتخفي، أو الحقول التي تطلب عدم الاقتراح. عند الإيقاف: لا زر «مساعدة الكتابة» في شريط الأدوات.</string>
     <string name="ui_writing_download_summary">استيراد نموذج مساعدة الكتابة ومحركها أو حذفهما. لا يُستوردان إلا من ملفات تختارها، ويُتحقَّق من كل ملف مقابل SHA-256 الموجود في التطبيق.</string>
     <string name="ui_writing_missing">مساعدة الكتابة: %1$s للاستيراد، و%2$s على الهاتف</string>
     <string name="ui_writing_download">استيراد</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">المجموع %1$s للاستيراد، و%2$s على هذا الهاتف، في مساحة تخزين Kaon الخاصة. يُتحقَّق من كل ملف مقابل SHA-256 الموجود في التطبيق.</string>
     <string name="ui_writing_confirm_yes">استيراد الملفات</string>
     <string name="ui_writing_delete_body">يحرّر %1$s. يختفي زر «مساعدة الكتابة» حتى تستوردها مرة أخرى.</string>
-    <string name="ui_downloads_from_writing">الإصدار %1$s من github.com/namanwtf/kaon (IBM Granite 4.0 350M؛ llama.cpp)</string>
+    <string name="ui_downloads_from_writing">الإصدار %1$s من github.com/namanwtf/kaon (SmolLM2 135M أو IBM Granite 4.0 350M؛ llama.cpp)</string>
     <string name="ui_bg_c_writing_what">خدمة خاصة بـ Kaon، في عملية خاصة بها، لا يستطيع أي تطبيق آخر بدءها (غير مُصدَّرة). لا تبدؤها إلا لوحة المفاتيح، وفقط عندما تنقر على أحد أزرار لوحة مساعدة الكتابة، التي لا تظهر إلا بعد استيراد مساعدة الكتابة في «الإعدادات»، «مساعدة الكتابة». تعيد كتابة النص الذي تُسلَّمه على هذا الهاتف باستخدام النموذج المستورد وتعيد اقتراحًا؛ ولا تحتفظ بشيء منه ولا تتعلّمه ولا تسجّله ولا ترسله. بعد دقيقة من آخر اقتراح، أو عند إغلاق لوحة المفاتيح، تتركها لوحة المفاتيح، فتحرّر ذاكرتها وتنتهي.</string>
     <string name="ui_swipe_model_context_summary">مع وجود ملف «اقتراحات أفضل» للغة مستوردًا على هذا الهاتف («الإعدادات»، «الكتابة»)، تُختار الكلمة المسحوبة أيضًا بالكلمتين اللتين قبلها، فلا تُقرأ his head على أنها his had بعد الآن. بدون الملف لا يتغير شيء. عند الإيقاف، تُختار الكلمات المسحوبة كما من قبل.</string>
     <string name="ui_bg_headline">هذا هو الإصدار غير المتصل: ليس لدى Kaon إذن الإنترنت ولا يتصل بأي شيء أبدًا. لا توجد لديه مهام في الخلفية: يعمل عندما تكتب وعندما تستخدم إعداداته.</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">Kaon بلغة %1$s غير متاح بعد. لم يُستورد شيء.</string>
     <string name="ui_applang_suggest_summary">تعرض الشاشة الرئيسية الترجمة عندما يكون الهاتف مضبوطًا على لغة لدى Kaon ترجمة لها. لا يُستورد شيء دون نقرة.</string>
     <string name="ui_downloads_from_ui">الإصدار %1$s من github.com/namanwtf/kaon (ترجمات مكتوبة لـ Kaon، GPL-3.0)</string>
+    <string name="ui_emojipack_intro">ملف صغير اختياري لكل لغة: الرموز التعبيرية التي تقترحها الكلمات والعبارات القصيرة والمواضيع أثناء كتابتك بتلك اللغة، مثل عيد ميلاد سعيد أو गुड नाइट، كُتبت لـKaon. لا يُستورد إلا عندما تنقر على «استيراد»؛ ومن دونه تُقترح الرموز التعبيرية كما كانت من قبل. «اقتراح الرموز التعبيرية» أعلاه يوقفها كلها.</string>
+    <string name="ui_emojipack_none">ملف صغير اختياري لكل لغة يقترح رموزًا تعبيرية لكلماتها وعباراتها. لا يتوفر بعد أي ملف للغات التي تكتب بها.</string>
+    <string name="ui_emojipack_offer">%1$s: استيراد %2$s (%3$s على هذا الهاتف)</string>
+    <string name="ui_emojipack_failed">%1$s: توقف الاستيراد ولم يُحفظ شيء. %2$s</string>
+    <string name="ui_emojipack_get_title">استيراد الرموز التعبيرية لـ%1$s؟</string>
+    <string name="ui_emojipack_get_body">استيراد %1$s (%2$s على هذا الهاتف). يُتحقَّق من الملفات مقابل SHA-256 الموجود في التطبيق وتُنسخ إلى مساحة التخزين الخاصة بـKaon.</string>
+    <string name="ui_emojipack_delete_body">يحرّر %1$s. بعدها يقترح Kaon الرموز التعبيرية كما يفعل دون هذه الملفات.</string>
+    <string name="ui_downloads_from_emoji">الإصدار %1$s من github.com/namanwtf/kaon (قوائم كلمات كُتبت لـKaon؛ أسماء الرموز التعبيرية من CLDR)</string>
+    <string name="ui_writing_models">«استيراد» يجلب النموذج الصغير: ملف أصغر، لتدقيق النصوص الإنجليزية. «نموذج أكبر» يجلب نموذجًا يعيد الكتابة أفضل ويعرف لغات أكثر، %1$s في المجموع. يبقى واحد على الهاتف؛ ويمكنك التبديل لاحقًا.</string>
+    <string name="ui_stickers_download_summary">استورد حزمة الملصقات الاختيارية أو احذفها. لا تُستورد إلا من الملف الذي تختاره، ويُتحقَّق منها مقابل SHA-256 الموجود في التطبيق.</string>
+    <string name="ui_stickers_missing">حزمة الملصقات: %1$d من الملصقات، استيراد %2$s</string>
+    <string name="ui_stickers_failed">حزمة الملصقات: توقف الاستيراد. %1$s</string>
+    <string name="ui_stickers_confirm_title">استيراد حزمة الملصقات؟</string>
+    <string name="ui_stickers_confirm_body">%1$d من الملصقات من Fluent Emoji in 3D من Microsoft (ترخيص MIT)، %2$s، تُحفظ في مساحة التخزين الخاصة بـKaon ويُتحقَّق منها مقابل SHA-256 الموجود في التطبيق.</string>
+    <string name="ui_downloads_from_stickers">الإصدار %1$s من github.com/namanwtf/kaon (Microsoft Fluent Emoji، MIT)</string>
+    <string name="ui_stickers_intro">أرسل ملصقات من لوحة الرموز التعبيرية إلى التطبيقات التي تقبل الصور، مثل معظم تطبيقات المراسلة: استورد حزمة الملصقات، أو أضف صورك، أو الاثنين معًا. تبقى الملصقات على هذا الهاتف؛ ولا يحصل التطبيق على ملصق إلا عندما تنقر عليه.</string>
 </resources>

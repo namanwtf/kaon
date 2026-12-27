@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Hanya untuk kata tunggal, tidak pernah untuk dua kata berturut-turut, dan makin jarang setiap kali Anda melewatinya, seperti Kaon dulu. Nonaktif: frasa seperti selamat malam juga dihitung, dan topik seperti hujan atau kopi mempertahankan emojinya hingga lima kata lagi dalam kalimatnya.</string>
     <string name="emoji_suggestion_description">Sisipkan emoji: %1$s</string>
     <string name="ui_emoji_clear">Hapus emoji terbaru</string>
-    <string name="ui_emoji_clear_summary">Melupakan emoji yang baru-baru ini Anda pakai dan warna kulit yang Anda pilih. Semuanya hanya ada di ponsel ini.</string>
+    <string name="ui_emoji_clear_summary">Melupakan emoji dan stiker yang baru-baru ini Anda pakai dan warna kulit yang Anda pilih. Semuanya hanya ada di ponsel ini.</string>
     <string name="ui_emoji_clear_confirm_title">Hapus emoji terbaru?</string>
-    <string name="ui_emoji_clear_confirm_body">Ini langsung melupakan emoji yang baru-baru ini Anda pakai dan warna kulit yang Anda pilih. Tidak bisa diurungkan.</string>
+    <string name="ui_emoji_clear_confirm_body">Ini langsung melupakan emoji dan stiker yang baru-baru ini Anda pakai dan warna kulit yang Anda pilih. Tidak bisa diurungkan.</string>
     <string name="ui_emoji_clear_confirm_yes">Hapus</string>
     <string name="ui_emoji_cleared">Selesai. Emoji terbaru dan warna kulit sudah dilupakan.</string>
 </resources>

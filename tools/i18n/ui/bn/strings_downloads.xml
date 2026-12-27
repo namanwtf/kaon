@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">অনুবাদ ইঞ্জিন (%1$s)</string>
     <string name="ui_downloads_speech">ভয়েস টাইপিংয়ের স্পিচ মডেল</string>
     <string name="ui_downloads_writing">লেখার সহায়তা (মডেল ও ইঞ্জিন)</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (SmolLM2 135M বা IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_prediction">%1$s-এর জন্য আরও ভালো সাজেশন (পরের শব্দের মডেল)</string>
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (খোলা শব্দ তালিকা ও Unicode CLDR থেকে Kaon তৈরি করেছে)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (Mozilla-র অনুবাদ মডেল)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (Mozilla-র Bergamot সোর্স থেকে Kaon তৈরি করেছে)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (Kaon-এর অভিধান ও Mozilla Common Voice-এর বাক্য থেকে Kaon তৈরি করেছে; পর্তুগিজের জন্য Universal Dependencies ট্রিব্যাঙ্কও)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (Kaon-এর অভিধান, Mozilla Common Voice ও Tatoeba-র বাক্য থেকে Kaon তৈরি করেছে, কিছু ভাষার জন্য Universal Dependencies ট্রিব্যাঙ্ক, হিংলিশের জন্য Hinglish-TOP থেকে)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (whisper.cpp মডেল)</string>
     <string name="ui_downloads_delete_title">%1$s মুছবেন?</string>
     <string name="ui_downloads_delete_body">%1$s খালি হয়। যেকোনো সময় আবার ডাউনলোড করা যায়।</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">%1$s ডাউনলোড (এই ফোনে %2$s), github.com/namanwtf/kaon থেকে (Kaon প্রেডিকশন প্যাক)। ফাইলটি অ্যাপের SHA-256-এর সঙ্গে মিলিয়ে দেখা হয় এবং Kaon-এর প্রাইভেট স্টোরেজে রাখা হয়। আপনি যা টাইপ করেন তার কিছুই পাঠানো হয় না: শুধু ফাইলের অনুরোধ।</string>
     <string name="ui_predict_delete_title">%1$s-এর জন্য আরও ভালো সাজেশন মুছবেন?</string>
     <string name="ui_predict_delete_body">%1$s খালি হয়। এরপর Kaon ডাউনলোড ছাড়া যেমন সাজেশন দিত তেমনই দেয়।</string>
+    <string name="ui_pack_part_emojiwords">ইমোজি সাজেশন</string>
+    <string name="ui_downloads_emoji">%1$s-এর ইমোজি (শব্দ ও বাক্যাংশ)</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (Kaon-এর জন্য লেখা শব্দতালিকা; CLDR-এর ইমোজির নাম)</string>
+    <string name="ui_emojipack_section">আপনার ভাষায় ইমোজি</string>
+    <string name="ui_emojipack_intro">প্রতিটি ভাষার জন্য একটি ছোট ঐচ্ছিক ডাউনলোড: সেই ভাষায় টাইপ করার সময় শব্দ, ছোট বাক্যাংশ ও বিষয় যে ইমোজি সাজেস্ট করে, যেমন শুভ জন্মদিন বা गुड नाइट, Kaon-এর জন্য লেখা। শুধু ডাউনলোডে ট্যাপ করলে ডাউনলোড হয়; এটি ছাড়া ইমোজি আগের মতোই সাজেস্ট হয়। ওপরের ইমোজি সাজেশন সবগুলো বন্ধ করে।</string>
+    <string name="ui_emojipack_none">প্রতিটি ভাষার জন্য একটি ছোট ঐচ্ছিক ডাউনলোড, যা সেই ভাষার শব্দ ও বাক্যাংশের জন্য ইমোজি সাজেস্ট করে। আপনি যে ভাষাগুলোতে টাইপ করেন সেগুলোর জন্য এখনও কিছু নেই।</string>
+    <string name="ui_emojipack_offer">%1$s: %2$s ডাউনলোড (এই ফোনে %3$s)</string>
+    <string name="ui_emojipack_ready">%1$s: এই ফোনে আছে (%2$s)। এই ভাষায় ইমোজি সাজেশনের জন্য ব্যবহৃত হয়।</string>
+    <string name="ui_emojipack_failed">%1$s: ডাউনলোড থেমে গেছে, কিছুই রাখা হয়নি। %2$s</string>
+    <string name="ui_emojipack_get_title">%1$s-এর ইমোজি ডাউনলোড করবেন?</string>
+    <string name="ui_emojipack_get_body">%1$s ডাউনলোড (এই ফোনে %2$s), github.com/namanwtf/kaon থেকে (Kaon-এর ইমোজি প্যাক)। ফাইলগুলো অ্যাপে থাকা SHA-256-এর সঙ্গে মিলিয়ে দেখা হয় এবং Kaon-এর ব্যক্তিগত স্টোরেজে রাখা হয়। আপনি যা টাইপ করেন তার কিছুই পাঠানো হয় না: শুধু ফাইলগুলো চাওয়া হয়।</string>
+    <string name="ui_emojipack_delete_title">%1$s-এর ইমোজি মুছবেন?</string>
+    <string name="ui_emojipack_delete_body">%1$s খালি করে। এরপর Kaon এই ডাউনলোড ছাড়া যেভাবে করে সেভাবেই ইমোজি সাজেস্ট করে।</string>
 </resources>

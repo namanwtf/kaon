@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Như Kaon ban đầu: chỉ gợi ý cho từng từ đơn, không bao giờ cho hai từ đi cùng nhau, và mỗi lần bạn bỏ qua một biểu tượng thì gợi ý ít dần. Tắt: nó cũng bắt các cụm như chúc ngủ ngon, và một chủ đề như mưa hay cà phê giữ biểu tượng của nó cho đến năm từ sau trong câu.</string>
     <string name="emoji_suggestion_description">Chèn biểu tượng cảm xúc: %1$s</string>
     <string name="ui_emoji_clear">Xoá biểu tượng cảm xúc gần đây</string>
-    <string name="ui_emoji_clear_summary">Quên các biểu tượng cảm xúc bạn dùng gần đây và màu da bạn chọn. Chúng chỉ có trên điện thoại này.</string>
+    <string name="ui_emoji_clear_summary">Quên các biểu tượng cảm xúc và nhãn dán bạn dùng gần đây và màu da bạn chọn. Chúng chỉ có trên điện thoại này.</string>
     <string name="ui_emoji_clear_confirm_title">Xoá biểu tượng cảm xúc gần đây?</string>
-    <string name="ui_emoji_clear_confirm_body">Các biểu tượng cảm xúc dùng gần đây và màu da bạn chọn bị quên cùng lúc. Không thể hoàn tác.</string>
+    <string name="ui_emoji_clear_confirm_body">Các biểu tượng cảm xúc và nhãn dán dùng gần đây và màu da bạn chọn bị quên cùng lúc. Không thể hoàn tác.</string>
     <string name="ui_emoji_clear_confirm_yes">Xoá</string>
     <string name="ui_emoji_cleared">Xong. Đã quên biểu tượng cảm xúc gần đây và màu da.</string>
 </resources>

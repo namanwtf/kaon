@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">像最初的 Kaon 一样：只针对单个词建议，从不针对两个词的组合，并且每次略过后建议得更少。关闭：也包括 晚安 这类短语，雨或咖啡这样的话题会在该句接下来的五个词内保持表情。</string>
     <string name="emoji_suggestion_description">插入表情：%1$s</string>
     <string name="ui_emoji_clear">清除最近表情</string>
-    <string name="ui_emoji_clear_summary">忘记您最近使用的表情和选择的肤色。这些只保存在此手机上。</string>
+    <string name="ui_emoji_clear_summary">忘记您最近使用的表情和贴纸以及选择的肤色。这些只保存在此手机上。</string>
     <string name="ui_emoji_clear_confirm_title">清除最近表情？</string>
-    <string name="ui_emoji_clear_confirm_body">一次性忘记您最近使用的表情和选择的肤色。此操作无法撤销。</string>
+    <string name="ui_emoji_clear_confirm_body">一次性忘记您最近使用的表情和贴纸以及选择的肤色。此操作无法撤销。</string>
     <string name="ui_emoji_clear_confirm_yes">清除</string>
     <string name="ui_emoji_cleared">完成。已忘记最近表情和肤色。</string>
 </resources>

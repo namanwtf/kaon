@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">Не трогать сокращения из чатов</string>
     <string name="ui_chat_shorthand_summary">Слова вроде gng, rn и idk остаются как напечатаны, а полная форма предлагается на панели. Выкл.: как раньше.</string>
     <string name="ui_learn_touch_reset">Сбросить данные о том, как вы печатаете</string>
-    <string name="ui_learn_touch_reset_hint">Забывает, куда попадают ваши нажатия на клавишах, для всех размеров экрана. Хранится только место нажатий, никогда не то, что вы печатаете.</string>
+    <string name="ui_learn_touch_reset_hint">Забывает, куда попадают ваши нажатия на клавишах и где проходят ваши свайпы, для всех размеров экрана. Хранится только то, куда они попадают, никогда не то, что вы печатаете.</string>
     <string name="ui_learn_touch_reset_empty">Пока ничего не выучено. Хранится только место нажатий, никогда не то, что вы печатаете.</string>
     <string name="ui_learn_touch_reset_summary">Выучено нажатий: %1$d, размеров экрана: %2$d. Хранится только место нажатий, никогда не то, что вы печатаете.</string>
     <string name="ui_learn_touch_reset_confirm_title">Сбросить данные о том, как вы печатаете?</string>
-    <string name="ui_learn_touch_reset_confirm_body">Kaon забудет, куда попадают ваши пальцы на клавишах, для всех размеров экрана, и вернёт стандартные границы клавиш. Это нельзя отменить.</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon забудет, куда попадают ваши пальцы на клавишах при нажатии и при свайпе, для всех размеров экрана, и вернёт стандартные границы клавиш. Это нельзя отменить.</string>
     <string name="ui_learn_touch_reset_confirm_yes">Сбросить</string>
     <string name="ui_learn_touch_reset_done">Готово. У клавиш снова стандартные границы.</string>
 </resources>

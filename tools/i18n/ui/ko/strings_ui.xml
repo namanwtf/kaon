@@ -320,4 +320,13 @@
     <string name="ui_ob_back">뒤로</string>
     <string name="ui_ob_skip">설정 건너뛰기</string>
     <string name="ui_ob_finish">완료</string>
+    <string name="ui_swipe_word_choice">더 정확한 단어 선택</string>
+    <string name="ui_swipe_word_choice_summary">스와이프에 가장 맞는 단어를, 획이 시작하고 끝나는 위치, 길이, 각 단어가 얼마나 흔한지에 따라 한 번 더 비교하므로 four가 for로, county가 country로 읽히는 일이 줄어듭니다. 사용 안함: 스와이프를 이전처럼 인식합니다.</string>
+    <string name="ui_swipe_learn_offset">스와이프 위치 학습</string>
+    <string name="ui_swipe_learn_offset_summary">스와이프가 키에서 조금씩 벗어난다면(예: 항상 약간 아래쪽), Kaon이 남긴 단어에서 이를 배워 의도한 대로 획을 읽습니다. 입력 습관과 함께 이 휴대전화에 암호화해 보관하며, 비공개 입력란에서는 절대 학습하지 않습니다. 사용 안함: 아무것도 학습하지 않으며 스와이프를 이전처럼 인식합니다.</string>
+    <string name="ui_cjk_heading">일본어 및 중국어</string>
+    <string name="ui_cjk_learn">변환한 단어 학습</string>
+    <string name="ui_cjk_learn_summary">입력한 내용에 대해 바에서 고른 단어(예: かんじ에 대한 漢字(한자))가 다음에 맨 앞에 나옵니다. 학습한 단어와 함께 암호화해 휴대전화에 보관하며, 시크릿이나 비공개 입력란에서는 절대 학습하지 않습니다. 사용 안함: 바가 이전처럼 사전 순서를 유지합니다.</string>
+    <string name="ui_zh_shortcuts">병음 이니셜과 음절 구분</string>
+    <string name="ui_zh_shortcuts_summary">단어의 각 음절 첫 글자만 입력하고(예: 中国은 zg), 두 음절 사이에 아포스트로피를 넣습니다(예: 西安은 xi\'an). 사용 안함: 글자는 그냥 글자이고 아포스트로피도 그대로 입력되며, 이전과 같습니다.</string>
 </resources>

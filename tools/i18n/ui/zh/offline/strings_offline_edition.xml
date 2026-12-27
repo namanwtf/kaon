@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon，版本 %1$s（由 Kaon 根据开放词表和 Unicode CLDR 构建）</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon，版本 %1$s（Mozilla 的翻译模型）</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon，版本 %1$s（由 Kaon 根据 Mozilla 的 Bergamot 源代码构建）</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon，版本 %1$s（由 Kaon 根据其词典和 Mozilla Common Voice 句子构建；葡萄牙语还使用了 Universal Dependencies 树库）</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon，版本 %1$s（由 Kaon 根据其词典以及 Mozilla Common Voice 和 Tatoeba 的句子构建，部分语言使用了 Universal Dependencies 树库，印式英语使用了 Hinglish-TOP）</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon，版本 %1$s（whisper.cpp 模型）</string>
     <string name="ui_downloads_delete_body">释放 %1$s。可随时重新导入。</string>
     <string name="ui_predict_intro">每种语言一个可选文件：由 Kaon 根据开放许可的句子构建的更大的下一个词模型，能更好地建议下一个词并补全词语。只在您点按“导入”时导入；没有它，Kaon 的建议与以前完全相同。</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">写作助手已不在手机上。请在“设置 &gt; 写作助手”中重新导入。</string>
     <string name="ui_nav_writing_summary">导入之前保持关闭</string>
     <string name="ui_writing_intro">在此手机上校对您写的内容，或把它改写得更清楚、更友好、更正式或更简短。在下方导入后，工具栏会加入“写作助手”按钮。任何更改发生之前您都会先看到建议。您的文字从不发送到任何地方，不会被保存，也不会被学习。</string>
-    <string name="ui_writing_button_summary">导入后，在文本框中于工具栏（输入 &gt; 显示工具栏按钮）显示“写作助手”。在密码、电子邮件、网址或无痕输入框，以及不要建议的输入框中从不显示。关闭：之前的工具栏。</string>
+    <string name="ui_writing_button_summary">导入后，在文本框中于工具栏（输入 &gt; 显示工具栏按钮）显示“写作助手”。在密码、电子邮件、网址或无痕输入框，以及不要建议的输入框中从不显示。关闭：工具栏上没有“写作助手”按钮。</string>
     <string name="ui_writing_download_summary">导入或删除写作助手的模型和引擎。只从您选择的文件导入，每个文件都会与应用内的 SHA-256 核对。</string>
     <string name="ui_writing_missing">写作助手：导入 %1$s，在手机上占 %2$s</string>
     <string name="ui_writing_download">导入</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">共需导入 %1$s，在此手机上占 %2$s，保存在 Kaon 的私有存储中。每个文件都会与应用内的 SHA-256 核对。</string>
     <string name="ui_writing_confirm_yes">导入文件</string>
     <string name="ui_writing_delete_body">释放 %1$s。在您重新导入之前，“写作助手”按钮会消失。</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon，版本 %1$s（IBM Granite 4.0 350M；llama.cpp）</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon，版本 %1$s（SmolLM2 135M 或 IBM Granite 4.0 350M；llama.cpp）</string>
     <string name="ui_bg_c_writing_what">Kaon 自己的服务，运行在单独的进程中，其他应用无法启动（未导出）。只有键盘会启动它，并且只在您点按写作助手面板中的某个按钮时；而该面板只在您于“设置 &gt; 写作助手”中导入写作助手后出现。它用此手机上导入的模型改写收到的文字并返回建议，不保存、不学习、不记录、不发送任何内容。最后一个建议一分钟后或键盘关闭时，键盘会释放它，它随即释放内存并结束。</string>
     <string name="ui_swipe_model_context_summary">当此手机上导入了该语言的“更好的建议”文件时（设置 &gt; 输入），滑动的词也会根据前两个词来选择，因此 his head 不再被读成 his had。没有该文件则不会有任何变化。关闭：滑动的词的选择方式与以前相同。</string>
     <string name="ui_bg_headline">这是离线版：Kaon 没有联网权限，从不连接任何东西。没有后台任务：它只在您打字和使用设置时运行。</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">%1$s版 Kaon 尚不可用。未导入任何内容。</string>
     <string name="ui_applang_suggest_summary">当手机设置为 Kaon 有翻译的语言时，主页会提供该翻译。不点按就不会导入任何内容。</string>
     <string name="ui_downloads_from_ui">github.com/namanwtf/kaon，版本 %1$s（为 Kaon 编写的翻译，GPL-3.0）</string>
+    <string name="ui_emojipack_intro">每种语言一个可选的小文件：您用该语言输入时，词语、短语和话题所建议的表情，例如 生日快乐 或 गुड नाइट，专为 Kaon 编写。只在您点按“导入”时导入；没有它，表情建议与以前一样。上方的“表情建议”可将它们全部关闭。</string>
+    <string name="ui_emojipack_none">每种语言一个可选的小文件，为该语言的词语和短语建议表情。您所用的语言暂时还没有。</string>
+    <string name="ui_emojipack_offer">%1$s：导入 %2$s（在此手机上占 %3$s）</string>
+    <string name="ui_emojipack_failed">%1$s：导入已停止，未保留任何内容。%2$s</string>
+    <string name="ui_emojipack_get_title">要导入%1$s表情吗？</string>
+    <string name="ui_emojipack_get_body">导入 %1$s（在此手机上占 %2$s）。文件会与应用中的 SHA-256 核对，并复制到 Kaon 的私有存储中。</string>
+    <string name="ui_emojipack_delete_body">释放 %1$s。之后 Kaon 会像没有这些文件时一样建议表情。</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon，版本 %1$s（为 Kaon 编写的词表；CLDR 表情名称）</string>
+    <string name="ui_writing_models">“导入”获取小模型：文件较小，用于校对英语。“大模型”获取一个改写效果更好、懂更多语言的模型，共 %1$s。手机上只保留一个；以后可以切换。</string>
+    <string name="ui_stickers_download_summary">导入或删除可选的贴纸包。只从您选择的文件导入，并与应用中的 SHA-256 核对。</string>
+    <string name="ui_stickers_missing">贴纸包：%1$d 张贴纸，导入 %2$s</string>
+    <string name="ui_stickers_failed">贴纸包：导入已停止。%1$s</string>
+    <string name="ui_stickers_confirm_title">要导入贴纸包吗？</string>
+    <string name="ui_stickers_confirm_body">来自 Microsoft Fluent Emoji 3D 版（MIT 许可）的 %1$d 张贴纸，%2$s，保存在 Kaon 的私有存储中，并与应用中的 SHA-256 核对。</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon，版本 %1$s（Microsoft Fluent Emoji，MIT）</string>
+    <string name="ui_stickers_intro">从表情面板向接受图片的应用（例如大多数聊天应用）发送贴纸：导入贴纸包、添加您自己的图片，或两者都用。贴纸保存在此手机上；只有在您点按时，应用才会收到一张贴纸。</string>
 </resources>

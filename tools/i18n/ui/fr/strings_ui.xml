@@ -322,4 +322,13 @@
     <string name="ui_ob_back">Retour</string>
     <string name="ui_ob_skip">Passer la configuration</string>
     <string name="ui_ob_finish">Terminer</string>
+    <string name="ui_swipe_word_choice">Choix du mot plus net</string>
+    <string name="ui_swipe_word_choice_summary">Les meilleurs mots pour un geste sont pesés une fois de plus, selon l\'endroit où le tracé commence et finit, sa longueur et la fréquence de chaque mot, donc four est moins souvent lu comme for, et county comme country. Désactivé, les gestes sont comparés comme avant.</string>
+    <string name="ui_swipe_learn_offset">Apprendre où vous glissez</string>
+    <string name="ui_swipe_learn_offset_summary">Si vos gestes tombent un peu à côté des touches, par exemple toujours un peu trop bas, Kaon l\'apprend des mots que vous gardez et lit vos tracés comme vous les voulez. Gardé chiffré sur ce téléphone avec votre façon de taper, jamais appris dans les champs privés. Désactivé, rien n\'est appris et les gestes sont comparés comme avant.</string>
+    <string name="ui_cjk_heading">Japonais et chinois</string>
+    <string name="ui_cjk_learn">Apprendre les mots que vous convertissez</string>
+    <string name="ui_cjk_learn_summary">Le mot que vous choisissez dans la barre pour ce que vous avez tapé, comme 漢字 (kanji) pour かんじ, vient en premier la fois suivante. Gardé sur votre téléphone, chiffré avec vos mots appris, jamais dans les champs privés. Désactivé, la barre garde l\'ordre du dictionnaire, comme avant.</string>
+    <string name="ui_zh_shortcuts">Initiales pinyin et séparation des syllabes</string>
+    <string name="ui_zh_shortcuts_summary">Tapez seulement les premières lettres des syllabes d\'un mot, comme zg pour 中国, et une apostrophe entre deux syllabes, comme xi\'an pour 西安. Désactivé, les lettres ne sont que des lettres et l\'apostrophe est tapée telle quelle, comme avant.</string>
 </resources>

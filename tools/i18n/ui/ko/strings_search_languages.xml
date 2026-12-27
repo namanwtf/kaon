@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ko translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
 <resources>
-    <string name="ui_kw_languages">언어, 자판, 키보드 언어, 지구본, qwerty, 두벌식, 언어 추가, 언어 전환, 다국어, 이중 언어, 한국어, 한글, 영어, english, 일본어, 로마자, 가나, 한자, 日本語, 중국어, 병음, 간체, 中文, 힌디어, 인도 언어, 벵골어, 우르두어, 베트남어, 아르메니아어, 조지아어, azerty, qwertz, inscript, korean, hangul, dubeolsik</string>
+    <string name="ui_kw_languages">언어, 자판, 키보드 언어, 지구본, qwerty, 두벌식, 언어 추가, 언어 전환, 다국어, 이중 언어, 한국어, 한글, 영어, english, 일본어, 로마자, 가나, 한자, 日本語, 중국어, 병음, 간체, 中文, 힌디어, 인도 언어, 벵골어, 우르두어, 베트남어, 아르메니아어, 조지아어, azerty, qwertz, inscript, korean, hangul, dubeolsik, 12키, 플릭, 가나 키, 번체 중국어, 번체, 繁體, 대만, 홍콩, 12 key, flick, kana keys, traditional, taiwan, hong kong</string>
     <string name="ui_kw_one_language_globe">지구본 키, 언어 키, 스페이스바 이름, 언어 이름, 자판 하나, 언어 하나, 단일 언어</string>
     <string name="ui_kw_mix_languages">다국어 입력, 언어 섞기, 언어 혼용, 두 언어, 이중 언어, 힝글리시, 전환 없이, 여러 언어, 동시에 여러 언어, 모든 언어로 추천, 내 모든 언어, 모든 언어, 두 언어로 자동 수정, hinglish</string>
     <string name="ui_kw_translit_space">힌디어, 데바나가리, 음역, 영문자로 힌디어, 로마자 힌디어, 라틴 문자를 데바나가리로, 소리 나는 대로 힌디어, 스페이스로 변환, 힌디어로 변환, 벵골어, 인도 언어, 고유 문자, hindi, devanagari, transliteration</string>
@@ -9,4 +9,6 @@
     <string name="ui_kw_translit_swipe">힌디어, 데바나가리, 음역, 힌디어 스와이프, 영문자로 스와이프, 라틴 문자를 데바나가리로, 스와이프 변환, 벵골어, 인도 언어, hindi, devanagari</string>
     <string name="ui_kw_kaon_language">앱 언어, 표시 언어, 인터페이스 언어, 메뉴 언어, 번역, 한국어로, 내 언어, 로캘, 한국어, english, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 中文</string>
     <string name="ui_kw_kaon_language_suggest">제안, 추천, 번역, 휴대전화 언어, 홈의 카드, 나중에</string>
+    <string name="ui_kw_cjk_learn">일본어, 중국어, 日本語, 中文, 한자, 변환, 변환 학습, 선택 기억, kana kanji, pinyin, 후보, 순서, japanese, chinese, kanji, learn conversions</string>
+    <string name="ui_kw_zh_shortcuts">중국어, 中文, 병음, pinyin, 이니셜, 약어, 첫 글자, jianpin, 简拼, 아포스트로피, 음절 구분, xi\'an, chinese, initials, abbreviations</string>
 </resources>

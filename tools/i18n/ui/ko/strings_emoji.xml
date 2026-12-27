@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">처음 Kaon처럼, 단어 하나에만 추천하고 두 단어 연속에는 절대 추천하지 않으며 지나칠 때마다 덜 자주 추천합니다. 사용 안함: 잘 자 같은 구절도 포함되고, 비나 커피 같은 주제는 그 문장의 다음 다섯 단어까지 이모티콘을 유지합니다.</string>
     <string name="emoji_suggestion_description">이모티콘 넣기: %1$s</string>
     <string name="ui_emoji_clear">최근 이모티콘 지우기</string>
-    <string name="ui_emoji_clear_summary">최근에 사용한 이모티콘과 고른 피부톤을 잊습니다. 이 정보는 이 휴대전화에만 있습니다.</string>
+    <string name="ui_emoji_clear_summary">최근에 사용한 이모티콘과 스티커, 고른 피부톤을 잊습니다. 이 정보는 이 휴대전화에만 있습니다.</string>
     <string name="ui_emoji_clear_confirm_title">최근 이모티콘을 지울까요?</string>
-    <string name="ui_emoji_clear_confirm_body">최근에 사용한 이모티콘과 고른 피부톤을 한 번에 잊습니다. 되돌릴 수 없습니다.</string>
+    <string name="ui_emoji_clear_confirm_body">최근에 사용한 이모티콘과 스티커, 고른 피부톤을 한 번에 잊습니다. 되돌릴 수 없습니다.</string>
     <string name="ui_emoji_clear_confirm_yes">지우기</string>
     <string name="ui_emoji_cleared">완료. 최근 이모티콘과 피부톤을 잊었습니다.</string>
 </resources>

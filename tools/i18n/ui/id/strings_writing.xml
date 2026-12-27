@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">Bantuan menulis memerlukan Android 9 atau yang lebih baru di ponsel 64-bit (x86-64, atau ARM sejak sekitar 2018, dengan instruksi dot product ARMv8.2). Tidak ada yang berubah di ponsel ini.</string>
     <string name="ui_writing_section_keyboard">Di keyboard</string>
     <string name="ui_writing_button">Tombol Bantuan menulis</string>
-    <string name="ui_writing_button_summary">Menampilkan Bantuan menulis di toolbar (Mengetik, Tampilkan tombol toolbar) di kolom teks setelah diunduh. Tidak pernah di kolom sandi, email, alamat web, atau mode samaran, atau kolom yang tidak meminta saran. Nonaktif: toolbar yang lama.</string>
+    <string name="ui_writing_button_summary">Menampilkan Bantuan menulis di toolbar (Mengetik, Tampilkan tombol toolbar) di kolom teks setelah diunduh. Tidak pernah di kolom sandi, email, alamat web, atau mode samaran, atau kolom yang tidak meminta saran. Nonaktif: tidak ada tombol Bantuan menulis di toolbar.</string>
     <string name="ui_writing_section_download">Model</string>
     <string name="ui_writing_download_summary">Unduh atau hapus model dan mesin bantuan menulis. Hanya diunduh saat Anda mengetuk, setiap file dicocokkan dengan SHA-256 di aplikasi.</string>
     <string name="ui_writing_missing">Bantuan menulis: %1$s untuk diunduh, %2$s di ponsel</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">Mengosongkan %1$s. Tombol Bantuan menulis hilang sampai Anda mengunduhnya lagi.</string>
     <string name="ui_writing_delete_yes">Hapus</string>
     <string name="ui_writing_notice_title">Lisensi mesin bantuan menulis</string>
-    <string name="ui_writing_note">Model hanya berjalan selama Anda memakai panel: dimuat saat Anda mengetuk salah satu tombolnya dan dilepas semenit setelah saran terakhir, atau saat keyboard ditutup. Model ini paling baik dalam bahasa Inggris; ia juga mengenal bahasa Jerman, Spanyol, Prancis, Jepang, Portugis, Arab, Ceko, Italia, Korea, Belanda, dan Mandarin. Saran bisa salah: baca dulu sebelum mengganti.</string>
+    <string name="ui_writing_note">Model hanya berjalan selama Anda memakai panel: dimuat saat Anda mengetuk salah satu tombolnya dan dilepas saat panel atau keyboard ditutup, atau semenit setelah saran terakhir. Model kecil hanya mengenal bahasa Inggris. Model yang lebih besar paling baik dalam bahasa Inggris dan juga mengenal bahasa Jerman, Spanyol, Prancis, Jepang, Portugis, Arab, Ceko, Italia, Korea, Belanda, dan Mandarin. Saran bisa salah: baca dulu sebelum mengganti.</string>
+    <string name="writing_panel_hint_small">Periksa teks di kolom ini, atau bagian yang dipilih. Anda melihat sarannya dulu; tidak ada yang berubah sampai Anda mengetuk Ganti. Lebih jelas, Lebih ramah, Formal, dan Lebih singkat hadir dengan model yang lebih besar: Setelan, Bantuan menulis.</string>
+    <string name="writing_panel_try_again">Coba lagi: versi lain</string>
+    <string name="writing_panel_check">Periksa sebelum mengganti: %1$s terlewat.</string>
+    <string name="ui_writing_show_changes">Tampilkan yang berubah</string>
+    <string name="ui_writing_show_changes_summary">Saran menandai kata-kata yang diubahnya, dan satu baris di bawahnya menyebut angka, tautan, alamat, emoji, atau nama dari teks Anda yang terlewat, agar Anda bisa memeriksa sebelum mengganti. Nonaktif: saran sebagai teks biasa.</string>
+    <string name="ui_writing_try_again">Tombol Coba lagi</string>
+    <string name="ui_writing_try_again_summary">↻ di samping Ganti menulis versi lain dari saran, untuk teks dan jenis yang sama. Nonaktif: hanya Ganti.</string>
+    <string name="ui_writing_check_suggestions">Periksa saran sebelum ditampilkan</string>
+    <string name="ui_writing_check_suggestions_summary">Saran yang menerjemahkan teks Anda, membicarakan dirinya sendiri, menyisakan bagian kosong untuk diisi, atau, untuk Lebih singkat, membuang angka, tautan, alamat, nama, atau emoji tidak ditampilkan. Nonaktif: setiap saran ditampilkan seperti yang ditulis model.</string>
+    <string name="ui_writing_selection_first">Pertama saat ada teks yang dipilih</string>
+    <string name="ui_writing_selection_first_summary">Selama ada teks yang dipilih, tombol Bantuan menulis pindah ke depan toolbar, sekali ketuk. Nonaktif: tombol tetap di ujung toolbar.</string>
+    <string name="ui_writing_stored_larger">Bantuan menulis, model yang lebih besar: di ponsel ini, %1$s</string>
+    <string name="ui_writing_larger">Model lebih besar</string>
+    <string name="ui_writing_smaller">Model kecil</string>
+    <string name="ui_writing_models">Unduh mengambil model kecil: unduhan cepat, untuk memeriksa teks bahasa Inggris. Model lebih besar mengambil model yang menulis ulang lebih baik dan mengenal lebih banyak bahasa, total %1$s. Hanya satu yang disimpan di ponsel; Anda bisa beralih nanti.</string>
+    <string name="ui_writing_part_model_small">Model: SmolLM2 135M Instruct dari Hugging Face (Apache-2.0), %1$s, dari github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_switch">Setelah tiba, model ini menggantikan model yang ada di ponsel sekarang.</string>
 </resources>

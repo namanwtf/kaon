@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">Motor de traducción (%1$s)</string>
     <string name="ui_downloads_speech">Modelo de voz del dictado</string>
     <string name="ui_downloads_writing">Ayuda para escribir (modelo y motor)</string>
-    <string name="ui_downloads_from_writing">De github.com/namanwtf/kaon, versión %1$s (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">De github.com/namanwtf/kaon, versión %1$s (SmolLM2 135M o IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_prediction">Mejores sugerencias para %1$s (modelo de siguiente palabra)</string>
     <string name="ui_downloads_from_packs">De github.com/namanwtf/kaon, versión %1$s (creado por Kaon a partir de listas de palabras abiertas y Unicode CLDR)</string>
     <string name="ui_downloads_from_models">De github.com/namanwtf/kaon, versión %1$s (modelos de traducción de Mozilla)</string>
     <string name="ui_downloads_from_engine">De github.com/namanwtf/kaon, versión %1$s (creado por Kaon a partir del código de Bergamot de Mozilla)</string>
-    <string name="ui_downloads_from_prediction">De github.com/namanwtf/kaon, versión %1$s (creado por Kaon a partir de sus diccionarios y de frases de Mozilla Common Voice; el portugués también de los treebanks de Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">De github.com/namanwtf/kaon, versión %1$s (creado por Kaon a partir de sus diccionarios, de frases de Mozilla Common Voice y Tatoeba, para algunos idiomas de los treebanks de Universal Dependencies y para el hinglish de Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">De github.com/namanwtf/kaon, versión %1$s (modelos de whisper.cpp)</string>
     <string name="ui_downloads_delete_title">¿Eliminar %1$s?</string>
     <string name="ui_downloads_delete_body">Libera %1$s. Se puede volver a descargar en cualquier momento.</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">%1$s para descargar (%2$s en este teléfono), de github.com/namanwtf/kaon (paquetes de predicción de Kaon). El archivo se comprueba con el SHA-256 de la app y se guarda en el almacenamiento privado de Kaon. No se envía nada de lo que escribes: solo se pide el archivo.</string>
     <string name="ui_predict_delete_title">¿Eliminar las mejores sugerencias para %1$s?</string>
     <string name="ui_predict_delete_body">Libera %1$s. Kaon sugiere entonces como lo hace sin la descarga.</string>
+    <string name="ui_pack_part_emojiwords">sugerencias de emoji</string>
+    <string name="ui_downloads_emoji">Emoji para %1$s (palabras y frases)</string>
+    <string name="ui_downloads_from_emoji">De github.com/namanwtf/kaon, versión %1$s (listas de palabras escritas para Kaon; nombres de emoji de CLDR)</string>
+    <string name="ui_emojipack_section">Emoji en tus idiomas</string>
+    <string name="ui_emojipack_intro">Una pequeña descarga opcional por idioma: los emoji que sugieren las palabras, las frases cortas y los temas mientras escribes en ese idioma, como feliz cumpleaños o गुड नाइट, escritos para Kaon. Se descarga solo cuando tocas Descargar; sin ella, los emoji se sugieren como antes. Sugerir emoji, arriba, los desactiva todos.</string>
+    <string name="ui_emojipack_none">Una pequeña descarga opcional por idioma que sugiere emoji para sus palabras y frases. Aún no hay ninguna para los idiomas en los que escribes.</string>
+    <string name="ui_emojipack_offer">%1$s: %2$s de descarga (%3$s en este teléfono)</string>
+    <string name="ui_emojipack_ready">%1$s: en este teléfono (%2$s). Se usa para sugerir emoji en este idioma.</string>
+    <string name="ui_emojipack_failed">%1$s: la descarga se detuvo y no se guardó nada. %2$s</string>
+    <string name="ui_emojipack_get_title">¿Descargar emoji para %1$s?</string>
+    <string name="ui_emojipack_get_body">%1$s de descarga (%2$s en este teléfono), de github.com/namanwtf/kaon (los paquetes de emoji de Kaon). Los archivos se comprueban con el SHA-256 de la app y se guardan en el almacenamiento privado de Kaon. No se envía nada de lo que escribes: solo se piden los archivos.</string>
+    <string name="ui_emojipack_delete_title">¿Borrar los emoji para %1$s?</string>
+    <string name="ui_emojipack_delete_body">Libera %1$s. Kaon sugiere entonces emoji como lo hace sin la descarga.</string>
 </resources>

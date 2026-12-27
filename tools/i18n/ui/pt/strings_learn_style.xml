@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">Deixar as abreviações de chat como você digita</string>
     <string name="ui_chat_shorthand_summary">Palavras como gng, rn e idk ficam como você digita, e a forma completa é oferecida na barra. Desativado, como antes.</string>
     <string name="ui_learn_touch_reset">Redefinir como você digita</string>
-    <string name="ui_learn_touch_reset_hint">Esquece onde seus toques caem nas teclas, para todos os tamanhos de tela. Só onde os toques caem é guardado, nunca o que você digita.</string>
+    <string name="ui_learn_touch_reset_hint">Esquece onde seus toques caem nas teclas, e por onde seus deslizes passam, para todos os tamanhos de tela. Só onde eles caem é guardado, nunca o que você digita.</string>
     <string name="ui_learn_touch_reset_empty">Nada aprendido ainda. Só onde os toques caem é guardado, nunca o que você digita.</string>
     <string name="ui_learn_touch_reset_summary">Toques aprendidos: %1$d, tamanhos de tela: %2$d. Só onde os toques caem é guardado, nunca o que você digita.</string>
     <string name="ui_learn_touch_reset_confirm_title">Redefinir como você digita?</string>
-    <string name="ui_learn_touch_reset_confirm_body">O Kaon esquece onde seus dedos tocam nas teclas, para todos os tamanhos de tela, e volta às bordas padrão das teclas. Não pode ser desfeito.</string>
+    <string name="ui_learn_touch_reset_confirm_body">O Kaon esquece onde seus dedos tocam nas teclas, quando você toca e quando desliza, para todos os tamanhos de tela, e volta às bordas padrão das teclas. Não pode ser desfeito.</string>
     <string name="ui_learn_touch_reset_confirm_yes">Redefinir</string>
     <string name="ui_learn_touch_reset_done">Pronto. As teclas voltaram às bordas padrão.</string>
 </resources>

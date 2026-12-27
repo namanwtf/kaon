@@ -320,4 +320,13 @@
     <string name="ui_ob_back">Quay lại</string>
     <string name="ui_ob_skip">Bỏ qua thiết lập</string>
     <string name="ui_ob_finish">Xong</string>
+    <string name="ui_swipe_word_choice">Chọn từ chính xác hơn</string>
+    <string name="ui_swipe_word_choice_summary">Những từ tốt nhất cho một lần vuốt được cân nhắc thêm một lần, theo nơi nét vuốt bắt đầu và kết thúc, độ dài của nó và mức phổ biến của mỗi từ, nên four ít bị đọc thành for hơn, và county thành country. Tắt: lượt vuốt được so khớp như trước.</string>
+    <string name="ui_swipe_learn_offset">Học vị trí bạn vuốt</string>
+    <string name="ui_swipe_learn_offset_summary">Nếu lượt vuốt của bạn hơi lệch khỏi phím, chẳng hạn luôn hơi thấp, Kaon học điều đó từ những từ bạn giữ lại và đọc nét vuốt theo ý bạn. Được mã hoá trên điện thoại này cùng cách bạn gõ, không bao giờ học trong ô riêng tư. Tắt: không học gì và lượt vuốt được so khớp như trước.</string>
+    <string name="ui_cjk_heading">Tiếng Nhật và tiếng Trung</string>
+    <string name="ui_cjk_learn">Học các từ bạn chuyển đổi</string>
+    <string name="ui_cjk_learn_summary">Từ bạn chọn trên thanh cho những gì bạn gõ, như 漢字 (kanji) cho かんじ, sẽ đứng đầu lần sau. Được giữ trên điện thoại, mã hoá cùng các từ đã học, không bao giờ trong ô ẩn danh hay riêng tư. Tắt: thanh giữ thứ tự của từ điển, như trước.</string>
+    <string name="ui_zh_shortcuts">Chữ cái đầu pinyin và ngắt âm tiết</string>
+    <string name="ui_zh_shortcuts_summary">Chỉ gõ chữ cái đầu của các âm tiết trong một từ, như zg cho 中国, và dấu nháy giữa hai âm tiết, như xi\'an cho 西安. Tắt: chữ cái chỉ là chữ cái và dấu nháy được gõ nguyên như vậy, như trước.</string>
 </resources>

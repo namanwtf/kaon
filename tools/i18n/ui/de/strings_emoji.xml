@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Nur für einzelne Wörter, nie für zwei Wörter hintereinander, und seltener, je öfter du einen übergehst, wie Kaon es anfangs tat. Aus: Auch Wendungen wie gute Nacht zählen, und ein Thema wie Regen oder Kaffee behält sein Emoji bis zu fünf weitere Wörter seines Satzes lang.</string>
     <string name="emoji_suggestion_description">Emoji einfügen: %1$s</string>
     <string name="ui_emoji_clear">Zuletzt verwendete Emojis löschen</string>
-    <string name="ui_emoji_clear_summary">Vergisst die Emojis, die du zuletzt verwendet hast, und die Hautfarben, die du gewählt hast. Sie bleiben nur auf diesem Telefon.</string>
+    <string name="ui_emoji_clear_summary">Vergisst die Emojis und Sticker, die du zuletzt verwendet hast, und die Hautfarben, die du gewählt hast. Sie bleiben nur auf diesem Telefon.</string>
     <string name="ui_emoji_clear_confirm_title">Zuletzt verwendete Emojis löschen?</string>
-    <string name="ui_emoji_clear_confirm_body">Damit werden die zuletzt verwendeten Emojis und die gewählten Hautfarben sofort vergessen. Das lässt sich nicht rückgängig machen.</string>
+    <string name="ui_emoji_clear_confirm_body">Damit werden die zuletzt verwendeten Emojis und Sticker und die gewählten Hautfarben sofort vergessen. Das lässt sich nicht rückgängig machen.</string>
     <string name="ui_emoji_clear_confirm_yes">Löschen</string>
     <string name="ui_emoji_cleared">Erledigt. Zuletzt verwendete Emojis und Hautfarben sind vergessen.</string>
 </resources>

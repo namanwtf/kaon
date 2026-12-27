@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">помощь в написании, помощник по письму, вычитка, грамматика, правописание, переписать, тон, официально, дружелюбно, короче, понятнее, офлайн ии, языковая модель</string>
     <string name="ui_kw_writing_button">кнопка помощи в написании, панель инструментов, кнопка вычитки, кнопка переписать, показать помощь в написании, скрыть помощь в написании</string>
-    <string name="ui_kw_writing_download">скачать помощь в написании, модель, удалить помощь в написании, хранилище, мегабайты, офлайн, granite</string>
+    <string name="ui_kw_writing_download">скачать помощь в написании, модель, удалить помощь в написании, хранилище, мегабайты, офлайн, granite, smollm, маленькая модель, большая модель, меньшая загрузка, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">показать изменения, что изменилось, выделить изменения, различия, потерянные числа, проверить имена, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">ещё раз, другой вариант, повторить, переписать, другое предложение, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">проверять предложения, фильтр, скрыть плохие предложения, не тот язык, проверка качества, сохранить детали, check suggestions, filter, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">выделенный текст, выделение, помощь в написании первой, быстрый доступ, порядок панели, вычитать выделенное, selected text, selection, quick access, toolbar order</string>
 </resources>

@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">tombol koma, tekan lama, tahan koma, pintasan setelan, roda gigi</string>
     <string name="ui_kw_toolbar_classic">toolbar, toolbar lama, toolbar sebelumnya, hanya emoji dan setelan, klasik, sederhana</string>
     <string name="ui_kw_toolbar_items">toolbar, tombol, edit, tombol pengeditan, urungkan, ulangi, tempel, satu tangan, mode samaran, urutan, sesuaikan, tindakan cepat</string>
+    <string name="ui_emojipack_search_summary">Emoji untuk kata dan frasa dalam bahasa Spanyol, Jerman, Hindi, Korea, dan lainnya, sebagai unduhan opsional per bahasa</string>
+    <string name="ui_kw_emoji_languages">emoji bahasa indonesia, emoji bahasa lain, emoji frasa, paket emoji, unduh emoji, emoji multibahasa, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

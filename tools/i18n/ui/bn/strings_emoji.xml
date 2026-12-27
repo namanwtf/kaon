@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">প্রথম Kaon-এর মতো: শুধু একটি শব্দের জন্য সাজেশন দেয়, দুই শব্দ একসঙ্গে হলে কখনও নয়, আর আপনি একটি এড়িয়ে গেলে প্রতিবার কম কম দেয়। বন্ধ থাকলে: শুভ রাত্রির মতো বাক্যাংশও ধরে, আর বৃষ্টি বা কফির মতো বিষয় বাক্যের পরের পাঁচ শব্দ পর্যন্ত নিজের ইমোজি রাখে।</string>
     <string name="emoji_suggestion_description">ইমোজি বসান: %1$s</string>
     <string name="ui_emoji_clear">সাম্প্রতিক ইমোজি মুছুন</string>
-    <string name="ui_emoji_clear_summary">সম্প্রতি ব্যবহৃত ইমোজি ও বেছে নেওয়া স্কিন টোন ভুলে যান। এগুলো শুধু এই ফোনেই আছে।</string>
+    <string name="ui_emoji_clear_summary">সম্প্রতি ব্যবহৃত ইমোজি ও স্টিকার এবং বেছে নেওয়া স্কিন টোন ভুলে যান। এগুলো শুধু এই ফোনেই আছে।</string>
     <string name="ui_emoji_clear_confirm_title">সাম্প্রতিক ইমোজি মুছবেন?</string>
-    <string name="ui_emoji_clear_confirm_body">সম্প্রতি ব্যবহৃত ইমোজি ও বেছে নেওয়া স্কিন টোন একসঙ্গে ভুলে যায়। এটি আনডু করা যায় না।</string>
+    <string name="ui_emoji_clear_confirm_body">সম্প্রতি ব্যবহৃত ইমোজি ও স্টিকার এবং বেছে নেওয়া স্কিন টোন একসঙ্গে ভুলে যায়। এটি আনডু করা যায় না।</string>
     <string name="ui_emoji_clear_confirm_yes">মুছুন</string>
     <string name="ui_emoji_cleared">হয়ে গেছে। সাম্প্রতিক ইমোজি ও স্কিন টোন ভুলে যাওয়া হয়েছে।</string>
 </resources>

@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">쉼표 키, 길게 누르기, 쉼표 길게 누르기, 설정 바로가기, 톱니바퀴</string>
     <string name="ui_kw_toolbar_classic">툴바, 이전 툴바, 예전 툴바, 이모티콘과 설정만, 기본, 단순</string>
     <string name="ui_kw_toolbar_items">툴바, 버튼, 편집, 편집 키, 실행취소, 다시 실행, 붙여넣기, 한 손, 시크릿, 순서, 사용자 지정, 빠른 작업</string>
+    <string name="ui_emojipack_search_summary">스페인어, 독일어, 힌디어, 한국어 등의 단어와 문구를 위한 이모티콘, 언어별 선택 다운로드</string>
+    <string name="ui_kw_emoji_languages">한국어 이모티콘, 다른 언어 이모티콘, 문구 이모티콘, 이모티콘 팩, 이모티콘 다운로드, 다국어 이모티콘, 이모지, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

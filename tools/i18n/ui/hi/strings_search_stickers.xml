@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stickers">स्टिकर, स्टिकर पैक, तस्वीरें, फ़ोटो, gif, इमोजी पैनल, fluent emoji, तस्वीर भेजें, स्टिकर डाउनलोड, मेरे स्टिकर, stickers, sticker pack, pictures, images, my stickers, own stickers, photo picker</string>
+    <string name="ui_kw_stickers_switch">स्टिकर दिखाएँ, स्टिकर छिपाएँ, स्टिकर टैब, स्टिकर बंद करें, show stickers, hide stickers, stickers tab, turn off stickers</string>
+</resources>

@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">백스페이스 밀기, 삭제 키 밀기, 단어 선택, 단어 삭제, 왼쪽으로 밀기, 지우기, 단어 제거</string>
     <string name="ui_kw_delete_run">단어 삭제, 반복 스와이프, 스와이프 삭제, 더 빠르게, 여러 단어, 연속</string>
     <string name="ui_kw_trackpad_select">선택, 텍스트 선택, 강조, 두 번째 손가락, 두 손가락, shift, 트랙패드, 커서, 복사</string>
+    <string name="ui_kw_swipe_word_choice">단어 선택, 잘못 인식된 스와이프 단어, 스와이프 정확도, 더 나은 스와이프, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">스와이프 위치 학습, 스와이프 오프셋, 스와이프 보정, 엄지, 개인 스와이프, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

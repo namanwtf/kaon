@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">geser dari backspace, geser tombol hapus, pilih kata, hapus kata, geser ke kiri, hapus, buang kata</string>
     <string name="ui_kw_delete_run">hapus kata, geser berulang, hapus dengan geser, lebih cepat, beberapa kata, beruntun</string>
     <string name="ui_kw_trackpad_select">pilih, pilihan, sorot, jari kedua, dua jari, shift, trackpad, kursor, salin</string>
+    <string name="ui_kw_swipe_word_choice">pilihan kata, kata geser salah, akurasi geser, geser lebih baik, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">pelajari tempat Anda menggeser, pergeseran geser, kalibrasi geser, jempol, geser pribadi, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">Version %1$s von github.com/namanwtf/kaon (von Kaon aus freien Wortlisten und Unicode CLDR erstellt)</string>
     <string name="ui_downloads_from_models">Version %1$s von github.com/namanwtf/kaon (Übersetzungsmodelle von Mozilla)</string>
     <string name="ui_downloads_from_engine">Version %1$s von github.com/namanwtf/kaon (von Kaon aus Mozillas Bergamot-Quellen erstellt)</string>
-    <string name="ui_downloads_from_prediction">Version %1$s von github.com/namanwtf/kaon (von Kaon aus seinen Wörterbüchern und Sätzen aus Mozilla Common Voice erstellt; für Portugiesisch auch Universal-Dependencies-Treebanks)</string>
+    <string name="ui_downloads_from_prediction">Version %1$s von github.com/namanwtf/kaon (von Kaon aus seinen Wörterbüchern, Sätzen aus Mozilla Common Voice und Tatoeba erstellt, für einige Sprachen aus Universal-Dependencies-Treebanks, für Hinglish aus Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">Version %1$s von github.com/namanwtf/kaon (Modelle von whisper.cpp)</string>
     <string name="ui_downloads_delete_body">Gibt %1$s frei. Es kann jederzeit erneut importiert werden.</string>
     <string name="ui_predict_intro">Eine optionale Datei pro Sprache: ein größeres Nächstes-Wort-Modell, von Kaon aus frei lizenzierten Sätzen erstellt, das das nächste Wort besser vorschlägt und Wörter besser vervollständigt. Wird nur importiert, wenn du auf Importieren tippst; ohne sie schlägt Kaon genau wie bisher vor.</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">Die Schreibhilfe ist nicht mehr auf dem Telefon. Importiere sie unter Einstellungen, Schreibhilfe erneut.</string>
     <string name="ui_nav_writing_summary">Aus, bis du sie importierst</string>
     <string name="ui_writing_intro">Lies Korrektur, was du geschrieben hast, oder schreib es klarer, freundlicher, förmlicher oder kürzer um, auf diesem Telefon. Importiere sie unten, und eine Schreibhilfe-Schaltfläche kommt in die Symbolleiste. Du siehst jeden Vorschlag, bevor sich etwas ändert. Dein Text wird nie irgendwohin gesendet, behalten oder gelernt.</string>
-    <string name="ui_writing_button_summary">Zeigt Schreibhilfe in der Symbolleiste (Tippen, Schaltfläche für die Symbolleiste anzeigen) in Textfeldern, sobald sie importiert ist. Nie in Passwort-, E-Mail-, Webadress- oder Inkognito-Feldern oder in Feldern, die keine Vorschläge wollen. Aus: die frühere Symbolleiste.</string>
+    <string name="ui_writing_button_summary">Zeigt Schreibhilfe in der Symbolleiste (Tippen, Schaltfläche für die Symbolleiste anzeigen) in Textfeldern, sobald sie importiert ist. Nie in Passwort-, E-Mail-, Webadress- oder Inkognito-Feldern oder in Feldern, die keine Vorschläge wollen. Aus: keine Schaltfläche Schreibhilfe in der Symbolleiste.</string>
     <string name="ui_writing_download_summary">Modell und Engine der Schreibhilfe importieren oder löschen. Nur aus Dateien importiert, die du auswählst, jede Datei mit dem SHA-256 in der App geprüft.</string>
     <string name="ui_writing_missing">Schreibhilfe: %1$s zum Importieren, %2$s auf dem Telefon</string>
     <string name="ui_writing_download">Importieren</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">Insgesamt %1$s zum Importieren, %2$s auf diesem Telefon, in Kaons privatem Speicher. Jede Datei wird mit dem SHA-256 in der App geprüft.</string>
     <string name="ui_writing_confirm_yes">Dateien importieren</string>
     <string name="ui_writing_delete_body">Gibt %1$s frei. Die Schreibhilfe-Schaltfläche verschwindet, bis du sie erneut importierst.</string>
-    <string name="ui_downloads_from_writing">Version %1$s von github.com/namanwtf/kaon (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">Version %1$s von github.com/namanwtf/kaon (SmolLM2 135M oder IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_bg_c_writing_what">Ein eigener Dienst von Kaon, in einem eigenen Prozess, den keine andere App starten kann (nicht exportiert). Nur die Tastatur startet ihn, und nur wenn du auf eine der Schaltflächen ihres Schreibhilfe-Bereichs tippst, der erst erscheint, wenn du unter Einstellungen, Schreibhilfe die Schreibhilfe importiert hast. Er schreibt den Text, den er bekommt, auf diesem Telefon mit dem importierten Modell um und gibt einen Vorschlag zurück; er behält, lernt, protokolliert und sendet nichts davon. Eine Minute nach dem letzten Vorschlag, oder wenn die Tastatur sich schließt, lässt die Tastatur ihn los, und er gibt seinen Speicher frei und endet.</string>
     <string name="ui_swipe_model_context_summary">Ist die Datei Bessere Vorschläge der Sprache auf diesem Telefon importiert (Einstellungen, Tippen), wird ein gewischtes Wort auch nach den zwei Wörtern davor gewählt, sodass his head nicht mehr als his had gelesen wird. Ohne diese Datei ändert sich nichts. Aus: Gewischte Wörter werden wie bisher gewählt.</string>
     <string name="ui_bg_headline">Das ist die Offline-Ausgabe: Kaon hat keine Internetberechtigung und verbindet sich nie mit irgendetwas. Es hat keine Hintergrundaufgaben: Es läuft, wenn du tippst und wenn du seine Einstellungen benutzt.</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">Kaon auf %1$s ist noch nicht verfügbar. Nichts wurde importiert.</string>
     <string name="ui_applang_suggest_summary">Die Startseite bietet die Übersetzung an, wenn das Telefon auf eine Sprache eingestellt ist, für die Kaon eine hat. Ohne Antippen wird nichts importiert.</string>
     <string name="ui_downloads_from_ui">Version %1$s von github.com/namanwtf/kaon (für Kaon geschriebene Übersetzungen, GPL-3.0)</string>
+    <string name="ui_emojipack_intro">Eine kleine optionale Datei pro Sprache: die Emojis, die Wörter, kurze Wendungen und Themen vorschlagen, während du in dieser Sprache tippst, etwa alles Gute zum Geburtstag oder गुड नाइट, für Kaon geschrieben. Wird nur importiert, wenn du auf Importieren tippst; ohne sie werden Emojis wie bisher vorgeschlagen. Emojis vorschlagen oben schaltet sie alle aus.</string>
+    <string name="ui_emojipack_none">Eine kleine optionale Datei pro Sprache, die Emojis für ihre Wörter und Wendungen vorschlägt. Für die Sprachen, in denen du tippst, gibt es noch keine.</string>
+    <string name="ui_emojipack_offer">%1$s: %2$s zum Importieren (%3$s auf diesem Telefon)</string>
+    <string name="ui_emojipack_failed">%1$s: Der Import wurde abgebrochen, nichts wurde behalten. %2$s</string>
+    <string name="ui_emojipack_get_title">Emojis für %1$s importieren?</string>
+    <string name="ui_emojipack_get_body">%1$s zum Importieren (%2$s auf diesem Telefon). Die Dateien werden mit dem SHA-256 in der App geprüft und in Kaons privaten Speicher kopiert.</string>
+    <string name="ui_emojipack_delete_body">Gibt %1$s frei. Kaon schlägt Emojis dann so vor wie ohne die Dateien.</string>
+    <string name="ui_downloads_from_emoji">Version %1$s von github.com/namanwtf/kaon (Wortlisten, für Kaon geschrieben; CLDR-Emoji-Namen)</string>
+    <string name="ui_writing_models">Importieren holt das kleine Modell: eine kleinere Datei, zum Korrekturlesen auf Englisch. Größeres Modell holt ein Modell, das besser umschreibt und mehr Sprachen kann, insgesamt %1$s. Eines bleibt auf dem Telefon; du kannst später wechseln.</string>
+    <string name="ui_stickers_download_summary">Importiere das optionale Stickerpaket oder lösche es. Wird nur aus der Datei importiert, die du auswählst, und mit dem SHA-256 in der App geprüft.</string>
+    <string name="ui_stickers_missing">Stickerpaket: %1$d Sticker, %2$s zum Importieren</string>
+    <string name="ui_stickers_failed">Stickerpaket: Der Import wurde abgebrochen. %1$s</string>
+    <string name="ui_stickers_confirm_title">Stickerpaket importieren?</string>
+    <string name="ui_stickers_confirm_body">%1$d Sticker aus Microsofts Fluent Emoji in 3D (MIT-Lizenz), %2$s, in Kaons privatem Speicher abgelegt und mit dem SHA-256 in der App geprüft.</string>
+    <string name="ui_downloads_from_stickers">Version %1$s von github.com/namanwtf/kaon (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Sende Sticker aus dem Emoji-Bereich an Apps, die Bilder annehmen, etwa die meisten Messenger: Importiere das Stickerpaket, füge eigene Bilder hinzu, oder beides. Sticker bleiben auf diesem Telefon; eine App bekommt einen nur, wenn du darauf tippst.</string>
 </resources>

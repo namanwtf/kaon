@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">স্টিকার</string>
+    <string name="ui_stickers_switch">স্টিকার ট্যাব</string>
+    <string name="ui_stickers_switch_summary">এই ফোনে স্টিকার থাকলে ইমোজি প্যানেলের শেষে একটি স্টিকার ট্যাব, সাম্প্রতিক স্টিকার ও খোঁজার সুবিধাসহ। পাসওয়ার্ড বা ইনকগনিটো ফিল্ডে কখনও নয়। বন্ধ থাকলে: ইমোজি প্যানেল আগের মতো।</string>
+    <string name="ui_stickers_pack">স্টিকার প্যাক</string>
+    <string name="ui_stickers_download_summary">ঐচ্ছিক স্টিকার প্যাক ডাউনলোড করুন বা মুছুন। শুধু আপনার ট্যাপে ডাউনলোড হয়, অ্যাপে থাকা SHA-256-এর সঙ্গে মিলিয়ে দেখা হয়।</string>
+    <string name="ui_stickers_own">আপনার স্টিকার</string>
+    <string name="ui_stickers_own_summary">নিজের ছবিকে স্টিকার বানান। Android-এর ফটো পিকার Kaon-কে শুধু আপনি যা বেছে নেন তা-ই দেখায়: কোনো অনুমতি লাগে না।</string>
+    <string name="sticker_recent">সাম্প্রতিক স্টিকার</string>
+    <string name="sticker_search_hint">স্টিকার খুঁজুন</string>
+    <string name="sticker_description">স্টিকার: %1$s</string>
+    <string name="sticker_own_item">আপনার স্টিকার, %2$d-এর মধ্যে %1$d</string>
+    <string name="sticker_not_accepted">এই অ্যাপ স্টিকার নেয় না। কিছুই পাঠানো হয়নি।</string>
+    <string name="sticker_failed">স্টিকারটি পাঠানো যায়নি। কিছুই বসানো হয়নি।</string>
+    <string name="sticker_remove_recent">সাম্প্রতিক স্টিকার থেকে সরান</string>
+    <string name="sticker_removed_recent">সাম্প্রতিক স্টিকার থেকে সরানো হয়েছে</string>
+    <string name="ui_stickers_stored">স্টিকার প্যাক: এই ফোনে, %1$s</string>
+    <string name="ui_stickers_not_published">স্টিকার প্যাক এখনও পাওয়া যাচ্ছে না। কিছুই ডাউনলোড হয়নি, আর Kaon নিজে থেকে আবার চেষ্টা করবে না।</string>
+    <string name="ui_stickers_delete_title">স্টিকার প্যাক মুছবেন?</string>
+    <string name="ui_stickers_delete_body">%1$s খালি করে। আপনার নিজের স্টিকার থেকে যায়।</string>
+    <string name="ui_stickers_add">ছবি যোগ করুন</string>
+    <string name="ui_stickers_adding">আপনার ছবি থেকে স্টিকার বানানো হচ্ছে…</string>
+    <string name="ui_stickers_full">আপনার %1$dটি স্টিকার আছে, এর বেশি হতে পারে না: অন্যগুলো যোগ করতে কয়েকটি সরান।</string>
+    <string name="ui_stickers_remove_title">এই স্টিকারটি সরাবেন?</string>
+    <string name="ui_stickers_remove_body">এটি এই ফোন থেকে মুছে যায়। যে ছবি থেকে আপনি এটি বানিয়েছেন সেটি যেখানে আছে সেখানেই থাকে।</string>
+    <string name="ui_stickers_note">প্রতিটি ছবি Kaon-এর ব্যক্তিগত স্টোরেজে কপি হয়, সর্বোচ্চ 512 পিক্সেল চওড়া, এর লোকেশন বা অন্য তথ্য ছাড়া। যেখানে কোনো অ্যাপ ছবি নেয় না, সেখানে কিছুই বসানো হয় না; তখন শেয়ার Android-এর শেয়ার শিট খোলে। সাম্প্রতিক ইমোজি মুছুন সাম্প্রতিক স্টিকারও ভুলে যায়।</string>
+    <string name="ui_stickers_notice_title">স্টিকার প্যাকের লাইসেন্স</string>
+    <string name="ui_nav_stickers_summary">এই ফোনে স্টিকার থাকলে ইমোজি প্যানেলে একটি স্টিকার ট্যাব</string>
+    <string name="ui_stickers_missing">স্টিকার প্যাক: %1$dটি স্টিকার, %2$s ডাউনলোড</string>
+    <string name="ui_stickers_failed">স্টিকার প্যাক: ডাউনলোড থেমে গেছে। %1$s</string>
+    <string name="ui_stickers_confirm_title">স্টিকার প্যাক ডাউনলোড করবেন?</string>
+    <string name="ui_stickers_confirm_body">Microsoft-এর Fluent Emoji in 3D (MIT লাইসেন্স) থেকে %1$dটি স্টিকার, %2$s, github.com/namanwtf/kaon থেকে, Kaon-এর ব্যক্তিগত স্টোরেজে রাখা হয় এবং অ্যাপে থাকা SHA-256-এর সঙ্গে মিলিয়ে দেখা হয়। শুধু ফাইলের অনুরোধ পাঠানো হয়।</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">ইমোজি প্যানেল থেকে যেসব অ্যাপ ছবি নেয়, যেমন বেশিরভাগ মেসেঞ্জার, সেগুলোতে স্টিকার পাঠান: স্টিকার প্যাক ডাউনলোড করুন, নিজের ছবি যোগ করুন, বা দুটোই। স্টিকার এই ফোনেই থাকে; কোনো অ্যাপ স্টিকার পায় শুধু আপনি তাতে ট্যাপ করলে।</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">আপনার %1$dটি স্টিকার (সর্বোচ্চ %2$dটি)। সরাতে কোনো একটিতে ট্যাপ করুন।</item>
+        <item quantity="other">আপনার %1$dটি স্টিকার (সর্বোচ্চ %2$dটি)। সরাতে কোনো একটিতে ট্যাপ করুন।</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$dটি স্টিকার যোগ হয়েছে।</item>
+        <item quantity="other">%1$dটি স্টিকার যোগ হয়েছে।</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$dটি ছবি পড়া যায়নি।</item>
+        <item quantity="other">%1$dটি ছবি পড়া যায়নি।</item>
+    </plurals>
+</resources>

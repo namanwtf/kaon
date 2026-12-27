@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">Офлайн-движок перевода собран без изменений из Firefox Translations от Mozilla (MPL-2.0) и включённых в него библиотек. Каждая — с исходниками, авторскими правами и лицензией, полностью:</string>
     <string name="ui_translate_notice_show">Показать уведомления</string>
     <string name="ui_translate_models_note">Модели — это модели Firefox Translations от Mozilla, под лицензией Mozilla Public License 2.0.</string>
+    <string name="ui_translate_engine_name">Движок перевода</string>
+    <string name="ui_translate_engine_update">Быстрее переключать языки: обновление, %1$s</string>
+    <string name="ui_translate_engine_update_button">Обновить</string>
+    <string name="ui_translate_engine_update_title">Обновить движок перевода?</string>
+    <string name="ui_translate_engine_update_note">Перевод уже работает с движком на этом телефоне. Обновление держит открытыми две модели сразу, поэтому смена направления и перевод через английский больше не перезагружают модель. Ваши языки остаются как есть.</string>
+    <string name="ui_translate_engine_update_not_published">Обновление пока недоступно. Перевод продолжает работать как сейчас; Kaon не будет пробовать снова сам.</string>
 </resources>

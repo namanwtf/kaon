@@ -320,4 +320,13 @@
     <plurals name="ui_swipe_record_count_some">
         <item quantity="other">%1$d 回のスワイプを記録 (%2$s)</item>
     </plurals>
+    <string name="ui_swipe_word_choice">より正確な単語の選択</string>
+    <string name="ui_swipe_word_choice_summary">スワイプに最も合う単語を、軌跡の始まりと終わりの位置、長さ、各単語のよく使われる度合いでもう一度比べます。そのため four が for と、county が country と読まれることが減ります。オフにするとスワイプはこれまでどおり照合されます。</string>
+    <string name="ui_swipe_learn_offset">スワイプする位置を学習</string>
+    <string name="ui_swipe_learn_offset_summary">スワイプが少しキーからずれる場合 (たとえばいつも少し下など)、Kaon は残した単語からそれを学び、意図どおりに軌跡を読み取ります。入力のくせと一緒にこの端末で暗号化して保存し、プライベートな欄では学習しません。オフにすると何も学習せず、スワイプはこれまでどおり照合されます。</string>
+    <string name="ui_cjk_heading">日本語と中国語</string>
+    <string name="ui_cjk_learn">変換した単語を学習</string>
+    <string name="ui_cjk_learn_summary">入力した読みに対してバーで選んだ単語 (かんじ に対する 漢字 など) が、次回は先頭に出ます。学習した単語と一緒に暗号化して端末に保存し、シークレットやプライベートな欄では学習しません。オフにするとバーは辞書の順番のままです (これまでどおり)。</string>
+    <string name="ui_zh_shortcuts">ピンインの頭文字と音節の区切り</string>
+    <string name="ui_zh_shortcuts_summary">単語の各音節の最初の文字だけを入力したり (中国 なら zg)、2 つの音節の間にアポストロフィを入れたり (西安 なら xi\'an) できます。オフにすると文字はただの文字で、アポストロフィもそのまま入力されます (これまでどおり)。</string>
 </resources>

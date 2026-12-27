@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">চ্যাটের সংক্ষিপ্ত রূপ যেমন লেখা তেমন রাখুন</string>
     <string name="ui_chat_shorthand_summary">gng, rn ও idk-এর মতো শব্দ যেমন টাইপ করেছেন তেমন থাকে, পুরো রূপ বারে দেওয়া হয়। বন্ধ থাকলে: আগের মতো।</string>
     <string name="ui_learn_touch_reset">আমার টাইপিং স্টাইল রিসেট করুন</string>
-    <string name="ui_learn_touch_reset_hint">প্রতিটি স্ক্রিনের আকারে আপনি কী-তে কোথায় ট্যাপ করেন তা ভুলে যায়। শুধু ট্যাপের জায়গা রাখে, আপনি যা টাইপ করেন তা কখনও নয়।</string>
+    <string name="ui_learn_touch_reset_hint">প্রতিটি স্ক্রিনের আকারে আপনি কী-তে কোথায় ট্যাপ করেন এবং আপনার সোয়াইপ কোথা দিয়ে যায় তা ভুলে যায়। শুধু সেগুলো কোথায় পড়ে তা রাখে, আপনি যা টাইপ করেন তা কখনও নয়।</string>
     <string name="ui_learn_touch_reset_empty">এখনও কিছু শেখা হয়নি। শুধু ট্যাপের জায়গা রাখা হয়, আপনি যা টাইপ করেন তা কখনও নয়।</string>
     <string name="ui_learn_touch_reset_summary">শেখা ট্যাপ: %1$d, স্ক্রিনের আকার: %2$d। শুধু ট্যাপের জায়গা রাখা হয়, আপনি যা টাইপ করেন তা কখনও নয়।</string>
     <string name="ui_learn_touch_reset_confirm_title">আপনার টাইপিং স্টাইল রিসেট করবেন?</string>
-    <string name="ui_learn_touch_reset_confirm_body">প্রতিটি স্ক্রিনের আকারে কী-তে আপনার আঙুল কোথায় পড়ে তা Kaon ভুলে যায় এবং কী-এর সাধারণ সীমানায় ফিরে যায়। এটি আনডু করা যায় না।</string>
+    <string name="ui_learn_touch_reset_confirm_body">প্রতিটি স্ক্রিনের আকারে ট্যাপ ও সোয়াইপ করার সময় কী-তে আপনার আঙুল কোথায় পড়ে তা Kaon ভুলে যায় এবং কী-এর সাধারণ সীমানায় ফিরে যায়। এটি আনডু করা যায় না।</string>
     <string name="ui_learn_touch_reset_confirm_yes">রিসেট</string>
     <string name="ui_learn_touch_reset_done">হয়ে গেছে। কী আবার সাধারণ সীমানায় ফিরেছে।</string>
 </resources>

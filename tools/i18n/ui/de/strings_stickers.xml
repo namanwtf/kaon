@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Sticker</string>
+    <string name="ui_stickers_switch">Sticker-Tab</string>
+    <string name="ui_stickers_switch_summary">Ein Tab Sticker am Ende des Emoji-Bereichs, sobald Sticker auf diesem Telefon sind, mit zuletzt verwendeten Stickern und einer Suche. Nie in Passwort- oder Inkognito-Feldern. Aus: der Emoji-Bereich wie bisher.</string>
+    <string name="ui_stickers_pack">Stickerpaket</string>
+    <string name="ui_stickers_download_summary">Lade das optionale Stickerpaket herunter oder lösche es. Wird nur auf dein Tippen heruntergeladen und mit dem SHA-256 in der App geprüft.</string>
+    <string name="ui_stickers_own">Deine Sticker</string>
+    <string name="ui_stickers_own_summary">Mach aus deinen eigenen Bildern Sticker. Die Fotoauswahl von Android zeigt Kaon nur, was du auswählst: Keine Berechtigung ist nötig.</string>
+    <string name="sticker_recent">Zuletzt verwendete Sticker</string>
+    <string name="sticker_search_hint">Sticker suchen</string>
+    <string name="sticker_description">Sticker: %1$s</string>
+    <string name="sticker_own_item">Dein Sticker %1$d von %2$d</string>
+    <string name="sticker_not_accepted">Diese App nimmt keine Sticker an. Es wurde nichts gesendet.</string>
+    <string name="sticker_failed">Der Sticker konnte nicht gesendet werden. Es wurde nichts eingefügt.</string>
+    <string name="sticker_remove_recent">Aus den zuletzt verwendeten Stickern entfernen</string>
+    <string name="sticker_removed_recent">Aus den zuletzt verwendeten Stickern entfernt</string>
+    <string name="ui_stickers_stored">Stickerpaket: auf diesem Telefon, %1$s</string>
+    <string name="ui_stickers_not_published">Das Stickerpaket ist noch nicht verfügbar. Es wurde nichts heruntergeladen, und Kaon versucht es nicht von selbst noch einmal.</string>
+    <string name="ui_stickers_delete_title">Stickerpaket löschen?</string>
+    <string name="ui_stickers_delete_body">Gibt %1$s frei. Deine eigenen Sticker bleiben.</string>
+    <string name="ui_stickers_add">Bilder hinzufügen</string>
+    <string name="ui_stickers_adding">Sticker werden aus deinen Bildern gemacht…</string>
+    <string name="ui_stickers_full">Du hast %1$d Sticker, mehr geht nicht: Entferne einige, um andere hinzuzufügen.</string>
+    <string name="ui_stickers_remove_title">Diesen Sticker entfernen?</string>
+    <string name="ui_stickers_remove_body">Er wird von diesem Telefon gelöscht. Das Bild, aus dem du ihn gemacht hast, bleibt, wo es ist.</string>
+    <string name="ui_stickers_note">Jedes Bild wird in Kaons privaten Speicher kopiert, höchstens 512 Pixel breit, ohne seinen Standort oder andere Angaben. Wo eine App keine Bilder annimmt, wird nichts eingefügt; Teilen öffnet dann das Teilen-Menü von Android. Zuletzt verwendete Emojis löschen vergisst auch die zuletzt verwendeten Sticker.</string>
+    <string name="ui_stickers_notice_title">Lizenz des Stickerpakets</string>
+    <string name="ui_nav_stickers_summary">Ein Tab Sticker im Emoji-Bereich, sobald Sticker auf diesem Telefon sind</string>
+    <string name="ui_stickers_missing">Stickerpaket: %1$d Sticker, %2$s Download</string>
+    <string name="ui_stickers_failed">Stickerpaket: Der Download wurde abgebrochen. %1$s</string>
+    <string name="ui_stickers_confirm_title">Stickerpaket herunterladen?</string>
+    <string name="ui_stickers_confirm_body">%1$d Sticker aus Microsofts Fluent Emoji in 3D (MIT-Lizenz), %2$s, von github.com/namanwtf/kaon, in Kaons privatem Speicher abgelegt und mit dem SHA-256 in der App geprüft. Nur die Anfrage nach der Datei wird gesendet.</string>
+    <string name="ui_downloads_from_stickers">Von github.com/namanwtf/kaon, Version %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Sende Sticker aus dem Emoji-Bereich an Apps, die Bilder annehmen, etwa die meisten Messenger: Lade das Stickerpaket herunter, füge eigene Bilder hinzu, oder beides. Sticker bleiben auf diesem Telefon; eine App bekommt einen nur, wenn du darauf tippst.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d deiner Sticker (höchstens %2$d). Tippe auf einen, um ihn zu entfernen.</item>
+        <item quantity="other">%1$d deiner Sticker (höchstens %2$d). Tippe auf einen, um ihn zu entfernen.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d Sticker hinzugefügt.</item>
+        <item quantity="other">%1$d Sticker hinzugefügt.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$d Bild konnte nicht gelesen werden.</item>
+        <item quantity="other">%1$d Bilder konnten nicht gelesen werden.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Nhãn dán</string>
+    <string name="ui_stickers_switch">Thẻ Nhãn dán</string>
+    <string name="ui_stickers_switch_summary">Một thẻ Nhãn dán ở cuối bảng biểu tượng cảm xúc khi điện thoại này có nhãn dán, với nhãn dán gần đây và tìm kiếm. Không bao giờ trong ô mật khẩu hay ẩn danh. Tắt: bảng biểu tượng cảm xúc như trước.</string>
+    <string name="ui_stickers_pack">Gói nhãn dán</string>
+    <string name="ui_stickers_download_summary">Tải xuống hoặc xoá gói nhãn dán tuỳ chọn. Chỉ tải khi bạn nhấn, được đối chiếu với SHA-256 trong ứng dụng.</string>
+    <string name="ui_stickers_own">Nhãn dán của bạn</string>
+    <string name="ui_stickers_own_summary">Biến ảnh của bạn thành nhãn dán. Công cụ chọn ảnh của Android chỉ cho Kaon thấy những gì bạn chọn: không cần quyền nào.</string>
+    <string name="sticker_recent">Nhãn dán gần đây</string>
+    <string name="sticker_search_hint">Tìm nhãn dán</string>
+    <string name="sticker_description">Nhãn dán: %1$s</string>
+    <string name="sticker_own_item">Nhãn dán của bạn %1$d / %2$d</string>
+    <string name="sticker_not_accepted">Ứng dụng này không nhận nhãn dán. Không có gì được gửi.</string>
+    <string name="sticker_failed">Không gửi được nhãn dán. Không có gì được chèn.</string>
+    <string name="sticker_remove_recent">Xoá khỏi nhãn dán gần đây</string>
+    <string name="sticker_removed_recent">Đã xoá khỏi nhãn dán gần đây</string>
+    <string name="ui_stickers_stored">Gói nhãn dán: trên điện thoại này, %1$s</string>
+    <string name="ui_stickers_not_published">Gói nhãn dán chưa có. Không có gì được tải, và Kaon sẽ không tự thử lại.</string>
+    <string name="ui_stickers_delete_title">Xoá gói nhãn dán?</string>
+    <string name="ui_stickers_delete_body">Giải phóng %1$s. Nhãn dán của riêng bạn vẫn còn.</string>
+    <string name="ui_stickers_add">Thêm ảnh</string>
+    <string name="ui_stickers_adding">Đang tạo nhãn dán từ ảnh của bạn…</string>
+    <string name="ui_stickers_full">Bạn có %1$d nhãn dán, mức tối đa: hãy xoá bớt để thêm cái khác.</string>
+    <string name="ui_stickers_remove_title">Xoá nhãn dán này?</string>
+    <string name="ui_stickers_remove_body">Nó bị xoá khỏi điện thoại này. Ảnh bạn dùng để tạo nó vẫn ở nguyên chỗ.</string>
+    <string name="ui_stickers_note">Mỗi ảnh được sao chép vào bộ nhớ riêng của Kaon, rộng tối đa 512 điểm ảnh, không kèm vị trí hay chi tiết khác. Ở ứng dụng không nhận ảnh, không có gì được chèn; khi đó Chia sẻ mở bảng chia sẻ của Android. Xoá biểu tượng cảm xúc gần đây cũng quên nhãn dán gần đây.</string>
+    <string name="ui_stickers_notice_title">Giấy phép của gói nhãn dán</string>
+    <string name="ui_nav_stickers_summary">Một thẻ Nhãn dán trong bảng biểu tượng cảm xúc khi điện thoại này có nhãn dán</string>
+    <string name="ui_stickers_missing">Gói nhãn dán: %1$d nhãn dán, tải %2$s</string>
+    <string name="ui_stickers_failed">Gói nhãn dán: quá trình tải đã dừng. %1$s</string>
+    <string name="ui_stickers_confirm_title">Tải gói nhãn dán?</string>
+    <string name="ui_stickers_confirm_body">%1$d nhãn dán từ Fluent Emoji in 3D của Microsoft (Giấy phép MIT), %2$s, từ github.com/namanwtf/kaon, giữ trong bộ nhớ riêng của Kaon và đối chiếu với SHA-256 trong ứng dụng. Chỉ yêu cầu lấy tệp được gửi.</string>
+    <string name="ui_downloads_from_stickers">Từ github.com/namanwtf/kaon, bản phát hành %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Gửi nhãn dán từ bảng biểu tượng cảm xúc đến các ứng dụng nhận ảnh, như hầu hết ứng dụng nhắn tin: tải gói nhãn dán, thêm ảnh của bạn, hoặc cả hai. Nhãn dán ở lại trên điện thoại này; một ứng dụng chỉ nhận được nhãn dán khi bạn nhấn vào nó.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="other">%1$d nhãn dán của bạn (tối đa %2$d). Nhấn vào một nhãn dán để xoá nó.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="other">Đã thêm %1$d nhãn dán.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="other">Không đọc được %1$d ảnh.</item>
+    </plurals>
+</resources>

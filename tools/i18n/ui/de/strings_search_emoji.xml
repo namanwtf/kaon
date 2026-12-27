@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">Kommataste, lange drücken, Komma halten, Abkürzung zu den Einstellungen, Zahnrad</string>
     <string name="ui_kw_toolbar_classic">Symbolleiste, alte Symbolleiste, frühere Symbolleiste, nur Emoji und Einstellungen, klassisch, einfach</string>
     <string name="ui_kw_toolbar_items">Symbolleiste, Schaltflächen, bearbeiten, Bearbeitungstasten, rückgängig, wiederholen, einfügen, einhändig, Inkognito, Reihenfolge, anpassen, Schnellaktionen</string>
+    <string name="ui_emojipack_search_summary">Emojis für Wörter und Wendungen auf Spanisch, Deutsch, Hindi, Koreanisch und mehr, als optionaler Download pro Sprache</string>
+    <string name="ui_kw_emoji_languages">emojis auf deutsch, emojis in anderen sprachen, emojis für wendungen, emoji-paket, emojis herunterladen, mehrsprachige emojis, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

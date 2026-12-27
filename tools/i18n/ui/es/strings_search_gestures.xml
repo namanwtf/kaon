@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">deslizar retroceso, deslizar tecla borrar, seleccionar palabras, borrar palabras, deslizar a la izquierda, eliminar palabras</string>
     <string name="ui_kw_delete_run">borrar palabras, deslizamientos repetidos, borrar deslizando, más rápido, varias palabras, seguidas</string>
     <string name="ui_kw_trackpad_select">seleccionar, selección, resaltar, segundo dedo, dos dedos, mayúsculas, trackpad, cursor, copiar</string>
+    <string name="ui_kw_swipe_word_choice">elección de palabra, palabra deslizada incorrecta, precisión del deslizamiento, mejor deslizamiento, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">aprender dónde deslizas, desviación del deslizamiento, calibrar deslizamiento, pulgar, deslizamiento personal, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

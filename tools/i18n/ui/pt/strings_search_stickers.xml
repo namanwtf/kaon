@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_search_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stickers">figurinhas, stickers, pacote de figurinhas, imagens, fotos, gif, painel de emojis, fluent emoji, enviar imagem, baixar figurinhas, minhas figurinhas, sticker pack, pictures, images, my stickers, photo picker</string>
+    <string name="ui_kw_stickers_switch">mostrar figurinhas, ocultar figurinhas, aba de figurinhas, desativar figurinhas, show stickers, hide stickers, stickers tab</string>
+</resources>

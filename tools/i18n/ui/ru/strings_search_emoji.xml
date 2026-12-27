@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">клавиша запятой, долгое нажатие, удерживать запятую, ярлык настроек, шестерёнка</string>
     <string name="ui_kw_toolbar_classic">панель инструментов, старая панель, прежняя панель, только эмодзи и настройки, классическая, простая</string>
     <string name="ui_kw_toolbar_items">панель инструментов, кнопки, правка, клавиши редактирования, отменить, повторить, вставить, одной рукой, инкогнито, порядок, настроить, быстрые действия</string>
+    <string name="ui_emojipack_search_summary">Эмодзи для слов и фраз на испанском, немецком, хинди, корейском и других языках, как необязательная загрузка для каждого языка</string>
+    <string name="ui_kw_emoji_languages">эмодзи на русском, эмодзи на других языках, эмодзи для фраз, набор эмодзи, скачать эмодзи, многоязычные эмодзи, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

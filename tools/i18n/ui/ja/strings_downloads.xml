@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">翻訳エンジン (%1$s)</string>
     <string name="ui_downloads_speech">音声入力の音声モデル</string>
     <string name="ui_downloads_writing">文章ヘルプ (モデルとエンジン)</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon、リリース %1$s から (IBM Granite 4.0 350M、llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon、リリース %1$s から (SmolLM2 135M または IBM Granite 4.0 350M、llama.cpp)</string>
     <string name="ui_downloads_prediction">%1$s のより良い候補 (次の単語のモデル)</string>
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon、リリース %1$s から (オープンな単語リストと Unicode CLDR から Kaon が作成)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon、リリース %1$s から (Mozilla の翻訳モデル)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon、リリース %1$s から (Mozilla の Bergamot のソースから Kaon がビルド)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon、リリース %1$s から (Kaon の辞書と Mozilla Common Voice の文から Kaon が作成。ポルトガル語は Universal Dependencies のツリーバンクも使用)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon、リリース %1$s から (Kaon の辞書と Mozilla Common Voice・Tatoeba の文から Kaon が作成。一部の言語は Universal Dependencies のツリーバンク、ヒングリッシュは Hinglish-TOP も使用)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon、リリース %1$s から (whisper.cpp のモデル)</string>
     <string name="ui_downloads_delete_title">%1$s を削除しますか？</string>
     <string name="ui_downloads_delete_body">%1$s を解放します。いつでもまたダウンロードできます。</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">ダウンロード %1$s (この端末で %2$s)、github.com/namanwtf/kaon から (Kaon の予測パック)。ファイルはアプリ内の SHA-256 で確認され、Kaon の非公開ストレージに保存されます。入力した内容は送信されず、リクエストするのはファイルだけです。</string>
     <string name="ui_predict_delete_title">%1$s のより良い候補を削除しますか？</string>
     <string name="ui_predict_delete_body">%1$s を解放します。その後 Kaon はダウンロードなしのときと同じように提案します。</string>
+    <string name="ui_pack_part_emojiwords">絵文字の提案</string>
+    <string name="ui_downloads_emoji">%1$s の絵文字 (単語とフレーズ)</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon、リリース %1$s から (Kaon のために書いた単語リスト、CLDR の絵文字名)</string>
+    <string name="ui_emojipack_section">あなたの言語の絵文字</string>
+    <string name="ui_emojipack_intro">言語ごとの小さな任意のダウンロードです: その言語で入力しているときに、単語や短いフレーズ、話題から提案される絵文字 (feliz cumpleaños や गुड नाइट など)。Kaon のために書かれています。[ダウンロード] をタップしたときだけダウンロードされ、なければ絵文字はこれまでどおり提案されます。上の [絵文字を提案] ですべてオフにできます。</string>
+    <string name="ui_emojipack_none">言語ごとの小さな任意のダウンロードで、その言語の単語やフレーズに絵文字を提案します。入力している言語向けのものはまだありません。</string>
+    <string name="ui_emojipack_offer">%1$s: ダウンロード %2$s (この端末で %3$s)</string>
+    <string name="ui_emojipack_ready">%1$s: この端末にあります (%2$s)。この言語の絵文字の提案に使います。</string>
+    <string name="ui_emojipack_failed">%1$s: ダウンロードが止まり、何も保存されませんでした。%2$s</string>
+    <string name="ui_emojipack_get_title">%1$s の絵文字をダウンロードしますか?</string>
+    <string name="ui_emojipack_get_body">ダウンロード %1$s (この端末で %2$s)、github.com/namanwtf/kaon から (Kaon の絵文字パック)。ファイルはアプリ内の SHA-256 で確認され、Kaon の専用ストレージに保存されます。入力した内容は何も送信されません: 求めるのはファイルだけです。</string>
+    <string name="ui_emojipack_delete_title">%1$s の絵文字を削除しますか?</string>
+    <string name="ui_emojipack_delete_body">%1$s が空きます。その後 Kaon は、このダウンロードがないときと同じように絵文字を提案します。</string>
 </resources>

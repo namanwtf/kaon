@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">backspace kaydırma, silme tuşu kaydırma, kelime seç, kelimeleri sil, sola kaydır, sil, kelimeleri kaldır</string>
     <string name="ui_kw_delete_run">kelimeleri sil, tekrarlanan kaydırmalar, kaydırarak silme, daha hızlı, birkaç kelime, art arda</string>
     <string name="ui_kw_trackpad_select">seç, seçim, vurgula, ikinci parmak, iki parmak, shift, izleme dörtgeni, imleç, kopyala</string>
+    <string name="ui_kw_swipe_word_choice">kelime seçimi, yanlış kaydırılan kelime, kaydırma doğruluğu, daha iyi kaydırma, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">nereye kaydırdığınızı öğren, kaydırma kayması, kaydırma kalibrasyonu, başparmak, kişisel kaydırma, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

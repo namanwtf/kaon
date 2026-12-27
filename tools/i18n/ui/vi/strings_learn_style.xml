@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">Giữ nguyên từ viết tắt khi chat</string>
     <string name="ui_chat_shorthand_summary">Những từ như gng, rn và idk giữ nguyên như bạn gõ, dạng đầy đủ được đề nghị trên thanh. Tắt: như trước.</string>
     <string name="ui_learn_touch_reset">Đặt lại cách tôi gõ</string>
-    <string name="ui_learn_touch_reset_hint">Quên vị trí bạn chạm trên các phím, cho mọi kích thước màn hình. Chỉ giữ vị trí chạm, không bao giờ là những gì bạn gõ.</string>
+    <string name="ui_learn_touch_reset_hint">Quên vị trí bạn chạm trên các phím và đường vuốt của bạn, cho mọi kích thước màn hình. Chỉ giữ vị trí chạm, không bao giờ là những gì bạn gõ.</string>
     <string name="ui_learn_touch_reset_empty">Chưa học được gì. Chỉ giữ vị trí chạm, không bao giờ là những gì bạn gõ.</string>
     <string name="ui_learn_touch_reset_summary">Số lần chạm đã học: %1$d, kích thước màn hình: %2$d. Chỉ giữ vị trí chạm, không bao giờ là những gì bạn gõ.</string>
     <string name="ui_learn_touch_reset_confirm_title">Đặt lại cách bạn gõ?</string>
-    <string name="ui_learn_touch_reset_confirm_body">Kaon quên vị trí ngón tay bạn chạm trên các phím, cho mọi kích thước màn hình, và trở lại ranh giới phím tiêu chuẩn. Không thể hoàn tác.</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon quên vị trí ngón tay bạn chạm trên các phím khi nhấn và khi vuốt, cho mọi kích thước màn hình, và trở lại ranh giới phím tiêu chuẩn. Không thể hoàn tác.</string>
     <string name="ui_learn_touch_reset_confirm_yes">Đặt lại</string>
     <string name="ui_learn_touch_reset_done">Xong. Các phím đã trở lại ranh giới tiêu chuẩn.</string>
 </resources>

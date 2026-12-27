@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">채팅 줄임말은 입력한 그대로 두기</string>
     <string name="ui_chat_shorthand_summary">gng, rn, idk 같은 단어는 입력한 그대로 두고, 전체 형태는 추천 막대에 제안합니다. 사용 안함: 이전과 같습니다.</string>
     <string name="ui_learn_touch_reset">입력 습관 초기화</string>
-    <string name="ui_learn_touch_reset_hint">모든 화면 크기에 대해 키를 탭한 위치를 잊습니다. 탭한 위치만 보관하며, 입력한 내용은 절대 보관하지 않습니다.</string>
+    <string name="ui_learn_touch_reset_hint">모든 화면 크기에 대해 키를 탭한 위치와 스와이프가 지나가는 위치를 잊습니다. 닿은 위치만 보관하며, 입력한 내용은 절대 보관하지 않습니다.</string>
     <string name="ui_learn_touch_reset_empty">아직 학습한 내용이 없습니다. 탭한 위치만 보관하며, 입력한 내용은 절대 보관하지 않습니다.</string>
     <string name="ui_learn_touch_reset_summary">학습한 탭: %1$d, 화면 크기: %2$d. 탭한 위치만 보관하며, 입력한 내용은 절대 보관하지 않습니다.</string>
     <string name="ui_learn_touch_reset_confirm_title">입력 습관을 초기화할까요?</string>
-    <string name="ui_learn_touch_reset_confirm_body">Kaon이 모든 화면 크기에 대해 키에서 손가락이 닿는 위치를 잊고, 표준 키 경계로 돌아갑니다. 되돌릴 수 없습니다.</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon이 모든 화면 크기에 대해 탭하거나 스와이프할 때 키에서 손가락이 닿는 위치를 잊고, 표준 키 경계로 돌아갑니다. 되돌릴 수 없습니다.</string>
     <string name="ui_learn_touch_reset_confirm_yes">초기화</string>
     <string name="ui_learn_touch_reset_done">완료. 키가 다시 표준 경계를 사용합니다.</string>
 </resources>

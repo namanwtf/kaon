@@ -107,4 +107,6 @@
     <string name="subtype_ko">한국어 (sperimentale)</string>
     <string name="subtype_ja">日本語 (sperimentale)</string>
     <string name="subtype_zh">中文 (sperimentale)</string>
+    <string name="subtype_ja_12key">日本語 12キー (sperimentale)</string>
+    <string name="subtype_zh_hant">中文 繁體 (sperimentale)</string>
 </resources>

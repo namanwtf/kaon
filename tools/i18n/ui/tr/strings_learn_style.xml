@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">Sohbet kısaltmalarını yazdığınız gibi bırak</string>
     <string name="ui_chat_shorthand_summary">gng, rn ve idk gibi kelimeler yazdığınız gibi kalır; tam hâli çubukta önerilir. Kapalı: eskisi gibi.</string>
     <string name="ui_learn_touch_reset">Yazma şeklinizi sıfırla</string>
-    <string name="ui_learn_touch_reset_hint">Dokunuşlarınızın tuşlarda nereye düştüğünü tüm ekran boyutları için unutur. Yalnızca dokunuşların yeri tutulur, yazdıklarınız asla.</string>
+    <string name="ui_learn_touch_reset_hint">Dokunuşlarınızın tuşlarda nereye düştüğünü ve kaydırmalarınızın nereden geçtiğini tüm ekran boyutları için unutur. Yalnızca nereye düştükleri tutulur, yazdıklarınız asla.</string>
     <string name="ui_learn_touch_reset_empty">Henüz bir şey öğrenilmedi. Yalnızca dokunuşların yeri tutulur, yazdıklarınız asla.</string>
     <string name="ui_learn_touch_reset_summary">Öğrenilen dokunuş: %1$d, ekran boyutu: %2$d. Yalnızca dokunuşların yeri tutulur, yazdıklarınız asla.</string>
     <string name="ui_learn_touch_reset_confirm_title">Yazma şekliniz sıfırlansın mı?</string>
-    <string name="ui_learn_touch_reset_confirm_body">Kaon, parmaklarınızın tuşlarda nereye değdiğini tüm ekran boyutları için unutur ve standart tuş sınırlarına döner. Geri alınamaz.</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon, dokunurken ve kaydırırken parmaklarınızın tuşlarda nereye değdiğini tüm ekran boyutları için unutur ve standart tuş sınırlarına döner. Geri alınamaz.</string>
     <string name="ui_learn_touch_reset_confirm_yes">Sıfırla</string>
     <string name="ui_learn_touch_reset_done">Tamam. Tuşlar yeniden standart sınırlarında.</string>
 </resources>

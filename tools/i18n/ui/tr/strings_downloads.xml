@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">Çeviri motoru (%1$s)</string>
     <string name="ui_downloads_speech">Sesle yazmanın konuşma modeli</string>
     <string name="ui_downloads_writing">Yazma yardımı (model ve motor)</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, %1$s sürümünden (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, %1$s sürümünden (SmolLM2 135M ya da IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_prediction">%1$s için daha iyi öneriler (sonraki kelime modeli)</string>
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon, %1$s sürümünden (Kaon tarafından açık kelime listelerinden ve Unicode CLDR\'den oluşturuldu)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon, %1$s sürümünden (Mozilla\'nın çeviri modelleri)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon, %1$s sürümünden (Kaon tarafından Mozilla\'nın Bergamot kaynaklarından oluşturuldu)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, %1$s sürümünden (Kaon tarafından sözlüklerinden ve Mozilla Common Voice cümlelerinden oluşturuldu; Portekizce için ayrıca Universal Dependencies ağaç bankaları)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, %1$s sürümünden (Kaon tarafından sözlüklerinden, Mozilla Common Voice ve Tatoeba cümlelerinden, bazı diller için Universal Dependencies ağaç bankalarından, Hinglish için Hinglish-TOP\'tan oluşturuldu)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon, %1$s sürümünden (whisper.cpp modelleri)</string>
     <string name="ui_downloads_delete_title">%1$s silinsin mi?</string>
     <string name="ui_downloads_delete_body">%1$s boşaltır. İstediğiniz zaman yeniden indirilebilir.</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">İndirilecek %1$s (bu telefonda %2$s), github.com/namanwtf/kaon adresinden (Kaon\'un tahmin paketleri). Dosya uygulamadaki SHA-256 ile denetlenir ve Kaon\'un özel depolamasında tutulur. Yazdığınız hiçbir şey gönderilmez: yalnızca dosya istenir.</string>
     <string name="ui_predict_delete_title">%1$s için daha iyi öneriler silinsin mi?</string>
     <string name="ui_predict_delete_body">%1$s boşaltır. Kaon bundan sonra indirme olmadan olduğu gibi önerir.</string>
+    <string name="ui_pack_part_emojiwords">emoji önerileri</string>
+    <string name="ui_downloads_emoji">%1$s için emojiler (kelimeler ve ifadeler)</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon, %1$s sürümünden (Kaon için yazılmış kelime listeleri; CLDR emoji adları)</string>
+    <string name="ui_emojipack_section">Dillerinizde emojiler</string>
+    <string name="ui_emojipack_intro">Dil başına küçük, isteğe bağlı bir indirme: o dilde yazarken kelimelerin, kısa ifadelerin ve konuların önerdiği emojiler, örneğin iyi ki doğdun ya da गुड नाइट, Kaon için yazıldı. Yalnızca İndir\'e dokunduğunuzda indirilir; o olmadan emojiler eskisi gibi önerilir. Yukarıdaki Emoji öner hepsini kapatır.</string>
+    <string name="ui_emojipack_none">Dil başına küçük, isteğe bağlı bir indirme; o dilin kelimeleri ve ifadeleri için emoji önerir. Yazdığınız diller için henüz sunulan yok.</string>
+    <string name="ui_emojipack_offer">%1$s: %2$s indirme (bu telefonda %3$s)</string>
+    <string name="ui_emojipack_ready">%1$s: bu telefonda (%2$s). Bu dildeki emoji önerileri için kullanılır.</string>
+    <string name="ui_emojipack_failed">%1$s: indirme durdu, hiçbir şey tutulmadı. %2$s</string>
+    <string name="ui_emojipack_get_title">%1$s için emojiler indirilsin mi?</string>
+    <string name="ui_emojipack_get_body">%1$s indirme (bu telefonda %2$s), github.com/namanwtf/kaon\'dan (Kaon\'un emoji paketleri). Dosyalar uygulamadaki SHA-256 ile denetlenir ve Kaon\'un özel depolama alanında tutulur. Yazdığınız hiçbir şey gönderilmez: yalnızca dosyalar istenir.</string>
+    <string name="ui_emojipack_delete_title">%1$s için emojiler silinsin mi?</string>
+    <string name="ui_emojipack_delete_body">%1$s boşaltır. Kaon bundan sonra emojileri indirme olmadan önerdiği gibi önerir.</string>
 </resources>

@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">バックスペースでスライド, 削除キーでスライド, 単語を選択, 単語を削除, 左にスライド, 消す</string>
     <string name="ui_kw_delete_run">単語を削除, 繰り返しスワイプ, スワイプで削除, 速く, 複数の単語</string>
     <string name="ui_kw_trackpad_select">選択, ハイライト, 2 本目の指, 2 本の指, shift, トラックパッド, カーソル, コピー</string>
+    <string name="ui_kw_swipe_word_choice">単語の選択, スワイプの誤変換, スワイプの精度, スワイプの改善, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">スワイプ位置の学習, スワイプのずれ, スワイプの補正, 親指, 個人のスワイプ, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

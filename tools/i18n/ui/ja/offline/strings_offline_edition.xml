@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon のリリース %1$s (オープンな単語リストと Unicode CLDR から Kaon が作成)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon のリリース %1$s (Mozilla の翻訳モデル)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon のリリース %1$s (Mozilla の Bergamot のソースから Kaon がビルド)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon のリリース %1$s (Kaon の辞書と Mozilla Common Voice の文から Kaon が作成。ポルトガル語は Universal Dependencies のツリーバンクも使用)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon のリリース %1$s (Kaon の辞書と Mozilla Common Voice・Tatoeba の文から Kaon が作成。一部の言語は Universal Dependencies のツリーバンク、ヒングリッシュは Hinglish-TOP も使用)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon のリリース %1$s (whisper.cpp のモデル)</string>
     <string name="ui_downloads_delete_body">%1$s を解放します。いつでもまたインポートできます。</string>
     <string name="ui_predict_intro">言語ごとのオプションのファイルです。オープンなライセンスの文から Kaon が作った大きめの次の単語のモデルで、次の単語の提案と単語の補完が良くなります。[インポート] をタップしたときだけインポートされ、なければ Kaon は今までとまったく同じように提案します。</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">文章ヘルプは端末からなくなっています。[設定] > [文章ヘルプ] でもう一度インポートしてください。</string>
     <string name="ui_nav_writing_summary">インポートするまでオフ</string>
     <string name="ui_writing_intro">書いた内容を校正したり、よりわかりやすく、親しみやすく、丁寧に、短く書き直したりします。この端末上で動作します。下でインポートすると、ツールバーに [文章ヘルプ] ボタンが加わります。何かが変わる前に必ず提案が表示されます。テキストがどこかに送信、保存、学習されることはありません。</string>
-    <string name="ui_writing_button_summary">インポートすると、テキスト欄でツールバー ([入力] > [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 以前のツールバーです。</string>
+    <string name="ui_writing_button_summary">インポートすると、テキスト欄でツールバー ([入力] &gt; [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにするとツールバーに [文章ヘルプ] ボタンはありません。</string>
     <string name="ui_writing_download_summary">文章ヘルプのモデルとエンジンをインポートまたは削除します。選んだファイルからだけインポートし、各ファイルはアプリ内の SHA-256 で確認されます。</string>
     <string name="ui_writing_missing">文章ヘルプ: インポート %1$s、端末で %2$s</string>
     <string name="ui_writing_download">インポート</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">合計でインポート %1$s、この端末で %2$s、Kaon の非公開ストレージに保存。各ファイルはアプリ内の SHA-256 で確認されます。</string>
     <string name="ui_writing_confirm_yes">ファイルをインポート</string>
     <string name="ui_writing_delete_body">%1$s を解放します。もう一度インポートするまで [文章ヘルプ] ボタンはなくなります。</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon のリリース %1$s (IBM Granite 4.0 350M、llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon のリリース %1$s (SmolLM2 135M または IBM Granite 4.0 350M、llama.cpp)</string>
     <string name="ui_bg_c_writing_what">Kaon 独自のプロセスで動く Kaon 独自のサービスで、他のアプリは起動できません (エクスポートされていません)。起動するのはキーボードだけで、それも文章ヘルプのパネルのボタンをタップしたときだけです。パネルは [設定] > [文章ヘルプ] で文章ヘルプをインポートした後にのみ表示されます。渡されたテキストをインポートしたモデルでこの端末上で書き直して提案を返し、その内容を保存、学習、記録、送信することはありません。最後の提案から 1 分経つか、キーボードが閉じるとキーボードが解放し、メモリを解放して終了します。</string>
     <string name="ui_swipe_model_context_summary">その言語の [より良い候補] のファイルがこの端末にインポートされている場合 ([設定] > [入力])、スワイプした単語は前の 2 つの単語でも選ばれ、his head が his had と読まれなくなります。ファイルがなければ何も変わりません。オフにすると 以前と同じように選びます。</string>
     <string name="ui_bg_headline">これはオフライン版です: Kaon にはインターネットの権限がなく、どこにも接続しません。バックグラウンドの処理はなく、入力しているときと設定を使っているときだけ動作します。</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">%1$s の Kaon はまだありません。何もインポートされていません。</string>
     <string name="ui_applang_suggest_summary">Kaon に翻訳がある言語に端末が設定されていると、ホームで翻訳を提案します。タップしない限り何もインポートされません。</string>
     <string name="ui_downloads_from_ui">github.com/namanwtf/kaon のリリース %1$s (Kaon のために書かれた翻訳、GPL-3.0)</string>
+    <string name="ui_emojipack_intro">言語ごとの小さな任意のファイルです: その言語で入力しているときに、単語や短いフレーズ、話題から提案される絵文字 (feliz cumpleaños や गुड नाइट など)。Kaon のために書かれています。[インポート] をタップしたときだけインポートされ、なければ絵文字はこれまでどおり提案されます。上の [絵文字を提案] ですべてオフにできます。</string>
+    <string name="ui_emojipack_none">言語ごとの小さな任意のファイルで、その言語の単語やフレーズに絵文字を提案します。入力している言語向けのものはまだありません。</string>
+    <string name="ui_emojipack_offer">%1$s: インポート %2$s (この端末で %3$s)</string>
+    <string name="ui_emojipack_failed">%1$s: インポートが止まり、何も保存されませんでした。%2$s</string>
+    <string name="ui_emojipack_get_title">%1$s の絵文字をインポートしますか?</string>
+    <string name="ui_emojipack_get_body">インポート %1$s (この端末で %2$s)。ファイルはアプリ内の SHA-256 で確認され、Kaon の専用ストレージにコピーされます。</string>
+    <string name="ui_emojipack_delete_body">%1$s が空きます。その後 Kaon は、これらのファイルがないときと同じように絵文字を提案します。</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon のリリース %1$s (Kaon のために書いた単語リスト、CLDR の絵文字名)</string>
+    <string name="ui_writing_models">[インポート] では小さいモデルを取り込みます: 小さめのファイルで、英語の校正用です。[大きいモデル] では、書き直しがうまく、より多くの言語を扱えるモデルを取り込みます (合計 %1$s)。端末に保存されるのは 1 つで、あとで切り替えられます。</string>
+    <string name="ui_stickers_download_summary">任意のステッカーパックをインポートまたは削除します。選んだファイルからだけインポートされ、アプリ内の SHA-256 で確認されます。</string>
+    <string name="ui_stickers_missing">ステッカーパック: %1$d 個、インポート %2$s</string>
+    <string name="ui_stickers_failed">ステッカーパック: インポートが止まりました。%1$s</string>
+    <string name="ui_stickers_confirm_title">ステッカーパックをインポートしますか?</string>
+    <string name="ui_stickers_confirm_body">Microsoft の Fluent Emoji in 3D (MIT ライセンス) のステッカー %1$d 個、%2$s。Kaon の専用ストレージに保存され、アプリ内の SHA-256 で確認されます。</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon のリリース %1$s (Microsoft Fluent Emoji、MIT)</string>
+    <string name="ui_stickers_intro">絵文字パネルから、多くのメッセージアプリのように画像を受け付けるアプリにステッカーを送れます: ステッカーパックをインポートするか、自分の画像を追加するか、その両方です。ステッカーはこの端末に残り、アプリが受け取るのはタップしたときの 1 枚だけです。</string>
 </resources>

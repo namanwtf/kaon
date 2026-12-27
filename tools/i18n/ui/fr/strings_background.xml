@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">Vérifiez par vous-même</string>
     <string name="ui_bg_check_android">Paramètres d\'Android, Applis, Kaon, Autorisations montre ce qui est autorisé. La liste ci-dessus est la liste complète.</string>
     <string name="ui_bg_check_build">Le code source de Kaon est ouvert. Sa compilation échoue quand une nouvelle autorisation, un service, un récepteur ou du code réseau apparaît, et un test échoue quand cette page et l\'appli ne concordent pas.</string>
+    <string name="ui_bg_c_stickers">Envoi d\'autocollants</string>
+    <string name="ui_bg_c_stickers_what">Uniquement quand vous touchez un autocollant, il permet à l\'appli dans laquelle vous tapez de lire cette seule image, ou à l\'appli que vous choisissez dans le menu de partage quand vous touchez Partager. Il ne fournit que vos autocollants, à aucune autre appli, et ne fait rien d\'autre.</string>
 </resources>

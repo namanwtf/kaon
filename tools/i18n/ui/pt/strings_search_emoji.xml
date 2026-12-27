@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">tecla de vírgula, toque longo, segurar vírgula, atalho das configurações, engrenagem</string>
     <string name="ui_kw_toolbar_classic">barra de ferramentas, barra antiga, barra anterior, só emoji e configurações, clássica, simples</string>
     <string name="ui_kw_toolbar_items">barra de ferramentas, botões, editar, teclas de edição, desfazer, refazer, colar, uma mão, anônimo, ordem, personalizar, ações rápidas</string>
+    <string name="ui_emojipack_search_summary">Emojis para palavras e frases em espanhol, alemão, hindi, coreano e outros, como download opcional por idioma</string>
+    <string name="ui_kw_emoji_languages">emoji em português, emoji em outros idiomas, emoji para frases, pacote de emoji, baixar emoji, emoji multilíngue, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

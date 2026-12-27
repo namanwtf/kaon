@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">Periksa sendiri</string>
     <string name="ui_bg_check_android">Setelan Android, Aplikasi, Kaon, Izin menunjukkan apa yang diizinkan. Daftar di atas adalah daftar lengkapnya.</string>
     <string name="ui_bg_check_build">Kode sumber Kaon terbuka. Build-nya gagal jika muncul izin, layanan, penerima, atau kode jaringan baru, dan sebuah pengujian gagal jika halaman ini dan aplikasi tidak sesuai.</string>
+    <string name="ui_bg_c_stickers">Mengirim stiker</string>
+    <string name="ui_bg_c_stickers_what">Hanya saat Anda mengetuk stiker, ini mengizinkan aplikasi tempat Anda mengetik membaca satu gambar itu saja, atau aplikasi yang Anda pilih di menu berbagi saat mengetuk Bagikan. Ini hanya menyajikan stiker Anda, tidak ke aplikasi lain, dan tidak melakukan hal lain.</string>
 </resources>

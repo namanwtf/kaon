@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">离线翻译引擎由 Mozilla 的 Firefox Translations（MPL-2.0）及其包含的库原样构建。每一项及其来源、版权和许可证全文：</string>
     <string name="ui_translate_notice_show">显示声明</string>
     <string name="ui_translate_models_note">模型是 Mozilla 的 Firefox Translations 模型，采用 Mozilla Public License 2.0 许可。</string>
+    <string name="ui_translate_engine_name">翻译引擎</string>
+    <string name="ui_translate_engine_update">更快切换语言：%1$s 的更新</string>
+    <string name="ui_translate_engine_update_button">更新</string>
+    <string name="ui_translate_engine_update_title">要更新翻译引擎吗？</string>
+    <string name="ui_translate_engine_update_note">翻译已经可以用此手机上的引擎工作。更新后会同时打开两个模型，因此切换方向和经由英语翻译时不再重新加载模型。您的语言保持不变。</string>
+    <string name="ui_translate_engine_update_not_published">更新暂不可用。翻译会照常工作；Kaon 不会自行重试。</string>
 </resources>

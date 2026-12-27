@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">phím dấu phẩy, nhấn giữ, giữ dấu phẩy, lối tắt cài đặt, bánh răng, comma key, long press, hold comma, gear</string>
     <string name="ui_kw_toolbar_classic">thanh công cụ, thanh công cụ cũ, thanh công cụ trước đây, chỉ emoji và cài đặt, cổ điển, đơn giản, toolbar, old toolbar, classic, simple</string>
     <string name="ui_kw_toolbar_items">thanh công cụ, nút, chỉnh sửa, phím chỉnh sửa, hoàn tác, làm lại, dán, một tay, ẩn danh, thứ tự, tuỳ chỉnh, thao tác nhanh, toolbar, buttons, edit, undo, redo, paste, customise, customize</string>
+    <string name="ui_emojipack_search_summary">Biểu tượng cảm xúc cho từ và cụm từ tiếng Tây Ban Nha, Đức, Hindi, Hàn và nhiều ngôn ngữ khác, là bản tải tuỳ chọn cho mỗi ngôn ngữ</string>
+    <string name="ui_kw_emoji_languages">biểu tượng cảm xúc tiếng việt, emoji tiếng việt, biểu tượng cảm xúc ngôn ngữ khác, emoji cụm từ, gói biểu tượng cảm xúc, tải emoji, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">स्टिकर</string>
+    <string name="ui_stickers_switch">स्टिकर टैब</string>
+    <string name="ui_stickers_switch_summary">इस फ़ोन पर स्टिकर आते ही इमोजी पैनल के आखिर में एक स्टिकर टैब, हाल के स्टिकर और खोज के साथ। पासवर्ड या गुप्त फ़ील्ड में कभी नहीं। बंद पर: इमोजी पैनल पहले जैसा।</string>
+    <string name="ui_stickers_pack">स्टिकर पैक</string>
+    <string name="ui_stickers_download_summary">वैकल्पिक स्टिकर पैक डाउनलोड करें या मिटाएँ। सिर्फ़ आपके टैप पर डाउनलोड होता है, और ऐप में रखे SHA-256 से जाँचा जाता है।</string>
+    <string name="ui_stickers_own">आपके स्टिकर</string>
+    <string name="ui_stickers_own_summary">अपनी तस्वीरों को स्टिकर बनाएँ। Android का फ़ोटो पिकर Kaon को सिर्फ़ वही दिखाता है जो आप चुनते हैं: किसी अनुमति की ज़रूरत नहीं।</string>
+    <string name="sticker_recent">हाल के स्टिकर</string>
+    <string name="sticker_search_hint">स्टिकर खोजें</string>
+    <string name="sticker_description">स्टिकर: %1$s</string>
+    <string name="sticker_own_item">आपका स्टिकर, %2$d में से %1$d</string>
+    <string name="sticker_not_accepted">यह ऐप स्टिकर नहीं लेता। कुछ नहीं भेजा गया।</string>
+    <string name="sticker_failed">स्टिकर नहीं भेजा जा सका। कुछ नहीं डाला गया।</string>
+    <string name="sticker_remove_recent">हाल के स्टिकर से हटाएँ</string>
+    <string name="sticker_removed_recent">हाल के स्टिकर से हटाया गया</string>
+    <string name="ui_stickers_stored">स्टिकर पैक: इस फ़ोन पर, %1$s</string>
+    <string name="ui_stickers_not_published">स्टिकर पैक अभी उपलब्ध नहीं है। कुछ डाउनलोड नहीं हुआ, और Kaon खुद से फिर कोशिश नहीं करेगा।</string>
+    <string name="ui_stickers_delete_title">स्टिकर पैक मिटाएँ?</string>
+    <string name="ui_stickers_delete_body">%1$s खाली होता है। आपके अपने स्टिकर बने रहते हैं।</string>
+    <string name="ui_stickers_add">तस्वीरें जोड़ें</string>
+    <string name="ui_stickers_adding">आपकी तस्वीरों से स्टिकर बन रहे हैं…</string>
+    <string name="ui_stickers_full">आपके पास %1$d स्टिकर हैं, जितने हो सकते हैं: दूसरे जोड़ने के लिए कुछ हटाएँ।</string>
+    <string name="ui_stickers_remove_title">यह स्टिकर हटाएँ?</string>
+    <string name="ui_stickers_remove_body">यह इस फ़ोन से मिट जाता है। जिस तस्वीर से आपने इसे बनाया, वह जहाँ है वहीं रहती है।</string>
+    <string name="ui_stickers_note">हर तस्वीर Kaon की निजी स्टोरेज में कॉपी होती है, ज़्यादा से ज़्यादा 512 पिक्सेल चौड़ी, उसकी लोकेशन या दूसरी जानकारी के बिना। जहाँ कोई ऐप तस्वीरें नहीं लेता, वहाँ कुछ नहीं डाला जाता; तब शेयर करें Android की शेयर शीट खोलता है। हाल के इमोजी मिटाएँ हाल के स्टिकर भी भूल जाता है।</string>
+    <string name="ui_stickers_notice_title">स्टिकर पैक का लाइसेंस</string>
+    <string name="ui_nav_stickers_summary">इस फ़ोन पर स्टिकर आते ही इमोजी पैनल में एक स्टिकर टैब</string>
+    <string name="ui_stickers_missing">स्टिकर पैक: %1$d स्टिकर, %2$s डाउनलोड</string>
+    <string name="ui_stickers_failed">स्टिकर पैक: डाउनलोड रुक गया। %1$s</string>
+    <string name="ui_stickers_confirm_title">स्टिकर पैक डाउनलोड करें?</string>
+    <string name="ui_stickers_confirm_body">Microsoft के Fluent Emoji in 3D (MIT लाइसेंस) से %1$d स्टिकर, %2$s, github.com/namanwtf/kaon से, Kaon की निजी स्टोरेज में रखे जाते हैं और ऐप में रखे SHA-256 से जाँचे जाते हैं। सिर्फ़ फ़ाइल की माँग भेजी जाती है।</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon से, रिलीज़ %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">इमोजी पैनल से उन ऐप्स को स्टिकर भेजें जो तस्वीरें लेते हैं, जैसे ज़्यादातर मैसेंजर: स्टिकर पैक डाउनलोड करें, अपनी तस्वीरें जोड़ें, या दोनों। स्टिकर इसी फ़ोन पर रहते हैं; कोई ऐप स्टिकर तभी पाता है जब आप उस पर टैप करते हैं।</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">आपके %1$d स्टिकर (ज़्यादा से ज़्यादा %2$d)। हटाने के लिए किसी एक पर टैप करें।</item>
+        <item quantity="other">आपके %1$d स्टिकर (ज़्यादा से ज़्यादा %2$d)। हटाने के लिए किसी एक पर टैप करें।</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d स्टिकर जोड़ा गया।</item>
+        <item quantity="other">%1$d स्टिकर जोड़े गए।</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$d तस्वीर पढ़ी नहीं जा सकी।</item>
+        <item quantity="other">%1$d तस्वीरें पढ़ी नहीं जा सकीं।</item>
+    </plurals>
+</resources>

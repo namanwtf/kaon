@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Autocollants</string>
+    <string name="ui_stickers_switch">Onglet Autocollants</string>
+    <string name="ui_stickers_switch_summary">Un onglet Autocollants à la fin du panneau des emoji dès qu\'il y a des autocollants sur ce téléphone, avec les autocollants récents et une recherche. Jamais dans les champs de mot de passe ou privés. Désactivé : le panneau des emoji comme avant.</string>
+    <string name="ui_stickers_pack">Pack d\'autocollants</string>
+    <string name="ui_stickers_download_summary">Téléchargez ou supprimez le pack d\'autocollants facultatif. Téléchargé uniquement quand vous touchez, et vérifié avec le SHA-256 de l\'appli.</string>
+    <string name="ui_stickers_own">Vos autocollants</string>
+    <string name="ui_stickers_own_summary">Transformez vos propres images en autocollants. Le sélecteur de photos d\'Android ne montre à Kaon que ce que vous choisissez : aucune autorisation n\'est nécessaire.</string>
+    <string name="sticker_recent">Autocollants récents</string>
+    <string name="sticker_search_hint">Rechercher des autocollants</string>
+    <string name="sticker_description">Autocollant : %1$s</string>
+    <string name="sticker_own_item">Votre autocollant %1$d sur %2$d</string>
+    <string name="sticker_not_accepted">Cette appli n\'accepte pas les autocollants. Rien n\'a été envoyé.</string>
+    <string name="sticker_failed">L\'autocollant n\'a pas pu être envoyé. Rien n\'a été inséré.</string>
+    <string name="sticker_remove_recent">Retirer des autocollants récents</string>
+    <string name="sticker_removed_recent">Retiré des autocollants récents</string>
+    <string name="ui_stickers_stored">Pack d\'autocollants : sur ce téléphone, %1$s</string>
+    <string name="ui_stickers_not_published">Le pack d\'autocollants n\'est pas encore disponible. Rien n\'a été téléchargé, et Kaon ne réessaiera pas de lui-même.</string>
+    <string name="ui_stickers_delete_title">Supprimer le pack d\'autocollants ?</string>
+    <string name="ui_stickers_delete_body">Libère %1$s. Vos propres autocollants restent.</string>
+    <string name="ui_stickers_add">Ajouter des images</string>
+    <string name="ui_stickers_adding">Création d\'autocollants à partir de vos images…</string>
+    <string name="ui_stickers_full">Vous avez %1$d autocollants, le maximum possible : retirez-en pour en ajouter d\'autres.</string>
+    <string name="ui_stickers_remove_title">Retirer cet autocollant ?</string>
+    <string name="ui_stickers_remove_body">Il est supprimé de ce téléphone. L\'image à partir de laquelle vous l\'avez créé reste où elle est.</string>
+    <string name="ui_stickers_note">Chaque image est copiée dans le stockage privé de Kaon, avec 512 pixels de large au plus, sans sa position ni d\'autres détails. Là où une appli n\'accepte pas d\'images, rien n\'est inséré ; Partager ouvre alors le menu de partage d\'Android. Effacer les emoji récents oublie aussi les autocollants récents.</string>
+    <string name="ui_stickers_notice_title">Licence du pack d\'autocollants</string>
+    <string name="ui_nav_stickers_summary">Un onglet Autocollants dans le panneau des emoji dès qu\'il y a des autocollants sur ce téléphone</string>
+    <string name="ui_stickers_missing">Pack d\'autocollants : %1$d autocollants, %2$s à télécharger</string>
+    <string name="ui_stickers_failed">Pack d\'autocollants : le téléchargement s\'est arrêté. %1$s</string>
+    <string name="ui_stickers_confirm_title">Télécharger le pack d\'autocollants ?</string>
+    <string name="ui_stickers_confirm_body">%1$d autocollants de Fluent Emoji en 3D de Microsoft (licence MIT), %2$s, depuis github.com/namanwtf/kaon, gardés dans le stockage privé de Kaon et vérifiés avec le SHA-256 de l\'appli. Seule la demande du fichier est envoyée.</string>
+    <string name="ui_downloads_from_stickers">Depuis github.com/namanwtf/kaon, version %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Envoyez des autocollants depuis le panneau des emoji aux applis qui acceptent les images, comme la plupart des messageries : téléchargez le pack d\'autocollants, ajoutez vos propres images, ou les deux. Les autocollants restent sur ce téléphone ; une appli n\'en reçoit un que quand vous le touchez.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d de vos autocollants (au plus %2$d). Touchez-en un pour le retirer.</item>
+        <item quantity="many">%1$d de vos autocollants (au plus %2$d). Touchez-en un pour le retirer.</item>
+        <item quantity="other">%1$d de vos autocollants (au plus %2$d). Touchez-en un pour le retirer.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d autocollant ajouté.</item>
+        <item quantity="many">%1$d d\'autocollants ajoutés.</item>
+        <item quantity="other">%1$d autocollants ajoutés.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$d image n\'a pas pu être lue.</item>
+        <item quantity="many">%1$d d\'images n\'ont pas pu être lues.</item>
+        <item quantity="other">%1$d images n\'ont pas pu être lues.</item>
+    </plurals>
+</resources>

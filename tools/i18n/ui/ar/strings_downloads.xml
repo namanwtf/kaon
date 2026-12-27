@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">محرك الترجمة (%1$s)</string>
     <string name="ui_downloads_speech">نموذج الكلام للكتابة بالصوت</string>
     <string name="ui_downloads_writing">مساعدة الكتابة (النموذج والمحرك)</string>
-    <string name="ui_downloads_from_writing">من github.com/namanwtf/kaon، الإصدار %1$s (IBM Granite 4.0 350M؛ llama.cpp)</string>
+    <string name="ui_downloads_from_writing">من github.com/namanwtf/kaon، الإصدار %1$s (SmolLM2 135M أو IBM Granite 4.0 350M؛ llama.cpp)</string>
     <string name="ui_downloads_prediction">اقتراحات أفضل لـ %1$s (نموذج الكلمة التالية)</string>
     <string name="ui_downloads_from_packs">من github.com/namanwtf/kaon، الإصدار %1$s (بناه Kaon من قوائم كلمات مفتوحة و Unicode CLDR)</string>
     <string name="ui_downloads_from_models">من github.com/namanwtf/kaon، الإصدار %1$s (نماذج الترجمة من Mozilla)</string>
     <string name="ui_downloads_from_engine">من github.com/namanwtf/kaon، الإصدار %1$s (بناه Kaon من مصادر Bergamot من Mozilla)</string>
-    <string name="ui_downloads_from_prediction">من github.com/namanwtf/kaon، الإصدار %1$s (بناه Kaon من قواميسه ومن جمل Mozilla Common Voice؛ والبرتغالية أيضًا من بنوك الأشجار Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">من github.com/namanwtf/kaon، الإصدار %1$s (بناه Kaon من قواميسه ومن جمل Mozilla Common Voice وTatoeba، ولبعض اللغات من بنوك الأشجار Universal Dependencies، وللهنغليزية من Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">من github.com/namanwtf/kaon، الإصدار %1$s (نماذج whisper.cpp)</string>
     <string name="ui_downloads_delete_title">حذف %1$s؟</string>
     <string name="ui_downloads_delete_body">يحرّر %1$s. يمكن تنزيله مرة أخرى في أي وقت.</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">%1$s للتنزيل (%2$s على هذا الهاتف)، من github.com/namanwtf/kaon (حزم التنبؤ من Kaon). يُتحقَّق من الملف مقابل SHA-256 الموجود في التطبيق ويُحفظ في مساحة تخزين Kaon الخاصة. لا يُرسَل أي شيء تكتبه: يُطلب الملف فقط.</string>
     <string name="ui_predict_delete_title">حذف الاقتراحات الأفضل لـ %1$s؟</string>
     <string name="ui_predict_delete_body">يحرّر %1$s. بعدها يقترح Kaon كما يفعل بدون التنزيل.</string>
+    <string name="ui_pack_part_emojiwords">اقتراحات الرموز التعبيرية</string>
+    <string name="ui_downloads_emoji">رموز تعبيرية لـ%1$s (كلمات وعبارات)</string>
+    <string name="ui_downloads_from_emoji">من github.com/namanwtf/kaon، الإصدار %1$s (قوائم كلمات كُتبت لـKaon؛ أسماء الرموز التعبيرية من CLDR)</string>
+    <string name="ui_emojipack_section">الرموز التعبيرية بلغاتك</string>
+    <string name="ui_emojipack_intro">تنزيل صغير اختياري لكل لغة: الرموز التعبيرية التي تقترحها الكلمات والعبارات القصيرة والمواضيع أثناء كتابتك بتلك اللغة، مثل عيد ميلاد سعيد أو गुड नाइट، كُتبت لـKaon. لا يُنزَّل إلا عندما تنقر على «تنزيل»؛ ومن دونه تُقترح الرموز التعبيرية كما كانت من قبل. «اقتراح الرموز التعبيرية» أعلاه يوقفها كلها.</string>
+    <string name="ui_emojipack_none">تنزيل صغير اختياري لكل لغة يقترح رموزًا تعبيرية لكلماتها وعباراتها. لا يتوفر بعد أي تنزيل للغات التي تكتب بها.</string>
+    <string name="ui_emojipack_offer">%1$s: تنزيل %2$s (%3$s على هذا الهاتف)</string>
+    <string name="ui_emojipack_ready">%1$s: على هذا الهاتف (%2$s). يُستخدم لاقتراح الرموز التعبيرية بهذه اللغة.</string>
+    <string name="ui_emojipack_failed">%1$s: توقف التنزيل ولم يُحفظ شيء. %2$s</string>
+    <string name="ui_emojipack_get_title">تنزيل الرموز التعبيرية لـ%1$s؟</string>
+    <string name="ui_emojipack_get_body">تنزيل %1$s (%2$s على هذا الهاتف)، من github.com/namanwtf/kaon (حزم الرموز التعبيرية من Kaon). يُتحقَّق من الملفات مقابل SHA-256 الموجود في التطبيق وتُحفظ في مساحة التخزين الخاصة بـKaon. لا يُرسل شيء مما تكتبه: لا يُطلب إلا الملفات.</string>
+    <string name="ui_emojipack_delete_title">حذف الرموز التعبيرية لـ%1$s؟</string>
+    <string name="ui_emojipack_delete_body">يحرّر %1$s. بعدها يقترح Kaon الرموز التعبيرية كما يفعل دون هذا التنزيل.</string>
 </resources>

@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">tecla de coma, pulsación larga, mantener la coma, atajo a ajustes, engranaje</string>
     <string name="ui_kw_toolbar_classic">barra de herramientas, barra antigua, solo emoji y ajustes, clásica, sencilla, barra anterior</string>
     <string name="ui_kw_toolbar_items">barra de herramientas, botones, editar, teclas de edición, deshacer, rehacer, pegar, una mano, incógnito, orden, personalizar, acciones rápidas</string>
+    <string name="ui_emojipack_search_summary">Emoji para palabras y frases en español, alemán, hindi, coreano y más, como descarga opcional por idioma</string>
+    <string name="ui_kw_emoji_languages">emoji en español, emoji en otros idiomas, emoji para frases, paquete de emoji, descargar emoji, emoji multilingües, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

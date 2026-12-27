@@ -322,4 +322,13 @@
     <string name="ui_ob_back">Indietro</string>
     <string name="ui_ob_skip">Salta la configurazione</string>
     <string name="ui_ob_finish">Fine</string>
+    <string name="ui_swipe_word_choice">Scelta della parola più precisa</string>
+    <string name="ui_swipe_word_choice_summary">Le parole migliori per uno scorrimento vengono soppesate ancora una volta, in base a dove il tratto inizia e finisce, a quanto è lungo e a quanto è comune ogni parola, così four viene letto meno spesso come for, e county come country. Disattivato, gli scorrimenti vengono riconosciuti come prima.</string>
+    <string name="ui_swipe_learn_offset">Impara dove scorri</string>
+    <string name="ui_swipe_learn_offset_summary">Se i tuoi scorrimenti cadono un po\' fuori dai tasti, per esempio sempre un po\' in basso, Kaon lo impara dalle parole che tieni e legge i tuoi tratti come li intendi. Conservato cifrato su questo telefono insieme al tuo modo di scrivere, mai imparato nei campi privati. Disattivato, non si impara nulla e gli scorrimenti vengono riconosciuti come prima.</string>
+    <string name="ui_cjk_heading">Giapponese e cinese</string>
+    <string name="ui_cjk_learn">Impara le parole che converti</string>
+    <string name="ui_cjk_learn_summary">La parola che scegli nella barra per ciò che hai scritto, come 漢字 (kanji) per かんじ, viene prima la volta successiva. Conservata sul telefono, cifrata con le tue parole imparate, mai nei campi in incognito o privati. Disattivato, la barra mantiene l\'ordine del dizionario, come prima.</string>
+    <string name="ui_zh_shortcuts">Iniziali pinyin e separazione delle sillabe</string>
+    <string name="ui_zh_shortcuts_summary">Scrivi solo le prime lettere delle sillabe di una parola, come zg per 中国, e un apostrofo tra due sillabe, come xi\'an per 西安. Disattivato, le lettere sono solo lettere e l\'apostrofo viene scritto così com\'è, come prima.</string>
 </resources>

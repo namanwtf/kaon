@@ -321,4 +321,13 @@
     <string name="ui_ob_back">Geri</string>
     <string name="ui_ob_skip">Kurulumu atla</string>
     <string name="ui_ob_finish">Bitir</string>
+    <string name="ui_swipe_word_choice">Daha keskin kelime seçimi</string>
+    <string name="ui_swipe_word_choice_summary">Bir kaydırma için en iyi kelimeler bir kez daha tartılır: çizginizin nerede başlayıp bittiğine, ne kadar uzun olduğuna ve her kelimenin ne kadar yaygın olduğuna göre; böylece four daha az for olarak, county de country olarak okunur. Kapalı: kaydırmalar eskisi gibi eşleştirilir.</string>
+    <string name="ui_swipe_learn_offset">Nereye kaydırdığınızı öğren</string>
+    <string name="ui_swipe_learn_offset_summary">Kaydırmalarınız tuşların biraz dışına düşüyorsa, örneğin hep biraz aşağıya, Kaon bunu tuttuğunuz kelimelerden öğrenir ve çizgilerinizi kastettiğiniz gibi okur. Yazma biçiminizle birlikte bu telefonda şifreli tutulur, özel alanlarda asla öğrenilmez. Kapalı: hiçbir şey öğrenilmez ve kaydırmalar eskisi gibi eşleştirilir.</string>
+    <string name="ui_cjk_heading">Japonca ve Çince</string>
+    <string name="ui_cjk_learn">Dönüştürdüğünüz kelimeleri öğren</string>
+    <string name="ui_cjk_learn_summary">Yazdığınız şey için şeritte seçtiğiniz kelime, örneğin かんじ için 漢字 (kanji), bir dahaki sefere ilk sırada gelir. Telefonunuzda, öğrenilen kelimelerinizle birlikte şifreli tutulur, gizli ya da özel alanlarda asla. Kapalı: şerit sözlüğün sırasını korur, eskisi gibi.</string>
+    <string name="ui_zh_shortcuts">Pinyin baş harfleri ve hece ayırma</string>
+    <string name="ui_zh_shortcuts_summary">Bir kelimenin hecelerinin yalnızca ilk harflerini yazın, örneğin 中国 için zg, ve iki hece arasına kesme işareti koyun, örneğin 西安 için xi\'an. Kapalı: harfler yalnızca harftir ve kesme işareti olduğu gibi yazılır, eskisi gibi.</string>
 </resources>

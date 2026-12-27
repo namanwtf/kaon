@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">virgül tuşu, uzun basma, virgülü basılı tut, ayarlar kısayolu, dişli</string>
     <string name="ui_kw_toolbar_classic">araç çubuğu, eski araç çubuğu, önceki araç çubuğu, yalnızca emoji ve ayarlar, klasik, basit</string>
     <string name="ui_kw_toolbar_items">araç çubuğu, düğmeler, düzenle, düzenleme tuşları, geri al, yinele, yapıştır, tek el, gizli, sıra, özelleştir, hızlı işlemler</string>
+    <string name="ui_emojipack_search_summary">İspanyolca, Almanca, Hintçe, Korece ve diğer dillerde kelimeler ve ifadeler için emojiler, dil başına isteğe bağlı indirme olarak</string>
+    <string name="ui_kw_emoji_languages">türkçe emoji, başka dillerde emoji, ifade emojileri, emoji paketi, emoji indir, çok dilli emoji, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

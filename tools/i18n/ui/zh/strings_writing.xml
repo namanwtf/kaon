@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">写作助手需要 64 位手机（x86-64，或支持 ARMv8.2 点积指令的 ARM，大约 2018 年以后）上的 Android 9 或更高版本。此手机上不会有任何变化。</string>
     <string name="ui_writing_section_keyboard">在键盘上</string>
     <string name="ui_writing_button">写作助手按钮</string>
-    <string name="ui_writing_button_summary">下载后，在文本框中于工具栏（输入 &gt; 显示工具栏按钮）显示“写作助手”。在密码、电子邮件、网址或无痕输入框，以及不要建议的输入框中从不显示。关闭：之前的工具栏。</string>
+    <string name="ui_writing_button_summary">下载后，在文本框中于工具栏（输入 &gt; 显示工具栏按钮）显示“写作助手”。在密码、电子邮件、网址或无痕输入框，以及不要建议的输入框中从不显示。关闭：工具栏上没有“写作助手”按钮。</string>
     <string name="ui_writing_section_download">模型</string>
     <string name="ui_writing_download_summary">下载或删除写作助手的模型和引擎。只在您点按时下载，每个文件都会与应用内的 SHA-256 核对。</string>
     <string name="ui_writing_missing">写作助手：下载 %1$s，在手机上占 %2$s</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">释放 %1$s。在您重新下载之前，“写作助手”按钮会消失。</string>
     <string name="ui_writing_delete_yes">删除</string>
     <string name="ui_writing_notice_title">写作助手引擎许可证</string>
-    <string name="ui_writing_note">模型只在您使用面板时运行：点按其中一个按钮时加载，在最后一个建议一分钟后或键盘关闭时释放。它在英语中效果最好，也懂德语、西班牙语、法语、日语、葡萄牙语、阿拉伯语、捷克语、意大利语、韩语、荷兰语和中文。建议可能有误：替换前请先阅读。</string>
+    <string name="ui_writing_note">模型只在您使用面板时运行：点按其中一个按钮时加载，在面板或键盘关闭时，或最后一个建议一分钟后释放。小模型只懂英语。大模型在英语中效果最好，也懂德语、西班牙语、法语、日语、葡萄牙语、阿拉伯语、捷克语、意大利语、韩语、荷兰语和中文。建议可能有误：替换前请先阅读。</string>
+    <string name="writing_panel_hint_small">校对此输入框中的文本或所选内容。您会先看到建议；在您点按“替换”之前不会有任何改动。“更清楚”“更友好”“正式”和“更简短”需要更大的模型：“设置 &gt; 写作助手”。</string>
+    <string name="writing_panel_try_again">再试一次：另一个版本</string>
+    <string name="writing_panel_check">替换前请检查：它遗漏了 %1$s。</string>
+    <string name="ui_writing_show_changes">显示改动</string>
+    <string name="ui_writing_show_changes_summary">建议会标出它改动的词，并在下方一行列出它遗漏的您文本中的数字、链接、地址、表情或名字，方便您在替换前检查。关闭：建议显示为纯文本。</string>
+    <string name="ui_writing_try_again">“再试一次”按钮</string>
+    <string name="ui_writing_try_again_summary">“替换”旁边的 ↻ 会针对同一文本和同一种类写出建议的另一个版本。关闭：只有“替换”。</string>
+    <string name="ui_writing_check_suggestions">显示前检查建议</string>
+    <string name="ui_writing_check_suggestions_summary">如果建议翻译了您的文本、谈论自身、留下待填的空白，或者在“更简短”中删掉了数字、链接、地址、名字或表情，就不会显示。关闭：每条建议都按模型写的样子显示。</string>
+    <string name="ui_writing_selection_first">选中文本时排在最前</string>
+    <string name="ui_writing_selection_first_summary">当您选中文本时，“写作助手”按钮会移到工具栏最前面，一点即用。关闭：它留在工具栏末尾。</string>
+    <string name="ui_writing_stored_larger">写作助手（大模型）：已在此手机上，%1$s</string>
+    <string name="ui_writing_larger">大模型</string>
+    <string name="ui_writing_smaller">小模型</string>
+    <string name="ui_writing_models">“下载”获取小模型：下载很快，用于校对英语。“大模型”获取一个改写效果更好、懂更多语言的模型，共 %1$s。手机上只保留一个；以后可以切换。</string>
+    <string name="ui_writing_part_model_small">模型：Hugging Face 的 SmolLM2 135M Instruct（Apache-2.0），%1$s，来自 github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_switch">下载完成后，它会取代现在手机上的模型。</string>
 </resources>

@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">للكلمات المفردة فقط، وليس لكلمتين متتاليتين أبدًا، وأقل في كل مرة تتجاوز فيها اقتراحًا، كما من قبل. عند الإيقاف، تُحتسب العبارات مثل تصبح على خير أيضًا، ويُبقي موضوع مثل المطر أو القهوة رمزه التعبيري لما يصل إلى خمس كلمات أخرى من جملته.</string>
     <string name="emoji_suggestion_description">إدراج رمز تعبيري: %1$s</string>
     <string name="ui_emoji_clear">مسح الرموز التعبيرية الأخيرة</string>
-    <string name="ui_emoji_clear_summary">ينسى الرموز التعبيرية التي استخدمتها مؤخرًا وألوان البشرة التي اخترتها. تبقى على هذا الهاتف فقط.</string>
+    <string name="ui_emoji_clear_summary">ينسى الرموز التعبيرية والملصقات التي استخدمتها مؤخرًا وألوان البشرة التي اخترتها. تبقى على هذا الهاتف فقط.</string>
     <string name="ui_emoji_clear_confirm_title">مسح الرموز التعبيرية الأخيرة؟</string>
-    <string name="ui_emoji_clear_confirm_body">ينسى هذا الرموز التعبيرية التي استخدمتها مؤخرًا وألوان البشرة التي اخترتها، فورًا. لا يمكن التراجع عنه.</string>
+    <string name="ui_emoji_clear_confirm_body">ينسى هذا الرموز التعبيرية والملصقات التي استخدمتها مؤخرًا وألوان البشرة التي اخترتها، فورًا. لا يمكن التراجع عنه.</string>
     <string name="ui_emoji_clear_confirm_yes">مسح</string>
     <string name="ui_emoji_cleared">تم. نُسيت الرموز التعبيرية الأخيرة وألوان البشرة.</string>
 </resources>

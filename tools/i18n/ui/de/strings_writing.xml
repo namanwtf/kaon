@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">Die Schreibhilfe braucht Android 9 oder neuer auf einem 64-Bit-Telefon (x86-64, oder ARM ab etwa 2018, mit den ARMv8.2-Skalarprodukt-Befehlen). Auf diesem Telefon ändert sich nichts.</string>
     <string name="ui_writing_section_keyboard">Auf der Tastatur</string>
     <string name="ui_writing_button">Schreibhilfe-Schaltfläche</string>
-    <string name="ui_writing_button_summary">Zeigt Schreibhilfe in der Symbolleiste (Tippen, Schaltfläche für die Symbolleiste anzeigen) in Textfeldern, sobald sie heruntergeladen ist. Nie in Passwort-, E-Mail-, Webadress- oder Inkognito-Feldern oder in Feldern, die keine Vorschläge wollen. Aus: die frühere Symbolleiste.</string>
+    <string name="ui_writing_button_summary">Zeigt Schreibhilfe in der Symbolleiste (Tippen, Schaltfläche für die Symbolleiste anzeigen) in Textfeldern, sobald sie heruntergeladen ist. Nie in Passwort-, E-Mail-, Webadress- oder Inkognito-Feldern oder in Feldern, die keine Vorschläge wollen. Aus: keine Schaltfläche Schreibhilfe in der Symbolleiste.</string>
     <string name="ui_writing_section_download">Das Modell</string>
     <string name="ui_writing_download_summary">Modell und Engine der Schreibhilfe herunterladen oder löschen. Nur heruntergeladen, wenn du tippst, jede Datei mit dem SHA-256 in der App geprüft.</string>
     <string name="ui_writing_missing">Schreibhilfe: %1$s zum Herunterladen, %2$s auf dem Telefon</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">Gibt %1$s frei. Die Schreibhilfe-Schaltfläche verschwindet, bis du sie erneut herunterlädst.</string>
     <string name="ui_writing_delete_yes">Löschen</string>
     <string name="ui_writing_notice_title">Lizenz der Schreibhilfe-Engine</string>
-    <string name="ui_writing_note">Das Modell läuft nur, während du den Bereich nutzt: Es wird geladen, wenn du auf eine seiner Schaltflächen tippst, und eine Minute nach dem letzten Vorschlag oder beim Schließen der Tastatur wieder freigegeben. Es funktioniert am besten auf Englisch; es kann auch Deutsch, Spanisch, Französisch, Japanisch, Portugiesisch, Arabisch, Tschechisch, Italienisch, Koreanisch, Niederländisch und Chinesisch. Vorschläge können falsch sein: Lies sie, bevor du ersetzt.</string>
+    <string name="ui_writing_note">Das Modell läuft nur, während du den Bereich nutzt: Es wird geladen, wenn du auf eine seiner Schaltflächen tippst, und freigegeben, wenn der Bereich oder die Tastatur sich schließt, oder eine Minute nach dem letzten Vorschlag. Das kleine Modell kann nur Englisch. Das größere funktioniert am besten auf Englisch und kann auch Deutsch, Spanisch, Französisch, Japanisch, Portugiesisch, Arabisch, Tschechisch, Italienisch, Koreanisch, Niederländisch und Chinesisch. Vorschläge können falsch sein: Lies sie, bevor du ersetzt.</string>
+    <string name="writing_panel_hint_small">Lies den Text dieses Felds oder die Auswahl Korrektur. Du siehst zuerst den Vorschlag; nichts ändert sich, bis du auf Ersetzen tippst. Klarer, Freundlicher, Förmlich und Kürzer kommen mit dem größeren Modell: Einstellungen, Schreibhilfe.</string>
+    <string name="writing_panel_try_again">Noch einmal: eine andere Fassung</string>
+    <string name="writing_panel_check">Prüfe vor dem Ersetzen: Es fehlt %1$s.</string>
+    <string name="ui_writing_show_changes">Zeigen, was sich geändert hat</string>
+    <string name="ui_writing_show_changes_summary">Der Vorschlag markiert die Wörter, die er geändert hat, und eine Zeile darunter nennt eine Zahl, einen Link, eine Adresse, ein Emoji oder einen Namen aus deinem Text, die er weggelassen hat, damit du vor dem Ersetzen prüfen kannst. Aus: der Vorschlag als reiner Text.</string>
+    <string name="ui_writing_try_again">Schaltfläche Noch einmal</string>
+    <string name="ui_writing_try_again_summary">↻ neben Ersetzen schreibt eine andere Fassung des Vorschlags, für denselben Text und dieselbe Art. Aus: nur Ersetzen.</string>
+    <string name="ui_writing_check_suggestions">Vorschläge vor dem Anzeigen prüfen</string>
+    <string name="ui_writing_check_suggestions_summary">Ein Vorschlag, der deinen Text übersetzt hat, über sich selbst spricht, eine Lücke zum Ausfüllen lässt oder bei Kürzer eine Zahl, einen Link, eine Adresse, einen Namen oder ein Emoji weggelassen hat, wird nicht angezeigt. Aus: Jeder Vorschlag wird so angezeigt, wie das Modell ihn geschrieben hat.</string>
+    <string name="ui_writing_selection_first">Zuerst, wenn Text ausgewählt ist</string>
+    <string name="ui_writing_selection_first_summary">Solange du Text ausgewählt hast, rückt die Schaltfläche Schreibhilfe an den Anfang der Symbolleiste, einen Tipp entfernt. Aus: Sie bleibt am Ende der Symbolleiste.</string>
+    <string name="ui_writing_stored_larger">Schreibhilfe, das größere Modell: auf diesem Telefon, %1$s</string>
+    <string name="ui_writing_larger">Größeres Modell</string>
+    <string name="ui_writing_smaller">Kleines Modell</string>
+    <string name="ui_writing_models">Herunterladen holt das kleine Modell: ein schneller Download, zum Korrekturlesen auf Englisch. Größeres Modell holt ein Modell, das besser umschreibt und mehr Sprachen kann, insgesamt %1$s. Eines bleibt auf dem Telefon; du kannst später wechseln.</string>
+    <string name="ui_writing_part_model_small">Das Modell: SmolLM2 135M Instruct von Hugging Face (Apache-2.0), %1$s, von github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_switch">Sobald es da ist, ersetzt es das Modell, das jetzt auf dem Telefon ist.</string>
 </resources>

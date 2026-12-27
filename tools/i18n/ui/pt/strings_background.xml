@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">Confira você mesmo</string>
     <string name="ui_bg_check_android">Configurações do Android, Apps, Kaon, Permissões mostra o que está permitido. A lista acima é a lista inteira.</string>
     <string name="ui_bg_check_build">O código-fonte do Kaon é aberto. O build dele falha quando aparece uma nova permissão, serviço, receiver ou trecho de código de rede, e um teste falha quando esta página e o app discordam.</string>
+    <string name="ui_bg_c_stickers">Envio de figurinhas</string>
+    <string name="ui_bg_c_stickers_what">Só quando você toca em uma figurinha, ele deixa o app em que você está digitando ler aquela única imagem, ou o app que você escolhe na tela de compartilhamento quando toca em Compartilhar. Ele só entrega as suas figurinhas, a nenhum outro app, e não faz mais nada.</string>
 </resources>

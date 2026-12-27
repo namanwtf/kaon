@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">A ajuda para escrever precisa do Android 9 ou mais recente em um celular de 64 bits (x86-64, ou ARM de mais ou menos 2018 em diante, com as instruções de produto escalar do ARMv8.2). Nada muda neste celular.</string>
     <string name="ui_writing_section_keyboard">No teclado</string>
     <string name="ui_writing_button">Botão Ajuda para escrever</string>
-    <string name="ui_writing_button_summary">Mostra Ajuda para escrever na barra de ferramentas (Digitação, Mostrar o botão da barra de ferramentas) em campos de texto depois que ela é baixada. Nunca em campos de senha, e-mail, endereço da web ou anônimos, nem em campos que pedem nenhuma sugestão. Desativado: a barra de ferramentas anterior.</string>
+    <string name="ui_writing_button_summary">Mostra Ajuda para escrever na barra de ferramentas (Digitação, Mostrar o botão da barra de ferramentas) em campos de texto depois que ela é baixada. Nunca em campos de senha, e-mail, endereço da web ou anônimos, nem em campos que pedem nenhuma sugestão. Desativado: sem botão de Ajuda para escrever na barra.</string>
     <string name="ui_writing_section_download">O modelo</string>
     <string name="ui_writing_download_summary">Baixar ou apagar o modelo e o motor da ajuda para escrever. Baixados só com o seu toque, cada arquivo conferido com o SHA-256 do app.</string>
     <string name="ui_writing_missing">Ajuda para escrever: %1$s para baixar, %2$s no celular</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">Libera %1$s. O botão Ajuda para escrever some até você baixá-la de novo.</string>
     <string name="ui_writing_delete_yes">Apagar</string>
     <string name="ui_writing_notice_title">Licença do motor da ajuda para escrever</string>
-    <string name="ui_writing_note">O modelo só roda enquanto você usa o painel: ele é carregado quando você toca em um dos botões e liberado um minuto depois da última sugestão, ou quando o teclado fecha. Funciona melhor em inglês; também conhece alemão, espanhol, francês, japonês, português, árabe, tcheco, italiano, coreano, holandês e chinês. As sugestões podem estar erradas: leia antes de substituir.</string>
+    <string name="ui_writing_note">O modelo só roda enquanto você usa o painel: ele é carregado quando você toca em um dos botões e liberado quando o painel ou o teclado fecha, ou um minuto depois da última sugestão. O modelo pequeno só conhece inglês. O maior funciona melhor em inglês e também conhece alemão, espanhol, francês, japonês, português, árabe, tcheco, italiano, coreano, holandês e chinês. As sugestões podem estar erradas: leia antes de substituir.</string>
+    <string name="writing_panel_hint_small">Revise o texto deste campo ou o que está selecionado. Você vê a sugestão primeiro; nada muda até você tocar em Substituir. Mais claro, Mais amigável, Formal e Mais curto vêm com o modelo maior: Configurações, Ajuda para escrever.</string>
+    <string name="writing_panel_try_again">Tentar de novo: outra versão</string>
+    <string name="writing_panel_check">Confira antes de substituir: falta %1$s.</string>
+    <string name="ui_writing_show_changes">Mostrar o que mudou</string>
+    <string name="ui_writing_show_changes_summary">A sugestão marca as palavras que mudou, e uma linha abaixo dela cita um número, link, endereço, emoji ou nome do seu texto que ficou de fora, para você conferir antes de substituir. Desativado: a sugestão como texto simples.</string>
+    <string name="ui_writing_try_again">Botão Tentar de novo</string>
+    <string name="ui_writing_try_again_summary">↻ ao lado de Substituir escreve outra versão da sugestão, para o mesmo texto e o mesmo tipo. Desativado: só Substituir.</string>
+    <string name="ui_writing_check_suggestions">Conferir as sugestões antes de mostrar</string>
+    <string name="ui_writing_check_suggestions_summary">Não é mostrada uma sugestão que traduziu seu texto, fala de si mesma, deixa um espaço para preencher ou, em Mais curto, tirou um número, link, endereço, nome ou emoji. Desativado: toda sugestão é mostrada como o modelo a escreveu.</string>
+    <string name="ui_writing_selection_first">Primeiro quando há texto selecionado</string>
+    <string name="ui_writing_selection_first_summary">Enquanto há texto selecionado, o botão Ajuda para escrever vai para o começo da barra de ferramentas, a um toque. Desativado: ele fica no fim da barra.</string>
+    <string name="ui_writing_stored_larger">Ajuda para escrever, o modelo maior: neste celular, %1$s</string>
+    <string name="ui_writing_larger">Modelo maior</string>
+    <string name="ui_writing_smaller">Modelo pequeno</string>
+    <string name="ui_writing_models">Baixar traz o modelo pequeno: um download rápido, para revisar textos em inglês. Modelo maior traz um modelo que reescreve melhor e conhece mais idiomas, %1$s no total. Um fica no celular; você pode trocar depois.</string>
+    <string name="ui_writing_part_model_small">O modelo: SmolLM2 135M Instruct da Hugging Face (Apache-2.0), %1$s, de github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_switch">Quando chegar, ele substitui o modelo que está no celular agora.</string>
 </resources>

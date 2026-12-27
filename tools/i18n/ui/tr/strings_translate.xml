@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">Çevrimdışı çeviri motoru, Mozilla\'nın Firefox Translations\'ından (MPL-2.0) ve içerdiği kitaplıklardan değiştirilmeden oluşturulmuştur. Her biri kaynağı, telif hakkı ve lisansıyla, eksiksiz:</string>
     <string name="ui_translate_notice_show">Bildirimleri göster</string>
     <string name="ui_translate_models_note">Modeller, Mozilla Public License 2.0 altındaki Mozilla\'nın Firefox Translations modelleridir.</string>
+    <string name="ui_translate_engine_name">Çeviri motoru</string>
+    <string name="ui_translate_engine_update">Daha hızlı dil değiştirme: %1$s güncelleme</string>
+    <string name="ui_translate_engine_update_button">Güncelle</string>
+    <string name="ui_translate_engine_update_title">Çeviri motoru güncellensin mi?</string>
+    <string name="ui_translate_engine_update_note">Çeviri, bu telefondaki motorla zaten çalışıyor. Güncelleme iki modeli aynı anda açık tutar; böylece yön değiştirmek ve İngilizce üzerinden çevirmek artık bir modeli yeniden yüklemez. Dilleriniz olduğu gibi kalır.</string>
+    <string name="ui_translate_engine_update_not_published">Güncelleme henüz kullanılamıyor. Çeviri şimdiki gibi çalışmaya devam eder; Kaon kendi kendine yeniden denemeyecek.</string>
 </resources>

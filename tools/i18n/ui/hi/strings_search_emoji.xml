@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">कॉमा कुंजी, देर तक दबाएँ, कॉमा दबाए रखें, सेटिंग्स शॉर्टकट, गियर</string>
     <string name="ui_kw_toolbar_classic">टूलबार, पुराना टूलबार, पहले वाला टूलबार, सिर्फ़ इमोजी और सेटिंग्स, क्लासिक, सादा</string>
     <string name="ui_kw_toolbar_items">टूलबार, बटन, एडिट, एडिटिंग कुंजियाँ, पहले जैसा करें, फिर से करें, पेस्ट, एक हाथ, गुप्त, क्रम, कस्टमाइज़, क्विक एक्शन, undo, redo, paste</string>
+    <string name="ui_emojipack_search_summary">स्पैनिश, जर्मन, हिन्दी, कोरियाई और दूसरी भाषाओं के शब्दों और वाक्यांशों के लिए इमोजी, हर भाषा के लिए वैकल्पिक डाउनलोड के रूप में</string>
+    <string name="ui_kw_emoji_languages">हिन्दी इमोजी, दूसरी भाषाओं में इमोजी, वाक्यांश इमोजी, इमोजी पैक, इमोजी डाउनलोड, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji phrases, emoji download, emoji pack, multilingual emoji</string>
 </resources>

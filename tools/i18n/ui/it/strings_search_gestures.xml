@@ -21,4 +21,6 @@
     <string name="ui_kw_backspace_slide">scorrimento dal backspace, scorrimento del tasto elimina, seleziona parole, elimina parole, scorri a sinistra, cancella, rimuovi parole</string>
     <string name="ui_kw_delete_run">elimina parole, scorrimenti ripetuti, elimina scorrendo, più veloce, più parole, raffica</string>
     <string name="ui_kw_trackpad_select">seleziona, selezione, evidenzia, secondo dito, due dita, maiusc, shift, trackpad, cursore, copia</string>
+    <string name="ui_kw_swipe_word_choice">scelta della parola, parola scorsa sbagliata, precisione dello scorrimento, scorrimento migliore, word choice, swipe accuracy, swipe matching, wrong swiped word, better swipe</string>
+    <string name="ui_kw_swipe_learn_offset">impara dove scorri, scostamento dello scorrimento, calibra lo scorrimento, pollice, scorrimento personale, learn where you swipe, swipe offset, swipe calibration, swipe accuracy</string>
 </resources>

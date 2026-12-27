@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">Yazma yardımı, 64 bit bir telefonda (x86-64 ya da ARMv8.2 nokta çarpımı komutlarına sahip, yaklaşık 2018 sonrası ARM) Android 9 veya üstünü gerektirir. Bu telefonda hiçbir şey değişmez.</string>
     <string name="ui_writing_section_keyboard">Klavyede</string>
     <string name="ui_writing_button">Yazma yardımı düğmesi</string>
-    <string name="ui_writing_button_summary">İndirildikten sonra metin alanlarında araç çubuğunda (Yazma, Araç çubuğu düğmesini göster) Yazma yardımı\'nı gösterir. Şifre, e-posta, web adresi ya da gizli alanlarda ya da öneri istemeyen alanlarda asla. Kapalı: önceki araç çubuğu.</string>
+    <string name="ui_writing_button_summary">İndirildikten sonra metin alanlarında araç çubuğunda (Yazma, Araç çubuğu düğmesini göster) Yazma yardımı\'nı gösterir. Şifre, e-posta, web adresi ya da gizli alanlarda ya da öneri istemeyen alanlarda asla. Kapalı: araç çubuğunda Yazma yardımı düğmesi olmaz.</string>
     <string name="ui_writing_section_download">Model</string>
     <string name="ui_writing_download_summary">Yazma yardımının modelini ve motorunu indirin ya da silin. Yalnızca siz dokunduğunuzda indirilir, her dosya uygulamadaki SHA-256 ile denetlenir.</string>
     <string name="ui_writing_missing">Yazma yardımı: indirilecek %1$s, telefonda %2$s</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">%1$s boşaltır. Yazma yardımı düğmesi siz yeniden indirene kadar kaybolur.</string>
     <string name="ui_writing_delete_yes">Sil</string>
     <string name="ui_writing_notice_title">Yazma yardımı motoru lisansı</string>
-    <string name="ui_writing_note">Model yalnızca siz paneli kullanırken çalışır: düğmelerinden birine dokunduğunuzda yüklenir ve son öneriden bir dakika sonra ya da klavye kapandığında bırakılır. En iyi İngilizcede çalışır; Almanca, İspanyolca, Fransızca, Japonca, Portekizce, Arapça, Çekçe, İtalyanca, Korece, Felemenkçe ve Çinceyi de bilir. Öneriler yanlış olabilir: değiştirmeden önce okuyun.</string>
+    <string name="ui_writing_note">Model yalnızca siz paneli kullanırken çalışır: düğmelerinden birine dokunduğunuzda yüklenir ve panel ya da klavye kapandığında veya son öneriden bir dakika sonra bırakılır. Küçük model yalnızca İngilizce bilir. Büyük olan en iyi İngilizcede çalışır ve Almanca, İspanyolca, Fransızca, Japonca, Portekizce, Arapça, Çekçe, İtalyanca, Korece, Felemenkçe ve Çinceyi de bilir. Öneriler yanlış olabilir: değiştirmeden önce okuyun.</string>
+    <string name="writing_panel_hint_small">Bu alanın metnini ya da seçili kısmı düzeltin. Önce öneriyi görürsünüz; Değiştir\'e dokunana kadar hiçbir şey değişmez. Daha açık, Daha samimi, Resmi ve Daha kısa büyük modelle gelir: Ayarlar, Yazma yardımı.</string>
+    <string name="writing_panel_try_again">Yeniden dene: başka bir sürüm</string>
+    <string name="writing_panel_check">Değiştirmeden önce denetleyin: %1$s eksik.</string>
+    <string name="ui_writing_show_changes">Neyin değiştiğini göster</string>
+    <string name="ui_writing_show_changes_summary">Öneri değiştirdiği kelimeleri işaretler ve altındaki bir satır, metninizden atladığı sayıyı, bağlantıyı, adresi, emojiyi ya da adı söyler; böylece değiştirmeden önce denetleyebilirsiniz. Kapalı: öneri düz metin olarak.</string>
+    <string name="ui_writing_try_again">Yeniden dene düğmesi</string>
+    <string name="ui_writing_try_again_summary">Değiştir\'in yanındaki ↻, aynı metin ve aynı tür için önerinin başka bir sürümünü yazar. Kapalı: yalnızca Değiştir.</string>
+    <string name="ui_writing_check_suggestions">Önerileri göstermeden önce denetle</string>
+    <string name="ui_writing_check_suggestions_summary">Metninizi çeviren, kendinden bahseden, doldurulacak boşluk bırakan ya da Daha kısa için bir sayıyı, bağlantıyı, adresi, adı veya emojiyi atan bir öneri gösterilmez. Kapalı: her öneri modelin yazdığı gibi gösterilir.</string>
+    <string name="ui_writing_selection_first">Metin seçiliyken önce</string>
+    <string name="ui_writing_selection_first_summary">Seçili metniniz varken Yazma yardımı düğmesi araç çubuğunun başına geçer, bir dokunuş uzaklıkta. Kapalı: araç çubuğunun sonunda kalır.</string>
+    <string name="ui_writing_stored_larger">Yazma yardımı, büyük model: bu telefonda, %1$s</string>
+    <string name="ui_writing_larger">Büyük model</string>
+    <string name="ui_writing_smaller">Küçük model</string>
+    <string name="ui_writing_models">İndir küçük modeli alır: İngilizce metinleri düzeltmek için hızlı bir indirme. Büyük model, daha iyi yeniden yazan ve daha çok dil bilen bir modeli alır, toplam %1$s. Telefonda biri tutulur; sonra değiştirebilirsiniz.</string>
+    <string name="ui_writing_part_model_small">Model: Hugging Face\'in SmolLM2 135M Instruct\'ı (Apache-2.0), %1$s, github.com/namanwtf/kaon\'dan</string>
+    <string name="ui_writing_confirm_switch">Geldiğinde, şu an telefondaki modelin yerini alır.</string>
 </resources>

@@ -320,4 +320,13 @@
     <string name="ui_ob_back">Kembali</string>
     <string name="ui_ob_skip">Lewati penyiapan</string>
     <string name="ui_ob_finish">Selesai</string>
+    <string name="ui_swipe_word_choice">Pilihan kata lebih tajam</string>
+    <string name="ui_swipe_word_choice_summary">Kata-kata terbaik untuk satu geseran ditimbang sekali lagi, menurut tempat goresan Anda mulai dan berakhir, panjangnya, dan seberapa umum setiap kata, jadi four lebih jarang terbaca for, dan county terbaca country. Nonaktif, geseran dicocokkan seperti sebelumnya.</string>
+    <string name="ui_swipe_learn_offset">Pelajari tempat Anda menggeser</string>
+    <string name="ui_swipe_learn_offset_summary">Jika geseran Anda sedikit meleset dari tombol, misalnya selalu agak ke bawah, Kaon mempelajarinya dari kata yang Anda pertahankan dan membaca goresan Anda sesuai maksud Anda. Disimpan terenkripsi di ponsel ini bersama cara Anda mengetik, tidak pernah dipelajari di kolom pribadi. Nonaktif, tidak ada yang dipelajari dan geseran dicocokkan seperti sebelumnya.</string>
+    <string name="ui_cjk_heading">Jepang dan Mandarin</string>
+    <string name="ui_cjk_learn">Pelajari kata yang Anda konversi</string>
+    <string name="ui_cjk_learn_summary">Kata yang Anda pilih di bilah untuk apa yang Anda ketik, seperti 漢字 (kanji) untuk かんじ, muncul pertama lain kali. Disimpan di ponsel Anda, terenkripsi bersama kata yang dipelajari, tidak pernah di kolom samaran atau pribadi. Nonaktif, bilah mempertahankan urutan kamus, seperti sebelumnya.</string>
+    <string name="ui_zh_shortcuts">Inisial pinyin dan pemisah suku kata</string>
+    <string name="ui_zh_shortcuts_summary">Ketik hanya huruf pertama suku kata sebuah kata, seperti zg untuk 中国, dan apostrof di antara dua suku kata, seperti xi\'an untuk 西安. Nonaktif, huruf hanya huruf dan apostrof diketik apa adanya, seperti sebelumnya.</string>
 </resources>

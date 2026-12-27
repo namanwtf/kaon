@@ -30,7 +30,7 @@
     <string name="ui_writing_unsupported">L\'aide à la rédaction nécessite Android 9 ou plus récent sur un téléphone 64 bits (x86-64, ou ARM d\'environ 2018 ou plus récent, avec les instructions de produit scalaire ARMv8.2). Rien ne change sur ce téléphone.</string>
     <string name="ui_writing_section_keyboard">Sur le clavier</string>
     <string name="ui_writing_button">Bouton Aide à la rédaction</string>
-    <string name="ui_writing_button_summary">Affiche Aide à la rédaction dans la barre d\'outils (Saisie, Afficher le bouton de la barre d\'outils) dans les champs de texte une fois téléchargée. Jamais dans les champs de mot de passe, d\'e-mail, d\'adresse web ou privés, ni dans les champs qui ne veulent pas de suggestions. Désactivé : la barre d\'outils d\'avant.</string>
+    <string name="ui_writing_button_summary">Affiche Aide à la rédaction dans la barre d\'outils (Saisie, Afficher le bouton de la barre d\'outils) dans les champs de texte une fois téléchargée. Jamais dans les champs de mot de passe, d\'e-mail, d\'adresse web ou privés, ni dans les champs qui ne veulent pas de suggestions. Désactivé : pas de bouton Aide à la rédaction dans la barre d\'outils.</string>
     <string name="ui_writing_section_download">Le modèle</string>
     <string name="ui_writing_download_summary">Téléchargez ou supprimez le modèle et le moteur de l\'aide à la rédaction. Téléchargés seulement quand vous touchez, chaque fichier vérifié avec le SHA-256 de l\'appli.</string>
     <string name="ui_writing_missing">Aide à la rédaction : %1$s à télécharger, %2$s sur le téléphone</string>
@@ -50,5 +50,22 @@
     <string name="ui_writing_delete_body">Libère %1$s. Le bouton Aide à la rédaction disparaît jusqu\'à ce que vous la téléchargiez à nouveau.</string>
     <string name="ui_writing_delete_yes">Supprimer</string>
     <string name="ui_writing_notice_title">Licence du moteur de l\'aide à la rédaction</string>
-    <string name="ui_writing_note">Le modèle ne tourne que pendant que vous utilisez le panneau : il est chargé quand vous touchez l\'un de ses boutons et libéré une minute après la dernière suggestion, ou quand le clavier se ferme. Il fonctionne le mieux en anglais ; il connaît aussi l\'allemand, l\'espagnol, le français, le japonais, le portugais, l\'arabe, le tchèque, l\'italien, le coréen, le néerlandais et le chinois. Les suggestions peuvent être fausses : lisez-les avant de remplacer.</string>
+    <string name="ui_writing_note">Le modèle ne tourne que pendant que vous utilisez le panneau : il est chargé quand vous touchez l\'un de ses boutons et libéré quand le panneau ou le clavier se ferme, ou une minute après la dernière suggestion. Le petit modèle ne connaît que l\'anglais. Le plus grand fonctionne le mieux en anglais et connaît aussi l\'allemand, l\'espagnol, le français, le japonais, le portugais, l\'arabe, le tchèque, l\'italien, le coréen, le néerlandais et le chinois. Les suggestions peuvent être fausses : lisez-les avant de remplacer.</string>
+    <string name="writing_panel_hint_small">Relisez le texte de ce champ, ou ce qui est sélectionné. Vous voyez d\'abord la suggestion ; rien ne change avant que vous touchiez Remplacer. Plus clair, Plus amical, Formel et Plus court viennent avec le modèle plus grand : Paramètres, Aide à la rédaction.</string>
+    <string name="writing_panel_try_again">Réessayer : une autre version</string>
+    <string name="writing_panel_check">Vérifiez avant de remplacer : il manque %1$s.</string>
+    <string name="ui_writing_show_changes">Montrer ce qui a changé</string>
+    <string name="ui_writing_show_changes_summary">La suggestion marque les mots qu\'elle a changés, et une ligne en dessous nomme un nombre, un lien, une adresse, un emoji ou un nom de votre texte qu\'elle a omis, pour que vous vérifiiez avant de remplacer. Désactivé : la suggestion en texte simple.</string>
+    <string name="ui_writing_try_again">Bouton Réessayer</string>
+    <string name="ui_writing_try_again_summary">↻ à côté de Remplacer écrit une autre version de la suggestion, pour le même texte et le même type. Désactivé : Remplacer seulement.</string>
+    <string name="ui_writing_check_suggestions">Vérifier les suggestions avant de les montrer</string>
+    <string name="ui_writing_check_suggestions_summary">Une suggestion qui a traduit votre texte, parle d\'elle-même, laisse un blanc à remplir ou, pour Plus court, a retiré un nombre, un lien, une adresse, un nom ou un emoji n\'est pas montrée. Désactivé : chaque suggestion est montrée telle que le modèle l\'a écrite.</string>
+    <string name="ui_writing_selection_first">En premier quand du texte est sélectionné</string>
+    <string name="ui_writing_selection_first_summary">Quand du texte est sélectionné, le bouton Aide à la rédaction passe au début de la barre d\'outils, à portée d\'un appui. Désactivé : il reste à la fin de la barre.</string>
+    <string name="ui_writing_stored_larger">Aide à la rédaction, le modèle plus grand : sur ce téléphone, %1$s</string>
+    <string name="ui_writing_larger">Modèle plus grand</string>
+    <string name="ui_writing_smaller">Petit modèle</string>
+    <string name="ui_writing_models">Télécharger prend le petit modèle : un téléchargement rapide, pour relire de l\'anglais. Modèle plus grand prend un modèle qui réécrit mieux et connaît plus de langues, %1$s en tout. Un seul est gardé sur le téléphone ; vous pouvez changer plus tard.</string>
+    <string name="ui_writing_part_model_small">Le modèle : SmolLM2 135M Instruct de Hugging Face (Apache-2.0), %1$s, depuis github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_switch">Une fois arrivé, il remplace le modèle qui est sur le téléphone maintenant.</string>
 </resources>

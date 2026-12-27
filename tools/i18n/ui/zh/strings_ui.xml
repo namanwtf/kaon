@@ -320,4 +320,13 @@
     <string name="ui_ob_back">返回</string>
     <string name="ui_ob_skip">跳过设置</string>
     <string name="ui_ob_finish">完成</string>
+    <string name="ui_swipe_word_choice">更精准的选词</string>
+    <string name="ui_swipe_word_choice_summary">滑动的最佳候选词会再权衡一次，依据笔画的起点和终点、长度以及每个词的常用程度，因此 four 更少被读成 for，county 也更少被读成 country。关闭：滑动按以前的方式匹配。</string>
+    <string name="ui_swipe_learn_offset">学习您滑动的位置</string>
+    <string name="ui_swipe_learn_offset_summary">如果您的滑动总是稍微偏离按键，例如总是偏低一点，Kaon 会从您保留的词中学到这一点，并按您的本意读取笔画。与您的打字方式一起加密保存在此手机上，从不在私密输入框中学习。关闭：不学习任何内容，滑动按以前的方式匹配。</string>
+    <string name="ui_cjk_heading">日语和中文</string>
+    <string name="ui_cjk_learn">学习您转换的词</string>
+    <string name="ui_cjk_learn_summary">您在候选栏中为所输入内容选择的词，例如 かんじ 对应的 漢字（汉字），下次会排在最前。与您学到的词一起加密保存在手机上，从不在无痕或私密输入框中学习。关闭：候选栏保持词典的顺序，与以前一样。</string>
+    <string name="ui_zh_shortcuts">拼音首字母和音节分隔</string>
+    <string name="ui_zh_shortcuts_summary">只输入一个词各音节的首字母，例如用 zg 输入 中国，并在两个音节之间输入撇号，例如用 xi\'an 输入 西安。关闭：字母只是字母，撇号按原样输入，与以前一样。</string>
 </resources>

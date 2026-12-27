@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">Biarkan singkatan chat seperti yang Anda ketik</string>
     <string name="ui_chat_shorthand_summary">Kata seperti gng, rn, dan idk tetap seperti yang Anda ketik, dan bentuk lengkapnya ditawarkan di bilah. Nonaktif: seperti sebelumnya.</string>
     <string name="ui_learn_touch_reset">Reset cara Anda mengetik</string>
-    <string name="ui_learn_touch_reset_hint">Melupakan di mana ketukan Anda mendarat di tombol, untuk setiap ukuran layar. Hanya posisi ketukan yang disimpan, tidak pernah apa yang Anda ketik.</string>
+    <string name="ui_learn_touch_reset_hint">Melupakan di mana ketukan Anda mendarat di tombol, dan di mana geseran Anda lewat, untuk setiap ukuran layar. Hanya posisinya yang disimpan, tidak pernah apa yang Anda ketik.</string>
     <string name="ui_learn_touch_reset_empty">Belum ada yang dipelajari. Hanya posisi ketukan yang disimpan, tidak pernah apa yang Anda ketik.</string>
     <string name="ui_learn_touch_reset_summary">Ketukan yang dipelajari: %1$d, ukuran layar: %2$d. Hanya posisi ketukan yang disimpan, tidak pernah apa yang Anda ketik.</string>
     <string name="ui_learn_touch_reset_confirm_title">Reset cara Anda mengetik?</string>
-    <string name="ui_learn_touch_reset_confirm_body">Kaon melupakan di mana jari Anda mendarat di tombol, untuk setiap ukuran layar, dan kembali ke batas tombol standar. Tidak bisa diurungkan.</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon melupakan di mana jari Anda mendarat di tombol, saat mengetuk dan saat menggeser, untuk setiap ukuran layar, dan kembali ke batas tombol standar. Tidak bisa diurungkan.</string>
     <string name="ui_learn_touch_reset_confirm_yes">Reset</string>
     <string name="ui_learn_touch_reset_done">Selesai. Tombol kembali memakai batas standarnya.</string>
 </resources>

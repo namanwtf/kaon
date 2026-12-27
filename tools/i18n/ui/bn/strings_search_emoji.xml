@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">কমা কী, লং প্রেস, কমা চেপে রাখুন, সেটিংস শর্টকাট, গিয়ার, comma key, long press, hold comma, gear</string>
     <string name="ui_kw_toolbar_classic">টুলবার, পুরোনো টুলবার, আগের টুলবার, শুধু ইমোজি ও সেটিংস, ক্লাসিক, সাধারণ, toolbar, old toolbar, classic, simple</string>
     <string name="ui_kw_toolbar_items">টুলবার, বোতাম, এডিট, এডিট কী, আনডু, রিডু, পেস্ট, এক হাতে, ইনকগনিটো, ক্রম, কাস্টমাইজ, দ্রুত কাজ, toolbar, buttons, edit, undo, redo, paste, customise, customize</string>
+    <string name="ui_emojipack_search_summary">স্প্যানিশ, জার্মান, হিন্দি, কোরীয় ও আরও ভাষার শব্দ ও বাক্যাংশের জন্য ইমোজি, প্রতিটি ভাষার জন্য ঐচ্ছিক ডাউনলোড হিসেবে</string>
+    <string name="ui_kw_emoji_languages">বাংলা ইমোজি, অন্য ভাষায় ইমোজি, বাক্যাংশের ইমোজি, ইমোজি প্যাক, ইমোজি ডাউনলোড, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack, multilingual emoji</string>
 </resources>

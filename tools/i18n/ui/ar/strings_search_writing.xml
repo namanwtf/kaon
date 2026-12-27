@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">مساعدة الكتابة, مساعد الكتابة, تدقيق, قواعد, إملاء, إعادة الكتابة, نبرة, رسمي, ودود, أقصر, أوضح, ذكاء اصطناعي بلا إنترنت, نموذج لغوي</string>
     <string name="ui_kw_writing_button">زر مساعدة الكتابة, شريط الأدوات, زر التدقيق, زر إعادة الكتابة, إظهار مساعدة الكتابة, إخفاء مساعدة الكتابة</string>
-    <string name="ui_kw_writing_download">تنزيل مساعدة الكتابة, نموذج, حذف مساعدة الكتابة, التخزين, ميغابايت, بلا إنترنت, granite</string>
+    <string name="ui_kw_writing_download">تنزيل مساعدة الكتابة, نموذج, حذف مساعدة الكتابة, التخزين, ميغابايت, بلا إنترنت, granite, smollm, نموذج صغير, نموذج أكبر, تنزيل أصغر, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">إظهار ما تغيّر, إظهار التغييرات, تمييز التغييرات, الفروق, أرقام مفقودة, التحقق من الأسماء, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">إعادة المحاولة, نسخة أخرى, إعادة الكتابة, اقتراح آخر, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">التحقق من الاقتراحات, فلتر, إخفاء الاقتراحات السيئة, لغة خاطئة, فحص الجودة, الحفاظ على التفاصيل, check suggestions, filter, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">النص المحدد, التحديد, مساعدة الكتابة أولًا, وصول سريع, ترتيب الشريط, تدقيق التحديد, selected text, selection, quick access, toolbar order</string>
 </resources>

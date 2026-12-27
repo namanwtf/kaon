@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Çıkartmalar</string>
+    <string name="ui_stickers_switch">Çıkartmalar sekmesi</string>
+    <string name="ui_stickers_switch_summary">Bu telefonda çıkartma olduğunda emoji panelinin sonunda bir Çıkartmalar sekmesi, son kullanılan çıkartmalar ve aramayla. Şifre ya da gizli alanlarda asla. Kapalı: emoji paneli eskisi gibi.</string>
+    <string name="ui_stickers_pack">Çıkartma paketi</string>
+    <string name="ui_stickers_download_summary">İsteğe bağlı çıkartma paketini indirin ya da silin. Yalnızca dokunduğunuzda indirilir ve uygulamadaki SHA-256 ile denetlenir.</string>
+    <string name="ui_stickers_own">Çıkartmalarınız</string>
+    <string name="ui_stickers_own_summary">Kendi resimlerinizi çıkartmaya dönüştürün. Android\'in fotoğraf seçicisi Kaon\'a yalnızca seçtiğinizi gösterir: hiçbir izin gerekmez.</string>
+    <string name="sticker_recent">Son kullanılan çıkartmalar</string>
+    <string name="sticker_search_hint">Çıkartma ara</string>
+    <string name="sticker_description">Çıkartma: %1$s</string>
+    <string name="sticker_own_item">Çıkartmanız, %1$d / %2$d</string>
+    <string name="sticker_not_accepted">Bu uygulama çıkartma kabul etmiyor. Hiçbir şey gönderilmedi.</string>
+    <string name="sticker_failed">Çıkartma gönderilemedi. Hiçbir şey eklenmedi.</string>
+    <string name="sticker_remove_recent">Son kullanılan çıkartmalardan kaldır</string>
+    <string name="sticker_removed_recent">Son kullanılan çıkartmalardan kaldırıldı</string>
+    <string name="ui_stickers_stored">Çıkartma paketi: bu telefonda, %1$s</string>
+    <string name="ui_stickers_not_published">Çıkartma paketi henüz kullanılamıyor. Hiçbir şey indirilmedi ve Kaon kendi kendine yeniden denemeyecek.</string>
+    <string name="ui_stickers_delete_title">Çıkartma paketi silinsin mi?</string>
+    <string name="ui_stickers_delete_body">%1$s boşaltır. Kendi çıkartmalarınız kalır.</string>
+    <string name="ui_stickers_add">Resim ekle</string>
+    <string name="ui_stickers_adding">Resimlerinizden çıkartma yapılıyor…</string>
+    <string name="ui_stickers_full">%1$d çıkartmanız var, olabilecek en fazla sayı bu: başkalarını eklemek için bazılarını kaldırın.</string>
+    <string name="ui_stickers_remove_title">Bu çıkartma kaldırılsın mı?</string>
+    <string name="ui_stickers_remove_body">Bu telefondan silinir. Onu yaptığınız resim olduğu yerde kalır.</string>
+    <string name="ui_stickers_note">Her resim, en fazla 512 piksel genişliğinde, konumu ve diğer ayrıntıları olmadan Kaon\'un özel depolama alanına kopyalanır. Bir uygulama resim kabul etmiyorsa hiçbir şey eklenmez; bunun yerine Paylaş, Android\'in paylaşım ekranını açar. Son kullanılan emojileri temizle, son kullanılan çıkartmaları da unutur.</string>
+    <string name="ui_stickers_notice_title">Çıkartma paketi lisansı</string>
+    <string name="ui_nav_stickers_summary">Bu telefonda çıkartma olduğunda emoji panelinde bir Çıkartmalar sekmesi</string>
+    <string name="ui_stickers_missing">Çıkartma paketi: %1$d çıkartma, %2$s indirme</string>
+    <string name="ui_stickers_failed">Çıkartma paketi: indirme durdu. %1$s</string>
+    <string name="ui_stickers_confirm_title">Çıkartma paketi indirilsin mi?</string>
+    <string name="ui_stickers_confirm_body">Microsoft\'un Fluent Emoji in 3D\'sinden (MIT Lisansı) %1$d çıkartma, %2$s, github.com/namanwtf/kaon\'dan, Kaon\'un özel depolama alanında tutulur ve uygulamadaki SHA-256 ile denetlenir. Yalnızca dosya isteği gönderilir.</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon, %1$s sürümünden (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Emoji panelinden, çoğu mesajlaşma uygulaması gibi resim kabul eden uygulamalara çıkartma gönderin: çıkartma paketini indirin, kendi resimlerinizi ekleyin ya da ikisini birden yapın. Çıkartmalar bu telefonda kalır; bir uygulama çıkartmayı yalnızca siz ona dokunduğunuzda alır.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d çıkartmanız (en fazla %2$d). Kaldırmak için birine dokunun.</item>
+        <item quantity="other">%1$d çıkartmanız (en fazla %2$d). Kaldırmak için birine dokunun.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d çıkartma eklendi.</item>
+        <item quantity="other">%1$d çıkartma eklendi.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$d resim okunamadı.</item>
+        <item quantity="other">%1$d resim okunamadı.</item>
+    </plurals>
+</resources>

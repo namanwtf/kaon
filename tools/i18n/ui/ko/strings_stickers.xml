@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">스티커</string>
+    <string name="ui_stickers_switch">스티커 탭</string>
+    <string name="ui_stickers_switch_summary">이 휴대전화에 스티커가 있으면 이모티콘 패널 끝에 스티커 탭이 생기고, 최근 스티커와 검색이 있습니다. 비밀번호나 시크릿 입력란에서는 절대 표시하지 않습니다. 사용 안함: 이모티콘 패널이 이전과 같습니다.</string>
+    <string name="ui_stickers_pack">스티커 팩</string>
+    <string name="ui_stickers_download_summary">선택 사항인 스티커 팩을 다운로드하거나 삭제합니다. 탭할 때만 다운로드하며, 앱의 SHA-256과 대조합니다.</string>
+    <string name="ui_stickers_own">내 스티커</string>
+    <string name="ui_stickers_own_summary">내 이미지를 스티커로 만듭니다. Android의 사진 선택 도구는 사용자가 고른 것만 Kaon에 보여 주므로 권한이 필요 없습니다.</string>
+    <string name="sticker_recent">최근 스티커</string>
+    <string name="sticker_search_hint">스티커 검색</string>
+    <string name="sticker_description">스티커: %1$s</string>
+    <string name="sticker_own_item">내 스티커 %2$d개 중 %1$d번째</string>
+    <string name="sticker_not_accepted">이 앱은 스티커를 받지 않습니다. 아무것도 보내지 않았습니다.</string>
+    <string name="sticker_failed">스티커를 보낼 수 없습니다. 아무것도 입력하지 않았습니다.</string>
+    <string name="sticker_remove_recent">최근 스티커에서 삭제</string>
+    <string name="sticker_removed_recent">최근 스티커에서 삭제했습니다</string>
+    <string name="ui_stickers_stored">스티커 팩: 이 휴대전화에 있음, %1$s</string>
+    <string name="ui_stickers_not_published">스티커 팩은 아직 제공되지 않습니다. 아무것도 다운로드하지 않았으며, Kaon이 스스로 다시 시도하지 않습니다.</string>
+    <string name="ui_stickers_delete_title">스티커 팩을 삭제할까요?</string>
+    <string name="ui_stickers_delete_body">%1$s를 확보합니다. 내 스티커는 그대로 남습니다.</string>
+    <string name="ui_stickers_add">이미지 추가</string>
+    <string name="ui_stickers_adding">이미지로 스티커를 만드는 중…</string>
+    <string name="ui_stickers_full">스티커가 %1$d개로 최대치입니다. 다른 스티커를 추가하려면 몇 개를 삭제하세요.</string>
+    <string name="ui_stickers_remove_title">이 스티커를 삭제할까요?</string>
+    <string name="ui_stickers_remove_body">이 휴대전화에서 삭제됩니다. 원본 이미지는 그대로 남습니다.</string>
+    <string name="ui_stickers_note">각 이미지는 너비 최대 512픽셀로, 위치나 기타 정보 없이 Kaon의 비공개 저장공간에 복사됩니다. 앱이 이미지를 받지 않으면 아무것도 입력하지 않으며, 대신 공유가 Android 공유 시트를 엽니다. 최근 이모티콘 지우기는 최근 스티커도 잊습니다.</string>
+    <string name="ui_stickers_notice_title">스티커 팩 라이선스</string>
+    <string name="ui_nav_stickers_summary">이 휴대전화에 스티커가 있으면 이모티콘 패널에 스티커 탭</string>
+    <string name="ui_stickers_missing">스티커 팩: 스티커 %1$d개, 다운로드 %2$s</string>
+    <string name="ui_stickers_failed">스티커 팩: 다운로드가 중단되었습니다. %1$s</string>
+    <string name="ui_stickers_confirm_title">스티커 팩을 다운로드할까요?</string>
+    <string name="ui_stickers_confirm_body">Microsoft의 Fluent Emoji in 3D(MIT 라이선스) 스티커 %1$d개, %2$s, github.com/namanwtf/kaon에서 제공. Kaon의 비공개 저장공간에 보관하며 앱의 SHA-256과 대조합니다. 파일 요청만 보냅니다.</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">이모티콘 패널에서 대부분의 메신저처럼 이미지를 받는 앱으로 스티커를 보냅니다. 스티커 팩을 다운로드하거나, 내 이미지를 추가하거나, 둘 다 할 수 있습니다. 스티커는 이 휴대전화에 남고, 앱은 사용자가 탭한 스티커만 받습니다.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="other">내 스티커 %1$d개(최대 %2$d개). 삭제하려면 스티커를 탭하세요.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="other">스티커 %1$d개를 추가했습니다.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="other">이미지 %1$d개를 읽을 수 없습니다.</item>
+    </plurals>
+</resources>

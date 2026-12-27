@@ -107,4 +107,6 @@
     <string name="subtype_ko">한국어 (পরীক্ষামূলক)</string>
     <string name="subtype_ja">日本語 (পরীক্ষামূলক)</string>
     <string name="subtype_zh">中文 (পরীক্ষামূলক)</string>
+    <string name="subtype_ja_12key">日本語 12キー (পরীক্ষামূলক)</string>
+    <string name="subtype_zh_hant">中文 繁體 (পরীক্ষামূলক)</string>
 </resources>

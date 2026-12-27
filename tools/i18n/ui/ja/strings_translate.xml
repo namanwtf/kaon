@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">オフライン翻訳エンジンは、Mozilla の Firefox Translations (MPL-2.0) とそれに含まれるライブラリから、変更せずにビルドされています。それぞれのソース、著作権、ライセンスの全文:</string>
     <string name="ui_translate_notice_show">表示する</string>
     <string name="ui_translate_models_note">モデルは Mozilla の Firefox Translations のモデルで、Mozilla Public License 2.0 で提供されています。</string>
+    <string name="ui_translate_engine_name">翻訳エンジン</string>
+    <string name="ui_translate_engine_update">言語の切り替えを高速化: %1$s のアップデート</string>
+    <string name="ui_translate_engine_update_button">アップデート</string>
+    <string name="ui_translate_engine_update_title">翻訳エンジンをアップデートしますか?</string>
+    <string name="ui_translate_engine_update_note">翻訳はこの端末のエンジンですでに動作しています。アップデートでは 2 つのモデルを同時に開いておくので、方向の切り替えや英語を経由した翻訳でモデルを読み込み直さなくなります。言語はそのままです。</string>
+    <string name="ui_translate_engine_update_not_published">アップデートはまだ公開されていません。翻訳はこのまま動作し、Kaon が自動で再試行することはありません。</string>
 </resources>

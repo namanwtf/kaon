@@ -27,7 +27,7 @@
     <string name="ui_downloads_from_packs">Versão %1$s de github.com/namanwtf/kaon (feito pelo Kaon a partir de listas de palavras abertas e do Unicode CLDR)</string>
     <string name="ui_downloads_from_models">Versão %1$s de github.com/namanwtf/kaon (modelos de tradução da Mozilla)</string>
     <string name="ui_downloads_from_engine">Versão %1$s de github.com/namanwtf/kaon (feito pelo Kaon a partir do código-fonte Bergamot da Mozilla)</string>
-    <string name="ui_downloads_from_prediction">Versão %1$s de github.com/namanwtf/kaon (feito pelo Kaon a partir dos dicionários dele e de frases do Mozilla Common Voice; português também com treebanks do Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">Versão %1$s de github.com/namanwtf/kaon (feito pelo Kaon a partir dos dicionários dele, de frases do Mozilla Common Voice e do Tatoeba, para alguns idiomas com treebanks do Universal Dependencies e para o hinglish com o Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">Versão %1$s de github.com/namanwtf/kaon (modelos do whisper.cpp)</string>
     <string name="ui_downloads_delete_body">Libera %1$s. Pode ser importado de novo a qualquer momento.</string>
     <string name="ui_predict_intro">Um arquivo opcional por idioma: um modelo de próxima palavra maior, feito pelo Kaon a partir de frases com licença aberta, que sugere a próxima palavra e completa palavras melhor. Importado só quando você toca em Importar; sem ele o Kaon sugere exatamente como antes.</string>
@@ -82,7 +82,7 @@
     <string name="writing_panel_missing">A ajuda para escrever não está mais no celular. Importe-a de novo em Configurações, Ajuda para escrever.</string>
     <string name="ui_nav_writing_summary">Desativada até você importá-la</string>
     <string name="ui_writing_intro">Revise o que você escreveu, ou reescreva de forma mais clara, mais amigável, mais formal ou mais curta, neste celular. Importe-a abaixo e um botão Ajuda para escrever entra na barra de ferramentas. Você vê cada sugestão antes de qualquer mudança. Seu texto nunca é enviado para lugar nenhum, guardado ou aprendido.</string>
-    <string name="ui_writing_button_summary">Mostra Ajuda para escrever na barra de ferramentas (Digitação, Mostrar o botão da barra de ferramentas) em campos de texto depois que ela é importada. Nunca em campos de senha, e-mail, endereço da web ou anônimos, nem em campos que pedem nenhuma sugestão. Desativado: a barra de ferramentas anterior.</string>
+    <string name="ui_writing_button_summary">Mostra Ajuda para escrever na barra de ferramentas (Digitação, Mostrar o botão da barra de ferramentas) em campos de texto depois que ela é importada. Nunca em campos de senha, e-mail, endereço da web ou anônimos, nem em campos que pedem nenhuma sugestão. Desativado: sem botão de Ajuda para escrever na barra.</string>
     <string name="ui_writing_download_summary">Importar ou apagar o modelo e o motor da ajuda para escrever. Importados só de arquivos que você escolhe, cada arquivo conferido com o SHA-256 do app.</string>
     <string name="ui_writing_missing">Ajuda para escrever: %1$s para importar, %2$s no celular</string>
     <string name="ui_writing_download">Importar</string>
@@ -91,7 +91,7 @@
     <string name="ui_writing_confirm_total">Ao todo %1$s para importar, %2$s neste celular, no armazenamento privado do Kaon. Cada arquivo é conferido com o SHA-256 do app.</string>
     <string name="ui_writing_confirm_yes">Importar arquivos</string>
     <string name="ui_writing_delete_body">Libera %1$s. O botão Ajuda para escrever some até você importá-la de novo.</string>
-    <string name="ui_downloads_from_writing">Versão %1$s de github.com/namanwtf/kaon (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">Versão %1$s de github.com/namanwtf/kaon (SmolLM2 135M ou IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_bg_c_writing_what">Um serviço do próprio Kaon, em um processo só dele, que nenhum outro app pode iniciar (não exportado). Só o teclado o inicia, e só quando você toca em um dos botões do painel de ajuda para escrever, que só aparece depois que você importou a ajuda para escrever em Configurações, Ajuda para escrever. Ele reescreve neste celular o texto recebido com o modelo importado e devolve uma sugestão; não guarda, não aprende, não registra e não envia nada dele. Um minuto depois da última sugestão, ou quando o teclado fecha, o teclado o libera, e ele libera a memória e termina.</string>
     <string name="ui_swipe_model_context_summary">Com o arquivo Sugestões melhores do idioma importado neste celular (Configurações, Digitação), uma palavra deslizada também é escolhida pelas duas palavras antes dela, então his head não é mais lido como his had. Sem esse arquivo nada muda. Desativado, as palavras deslizadas são escolhidas como antes.</string>
     <string name="ui_bg_headline">Esta é a edição off-line: o Kaon não tem permissão de internet e nunca se conecta a nada. Ele não tem tarefas em segundo plano: roda quando você digita e quando usa as configurações dele.</string>
@@ -106,4 +106,20 @@
     <string name="ui_applang_not_published">O Kaon em %1$s ainda não está disponível. Nada foi importado.</string>
     <string name="ui_applang_suggest_summary">A tela inicial oferece a tradução quando o celular está em um idioma para o qual o Kaon tem uma. Nada é importado sem um toque.</string>
     <string name="ui_downloads_from_ui">Versão %1$s de github.com/namanwtf/kaon (traduções escritas para o Kaon, GPL-3.0)</string>
+    <string name="ui_emojipack_intro">Um pequeno arquivo opcional por idioma: os emojis que palavras, frases curtas e assuntos sugerem enquanto você digita nesse idioma, como feliz aniversário ou गुड नाइट, escritos para o Kaon. Só é importado quando você toca em Importar; sem ele, os emojis são sugeridos como antes. Sugerir emojis, acima, desativa todos.</string>
+    <string name="ui_emojipack_none">Um pequeno arquivo opcional por idioma que sugere emojis para as palavras e frases dele. Ainda não há nenhum para os idiomas em que você digita.</string>
+    <string name="ui_emojipack_offer">%1$s: %2$s para importar (%3$s neste celular)</string>
+    <string name="ui_emojipack_failed">%1$s: a importação parou e nada foi guardado. %2$s</string>
+    <string name="ui_emojipack_get_title">Importar emojis para %1$s?</string>
+    <string name="ui_emojipack_get_body">%1$s para importar (%2$s neste celular). Os arquivos são conferidos com o SHA-256 do app e copiados para o armazenamento privado do Kaon.</string>
+    <string name="ui_emojipack_delete_body">Libera %1$s. O Kaon então sugere emojis como faz sem os arquivos.</string>
+    <string name="ui_downloads_from_emoji">Versão %1$s de github.com/namanwtf/kaon (listas de palavras escritas para o Kaon; nomes de emoji do CLDR)</string>
+    <string name="ui_writing_models">Importar traz o modelo pequeno: um arquivo menor, para revisar textos em inglês. Modelo maior traz um modelo que reescreve melhor e conhece mais idiomas, %1$s no total. Um fica no celular; você pode trocar depois.</string>
+    <string name="ui_stickers_download_summary">Importe ou apague o pacote de figurinhas opcional. Só é importado do arquivo que você escolhe, e é conferido com o SHA-256 do app.</string>
+    <string name="ui_stickers_missing">Pacote de figurinhas: %1$d figurinhas, %2$s para importar</string>
+    <string name="ui_stickers_failed">Pacote de figurinhas: a importação parou. %1$s</string>
+    <string name="ui_stickers_confirm_title">Importar o pacote de figurinhas?</string>
+    <string name="ui_stickers_confirm_body">%1$d figurinhas do Fluent Emoji em 3D da Microsoft (licença MIT), %2$s, guardadas no armazenamento privado do Kaon e conferidas com o SHA-256 do app.</string>
+    <string name="ui_downloads_from_stickers">Versão %1$s de github.com/namanwtf/kaon (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Envie figurinhas do painel de emojis para apps que aceitam imagens, como a maioria dos mensageiros: importe o pacote de figurinhas, adicione suas próprias imagens, ou as duas coisas. As figurinhas ficam neste celular; um app só recebe uma quando você toca nela.</string>
 </resources>

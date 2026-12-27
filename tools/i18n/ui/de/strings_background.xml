@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">Prüf es selbst</string>
     <string name="ui_bg_check_android">Androids Einstellungen, Apps, Kaon, Berechtigungen zeigt, was erlaubt ist. Die Liste oben ist die vollständige Liste.</string>
     <string name="ui_bg_check_build">Kaons Quellcode ist offen. Sein Build schlägt fehl, wenn eine neue Berechtigung, ein Dienst, ein Empfänger oder Netzwerkcode auftaucht, und ein Test schlägt fehl, wenn diese Seite und die App nicht übereinstimmen.</string>
+    <string name="ui_bg_c_stickers">Sticker senden</string>
+    <string name="ui_bg_c_stickers_what">Nur wenn du auf einen Sticker tippst, lässt er die App, in der du tippst, dieses eine Bild lesen, oder die App, die du im Teilen-Menü auswählst, wenn du auf Teilen tippst. Er liefert nur deine Sticker, an keine andere App, und macht sonst nichts.</string>
 </resources>

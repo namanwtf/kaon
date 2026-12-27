@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">Движок перевода (%1$s)</string>
     <string name="ui_downloads_speech">Речевая модель голосового ввода</string>
     <string name="ui_downloads_writing">Помощь в написании (модель и движок)</string>
-    <string name="ui_downloads_from_writing">С github.com/namanwtf/kaon, выпуск %1$s (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">С github.com/namanwtf/kaon, выпуск %1$s (SmolLM2 135M или IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_prediction">Улучшенные подсказки для языка %1$s (модель следующего слова)</string>
     <string name="ui_downloads_from_packs">С github.com/namanwtf/kaon, выпуск %1$s (собрано Kaon из открытых словарей и Unicode CLDR)</string>
     <string name="ui_downloads_from_models">С github.com/namanwtf/kaon, выпуск %1$s (модели перевода Mozilla)</string>
     <string name="ui_downloads_from_engine">С github.com/namanwtf/kaon, выпуск %1$s (собрано Kaon из исходников Bergamot от Mozilla)</string>
-    <string name="ui_downloads_from_prediction">С github.com/namanwtf/kaon, выпуск %1$s (собрано Kaon из его словарей и предложений Mozilla Common Voice; для португальского также трибанки Universal Dependencies)</string>
+    <string name="ui_downloads_from_prediction">С github.com/namanwtf/kaon, выпуск %1$s (собрано Kaon из его словарей, предложений Mozilla Common Voice и Tatoeba, для некоторых языков из трибанков Universal Dependencies, для хинглиша из Hinglish-TOP)</string>
     <string name="ui_downloads_from_speech">С github.com/namanwtf/kaon, выпуск %1$s (модели whisper.cpp)</string>
     <string name="ui_downloads_delete_title">Удалить %1$s?</string>
     <string name="ui_downloads_delete_body">Освобождает %1$s. Можно скачать снова в любой момент.</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">%1$s для загрузки (%2$s на телефоне), с github.com/namanwtf/kaon (пакеты подсказок Kaon). Файл сверяется с SHA-256 в приложении и хранится в закрытом хранилище Kaon. Ничего из напечатанного не отправляется: запрашивается только файл.</string>
     <string name="ui_predict_delete_title">Удалить улучшенные подсказки для языка %1$s?</string>
     <string name="ui_predict_delete_body">Освобождает %1$s. Затем Kaon подсказывает так же, как без загрузки.</string>
+    <string name="ui_pack_part_emojiwords">подсказки эмодзи</string>
+    <string name="ui_downloads_emoji">Эмодзи для языка «%1$s» (слова и фразы)</string>
+    <string name="ui_downloads_from_emoji">С github.com/namanwtf/kaon, выпуск %1$s (списки слов, написанные для Kaon; названия эмодзи из CLDR)</string>
+    <string name="ui_emojipack_section">Эмодзи на ваших языках</string>
+    <string name="ui_emojipack_intro">Небольшая необязательная загрузка для каждого языка: эмодзи, которые подсказывают слова, короткие фразы и темы, пока вы печатаете на этом языке, например с днём рождения или गुड नाइट, написанные для Kaon. Загружается, только когда вы нажимаете «Скачать»; без неё эмодзи подсказываются как раньше. «Подсказывать эмодзи» выше отключает их все.</string>
+    <string name="ui_emojipack_none">Небольшая необязательная загрузка для каждого языка, которая подсказывает эмодзи для его слов и фраз. Для языков, на которых вы печатаете, пока ничего нет.</string>
+    <string name="ui_emojipack_offer">%1$s: загрузка %2$s (%3$s на этом телефоне)</string>
+    <string name="ui_emojipack_ready">%1$s: на этом телефоне (%2$s). Используется для подсказок эмодзи на этом языке.</string>
+    <string name="ui_emojipack_failed">%1$s: загрузка прервалась, ничего не сохранено. %2$s</string>
+    <string name="ui_emojipack_get_title">Скачать эмодзи для языка «%1$s»?</string>
+    <string name="ui_emojipack_get_body">Загрузка %1$s (%2$s на этом телефоне) с github.com/namanwtf/kaon (наборы эмодзи Kaon). Файлы сверяются с SHA-256 в приложении и хранятся в личном хранилище Kaon. Ничего из того, что вы печатаете, не отправляется: запрашиваются только файлы.</string>
+    <string name="ui_emojipack_delete_title">Удалить эмодзи для языка «%1$s»?</string>
+    <string name="ui_emojipack_delete_body">Освобождает %1$s. Затем Kaon подсказывает эмодзи так же, как без этой загрузки.</string>
 </resources>

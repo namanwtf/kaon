@@ -64,4 +64,6 @@
     <string name="ui_bg_section_check">自己核实</string>
     <string name="ui_bg_check_android">Android 设置的“应用 &gt; Kaon &gt; 权限”会显示它被允许做什么。上面的列表就是全部。</string>
     <string name="ui_bg_check_build">Kaon 的源代码是公开的。新的权限、服务、接收器或网络代码会导致构建失败，此页与应用不一致会导致测试失败。</string>
+    <string name="ui_bg_c_stickers">发送贴纸</string>
+    <string name="ui_bg_c_stickers_what">只有在您点按贴纸时，它才让您正在输入的应用读取那一张图片，或在您点按“分享”时让您在分享面板中选择的应用读取。它只提供您的贴纸，不提供给其他任何应用，也不做其他任何事。</string>
 </resources>

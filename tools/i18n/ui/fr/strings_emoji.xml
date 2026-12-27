@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Seulement pour des mots isolés, jamais pour deux mots à la suite, et de moins en moins souvent chaque fois que vous en ignorez un, comme Kaon le faisait au début. Désactivé, des expressions comme bonne nuit comptent aussi, et un sujet comme la pluie ou le café garde son emoji jusqu\'à cinq mots de plus dans sa phrase.</string>
     <string name="emoji_suggestion_description">Insérer l\'emoji : %1$s</string>
     <string name="ui_emoji_clear">Effacer les emoji récents</string>
-    <string name="ui_emoji_clear_summary">Oublie les emoji que vous avez utilisés récemment et les teints que vous avez choisis. Ils restent sur ce téléphone seulement.</string>
+    <string name="ui_emoji_clear_summary">Oublie les emoji et autocollants que vous avez utilisés récemment et les teints que vous avez choisis. Ils restent sur ce téléphone seulement.</string>
     <string name="ui_emoji_clear_confirm_title">Effacer les emoji récents ?</string>
-    <string name="ui_emoji_clear_confirm_body">Cela oublie aussitôt les emoji que vous avez utilisés récemment et les teints que vous avez choisis. C\'est irréversible.</string>
+    <string name="ui_emoji_clear_confirm_body">Cela oublie aussitôt les emoji et autocollants que vous avez utilisés récemment et les teints que vous avez choisis. C\'est irréversible.</string>
     <string name="ui_emoji_clear_confirm_yes">Effacer</string>
     <string name="ui_emoji_cleared">C\'est fait. Les emoji récents et les teints sont oubliés.</string>
 </resources>

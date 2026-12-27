@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">번역 엔진(%1$s)</string>
     <string name="ui_downloads_speech">음성 입력의 음성 모델</string>
     <string name="ui_downloads_writing">글쓰기 도우미(모델 및 엔진)</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(IBM Granite 4.0 350M, llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(SmolLM2 135M 또는 IBM Granite 4.0 350M, llama.cpp)</string>
     <string name="ui_downloads_prediction">%1$s 추천 개선(다음 단어 모델)</string>
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(공개 단어 목록과 Unicode CLDR로 Kaon이 제작)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(Mozilla 번역 모델)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(Mozilla Bergamot 소스로 Kaon이 제작)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(Kaon의 사전과 Mozilla Common Voice 문장으로 Kaon이 제작, 포르투갈어는 Universal Dependencies 트리뱅크도 사용)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(Kaon의 사전과 Mozilla Common Voice 및 Tatoeba 문장으로 Kaon이 제작, 일부 언어는 Universal Dependencies 트리뱅크, 힝글리시는 Hinglish-TOP도 사용)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(whisper.cpp 모델)</string>
     <string name="ui_downloads_delete_title">%1$s을(를) 삭제할까요?</string>
     <string name="ui_downloads_delete_body">%1$s을(를) 확보합니다. 언제든지 다시 다운로드할 수 있습니다.</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">다운로드 %1$s(이 휴대전화에서 %2$s), github.com/namanwtf/kaon에서 제공(Kaon 예측 팩). 파일은 앱에 있는 SHA-256과 대조되며 Kaon의 비공개 저장공간에 보관됩니다. 입력한 내용은 전송되지 않으며, 파일만 요청합니다.</string>
     <string name="ui_predict_delete_title">%1$s 추천 개선을 삭제할까요?</string>
     <string name="ui_predict_delete_body">%1$s을(를) 확보합니다. 그 후 Kaon은 다운로드가 없을 때처럼 추천합니다.</string>
+    <string name="ui_pack_part_emojiwords">이모티콘 추천</string>
+    <string name="ui_downloads_emoji">%1$s 이모티콘(단어와 문구)</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(Kaon을 위해 쓴 단어 목록, CLDR 이모티콘 이름)</string>
+    <string name="ui_emojipack_section">내 언어의 이모티콘</string>
+    <string name="ui_emojipack_intro">언어별 작은 선택 다운로드입니다. 그 언어로 입력할 때 단어, 짧은 문구, 주제가 추천하는 이모티콘으로, 생일 축하해나 गुड नाइट 같은 예가 있으며 Kaon을 위해 썼습니다. 다운로드를 탭할 때만 다운로드되며, 없으면 이모티콘은 이전처럼 추천됩니다. 위의 이모티콘 추천을 끄면 모두 꺼집니다.</string>
+    <string name="ui_emojipack_none">언어별 작은 선택 다운로드로, 그 언어의 단어와 문구에 이모티콘을 추천합니다. 입력하는 언어용은 아직 없습니다.</string>
+    <string name="ui_emojipack_offer">%1$s: 다운로드 %2$s(이 휴대전화에서 %3$s)</string>
+    <string name="ui_emojipack_ready">%1$s: 이 휴대전화에 있음(%2$s). 이 언어의 이모티콘 추천에 사용합니다.</string>
+    <string name="ui_emojipack_failed">%1$s: 다운로드가 중단되어 아무것도 보관하지 않았습니다. %2$s</string>
+    <string name="ui_emojipack_get_title">%1$s 이모티콘을 다운로드할까요?</string>
+    <string name="ui_emojipack_get_body">다운로드 %1$s(이 휴대전화에서 %2$s), github.com/namanwtf/kaon에서 제공(Kaon 이모티콘 팩). 파일은 앱의 SHA-256과 대조한 뒤 Kaon의 비공개 저장공간에 보관합니다. 입력한 내용은 아무것도 보내지 않으며, 파일만 요청합니다.</string>
+    <string name="ui_emojipack_delete_title">%1$s 이모티콘을 삭제할까요?</string>
+    <string name="ui_emojipack_delete_body">%1$s를 확보합니다. 그 후 Kaon은 이 다운로드가 없을 때처럼 이모티콘을 추천합니다.</string>
 </resources>

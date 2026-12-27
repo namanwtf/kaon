@@ -47,9 +47,9 @@
     <string name="ui_fewer_emoji_summary">Solo para palabras sueltas, nunca para dos palabras seguidas, y cada vez menos a menudo cuando pasas de una, como antes. Desactivado, también cuentan frases como buenas noches, y un tema como lluvia o café mantiene su emoji hasta cinco palabras más de su frase.</string>
     <string name="emoji_suggestion_description">Insertar emoji: %1$s</string>
     <string name="ui_emoji_clear">Borrar los emoji recientes</string>
-    <string name="ui_emoji_clear_summary">Olvida los emoji que usaste últimamente y los tonos de piel que elegiste. Se guardan solo en este teléfono.</string>
+    <string name="ui_emoji_clear_summary">Olvida los emoji y stickers que usaste últimamente y los tonos de piel que elegiste. Se guardan solo en este teléfono.</string>
     <string name="ui_emoji_clear_confirm_title">¿Borrar los emoji recientes?</string>
-    <string name="ui_emoji_clear_confirm_body">Esto olvida de inmediato los emoji que usaste últimamente y los tonos de piel que elegiste. No se puede deshacer.</string>
+    <string name="ui_emoji_clear_confirm_body">Esto olvida de inmediato los emoji y stickers que usaste últimamente y los tonos de piel que elegiste. No se puede deshacer.</string>
     <string name="ui_emoji_clear_confirm_yes">Borrar</string>
     <string name="ui_emoji_cleared">Hecho. Los emoji recientes y los tonos de piel se han olvidado.</string>
 </resources>

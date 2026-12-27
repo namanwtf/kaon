@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">Schreibhilfe, Schreibassistent, Korrektur lesen, Grammatik, Rechtschreibung, umschreiben, Ton, förmlich, freundlich, kürzer, klarer, Offline-KI, Sprachmodell</string>
     <string name="ui_kw_writing_button">Schreibhilfe-Schaltfläche, Symbolleiste, Korrekturlesen-Schaltfläche, Umschreiben-Schaltfläche, Schreibhilfe anzeigen, Schreibhilfe ausblenden</string>
-    <string name="ui_kw_writing_download">Schreibhilfe herunterladen, Modell, Schreibhilfe löschen, Speicher, Megabyte, offline, granite</string>
+    <string name="ui_kw_writing_download">Schreibhilfe herunterladen, Modell, Schreibhilfe löschen, Speicher, Megabyte, offline, granite, smollm, kleines modell, größeres modell, kleinerer download, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">zeigen, was sich geändert hat, änderungen zeigen, änderungen markieren, unterschiede, verlorene zahlen, namen prüfen, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">noch einmal, andere fassung, erneut versuchen, neu schreiben, anderer vorschlag, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">vorschläge prüfen, filter, schlechte vorschläge ausblenden, falsche sprache, qualitätsprüfung, details behalten, check suggestions, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">ausgewählter text, auswahl, schreibhilfe zuerst, schnellzugriff, reihenfolge der symbolleiste, auswahl korrigieren, selected text, selection, quick access, toolbar order</string>
 </resources>

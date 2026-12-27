@@ -44,12 +44,12 @@
     <string name="ui_downloads_engine">अनुवाद इंजन (%1$s)</string>
     <string name="ui_downloads_speech">वॉइस टाइपिंग का स्पीच मॉडल</string>
     <string name="ui_downloads_writing">लेखन सहायता (मॉडल और इंजन)</string>
-    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon से, रिलीज़ %1$s (IBM Granite 4.0 350M; llama.cpp)</string>
+    <string name="ui_downloads_from_writing">github.com/namanwtf/kaon से, रिलीज़ %1$s (SmolLM2 135M या IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_prediction">%1$s के लिए बेहतर सुझाव (अगले शब्द का मॉडल)</string>
     <string name="ui_downloads_from_packs">github.com/namanwtf/kaon से, रिलीज़ %1$s (Kaon ने खुली शब्द सूचियों और Unicode CLDR से बनाया)</string>
     <string name="ui_downloads_from_models">github.com/namanwtf/kaon से, रिलीज़ %1$s (Mozilla के अनुवाद मॉडल)</string>
     <string name="ui_downloads_from_engine">github.com/namanwtf/kaon से, रिलीज़ %1$s (Kaon ने Mozilla के Bergamot सोर्स से बनाया)</string>
-    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon से, रिलीज़ %1$s (Kaon ने अपने शब्दकोशों और Mozilla Common Voice के वाक्यों से बनाया; पुर्तगाली के लिए Universal Dependencies ट्रीबैंक भी)</string>
+    <string name="ui_downloads_from_prediction">github.com/namanwtf/kaon से, रिलीज़ %1$s (Kaon ने अपने शब्दकोशों, Mozilla Common Voice और Tatoeba के वाक्यों से बनाया, कुछ भाषाओं के लिए Universal Dependencies ट्रीबैंक से, Hinglish के लिए Hinglish-TOP से)</string>
     <string name="ui_downloads_from_speech">github.com/namanwtf/kaon से, रिलीज़ %1$s (whisper.cpp के मॉडल)</string>
     <string name="ui_downloads_delete_title">%1$s मिटाएँ?</string>
     <string name="ui_downloads_delete_body">%1$s खाली होता है। इसे कभी भी फिर से डाउनलोड किया जा सकता है।</string>
@@ -64,4 +64,17 @@
     <string name="ui_predict_get_body">%1$s डाउनलोड करना है (इस फ़ोन पर %2$s), github.com/namanwtf/kaon से (Kaon के प्रेडिक्शन पैक)। फ़ाइल की जाँच ऐप में मौजूद SHA-256 से होती है और वह Kaon के निजी स्टोरेज में रखी जाती है। आप जो टाइप करते हैं वह नहीं भेजा जाता: सिर्फ़ फ़ाइल माँगी जाती है।</string>
     <string name="ui_predict_delete_title">%1$s के लिए बेहतर सुझाव मिटाएँ?</string>
     <string name="ui_predict_delete_body">%1$s खाली होता है। फिर Kaon वैसे ही सुझाव देता है जैसे डाउनलोड के बिना।</string>
+    <string name="ui_pack_part_emojiwords">इमोजी सुझाव</string>
+    <string name="ui_downloads_emoji">%1$s के लिए इमोजी (शब्द और वाक्यांश)</string>
+    <string name="ui_downloads_from_emoji">github.com/namanwtf/kaon से, रिलीज़ %1$s (Kaon के लिए लिखी गई शब्द सूचियाँ; CLDR के इमोजी नाम)</string>
+    <string name="ui_emojipack_section">आपकी भाषाओं में इमोजी</string>
+    <string name="ui_emojipack_intro">हर भाषा के लिए एक छोटा, वैकल्पिक डाउनलोड: वे इमोजी जो उस भाषा में टाइप करते समय शब्द, छोटे वाक्यांश और विषय सुझाते हैं, जैसे feliz cumpleaños या गुड नाइट, Kaon के लिए लिखे गए। सिर्फ़ डाउनलोड करें पर टैप करने पर डाउनलोड होता है; इसके बिना इमोजी पहले की तरह सुझाए जाते हैं। ऊपर इमोजी सुझाएँ इन सबको बंद कर देता है।</string>
+    <string name="ui_emojipack_none">हर भाषा के लिए एक छोटा, वैकल्पिक डाउनलोड, जो उसके शब्दों और वाक्यांशों के लिए इमोजी सुझाता है। आप जिन भाषाओं में टाइप करते हैं, उनके लिए अभी कोई नहीं है।</string>
+    <string name="ui_emojipack_offer">%1$s: %2$s डाउनलोड (इस फ़ोन पर %3$s)</string>
+    <string name="ui_emojipack_ready">%1$s: इस फ़ोन पर (%2$s)। इस भाषा में इमोजी सुझावों के लिए इस्तेमाल होता है।</string>
+    <string name="ui_emojipack_failed">%1$s: डाउनलोड रुक गया, कुछ नहीं रखा गया। %2$s</string>
+    <string name="ui_emojipack_get_title">%1$s के लिए इमोजी डाउनलोड करें?</string>
+    <string name="ui_emojipack_get_body">%1$s डाउनलोड (इस फ़ोन पर %2$s), github.com/namanwtf/kaon से (Kaon के इमोजी पैक)। फ़ाइलों की जाँच ऐप में रखे SHA-256 से होती है और वे Kaon की निजी स्टोरेज में रखी जाती हैं। आप जो टाइप करते हैं, उसमें से कुछ नहीं भेजा जाता: सिर्फ़ फ़ाइलें माँगी जाती हैं।</string>
+    <string name="ui_emojipack_delete_title">%1$s के लिए इमोजी मिटाएँ?</string>
+    <string name="ui_emojipack_delete_body">%1$s खाली होता है। इसके बाद Kaon इमोजी वैसे ही सुझाता है जैसे डाउनलोड के बिना।</string>
 </resources>

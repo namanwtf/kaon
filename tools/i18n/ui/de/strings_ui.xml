@@ -321,4 +321,13 @@
     <string name="ui_ob_back">Zurück</string>
     <string name="ui_ob_skip">Einrichtung überspringen</string>
     <string name="ui_ob_finish">Fertig</string>
+    <string name="ui_swipe_word_choice">Genauere Wortwahl</string>
+    <string name="ui_swipe_word_choice_summary">Die besten Wörter für eine Wischgeste werden noch einmal abgewogen, danach, wo dein Strich beginnt und endet, wie lang er ist und wie häufig jedes Wort ist, sodass four seltener als for gelesen wird und county als country. Aus: Wischgesten werden wie bisher abgeglichen.</string>
+    <string name="ui_swipe_learn_offset">Lernen, wo du wischst</string>
+    <string name="ui_swipe_learn_offset_summary">Wenn deine Wischgesten etwas neben den Tasten landen, etwa immer ein wenig zu tief, lernt Kaon das aus den Wörtern, die du behältst, und liest deine Striche so, wie du sie meinst. Verschlüsselt auf diesem Telefon bei deiner Tippweise gespeichert, nie in privaten Feldern gelernt. Aus: Nichts wird gelernt, und Wischgesten werden wie bisher abgeglichen.</string>
+    <string name="ui_cjk_heading">Japanisch und Chinesisch</string>
+    <string name="ui_cjk_learn">Umgewandelte Wörter lernen</string>
+    <string name="ui_cjk_learn_summary">Das Wort, das du in der Leiste für deine Eingabe wählst, etwa 漢字 (Kanji) für かんじ, steht beim nächsten Mal zuerst. Auf deinem Telefon gespeichert, verschlüsselt mit deinen gelernten Wörtern, nie in Inkognito- oder privaten Feldern. Aus: Die Leiste behält die Reihenfolge des Wörterbuchs, wie bisher.</string>
+    <string name="ui_zh_shortcuts">Pinyin-Anfangsbuchstaben und Silbentrennung</string>
+    <string name="ui_zh_shortcuts_summary">Tippe nur die ersten Buchstaben der Silben eines Wortes, etwa zg für 中国, und einen Apostroph zwischen zwei Silben, etwa xi\'an für 西安. Aus: Die Buchstaben sind nur Buchstaben, und der Apostroph wird getippt, wie er ist, wie bisher.</string>
 </resources>

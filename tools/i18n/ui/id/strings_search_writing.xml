@@ -3,5 +3,9 @@
 <resources>
     <string name="ui_kw_page_writing">bantuan menulis, asisten menulis, periksa, tata bahasa, ejaan, tulis ulang, nada, formal, ramah, lebih singkat, lebih jelas, ai offline, model bahasa</string>
     <string name="ui_kw_writing_button">tombol bantuan menulis, toolbar, tombol periksa, tombol tulis ulang, tampilkan bantuan menulis, sembunyikan bantuan menulis</string>
-    <string name="ui_kw_writing_download">unduh bantuan menulis, model, hapus bantuan menulis, penyimpanan, megabita, offline, granite</string>
+    <string name="ui_kw_writing_download">unduh bantuan menulis, model, hapus bantuan menulis, penyimpanan, megabita, offline, granite, smollm, model kecil, model lebih besar, unduhan lebih kecil, small model, larger model</string>
+    <string name="ui_kw_writing_show_changes">tampilkan perubahan, sorot perubahan, tandai perubahan, perbedaan, angka hilang, periksa nama, show changes, highlight changes, diff</string>
+    <string name="ui_kw_writing_try_again">coba lagi, versi lain, tulis ulang, saran lain, try again, another version, retry, regenerate</string>
+    <string name="ui_kw_writing_check_suggestions">periksa saran, filter, sembunyikan saran buruk, bahasa salah, pemeriksaan kualitas, pertahankan detail, check suggestions, wrong language, quality check</string>
+    <string name="ui_kw_writing_selection_first">teks terpilih, pilihan, bantuan menulis lebih dulu, akses cepat, urutan toolbar, periksa pilihan, selected text, selection, quick access, toolbar order</string>
 </resources>

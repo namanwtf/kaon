@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">مفتاح الفاصلة, ضغط مطوّل, الضغط على الفاصلة, اختصار الإعدادات, ترس</string>
     <string name="ui_kw_toolbar_classic">شريط الأدوات, شريط الأدوات القديم, الرموز التعبيرية والإعدادات فقط, كلاسيكي, بسيط, الشريط السابق</string>
     <string name="ui_kw_toolbar_items">شريط الأدوات, أزرار, تحرير, مفاتيح التحرير, تراجع, إعادة, لصق, يد واحدة, التصفح المتخفي, ترتيب, تخصيص, إجراءات سريعة</string>
+    <string name="ui_emojipack_search_summary">رموز تعبيرية لكلمات وعبارات بالإسبانية والألمانية والهندية والكورية وغيرها، كتنزيل اختياري لكل لغة</string>
+    <string name="ui_kw_emoji_languages">رموز تعبيرية بالعربية, رموز تعبيرية بلغات أخرى, رموز تعبيرية للعبارات, حزمة رموز تعبيرية, تنزيل رموز تعبيرية, إيموجي, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">الملصقات</string>
+    <string name="ui_stickers_switch">علامة تبويب الملصقات</string>
+    <string name="ui_stickers_switch_summary">علامة تبويب «الملصقات» في آخر لوحة الرموز التعبيرية حين تكون على هذا الهاتف ملصقات، مع الملصقات الأخيرة وبحث. أبدًا في حقول كلمات المرور أو التصفح المتخفي. عند الإيقاف: لوحة الرموز التعبيرية كما كانت من قبل.</string>
+    <string name="ui_stickers_pack">حزمة الملصقات</string>
+    <string name="ui_stickers_download_summary">نزّل حزمة الملصقات الاختيارية أو احذفها. لا تُنزَّل إلا بنقرة منك، ويُتحقَّق منها مقابل SHA-256 الموجود في التطبيق.</string>
+    <string name="ui_stickers_own">ملصقاتك</string>
+    <string name="ui_stickers_own_summary">حوّل صورك إلى ملصقات. منتقي الصور في Android لا يُري Kaon إلا ما تختاره: لا حاجة إلى أي إذن.</string>
+    <string name="sticker_recent">الملصقات الأخيرة</string>
+    <string name="sticker_search_hint">البحث في الملصقات</string>
+    <string name="sticker_description">ملصق: %1$s</string>
+    <string name="sticker_own_item">ملصقك %1$d من %2$d</string>
+    <string name="sticker_not_accepted">هذا التطبيق لا يقبل الملصقات. لم يُرسل شيء.</string>
+    <string name="sticker_failed">تعذّر إرسال الملصق. لم يُدرج شيء.</string>
+    <string name="sticker_remove_recent">إزالة من الملصقات الأخيرة</string>
+    <string name="sticker_removed_recent">أُزيل من الملصقات الأخيرة</string>
+    <string name="ui_stickers_stored">حزمة الملصقات: على هذا الهاتف، %1$s</string>
+    <string name="ui_stickers_not_published">حزمة الملصقات غير متوفرة بعد. لم يُنزَّل شيء، ولن يعيد Kaon المحاولة من تلقاء نفسه.</string>
+    <string name="ui_stickers_delete_title">حذف حزمة الملصقات؟</string>
+    <string name="ui_stickers_delete_body">يحرّر %1$s. تبقى ملصقاتك الخاصة.</string>
+    <string name="ui_stickers_add">إضافة صور</string>
+    <string name="ui_stickers_adding">جارٍ صنع ملصقات من صورك…</string>
+    <string name="ui_stickers_full">لديك %1$d من الملصقات، وهو الحد الأقصى: أزل بعضها لإضافة غيرها.</string>
+    <string name="ui_stickers_remove_title">إزالة هذا الملصق؟</string>
+    <string name="ui_stickers_remove_body">يُحذف من هذا الهاتف. تبقى الصورة التي صنعته منها في مكانها.</string>
+    <string name="ui_stickers_note">تُنسخ كل صورة إلى مساحة التخزين الخاصة بـKaon، بعرض 512 بكسل على الأكثر، دون موقعها أو تفاصيل أخرى. حيث لا يقبل التطبيق الصور، لا يُدرج شيء؛ وعندها تفتح «مشاركة» قائمة المشاركة في Android. «مسح الرموز التعبيرية الأخيرة» ينسى الملصقات الأخيرة أيضًا.</string>
+    <string name="ui_stickers_notice_title">ترخيص حزمة الملصقات</string>
+    <string name="ui_nav_stickers_summary">علامة تبويب «الملصقات» في لوحة الرموز التعبيرية حين تكون على هذا الهاتف ملصقات</string>
+    <string name="ui_stickers_missing">حزمة الملصقات: %1$d من الملصقات، تنزيل %2$s</string>
+    <string name="ui_stickers_failed">حزمة الملصقات: توقف التنزيل. %1$s</string>
+    <string name="ui_stickers_confirm_title">تنزيل حزمة الملصقات؟</string>
+    <string name="ui_stickers_confirm_body">%1$d من الملصقات من Fluent Emoji in 3D من Microsoft (ترخيص MIT)، %2$s، من github.com/namanwtf/kaon، تُحفظ في مساحة التخزين الخاصة بـKaon ويُتحقَّق منها مقابل SHA-256 الموجود في التطبيق. لا يُرسل إلا طلب الملف.</string>
+    <string name="ui_downloads_from_stickers">من github.com/namanwtf/kaon، الإصدار %1$s (Microsoft Fluent Emoji، MIT)</string>
+    <string name="ui_stickers_intro">أرسل ملصقات من لوحة الرموز التعبيرية إلى التطبيقات التي تقبل الصور، مثل معظم تطبيقات المراسلة: نزّل حزمة الملصقات، أو أضف صورك، أو الاثنين معًا. تبقى الملصقات على هذا الهاتف؛ ولا يحصل التطبيق على ملصق إلا عندما تنقر عليه.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="zero">ملصقاتك: %1$d (على الأكثر %2$d). انقر على ملصق لإزالته.</item>
+        <item quantity="one">ملصقاتك: %1$d (على الأكثر %2$d). انقر على ملصق لإزالته.</item>
+        <item quantity="two">ملصقاتك: %1$d (على الأكثر %2$d). انقر على ملصق لإزالته.</item>
+        <item quantity="few">ملصقاتك: %1$d (على الأكثر %2$d). انقر على ملصق لإزالته.</item>
+        <item quantity="many">ملصقاتك: %1$d (على الأكثر %2$d). انقر على ملصق لإزالته.</item>
+        <item quantity="other">ملصقاتك: %1$d (على الأكثر %2$d). انقر على ملصق لإزالته.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="zero">لم يُضف أي ملصق.</item>
+        <item quantity="one">أُضيف ملصق واحد.</item>
+        <item quantity="two">أُضيف ملصقان.</item>
+        <item quantity="few">أُضيفت %1$d ملصقات.</item>
+        <item quantity="many">أُضيف %1$d ملصقًا.</item>
+        <item quantity="other">أُضيف %1$d ملصق.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="zero">لم تتعذّر قراءة أي صورة.</item>
+        <item quantity="one">تعذّرت قراءة صورة واحدة.</item>
+        <item quantity="two">تعذّرت قراءة صورتين.</item>
+        <item quantity="few">تعذّرت قراءة %1$d صور.</item>
+        <item quantity="many">تعذّرت قراءة %1$d صورة.</item>
+        <item quantity="other">تعذّرت قراءة %1$d صورة.</item>
+    </plurals>
+</resources>

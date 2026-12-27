@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">Die Offline-Übersetzungs-Engine ist unverändert aus Mozillas Firefox Translations (MPL-2.0) und den enthaltenen Bibliotheken erstellt. Jeweils mit Quelle, Copyright und Lizenz, vollständig:</string>
     <string name="ui_translate_notice_show">Hinweise anzeigen</string>
     <string name="ui_translate_models_note">Die Modelle sind Mozillas Firefox-Translations-Modelle, unter der Mozilla Public License 2.0.</string>
+    <string name="ui_translate_engine_name">Übersetzungsmodul</string>
+    <string name="ui_translate_engine_update">Schnellerer Sprachwechsel: %1$s Update</string>
+    <string name="ui_translate_engine_update_button">Aktualisieren</string>
+    <string name="ui_translate_engine_update_title">Übersetzungsmodul aktualisieren?</string>
+    <string name="ui_translate_engine_update_note">Die Übersetzung funktioniert bereits mit dem Modul auf diesem Telefon. Das Update hält zwei Modelle gleichzeitig offen, sodass der Richtungswechsel und das Übersetzen über Englisch kein Modell mehr neu laden. Deine Sprachen bleiben, wie sie sind.</string>
+    <string name="ui_translate_engine_update_not_published">Das Update ist noch nicht verfügbar. Die Übersetzung funktioniert weiter wie bisher; Kaon versucht es nicht von selbst noch einmal.</string>
 </resources>

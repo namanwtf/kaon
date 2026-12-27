@@ -9,4 +9,6 @@
     <string name="ui_kw_comma_settings">逗号键, 长按, 长按逗号, 设置快捷方式, 齿轮</string>
     <string name="ui_kw_toolbar_classic">工具栏, 旧工具栏, 经典工具栏, 只有表情和设置, 简单, 简洁</string>
     <string name="ui_kw_toolbar_items">工具栏, 按钮, 编辑, 编辑键, 撤销, 重做, 粘贴, 单手, 无痕, 顺序, 自定义, 快捷操作</string>
+    <string name="ui_emojipack_search_summary">为西班牙语、德语、印地语、韩语等语言的词语和短语提供表情，每种语言可选下载</string>
+    <string name="ui_kw_emoji_languages">中文表情, 其他语言的表情, 短语表情, 表情包, 下载表情, 多语言表情, emoji in spanish, emoji in german, emoji in hindi, hinglish emoji, korean emoji, phrase emoji, emoji download, emoji pack</string>
 </resources>

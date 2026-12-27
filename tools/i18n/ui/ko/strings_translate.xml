@@ -55,4 +55,10 @@
     <string name="ui_translate_notice_intro">오프라인 번역 엔진은 Mozilla의 Firefox Translations(MPL-2.0)와 포함된 라이브러리를 변경 없이 빌드한 것입니다. 각각의 소스, 저작권, 라이선스 전문:</string>
     <string name="ui_translate_notice_show">고지 보기</string>
     <string name="ui_translate_models_note">모델은 Mozilla Public License 2.0에 따른 Mozilla의 Firefox Translations 모델입니다.</string>
+    <string name="ui_translate_engine_name">번역 엔진</string>
+    <string name="ui_translate_engine_update">더 빠른 언어 전환: %1$s 업데이트</string>
+    <string name="ui_translate_engine_update_button">업데이트</string>
+    <string name="ui_translate_engine_update_title">번역 엔진을 업데이트할까요?</string>
+    <string name="ui_translate_engine_update_note">번역은 이미 이 휴대전화의 엔진으로 작동합니다. 업데이트하면 모델 두 개를 동시에 열어 두므로, 방향을 바꾸거나 영어를 거쳐 번역할 때 모델을 다시 불러오지 않습니다. 언어는 그대로 유지됩니다.</string>
+    <string name="ui_translate_engine_update_not_published">업데이트는 아직 제공되지 않습니다. 번역은 지금처럼 계속 작동하며, Kaon이 스스로 다시 시도하지 않습니다.</string>
 </resources>

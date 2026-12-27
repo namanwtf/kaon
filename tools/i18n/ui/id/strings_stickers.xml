@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Stiker</string>
+    <string name="ui_stickers_switch">Tab Stiker</string>
+    <string name="ui_stickers_switch_summary">Tab Stiker di ujung panel emoji begitu ada stiker di ponsel ini, dengan stiker terbaru dan pencarian. Tidak pernah di kolom sandi atau mode samaran. Nonaktif: panel emoji seperti sebelumnya.</string>
+    <string name="ui_stickers_pack">Paket stiker</string>
+    <string name="ui_stickers_download_summary">Unduh atau hapus paket stiker opsional. Hanya diunduh saat Anda mengetuk, dan dicocokkan dengan SHA-256 di aplikasi.</string>
+    <string name="ui_stickers_own">Stiker Anda</string>
+    <string name="ui_stickers_own_summary">Jadikan gambar Anda sendiri stiker. Pemilih foto Android hanya menunjukkan kepada Kaon apa yang Anda pilih: tidak perlu izin apa pun.</string>
+    <string name="sticker_recent">Stiker terbaru</string>
+    <string name="sticker_search_hint">Cari stiker</string>
+    <string name="sticker_description">Stiker: %1$s</string>
+    <string name="sticker_own_item">Stiker Anda %1$d dari %2$d</string>
+    <string name="sticker_not_accepted">Aplikasi ini tidak menerima stiker. Tidak ada yang dikirim.</string>
+    <string name="sticker_failed">Stiker tidak bisa dikirim. Tidak ada yang disisipkan.</string>
+    <string name="sticker_remove_recent">Hapus dari stiker terbaru</string>
+    <string name="sticker_removed_recent">Dihapus dari stiker terbaru</string>
+    <string name="ui_stickers_stored">Paket stiker: di ponsel ini, %1$s</string>
+    <string name="ui_stickers_not_published">Paket stiker belum tersedia. Tidak ada yang diunduh, dan Kaon tidak akan mencoba lagi dengan sendirinya.</string>
+    <string name="ui_stickers_delete_title">Hapus paket stiker?</string>
+    <string name="ui_stickers_delete_body">Mengosongkan %1$s. Stiker Anda sendiri tetap ada.</string>
+    <string name="ui_stickers_add">Tambahkan gambar</string>
+    <string name="ui_stickers_adding">Membuat stiker dari gambar Anda…</string>
+    <string name="ui_stickers_full">Anda punya %1$d stiker, jumlah terbanyak yang bisa ada: hapus beberapa untuk menambahkan yang lain.</string>
+    <string name="ui_stickers_remove_title">Hapus stiker ini?</string>
+    <string name="ui_stickers_remove_body">Stiker ini dihapus dari ponsel ini. Gambar asalnya tetap di tempatnya.</string>
+    <string name="ui_stickers_note">Setiap gambar disalin ke penyimpanan pribadi Kaon, paling lebar 512 piksel, tanpa lokasi atau detail lainnya. Di aplikasi yang tidak menerima gambar, tidak ada yang disisipkan; Bagikan lalu membuka menu berbagi Android. Hapus emoji terbaru juga melupakan stiker terbaru.</string>
+    <string name="ui_stickers_notice_title">Lisensi paket stiker</string>
+    <string name="ui_nav_stickers_summary">Tab Stiker di panel emoji begitu ada stiker di ponsel ini</string>
+    <string name="ui_stickers_missing">Paket stiker: %1$d stiker, unduh %2$s</string>
+    <string name="ui_stickers_failed">Paket stiker: unduhan berhenti. %1$s</string>
+    <string name="ui_stickers_confirm_title">Unduh paket stiker?</string>
+    <string name="ui_stickers_confirm_body">%1$d stiker dari Fluent Emoji in 3D milik Microsoft (Lisensi MIT), %2$s, dari github.com/namanwtf/kaon, disimpan di penyimpanan pribadi Kaon dan dicocokkan dengan SHA-256 di aplikasi. Hanya permintaan file yang dikirim.</string>
+    <string name="ui_downloads_from_stickers">Dari github.com/namanwtf/kaon, rilis %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Kirim stiker dari panel emoji ke aplikasi yang menerima gambar, seperti kebanyakan aplikasi pesan: unduh paket stiker, tambahkan gambar Anda sendiri, atau keduanya. Stiker tetap di ponsel ini; aplikasi hanya mendapat satu saat Anda mengetuknya.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="other">%1$d stiker Anda (paling banyak %2$d). Ketuk salah satu untuk menghapusnya.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="other">%1$d stiker ditambahkan.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="other">%1$d gambar tidak bisa dibaca.</item>
+    </plurals>
+</resources>

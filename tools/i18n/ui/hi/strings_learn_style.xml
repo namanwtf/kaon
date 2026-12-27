@@ -11,11 +11,11 @@
     <string name="ui_chat_shorthand">चैट के छोटे रूप जैसे टाइप करें वैसे रहने दें</string>
     <string name="ui_chat_shorthand_summary">gng, rn और idk जैसे शब्द वैसे ही रहते हैं जैसे आप टाइप करते हैं, और पूरा रूप बार पर सुझाया जाता है। बंद पर, पहले जैसा।</string>
     <string name="ui_learn_touch_reset">आप कैसे टाइप करते हैं, इसे रीसेट करें</string>
-    <string name="ui_learn_touch_reset_hint">हर स्क्रीन साइज़ के लिए भूल जाता है कि आपके टैप कुंजियों पर कहाँ पड़ते हैं। सिर्फ़ टैप की जगह रखी जाती है, आप क्या टाइप करते हैं वह कभी नहीं।</string>
+    <string name="ui_learn_touch_reset_hint">हर स्क्रीन साइज़ के लिए भूल जाता है कि आपके टैप कुंजियों पर कहाँ पड़ते हैं और आपके स्वाइप कहाँ से गुज़रते हैं। सिर्फ़ वे कहाँ पड़ते हैं, यह रखा जाता है, आप क्या टाइप करते हैं वह कभी नहीं।</string>
     <string name="ui_learn_touch_reset_empty">अभी कुछ नहीं सीखा। सिर्फ़ टैप की जगह रखी जाती है, आप क्या टाइप करते हैं वह कभी नहीं।</string>
     <string name="ui_learn_touch_reset_summary">सीखे गए टैप: %1$d, स्क्रीन साइज़: %2$d। सिर्फ़ टैप की जगह रखी जाती है, आप क्या टाइप करते हैं वह कभी नहीं।</string>
     <string name="ui_learn_touch_reset_confirm_title">आप कैसे टाइप करते हैं, इसे रीसेट करें?</string>
-    <string name="ui_learn_touch_reset_confirm_body">Kaon हर स्क्रीन साइज़ के लिए भूल जाता है कि आपकी उँगलियाँ कुंजियों पर कहाँ पड़ती हैं, और कुंजियों की सामान्य सीमाओं पर लौट आता है। इसे पहले जैसा नहीं किया जा सकता।</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon हर स्क्रीन साइज़ के लिए भूल जाता है कि टैप और स्वाइप करते समय आपकी उँगलियाँ कुंजियों पर कहाँ पड़ती हैं, और कुंजियों की सामान्य सीमाओं पर लौट आता है। इसे पहले जैसा नहीं किया जा सकता।</string>
     <string name="ui_learn_touch_reset_confirm_yes">रीसेट करें</string>
     <string name="ui_learn_touch_reset_done">हो गया। कुंजियों की सीमाएँ फिर से सामान्य हैं।</string>
 </resources>
