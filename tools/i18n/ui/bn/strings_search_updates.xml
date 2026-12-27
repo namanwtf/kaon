@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_updates.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_updates_auto">স্বয়ংক্রিয়, নিজে থেকে, চেক, সংস্করণ, খোলার সময়, ইন্টারনেট, নেটওয়ার্ক, গোপনীয়তা, নতুন সংস্করণ, automatic, automatically, check, version, startup, internet, network, privacy, new version</string>
+</resources>

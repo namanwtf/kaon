@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">সতর্ক, অটোকারেক্ট, সংশোধন, ভুল সংশোধন, ছোট শব্দ, নাম, ভাষা, মিশ্র ভাষা, আনডু, careful, autocorrect, auto correct, correction, undo</string>
+    <string name="ui_kw_fix_apostrophes">অ্যাপোস্ট্রফি, সংক্ষিপ্ত রূপ, অটোকারেক্ট, apostrophe, apostrophes, contraction, contractions, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, autocorrect, auto correct, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">সোয়াইপ, সোয়াইপ করা, সোয়াইপ টাইপিং, সোয়াইপ করা শব্দ, গ্লাইড, অ্যাপোস্ট্রফি, swipe, swiped, swipe typing, glide, gesture typing, apostrophe</string>
+    <string name="ui_kw_pairs_word_after">পরের শব্দ, আগের শব্দ ঠিক করুন, সোয়াইপ করা জোড়া, সোয়াইপ করা শব্দ ফেরান, following word, fix the word before, swiped pair</string>
+    <string name="ui_kw_pairs_by_sentence">জোড়া, বিভ্রান্তিকর শব্দ, আগের শব্দ, বাক্যের প্রসঙ্গ, বাক্য দেখে, অ্যাপোস্ট্রফি, were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, pairs, confused words, sentence context</string>
+    <string name="ui_kw_pairs_de_fr">জার্মান, ফরাসি, জার্মান জোড়া, ফরাসি জোড়া, বাক্য দেখে, german, french, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider</string>
+    <string name="ui_kw_light_grammar">ব্যাকরণ, ব্যাকরণ পরীক্ষা, আর্টিকেল, দুবার শব্দ, পুনরাবৃত্ত শব্দ, ব্যাকরণ সংশোধন, grammar, grammar check, a or an, an apple, article, doubled word, the the, should of, could of, would of, should have, alot, a lot, capital i, lowercase i</string>
+    <string name="ui_kw_its_by_sentence">সম্বন্ধসূচক, ব্যাকরণ, বাক্য দেখে, আগের শব্দ, বাক্যের প্রসঙ্গ, অ্যাপোস্ট্রফি, its or it\'s, its vs it\'s, possessive, it is, grammar, wrong its</string>
+    <string name="ui_kw_page_learned">অভিধান, আমার শব্দ, শব্দ সরান, শব্দ ভুলে যান, শব্দ মুছুন, শেখা, শব্দভান্ডার, টাইপো, ভুল শব্দ, Kaon কী জানে, নাম, জায়গা, ইমেল ঠিকানা, ফোন নম্বর, ঠিকানা, ব্যক্তিগত তথ্য, এনক্রিপ্ট, গোপনীয়তা, dictionary, my words, learned, vocabulary, names, privacy</string>
+</resources>

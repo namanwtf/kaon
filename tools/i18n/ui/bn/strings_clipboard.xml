@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">ক্লিপবোর্ড</string>
+    <string name="clip_history_title">ক্লিপবোর্ড</string>
+    <string name="clip_history_clear">সব মুছুন</string>
+    <string name="clip_history_clear_description">পিন না করা সব ক্লিপ মুছুন</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">এখানে এখনও কিছু নেই। আপনার কপি করা টেক্সট এখানে দেখা যাবে।</string>
+    <string name="clip_history_paste_action">পেস্ট</string>
+    <string name="clip_history_pin">পিন করুন: %1$s</string>
+    <string name="clip_history_unpin">আনপিন করুন: %1$s</string>
+    <string name="clip_history_delete">মুছুন: %1$s</string>
+    <string name="clip_history_pinned_item">পিন করা। %1$s</string>
+    <string name="clip_history_pinned_full">সর্বোচ্চ 10টি ক্লিপ পিন করা যায়</string>
+    <string name="clip_history_cleared">ক্লিপ মুছে ফেলা হয়েছে</string>
+    <string name="ui_clipboard_history">ক্লিপবোর্ড ইতিহাস রাখুন</string>
+    <string name="ui_clipboard_history_summary">আপনার কপি করা টেক্সট কিছুক্ষণ এনক্রিপ্ট করে রাখে, যাতে ক্লিপবোর্ড বোতাম থেকে আবার পেস্ট করতে পারেন। সংবেদনশীল বা পাসওয়ার্ডের মতো টেক্সট, পাসওয়ার্ড বা ইনকগনিটো ফিল্ডের টেক্সট, বা লক স্ক্রিনের কিছু কখনও রাখে না বা শেখে না। শুধু টেক্সট। বন্ধ করলে ইতিহাস মুছে যায়।</string>
+    <string name="ui_clipboard_history_keep">পিন না করা ক্লিপ কতক্ষণ পরে ভুলে যাবে</string>
+    <string name="ui_clip_keep_15m">15 মিনিট</string>
+    <string name="ui_clip_keep_1h">1 ঘণ্টা</string>
+    <string name="ui_clip_keep_1d">1 দিন</string>
+</resources>

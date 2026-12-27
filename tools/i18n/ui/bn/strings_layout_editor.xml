@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">আপনার লেআউট</string>
+    <string name="ui_cl_intro">যেকোনো লেআউট কপি করে তার কী, লং-প্রেস অক্ষর ও সারি বদলান। এটি যে লেআউট থেকে কপি করেছেন তার ভাষায় টাইপ করে। সেভ করা লেআউট ভাষা থেকে চালু করুন। Kaon-এর সঙ্গে আসা লেআউট কখনও বদলায় না।</string>
+    <string name="ui_cl_new">নতুন লেআউট</string>
+    <string name="ui_cl_import">লেআউট ফাইল ইমপোর্ট করুন</string>
+    <string name="ui_cl_share">শেয়ার</string>
+    <string name="ui_cl_save_file">ফাইলে সেভ করুন</string>
+    <string name="ui_cl_default_name">%1$s (কাস্টম)</string>
+    <string name="ui_cl_too_many">আপনার %1$dটি লেআউট আছে, যা Kaon-এর রাখার সর্বোচ্চ সংখ্যা।</string>
+    <string name="ui_cl_import_failed">এই ফাইলটি Kaon লেআউট নয়, অথবা খুব বড়।</string>
+    <string name="ui_cl_import_newer">এই লেআউটের জন্য Kaon-এর নতুন সংস্করণ লাগবে।</string>
+    <string name="ui_cl_import_line">এই লেআউট ফাইলের %1$d নম্বর লাইন পড়া যায় না।</string>
+    <string name="ui_cl_tap_hint">বদলাতে কীবোর্ডে বা নিচে একটি কী-তে ট্যাপ করুন।</string>
+    <string name="ui_cl_name">নাম</string>
+    <string name="ui_cl_row">সারি %1$d</string>
+    <string name="ui_cl_add_row">একটি সারি যোগ করুন</string>
+    <string name="ui_cl_key_title">সারি %2$d-এর কী %1$d</string>
+    <string name="ui_cl_character">অক্ষর</string>
+    <string name="ui_cl_shifted">Shift সহ (বড় হাতের জন্য খালি রাখুন)</string>
+    <string name="ui_cl_popups">লং-প্রেস (স্পেস দিয়ে আলাদা)</string>
+    <string name="ui_cl_width">প্রস্থ %1$s</string>
+    <string name="ui_cl_narrower">আরও সরু</string>
+    <string name="ui_cl_wider">আরও চওড়া</string>
+    <string name="ui_cl_move_left">বাঁয়ে সরান</string>
+    <string name="ui_cl_move_right">ডানে সরান</string>
+    <string name="ui_cl_add_key">কী যোগ করুন</string>
+    <string name="ui_cl_add_gap">ফাঁক যোগ করুন</string>
+    <string name="ui_cl_key_gap">ফাঁক</string>
+    <string name="ui_cl_discard">সেভ না করে বেরোবেন?</string>
+    <string name="ui_cl_leave">বেরোন</string>
+    <string name="ui_cl_p_name">সর্বোচ্চ %1$dটি দেখা যায় এমন অক্ষরের একটি নাম দিন।</string>
+    <string name="ui_cl_p_layout">একটি লেআউটে 1 থেকে %1$dটি সারি, সর্বোচ্চ %2$dটি কী এবং অন্তত একটি অক্ষর থাকে।</string>
+    <string name="ui_cl_p_row">সারি %1$d: 1 থেকে %2$dটি কী, প্রস্থ সর্বোচ্চ %3$d (স্পেস-বারের সারিতে অন্তত 2)।</string>
+    <string name="ui_cl_p_key">%1$s: অক্ষর, Shift অক্ষর, কোনো লং-প্রেস অক্ষর বা প্রস্থ ব্যবহার করা যায় না, অথবা অন্য একটি কী একই অক্ষর টাইপ করে।</string>
+    <string name="ui_cl_p_special">ঠিক একটি %1$s কী থাকতে হবে।</string>
+</resources>

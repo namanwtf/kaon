@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">পরিসংখ্যান, সংখ্যা, কাউন্টার, টাইপ করা শব্দ, সোয়াইপ, বাঁচানো ট্যাপ, শেখা শব্দ, অটোকারেক্ট, টাইপিং, statistics, numbers, counters, words typed, taps saved</string>
+    <string name="ui_kw_stats_count">গণনা, গোনা, ট্র্যাক, ট্র্যাকিং, পরিসংখ্যান, গোপনীয়তা, বন্ধ করুন, গোনা বন্ধ, count, counting, tracking, statistics, privacy, stop counting</string>
+    <string name="ui_kw_stats_reset">মুছুন, শূন্য, আবার শুরু, পরিসংখ্যান, সংখ্যা, clear, zero, delete, start over, statistics</string>
+</resources>

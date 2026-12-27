@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">বিভক্ত কীবোর্ড</string>
+    <string name="ui_ap_split_summary">বড় স্ক্রিনে অক্ষরগুলো দুই পাশে, আপনার বুড়ো আঙুলের নিচে চলে যায়, মাঝে একটি শান্ত ফাঁকা জায়গা। স্বয়ংক্রিয় ফোল্ডেবলের খোলা ভেতরের স্ক্রিন ও আড়াআড়ি ধরা ট্যাবলেট বিভক্ত করে; বড় স্ক্রিনে সবসময় খাড়া ধরা ট্যাবলেটও বিভক্ত করে; বন্ধ আগের মতো কীবোর্ড পুরো রাখে। ফোন ও কভার স্ক্রিন কখনও বিভক্ত হয় না, আর নম্বর প্যাড পুরো, মাঝখানে থাকে। যেখানে কীবোর্ড বিভক্ত, সেখানে এক হাতের মোড ও বড় স্ক্রিনের প্রস্থ সরিয়ে রাখা হয়; যেখানে পুরো, যেমন কভার স্ক্রিনে, সেখানে এগুলো এখনও প্রযোজ্য।</string>
+    <string name="ui_split_auto">স্বয়ংক্রিয়</string>
+    <string name="ui_split_big_screens">বড় স্ক্রিনে সবসময়</string>
+    <string name="ui_split_off">বন্ধ</string>
+    <string name="ui_split_sketch">নিচে কীবোর্ড সহ একটি চওড়া স্ক্রিনের স্কেচ: %1$s।</string>
+    <string name="ui_split_sketch_split">প্রান্তে দুই অর্ধেকে</string>
+    <string name="ui_split_sketch_whole">পুরো, মাঝখানে</string>
+    <string name="ui_ap_split_repeat">মাঝের কী দুই পাশেই রাখুন</string>
+    <string name="ui_ap_split_gap">দুই অর্ধেকের মাঝের জায়গা</string>
+    <string name="ui_ap_split_gap_summary">বিভক্ত কীবোর্ডের ফাঁকা মাঝখান কতটা চওড়া। মাঝারি Gboard-এর অর্ধেকের আকার; সরু অর্ধেক ও তাদের কী একটু বড় করে; চওড়া এখন পর্যন্ত যেমন ছিল সেই বিভক্ত কীবোর্ড, সবচেয়ে ছোট কী সহ। বড় ট্যাবলেটে অর্ধেকগুলো প্রায় বুড়ো আঙুলের নাগালে থামে, আর বাকিটা মাঝখান নেয়।</string>
+    <string name="ui_split_gap_narrow">সরু</string>
+    <string name="ui_split_gap_medium">মাঝারি</string>
+    <string name="ui_split_gap_wide">চওড়া</string>
+    <string name="ui_ap_split_repeat_summary">যে কী সারির মাঝখান দুই ভাগ করে, যেমন G ও V, সেটি দুই অর্ধেকেই থাকে, যাতে যেকোনো বুড়ো আঙুল নাগাল পায়।</string>
+    <string name="ui_ap_one_handed_split">এই স্ক্রিনে ব্যবহার হয় না: এখানে কীবোর্ড বিভক্ত, তাই অর্ধেকগুলো আগে থেকেই আপনার বুড়ো আঙুলের নিচে। যেখানে কীবোর্ড পুরো, যেমন কভার স্ক্রিনে, সেখানে এখনও প্রযোজ্য। এই স্ক্রিনে ব্যবহার করতে বিভক্ত কীবোর্ড বন্ধ করুন।</string>
+    <string name="ui_ap_one_handed_auto_split">যেখানে কীবোর্ড পুরো, যেমন কভার স্ক্রিনে, সেখানে কী স্ক্রিনের এক পাশে চেপে আনে। এই স্ক্রিনে স্বয়ংক্রিয় কীবোর্ড বিভক্ত করে, তাই অর্ধেকগুলো আগে থেকেই আপনার বুড়ো আঙুলের নিচে এবং এখানে এর কোনো প্রভাব নেই।</string>
+    <string name="ui_ap_big_width_split">এই স্ক্রিনে ব্যবহার হয় না: এখানে কীবোর্ড বিভক্ত, তাই অর্ধেকগুলো প্রান্তে যায় আর নম্বর প্যাড মাঝখানে থাকে। যেখানে কীবোর্ড পুরো সেখানে এখনও প্রযোজ্য। এই স্ক্রিনের প্রস্থ বেছে নিতে বিভক্ত কীবোর্ড বন্ধ করুন।</string>
+    <string name="ui_split_last">কীবোর্ড শেষবার ঠিক করেছিল: %1$s (%2$s)।</string>
+    <string name="ui_split_last_no_size">কীবোর্ড শেষবার ঠিক করেছিল: %1$s।</string>
+    <string name="ui_split_estimate">এই সেটিংয়ে কীবোর্ড দেখানো না হওয়া পর্যন্ত এই স্ক্রিনের অনুমান: %1$s (%2$s)।</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, ডিফল্ট ডিসপ্লে আকারে %3$d × %4$d</string>
+    <string name="ui_split_here_size_unknown">আকার অজানা</string>
+    <string name="ui_split_here_split">বিভক্ত</string>
+    <string name="ui_split_here_off">পুরো, কারণ বিভক্ত কীবোর্ড বন্ধ</string>
+    <string name="ui_split_here_phone">পুরো, কারণ স্ক্রিনটি ফোনের আকারের, যেমন কভার স্ক্রিন</string>
+    <string name="ui_split_here_tablet_upright">পুরো, কারণ স্বয়ংক্রিয় শুধু আড়াআড়ি ধরা ট্যাবলেট বিভক্ত করে</string>
+    <string name="ui_split_here_narrow">পুরো, কারণ দুই অর্ধেকের জন্য কীবোর্ড খুব সরু</string>
+    <string name="ui_split_here_unknown">পুরো, কারণ স্ক্রিনের আকার জানা নেই</string>
+    <string name="key_right_half">%1$s, ডান অর্ধেক</string>
+</resources>

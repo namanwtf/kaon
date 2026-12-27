@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">থিম, স্কিন, গ্যালারি, চেহারা, স্টাইল, রং, ব্যাকগ্রাউন্ড, themes, theme, skins, gallery, looks, styles, colours, colors, backgrounds</string>
+    <string name="ui_kw_gallery">থিম, থিম গ্যালারি, রং, চেহারা, স্কিন, স্টাইল, ব্যাকগ্রাউন্ড, গ্রেডিয়েন্ট, ওয়ালপেপার, ছবি, কালো, উচ্চ কনট্রাস্ট, অ্যাক্সেসিবিলিটি, প্রকৃতি, themes, theme gallery, colours, colors, skin, gradient, wallpaper, high contrast, accessibility, nature, kaon violet</string>
+    <string name="ui_kw_key_borders">কী-এর বর্ডার, আউটলাইন, বর্ডার, প্রান্ত, কী-এর রেখা, আলাদা কী, key borders, outline, border, edges, separate keys</string>
+    <string name="ui_kw_key_corners">কোণ, গোলাকার, গোল কী, চৌকো কী, কী-এর আকৃতি, ব্যাসার্ধ, corners, rounded, round keys, square keys, key shape, radius</string>
+    <string name="ui_kw_key_gap">ব্যবধান, ফাঁক, কী-এর মাঝের জায়গা, প্যাডিং, কী-এর ফাঁক, ঘন, চওড়া, spacing, gap, space between keys, padding, key gap, compact, wide</string>
+    <string name="ui_kw_photo_choose">ছবি, নিজের ছবি, কাস্টম ব্যাকগ্রাউন্ড, গ্যালারির ছবি, ওয়ালপেপার, photo, picture, image, own photo, custom background, wallpaper</string>
+    <string name="ui_kw_photo_dim">ম্লান, গাঢ় করুন, অন্ধকার, উজ্জ্বলতা, ছবির উজ্জ্বলতা, dim, darken, darkness, brightness, photo brightness</string>
+    <string name="ui_kw_photo_blur">ঝাপসা, নরম, তীক্ষ্ণতা, ছবি ঝাপসা, blur, soften, soft, sharpness, photo blur</string>
+</resources>

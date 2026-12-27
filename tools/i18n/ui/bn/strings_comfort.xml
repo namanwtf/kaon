@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">অক্ষরের আকার</string>
+    <string name="ui_ap_label_size_summary">কী-তে অক্ষর কত বড়। ছোট হিন্ট, চিহ্ন ও ইমোজিও সঙ্গে বড়-ছোট হয়; কী-এর আকার একই থাকে। 100% সাধারণ আকার।</string>
+    <string name="ui_ap_light">হালকা কীবোর্ড</string>
+    <string name="ui_ap_light_summary">ব্যাটারি বাঁচাতে কী-এর শব্দ, কী-এর ভাইব্রেশন, কী-এর বাবল ও অ্যানিমেশন বাদ দেয়। ডিফল্টে ব্যাটারি সেভার চালু থাকলে; বন্ধ থাকলে আগের মতো সব ইফেক্ট থাকে।</string>
+    <string name="ui_light_off">বন্ধ</string>
+    <string name="ui_light_battery_saver">ব্যাটারি সেভার চালু থাকলে</string>
+    <string name="ui_light_always">সবসময়</string>
+    <string name="ui_light_now_on">এখন ব্যাটারি সেভার চালু, তাই কীবোর্ড হালকা।</string>
+    <string name="ui_emoji_local_search">আপনার ভাষায় ইমোজির নাম</string>
+    <string name="ui_emoji_local_search_summary">কীবোর্ডের ভাষায়, যেমন বাংলা, হিন্দি, জার্মান বা Hinglish-এ ইমোজি খুঁজুন ও নাম দেখুন। ইংরেজি নাম দিয়েও খুঁজে পাওয়া যায়। বন্ধ থাকলে: আগের মতো শুধু ইংরেজিতে খোঁজে।</string>
+    <string name="ui_kaomoji_tab">কাওমোজি ট্যাব</string>
+    <string name="ui_kaomoji_tab_summary">ইমোজি প্যানেলের শেষ ট্যাব: অক্ষর দিয়ে তৈরি মুখ, যেমন (^‿^) বা ¯\\_(ツ)_/¯, মেজাজ অনুযায়ী সাজানো।</string>
+    <string name="ui_lang_per_app">প্রতিটি অ্যাপের ভাষা মনে রাখুন</string>
+    <string name="ui_lang_per_app_summary">কীবোর্ড সেই অ্যাপে শেষবার বেছে নেওয়া ভাষায় খোলে। এই ফোনেই থাকে: শুধু অ্যাপের নাম ও ভাষা, আপনি যা টাইপ করেন তা কখনও নয়। ইনকগনিটো ও পাসওয়ার্ড ফিল্ডে কখনও নয়।</string>
+    <string name="ui_lang_per_app_forget">অ্যাপের ভাষা ভুলে যান</string>
+    <string name="ui_lang_per_app_count">%1$dটি অ্যাপের জন্য মনে রাখা হয়েছে।</string>
+    <string name="ui_lang_per_app_none">এখনও কোনো অ্যাপ মনে রাখা হয়নি।</string>
+    <string name="ui_lang_per_app_forgotten">হয়ে গেছে। প্রতিটি অ্যাপ আবার শেষ ব্যবহৃত ভাষায় খোলে।</string>
+    <string name="ui_backup_section">আপনার সেটিংস</string>
+    <string name="ui_backup_save">সেটিংস একটি ফাইলে সেভ করুন</string>
+    <string name="ui_backup_save_summary">নতুন ফোন সেট আপ করতে বা পরে ফিরে যেতে, কীবোর্ডের সব সেটিং আপনার বেছে নেওয়া একটি ছোট ফাইলে লেখে। এতে আপনার টাইপ করা কিছু বা Kaon-এর শেখা কিছু থাকে না।</string>
+    <string name="ui_backup_restore">ফাইল থেকে সেটিংস ফেরান</string>
+    <string name="ui_backup_restore_summary">ফাইলে যেমন আছে কীবোর্ড তেমন সেট করে। ফাইলে না থাকা সেটিংস ডিফল্টে ফিরে যায়, গোপনীয়তার সুইচ ছাড়া, আর Kaon-এর শেখা জিনিসে হাত দেওয়া হয় না।</string>
+    <string name="ui_backup_restore_confirm_title">এই ফাইল থেকে সেটিংস ফেরাবেন?</string>
+    <string name="ui_backup_restore_confirm_body">কীবোর্ডের সেটিংস ফাইলের সেটিংস দিয়ে বদলে যায়। ফাইলে না থাকা সেটিংস ডিফল্টে ফিরে যায়। “কখনও শিখবে না”, Kaon কী শিখতে পারে, এবং “সম্প্রতি কপি করা টেক্সট দেখান” যেমন আছে তেমন থাকে, যদি না ফাইলে সেগুলো সেট করা থাকে। Kaon-এর শেখা জিনিসে হাত দেওয়া হয় না।</string>
+    <string name="ui_backup_restore_confirm_yes">ফেরান</string>
+    <string name="ui_backup_saved">ডিফল্ট থেকে আলাদা %1$dটি সেটিং সেভ হয়েছে।</string>
+    <string name="ui_backup_restored">%1$dটি সেটিং ফেরানো হয়েছে।</string>
+    <string name="ui_backup_restored_skipped">%1$dটি সেটিং ফেরানো হয়েছে। ফাইলের %2$dটি এখানে পাওয়া যায় না, তাই বাদ দেওয়া হয়েছে।</string>
+    <string name="ui_backup_open_language_moved">ফাইলে সেট করা খোলার ভাষা আপনার কীবোর্ডের ভাষাগুলোর মধ্যে নেই, তাই কীবোর্ড প্রথম ভাষায় খোলে।</string>
+    <string name="ui_backup_not_settings">এই ফাইলটি Kaon-এর সেটিংস ফাইল নয়। কিছুই বদলায়নি।</string>
+    <string name="ui_backup_failed">ফাইলটি খোলা যায়নি। কিছুই বদলায়নি।</string>
+    <string name="emoji_kaomoji">কাওমোজি</string>
+    <string name="emoji_kaomoji_description">কাওমোজি, %1$s, %3$dটির মধ্যে %2$d</string>
+    <string name="kaomoji_joy">আনন্দ</string>
+    <string name="kaomoji_love">ভালোবাসা</string>
+    <string name="kaomoji_hello">হ্যালো</string>
+    <string name="kaomoji_cheer">উৎসাহ</string>
+    <string name="kaomoji_shy">লাজুক</string>
+    <string name="kaomoji_unsure">দ্বিধা</string>
+    <string name="kaomoji_surprise">অবাক</string>
+    <string name="kaomoji_sad">দুঃখ</string>
+    <string name="kaomoji_angry">রাগ</string>
+    <string name="kaomoji_sleepy">ঘুম ঘুম</string>
+    <string name="kaomoji_animals">প্রাণী</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">টুলবার, ইমোজি বোতাম, সেটিংস বোতাম, শর্টকাট, সাজেশন বার, কী-এর উপরের বোতাম, toolbar, emoji button, settings button, suggestion bar</string>
+    <string name="ui_kw_suggest_emoji">ইমোজি, ইমোটিকন, সাজেশন, স্মাইলি, ইমোজি সাজেশন, হার্ট, মুখ, emoji, emoticons, suggestions, smileys</string>
+    <string name="ui_kw_fewer_emoji">কম ইমোজি, ইমোজি কম কম, বিরল ইমোজি, অনেক বেশি ইমোজি, ইমোজি বাক্যাংশ, পুরোনো ইমোজি সাজেশন, fewer emoji, less emoji, too many emoji</string>
+    <string name="ui_kw_emoji_clear">সাম্প্রতিক ইমোজি, ইমোজির ইতিহাস, ইমোজি ভুলে যান, স্কিন টোন, মুছুন, গোপনীয়তা, recent emoji, emoji history, skin tone, clear</string>
+    <string name="ui_kw_emoji_key">ইমোজি কী, স্মাইলি কী, নিচের সারি, ইমোজি বোতাম, কমার পাশের কী, emoji key, smiley key, bottom row</string>
+    <string name="ui_kw_comma_settings">কমা কী, লং প্রেস, কমা চেপে রাখুন, সেটিংস শর্টকাট, গিয়ার, comma key, long press, hold comma, gear</string>
+    <string name="ui_kw_toolbar_classic">টুলবার, পুরোনো টুলবার, আগের টুলবার, শুধু ইমোজি ও সেটিংস, ক্লাসিক, সাধারণ, toolbar, old toolbar, classic, simple</string>
+    <string name="ui_kw_toolbar_items">টুলবার, বোতাম, এডিট, এডিট কী, আনডু, রিডু, পেস্ট, এক হাতে, ইনকগনিটো, ক্রম, কাস্টমাইজ, দ্রুত কাজ, toolbar, buttons, edit, undo, redo, paste, customise, customize</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">খুঁজুন</string>
+    <string name="ui_search_entry">সেটিংস খুঁজুন</string>
+    <string name="ui_search_hint">একটি শব্দ টাইপ করুন, যেমন ভাইব্রেশন</string>
+    <string name="ui_search_clear">খোঁজা মুছুন</string>
+    <string name="ui_search_intro">নাম, কাজ বা আপনার ব্যবহার করা কোনো শব্দ দিয়ে একটি সেটিং খুঁজুন। এটি ইন্টারনেট ছাড়া কাজ করে এবং শুধু Kaon-এর নিজস্ব সেটিংস দেখে।</string>
+    <string name="ui_search_try">চেষ্টা করুন</string>
+    <string name="ui_search_try_1">ভাইব্রেশন</string>
+    <string name="ui_search_try_2">ডার্ক</string>
+    <string name="ui_search_try_3">গোপনীয়তা</string>
+    <string name="ui_search_try_4">ভাষা</string>
+    <string name="ui_search_none">“%1$s”-এর জন্য কিছু পাওয়া যায়নি।</string>
+    <string name="ui_search_none_hint">ছোট বা সহজ শব্দ দিয়ে চেষ্টা করুন, অথবা হোম স্ক্রিনের তালিকা দেখুন।</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%dটি ফলাফল</item>
+        <item quantity="other">%dটি ফলাফল</item>
+    </plurals>
+    <string name="ui_search_count_of">%2$dটির মধ্যে %1$dটি ফলাফল দেখানো হচ্ছে</string>
+    <string name="ui_search_show_all">সব %1$dটি ফলাফল দেখান</string>
+    <string name="ui_search_turn_on_to_see">%1$s দেখতে এটি চালু করুন</string>
+    <string name="ui_search_open_in">%1$s-এ দেখান</string>
+    <string name="ui_search_screen">স্ক্রিন</string>
+    <string name="ui_search_showing">%1$s দেখানো হচ্ছে</string>
+    <string name="ui_search_languages_in_use">ব্যবহৃত ভাষা</string>
+    <string name="ui_search_theme_summary">সিস্টেম অনুসরণ করুন, অথবা সবসময় লাইট বা ডার্ক।</string>
+    <string name="ui_group_expanded">খোলা</string>
+    <string name="ui_group_collapsed">বন্ধ</string>
+    <string name="ui_group_open">খুলুন</string>
+    <string name="ui_group_close">গুটিয়ে নিন</string>
+    <string name="ui_typing_fine_tuning">সূক্ষ্ম সমন্বয়</string>
+    <string name="ui_typing_fine_tuning_summary">অতিরিক্ত অক্ষর আসার আগে কী কতক্ষণ চেপে রাখতে হয়</string>
+    <string name="ui_g_advanced">মোছা ও আনডু সোয়াইপ</string>
+    <string name="ui_g_advanced_summary">শব্দ মুছতে বাঁয়ে সোয়াইপ, ফেরাতে ডানে সোয়াইপ। %2$dটির মধ্যে %1$dটি চালু।</string>
+</resources>

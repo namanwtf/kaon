@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">মাইক্রোফোন, মাইক, ডিক্টেট, ডিক্টেশন, কথা, বলুন, ভয়েস বোতাম, microphone, mic, dictate, dictation, speech, speak, talk, voice button</string>
+    <string name="ui_kw_voice_quiet_speech">আস্তে, নরম, দূরে, দূরত্ব, হাতের দূরত্বে, কাছে নয়, জোরে, আরও জোরে, ভলিউম, গেইন, মাইক্রোফোনের সংবেদনশীলতা, শোনে না, quiet, soft, far, distance, loud, volume, gain, boost, microphone sensitivity</string>
+    <string name="ui_kw_voice_live">লাইভ টেক্সট, আংশিক, বলার সময় শব্দ, ট্রান্সক্রিপ্ট, ব্যাটারি, live text, partial, words while speaking, transcript, battery</string>
+    <string name="ui_kw_voice_accurate">আরও নির্ভুল ভয়েস, ভালো শনাক্তকরণ, বড় মডেল, নির্ভুলতা, ভুল শোনা শব্দ, ভালো ভয়েস টাইপিং, more accurate voice, better recognition, bigger model, larger model, whisper small, accuracy, misheard words</string>
+    <string name="ui_kw_voice_live_in_text">বলার সঙ্গে সঙ্গে শব্দ, বলার সময় টাইপ, লাইভ টাইপিং, লাইভ ডিক্টেশন, টেক্সট বক্সে শব্দ, রিয়েল টাইম, দাগ দেওয়া, words as i speak, type as i speak, live typing, live dictation, real time, streaming, gboard, underlined</string>
+    <string name="ui_kw_voice_use_addon">Kaon Voice অ্যাপ, অ্যাড-অন, আলাদা অ্যাপ, পুরোনো ভয়েস অ্যাপ, আপাতত, kaon voice app, add-on, separate app, old voice app, for now</string>
+    <string name="ui_kw_voice_auto_language">ভাষা শনাক্ত, বলা ভাষা, কথার ভাষা, স্বয়ংক্রিয় ভাষা, detect language, spoken language, speech language, automatic language</string>
+    <string name="ui_kw_voice_strip_mic">সাজেশন বারে মাইক্রোফোন, ডানে মাইক, ভয়েস বোতাম, ইমোজি কী, নিচের সারি, microphone in suggestion bar, mic on the right, voice button, emoji key, bottom row</string>
+    <string name="ui_kw_voice_hindi_script">হিন্দি, Hinglish, দেবনাগরী, লাতিন অক্ষর, ইংরেজি অক্ষর, রোমান, লিপি, ট্রান্সলিটারেশন, hinglish, hindi, devanagari, latin letters, english letters, roman, romanised, script, transliterate</string>
+    <string name="ui_kw_voice_stop_button">স্টপ বোতাম, ডিক্টেশন বন্ধ, রেকর্ডিং, রেকর্ডিং সূচক, অ্যানিমেশন, স্পন্দন, শুনছে, মাইক অ্যানিমেশন, বাতিল, stop button, stop dictating, recording, recording indicator, animation, pulse, listening, cancel</string>
+    <string name="ui_kw_voice_keep_screen_on">স্ক্রিন চালু, স্ক্রিন বন্ধ, স্ক্রিন টাইমআউট, ডিসপ্লে, জেগে থাকা, ঘুম, স্ক্রিন বন্ধ হয়ে যায়, ডিক্টেশন থেমে যায়, screen on, screen off, screen timeout, display, awake, sleep, dictation stops</string>
+    <string name="ui_kw_voice_keep_interrupted">বাধা পেয়েছে, হারানো শব্দ, টেক্সট হারিয়েছে, সব চলে যায়, পাওয়ার বোতাম, স্ক্রিন বন্ধ, কীবোর্ড বন্ধ, অ্যাপ বদল, টেক্সট রাখুন, interrupted, lost words, text lost, power button, screen off, keyboard closed, app switch, keep text</string>
+</resources>

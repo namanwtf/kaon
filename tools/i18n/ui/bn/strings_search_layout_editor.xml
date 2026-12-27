@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">লেআউট এডিটর, লেআউট এডিট, কাস্টম লেআউট, আমার লেআউট, নিজের লেআউট, কী কাস্টমাইজ, কী বদলান, লং প্রেসের অক্ষর, অ্যাকসেন্ট, সংখ্যার সারি, কীবোর্ড লেআউট, লেআউট তৈরি, লেআউট কপি, লেআউট ইমপোর্ট, লেআউট ফাইল, লেআউট শেয়ার, layout editor, custom layout, customise keys, customize keys, remap keys, import layout, share layout</string>
+</resources>

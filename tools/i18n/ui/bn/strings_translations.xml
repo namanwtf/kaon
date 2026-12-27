@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Kaon-এর ভাষা</string>
+    <string name="ui_applang_title">অ্যাপের ভাষা</string>
+    <string name="ui_applang_summary">Kaon-এর নিজস্ব স্ক্রিন, প্যানেল ও মেসেজের ভাষা। কী কী টাইপ করে তা উপরে বেছে নেওয়া হয়।</string>
+    <string name="ui_applang_phone">ফোনের ভাষা (%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s, %2$s ডাউনলোড</string>
+    <string name="ui_applang_offer">%1$s-এ Kaon, %2$s ডাউনলোড</string>
+    <string name="ui_applang_offer_note">%1$s-এ Kaon-এর স্ক্রিন ও কীবোর্ডের টেক্সট। প্রথম অনুবাদ, এখনও মাতৃভাষীরা যাচাই করেননি।</string>
+    <string name="ui_applang_ready">%1$s-এ Kaon এই ফোনে আছে (%2$s)।</string>
+    <string name="ui_applang_failed">%1$s-এ Kaon: ডাউনলোড থেমে গেছে, কিছুই রাখা হয়নি। %2$s</string>
+    <string name="ui_applang_not_published">%1$s-এ Kaon এখনও পাওয়া যাচ্ছে না। কিছুই ডাউনলোড হয়নি।</string>
+    <string name="ui_applang_suggest">ফোনের ভাষায় Kaon-এর প্রস্তাব দিন</string>
+    <string name="ui_applang_suggest_summary">ফোনটি এমন কোনো ভাষায় সেট থাকলে যার অনুবাদ Kaon-এর আছে, হোম অনুবাদটির প্রস্তাব দেয়। ট্যাপ ছাড়া কিছুই ডাউনলোড হয় না।</string>
+    <string name="ui_downloads_ui">%1$s-এ Kaon (এর স্ক্রিন ও কীবোর্ডের টেক্সট)</string>
+    <string name="ui_downloads_from_ui">github.com/namanwtf/kaon থেকে, রিলিজ %1$s (Kaon-এর জন্য লেখা অনুবাদ, GPL-3.0)</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">আমি কীভাবে টাইপ করি শিখুন, টাইপিং স্টাইল, টাচ মডেল, কী-এর সীমানা, মোটা আঙুল, বুড়ো আঙুল, নির্ভুলতা, ভুল কী, মানিয়ে নেওয়া, ব্যক্তিগত, learn how i type, typing style, touch model, key edges, fat fingers, accuracy, wrong key</string>
+    <string name="ui_kw_learn_names">নাম, জায়গা, কনট্যাক্ট, মানুষ, নাম শিখুন, বড় হাতের অক্ষর, শেখা শব্দ সোয়াইপ, ব্যক্তিগত শব্দ, names, places, contacts, people, learn names, capital letters</string>
+    <string name="ui_kw_learn_corrections">সংশোধন শিখুন, আমার টাইপো, আমার ভুল, শব্দ ঠিক করুন, সংশোধন আনডু, ব্যক্তিগত অটোকারেক্ট, learn corrections, my typos, my mistakes, teh, becuase, undo correction, autocorrect learns</string>
+    <string name="ui_kw_chat_shorthand">সংক্ষিপ্ত রূপ, চ্যাট, স্ল্যাং, সংক্ষেপ, টেক্সটিং, shorthand, chat, slang, abbreviations, gng, rn, idk, ngl, tbh, u, ur, texting, hinglish, nhi, kr, apostrophe, cest</string>
+    <string name="ui_kw_learn_touch_reset">টাইপিং স্টাইল রিসেট, স্পর্শ ভুলে যান, কী-এর সীমানা, আবার শুরু, মুছুন, গোপনীয়তা, reset typing style, forget touch, key edges, start again, clear</string>
+</resources>

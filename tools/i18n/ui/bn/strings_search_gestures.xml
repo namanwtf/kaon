@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">আঙুলের উপরে শব্দ, ভাসমান শব্দ, লাইভ শব্দ, সোয়াইপ প্রিভিউ, সোয়াইপের সময় শব্দ দেখুন, word above finger, swipe preview, glide preview</string>
+    <string name="ui_kw_swipe_context">সোয়াইপ প্রসঙ্গ, বাক্য, আগের শব্দ, শব্দজোড়া, অ্যাপোস্ট্রফি, সোয়াইপের নির্ভুলতা, স্মার্ট সোয়াইপ, swipe context, sentence, previous word, swipe accuracy</string>
+    <string name="ui_kw_swipe_model_context">সোয়াইপ প্রসঙ্গ, আগের দুই শব্দ, আগের শব্দ, পরের শব্দের মডেল, আরও ভালো সাজেশন, ডাউনলোড, সোয়াইপের নির্ভুলতা, ভুল সোয়াইপ শব্দ, swipe context, next-word model, better suggestions, swipe accuracy</string>
+    <string name="ui_kw_swipe_sharper">সোয়াইপের নির্ভুলতা, নিখুঁত সোয়াইপ, ভালো সোয়াইপ, দ্বিত্ব অক্ষর, জোড়া অক্ষর, সোয়াইপ মেলানো, ভুল সোয়াইপ শব্দ, swipe accuracy, sharper swipe, double letters</string>
+    <string name="ui_kw_swipe_long_words">লম্বা শব্দ, লম্বা সোয়াইপ, বড় শব্দ, সোয়াইপের নির্ভুলতা, সোয়াইপ মেলানো, ভুল লম্বা শব্দ, long words, long swipe, swipe accuracy</string>
+    <string name="ui_kw_swipe_record">সোয়াইপ রেকর্ড, সোয়াইপ রেকর্ডিং, সোয়াইপ ডেটা, সোয়াইপ এক্সপোর্ট, সোয়াইপ শেয়ার, সোয়াইপ মুছুন, সোয়াইপ টাইপিং উন্নত করুন, সোয়াইপ ট্রেস, সোয়াইপ লগ, record swipes, export swipes, share swipes, swipe log</string>
+    <string name="ui_kw_swipe_short_words">ছোট শব্দ, ছোট সোয়াইপ, দুই অক্ষরের শব্দ, তিন অক্ষরের শব্দ, সোয়াইপের নির্ভুলতা, সোয়াইপ মেলানো, short words, short swipe, small words, swipe accuracy</string>
+    <string name="ui_kw_swipe_typing">সোয়াইপ, সোয়াইপ টাইপিং, গ্লাইড, আঙুল টেনে লেখা, শব্দ আঁকা, জেসচার টাইপিং, glide, gesture typing, slide, swipe, trace, shape writing</string>
+    <string name="ui_kw_flick">ফ্লিক, দ্রুত শব্দ, প্রেডিক্ট করা শব্দ, উপরে সোয়াইপ, শব্দ বসান, শর্টকাট, উপরে, flick, quick word, predicted word, swipe up</string>
+    <string name="ui_kw_flick_hints">হিন্ট, লেবেল, ছোট শব্দ, কী-তে শব্দ, প্রেডিক্ট করা শব্দ, hint, hints, labels, words on keys</string>
+    <string name="ui_kw_flick_fill">কী ভরুন, প্রতিটি কী, সব কী, বেশি শব্দ, কম শব্দ, এলোমেলো শব্দ, কী-তে শব্দ, বাক্য, পরের শব্দ, fill keys, every key, words on keys, next word</string>
+    <string name="ui_kw_symbols">সংখ্যা, অঙ্ক, বিশেষ অক্ষর, যতিচিহ্ন, নিচে সোয়াইপ, চিহ্ন, নিচে, numbers, digits, special characters, punctuation, swipe down, symbol</string>
+    <string name="ui_kw_trackpad">কার্সর, কার্সর সরান, স্পেস বার, টানুন, পয়েন্টার, টাচপ্যাড, ট্র্যাকপ্যাড, টেক্সট এডিট, cursor, caret, move cursor, space bar, spacebar, touchpad, trackpad</string>
+    <string name="ui_kw_delete">শব্দ মুছুন, ব্যাকস্পেস, মোছা, শব্দ সরান, বাঁয়ে সোয়াইপ, ভুল করে, delete word, backspace, erase, swipe left</string>
+    <string name="ui_kw_undo">ফেরান, ফিরিয়ে আনুন, আবার বসান, ডানে সোয়াইপ, রিডু, restore, bring back, undelete, swipe right, redo</string>
+    <string name="ui_kw_trackpad_hold">কার্সর, কার্সর সরান, চেপে রাখুন, লং প্রেস, টানুন, ট্র্যাকপ্যাড, cursor, move cursor, hold, long press, drag, trackpad</string>
+    <string name="ui_kw_sensitivity">সংবেদনশীলতা, হালকা, দৃঢ়, সাধারণ, জেসচার, ফ্লিক, সোয়াইপ, কতদূর, ভুল করে, খুব সহজ, খুব কঠিন, sensitivity, light, firm, normal, gestures</string>
+    <string name="ui_kw_backspace_slide">ব্যাকস্পেস টানা, মোছার কী টানা, শব্দ বাছাই, শব্দ মুছুন, বাঁয়ে টানুন, মোছা, backspace slide, select words, delete words, slide left</string>
+    <string name="ui_kw_delete_run">শব্দ মুছুন, বারবার সোয়াইপ, সোয়াইপে মোছা, দ্রুত, কয়েকটি শব্দ, delete words, repeated swipes, swipe delete, faster</string>
+    <string name="ui_kw_trackpad_select">বাছাই, নির্বাচন, হাইলাইট, দ্বিতীয় আঙুল, দুই আঙুল, শিফট, ট্র্যাকপ্যাড, কার্সর, কপি, select, selection, highlight, two fingers, shift</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">অনুবাদ, অনুবাদক, অফলাইন অনুবাদ, অন্য ভাষা, বিদেশি ভাষা, বাংলা থেকে ইংরেজি, ইংরেজি থেকে বাংলা, translate, translation, translator, offline translation, other language, foreign language, hindi to english, english to hindi, hinglish</string>
+    <string name="ui_kw_translate_button">অনুবাদ বোতাম, টুলবার, অনুবাদ কী, অনুবাদ বার, অনুবাদ দেখান, অনুবাদ লুকান, translate button, toolbar, translate key, translation bar</string>
+    <string name="ui_kw_translate_languages">ভাষা ডাউনলোড, ভাষা প্যাক, অনুবাদ মডেল, ভাষা মুছুন, স্টোরেজ, মেগাবাইট, অফলাইন, মডেল, download language, language pack, translation model, delete language, storage, megabytes, offline, models</string>
+</resources>

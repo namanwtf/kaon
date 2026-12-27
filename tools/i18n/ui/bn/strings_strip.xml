@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">ইমোজি</string>
+    <string name="strip_mic">ভয়েস টাইপিং</string>
+    <string name="popup_keyboards">কীবোর্ড বেছে নিন</string>
+    <string name="clip_chip_dismiss">বাদ দিন</string>
+    <string name="clip_chip_paste">পেস্ট</string>
+    <string name="clip_chip_description">কপি করা টেক্সট পেস্ট করুন: %1$s</string>
+    <string name="clip_chip_description_hidden">কপি করা টেক্সট পেস্ট করুন, প্রাইভেট মনে হওয়ায় লুকানো</string>
+    <string name="ui_voice_strip_mic">সাজেশন বারে মাইক</string>
+    <string name="ui_voice_strip_mic_summary">মাইক্রোফোন সাজেশন বারের ডান প্রান্তে থাকে। বন্ধ থাকলে: আগের মতো এটি নিচের সারির একটি কী।</string>
+    <string name="ui_lang_one_globe">একটি লেআউটেও গ্লোব কী ও ভাষার নাম</string>
+    <string name="ui_lang_one_globe_summary">শুধু একটি লেআউট থাকলে বদলানোর কিছু নেই, তাই গ্লোব কী ও স্পেস বারের নাম লুকানো থাকে, আর কমা কী চেপে রাখলে অন্য কীবোর্ড দেওয়া হয়। তবুও দেখাতে এটি চালু করুন।</string>
+    <string name="ui_emoji_key">নিচের সারিতে ইমোজি কী</string>
+    <string name="ui_emoji_key_summary">কমার পাশের একটি কী ইমোজি প্যানেল খোলে। বন্ধ থাকলে: কমা কী চেপে রাখলে বদলে ইমোজি দেওয়া হয়।</string>
+    <string name="ui_clipboard_suggest">সম্প্রতি কপি করা টেক্সট দেখান</string>
+    <string name="ui_clipboard_suggest_summary">টেক্সট কপি করার পরে এক মিনিট, কীবোর্ড খুললে সাজেশন বার সেটি পেস্ট করার প্রস্তাব দেয়। পাসওয়ার্ড, সাজেশনহীন বা ইনকগনিটো ফিল্ডে কখনও নয়। প্রাইভেট মনে হওয়া টেক্সট না দেখিয়ে দেওয়া হয়। টেক্সট সেভ হয় না।</string>
+    <string name="ui_comma_settings">কমা কী-তে সেটিংস</string>
+    <string name="ui_comma_settings_summary">Kaon-এর সেটিংস খুলতে কমা কী চেপে রেখে গিয়ারে আঙুল টেনে নিন। চেপে রেখে ছেড়ে দিলে এখনও কমা টাইপ হয়।</string>
+</resources>
