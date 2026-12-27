@@ -31,7 +31,7 @@ interface DictionarySource {
     fun openPairs(language: String): InputStream? = null
 }
 
-/** Reads `assets/dicts/<language>.kdic` from the APK (stored uncompressed, see `noCompress` in the app's build file). */
+/** Reads `assets/dicts/<language>.kdic` from the APK (compressed there like every asset; the stream inflates it as it is read). */
 class AssetDictionarySource(private val assets: AssetManager) : DictionarySource {
     private val present: Set<String> by lazy {
         (assets.list(DIR) ?: emptyArray()).filter { it.endsWith(SUFFIX) }.map { it.removeSuffix(SUFFIX) }.toSet()

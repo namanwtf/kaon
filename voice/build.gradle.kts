@@ -83,6 +83,14 @@ android {
         noCompress += listOf("bin")
     }
 
+    // Files the libraries carry for build tools only (the keyboard leaves them out too, see app/build.gradle.kts): the AndroidX
+    // version stamps, Kotlin's builtins tables (for kotlin-reflect, not used) and the coroutines debug agent's probes.
+    packaging {
+        resources {
+            excludes += setOf("/META-INF/*.version", "/kotlin/**.kotlin_builtins", "/DebugProbesKt.bin")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

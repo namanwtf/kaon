@@ -42,6 +42,8 @@ add_library(kaonwhisper SHARED kaon_whisper_jni.cpp)
 target_compile_features(kaonwhisper PRIVATE cxx_std_17)
 target_include_directories(kaonwhisper PRIVATE "${WHISPER_DIR}/include" "${WHISPER_DIR}/ggml/include")
 target_compile_options(kaonwhisper PRIVATE -O3 -fvisibility=hidden -ffunction-sections -fdata-sections)
-target_link_options(kaonwhisper PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL)
+# --pack-dyn-relocs=android: the relocation table in Android's packed form (Android 6+, below our minSdk 26), which only
+# changes how the loader is told what to fix up, not the code: 64 KB smaller on arm64, in the keyboard and in the add-on.
+target_link_options(kaonwhisper PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL -Wl,--pack-dyn-relocs=android)
 find_library(LOG_LIB log)
 target_link_libraries(kaonwhisper PRIVATE whisper ${LOG_LIB} android)
