@@ -122,4 +122,35 @@ class SwipeWordChoiceTest {
         )
         assertEquals(1.0, kept.first { it.surface == "aλe" }.score, 0.0)
     }
+
+    /**
+     * The emulator case, a little off the keys: a stroke right through the keys of "there" or "hello", moved by up to a tenth of a
+     * key and a row in any direction (a keyboard's key centres are never exactly where a test, or a finger, aims), is still read
+     * as that word, at the start of a sentence (where "the" has the sentence's whole bonus) as after nothing, on the keyboard of
+     * a phone (108 px keys, rows 137 px apart) as on the benchmark's. A gate that let the shape count again only on a stroke
+     * right on the keys read the stroke moved by 0.1 key as "the".
+     */
+    @Test
+    fun aStrokeALittleOffTheKeysIsReadAsOnThem() {
+        val rows = listOf("qwertyuiop" to 57f, "asdfghjkl" to 106f, "zxcvbnm" to 216f)
+        val letters = ArrayList<Char>()
+        val cx = ArrayList<Float>()
+        val cy = ArrayList<Float>()
+        rows.forEachIndexed { r, (keys, x0) ->
+            keys.forEachIndexed { i, ch -> letters += ch; cx += (x0 + 108f * i) / 1080f; cy += (68f + 137f * r) / 411f }
+        }
+        val phone = SwipeLayout(letters.toCharArray(), cx.toFloatArray(), cy.toFloatArray(), 0f, 10f, 1080f, 411f, 108f)
+        val starters = SwipeContextPrior.fromPairs(listOf("the" to 0.45f, "it" to 0.4f, "there" to 0.05f, "hello" to 0.02f), emptyList())
+        SwipeEngine.withModel(model).use { e ->
+            for ((name, layout) in RankingEval.layouts + ("phone" to phone)) for (prior in listOf(null, starters)) {
+                for (w in listOf("there", "hello")) for (dx in listOf(-0.1f, 0f, 0.1f)) for (dy in listOf(-0.1f, 0f, 0.1f)) {
+                    val s = RankingEval.idealStroke(w, layout, 0.146)
+                    val xs = FloatArray(s.size) { s.xs[it] + dx * layout.keyWidth }
+                    val ys = FloatArray(s.size) { s.ys[it] + dy * layout.keyWidth * 1.27f }
+                    val got = e.decode(xs, ys, s.ts, s.size, layout, SwipeTestData.enLexicon, 3, prior).map { it.surface }
+                    assertEquals("$w on $name moved ($dx, $dy), prior ${prior != null}: $got", w, got.first())
+                }
+            }
+        }
+    }
 }

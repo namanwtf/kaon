@@ -939,8 +939,9 @@ shape check and the prior, the score becomes `score + w · f`, with 21 numbers `
   sure; the log of the time per key (times the keys, over 10); a word of two keys or fewer; the decoder's score again for a word
   of 7 keys or more;
 * a doubled letter, an apostrophe, a capital (measured, weighted 0, see below);
-* two list-level numbers: the shape penalty again when the best-fitting word of the list fits within 0.15 (and within 0.3).
-  A stroke drawn right through a word's keys should be that word, whatever its frequency.
+* two list-level numbers: the shape penalty again, times how close the best-fitting word of the list comes to the stroke
+  (1 right on its keys, falling evenly to 0 at a shape penalty of 0.5 and of 1.0; 0.2 is a stroke 0.05 key off the keys, 1.0
+  the median of people's strokes). A stroke drawn right through a word's keys should be that word, whatever its frequency.
 
 A word the layout cannot draw keeps its score. The cost is one pass over the stroke and the 12 paths: 0.004 ms at the
 median, 0.007 ms at p95 a stroke on the build machine's JVM, nothing allocated per point. The 21 weights are numbers in the
@@ -950,7 +951,7 @@ code, the same for every phone; nothing is learned or stored and there is no dat
 features with `KAON_SWIPE_FAIL_FEAT`) on sets the report never uses: the FUTO validation strokes (people, 87 % of the
 weight), the human-like strokes of every language's tuning sentences (`tune_cv_<lang>.txt`, bucket 1 of `fetch_ngrams.py`, at
 most 2 000 a language; not the Indic InScript layouts, where a swipe is not yet readable) and strokes drawn right through the
-keys of the tuning sentences' words (8 %). Once with the built-in pairs as the prior and once with "Better suggestions"' model,
+keys of the 3 000 most frequent English words, as they are and moved by 0.05 to 0.1 key and row (8 %). Once with the built-in pairs as the prior and once with "Better suggestions"' model,
 both lists in one fit, so the same weights work with and without the download. Reported on held-out data only: the FUTO test
 strokes, those of them whose sentence the models never counted, every language's held-out Common Voice
 sentences (bucket 0), Kaon's own hand-written sentences, the Hinglish sets and words drawn through their keys
@@ -960,25 +961,24 @@ sentences (bucket 0), Kaon's own hand-written sentences, the Hinglish sets and w
 
 | set | swipes | 0.1.37 | word choice | with Better suggestions, 0.1.37 | and word choice |
 |---|---|---|---|---|---|
-| people, FUTO test, sentences held out | 1 464 | 90.3 | 90.5 | 90.6 | 90.7 |
+| people, FUTO test, sentences held out | 1 464 | 90.3 | 90.5 | 90.6 | 90.6 |
 | people, FUTO test, all | 16 719 | 89.7 | 90.2 | 90.9 | 91.1 |
-| English, Common Voice held out | 3 346 | 90.4 | 90.7 | 92.1 | 92.6 |
-| German | 3 321 | 86.0 | 87.0 | 87.3 | 87.8 |
-| French | 3 209 | 78.4 | 79.1 | 80.1 | 80.4 |
-| Spanish | 2 979 | 87.8 | 88.5 | 89.7 | 90.0 |
-| Italian | 2 834 | 83.6 | 85.3 | 86.8 | 87.6 |
-| Portuguese | 2 276 | 88.2 | 89.4 | 89.2 | 89.6 |
-| the 35 other languages with a readable swipe | | | +0.2 to +2.9, median +0.8 | | |
-| English, the hand-written sentences | 5 553 | 91.6 | 92.1 | 93.1 | 93.5 |
-| the pairs sentences' words | 2 810 | 65.8 | 66.4 | 72.4 | 74.9 |
-| Hinglish words | 2 000 | 79.6 | 81.0 | | |
-| strokes through the keys | 445 | 90.8 | 95.5 | | |
+| English, Common Voice held out | 3 346 | 90.4 | 90.8 | 92.1 | 92.6 |
+| German | 3 321 | 86.0 | 87.1 | 87.3 | 87.9 |
+| French | 3 209 | 78.4 | 79.2 | 80.1 | 80.4 |
+| Spanish | 2 979 | 87.8 | 88.7 | 89.7 | 90.0 |
+| Italian | 2 834 | 83.6 | 85.4 | 86.8 | 87.8 |
+| Portuguese | 2 276 | 88.2 | 89.5 | 89.2 | 89.9 |
+| the 35 other languages with a readable swipe | | | +0.3 to +3.0, median +1.0 | | |
+| English, the hand-written sentences | 5 553 | 91.6 | 92.2 | 93.1 | 93.6 |
+| the pairs sentences' words | 2 810 | 65.8 | 66.7 | 72.4 | 75.3 |
+| Hinglish words | 2 000 | 79.6 | 81.3 | | |
+| strokes through the keys | 445 | 90.8 | 94.6 | | |
 
-On people's strokes it fixes about twice what it breaks (FUTO test 145 / 64). The most frequent fixes: "four" for "for",
-"of" for "if" and "is", "out" for "or", "art" for "at", "county" for "country"; the most frequent breaks: "has" for "had",
-"in" for "on", "make" for "male". On strokes drawn through the keys it fixes 21 and breaks none (90.8 → 95.5 %): "tree"
-(was "te"), "add" ("as"), "top" ("to"), "thus" ("this"), "there" ("the"), which 0.1.37 put below a shorter or more frequent
-neighbour.
+On people's strokes it fixes more than twice what it breaks (FUTO test 148 / 62). The most frequent fixes: "four" for
+"for", "of" for "if" and "is", "art" for "at", "county" for "country"; the most frequent breaks: "in" for "on", "make" for
+"male". On strokes drawn through the keys it fixes 17 and breaks none (90.8 → 94.6 %): "tree" (was "te"), "top" ("to"),
+"thus" ("this"), "hello" ("help"), "there" ("the"), which 0.1.37 put below a shorter or more frequent neighbour.
 
 **Tried and left out:**
 
@@ -986,12 +986,21 @@ neighbour.
   as "the" at a step of 0.64 key, "meet" as "met", "tree" out of the first three, `SwipeRankingRegressionTest`): the people's
   strokes taught that the shape matters little, which is not true of a careful stroke. The strokes through the keys and the
   two list-level numbers were added; the people's gain stayed.
+* *The list-level numbers as steps* (the shape again only when the best fit is within 0.15, and 0.3): as good on every
+  held-out set, but a cliff. A stroke right on the keys has a shape penalty of 0; one 0.05 key off has 0.2, past both steps, and
+  is then judged as a sloppy one. The emulator's swipe of "there" (a polyline through the key centres the test computes,
+  which are not exactly the keyboard's) was read as "the"; so was a perfect "there" moved by 0.1 key on a phone-sized
+  keyboard in the lab. With the even fall, and strokes up to 0.1 key and row off the keys among the fitted ones, every such
+  stroke of "there" and "hello" is read right (`SwipeWordChoiceTest.aStrokeALittleOffTheKeysIsReadAsOnThem`), and the
+  strokes through the keys moved by 0.05 to 0.1 key gain 0.4 to 4.3 points, where the steps (fitted on the same strokes)
+  lost 0.7 on one set of them.
 * *The doubled letter's, the apostrophe's and the capital's weights*: learned from the FUTO strokes, they taught things that
   are not true of typing. The FUTO words have no apostrophes, so an apostrophe learned a penalty; their capitals are names,
   so a capital pushed back "I'd" and "I'm" (on the pairs sentences, 28 "I'd" read as "is" with it, 18 without); and on a
   stroke that draws both, "soon" against "son" is for the frequency to settle. All three are held at 0.
-* *Three list-level thresholds* (0.1, 0.2 and 0.4 of a key) instead of two: the same to 0.1 point on every held-out set
-  (words 3 001 to 6 000 drawn through the keys 96.5 against 96.3 %); two numbers are enough.
+* *Other scales*: steps at 0.1, 0.2 and 0.4 instead of two, the same to 0.1 point on every held-out set; an even fall to 0.3
+  and 1.0, 0.02 point below 0.5 and 1.0 over all the held-out sets; more of the fit's weight on the strokes through the keys
+  (12 % instead of 8 %), up to 0.4 point less on the languages' strokes.
 * *A small network* instead of a weighted sum: not tried. A sum of 21 numbers is easy to read, check and switch off, and it
   needs no data file.
 
@@ -999,9 +1008,9 @@ neighbour.
 golden strokes; the golden files themselves are unchanged and run with it off). The model-free fallback and the matching of
 0.1.22 never use it.
 
-**Limits.** A modest gain: about half a point on people's English strokes, 0.2 to 2.9 points (a median of 0.8) on the
+**Limits.** A modest gain: about half a point on people's English strokes, 0.3 to 3.0 points (a median of 1.0) on the
 languages' human-like strokes; the human-like strokes are synthetic. "I'd" loses on the pairs sentences without the download
-(the 280 one- and two-letter words there 24 → 15 %, mostly "I'd" read as "is"; with the download 41 → 40 %), and the
+(the 280 one- and two-letter words there 24 → 16 %, mostly "I'd" read as "is"; with the download they gain, 41 → 43 %), and the
 English word list's fragments ("ha", "pa", "wa", "th") are now read as the words they start ("has", "pass", "was", "the");
 people's short words gain (FUTO test 89.3 → 89.7 %). The Indic InScript layouts, where a swipe is read 1 to 23 % of the time,
 do not change by more than a word or two in a hundred.
@@ -1030,8 +1039,8 @@ word kept. The "0.1.37" column is the moved strokes with neither setting. Top-1 
 |---|---|---|---|---|---|
 | as drawn (FUTO's people barely have an offset) | 89.7 | 90.2 | 90.2 | 91.1 | 91.2 |
 | 0.2 row low | 88.8 | 89.3 | 90.0 | 90.5 | 91.0 |
-| 0.2 key left, 0.3 row high | 87.2 | 88.0 | 89.6 | 89.5 | 90.6 |
-| 0.3 key right, 0.35 row low | 83.8 | 84.5 | 88.5 | 86.7 | 89.8 |
+| 0.2 key left, 0.3 row high | 87.2 | 88.0 | 89.5 | 89.4 | 90.6 |
+| 0.3 key right, 0.35 row low | 83.8 | 84.5 | 88.4 | 86.6 | 89.8 |
 
 On strokes with no offset it costs nothing (it learns about none); with one it wins back most of what the offset lost. The
 learned offset is two numbers a keyboard, a few bytes in the file.

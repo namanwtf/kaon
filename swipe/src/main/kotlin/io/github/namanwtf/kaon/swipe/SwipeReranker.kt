@@ -17,7 +17,7 @@ import kotlin.math.min
  * 94.6 % of the time and first 90 %: what is lost is the order between words of nearly the same keys. This adds to each
  * candidate's score `w · f`, where `f` are the parts of its score and a few things the score does not see (how far the
  * stroke starts and ends from the word's first and last keys, how its drawn length compares with the keys' path, how long
- * the finger took per key, whether some word of the list fits the stroke almost exactly), and `w` a few dozen numbers chosen
+ * the finger took per key, how closely the best word of the list fits the stroke), and `w` a few dozen numbers chosen
  * on strokes drawn by people, human-like strokes of every language's tuning sentences and strokes right through the keys
  * ([WEIGHTS]; a doubled letter, an apostrophe and a capital are measured too, for the lab, and weigh 0). Nothing is learned
  * on the phone and nothing is stored: the same numbers for everyone, in the code.
@@ -140,8 +140,9 @@ internal class SwipeReranker(private val weights: DoubleArray = WEIGHTS) {
         if (candidates.size < 2) return candidates.take(topK)
         if (scratch.size < FEATURES * candidates.size) scratch = DoubleArray(FEATURES * candidates.size)
         if (drawn.size < candidates.size) drawn = BooleanArray(candidates.size)
-        // the best fit of any word to the stroke: a stroke drawn right through some word's keys (as a careful finger, or the
-        // emulator, draws) lets the shape count fully again, so a perfect "thus" is not read as the commoner "this"
+        // the best fit of any word to the stroke: the closer a stroke comes to running right through some word's keys (as a
+        // careful finger, or the emulator, draws), the more the shape counts again, so a perfect "thus" is not read as the
+        // commoner "this"; by degrees, so that a stroke a little off the keys is not judged otherwise than one right on them
         var bestShape = Double.MAX_VALUE
         for ((n, c) in candidates.withIndex()) {
             val shaped = shapedScores[c.surface] ?: c.score
@@ -157,8 +158,8 @@ internal class SwipeReranker(private val weights: DoubleArray = WEIGHTS) {
             }
             val off = n * FEATURES
             val shape = scratch[off + 1]
-            scratch[off + OWN_FEATURES] = if (bestShape < PRECISE) shape else 0.0
-            scratch[off + OWN_FEATURES + 1] = if (bestShape < ROUGHLY) shape else 0.0
+            scratch[off + OWN_FEATURES] = shape * closeness(bestShape, PRECISE)
+            scratch[off + OWN_FEATURES + 1] = shape * closeness(bestShape, ROUGHLY)
             var add = 0.0
             for (j in 0 until FEATURES) add += weights[j] * scratch[off + j]
             out += if (add == 0.0 || !add.isFinite()) c else c.copy(score = c.score + add)
@@ -166,6 +167,9 @@ internal class SwipeReranker(private val weights: DoubleArray = WEIGHTS) {
         out.sortByDescending { it.score }
         return if (out.size > topK) out.subList(0, topK).toList() else out
     }
+
+    /** 1 for a best fit right on the keys, falling evenly to 0 at a shape penalty of [scale] and past it. */
+    private fun closeness(bestShape: Double, scale: Double): Double = if (bestShape >= scale) 0.0 else 1.0 - bestShape / scale
 
     companion object {
         /** How many numbers each candidate is weighed by. */
@@ -175,12 +179,13 @@ internal class SwipeReranker(private val weights: DoubleArray = WEIGHTS) {
         const val OWN_FEATURES = 19
 
         /**
-         * The shape check's penalty (its weight times the stroke's mean distance from the word's keys, in key units) under which
-         * the best fit counts as drawn right through the keys, and as drawn roughly through them: then each word's shape penalty
-         * is a feature of its own as well (20 and 21).
+         * The shape check's penalty of the best fit (its weight times the stroke's mean distance from the word's keys, in key
+         * units: 0.2 for a stroke 0.05 key off them, 1 for the median of people's) at which a stroke stops counting as drawn
+         * through the keys, closely and roughly: each word's shape penalty, times how close the best fit is (1 on the keys, 0 from
+         * here on), is a feature of its own (20 and 21).
          */
-        const val PRECISE = 0.15
-        const val ROUGHLY = 0.3
+        const val PRECISE = 0.5
+        const val ROUGHLY = 1.0
 
         /** Distances past this many key units count as this many. */
         const val DIST_CAP = 2.0
@@ -188,7 +193,8 @@ internal class SwipeReranker(private val weights: DoubleArray = WEIGHTS) {
         /**
          * The weights, in the order of [features] (all 0 would keep the order of Kaon 0.1.37). Fitted by a listwise softmax over
          * the 12 candidates (L2 1e-3) on the FUTO validation strokes (87 %), human-like strokes of every swipe language's tuning
-         * sentences (5 %, at most 2000 a language) and strokes right through the keys of common English words (8 %), once with
+         * sentences (5 %, at most 2000 a language) and strokes right through the keys of common English words and a little off
+         * them (up to 0.1 key and row, 8 %), once with
          * the built-in pairs and once with the "Better suggestions" words before; reported on held-out data only
          * (swipe/docs/swipe-accuracy.md). Three weights are held at 0: the apostrophe's (the FUTO strokes were written without
          * apostrophes, so it learned a penalty that is not true of typing), the capital's (there capitals are mostly names,
@@ -197,11 +203,11 @@ internal class SwipeReranker(private val weights: DoubleArray = WEIGHTS) {
          */
         @JvmField
         val WEIGHTS = doubleArrayOf(
-            -0.2142, 0.7599, -0.2782, -0.4772, 0.0316, // log frequency, shape, prior, decoder, keys visited
-            -0.4342, -0.2171, -0.1493, 0.0, 0.0, 0.0, // start, end, length ratio, doubled, apostrophe, capital
-            0.6703, 0.1566, -0.0708, 0.1136, 0.1572, // short stroke: log frequency, shape, decoder, start, end
-            0.2125, -0.2352, -0.0090, // time per key, two keys or fewer, long word's decoder
-            -0.5263, -0.2329, // shape, when the best fit is precise, and when it is rough
+            -0.2042, 0.7579, -0.2507, -0.4649, 0.0479, // log frequency, shape, prior, decoder, keys visited
+            -0.4506, -0.2262, -0.1510, 0.0, 0.0, 0.0, // start, end, length ratio, doubled, apostrophe, capital
+            0.6737, 0.2298, -0.0796, 0.1083, 0.1547, // short stroke: log frequency, shape, decoder, start, end
+            0.1917, -0.2370, -0.0098, // time per key, two keys or fewer, long word's decoder
+            -0.4676, -0.1802, // shape, as close as the best fit is to the keys, closely and roughly
         )
     }
 }
