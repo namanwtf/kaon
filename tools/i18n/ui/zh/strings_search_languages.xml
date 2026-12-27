@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">语言, 布局, 键盘语言, 地球, qwerty, azerty, qwertz, 添加语言, 切换语言, 多语言, 双语, 中文, 汉语, 普通话, 拼音, 简体, 英语, english, 日语, 罗马字, 假名, 日本語, 韩语, 한글, 한국어, 印地语, 印度语言, 孟加拉语, 乌尔都语, 越南语, 格鲁吉亚语, 亚美尼亚语, inscript, chinese, pinyin</string>
+    <string name="ui_kw_one_language_globe">地球键, 语言键, 空格键名称, 语言名称, 一种布局, 一种语言, 单一语言</string>
+    <string name="ui_kw_mix_languages">多语言输入, 混合语言, 语码混用, 两种语言, 双语, 中英混输, hinglish, 不用切换, 多种语言, 同时使用多种语言, 用我所有的语言建议, 我所有的语言, 每种语言, 两种语言自动更正</string>
+    <string name="ui_kw_translit_space">印地语, 天城文, 音译, 用英文字母打印地语, 罗马化印地语, 拉丁转天城文, 按发音输入印地语, 空格转换, 转换为印地语, 孟加拉语, 印度语言, 本土文字, hindi, devanagari, transliteration</string>
+    <string name="ui_kw_vietnamese_telex">越南语, telex, tieng viet, tiếng việt, 声调, 变音符号, 重音, dấu, vni, unikey, aa, dd, đ</string>
+    <string name="ui_kw_translit_swipe">印地语, 天城文, 音译, 滑动输入印地语, 用英文字母滑动, 拉丁转天城文, 滑动转换, 孟加拉语, 印度语言, hindi, devanagari</string>
+    <string name="ui_kw_kaon_language">应用语言, 应用的语言, 界面语言, 菜单语言, 显示语言, 翻译, 汉化, 我的语言, 区域, 中文, 简体中文, english, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어</string>
+    <string name="ui_kw_kaon_language_suggest">建议, 提供, 翻译, 手机语言, 主页卡片, 以后再说</string>
+</resources>

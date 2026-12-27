@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">toolbar, bilah alat, tombol emoji, tombol setelan, pintasan, bilah, bilah saran, tombol di atas keyboard</string>
+    <string name="ui_kw_suggest_emoji">emoji, emotikon, saran, smiley, saran emoji, hati, wajah</string>
+    <string name="ui_kw_fewer_emoji">lebih sedikit emoji, emoji lebih jarang, emoji jarang, terlalu banyak emoji, frasa emoji, saran emoji lama</string>
+    <string name="ui_kw_emoji_clear">emoji terbaru, riwayat emoji, lupakan emoji, warna kulit, hapus, privasi</string>
+    <string name="ui_kw_emoji_key">tombol emoji, tombol smiley, baris bawah, tombol di samping koma</string>
+    <string name="ui_kw_comma_settings">tombol koma, tekan lama, tahan koma, pintasan setelan, roda gigi</string>
+    <string name="ui_kw_toolbar_classic">toolbar, toolbar lama, toolbar sebelumnya, hanya emoji dan setelan, klasik, sederhana</string>
+    <string name="ui_kw_toolbar_items">toolbar, tombol, edit, tombol pengeditan, urungkan, ulangi, tempel, satu tangan, mode samaran, urutan, sesuaikan, tindakan cepat</string>
+</resources>

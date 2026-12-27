@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">prudente, correction automatique, autocorrection, correction, mauvaise correction, mots courts, noms, langues, langues mélangées, annuler</string>
+    <string name="ui_kw_fix_apostrophes">apostrophe, apostrophes, contraction, contractions, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, correction automatique, autocorrection, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">glisser, glissé, saisie gestuelle, mots glissés, swipe, apostrophe</string>
+    <string name="ui_kw_pairs_word_after">mot suivant, mot qui suit, corriger le mot précédent, mot précédent corrigé, paire glissée, remettre le mot glissé</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, paires, mots confondus, mot précédent, contexte de la phrase, selon la phrase, apostrophe</string>
+    <string name="ui_kw_pairs_de_fr">allemand, français, deutsch, a ou à, son ou sont, on ou ont, et ou est, ce ou se, la ou là, quelle ou qu\'elle, peu ou peut, ma ou m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, paires allemandes, paires françaises, homophones, selon la phrase</string>
+    <string name="ui_kw_light_grammar">grammaire, vérification grammaticale, a or an, an apple, article, mot doublé, mot répété, the the, should of, could of, would of, should have, alot, a lot, i majuscule, i minuscule, corrections grammaticales</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, possessif, it is, grammaire, selon la phrase, mot précédent, contexte de la phrase, mauvais its, apostrophe</string>
+    <string name="ui_kw_page_learned">dictionnaire, mes mots, supprimer un mot, oublier un mot, effacer un mot, appris, vocabulaire, faute de frappe, mauvais mot, ce que kaon sait, noms, lieux, adresses e-mail, numéros de téléphone, adresses, données personnelles, chiffré, confidentialité</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">nasıl yazdığımı öğren, yazma tarzı, dokunma modeli, tuş sınırları, kalın parmaklar, başparmak, doğruluk, yanlış tuş, uyum sağla, kişisel</string>
+    <string name="ui_kw_learn_names">adlar, isimler, yerler, kişiler, insanlar, adları öğren, büyük harfler, öğrenilen kelimeleri kaydır, kişisel kelimeler</string>
+    <string name="ui_kw_learn_corrections">düzeltmeleri öğren, yazım hatalarım, hatalarım, kelimeleri düzelt, teh, becuase, düzeltmeyi geri al, kişisel otomatik düzeltme, otomatik düzeltme öğrenir</string>
+    <string name="ui_kw_chat_shorthand">kısaltma, sohbet, argo, kısaltmalar, gng, rn, idk, ngl, tbh, u, ur, mesajlaşma, hinglish, nhi, kr, kesme işareti, cest, slm, tmm, nbr</string>
+    <string name="ui_kw_learn_touch_reset">yazma tarzını sıfırla, dokunmayı unut, tuş sınırları, yeniden başla, temizle, sil, gizlilik</string>
+</resources>

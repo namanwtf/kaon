@@ -212,6 +212,7 @@ private fun downloadName(item: DownloadItem): String = when (item) {
     is DownloadItem.Writing -> stringResource(R.string.ui_downloads_writing)
     is DownloadItem.Stickers -> stringResource(R.string.ui_stickers_pack)
     is DownloadItem.Prediction -> stringResource(if (item.emoji) R.string.ui_downloads_emoji else R.string.ui_downloads_prediction, packName(item.id))
+    is DownloadItem.Translated -> stringResource(R.string.ui_downloads_ui, io.github.namanwtf.kaon.langpacks.UiPacks.nameOf(item.tag))
 }
 
 @Composable
@@ -224,6 +225,7 @@ private fun downloadSource(item: DownloadItem): String = stringResource(
         is DownloadItem.Writing -> R.string.ui_downloads_from_writing
         is DownloadItem.Stickers -> R.string.ui_downloads_from_stickers
         is DownloadItem.Prediction -> if (item.emoji) R.string.ui_downloads_from_emoji else R.string.ui_downloads_from_prediction
+        is DownloadItem.Translated -> R.string.ui_downloads_from_ui
     },
     item.release,
 )

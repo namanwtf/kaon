@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">指の上の単語, 浮かぶ単語, スワイプのプレビュー, スワイプ中に単語を見る</string>
+    <string name="ui_kw_swipe_context">スワイプの文脈, 文, 前の単語, 単語の組, アポストロフィ, スワイプの精度</string>
+    <string name="ui_kw_swipe_model_context">スワイプの文脈, 2 つ前の単語, 前の単語, 次の単語のモデル, より良い候補, ダウンロード, スワイプの精度, スワイプした単語の間違い</string>
+    <string name="ui_kw_swipe_sharper">スワイプの精度, 正確なスワイプ, 二重の文字, 重なる文字, スワイプの一致, スワイプした単語の間違い</string>
+    <string name="ui_kw_swipe_long_words">長い単語, 長いスワイプ, スワイプの精度, スワイプの一致, 長い単語の間違い</string>
+    <string name="ui_kw_swipe_record">スワイプを記録, スワイプの記録, スワイプのデータ, スワイプをエクスポート, スワイプを共有, スワイプを削除, スワイプ入力の改善, 軌跡</string>
+    <string name="ui_kw_swipe_short_words">短い単語, 短いスワイプ, 2 文字の単語, 3 文字の単語, スワイプの精度, スワイプの一致</string>
+    <string name="ui_kw_swipe_typing">スワイプ, グライド, ジェスチャー入力, なぞり入力, 滑らせる, 軌跡, 単語を描く</string>
+    <string name="ui_kw_flick">フリック, クイック単語, 予測された単語, 上にスワイプ, 単語を挿入, ショートカット, 上</string>
+    <string name="ui_kw_flick_hints">ヒント, ラベル, 小さな単語, キーの単語, 予測された単語</string>
+    <string name="ui_kw_flick_fill">すべてのキー, 単語を増やす, 単語を減らす, キーの単語, 文, 次の単語</string>
+    <string name="ui_kw_symbols">数字, 特殊文字, 句読点, 下にスワイプ, 記号, 下</string>
+    <string name="ui_kw_trackpad">カーソル, カーソル移動, スペースバー, 滑らせる, ポインタ, タッチパッド, トラックパッド, テキスト編集</string>
+    <string name="ui_kw_delete">単語を削除, バックスペース, 消す, 左にスワイプ, 誤操作</string>
+    <string name="ui_kw_undo">元に戻す, 戻す, 削除を取り消す, 右にスワイプ, やり直す</string>
+    <string name="ui_kw_trackpad_hold">カーソル, カーソル移動, 長押し, ドラッグ, トラックパッド</string>
+    <string name="ui_kw_sensitivity">感度, 軽い, しっかり, 普通, ジェスチャー, フリック, スワイプ, 距離, 誤操作, 簡単すぎる, 難しすぎる</string>
+    <string name="ui_kw_backspace_slide">バックスペースでスライド, 削除キーでスライド, 単語を選択, 単語を削除, 左にスライド, 消す</string>
+    <string name="ui_kw_delete_run">単語を削除, 繰り返しスワイプ, スワイプで削除, 速く, 複数の単語</string>
+    <string name="ui_kw_trackpad_select">選択, ハイライト, 2 本目の指, 2 本の指, shift, トラックパッド, カーソル, コピー</string>
+</resources>

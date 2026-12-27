@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">लिखना, कुंजियाँ, टेक्स्ट, अक्षर, वर्तनी, स्पेलिंग, बड़े अक्षर, typing</string>
+    <string name="ui_kw_page_gestures">स्वाइप, ग्लाइड, खिसकाना, फ़्लिक, टच, उँगली, हरकत, gestures</string>
+    <string name="ui_kw_page_appearance">लुक, थीम, रंग, डार्क मोड, आकार, कंपन, आवाज़, फ़ीडबैक, डिज़ाइन, theme</string>
+    <string name="ui_kw_page_languages">भाषा, लेआउट, कीबोर्ड की भाषा, बहुभाषी, ग्लोब, अनुवाद, language</string>
+    <string name="ui_kw_page_voice">डिक्टेशन, बोलना, माइक्रोफ़ोन, माइक, बात करें, बोलें, आवाज़ से टेक्स्ट, ऐड-ऑन, voice, mic</string>
+    <string name="ui_kw_page_privacy">निजी, डेटा, सीखे गए शब्द, ट्रैकिंग, गुप्त, सुरक्षित, इंटरनेट, नेटवर्क, privacy, incognito</string>
+    <string name="ui_kw_page_background">बैकग्राउंड, अनुमतियाँ, इंटरनेट, नेटवर्क, सर्विस, बैटरी, ट्रैकिंग, क्या चलता है, डेटा, निजी, निजता, सुरक्षित, permissions</string>
+    <string name="ui_kw_page_updates">अपडेट, अपग्रेड, नया वर्ज़न, डाउनलोड, इंस्टॉल, रिलीज़, github, इंटरनेट, नेटवर्क, निजता, update</string>
+    <string name="ui_kw_page_about">वर्ज़न, लाइसेंस, क्रेडिट, सोर्स कोड, ओपन सोर्स, रीसेट, version, about</string>
+    <string name="ui_kw_page_licences">लाइसेंस, licence, license, ओपन सोर्स, क्रेडिट, लाइब्रेरी, कानूनी, gpl</string>
+</resources>

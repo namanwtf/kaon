@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">geteilt, geteilte Tastatur, zwei Hälften, getrennt, Daumen, Daumentastatur, Foldable, aufgeklappt, innerer Bildschirm, Tablet, Querformat, seitlich, Lücke, split</string>
+    <string name="ui_kw_split_repeat">Tasten wiederholen, doppelte Tasten, mittlere Tasten, beide Hälften, beide Seiten, g und v, versteckte Tasten, geteilt</string>
+    <string name="ui_kw_split_gap">Lücke, Abstand, Mitte, leere Mitte, Entfernung, Hälften näher, größere Hälften, größere Tasten, geteilt</string>
+</resources>

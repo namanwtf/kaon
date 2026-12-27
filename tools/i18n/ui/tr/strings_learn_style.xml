@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Öğrenme</string>
+    <string name="ui_learn_touch">Nasıl yazdığınızı öğren</string>
+    <string name="ui_learn_touch_summary">Parmaklarınızın her harf tuşunda nereye değdiğini öğrenir ve harfler arasındaki sınırları buna uyacak şekilde biraz kaydırır; her ekran boyutu için ayrı ayrı. Yalnızca yazıp tuttuğunuz kelimelerden, şifre ya da gizli alanlarda asla ve yalnızca bu telefonda. Kapalı: tuşlar eskisi gibi.</string>
+    <string name="ui_learn_names">Adları ve yerleri öğren</string>
+    <string name="ui_learn_names_summary">Selam ve sevgili gibi kelimelerden sonra yazdığınız adları önerir, Kaon\'un öğrendiği kelimeleri kaydırarak yazmanıza izin verir ve bir kelimeye büyük harfi yalnızca cümle başı verdiyse onu küçük harfle tutar. Kapalı: eskisi gibi.</string>
+    <string name="ui_learn_corrections">Düzeltmelerinizden öğren</string>
+    <string name="ui_learn_corrections_summary">Aynı yazım hatasını iki kez elle düzelttiğinizde Kaon bundan sonra onu sizin için düzeltir; iki kez geri aldığınız bir düzeltme ise unutulur. Adlar, e-posta adresleri, telefon numaraları ya da adresler asla, şifre ya da gizli alanlarda asla ve yalnızca bu telefonda. Kapalı: eskisi gibi.</string>
+    <string name="ui_chat_shorthand">Sohbet kısaltmalarını yazdığınız gibi bırak</string>
+    <string name="ui_chat_shorthand_summary">gng, rn ve idk gibi kelimeler yazdığınız gibi kalır; tam hâli çubukta önerilir. Kapalı: eskisi gibi.</string>
+    <string name="ui_learn_touch_reset">Yazma şeklinizi sıfırla</string>
+    <string name="ui_learn_touch_reset_hint">Dokunuşlarınızın tuşlarda nereye düştüğünü tüm ekran boyutları için unutur. Yalnızca dokunuşların yeri tutulur, yazdıklarınız asla.</string>
+    <string name="ui_learn_touch_reset_empty">Henüz bir şey öğrenilmedi. Yalnızca dokunuşların yeri tutulur, yazdıklarınız asla.</string>
+    <string name="ui_learn_touch_reset_summary">Öğrenilen dokunuş: %1$d, ekran boyutu: %2$d. Yalnızca dokunuşların yeri tutulur, yazdıklarınız asla.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Yazma şekliniz sıfırlansın mı?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon, parmaklarınızın tuşlarda nereye değdiğini tüm ekran boyutları için unutur ve standart tuş sınırlarına döner. Geri alınamaz.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Sıfırla</string>
+    <string name="ui_learn_touch_reset_done">Tamam. Tuşlar yeniden standart sınırlarında.</string>
+</resources>

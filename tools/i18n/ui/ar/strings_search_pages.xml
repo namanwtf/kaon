@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">كتابة, مفاتيح, نص, أحرف, إملاء, أحرف كبيرة</string>
+    <string name="ui_kw_page_gestures">سحب, انزلاق, تمرير, نقر سريع, لمس, إصبع, حركة</string>
+    <string name="ui_kw_page_appearance">شكل, سمة, لون, الوضع الداكن, حجم, اهتزاز, صوت, ملاحظات, تصميم</string>
+    <string name="ui_kw_page_languages">لغة, تخطيط, لغة لوحة المفاتيح, متعدد اللغات, الكرة الأرضية, ترجمة</string>
+    <string name="ui_kw_page_voice">إملاء, كلام, ميكروفون, مايك, تحدث, الصوت إلى نص, إضافة</string>
+    <string name="ui_kw_page_privacy">خاص, بيانات, كلمات مُتعلَّمة, تتبع, التصفح المتخفي, آمن, أمان, إنترنت, شبكة</string>
+    <string name="ui_kw_page_background">الخلفية, أذونات, إنترنت, شبكة, خدمات, بطارية, تتبع, ما الذي يعمل, بيانات, خاص, الخصوصية, آمن</string>
+    <string name="ui_kw_page_updates">تحديث, ترقية, إصدار جديد, تنزيل, تثبيت, إصدار, github, إنترنت, شبكة, الخصوصية</string>
+    <string name="ui_kw_page_about">الإصدار, ترخيص, شكر وتقدير, الشيفرة المصدرية, مفتوح المصدر, إعادة ضبط</string>
+    <string name="ui_kw_page_licences">ترخيص, مفتوح المصدر, شكر وتقدير, مكتبات, قانوني, gpl</string>
+</resources>

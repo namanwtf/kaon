@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">kata sendiri, tambah kata, kata saya, kamus pribadi, kamus pengguna, kamus, kata kustom, pintasan, pintasan teks, ekspansi teks, singkatan, frasa, omw</string>
+    <string name="ui_kw_text_shortcuts">pintasan, pintasan teks, ekspansi teks, perluas, singkatan, frasa, cuplikan, omw, on my way, ganti</string>
+    <string name="ui_kw_shortcuts_on_space">perluas dengan spasi, tombol spasi, perluas otomatis, ekspansi teks, ganti otomatis, pintasan</string>
+    <string name="ui_kw_own_delete_all">hapus kata saya, hapus pintasan, kosongkan kamus, hapus semua, privasi</string>
+    <string name="ui_kw_inline_autofill">isi otomatis, autofill, sandi, pengelola sandi, alamat, info login, login tersimpan, alamat email, kartu kredit, kode sekali pakai, otp, chip, chip isi otomatis, saran sebaris</string>
+</resources>

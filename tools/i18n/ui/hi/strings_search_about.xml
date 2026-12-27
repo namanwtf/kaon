@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">सोर्स कोड, github, ओपन सोर्स, कोड, रिपॉज़िटरी, डेवलपर, source code, open source</string>
+    <string name="ui_kw_licence">लाइसेंस, licence, license, gpl, कानूनी, शर्तें, ओपन सोर्स</string>
+    <string name="ui_kw_reset">रीसेट, डिफ़ॉल्ट, डिफ़ॉल्ट सेटिंग्स, वापस लाएँ, फ़ैक्टरी, सेटिंग्स मिटाएँ, फिर से शुरू, reset, default</string>
+</resources>

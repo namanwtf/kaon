@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">microfono, mic, dettare, dettatura, voce, parlare, dire, pulsante voce</string>
+    <string name="ui_kw_voice_quiet_speech">sottovoce, piano, lontano, distanza, a braccio teso, non vicino, forte, più forte, volume, guadagno, amplifica, sensibilità del microfono, sentire, non sente</string>
+    <string name="ui_kw_voice_live">testo dal vivo, parziale, parole mentre parlo, trascrizione, batteria</string>
+    <string name="ui_kw_voice_accurate">voce più precisa, riconoscimento migliore, modello più grande, modello maggiore, whisper small, precisione, parole capite male, digitazione vocale migliore</string>
+    <string name="ui_kw_voice_live_in_text">parole mentre parlo, scrivi mentre parlo, scrittura dal vivo, dettatura dal vivo, parole nel campo di testo, tempo reale, streaming, gboard, vedere le parole mentre parlo, sottolineate</string>
+    <string name="ui_kw_voice_use_addon">app kaon voice, componente aggiuntivo, app separata, vecchia app vocale, per ora</string>
+    <string name="ui_kw_voice_auto_language">rileva la lingua, lingua parlata, lingua della voce, lingua automatica</string>
+    <string name="ui_kw_voice_strip_mic">microfono nella barra dei suggerimenti, microfono a destra, pulsante voce, tasto emoji, fila in basso</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanagari, lettere latine, lettere inglesi, romano, romanizzato, alfabeto, traslitterare</string>
+    <string name="ui_kw_voice_stop_button">pulsante stop, interrompi la dettatura, registrazione, indicatore di registrazione, animazione, pulsazione, in ascolto, animazione del microfono, annulla</string>
+    <string name="ui_kw_voice_keep_screen_on">schermo acceso, schermo spento, timeout dello schermo, display, sveglio, sospensione, lo schermo si spegne, la dettatura si ferma</string>
+    <string name="ui_kw_voice_keep_interrupted">interrotta, parole perse, testo perso, sparisce tutto, tasto di accensione, schermo spento, tastiera chiusa, cambio app, conserva il testo</string>
+</resources>

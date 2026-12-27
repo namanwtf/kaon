@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">تخطيطاتك الخاصة</string>
+    <string name="ui_cl_intro">انسخ أي تخطيط وغيّر مفاتيحه وأحرف الضغط المطوّل وصفوفه. يكتب بلغة التخطيط الذي نُسخ منه. شغّل التخطيط المحفوظ في «اللغات». التخطيطات التي تأتي مع Kaon لا تتغير أبدًا.</string>
+    <string name="ui_cl_new">تخطيط جديد</string>
+    <string name="ui_cl_import">استيراد ملف تخطيط</string>
+    <string name="ui_cl_share">مشاركة</string>
+    <string name="ui_cl_save_file">حفظ في ملف</string>
+    <string name="ui_cl_default_name">%1$s (مخصص)</string>
+    <string name="ui_cl_too_many">لديك %1$d من التخطيطات الخاصة، وهو أقصى ما يحتفظ به Kaon.</string>
+    <string name="ui_cl_import_failed">هذا الملف ليس تخطيطًا لـ Kaon، أو أنه كبير جدًا.</string>
+    <string name="ui_cl_import_newer">يحتاج هذا التخطيط إلى إصدار أحدث من Kaon.</string>
+    <string name="ui_cl_import_line">تعذّرت قراءة السطر %1$d من ملف التخطيط هذا.</string>
+    <string name="ui_cl_tap_hint">انقر على مفتاح، في لوحة المفاتيح أو أدناه، لتغييره.</string>
+    <string name="ui_cl_name">الاسم</string>
+    <string name="ui_cl_row">الصف %1$d</string>
+    <string name="ui_cl_add_row">إضافة صف</string>
+    <string name="ui_cl_key_title">المفتاح %1$d من الصف %2$d</string>
+    <string name="ui_cl_character">الحرف</string>
+    <string name="ui_cl_shifted">مع Shift (فارغ: الحرف الكبير)</string>
+    <string name="ui_cl_popups">الضغط المطوّل (مع مسافات بينها)</string>
+    <string name="ui_cl_width">العرض %1$s</string>
+    <string name="ui_cl_narrower">أضيق</string>
+    <string name="ui_cl_wider">أعرض</string>
+    <string name="ui_cl_move_left">تحريك لليسار</string>
+    <string name="ui_cl_move_right">تحريك لليمين</string>
+    <string name="ui_cl_add_key">إضافة مفتاح</string>
+    <string name="ui_cl_add_gap">إضافة فراغ</string>
+    <string name="ui_cl_key_gap">فراغ</string>
+    <string name="ui_cl_discard">المغادرة دون حفظ؟</string>
+    <string name="ui_cl_leave">مغادرة</string>
+    <string name="ui_cl_p_name">أعطه اسمًا لا يزيد عن %1$d حرفًا يمكن عرضها كلها.</string>
+    <string name="ui_cl_p_layout">للتخطيط من 1 إلى %1$d صفوف، و%2$d مفتاحًا على الأكثر، وحرف واحد على الأقل.</string>
+    <string name="ui_cl_p_row">الصف %1$d: من 1 إلى %2$d مفاتيح، وعرض %3$d على الأكثر (وصف مفتاح المسافة 2 على الأقل).</string>
+    <string name="ui_cl_p_key">%1$s: لا يمكن استخدام حرفه أو أحرفه مع Shift أو أحرف الضغط المطوّل أو عرضه، أو أن مفتاحًا آخر يكتب الحرف نفسه.</string>
+    <string name="ui_cl_p_special">يحتاج إلى مفتاح %1$s واحد، وواحد فقط.</string>
+</resources>

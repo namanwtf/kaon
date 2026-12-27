@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">字母大小</string>
+    <string name="ui_ap_label_size_summary">键上字母的大小。小提示、符号和表情会一起变大或变小；键本身大小不变。100% 为常规大小。</string>
+    <string name="ui_ap_light">轻量键盘</string>
+    <string name="ui_ap_light_summary">为省电去掉按键声音、按键振动、按键气泡和动画。默认在省电模式开启时生效；“关闭”则像以前一样保留所有效果。</string>
+    <string name="ui_light_off">关闭</string>
+    <string name="ui_light_battery_saver">省电模式开启时</string>
+    <string name="ui_light_always">始终</string>
+    <string name="ui_light_now_on">省电模式现已开启，因此键盘处于轻量状态。</string>
+    <string name="ui_emoji_local_search">用您的语言显示表情名称</string>
+    <string name="ui_emoji_local_search_summary">用键盘语言（如中文、印地语、德语或 Hinglish）搜索表情并查看名称。英文名称依然可以找到它们。关闭：只用英文搜索，与以前相同。</string>
+    <string name="ui_kaomoji_tab">颜文字标签页</string>
+    <string name="ui_kaomoji_tab_summary">表情面板的最后一个标签页：用字符组成的表情，如 (^‿^) 或 ¯\\_(ツ)_/¯，按心情分组。</string>
+    <string name="ui_lang_per_app">为每个应用记住语言</string>
+    <string name="ui_lang_per_app_summary">键盘会以您上次在该应用中切换到的语言打开。只保存在此手机上：只记录应用名称和语言，从不记录您输入的内容。在无痕和密码输入框中从不记录。</string>
+    <string name="ui_lang_per_app_forget">忘记各应用的语言</string>
+    <string name="ui_lang_per_app_count">已记住 %1$d 个应用。</string>
+    <string name="ui_lang_per_app_none">还没有记住任何应用。</string>
+    <string name="ui_lang_per_app_forgotten">完成。所有应用都会再次以上次使用的语言打开。</string>
+    <string name="ui_backup_section">您的设置</string>
+    <string name="ui_backup_save">将设置保存到文件</string>
+    <string name="ui_backup_save_summary">把所有键盘设置写入您选择的一个小文件，用于设置新手机或以后恢复。文件中不含您输入的内容或 Kaon 学到的内容。</string>
+    <string name="ui_backup_restore">从文件恢复设置</string>
+    <string name="ui_backup_restore_summary">按文件内容设置键盘。文件中没有的设置会恢复默认值（隐私开关除外）；Kaon 学到的内容不受影响。</string>
+    <string name="ui_backup_restore_confirm_title">从此文件恢复设置？</string>
+    <string name="ui_backup_restore_confirm_body">键盘设置会被替换为文件中的设置。文件中没有的设置会恢复默认值。“从不学习”、Kaon 可以学习的内容以及“显示最近复制的文字”，除非文件中有设置，否则保持不变。Kaon 学到的内容不受影响。</string>
+    <string name="ui_backup_restore_confirm_yes">恢复</string>
+    <string name="ui_backup_saved">已保存 %1$d 项与默认值不同的设置。</string>
+    <string name="ui_backup_restored">已恢复 %1$d 项设置。</string>
+    <string name="ui_backup_restored_skipped">已恢复 %1$d 项设置。文件中有 %2$d 项在此处不可用，已跳过。</string>
+    <string name="ui_backup_open_language_moved">文件中设置的打开语言不在您的键盘语言中，因此键盘会以第一种语言打开。</string>
+    <string name="ui_backup_not_settings">此文件不是 Kaon 设置文件。未做任何更改。</string>
+    <string name="ui_backup_failed">无法打开该文件。未做任何更改。</string>
+    <string name="emoji_kaomoji">颜文字</string>
+    <string name="emoji_kaomoji_description">颜文字，%1$s，第 %2$d 个，共 %3$d 个</string>
+    <string name="kaomoji_joy">开心</string>
+    <string name="kaomoji_love">爱</string>
+    <string name="kaomoji_hello">你好</string>
+    <string name="kaomoji_cheer">加油</string>
+    <string name="kaomoji_shy">害羞</string>
+    <string name="kaomoji_unsure">犹豫</string>
+    <string name="kaomoji_surprise">惊讶</string>
+    <string name="kaomoji_sad">难过</string>
+    <string name="kaomoji_angry">生气</string>
+    <string name="kaomoji_sleepy">困</string>
+    <string name="kaomoji_animals">动物</string>
+</resources>

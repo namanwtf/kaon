@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Vos propres dispositions</string>
+    <string name="ui_cl_intro">Copiez n\'importe quelle disposition et changez ses touches, ses caractères d\'appui long et ses rangées. Elle tape dans la langue de la disposition d\'origine. Activez une disposition enregistrée dans Langues. Les dispositions fournies avec Kaon ne changent jamais.</string>
+    <string name="ui_cl_new">Nouvelle disposition</string>
+    <string name="ui_cl_import">Importer un fichier de disposition</string>
+    <string name="ui_cl_share">Partager</string>
+    <string name="ui_cl_save_file">Enregistrer dans un fichier</string>
+    <string name="ui_cl_default_name">%1$s (personnalisée)</string>
+    <string name="ui_cl_too_many">Vous avez %1$d dispositions personnelles, le maximum que Kaon garde.</string>
+    <string name="ui_cl_import_failed">Ce fichier n\'est pas une disposition Kaon, ou il est trop gros.</string>
+    <string name="ui_cl_import_newer">Cette disposition nécessite une version plus récente de Kaon.</string>
+    <string name="ui_cl_import_line">La ligne %1$d de ce fichier de disposition ne peut pas être lue.</string>
+    <string name="ui_cl_tap_hint">Touchez une touche, sur le clavier ou ci-dessous, pour la modifier.</string>
+    <string name="ui_cl_name">Nom</string>
+    <string name="ui_cl_row">Rangée %1$d</string>
+    <string name="ui_cl_add_row">Ajouter une rangée</string>
+    <string name="ui_cl_key_title">Touche %1$d de la rangée %2$d</string>
+    <string name="ui_cl_character">Caractère</string>
+    <string name="ui_cl_shifted">Avec Maj (vide : la majuscule)</string>
+    <string name="ui_cl_popups">Appui long (séparés par des espaces)</string>
+    <string name="ui_cl_width">Largeur %1$s</string>
+    <string name="ui_cl_narrower">Plus étroite</string>
+    <string name="ui_cl_wider">Plus large</string>
+    <string name="ui_cl_move_left">Déplacer vers la gauche</string>
+    <string name="ui_cl_move_right">Déplacer vers la droite</string>
+    <string name="ui_cl_add_key">Ajouter une touche</string>
+    <string name="ui_cl_add_gap">Ajouter un espace vide</string>
+    <string name="ui_cl_key_gap">Espace vide</string>
+    <string name="ui_cl_discard">Quitter sans enregistrer ?</string>
+    <string name="ui_cl_leave">Quitter</string>
+    <string name="ui_cl_p_name">Donnez-lui un nom de %1$d caractères au plus, tous affichables.</string>
+    <string name="ui_cl_p_layout">Une disposition a de 1 à %1$d rangées, %2$d touches au plus et au moins une lettre.</string>
+    <string name="ui_cl_p_row">Rangée %1$d : de 1 à %2$d touches, %3$d de large au plus (la rangée de la barre d\'espace, au moins 2).</string>
+    <string name="ui_cl_p_key">%1$s : son caractère, ses caractères avec Maj ou d\'appui long ou sa largeur ne peuvent pas être utilisés, ou une autre touche tape la même lettre.</string>
+    <string name="ui_cl_p_special">Il faut une touche %1$s, et une seule.</string>
+</resources>

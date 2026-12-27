@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">입력 통계</string>
+    <string name="ui_nav_stats_summary">단어, 스와이프, 절약한 탭, 이 휴대전화에만</string>
+    <string name="ui_stats_title">입력 통계</string>
+    <string name="ui_stats_empty">입력할수록 숫자가 늘어납니다.</string>
+    <string name="ui_stats_off">집계가 꺼져 있습니다. 다시 켤 때까지 아무것도 집계되지 않습니다. 아래 숫자는 이전 것입니다.</string>
+    <string name="ui_stats_off_empty">집계가 꺼져 있습니다. 아무것도 집계되지 않습니다.</string>
+    <string name="ui_stats_learned">학습한 단어</string>
+    <string name="ui_stats_learned_note">입력할수록 늘어납니다. 이 휴대전화에 남습니다.</string>
+    <string name="ui_stats_words">입력한 단어</string>
+    <string name="ui_stats_share">스와이프로 입력한 단어 비율</string>
+    <string name="ui_stats_swiped">스와이프한 단어</string>
+    <string name="ui_stats_picked">추천에서 고른 단어</string>
+    <string name="ui_stats_flicked">위로 플릭</string>
+    <string name="ui_stats_saved">절약한 탭(예상)</string>
+    <string name="ui_stats_corrected">자동 수정</string>
+    <string name="ui_stats_undone">실행취소한 수정</string>
+    <string name="ui_stats_emoji">고른 이모티콘</string>
+    <string name="ui_stats_unknown">사용할 수 없음</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">절약한 탭은 예상치입니다. 스와이프하거나 추천에서 고르거나 플릭한 단어에 대해 직접 탭하지 않은 글자 수에서 대신 한 터치 하나를 뺀 값을 셉니다.</string>
+    <string name="ui_stats_section_counting">집계</string>
+    <string name="ui_stats_switch">내 입력 집계</string>
+    <string name="ui_stats_switch_summary">입력 방식에 대한 몇 가지 합계를 보관합니다. 비밀번호 입력란이나 비공개 입력에서는 아무것도 집계하지 않습니다.</string>
+    <string name="ui_stats_reset">통계 초기화</string>
+    <string name="ui_stats_reset_summary">위의 숫자를 0으로 되돌립니다. 학습한 단어는 남습니다.</string>
+    <string name="ui_stats_reset_confirm_title">입력 통계를 초기화할까요?</string>
+    <string name="ui_stats_reset_confirm_body">이 페이지의 숫자가 0으로 돌아갑니다. 학습한 단어와 설정은 건드리지 않습니다.</string>
+    <string name="ui_stats_reset_confirm_yes">초기화</string>
+    <string name="ui_stats_kept_title">보관되는 것</string>
+    <string name="ui_stats_kept_body">여기 표시된 합계만, 단순한 숫자로, 이 휴대전화의 Kaon 비공개 저장공간에 보관됩니다. Kaon은 단어, 앱, 입력란 종류, 입력한 시간 기록을 절대 보관하지 않습니다. 비밀번호 입력란, 이메일 및 웹 주소 입력란, 추천을 원하지 않는 입력란, 비공개 입력이 켜져 있는 동안에는 아무것도 집계하지 않습니다. 아무것도 공유되지 않으며, 이 숫자를 보내거나 내보낼 방법은 없습니다.</string>
+    <string name="ui_priv_point_stats">입력 통계는 이 휴대전화에 있는 몇 가지 합계일 뿐, 입력한 단어가 아닙니다. 입력 통계에서 끄거나 초기화할 수 있습니다.</string>
+</resources>

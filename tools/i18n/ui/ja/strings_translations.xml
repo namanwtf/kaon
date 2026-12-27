@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Kaon の言語</string>
+    <string name="ui_applang_title">アプリの言語</string>
+    <string name="ui_applang_summary">Kaon 自身の画面とキーボードのテキストの言語です。キーで入力する言語は上で選びます。</string>
+    <string name="ui_applang_phone">端末の言語 (%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s、ダウンロード %2$s</string>
+    <string name="ui_applang_offer">Kaon を %1$s で表示、ダウンロード %2$s</string>
+    <string name="ui_applang_offer_note">Kaon の画面とキーボードのテキストを %1$s で。最初の翻訳で、まだネイティブスピーカーの確認を受けていません。</string>
+    <string name="ui_applang_ready">%1$s の Kaon はこの端末にあります (%2$s)。</string>
+    <string name="ui_applang_failed">%1$s の Kaon: ダウンロードが止まり、何も保存されませんでした。%2$s</string>
+    <string name="ui_applang_not_published">%1$s の Kaon はまだ公開されていません。何もダウンロードされていません。</string>
+    <string name="ui_applang_suggest">端末の言語の Kaon を提案</string>
+    <string name="ui_applang_suggest_summary">Kaon に翻訳がある言語に端末が設定されていると、ホームで翻訳を提案します。タップしない限り何もダウンロードされません。</string>
+    <string name="ui_downloads_ui">%1$s の Kaon (画面とキーボードのテキスト)</string>
+    <string name="ui_downloads_from_ui">github.com/namanwtf/kaon、リリース %1$s から (Kaon のために書かれた翻訳、GPL-3.0)</string>
+</resources>

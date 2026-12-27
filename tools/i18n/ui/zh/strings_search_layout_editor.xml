@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">布局编辑器, 编辑布局, 自定义布局, 我的布局, 自己的布局, 自定义按键, 更改按键, 重新映射按键, 按键映射, 长按字符, 重音, 数字行, 键盘布局, 创建布局, 制作布局, 复制布局, 导入布局, 加载布局, 布局文件, 分享的布局, 导出布局, 分享布局, layout</string>
+</resources>

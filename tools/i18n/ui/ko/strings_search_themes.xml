@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">테마, 스킨, 갤러리, 모양, 스타일, 색상, 배경</string>
+    <string name="ui_kw_gallery">테마, 테마 갤러리, 색상, 모양, 스킨, 스타일, 배경, 그라데이션, 배경화면, 사진, 검정, 고대비, 접근성, 자연, kaon violet</string>
+    <string name="ui_kw_key_borders">키 테두리, 윤곽선, 테두리, 가장자리, 키 선, 키 구분</string>
+    <string name="ui_kw_key_corners">모서리, 둥근, 둥근 키, 네모난 키, 키 모양, 반경</string>
+    <string name="ui_kw_key_gap">간격, 키 사이 공간, 여백, 키 간격, 촘촘하게, 넓게</string>
+    <string name="ui_kw_photo_choose">사진, 그림, 이미지, 내 사진, 사용자 지정 배경, 갤러리 이미지, 배경화면</string>
+    <string name="ui_kw_photo_dim">어둡게, 어두움, 밝기, 사진 밝기</string>
+    <string name="ui_kw_photo_blur">흐림, 부드럽게, 선명도, 사진 흐림, blur</string>
+</resources>

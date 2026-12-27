@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Pesquisa</string>
+    <string name="ui_search_entry">Pesquisar nas configurações</string>
+    <string name="ui_search_hint">Digite uma palavra, como vibrar</string>
+    <string name="ui_search_clear">Limpar a pesquisa</string>
+    <string name="ui_search_intro">Encontre uma configuração pelo nome, pelo que ela faz ou por uma palavra que você usaria para ela. Funciona sem internet e não olha nada além das próprias configurações do Kaon.</string>
+    <string name="ui_search_try">Experimente</string>
+    <string name="ui_search_try_1">vibrar</string>
+    <string name="ui_search_try_2">escuro</string>
+    <string name="ui_search_try_3">privacidade</string>
+    <string name="ui_search_try_4">idioma</string>
+    <string name="ui_search_none">Nada encontrado para “%1$s”.</string>
+    <string name="ui_search_none_hint">Tente uma palavra mais curta ou mais simples, ou veja as listas na tela inicial.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d resultado</item>
+        <item quantity="many">%d de resultados</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
+    <string name="ui_search_count_of">Mostrando %1$d de %2$d resultados</string>
+    <string name="ui_search_show_all">Mostrar todos os %1$d resultados</string>
+    <string name="ui_search_turn_on_to_see">Ative isto para ver %1$s</string>
+    <string name="ui_search_open_in">Mostrar em %1$s</string>
+    <string name="ui_search_screen">Tela</string>
+    <string name="ui_search_showing">Mostrando %1$s</string>
+    <string name="ui_search_languages_in_use">Idiomas em uso</string>
+    <string name="ui_search_theme_summary">Seguir o sistema, ou sempre claro ou escuro.</string>
+    <string name="ui_group_expanded">Expandido</string>
+    <string name="ui_group_collapsed">Recolhido</string>
+    <string name="ui_group_open">Expandir</string>
+    <string name="ui_group_close">Recolher</string>
+    <string name="ui_typing_fine_tuning">Ajuste fino</string>
+    <string name="ui_typing_fine_tuning_summary">Quanto tempo uma tecla fica pressionada antes de aparecerem os caracteres extras</string>
+    <string name="ui_g_advanced">Deslizes de apagar e desfazer</string>
+    <string name="ui_g_advanced_summary">Deslize para a esquerda para apagar uma palavra, para a direita para trazê-la de volta. %1$d de %2$d ativados.</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Teclado dividido</string>
+    <string name="ui_ap_split_summary">En una pantalla grande, las letras van a los dos lados, bajo tus pulgares, con un espacio vacío y tranquilo entre ellas. Automático divide la pantalla interior desplegada de un plegable y una tableta en horizontal; Siempre en pantallas grandes también divide una tableta en vertical; Desactivado mantiene el teclado entero, como antes. Los teléfonos y la pantalla exterior nunca se dividen, y los teclados numéricos se quedan enteros, en el centro. Donde el teclado está dividido, el modo a una mano y el ancho para pantallas grandes no se usan; siguen aplicándose donde está entero, como en la pantalla exterior.</string>
+    <string name="ui_split_auto">Automático</string>
+    <string name="ui_split_big_screens">Siempre en pantallas grandes</string>
+    <string name="ui_split_off">Desactivado</string>
+    <string name="ui_split_sketch">Esquema de una pantalla ancha con el teclado abajo: %1$s.</string>
+    <string name="ui_split_sketch_split">en dos mitades en los bordes</string>
+    <string name="ui_split_sketch_whole">entero, en el centro</string>
+    <string name="ui_ap_split_repeat">Repetir las teclas del centro</string>
+    <string name="ui_ap_split_gap">Espacio entre las mitades</string>
+    <string name="ui_ap_split_gap_summary">Lo ancho que es el centro vacío del teclado dividido. Medio es el tamaño de las mitades de Gboard; Estrecho hace las mitades y sus teclas un poco más grandes; Ancho es el teclado dividido tal como era hasta ahora, con las teclas más pequeñas. En una tableta grande, las mitades se detienen más o menos al alcance del pulgar y el centro ocupa el resto.</string>
+    <string name="ui_split_gap_narrow">Estrecho</string>
+    <string name="ui_split_gap_medium">Medio</string>
+    <string name="ui_split_gap_wide">Ancho</string>
+    <string name="ui_ap_split_repeat_summary">Una tecla que el centro de una fila parte en dos, como G y V, está en ambas mitades, para que la alcance cualquiera de los dos pulgares.</string>
+    <string name="ui_ap_one_handed_split">No se usa en esta pantalla: aquí el teclado está dividido, así que las mitades ya están bajo tus pulgares. Sigue aplicándose donde el teclado está entero, como en la pantalla exterior. Para usarlo en esta pantalla, pon Teclado dividido en Desactivado.</string>
+    <string name="ui_ap_one_handed_auto_split">Junta las teclas hacia un lado de la pantalla donde el teclado está entero, como en la pantalla exterior. En esta pantalla, Automático divide el teclado, así que las mitades ya están bajo tus pulgares y esto no tiene efecto aquí.</string>
+    <string name="ui_ap_big_width_split">No se usa en esta pantalla: aquí el teclado está dividido, así que las mitades van a los bordes y los teclados numéricos se quedan en el centro. Sigue aplicándose donde el teclado está entero. Para elegir un ancho para esta pantalla, pon Teclado dividido en Desactivado.</string>
+    <string name="ui_split_last">Lo último que decidió el teclado: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Lo último que decidió el teclado: %1$s.</string>
+    <string name="ui_split_estimate">Estimación para esta pantalla, hasta que el teclado se muestre con este ajuste: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d con el tamaño de pantalla predeterminado</string>
+    <string name="ui_split_here_size_unknown">tamaño desconocido</string>
+    <string name="ui_split_here_split">dividido</string>
+    <string name="ui_split_here_off">entero, porque Teclado dividido está desactivado</string>
+    <string name="ui_split_here_phone">entero, porque la pantalla tiene tamaño de teléfono, como la pantalla exterior</string>
+    <string name="ui_split_here_tablet_upright">entero, porque Automático solo divide una tableta cuando está en horizontal</string>
+    <string name="ui_split_here_narrow">entero, porque el teclado es demasiado estrecho para dos mitades</string>
+    <string name="ui_split_here_unknown">entero, porque no se conoce el tamaño de la pantalla</string>
+    <string name="key_right_half">%1$s, mitad derecha</string>
+</resources>

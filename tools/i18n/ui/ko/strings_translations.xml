@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Kaon의 언어</string>
+    <string name="ui_applang_title">앱 언어</string>
+    <string name="ui_applang_summary">Kaon 자체 화면, 패널, 메시지의 언어입니다. 키가 입력하는 언어는 위에서 고릅니다.</string>
+    <string name="ui_applang_phone">휴대전화 언어(%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s, 다운로드 %2$s</string>
+    <string name="ui_applang_offer">Kaon %1$s 버전, 다운로드 %2$s</string>
+    <string name="ui_applang_offer_note">%1$s로 된 Kaon 화면과 키보드 텍스트입니다. 첫 번역으로, 아직 원어민이 확인하지 않았습니다.</string>
+    <string name="ui_applang_ready">Kaon %1$s 버전이 이 휴대전화에 있습니다(%2$s).</string>
+    <string name="ui_applang_failed">Kaon %1$s 버전: 다운로드가 중단되어 아무것도 보관되지 않았습니다. %2$s</string>
+    <string name="ui_applang_not_published">Kaon %1$s 버전은 아직 사용할 수 없습니다. 아무것도 다운로드하지 않았습니다.</string>
+    <string name="ui_applang_suggest">휴대전화 언어로 Kaon 제안</string>
+    <string name="ui_applang_suggest_summary">휴대전화가 Kaon 번역이 있는 언어로 설정되어 있으면 홈에서 번역을 제안합니다. 탭하지 않으면 아무것도 다운로드되지 않습니다.</string>
+    <string name="ui_downloads_ui">Kaon %1$s 버전(화면과 키보드 텍스트)</string>
+    <string name="ui_downloads_from_ui">github.com/namanwtf/kaon, 릴리스 %1$s에서 제공(Kaon을 위해 작성한 번역, GPL-3.0)</string>
+</resources>

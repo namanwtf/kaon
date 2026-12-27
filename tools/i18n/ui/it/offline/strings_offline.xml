@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">Importa file</string>
+    <string name="ui_offline_version">%1$s, edizione offline</string>
+    <string name="ui_offline_where">Questa edizione di Kaon non ha accesso a internet, quindi non scarica mai nulla. Prendi questi file da github.com/namanwtf/kaon/releases su qualsiasi dispositivo (un computer o un browser su questo telefono):</string>
+    <string name="ui_offline_from_release">Versione %1$s:</string>
+    <string name="ui_offline_also_in">(o gli stessi file in %1$s)</string>
+    <string name="ui_offline_how">Mettili su questo telefono, tocca Importa file e sceglili, tutti insieme o qualcuno alla volta. Kaon legge solo i file che scegli, usa un file solo se il suo SHA-256 è quello integrato nell\'app e ne tiene una propria copia nello spazio privato, così puoi eliminare in seguito quelli che hai scelto.</string>
+    <string name="ui_offline_err_not_imported">Ancora necessario: %1$s. Tocca Importa file e sceglilo; se l\'hai già scelto, potrebbe essere stato spostato o appartenere a un\'altra versione di Kaon.</string>
+    <string name="ui_offline_updates">Kaon %1$s. Questa edizione non ha l\'autorizzazione internet: non controlla mai gli aggiornamenti e non scarica mai. Le nuove versioni sono su github.com/namanwtf/kaon/releases come kaon-offline-(versione)-(tipo di telefono).apk; installarne una sopra questa app mantiene tutto ciò che hai impostato e che ha imparato. L\'edizione standard (kaon-(versione)-(tipo di telefono).apk dalla stessa pagina) si installa sopra questa allo stesso modo, e viceversa.</string>
+    <string name="ui_offline_sent_body">Niente. Senza l\'autorizzazione internet, Android rifiuta ogni connessione che Kaon potrebbe tentare: nulla di ciò che scrivi, dici, importi o imposti lascia mai il telefono, e nessuno viene a sapere che usi Kaon.</string>
+    <string name="ui_offline_addon">Il componente Kaon Voice non è installato e non ti serve: la digitazione vocale è integrata. Questa edizione non scarica app; se lo vuoi, il componente è kaon-voice-(versione)-(tipo di telefono).apk nella pagina delle versioni.</string>
+    <string name="ui_offline_bg_net">Niente. Questa è l\'edizione offline: non ha l\'autorizzazione internet, quindi Android stesso rifiuta ogni connessione. Il modello vocale e la voce più precisa, la traduzione, l\'aiuto alla scrittura e i pacchetti lingua e di previsione vengono importati da file che scegli tu, il che non richiede alcuna autorizzazione, e ciascuno viene confrontato con uno SHA-256 integrato nell\'app.</string>
+</resources>

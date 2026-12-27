@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">분할 키보드</string>
+    <string name="ui_ap_split_summary">큰 화면에서 글자가 양쪽, 엄지 아래로 나뉘고 가운데는 차분하게 비워 둡니다. 자동은 폴더블의 펼친 내부 화면과 가로로 든 태블릿에서 분할하고, 큰 화면에서 항상은 세로로 든 태블릿도 분할하며, 사용 안함은 이전처럼 키보드를 그대로 둡니다. 휴대전화와 커버 화면은 절대 분할되지 않으며, 숫자 패드는 가운데에 그대로 남습니다. 키보드가 분할된 곳에서는 한 손 모드와 큰 화면 너비가 적용되지 않으며, 커버 화면처럼 분할되지 않은 곳에서는 계속 적용됩니다.</string>
+    <string name="ui_split_auto">자동</string>
+    <string name="ui_split_big_screens">큰 화면에서 항상</string>
+    <string name="ui_split_off">사용 안함</string>
+    <string name="ui_split_sketch">아래쪽에 키보드가 있는 넓은 화면 그림: %1$s.</string>
+    <string name="ui_split_sketch_split">양쪽 가장자리에 두 부분으로</string>
+    <string name="ui_split_sketch_whole">하나로, 가운데에</string>
+    <string name="ui_ap_split_repeat">가운데 키 반복</string>
+    <string name="ui_ap_split_gap">두 부분 사이 간격</string>
+    <string name="ui_ap_split_gap_summary">분할 키보드 가운데 빈 공간의 너비입니다. 보통은 Gboard의 분할 크기이고, 좁게는 두 부분과 키를 조금 크게 하며, 넓게는 지금까지의 분할 키보드로 키가 가장 작습니다. 큰 태블릿에서는 두 부분이 엄지가 닿는 범위에서 멈추고 나머지는 가운데가 차지합니다.</string>
+    <string name="ui_split_gap_narrow">좁게</string>
+    <string name="ui_split_gap_medium">보통</string>
+    <string name="ui_split_gap_wide">넓게</string>
+    <string name="ui_ap_split_repeat_summary">G와 V처럼 줄의 가운데에서 둘로 나뉘는 키를 양쪽에 모두 두어 어느 엄지로든 누를 수 있습니다.</string>
+    <string name="ui_ap_one_handed_split">이 화면에서는 사용되지 않습니다. 여기서는 키보드가 분할되어 두 부분이 이미 엄지 아래에 있습니다. 커버 화면처럼 키보드가 하나인 곳에서는 계속 적용됩니다. 이 화면에서 사용하려면 분할 키보드를 사용 안함으로 설정하세요.</string>
+    <string name="ui_ap_one_handed_auto_split">커버 화면처럼 키보드가 하나인 곳에서 키를 화면 한쪽으로 모읍니다. 이 화면에서는 자동이 키보드를 분할하므로 두 부분이 이미 엄지 아래에 있어 여기서는 효과가 없습니다.</string>
+    <string name="ui_ap_big_width_split">이 화면에서는 사용되지 않습니다. 여기서는 키보드가 분할되어 두 부분이 가장자리로 가고 숫자 패드는 가운데에 남습니다. 키보드가 하나인 곳에서는 계속 적용됩니다. 이 화면의 너비를 고르려면 분할 키보드를 사용 안함으로 설정하세요.</string>
+    <string name="ui_split_last">키보드의 마지막 결정: %1$s(%2$s).</string>
+    <string name="ui_split_last_no_size">키보드의 마지막 결정: %1$s.</string>
+    <string name="ui_split_estimate">이 설정으로 키보드가 표시되기 전까지의 이 화면 예상: %1$s(%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, 기본 화면 크기에서 %3$d × %4$d</string>
+    <string name="ui_split_here_size_unknown">크기 알 수 없음</string>
+    <string name="ui_split_here_split">분할</string>
+    <string name="ui_split_here_off">하나로, 분할 키보드가 사용 안함이므로</string>
+    <string name="ui_split_here_phone">하나로, 커버 화면처럼 화면이 휴대전화 크기이므로</string>
+    <string name="ui_split_here_tablet_upright">하나로, 자동은 태블릿을 가로로 들었을 때만 분할하므로</string>
+    <string name="ui_split_here_narrow">하나로, 키보드가 두 부분으로 나누기엔 너무 좁으므로</string>
+    <string name="ui_split_here_unknown">하나로, 화면 크기를 알 수 없으므로</string>
+    <string name="key_right_half">%1$s, 오른쪽 절반</string>
+</resources>

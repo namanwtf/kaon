@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">Appunti</string>
+    <string name="clip_history_title">Appunti</string>
+    <string name="clip_history_clear">Cancella tutto</string>
+    <string name="clip_history_clear_description">Cancella tutti gli elementi non fissati</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">Ancora niente qui. Il testo che copi comparirà qui.</string>
+    <string name="clip_history_paste_action">Incolla</string>
+    <string name="clip_history_pin">Fissa: %1$s</string>
+    <string name="clip_history_unpin">Sblocca: %1$s</string>
+    <string name="clip_history_delete">Elimina: %1$s</string>
+    <string name="clip_history_pinned_item">Fissato. %1$s</string>
+    <string name="clip_history_pinned_full">Puoi fissare fino a 10 elementi</string>
+    <string name="clip_history_cleared">Elementi cancellati</string>
+    <string name="ui_clipboard_history">Conserva la cronologia degli appunti</string>
+    <string name="ui_clipboard_history_summary">Conserva per un po\', cifrato, il testo che copi, così puoi incollarlo di nuovo dal pulsante Appunti. Non conserva né impara mai testo sensibile o simile a una password, né ciò che viene da campi password o in incognito o dalla schermata di blocco. Solo testo. Disattivandolo, la cronologia viene eliminata.</string>
+    <string name="ui_clipboard_history_keep">Dimentica gli elementi non fissati dopo</string>
+    <string name="ui_clip_keep_15m">15 minuti</string>
+    <string name="ui_clip_keep_1h">1 ora</string>
+    <string name="ui_clip_keep_1d">1 giorno</string>
+</resources>

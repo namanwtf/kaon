@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">翻译, 译文, 翻译器, 离线翻译, 其他语言, 外语, 中译英, 英译中, 印地语译英语, hinglish, translate</string>
+    <string name="ui_kw_translate_button">翻译按钮, 工具栏, 翻译键, 翻译栏, 显示翻译, 隐藏翻译</string>
+    <string name="ui_kw_translate_languages">下载语言, 语言包, 翻译模型, 删除语言, 存储, 兆字节, 离线, 模型</string>
+</resources>

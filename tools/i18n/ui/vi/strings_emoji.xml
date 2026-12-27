@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Biểu tượng cảm xúc</string>
+    <string name="emoji_cat_recents">Gần đây</string>
+    <string name="emoji_cat_smileys">Mặt cười</string>
+    <string name="emoji_cat_people">Con người</string>
+    <string name="emoji_cat_animals">Động vật</string>
+    <string name="emoji_cat_food">Đồ ăn</string>
+    <string name="emoji_cat_activities">Hoạt động</string>
+    <string name="emoji_cat_travel">Du lịch</string>
+    <string name="emoji_cat_objects">Đồ vật</string>
+    <string name="emoji_cat_symbols">Ký hiệu</string>
+    <string name="emoji_cat_flags">Cờ</string>
+    <string name="emoji_tone_0">Màu da sáng</string>
+    <string name="emoji_tone_1">Màu da sáng vừa</string>
+    <string name="emoji_tone_2">Màu da trung bình</string>
+    <string name="emoji_tone_3">Màu da tối vừa</string>
+    <string name="emoji_tone_4">Màu da tối</string>
+    <string name="emoji_tone_default">Màu da mặc định</string>
+    <string name="emoji_tone_action">Màu da: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">Quay lại chữ cái</string>
+    <string name="emoji_search_button">Tìm biểu tượng cảm xúc</string>
+    <string name="emoji_delete">Xoá</string>
+    <string name="emoji_remove_recent">Xoá khỏi mục gần đây</string>
+    <string name="emoji_removed_recent">Đã xoá khỏi mục gần đây</string>
+    <string name="emoji_loading">Đang tải biểu tượng cảm xúc…</string>
+    <string name="emoji_load_failed">Không tải được biểu tượng cảm xúc</string>
+    <string name="emoji_empty_search">Không tìm thấy biểu tượng cảm xúc nào</string>
+    <string name="emoji_search_hint">Gõ để tìm</string>
+    <string name="emoji_search_back">Dừng tìm</string>
+    <string name="toolbar_open">Hiện thanh công cụ</string>
+    <string name="toolbar_close">Ẩn thanh công cụ</string>
+    <string name="toolbar_emoji">Biểu tượng cảm xúc</string>
+    <string name="toolbar_settings">Cài đặt</string>
+    <string name="undo_chip">Hoàn tác</string>
+    <string name="undo_chip_word">Hoàn tác: đưa lại từ đã xoá</string>
+    <string name="undo_chip_correction">Hoàn tác: quay lại những gì bạn đã gõ</string>
+    <string name="ui_toolbar_section">Thanh công cụ và biểu tượng cảm xúc</string>
+    <string name="ui_toolbar_button">Hiện nút thanh công cụ</string>
+    <string name="ui_toolbar_button_summary">Hiện một hàng nút trên dải gợi ý: phím chỉnh sửa, hoàn tác và làm lại, biểu tượng cảm xúc và cài đặt, hoặc các nút bạn chọn bên dưới. Nó lấp đầy dải gợi ý khi trống; khi đang có gợi ý, một nút nhỏ sẽ mở nó. Khi tuỳ chọn này tắt, bảng biểu tượng cảm xúc không mở được từ bàn phím, nhưng gợi ý biểu tượng cảm xúc vẫn hoạt động.</string>
+    <string name="ui_suggest_emoji">Gợi ý biểu tượng cảm xúc</string>
+    <string name="ui_suggest_emoji_summary">Hiện một nút biểu tượng cảm xúc nhỏ trên dải gợi ý khi điều bạn gõ có biểu tượng tương ứng, như pizza, yêu hoặc chúc mừng sinh nhật. Không bao giờ gợi ý trong ô mật khẩu, email, địa chỉ web hay ô riêng tư, và chỉ tra từ trên điện thoại này.</string>
+    <string name="ui_fewer_emoji">Ít gợi ý biểu tượng cảm xúc hơn</string>
+    <string name="ui_fewer_emoji_summary">Như Kaon ban đầu: chỉ gợi ý cho từng từ đơn, không bao giờ cho hai từ đi cùng nhau, và mỗi lần bạn bỏ qua một biểu tượng thì gợi ý ít dần. Tắt: nó cũng bắt các cụm như chúc ngủ ngon, và một chủ đề như mưa hay cà phê giữ biểu tượng của nó cho đến năm từ sau trong câu.</string>
+    <string name="emoji_suggestion_description">Chèn biểu tượng cảm xúc: %1$s</string>
+    <string name="ui_emoji_clear">Xoá biểu tượng cảm xúc gần đây</string>
+    <string name="ui_emoji_clear_summary">Quên các biểu tượng cảm xúc bạn dùng gần đây và màu da bạn chọn. Chúng chỉ có trên điện thoại này.</string>
+    <string name="ui_emoji_clear_confirm_title">Xoá biểu tượng cảm xúc gần đây?</string>
+    <string name="ui_emoji_clear_confirm_body">Các biểu tượng cảm xúc dùng gần đây và màu da bạn chọn bị quên cùng lúc. Không thể hoàn tác.</string>
+    <string name="ui_emoji_clear_confirm_yes">Xoá</string>
+    <string name="ui_emoji_cleared">Xong. Đã quên biểu tượng cảm xúc gần đây và màu da.</string>
+</resources>

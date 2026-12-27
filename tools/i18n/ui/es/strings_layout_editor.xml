@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Tus propias distribuciones</string>
+    <string name="ui_cl_intro">Copia cualquier distribución y cambia sus teclas, los caracteres de pulsación larga y las filas. Escribe en el idioma de la distribución de la que se copió. Activa una guardada en Idiomas. Las distribuciones que vienen con Kaon nunca cambian.</string>
+    <string name="ui_cl_new">Nueva distribución</string>
+    <string name="ui_cl_import">Importar un archivo de distribución</string>
+    <string name="ui_cl_share">Compartir</string>
+    <string name="ui_cl_save_file">Guardar en un archivo</string>
+    <string name="ui_cl_default_name">%1$s (personalizada)</string>
+    <string name="ui_cl_too_many">Tienes %1$d distribuciones propias, el máximo que guarda Kaon.</string>
+    <string name="ui_cl_import_failed">Este archivo no es una distribución de Kaon, o es demasiado grande.</string>
+    <string name="ui_cl_import_newer">Esta distribución necesita una versión más reciente de Kaon.</string>
+    <string name="ui_cl_import_line">No se puede leer la línea %1$d de este archivo de distribución.</string>
+    <string name="ui_cl_tap_hint">Toca una tecla, en el teclado o abajo, para cambiarla.</string>
+    <string name="ui_cl_name">Nombre</string>
+    <string name="ui_cl_row">Fila %1$d</string>
+    <string name="ui_cl_add_row">Añadir una fila</string>
+    <string name="ui_cl_key_title">Tecla %1$d de la fila %2$d</string>
+    <string name="ui_cl_character">Carácter</string>
+    <string name="ui_cl_shifted">Con Mayúsculas (vacío: la mayúscula)</string>
+    <string name="ui_cl_popups">Pulsación larga (separados por espacios)</string>
+    <string name="ui_cl_width">Ancho %1$s</string>
+    <string name="ui_cl_narrower">Más estrecha</string>
+    <string name="ui_cl_wider">Más ancha</string>
+    <string name="ui_cl_move_left">Mover a la izquierda</string>
+    <string name="ui_cl_move_right">Mover a la derecha</string>
+    <string name="ui_cl_add_key">Añadir una tecla</string>
+    <string name="ui_cl_add_gap">Añadir un hueco</string>
+    <string name="ui_cl_key_gap">Hueco</string>
+    <string name="ui_cl_discard">¿Salir sin guardar?</string>
+    <string name="ui_cl_leave">Salir</string>
+    <string name="ui_cl_p_name">Ponle un nombre de hasta %1$d caracteres que se puedan mostrar todos.</string>
+    <string name="ui_cl_p_layout">Una distribución tiene de 1 a %1$d filas, %2$d teclas como máximo y al menos una letra.</string>
+    <string name="ui_cl_p_row">Fila %1$d: de 1 a %2$d teclas, %3$d de ancho como máximo (la fila de la barra espaciadora, 2 como mínimo).</string>
+    <string name="ui_cl_p_key">%1$s: su carácter, los caracteres con Mayúsculas o de pulsación larga o su ancho no se pueden usar, u otra tecla escribe la misma letra.</string>
+    <string name="ui_cl_p_special">Necesita una tecla %1$s, y solo una.</string>
+</resources>

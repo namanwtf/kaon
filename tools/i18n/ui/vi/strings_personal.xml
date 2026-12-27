@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Học địa chỉ email, số điện thoại và địa chỉ</string>
+    <string name="ui_personal_learn_summary">Những gì bạn gõ vào các ô dành cho chúng, sau khi bạn đã dùng hai lần. Chỉ đề nghị trong ô phù hợp, lưu trên điện thoại này, được mã hoá. Tắt: không học hay đề nghị gì, và những gì đã học vẫn còn cho đến khi bạn xoá.</string>
+    <string name="ui_personal_delete">Xoá địa chỉ email, số điện thoại và địa chỉ</string>
+    <string name="ui_personal_delete_summary">Quên những mục Kaon đã học. Các từ của bạn được giữ lại.</string>
+    <string name="ui_personal_delete_title">Xoá địa chỉ email, số điện thoại và địa chỉ đã học?</string>
+    <string name="ui_personal_delete_body">Kaon quên mọi mục đã học, trên điện thoại này. Không thể hoàn tác.</string>
+    <string name="ui_personal_delete_yes">Xoá</string>
+    <string name="ui_personal_deleted">Đã xoá.</string>
+</resources>

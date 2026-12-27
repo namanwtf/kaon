@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">divisa, tastiera divisa, due metà, separata, pollici, tastiera per pollici, pieghevole, aperto, schermo interno, tablet, orizzontale, di lato, spazio, split</string>
+    <string name="ui_kw_split_repeat">ripeti i tasti, tasti duplicati, tasti centrali, entrambe le metà, entrambi i lati, g e v, tasti nascosti, divisa</string>
+    <string name="ui_kw_split_gap">spazio, distanza, centro, centro vuoto, metà più vicine, metà più grandi, tasti più grandi, divisa</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">分割, 分割キーボード, 2 つに分ける, 親指, 親指キーボード, 折りたたみ, 開いた状態, 内側の画面, タブレット, 横向き, 隙間</string>
+    <string name="ui_kw_split_repeat">キーを繰り返す, キーを重複, 中央のキー, 両側, g と v, 隠れたキー, 分割</string>
+    <string name="ui_kw_split_gap">隙間, スペース, 中央, 距離, 近づける, 大きく, 大きなキー, 分割</string>
+</resources>

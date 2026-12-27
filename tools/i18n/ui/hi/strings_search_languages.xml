@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">भाषा, लेआउट, कीबोर्ड की भाषा, ग्लोब, qwerty, azerty, qwertz, भाषा जोड़ें, भाषा बदलें, बहुभाषी, द्विभाषी, inscript, भारतीय भाषाएँ, बांग्ला, मराठी, तमिल, तेलुगु, गुजराती, कन्नड़, मलयालम, पंजाबी, गुरमुखी, उर्दू, वियतनामी, क्रोएशियाई, बोस्नियाई, सर्बियाई, सिरिलिक, अज़रबैजानी, उज़्बेक, स्वाहिली, बास्क, गैलिशियन, वेल्श, जॉर्जियाई, आर्मेनियाई, कोरियाई, hangul, 한국어, जापानी, romaji, kana, kanji, 日本語, चीनी, मंदारिन, pinyin, 中文, language, layout, hindi, bangla, marathi, tamil, telugu</string>
+    <string name="ui_kw_one_language_globe">ग्लोब कुंजी, भाषा कुंजी, स्पेस बार पर नाम, भाषा का नाम, एक लेआउट, एक भाषा, अकेली भाषा</string>
+    <string name="ui_kw_mix_languages">बहुभाषी टाइपिंग, मिली-जुली भाषाएँ, कोड मिक्सिंग, दो भाषाएँ, द्विभाषी, हिंग्लिश, hinglish, बिना बदले, कई भाषाएँ, एक साथ भाषाएँ, मेरी सभी भाषाओं में सुझाव, मेरी सभी भाषाएँ, हर भाषा, दो भाषाओं में ऑटोकरेक्ट</string>
+    <string name="ui_kw_translit_space">हिन्दी, देवनागरी, लिप्यंतरण, ट्रांसलिटरेशन, अंग्रेज़ी अक्षरों में हिन्दी, रोमन हिन्दी, लैटिन से देवनागरी, हिन्दी उच्चारण से टाइप करें, स्पेस से बदले, हिन्दी में बदलें, बांग्ला, मराठी, तमिल, तेलुगु, गुजराती, कन्नड़, मलयालम, पंजाबी, गुरमुखी, अंग्रेज़ी अक्षरों में भारतीय भाषाएँ, अपनी लिपि, hindi, transliteration</string>
+    <string name="ui_kw_vietnamese_telex">वियतनामी, vietnamese, telex, tieng viet, tiếng việt, टोन, मात्राएँ, accents, dấu, vni, unikey, aa, dd, đ</string>
+    <string name="ui_kw_translit_swipe">हिन्दी, देवनागरी, लिप्यंतरण, हिन्दी स्वाइप, हिन्दी ग्लाइड, अंग्रेज़ी अक्षरों में स्वाइप, लैटिन से देवनागरी, स्वाइप से बदले, बांग्ला, मराठी, तमिल, तेलुगु, गुजराती, कन्नड़, मलयालम, पंजाबी, गुरमुखी, hindi, swipe</string>
+    <string name="ui_kw_kaon_language">ऐप की भाषा, इंटरफ़ेस की भाषा, मेन्यू की भाषा, दिखने की भाषा, अनुवाद, Kaon का अनुवाद, मेरी भाषा, locale, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文, app language</string>
+    <string name="ui_kw_kaon_language_suggest">सुझाव, पेशकश, अनुवाद, फ़ोन की भाषा, होम पर कार्ड, अभी नहीं</string>
+</resources>

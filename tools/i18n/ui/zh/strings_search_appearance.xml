@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">深色, 深色模式, 暗色, 夜间模式, 浅色, 浅色模式, 亮色, 夜间, 白天, 模式, 颜色, 系统, 外观, 主题, dark mode</string>
+    <string name="ui_kw_dynamic">material you, 壁纸, 颜色, 强调色, monet, 动态取色, android 12, 匹配颜色</string>
+    <string name="ui_kw_amoled">黑色, 纯黑, oled, amoled, 电池, 深色, 真黑, 耗电, 省电</string>
+    <string name="ui_kw_key_height">大小, 更高, 更矮, 更大, 更小, 放大, 加高, 缩放, 高度, 调整大小</string>
+    <string name="ui_kw_one_handed">单手, 拇指, 缩小, 小键盘, 更窄, 够得着, 单手模式</string>
+    <string name="ui_kw_side">左, 右, 左手, 右手, 手, 一侧, 边缘</string>
+    <string name="ui_kw_floating">悬浮, 悬浮键盘, 可移动, 移动键盘, 拖动键盘, 分离, 取消固定, 面板, 调整键盘大小, 小键盘, 键盘位置, 迷你键盘, float</string>
+    <string name="ui_kw_floating_reset">重置位置, 重置大小, 放回, 悬浮键盘位置, 悬浮键盘大小, 键盘不见了, 默认位置</string>
+    <string name="ui_kw_haptics">振动, 震动, 触感, 触觉反馈, 反馈, 点按, 抖动, haptic</string>
+    <string name="ui_kw_strength">振动, 强度, 力度, 触感, 更强, 更弱, 更轻柔</string>
+    <string name="ui_kw_sound">点击声, 声音, 音频, 按键音, 响亮, 静音, 无声, 按键声音</string>
+    <string name="ui_kw_volume">点击音量, 大声, 小声, 更响, 更轻, 声音大小</string>
+    <string name="ui_kw_big_width">平板, 折叠屏, 可折叠, 展开, 宽屏, 大屏, 键盘宽度, 更窄, 居中, 左, 右, 拉伸, 全宽</string>
+    <string name="ui_kw_space_full">空格键, 空格, 标签, 语言名称, 布局名称, qwerty, 拼音, dvorak, 全名</string>
+</resources>

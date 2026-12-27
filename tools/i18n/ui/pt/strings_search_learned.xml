@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">cuidadosa, correção automática, autocorreção, correção, correção errada, palavras curtas, nomes, idiomas, idiomas misturados, desfazer</string>
+    <string name="ui_kw_fix_apostrophes">apóstrofo, apóstrofos, contração, contrações, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, correção automática, autocorreção, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">deslizar, deslizada, digitação por deslize, palavras deslizadas, digitação por gestos, apóstrofo</string>
+    <string name="ui_kw_pairs_word_after">palavra seguinte, palavra que vem depois, corrigir a palavra anterior, palavra anterior corrigida, par deslizado, trazer de volta a palavra deslizada</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, pares, palavras confundidas, palavra anterior, contexto da frase, pela frase, apóstrofo</string>
+    <string name="ui_kw_pairs_de_fr">alemão, francês, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, pares em alemão, pares em francês, pela frase</string>
+    <string name="ui_kw_light_grammar">gramática, verificação gramatical, a or an, an apple, artigo, palavra duplicada, palavra repetida, the the, should of, could of, would of, should have, alot, a lot, i maiúsculo, i minúsculo, correções gramaticais</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, possessivo, it is, gramática, pela frase, palavra anterior, contexto da frase, its errado, apóstrofo</string>
+    <string name="ui_kw_page_learned">dicionário, minhas palavras, remover palavra, esquecer palavra, apagar palavra, aprendido, vocabulário, erro de digitação, palavra errada, o que o kaon sabe, nomes, lugares, e-mails, telefones, endereços, dados pessoais, criptografado, privacidade</string>
+</resources>

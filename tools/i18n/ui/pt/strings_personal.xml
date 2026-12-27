@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Aprender e-mails, telefones e endereços</string>
+    <string name="ui_personal_learn_summary">O que você digita nos campos feitos para eles, depois de usar duas vezes. Oferecido só nos campos correspondentes, guardado neste celular, criptografado. Desativado: nada é aprendido nem oferecido, e o que foi aprendido fica até você apagar.</string>
+    <string name="ui_personal_delete">Apagar e-mails, telefones e endereços</string>
+    <string name="ui_personal_delete_summary">Esquecer os que o Kaon aprendeu. Suas palavras ficam.</string>
+    <string name="ui_personal_delete_title">Apagar os e-mails, telefones e endereços aprendidos?</string>
+    <string name="ui_personal_delete_body">O Kaon esquece todos os que aprendeu, neste celular. Não pode ser desfeito.</string>
+    <string name="ui_personal_delete_yes">Apagar</string>
+    <string name="ui_personal_deleted">Apagado.</string>
+</resources>

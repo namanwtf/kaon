@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">비공개, 학습 안함, 학습, 기록, 기억, 학습 중지, 기억하기, 잊기, 개인정보, incognito</string>
+    <string name="ui_kw_clear">삭제, 잊기, 지우기, 학습한 단어, 개인 사전, 단어 제거, 초기화, 개인정보, 데이터</string>
+    <string name="ui_kw_export">백업, 전송, 다른 휴대전화로 옮기기, 단어 저장, 파일, 학습한 단어, 개인정보, 데이터</string>
+    <string name="ui_kw_import">복원, 전송, 이 휴대전화로 옮기기, 단어 불러오기, 파일, 학습한 단어, 데이터</string>
+    <string name="ui_kw_clipboard_suggest">클립보드, 복사한 텍스트, 붙여넣기, 복사, 최근 복사, 클립</string>
+    <string name="ui_kw_clipboard_history">클립보드 기록, 클립보드 관리자, 클립보드, 복사 기록, 복사한 항목, 붙여넣기 기록, 고정, 고정된 클립, 저장된 클립, 최근 복사</string>
+    <string name="ui_kw_clipboard_history_keep">클립보드 기록, 만료, 클립 잊기, 얼마나 오래, 클립 보관, 이후 삭제, 분, 시간, 일</string>
+    <string name="ui_kw_before_unlock">잠금 화면, 잠김, 다시 시작, 재부팅, 다시 시작 후, 잠금 해제 전, 첫 잠금 해제, direct boot, pin, 비밀번호, 잠금 해제 화면, 부팅, 암호화, 기기 보호 저장공간</string>
+    <string name="ui_kw_spell_accept_learned">맞춤법 검사기, 맞춤법, 맞춤법 검사, 빨간 밑줄, 밑줄, 오타, 사전, 학습한 단어, 내 단어, 개인 사전, 허용, 다른 앱</string>
+    <string name="ui_kw_learn_personal">이메일, e-mail, 이메일 주소, 전화, 전화번호, 휴대전화, 주소, 우편 주소, 집 주소, 개인 정보, 연락처 정보, 자동 완성, 채우기, 내 이메일 기억</string>
+    <string name="ui_kw_personal_delete">이메일 삭제, 전화번호 삭제, 주소 삭제, 이메일 잊기, 주소 잊기, 개인 정보 제거, 지우기, 초기화</string>
+</resources>

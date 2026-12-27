@@ -1651,4 +1651,45 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("stickers", false))
         file.edit().clear().commit()
     }
+
+    /** The keys new after 0.1.37 for "Kaon in <language>" (docs/TRANSLATIONS.md; added, never changed later). */
+    private val ui0137: Map<String, Any> = linkedMapOf(
+        "ui_language" to "",
+        "ui_language_offer" to true,
+    )
+
+    @Test
+    fun theAppLanguageKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132, pairsDeFr0133, swipe0133, packs0133, clipboard0133, strong0133,
+            swipe0136, voiceLive0136, writing0136, cjk0137, writing0137, stickers0137)
+        for (key in ui0137.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("ui_language", KaonPrefs.Keys.UI_LANGUAGE)
+        assertEquals("ui_language_offer", KaonPrefs.Keys.UI_LANGUAGE_OFFER)
+        assertEquals(ui0137["ui_language"], KaonPrefs.Defaults.UI_LANGUAGE)
+        assertEquals(ui0137["ui_language_offer"], KaonPrefs.Defaults.UI_LANGUAGE_OFFER)
+        val p = KaonPrefs.from(context)
+        assertEquals("", p.uiLanguage, "the phone's language: Kaon in English, as before, until a translation is downloaded")
+        assertEquals(true, p.uiLanguageOffer)
+        // an update finds nothing to bring up to date for them
+        p.migrate()
+        assertTrue(ui0137.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putString("ui_language", "en").putBoolean("ui_language_offer", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals("en", q.uiLanguage, "the user's own choice is kept")
+        assertEquals(false, q.uiLanguageOffer, "the user's own choice is kept")
+        q.uiLanguageOffer = true
+        assertEquals(true, file.getBoolean("ui_language_offer", false))
+        file.edit().clear().commit()
+    }
 }

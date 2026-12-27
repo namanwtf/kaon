@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">লেখা, কী, টেক্সট, অক্ষর, বানান, বড় হাতের অক্ষর, writing, keys, text, letters, spelling, capital letters</string>
+    <string name="ui_kw_page_gestures">সোয়াইপ, গ্লাইড, টানা, ফ্লিক, স্পর্শ, আঙুল, গতি, swipe, glide, slide, flick, touch, finger</string>
+    <string name="ui_kw_page_appearance">চেহারা, থিম, রং, ডার্ক মোড, আকার, ভাইব্রেশন, শব্দ, ফিডব্যাক, ডিজাইন, look, theme, colour, color, dark mode, size, vibration, sound</string>
+    <string name="ui_kw_page_languages">ভাষা, লেআউট, কীবোর্ডের ভাষা, বহুভাষিক, গ্লোব, অনুবাদ, language, layout, keyboard language, multilingual, globe, translate</string>
+    <string name="ui_kw_page_voice">ডিক্টেশন, কথা, মাইক্রোফোন, মাইক, বলুন, কথা থেকে টেক্সট, অ্যাড-অন, dictation, speech, microphone, mic, talk, speak, voice to text, add-on</string>
+    <string name="ui_kw_page_privacy">প্রাইভেট, ডেটা, শেখা শব্দ, ট্র্যাকিং, ইনকগনিটো, নিরাপদ, সুরক্ষিত, ইন্টারনেট, নেটওয়ার্ক, private, data, learned words, tracking, incognito, safe, secure, internet</string>
+    <string name="ui_kw_page_background">ব্যাকগ্রাউন্ড, অনুমতি, ইন্টারনেট, নেটওয়ার্ক, সার্ভিস, ব্যাটারি, ট্র্যাকিং, কী চলে, ডেটা, প্রাইভেট, গোপনীয়তা, নিরাপদ, background, permissions, internet, network, services, battery, tracking, privacy</string>
+    <string name="ui_kw_page_updates">আপডেট, আপগ্রেড, নতুন সংস্করণ, ডাউনলোড, ইনস্টল, রিলিজ, ইন্টারনেট, নেটওয়ার্ক, গোপনীয়তা, update, upgrade, new version, download, install, release, github</string>
+    <string name="ui_kw_page_about">সংস্করণ, লাইসেন্স, কৃতজ্ঞতা, সোর্স কোড, ওপেন সোর্স, রিসেট, version, licence, license, credits, source code, open source, reset</string>
+    <string name="ui_kw_page_licences">লাইসেন্স, ওপেন সোর্স, কৃতজ্ঞতা, লাইব্রেরি, আইনি, licence, license, open source, credits, libraries, legal, gpl</string>
+</resources>

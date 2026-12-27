@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">বিভক্ত, বিভক্ত কীবোর্ড, দুই অর্ধেক, ভাগ করা, বুড়ো আঙুল, ফোল্ডেবল, খোলা, ভেতরের স্ক্রিন, ট্যাবলেট, ল্যান্ডস্কেপ, ফাঁক, split, split keyboard, two halves, thumbs, foldable, tablet, landscape, gap</string>
+    <string name="ui_kw_split_repeat">কী পুনরাবৃত্তি, ডুপ্লিকেট কী, মাঝের কী, দুই অর্ধেক, দুই পাশ, g ও v, লুকানো কী, বিভক্ত, repeat keys, duplicate keys, middle keys, both halves, split</string>
+    <string name="ui_kw_split_gap">ফাঁক, জায়গা, মাঝখান, খালি মাঝখান, দূরত্ব, কাছাকাছি অর্ধেক, বড় অর্ধেক, বড় কী, বিভক্ত, gap, space, middle, distance, bigger keys, split</string>
+</resources>

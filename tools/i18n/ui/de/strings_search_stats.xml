@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">Statistik, Zahlen, Zähler, getippte Wörter, Wischen, gesparte Tipps, gelernte Wörter, Autokorrektur, Tippen</string>
+    <string name="ui_kw_stats_count">zählen, Zählung, verfolgen, Tracking, Statistik, Datenschutz, ausschalten, Zählen stoppen</string>
+    <string name="ui_kw_stats_reset">löschen, nullen, entfernen, neu anfangen, Statistik, Zahlen</string>
+</resources>

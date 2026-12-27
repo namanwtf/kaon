@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">툴바, 이모티콘 버튼, 설정 버튼, 바로가기, 추천 줄, 추천 막대, 키 위의 버튼</string>
+    <string name="ui_kw_suggest_emoji">이모티콘, 이모지, 추천, 스마일, 이모티콘 추천, 하트, 얼굴</string>
+    <string name="ui_kw_fewer_emoji">이모티콘 줄이기, 적은 이모티콘, 이모티콘 덜 자주, 드문 이모티콘, 이모티콘 너무 많음, 이모티콘 구절, 이전 이모티콘 추천</string>
+    <string name="ui_kw_emoji_clear">최근 이모티콘, 이모티콘 기록, 이모티콘 잊기, 피부톤, 지우기, 삭제, 개인정보</string>
+    <string name="ui_kw_emoji_key">이모티콘 키, 스마일 키, 아래 줄, 이모티콘 버튼, 쉼표 옆 키</string>
+    <string name="ui_kw_comma_settings">쉼표 키, 길게 누르기, 쉼표 길게 누르기, 설정 바로가기, 톱니바퀴</string>
+    <string name="ui_kw_toolbar_classic">툴바, 이전 툴바, 예전 툴바, 이모티콘과 설정만, 기본, 단순</string>
+    <string name="ui_kw_toolbar_items">툴바, 버튼, 편집, 편집 키, 실행취소, 다시 실행, 붙여넣기, 한 손, 시크릿, 순서, 사용자 지정, 빠른 작업</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Clavier scindé</string>
+    <string name="ui_ap_split_summary">Sur un grand écran, les lettres vont des deux côtés, sous vos pouces, avec un espace vide et calme entre elles. Automatique scinde l\'écran intérieur déplié d\'un pliable et une tablette tenue à l\'horizontale ; Toujours sur les grands écrans scinde aussi une tablette tenue à la verticale ; Désactivé garde le clavier entier, comme avant. Les téléphones et l\'écran extérieur ne sont jamais scindés, et les pavés numériques restent entiers, au milieu. Là où le clavier est scindé, le mode une main et la largeur sur grand écran sont mis de côté ; ils s\'appliquent toujours là où il est entier, comme sur l\'écran extérieur.</string>
+    <string name="ui_split_auto">Automatique</string>
+    <string name="ui_split_big_screens">Toujours sur les grands écrans</string>
+    <string name="ui_split_off">Désactivé</string>
+    <string name="ui_split_sketch">Croquis d\'un écran large avec le clavier en bas : %1$s.</string>
+    <string name="ui_split_sketch_split">en deux moitiés sur les bords</string>
+    <string name="ui_split_sketch_whole">entier, au milieu</string>
+    <string name="ui_ap_split_repeat">Répéter les touches du milieu</string>
+    <string name="ui_ap_split_gap">Espace entre les moitiés</string>
+    <string name="ui_ap_split_gap_summary">La largeur du milieu vide du clavier scindé. Moyen correspond à la taille des moitiés de Gboard ; Étroit rend les moitiés et leurs touches un peu plus grandes ; Large est le clavier scindé tel qu\'il était jusqu\'ici, avec les plus petites touches. Sur une grande tablette, les moitiés s\'arrêtent à peu près à portée de pouce et le milieu prend le reste.</string>
+    <string name="ui_split_gap_narrow">Étroit</string>
+    <string name="ui_split_gap_medium">Moyen</string>
+    <string name="ui_split_gap_wide">Large</string>
+    <string name="ui_ap_split_repeat_summary">Une touche que le milieu d\'une rangée coupe en deux, comme G et V, est sur les deux moitiés, pour que l\'un ou l\'autre pouce l\'atteigne.</string>
+    <string name="ui_ap_one_handed_split">Non utilisé sur cet écran : le clavier y est scindé, les moitiés sont donc déjà sous vos pouces. Il s\'applique toujours là où le clavier est entier, comme sur l\'écran extérieur. Pour l\'utiliser sur cet écran, réglez Clavier scindé sur Désactivé.</string>
+    <string name="ui_ap_one_handed_auto_split">Resserre les touches vers un côté de l\'écran là où le clavier est entier, comme sur l\'écran extérieur. Sur cet écran, Automatique scinde le clavier : les moitiés sont donc déjà sous vos pouces et ceci n\'a pas d\'effet ici.</string>
+    <string name="ui_ap_big_width_split">Non utilisé sur cet écran : le clavier y est scindé, les moitiés vont donc sur les bords et les pavés numériques restent au milieu. Il s\'applique toujours là où le clavier est entier. Pour choisir une largeur pour cet écran, réglez Clavier scindé sur Désactivé.</string>
+    <string name="ui_split_last">Dernière décision du clavier : %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Dernière décision du clavier : %1$s.</string>
+    <string name="ui_split_estimate">Estimation pour cet écran, jusqu\'à ce que le clavier s\'affiche avec ce réglage : %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d à la taille d\'affichage par défaut</string>
+    <string name="ui_split_here_size_unknown">taille inconnue</string>
+    <string name="ui_split_here_split">scindé</string>
+    <string name="ui_split_here_off">entier, car Clavier scindé est Désactivé</string>
+    <string name="ui_split_here_phone">entier, car l\'écran a la taille d\'un téléphone, comme l\'écran extérieur</string>
+    <string name="ui_split_here_tablet_upright">entier, car Automatique ne scinde une tablette que tenue à l\'horizontale</string>
+    <string name="ui_split_here_narrow">entier, car le clavier est trop étroit pour deux moitiés</string>
+    <string name="ui_split_here_unknown">entier, car la taille de l\'écran n\'est pas connue</string>
+    <string name="key_right_half">%1$s, moitié droite</string>
+</resources>

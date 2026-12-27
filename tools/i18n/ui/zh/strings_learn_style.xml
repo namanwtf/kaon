@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">学习</string>
+    <string name="ui_learn_touch">学习我的打字方式</string>
+    <string name="ui_learn_touch_summary">学习您的手指落在每个字母键上的位置，并相应地微调字母之间的边界。每种屏幕尺寸分别学习。只从您输入并保留的词中学习，从不在密码或无痕输入框中学习，并且只在此手机上。关闭：按键与以前相同。</string>
+    <string name="ui_learn_names">学习人名和地名</string>
+    <string name="ui_learn_names_summary">在 hi 或 with 这类词后面建议您输入过的人名，让您可以滑动输入 Kaon 学到的词，并让仅因位于句首而大写的词保持小写。关闭：与以前相同。</string>
+    <string name="ui_learn_corrections">从我的修改中学习</string>
+    <string name="ui_learn_corrections_summary">当您自己两次修正同一个错别字后，Kaon 以后会替您修正；两次撤销的修正会被忘记。从不学习人名、电子邮件地址、电话号码或地址，从不在密码或无痕输入框中学习，并且只在此手机上。关闭：与以前相同。</string>
+    <string name="ui_chat_shorthand">保持聊天缩写原样</string>
+    <string name="ui_chat_shorthand_summary">gng、rn 和 idk 这类词会保持原样，完整形式在建议栏中提供。关闭：与以前相同。</string>
+    <string name="ui_learn_touch_reset">重置打字方式</string>
+    <string name="ui_learn_touch_reset_hint">忘记您在所有屏幕尺寸上点按按键的位置。只保存点按的位置，从不保存您输入的内容。</string>
+    <string name="ui_learn_touch_reset_empty">还没有学到任何内容。只保存点按的位置，从不保存您输入的内容。</string>
+    <string name="ui_learn_touch_reset_summary">已学习的点按：%1$d，屏幕尺寸：%2$d。只保存点按的位置，从不保存您输入的内容。</string>
+    <string name="ui_learn_touch_reset_confirm_title">重置您的打字方式？</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon 会忘记您的手指在所有屏幕尺寸上落在键上的位置，并恢复标准按键边界。此操作无法撤销。</string>
+    <string name="ui_learn_touch_reset_confirm_yes">重置</string>
+    <string name="ui_learn_touch_reset_done">完成。按键已恢复使用标准边界。</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">대문자, 대문자 사용, shift, 문장, 첫 글자, 대문자로, capital</string>
+    <string name="ui_kw_auto_correct">자동 수정, 맞춤법, 맞춤법 검사, 오타, 실수, 단어 고치기, 단어 바꾸기, 수정, autocorrect</string>
+    <string name="ui_kw_spatial_correct">탭한 위치, 터치 위치, 공간, 굵은 손가락, 잘못된 키, 아깝게 빗나감, 키 경계, 대충 입력, 자동 수정, 수정</string>
+    <string name="ui_kw_strong_correct">강한 수정, 빠른 입력, 빠르게 입력, 여러 오타, 빠진 띄어쓰기, 붙어 버린 단어, 붙은 단어, 공격적인 자동 수정, 강한 자동 수정, 수정</string>
+    <string name="ui_kw_suggestions">예측, 단어 막대, 추천 막대, 자동 완성, 단어 완성, 다음 단어, 추천 줄</string>
+    <string name="ui_kw_next_word_data">앞 단어, 다음 단어, 단어 쌍, 뒤따르는, 문맥, 다른 언어, 언어 데이터, 플릭 단어, 순위, 추천 줄</string>
+    <string name="ui_kw_better_suggestions">예측 팩, 다음 단어 모델, 언어 모델, 다운로드, 더 나은 예측, 더 똑똑한 추천, 단어 예측, 완성, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">다음 단어, 단어 쌍, 언어 팩, 다운로드한 언어, 벵골어, 마라티어, 타밀어, 텔루구어, 구자라트어, 칸나다어, 말라얄람어, 펀자브어, 우르두어, 베트남어, 크로아티아어, 보스니아어, 세르비아어, 아제르바이잔어, 우즈베크어, 스와힐리어, 바스크어, 갈리시아어, 웨일스어, 조지아어, 아르메니아어</string>
+    <string name="ui_kw_double_space">마침표, 점, 스페이스 두 번, 두 칸, 문장 끝</string>
+    <string name="ui_kw_smart_punct">문장 부호, 쉼표, 간격, 띄어쓰기, 정리, 깔끔하게</string>
+    <string name="ui_kw_number_row">숫자, 숫자 키, 위쪽 줄, 숫자 줄, 1234</string>
+    <string name="ui_kw_top_row_numbers">작은 숫자, 키 위의 숫자, 숫자 힌트, 모서리 숫자, qwerty 숫자, 아래로 스와이프해 숫자, 숫자 숨기기</string>
+    <string name="ui_kw_key_preview">팝업, 말풍선, 확대, 큰 글자, 미리보기, 키 누름</string>
+    <string name="ui_kw_long_press">길게 누르기, 누르고 있기, 지연, 악센트, 추가 문자, 팝업, 타이밍, 얼마나 오래, 속도, 느리게, 빠르게</string>
+    <string name="ui_kw_faster_backspace">백스페이스, 삭제, 누르고 있기, 반복, 속도, 더 빠르게, 빠른 삭제</string>
+</resources>

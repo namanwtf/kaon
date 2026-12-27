@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">统计, 数字, 计数, 输入的词, 滑动, 节省的点按, 学习的词, 自动更正, 打字</string>
+    <string name="ui_kw_stats_count">计数, 统计, 跟踪, 记录, 隐私, 关闭, 停止计数</string>
+    <string name="ui_kw_stats_reset">清除, 归零, 删除, 重新开始, 统计, 数字</string>
+</resources>

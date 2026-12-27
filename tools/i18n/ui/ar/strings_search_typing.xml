@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">حرف كبير, أحرف كبيرة, shift, جملة, الحرف الأول</string>
+    <string name="ui_kw_auto_correct">التصحيح التلقائي, الإملاء, التدقيق الإملائي, خطأ مطبعي, أخطاء, خطأ, إصلاح الكلمات, استبدال الكلمات, تصحيح</string>
+    <string name="ui_kw_spatial_correct">موضع النقر, موضع اللمس, مكاني, أصابع عريضة, مفتاح خاطئ, إخفاق قريب, حافة المفتاح, كتابة غير دقيقة, التصحيح التلقائي, تصحيح</string>
+    <string name="ui_kw_strong_correct">تصحيح أقوى, كتابة سريعة, الكتابة بسرعة, عدة أخطاء مطبعية, مسافة ناقصة, كلمات متصلة, تصحيح تلقائي قوي, تصحيح</string>
+    <string name="ui_kw_suggestions">تنبؤات, تنبؤ, شريط الكلمات, شريط الاقتراحات, إكمال تلقائي, إكمال الكلمات, الكلمة التالية</string>
+    <string name="ui_kw_next_word_data">الكلمة السابقة, الكلمة التالية, أزواج الكلمات, سياق, لغات أخرى, بيانات اللغة, كلمات النقر السريع, الترتيب</string>
+    <string name="ui_kw_better_suggestions">حزمة التنبؤ, نموذج الكلمة التالية, نموذج لغوي, تنزيل, تنبؤات أفضل, اقتراحات أذكى, تنبؤ الكلمات, إكمال</string>
+    <string name="ui_kw_next_word_pack_languages">الكلمة التالية, أزواج الكلمات, حزم اللغات, اللغات التي تم تنزيلها, البنغالية, الماراثية, التاميلية, التيلوغوية, الأردية, الفيتنامية, السواحيلية, الجورجية, الأرمنية</string>
+    <string name="ui_kw_double_space">نقطة, نقطة النهاية, مسافتان, المسافة مرتين, إنهاء الجملة</string>
+    <string name="ui_kw_smart_punct">علامات الترقيم, فاصلة, فواصل, تباعد, مسافات, ترتيب, تنظيف</string>
+    <string name="ui_kw_number_row">أرقام, رقمي, الصف العلوي, 1234</string>
+    <string name="ui_kw_top_row_numbers">أرقام صغيرة, أرقام على المفاتيح, تلميحات الأرقام, أرقام الزاوية, أرقام qwerty, رقم بالسحب لأسفل, إخفاء الأرقام</string>
+    <string name="ui_kw_key_preview">نافذة منبثقة, فقاعة, تكبير, حرف أكبر, معاينة, ضغط المفتاح</string>
+    <string name="ui_kw_long_press">ضغط مطوّل, تأخير, علامات التشكيل, أحرف إضافية, نافذة منبثقة, توقيت, المدة, السرعة, بطيء, سريع</string>
+    <string name="ui_kw_faster_backspace">مسافة للخلف, حذف, ضغط مطوّل, تكرار, سرعة, أسرع, حذف سريع</string>
+</resources>

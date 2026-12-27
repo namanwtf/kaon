@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">Emoji</string>
+    <string name="strip_mic">Digitação por voz</string>
+    <string name="popup_keyboards">Escolher teclado</string>
+    <string name="clip_chip_dismiss">Dispensar</string>
+    <string name="clip_chip_paste">Colar</string>
+    <string name="clip_chip_description">Colar o texto copiado: %1$s</string>
+    <string name="clip_chip_description_hidden">Colar o texto copiado, oculto porque parece privado</string>
+    <string name="ui_voice_strip_mic">Microfone na barra de sugestões</string>
+    <string name="ui_voice_strip_mic_summary">O microfone fica na ponta direita da barra de sugestões. Desativado: é uma tecla na fileira de baixo, como antes.</string>
+    <string name="ui_lang_one_globe">Tecla de globo e nome do idioma com um layout</string>
+    <string name="ui_lang_one_globe_summary">Com um só layout não há o que trocar, então a tecla de globo e o nome na barra de espaço ficam ocultos, e segurar a tecla de vírgula oferece outros teclados. Ative isto para mostrá-los mesmo assim.</string>
+    <string name="ui_emoji_key">Tecla de emoji na fileira de baixo</string>
+    <string name="ui_emoji_key_summary">Uma tecla ao lado da vírgula abre o painel de emojis. Desativado: segurar a tecla de vírgula oferece emojis no lugar.</string>
+    <string name="ui_clipboard_suggest">Mostrar texto copiado recentemente</string>
+    <string name="ui_clipboard_suggest_summary">Por um minuto depois que você copia um texto, a barra de sugestões oferece colá-lo quando o teclado abre. Nunca em campos de senha, sem sugestões ou anônimos. Um texto que parece privado é oferecido sem ser mostrado. O texto não é salvo.</string>
+    <string name="ui_comma_settings">Configurações na tecla de vírgula</string>
+    <string name="ui_comma_settings_summary">Segure a tecla de vírgula e deslize até a engrenagem para abrir as configurações do Kaon. Segurar e soltar ainda digita uma vírgula.</string>
+</resources>

@@ -27,7 +27,7 @@
     <string name="pack_notice_words">%1$s needs a %2$s file for its suggestions</string>
     <string name="pack_notice_download">Import</string>
     <string name="ui_next_word_pack_languages">Next-word suggestions in imported languages</string>
-    <string name="ui_next_word_pack_languages_summary">Uses the next-word tables of the language packs (Bengali, Vietnamese, Welsh and the other languages you import) to suggest the next word and rank suggestions. When off, those languages suggest as in 0.1.33, without them.</string>
+    <string name="ui_next_word_pack_languages_summary">Uses the next-word tables of the language packs (Bengali, Vietnamese, Welsh and the other languages you import) to suggest the next word and rank suggestions. When off, those languages suggest as before, without them.</string>
 
     <!-- what was imported (Settings, Updates) -->
     <string name="ui_downloads_title">What\'s imported</string>
@@ -132,7 +132,7 @@
     <string name="ui_stickers_intro">Send stickers from the emoji panel to apps that take pictures, such as most messengers: import the sticker pack, add your own pictures, or both. Stickers stay on this phone; an app gets one only when you tap it.</string>
 
     <!-- swipe typing -->
-    <string name="ui_swipe_model_context_summary">With the Better suggestions file of the language imported on this phone (Settings, Typing), a swiped word is also picked by the two words before it, so his head is no longer read as his had. Without that file nothing changes. Off, swiped words are picked as in Kaon 0.1.36.</string>
+    <string name="ui_swipe_model_context_summary">With the Better suggestions file of the language imported on this phone (Settings, Typing), a swiped word is also picked by the two words before it, so his head is no longer read as his had. Without that file nothing changes. Off, swiped words are picked as before.</string>
 
     <!-- privacy -->
     <string name="ui_bg_headline">This is the offline edition: Kaon has no internet permission and never connects to anything. It has no background jobs: it runs when you type and when you use its settings.</string>
@@ -141,4 +141,11 @@
     <string name="ui_bg_voice_connect">If you installed the older Kaon Voice add-on, the keyboard uses it only when you choose Use Kaon Voice for now (until the speech model is imported) or after the built-in voice typing stopped working on this phone, and only if the add-on is signed with the same key. The add-on has no internet permission; while you dictate it sends the keyboard only text.</string>
     <string name="ui_priv_point_network">This edition of Kaon has no internet permission, so Android refuses any connection it could try: no update check, nothing fetched, nothing sent. Files it needs are imported from files you pick.</string>
     <string name="ui_ob_enable_body">Open your phone\'s keyboard settings and switch Kaon on. Android shows a standard warning for every keyboard. This edition of Kaon has no internet permission at all.</string>
+    <!-- Kaon's language (Settings, Languages) -->
+    <string name="ui_applang_size">%1$s, %2$s to import</string>
+    <string name="ui_applang_offer">Kaon in %1$s, %2$s to import</string>
+    <string name="ui_applang_failed">Kaon in %1$s: the import stopped, nothing was kept. %2$s</string>
+    <string name="ui_applang_not_published">Kaon in %1$s is not available yet. Nothing was imported.</string>
+    <string name="ui_applang_suggest_summary">Home offers the translation when the phone is set to a language Kaon has one for. Nothing is imported without a tap.</string>
+    <string name="ui_downloads_from_ui">Release %1$s of github.com/namanwtf/kaon (translations written for Kaon, GPL-3.0)</string>
 </resources>

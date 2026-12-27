@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">大文字, 大文字化, shift, 文, 最初の文字</string>
+    <string name="ui_kw_auto_correct">自動修正, スペル, スペルチェック, 入力ミス, 間違い, 単語を直す, 単語を置き換え, 修正</string>
+    <string name="ui_kw_spatial_correct">タップした位置, タッチの位置, 太い指, 誤ったキー, 押し間違い, キーの境目, 雑な入力, 自動修正, 修正</string>
+    <string name="ui_kw_strong_correct">強い修正, 速い入力, 速く入力, 複数の入力ミス, スペースの抜け, つながった単語, 強力な自動修正, 修正</string>
+    <string name="ui_kw_suggestions">予測, 予測変換, 単語バー, 候補バー, オートコンプリート, 単語の補完, 次の単語</string>
+    <string name="ui_kw_next_word_data">前の単語, 次の単語, 単語の組, 文脈, 他の言語, 言語データ, フリックの単語, 順位</string>
+    <string name="ui_kw_better_suggestions">予測パック, 次の単語のモデル, 言語モデル, ダウンロード, より良い予測, 賢い候補, 単語の予測, 補完</string>
+    <string name="ui_kw_next_word_pack_languages">次の単語, 単語の組, 言語パック, ダウンロードした言語, ベンガル語, マラーティー語, タミル語, テルグ語, ウルドゥー語, ベトナム語, スワヒリ語, ジョージア語, アルメニア語</string>
+    <string name="ui_kw_double_space">ピリオド, 句点, 点, スペース 2 回, 2 つのスペース, 文の終わり</string>
+    <string name="ui_kw_smart_punct">句読点, カンマ, 間隔, スペース, 整える</string>
+    <string name="ui_kw_number_row">数字, 数値, 上の行, 1234</string>
+    <string name="ui_kw_top_row_numbers">小さな数字, キーの数字, 数字のヒント, 角の数字, qwerty の数字, 下にスワイプで数字, 数字を隠す</string>
+    <string name="ui_kw_key_preview">ポップアップ, 吹き出し, 拡大, 大きな文字, プレビュー, キーを押す</string>
+    <string name="ui_kw_long_press">長押し, 遅延, アクセント, 追加の文字, ポップアップ, タイミング, 時間, 速さ, 遅い, 速い</string>
+    <string name="ui_kw_faster_backspace">バックスペース, 削除, 長押し, 繰り返し, 速さ, 速く, すばやく削除</string>
+</resources>

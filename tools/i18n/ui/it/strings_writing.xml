@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">Aiuto alla scrittura</string>
+    <string name="writing_style_proofread">Correggi</string>
+    <string name="writing_style_clearer">Più chiaro</string>
+    <string name="writing_style_friendlier">Più cordiale</string>
+    <string name="writing_style_formal">Formale</string>
+    <string name="writing_style_shorter">Più breve</string>
+    <string name="writing_panel_replace">Sostituisci</string>
+    <string name="writing_panel_cancel">Annulla</string>
+    <string name="writing_panel_close">Chiudi l\'aiuto alla scrittura</string>
+    <string name="writing_panel_hint">Scegline uno per il testo di questo campo o per ciò che è selezionato. Prima vedi il suggerimento; nulla cambia finché non tocchi Sostituisci.</string>
+    <string name="writing_panel_working">Scrittura di un suggerimento su questo telefono…</string>
+    <string name="writing_panel_empty">Ancora niente su cui lavorare in questo campo.</string>
+    <string name="writing_panel_too_long">Troppo lungo per l\'aiuto alla scrittura: al massimo %1$d caratteri. Selezionane una parte.</string>
+    <string name="writing_panel_too_long_selection">La selezione è troppo lunga: al massimo %1$d caratteri.</string>
+    <string name="writing_panel_no_change">Sembra a posto: niente da cambiare.</string>
+    <string name="writing_panel_nothing">Nessun suggerimento questa volta. Provane un altro.</string>
+    <string name="writing_panel_missing">L\'aiuto alla scrittura non è più sul telefono. Scaricalo di nuovo in Impostazioni, Aiuto alla scrittura.</string>
+    <string name="writing_panel_unsupported">L\'aiuto alla scrittura non funziona su questo telefono.</string>
+    <string name="writing_panel_failed">L\'aiuto alla scrittura si è interrotto. Riprova.</string>
+    <string name="writing_panel_changed">Il testo è cambiato. Sceglilo di nuovo.</string>
+    <string name="writing_panel_replaced">Sostituito. Annulla lo riporta indietro.</string>
+    <string name="ui_nav_writing">Aiuto alla scrittura</string>
+    <string name="ui_nav_writing_summary">Disattivato finché non lo scarichi</string>
+    <string name="ui_nav_writing_ready">Su questo telefono</string>
+    <string name="ui_writing_title">Aiuto alla scrittura</string>
+    <string name="ui_writing_intro">Correggi ciò che scrivi, o riscrivilo più chiaro, più cordiale, più formale o più breve, su questo telefono. Scaricalo qui sotto e un pulsante Aiuto alla scrittura si aggiunge alla barra degli strumenti. Vedi ogni suggerimento prima che cambi qualcosa. Il tuo testo non viene mai inviato da nessuna parte, conservato né appreso.</string>
+    <string name="ui_writing_unsupported">L\'aiuto alla scrittura richiede Android 9 o versioni successive su un telefono a 64 bit (x86-64, o ARM con le istruzioni di prodotto scalare di ARMv8.2, all\'incirca dal 2018 in poi). Su questo telefono non cambia nulla.</string>
+    <string name="ui_writing_section_keyboard">Sulla tastiera</string>
+    <string name="ui_writing_button">Pulsante Aiuto alla scrittura</string>
+    <string name="ui_writing_button_summary">Mostra Aiuto alla scrittura nella barra degli strumenti (Scrittura, Mostra il pulsante della barra degli strumenti) nei campi di testo dopo che è stato scaricato. Mai nei campi password, email, indirizzi web o in incognito, né nei campi che chiedono di non avere suggerimenti. Disattivato: la barra di prima.</string>
+    <string name="ui_writing_section_download">Modello</string>
+    <string name="ui_writing_download_summary">Scarica o elimina il modello e il motore dell\'aiuto alla scrittura. Viene scaricato solo quando tocchi, e ogni file viene confrontato con lo SHA-256 nell\'app.</string>
+    <string name="ui_writing_missing">Aiuto alla scrittura: %1$s da scaricare, %2$s sul telefono</string>
+    <string name="ui_writing_download">Scarica</string>
+    <string name="ui_writing_cancel">Annulla</string>
+    <string name="ui_writing_delete">Elimina</string>
+    <string name="ui_writing_stored">Aiuto alla scrittura: su questo telefono, %1$s</string>
+    <string name="ui_writing_not_published">L\'aiuto alla scrittura non è ancora disponibile. Non è stato scaricato nulla, e Kaon non riproverà da solo.</string>
+    <string name="ui_writing_check_again">Controlla di nuovo</string>
+    <string name="ui_writing_failed">Aiuto alla scrittura: download interrotto. %1$s</string>
+    <string name="ui_writing_confirm_title">Scaricare l\'aiuto alla scrittura?</string>
+    <string name="ui_writing_part_model">Modello: IBM Granite 4.0 350M (Apache-2.0), %1$s, da github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">Motore (%1$s): llama.cpp (MIT), compilato da Kaon, %2$s, da github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">In tutto %1$s da scaricare, %2$s su questo telefono, nello spazio privato di Kaon. Ogni file viene confrontato con lo SHA-256 nell\'app. Si consiglia il Wi-Fi. Non viene inviato nient\'altro: solo la richiesta dei file.</string>
+    <string name="ui_writing_confirm_yes">Scarica</string>
+    <string name="ui_writing_delete_title">Eliminare l\'aiuto alla scrittura?</string>
+    <string name="ui_writing_delete_body">Libera %1$s. Il pulsante Aiuto alla scrittura scompare finché non lo scarichi di nuovo.</string>
+    <string name="ui_writing_delete_yes">Elimina</string>
+    <string name="ui_writing_notice_title">Licenza del motore dell\'aiuto alla scrittura</string>
+    <string name="ui_writing_note">Il modello funziona solo mentre usi il pannello: viene caricato quando tocchi uno dei suoi pulsanti e rilasciato un minuto dopo l\'ultimo suggerimento o quando la tastiera si chiude. Funziona meglio in inglese; conosce anche tedesco, spagnolo, francese, giapponese, portoghese, arabo, ceco, italiano, coreano, olandese e cinese. I suggerimenti possono essere sbagliati: leggili prima di sostituire.</string>
+</resources>

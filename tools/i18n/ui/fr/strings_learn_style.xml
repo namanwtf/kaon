@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Apprentissage</string>
+    <string name="ui_learn_touch">Apprendre votre façon de taper</string>
+    <string name="ui_learn_touch_summary">Apprend où vos doigts tombent sur chaque touche de lettre et déplace un peu les limites entre les lettres pour s\'y adapter, séparément pour chaque taille d\'écran. Seulement à partir des mots que vous avez tapés et gardés, jamais dans les champs de mot de passe ou privés, et seulement sur ce téléphone. Désactivé, les touches restent comme avant.</string>
+    <string name="ui_learn_names">Apprendre les noms et les lieux</string>
+    <string name="ui_learn_names_summary">Propose les noms que vous tapez après des mots comme salut et avec, vous laisse glisser les mots que Kaon a appris, et garde un mot en minuscules quand seul le début de phrase lui a donné une majuscule. Désactivé, comme avant.</string>
+    <string name="ui_learn_corrections">Apprendre de vos corrections</string>
+    <string name="ui_learn_corrections_summary">Quand vous corrigez deux fois à la main la même faute de frappe, Kaon la corrige pour vous à partir de là, et une correction que vous annulez deux fois est oubliée. Jamais les noms, adresses e-mail, numéros de téléphone ou adresses, jamais dans les champs de mot de passe ou privés, et seulement sur ce téléphone. Désactivé, comme avant.</string>
+    <string name="ui_chat_shorthand">Laisser les abréviations de chat telles que vous les tapez</string>
+    <string name="ui_chat_shorthand_summary">Des mots comme gng, rn et idk restent tels que vous les tapez, et la forme complète est proposée dans la barre. Désactivé, comme avant.</string>
+    <string name="ui_learn_touch_reset">Réinitialiser votre façon de taper</string>
+    <string name="ui_learn_touch_reset_hint">Oublie où vos appuis tombent sur les touches, pour toutes les tailles d\'écran. Seul l\'endroit des appuis est gardé, jamais ce que vous tapez.</string>
+    <string name="ui_learn_touch_reset_empty">Rien d\'appris pour l\'instant. Seul l\'endroit des appuis est gardé, jamais ce que vous tapez.</string>
+    <string name="ui_learn_touch_reset_summary">Appuis appris : %1$d, tailles d\'écran : %2$d. Seul l\'endroit des appuis est gardé, jamais ce que vous tapez.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Réinitialiser votre façon de taper ?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon oublie où vos doigts tombent sur les touches, pour toutes les tailles d\'écran, et revient aux limites standard des touches. C\'est irréversible.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Réinitialiser</string>
+    <string name="ui_learn_touch_reset_done">C\'est fait. Les touches ont retrouvé leurs limites standard.</string>
+</resources>

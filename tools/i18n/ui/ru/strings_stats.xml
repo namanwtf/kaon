@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Статистика ввода</string>
+    <string name="ui_nav_stats_summary">Слова, свайпы и сэкономленные нажатия, только на этом телефоне</string>
+    <string name="ui_stats_title">Статистика ввода</string>
+    <string name="ui_stats_empty">Числа растут, пока вы печатаете.</string>
+    <string name="ui_stats_off">Подсчёт выключен. Ничего не считается, пока вы снова его не включите. Числа ниже — с прошлого раза.</string>
+    <string name="ui_stats_off_empty">Подсчёт выключен. Ничего не считается.</string>
+    <string name="ui_stats_learned">Выучено слов</string>
+    <string name="ui_stats_learned_note">Растёт, пока вы печатаете. Хранится на этом телефоне.</string>
+    <string name="ui_stats_words">Напечатано слов</string>
+    <string name="ui_stats_share">Доля слов, введённых свайпом</string>
+    <string name="ui_stats_swiped">Слов свайпом</string>
+    <string name="ui_stats_picked">Из подсказок</string>
+    <string name="ui_stats_flicked">Смахиванием вверх</string>
+    <string name="ui_stats_saved">Сэкономлено нажатий (оценка)</string>
+    <string name="ui_stats_corrected">Автоисправления</string>
+    <string name="ui_stats_undone">Отменённые исправления</string>
+    <string name="ui_stats_emoji">Выбрано эмодзи</string>
+    <string name="ui_stats_unknown">Недоступно</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Сэкономленные нажатия — это оценка. Для слова, введённого свайпом, из подсказки или смахиванием, считаются буквы, которые вы не нажимали, минус одно касание, которое вы сделали вместо них.</string>
+    <string name="ui_stats_section_counting">Подсчёт</string>
+    <string name="ui_stats_switch">Считать мой ввод</string>
+    <string name="ui_stats_switch_summary">Хранит несколько итогов о том, как вы печатаете. В полях паролей и при приватном вводе ничего не считается.</string>
+    <string name="ui_stats_reset">Сбросить статистику</string>
+    <string name="ui_stats_reset_summary">Обнулить счётчики выше. Выученные слова останутся.</string>
+    <string name="ui_stats_reset_confirm_title">Сбросить статистику ввода?</string>
+    <string name="ui_stats_reset_confirm_body">Счётчики на этой странице обнулятся. Выученные слова и настройки не затрагиваются.</string>
+    <string name="ui_stats_reset_confirm_yes">Сбросить</string>
+    <string name="ui_stats_kept_title">Что хранится</string>
+    <string name="ui_stats_kept_body">Только итоги, показанные здесь, в виде простых чисел, в закрытом хранилище Kaon на этом телефоне. Kaon никогда не хранит слова, приложения, тип поля или журнал того, когда вы печатали. Ничего не считается в полях паролей, в полях электронной почты и веб-адресов, в полях без подсказок и при включённом приватном вводе. Ничем не делятся, и отправить или экспортировать эти числа нельзя.</string>
+    <string name="ui_priv_point_stats">Статистика ввода — это несколько итогов на этом телефоне, никогда не ваши слова. Её можно отключить или сбросить в разделе «Статистика ввода».</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">الشيفرة المصدرية, github, مفتوح المصدر, شيفرة, مستودع, مطوّر</string>
+    <string name="ui_kw_licence">ترخيص, رخصة, gpl, قانوني, شروط, مفتوح المصدر</string>
+    <string name="ui_kw_reset">إعادة ضبط, افتراضي, الإعدادات الافتراضية, استعادة, ضبط المصنع, مسح الإعدادات, البدء من جديد</string>
+</resources>

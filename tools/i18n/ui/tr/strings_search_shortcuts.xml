@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">kendi kelimelerim, kelime ekle, kelimelerim, kişisel sözlük, kullanıcı sözlüğü, sözlük, özel kelimeler, kısayollar, metin kısayolları, metin genişletme, kısaltmalar, ifadeler, omw</string>
+    <string name="ui_kw_text_shortcuts">kısayollar, metin kısayolları, metin genişletme, genişlet, kısaltmalar, ifadeler, parçacıklar, omw, on my way, değiştir</string>
+    <string name="ui_kw_shortcuts_on_space">boşlukla genişlet, boşluk çubuğu, otomatik genişlet, metin genişletme, otomatik değiştir, kısayollar</string>
+    <string name="ui_kw_own_delete_all">kelimelerimi sil, kısayolları sil, sözlüğü temizle, tümünü kaldır, gizlilik</string>
+    <string name="ui_kw_inline_autofill">otomatik doldurma, şifreler, şifre yöneticisi, adresler, girişler, kayıtlı girişler, e-posta adresleri, kredi kartı, tek kullanımlık kod, otp, çipler, otomatik doldurma çipleri, satır içi öneriler</string>
+</resources>

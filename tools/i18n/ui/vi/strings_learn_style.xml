@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Học</string>
+    <string name="ui_learn_touch">Học cách tôi gõ</string>
+    <string name="ui_learn_touch_summary">Học xem ngón tay bạn chạm vào đâu trên mỗi phím chữ và dịch nhẹ ranh giới giữa các chữ cho phù hợp. Học riêng cho từng kích thước màn hình. Chỉ từ những từ bạn gõ và giữ lại, không bao giờ trong ô mật khẩu hay ô ẩn danh, và chỉ trên điện thoại này. Tắt: các phím giữ nguyên như trước.</string>
+    <string name="ui_learn_names">Học tên và địa danh</string>
+    <string name="ui_learn_names_summary">Gợi ý những cái tên bạn viết sau những từ như chào hoặc với, cho phép vuốt để gõ các từ Kaon đã học, và giữ chữ thường cho từ chỉ viết hoa vì đứng đầu câu. Tắt: như trước.</string>
+    <string name="ui_learn_corrections">Học từ những lần tôi sửa</string>
+    <string name="ui_learn_corrections_summary">Khi bạn tự sửa cùng một lỗi gõ hai lần, Kaon sẽ sửa nó giúp bạn từ đó về sau; một lần sửa mà bạn hoàn tác hai lần sẽ bị quên. Không bao giờ cho tên, địa chỉ email, số điện thoại hay địa chỉ, không bao giờ trong ô mật khẩu hay ô ẩn danh, và chỉ trên điện thoại này. Tắt: như trước.</string>
+    <string name="ui_chat_shorthand">Giữ nguyên từ viết tắt khi chat</string>
+    <string name="ui_chat_shorthand_summary">Những từ như gng, rn và idk giữ nguyên như bạn gõ, dạng đầy đủ được đề nghị trên thanh. Tắt: như trước.</string>
+    <string name="ui_learn_touch_reset">Đặt lại cách tôi gõ</string>
+    <string name="ui_learn_touch_reset_hint">Quên vị trí bạn chạm trên các phím, cho mọi kích thước màn hình. Chỉ giữ vị trí chạm, không bao giờ là những gì bạn gõ.</string>
+    <string name="ui_learn_touch_reset_empty">Chưa học được gì. Chỉ giữ vị trí chạm, không bao giờ là những gì bạn gõ.</string>
+    <string name="ui_learn_touch_reset_summary">Số lần chạm đã học: %1$d, kích thước màn hình: %2$d. Chỉ giữ vị trí chạm, không bao giờ là những gì bạn gõ.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Đặt lại cách bạn gõ?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon quên vị trí ngón tay bạn chạm trên các phím, cho mọi kích thước màn hình, và trở lại ranh giới phím tiêu chuẩn. Không thể hoàn tác.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Đặt lại</string>
+    <string name="ui_learn_touch_reset_done">Xong. Các phím đã trở lại ranh giới tiêu chuẩn.</string>
+</resources>

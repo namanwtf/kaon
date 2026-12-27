@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">নিজের শব্দ, শব্দ যোগ, আমার শব্দ, ব্যক্তিগত অভিধান, অভিধান, কাস্টম শব্দ, শর্টকাট, টেক্সট শর্টকাট, সংক্ষেপ, বাক্যাংশ, own words, add word, my words, personal dictionary, user dictionary, shortcuts, text expansion, abbreviations, omw</string>
+    <string name="ui_kw_text_shortcuts">শর্টকাট, টেক্সট শর্টকাট, টেক্সট বিস্তার, সংক্ষেপ, বাক্যাংশ, বদলান, shortcuts, text shortcuts, text expansion, expand, abbreviations, snippets, omw, on my way</string>
+    <string name="ui_kw_shortcuts_on_space">স্পেসে বিস্তার, স্পেস বার, স্বয়ংক্রিয় বিস্তার, নিজে থেকে বদলান, শর্টকাট, expand on space, space bar, auto expand, text expansion, shortcuts</string>
+    <string name="ui_kw_own_delete_all">আমার শব্দ মুছুন, শর্টকাট মুছুন, অভিধান মুছুন, সব সরান, গোপনীয়তা, delete my words, delete shortcuts, clear dictionary, remove all</string>
+    <string name="ui_kw_inline_autofill">অটোফিল, পাসওয়ার্ড, পাসওয়ার্ড ম্যানেজার, ঠিকানা, লগইন, সেভ করা লগইন, ইমেল ঠিকানা, ক্রেডিট কার্ড, ওটিপি, autofill, auto fill, passwords, password manager, logins, credit card, one time code, otp, inline suggestions</string>
+</resources>

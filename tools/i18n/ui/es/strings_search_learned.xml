@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">prudente, autocorrección, autocorregir, corrección, corrección equivocada, palabras cortas, nombres, idiomas, idiomas mezclados, deshacer</string>
+    <string name="ui_kw_fix_apostrophes">apóstrofo, apóstrofos, contracción, contracciones, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, autocorrección, inglés, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">deslizar, deslizado, escritura deslizando, palabras deslizadas, gestos, apóstrofo</string>
+    <string name="ui_kw_pairs_word_after">palabra siguiente, palabra que sigue, corregir la palabra anterior, palabra anterior corregida, par deslizado, recuperar la palabra deslizada</string>
+    <string name="ui_kw_pairs_by_sentence">were o we\'re, well o we\'ll, ill o i\'ll, hell o he\'ll, lose o loose, then o than, affect o effect, your o you\'re, their o there, pares, palabras confusas, palabra anterior, contexto de la frase, según la frase, apóstrofo, inglés</string>
+    <string name="ui_kw_pairs_de_fr">alemán, francés, deutsch, français, a o à, son o sont, on o ont, et o est, ce o se, la o là, das o dass, den o denn, wen o wenn, seid o seit, pares en alemán, pares en francés, según la frase</string>
+    <string name="ui_kw_light_grammar">gramática, revisión gramatical, a o an, artículo, palabra repetida, palabra duplicada, the the, should of, alot, a lot, i mayúscula, i minúscula, correcciones gramaticales, inglés</string>
+    <string name="ui_kw_its_by_sentence">its o it\'s, posesivo, it is, gramática, según la frase, palabra anterior, contexto de la frase, its equivocado, apóstrofo, inglés</string>
+    <string name="ui_kw_page_learned">diccionario, mis palabras, quitar palabra, olvidar palabra, borrar palabra, aprendido, vocabulario, errata, palabra equivocada, lo que kaon sabe, nombres, lugares, direcciones de correo, números de teléfono, direcciones, datos personales, cifrado, privacidad</string>
+</resources>

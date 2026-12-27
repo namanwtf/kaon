@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">حجم الأحرف</string>
+    <string name="ui_ap_label_size_summary">حجم الأحرف على المفاتيح. تكبر التلميحات الصغيرة والرموز والرموز التعبيرية وتصغر معها؛ ويبقى حجم المفاتيح كما هو. 100% هو الحجم المعتاد.</string>
+    <string name="ui_ap_light">لوحة مفاتيح أخف</string>
+    <string name="ui_ap_light_summary">لتوفير البطارية: بلا صوت للمفاتيح، وبلا اهتزاز عند الضغط، وبلا فقاعات للمفاتيح، وبلا حركات. «أثناء تشغيل توفير البطارية» هو الإعداد الافتراضي؛ و«متوقف» يُبقي كل المؤثرات، كما من قبل.</string>
+    <string name="ui_light_off">متوقف</string>
+    <string name="ui_light_battery_saver">أثناء تشغيل توفير البطارية</string>
+    <string name="ui_light_always">دائمًا</string>
+    <string name="ui_light_now_on">توفير البطارية مفعّل الآن، لذا لوحة المفاتيح أخف.</string>
+    <string name="ui_emoji_local_search">أسماء الرموز التعبيرية بلغتك</string>
+    <string name="ui_emoji_local_search_summary">ابحث في الرموز التعبيرية واعرض أسماءها بلغة لوحة المفاتيح، مثل العربية أو الهندية أو الألمانية؛ ولا تزال الأسماء الإنجليزية تجدها. عند الإيقاف يكون البحث بالإنجليزية فقط، كما من قبل.</string>
+    <string name="ui_kaomoji_tab">علامة تبويب الوجوه النصية</string>
+    <string name="ui_kaomoji_tab_summary">علامة تبويب أخيرة في لوحة الرموز التعبيرية فيها وجوه مصنوعة من الأحرف، مثل (^‿^) و ¯\\_(ツ)_/¯، مجمّعة حسب الشعور.</string>
+    <string name="ui_lang_per_app">تذكّر اللغة لكل تطبيق</string>
+    <string name="ui_lang_per_app_summary">تُفتح لوحة المفاتيح باللغة التي انتقلت إليها آخر مرة في ذلك التطبيق. يُحفظ على هذا الهاتف فقط: اسم التطبيق واللغة، وليس ما تكتبه أبدًا. لا يعمل في حقول التصفح المتخفي أو كلمات المرور.</string>
+    <string name="ui_lang_per_app_forget">نسيان لغات التطبيقات</string>
+    <string name="ui_lang_per_app_count">محفوظ لـ %1$d من التطبيقات.</string>
+    <string name="ui_lang_per_app_none">لا يوجد تطبيق محفوظ بعد.</string>
+    <string name="ui_lang_per_app_forgotten">تم. يُفتح كل تطبيق باللغة الأخيرة مرة أخرى.</string>
+    <string name="ui_backup_section">إعداداتك</string>
+    <string name="ui_backup_save">حفظ الإعدادات في ملف</string>
+    <string name="ui_backup_save_summary">كل إعدادات لوحة المفاتيح في ملف صغير تختاره، لإعداد هاتف جديد أو للعودة إليها لاحقًا. لا يحتوي على أي شيء كتبته أو تعلّمه Kaon.</string>
+    <string name="ui_backup_restore">استعادة الإعدادات من ملف</string>
+    <string name="ui_backup_restore_summary">يضبط لوحة المفاتيح كما يقول الملف. تعود الإعدادات غير الموجودة في الملف إلى قيمها الافتراضية، باستثناء مفاتيح الخصوصية؛ ولا يُمسّ ما تعلّمه Kaon.</string>
+    <string name="ui_backup_restore_confirm_title">استعادة الإعدادات من هذا الملف؟</string>
+    <string name="ui_backup_restore_confirm_body">تصبح إعدادات لوحة المفاتيح هي الموجودة في الملف. تعود الإعدادات غير الموجودة في الملف إلى قيمها الافتراضية. يبقى «عدم التعلّم أبدًا» وما يُسمح لـ Kaon بتعلّمه و«عرض النص المنسوخ مؤخرًا» كما هي ما لم يضبطها الملف. لا يُمسّ شيء مما تعلّمه Kaon.</string>
+    <string name="ui_backup_restore_confirm_yes">استعادة</string>
+    <string name="ui_backup_saved">تم حفظ %1$d من الإعدادات المختلفة عن الافتراضية.</string>
+    <string name="ui_backup_restored">تمت استعادة %1$d من الإعدادات.</string>
+    <string name="ui_backup_restored_skipped">تمت استعادة %1$d من الإعدادات. تعذّر استخدام %2$d منها في الملف هنا فاستُبعدت.</string>
+    <string name="ui_backup_open_language_moved">اللغة التي يفتح بها الملف لوحة المفاتيح ليست من لغاتها، لذا تُفتح لوحة المفاتيح بأولاها.</string>
+    <string name="ui_backup_not_settings">هذا الملف ليس ملف إعدادات Kaon. لم يتغير شيء.</string>
+    <string name="ui_backup_failed">تعذّر فتح الملف. لم يتغير شيء.</string>
+    <string name="emoji_kaomoji">الوجوه النصية</string>
+    <string name="emoji_kaomoji_description">الوجوه النصية، %1$s، %2$d من %3$d</string>
+    <string name="kaomoji_joy">سعيد</string>
+    <string name="kaomoji_love">حب</string>
+    <string name="kaomoji_hello">مرحبًا ووداعًا</string>
+    <string name="kaomoji_cheer">تشجيع</string>
+    <string name="kaomoji_shy">خجول</string>
+    <string name="kaomoji_unsure">متردد</string>
+    <string name="kaomoji_surprise">متفاجئ</string>
+    <string name="kaomoji_sad">حزين</string>
+    <string name="kaomoji_angry">غاضب</string>
+    <string name="kaomoji_sleepy">نعسان</string>
+    <string name="kaomoji_animals">حيوانات</string>
+</resources>

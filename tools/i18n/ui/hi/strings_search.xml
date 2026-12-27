@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">खोजें</string>
+    <string name="ui_search_entry">सेटिंग्स खोजें</string>
+    <string name="ui_search_hint">कोई शब्द टाइप करें, जैसे कंपन</string>
+    <string name="ui_search_clear">खोज साफ़ करें</string>
+    <string name="ui_search_intro">किसी सेटिंग को उसके नाम से, उसके काम से, या उसके लिए आप जो शब्द इस्तेमाल करेंगे उससे ढूँढें। यह बिना इंटरनेट के काम करती है और Kaon की अपनी सेटिंग्स के सिवा कुछ नहीं देखती।</string>
+    <string name="ui_search_try">आज़माएँ</string>
+    <string name="ui_search_try_1">कंपन</string>
+    <string name="ui_search_try_2">डार्क</string>
+    <string name="ui_search_try_3">निजता</string>
+    <string name="ui_search_try_4">भाषा</string>
+    <string name="ui_search_none">“%1$s” के लिए कुछ नहीं मिला।</string>
+    <string name="ui_search_none_hint">कोई छोटा या आसान शब्द आज़माएँ, या होम स्क्रीन की सूचियाँ देखें।</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d नतीजा</item>
+        <item quantity="other">%d नतीजे</item>
+    </plurals>
+    <string name="ui_search_count_of">%2$d में से %1$d नतीजे दिखाए जा रहे हैं</string>
+    <string name="ui_search_show_all">सभी %1$d नतीजे दिखाएँ</string>
+    <string name="ui_search_turn_on_to_see">%1$s देखने के लिए इसे चालू करें</string>
+    <string name="ui_search_open_in">%1$s में दिखाएँ</string>
+    <string name="ui_search_screen">स्क्रीन</string>
+    <string name="ui_search_showing">%1$s दिखाया जा रहा है</string>
+    <string name="ui_search_languages_in_use">इस्तेमाल में भाषाएँ</string>
+    <string name="ui_search_theme_summary">सिस्टम के अनुसार, या हमेशा लाइट या डार्क।</string>
+    <string name="ui_group_expanded">खुला हुआ</string>
+    <string name="ui_group_collapsed">बंद</string>
+    <string name="ui_group_open">खोलें</string>
+    <string name="ui_group_close">बंद करें</string>
+    <string name="ui_typing_fine_tuning">बारीक सेटिंग</string>
+    <string name="ui_typing_fine_tuning_summary">कुंजी को कितनी देर दबाए रखने पर उसके अतिरिक्त अक्षर दिखें</string>
+    <string name="ui_g_advanced">मिटाने और पहले जैसा करने वाले स्वाइप</string>
+    <string name="ui_g_advanced_summary">शब्द मिटाने के लिए बाएँ स्वाइप करें, उसे वापस लाने के लिए दाएँ स्वाइप करें। %2$d में से %1$d चालू।</string>
+</resources>

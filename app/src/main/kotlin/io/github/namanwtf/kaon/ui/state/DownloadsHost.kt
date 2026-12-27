@@ -36,6 +36,9 @@ sealed interface DownloadItem {
      */
     data class Prediction(val id: String, override val bytes: Long, override val release: String = "", val emoji: Boolean = false) : DownloadItem
 
+    /** "Kaon in <language>" (docs/TRANSLATIONS.md): its language tag (`es`, `zh-Hans`) and its id. */
+    data class Translated(val tag: String, override val bytes: Long, override val release: String = "", val id: String = tag) : DownloadItem
+
     /** Writing help: its model and this phone's engine (docs/WRITING_HELP.md), deleted together. */
     data class Writing(override val bytes: Long, override val release: String = "") : DownloadItem
 

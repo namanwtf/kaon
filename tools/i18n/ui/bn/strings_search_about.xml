@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">সোর্স কোড, কোড, ওপেন সোর্স, ডেভেলপার, source code, github, open source, code, repository, developer</string>
+    <string name="ui_kw_licence">লাইসেন্স, আইনি, শর্তাবলী, ওপেন সোর্স, licence, license, gpl, legal, terms</string>
+    <string name="ui_kw_reset">রিসেট, ডিফল্ট, ডিফল্ট সেটিংস, ফেরান, ফ্যাক্টরি, সেটিংস মুছুন, আবার শুরু, reset, defaults, restore</string>
+</resources>

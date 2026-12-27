@@ -7,11 +7,11 @@
 <resources>
     <!-- Appearance > Size -->
     <string name="ui_ap_label_size">Letter size</string>
-    <string name="ui_ap_label_size_summary">How big the letters on the keys are. The small hints, the symbols and the emoji grow and shrink with them; the keys stay the same size. 100% is the size of 0.1.13.</string>
+    <string name="ui_ap_label_size_summary">How big the letters on the keys are. The small hints, the symbols and the emoji grow and shrink with them; the keys stay the same size. 100% is the usual size.</string>
 
     <!-- Appearance > Feedback -->
     <string name="ui_ap_light">Lighter keyboard</string>
-    <string name="ui_ap_light_summary">To save battery: no key sound, no buzz on key press, no key bubbles and no animations. While Battery Saver is on is the default; Off keeps every effect, as in 0.1.13.</string>
+    <string name="ui_ap_light_summary">To save battery: no key sound, no buzz on key press, no key bubbles and no animations. While Battery Saver is on is the default; Off keeps every effect, as before.</string>
     <string name="ui_light_off">Off</string>
     <string name="ui_light_battery_saver">While Battery Saver is on</string>
     <string name="ui_light_always">Always</string>
@@ -19,7 +19,7 @@
 
     <!-- Typing > Emoji -->
     <string name="ui_emoji_local_search">Emoji names in your language</string>
-    <string name="ui_emoji_local_search_summary">Search the emoji and see their names in the language of the keyboard, such as Hindi, German or Hinglish; the English names still find them. Off searches in English only, as in 0.1.13.</string>
+    <string name="ui_emoji_local_search_summary">Search the emoji and see their names in the language of the keyboard, such as Hindi, German or Hinglish; the English names still find them. Off searches in English only, as before.</string>
     <string name="ui_kaomoji_tab">Kaomoji tab</string>
     <string name="ui_kaomoji_tab_summary">A last tab in the emoji panel with faces made of letters, such as (^‿^) and ¯\\_(ツ)_/¯, grouped by feeling.</string>
 

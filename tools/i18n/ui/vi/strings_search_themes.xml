@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">chủ đề, giao diện, bộ sưu tập, kiểu, màu, hình nền, themes, theme, skins, gallery, looks, styles, colours, colors, backgrounds</string>
+    <string name="ui_kw_gallery">chủ đề, bộ sưu tập chủ đề, màu, giao diện, kiểu, nền, chuyển màu, hình nền, ảnh, đen, độ tương phản cao, trợ năng, thiên nhiên, themes, theme gallery, colours, colors, skin, gradient, wallpaper, high contrast, accessibility, nature, kaon violet</string>
+    <string name="ui_kw_key_borders">viền phím, đường viền, viền, cạnh, đường phím, tách phím, key borders, outline, border, edges, separate keys</string>
+    <string name="ui_kw_key_corners">góc, bo tròn, phím tròn, phím vuông, hình dạng phím, bán kính, corners, rounded, round keys, square keys, key shape, radius</string>
+    <string name="ui_kw_key_gap">khoảng cách, khoảng trống, khoảng giữa phím, đệm, khoảng cách phím, gọn, rộng, spacing, gap, space between keys, padding, key gap, compact, wide</string>
+    <string name="ui_kw_photo_choose">ảnh, hình, ảnh riêng, nền tuỳ chỉnh, ảnh thư viện, hình nền, photo, picture, image, own photo, custom background, wallpaper</string>
+    <string name="ui_kw_photo_dim">làm mờ tối, làm tối, độ tối, độ sáng, độ sáng ảnh, dim, darken, darkness, brightness, photo brightness</string>
+    <string name="ui_kw_photo_blur">làm mờ, làm dịu, mềm, độ nét, làm mờ ảnh, blur, soften, soft, sharpness, photo blur</string>
+</resources>

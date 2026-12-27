@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Keyboard terpisah</string>
+    <string name="ui_ap_split_summary">Di layar besar, huruf pindah ke kedua sisi, di bawah jempol Anda, dengan ruang kosong yang tenang di antaranya. Otomatis memisahkan layar dalam ponsel lipat yang terbuka dan tablet yang dipegang menyamping; Selalu di layar besar juga memisahkan tablet yang dipegang tegak; Nonaktif membiarkan keyboard utuh, seperti sebelumnya. Ponsel dan layar luar tidak pernah dipisah, dan papan angka tetap utuh, di tengah. Saat keyboard terpisah, mode satu tangan dan lebar layar besar dikesampingkan; keduanya tetap berlaku saat keyboard utuh, seperti di layar luar.</string>
+    <string name="ui_split_auto">Otomatis</string>
+    <string name="ui_split_big_screens">Selalu di layar besar</string>
+    <string name="ui_split_off">Nonaktif</string>
+    <string name="ui_split_sketch">Sketsa layar lebar dengan keyboard di bawah: %1$s.</string>
+    <string name="ui_split_sketch_split">dalam dua bagian di tepi</string>
+    <string name="ui_split_sketch_whole">utuh, di tengah</string>
+    <string name="ui_ap_split_repeat">Ulangi tombol tengah</string>
+    <string name="ui_ap_split_gap">Jarak antarbagian</string>
+    <string name="ui_ap_split_gap_summary">Seberapa lebar bagian tengah keyboard terpisah yang kosong. Sedang seukuran bagian Gboard; Sempit membuat bagian dan tombolnya sedikit lebih besar; Lebar adalah keyboard terpisah seperti selama ini, dengan tombol terkecil. Di tablet besar, bagian-bagiannya berhenti kira-kira sejauh jangkauan jempol dan bagian tengah mengambil sisanya.</string>
+    <string name="ui_split_gap_narrow">Sempit</string>
+    <string name="ui_split_gap_medium">Sedang</string>
+    <string name="ui_split_gap_wide">Lebar</string>
+    <string name="ui_ap_split_repeat_summary">Tombol yang terbelah dua oleh bagian tengah baris, seperti G dan V, ada di kedua bagian, jadi jempol mana pun bisa menjangkaunya.</string>
+    <string name="ui_ap_one_handed_split">Tidak dipakai di layar ini: keyboard terpisah di sini, jadi bagian-bagiannya sudah berada di bawah jempol Anda. Tetap berlaku saat keyboard utuh, seperti di layar luar. Untuk memakainya di layar ini, setel Keyboard terpisah ke Nonaktif.</string>
+    <string name="ui_ap_one_handed_auto_split">Merapatkan tombol ke satu sisi layar saat keyboard utuh, seperti di layar luar. Di layar ini Otomatis memisahkan keyboard, jadi bagian-bagiannya sudah berada di bawah jempol Anda dan ini tidak berpengaruh di sini.</string>
+    <string name="ui_ap_big_width_split">Tidak dipakai di layar ini: keyboard terpisah di sini, jadi bagian-bagiannya pindah ke tepi dan papan angka tetap di tengah. Tetap berlaku saat keyboard utuh. Untuk memilih lebar untuk layar ini, setel Keyboard terpisah ke Nonaktif.</string>
+    <string name="ui_split_last">Keputusan terakhir keyboard: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Keputusan terakhir keyboard: %1$s.</string>
+    <string name="ui_split_estimate">Perkiraan untuk layar ini, sampai keyboard ditampilkan dengan setelan ini: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d pada ukuran tampilan default</string>
+    <string name="ui_split_here_size_unknown">ukuran tidak diketahui</string>
+    <string name="ui_split_here_split">terpisah</string>
+    <string name="ui_split_here_off">utuh, karena Keyboard terpisah Nonaktif</string>
+    <string name="ui_split_here_phone">utuh, karena layarnya seukuran ponsel, seperti layar luar</string>
+    <string name="ui_split_here_tablet_upright">utuh, karena Otomatis hanya memisahkan tablet saat dipegang menyamping</string>
+    <string name="ui_split_here_narrow">utuh, karena keyboard terlalu sempit untuk dua bagian</string>
+    <string name="ui_split_here_unknown">utuh, karena ukuran layar tidak diketahui</string>
+    <string name="key_right_half">%1$s, bagian kanan</string>
+</resources>

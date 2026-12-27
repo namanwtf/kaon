@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">麦克风, mic, 语音输入, 听写, 语音, 说话, 讲话, 语音按钮</string>
+    <string name="ui_kw_voice_quiet_speech">小声, 轻声, 远, 距离, 一臂之遥, 不靠近, 大声, 更大声, 音量, 增益, 增强, 麦克风灵敏度, 听到, 听不到</string>
+    <string name="ui_kw_voice_live">实时文字, 部分结果, 说话时显示词语, 转写, 电池</string>
+    <string name="ui_kw_voice_accurate">更准确的语音, 更好的识别, 更大的模型, whisper small, 准确度, 听错的词, 更好的语音输入</string>
+    <string name="ui_kw_voice_live_in_text">边说边出字, 说话时输入, 实时输入, 实时听写, 输入框里的词, 实时, 流式, gboard, 说话时看到词语, 下划线</string>
+    <string name="ui_kw_voice_use_addon">kaon voice 应用, 插件, 独立应用, 旧语音应用, 暂时</string>
+    <string name="ui_kw_voice_auto_language">检测语言, 说的语言, 语音语言, 自动语言</string>
+    <string name="ui_kw_voice_strip_mic">建议栏中的麦克风, 右侧麦克风, 语音按钮, 表情键, 底行</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, 印地语, 天城文, 拉丁字母, 英文字母, 罗马字, 罗马化, 文字, 音译, hindi</string>
+    <string name="ui_kw_voice_stop_button">停止按钮, 停止听写, 录音, 录音指示, 动画, 脉动, 聆听, 麦克风动画, 取消</string>
+    <string name="ui_kw_voice_keep_screen_on">屏幕常亮, 屏幕关闭, 息屏时间, 显示屏, 唤醒, 休眠, 屏幕熄灭, 听写中断</string>
+    <string name="ui_kw_voice_keep_interrupted">中断, 丢失的词, 文字丢失, 全都没了, 电源键, 屏幕关闭, 键盘关闭, 切换应用, 保留文字</string>
+</resources>

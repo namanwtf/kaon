@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">Papan klip</string>
+    <string name="clip_history_title">Papan klip</string>
+    <string name="clip_history_clear">Hapus semua</string>
+    <string name="clip_history_clear_description">Hapus semua klip yang tidak disematkan</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">Belum ada. Teks yang Anda salin muncul di sini.</string>
+    <string name="clip_history_paste_action">Tempel</string>
+    <string name="clip_history_pin">Sematkan: %1$s</string>
+    <string name="clip_history_unpin">Lepas sematan: %1$s</string>
+    <string name="clip_history_delete">Hapus: %1$s</string>
+    <string name="clip_history_pinned_item">Disematkan. %1$s</string>
+    <string name="clip_history_pinned_full">Paling banyak 10 klip bisa disematkan</string>
+    <string name="clip_history_cleared">Klip dihapus</string>
+    <string name="ui_clipboard_history">Simpan riwayat papan klip</string>
+    <string name="ui_clipboard_history_summary">Teks yang Anda salin disimpan sebentar, terenkripsi, untuk ditempel lagi dari tombol Papan klip. Tidak pernah teks sensitif atau mirip sandi, kolom sandi atau mode samaran, atau layar kunci; tidak pernah dipelajari. Hanya teks. Menonaktifkannya akan menghapusnya.</string>
+    <string name="ui_clipboard_history_keep">Lupakan klip yang tidak disematkan setelah</string>
+    <string name="ui_clip_keep_15m">15 mnt</string>
+    <string name="ui_clip_keep_1h">1 jam</string>
+    <string name="ui_clip_keep_1d">1 hari</string>
+</resources>

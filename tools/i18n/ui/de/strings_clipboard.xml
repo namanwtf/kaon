@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">Zwischenablage</string>
+    <string name="clip_history_title">Zwischenablage</string>
+    <string name="clip_history_clear">Alle löschen</string>
+    <string name="clip_history_clear_description">Alle nicht angehefteten Einträge löschen</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">Noch nichts. Text, den du kopierst, erscheint hier.</string>
+    <string name="clip_history_paste_action">Einfügen</string>
+    <string name="clip_history_pin">Anheften: %1$s</string>
+    <string name="clip_history_unpin">Loslösen: %1$s</string>
+    <string name="clip_history_delete">Löschen: %1$s</string>
+    <string name="clip_history_pinned_item">Angeheftet. %1$s</string>
+    <string name="clip_history_pinned_full">Höchstens 10 Einträge können angeheftet werden</string>
+    <string name="clip_history_cleared">Einträge gelöscht</string>
+    <string name="ui_clipboard_history">Zwischenablageverlauf behalten</string>
+    <string name="ui_clipboard_history_summary">Text, den du kopierst, wird eine Weile verschlüsselt behalten, um ihn über die Schaltfläche Zwischenablage erneut einzufügen. Nie vertraulicher oder passwortähnlicher Text, nie aus Passwort- oder Inkognito-Feldern, nie auf dem Sperrbildschirm; nie gelernt. Nur Text. Ausschalten löscht ihn.</string>
+    <string name="ui_clipboard_history_keep">Nicht angeheftete Einträge vergessen nach</string>
+    <string name="ui_clip_keep_15m">15 Min.</string>
+    <string name="ui_clip_keep_1h">1 Stunde</string>
+    <string name="ui_clip_keep_1d">1 Tag</string>
+</resources>

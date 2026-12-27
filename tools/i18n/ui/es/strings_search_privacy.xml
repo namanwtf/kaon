@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">privado, no aprender nunca, aprendizaje, historial, memoria, dejar de aprender, recordar, olvidar, privacidad</string>
+    <string name="ui_kw_clear">borrar, olvidar, eliminar, palabras aprendidas, diccionario personal, quitar palabras, privacidad, datos</string>
+    <string name="ui_kw_export">copia de seguridad, transferir, pasar a otro teléfono, guardar palabras, archivo, palabras aprendidas, privacidad, datos</string>
+    <string name="ui_kw_import">restaurar, transferir, pasar a este teléfono, cargar palabras, archivo, palabras aprendidas, datos</string>
+    <string name="ui_kw_clipboard_suggest">portapapeles, texto copiado, pegar, copiar, copiado recientemente, recorte</string>
+    <string name="ui_kw_clipboard_history">historial del portapapeles, gestor del portapapeles, portapapeles, historial de copias, elementos copiados, historial de pegado, fijar, recortes fijados, recortes guardados, copias recientes</string>
+    <string name="ui_kw_clipboard_history_keep">historial del portapapeles, caducar, caducidad, olvidar recortes, cuánto tiempo, conservar recortes, borrar después de, minutos, hora, día</string>
+    <string name="ui_kw_before_unlock">pantalla de bloqueo, bloqueado, reiniciar, reinicio, tras reiniciar, antes de desbloquear, primer desbloqueo, arranque directo, pin, contraseña, arranque, cifrado</string>
+    <string name="ui_kw_spell_accept_learned">corrector ortográfico, ortografía, revisión ortográfica, subrayado rojo, subrayado, errata, diccionario, palabras aprendidas, mis palabras, palabras propias, diccionario personal, aceptar, otras apps</string>
+    <string name="ui_kw_learn_personal">correo, correo electrónico, dirección de correo, email, teléfono, número de teléfono, móvil, dirección, dirección postal, domicilio, datos personales, datos de contacto, autocompletar, rellenar, recordar mi correo</string>
+    <string name="ui_kw_personal_delete">borrar correo, borrar número de teléfono, borrar dirección, olvidar correo, olvidar dirección, quitar datos personales, eliminar</string>
+</resources>

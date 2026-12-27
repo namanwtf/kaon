@@ -41,6 +41,14 @@ import io.github.namanwtf.kaon.updates.SpeechModelController
  */
 class VoiceSetupActivity : ComponentActivity() {
 
+    /** Kaon's texts in the user's language while a translation is on the phone (langpacks/UiPacks); else Android's own. */
+    private var uiResources: android.content.res.Resources? = null
+
+    override fun getResources(): android.content.res.Resources {
+        val base = super.getResources()
+        return io.github.namanwtf.kaon.langpacks.UiPacks.resources(this, base, uiResources).also { if (it !== base) uiResources = it }
+    }
+
     private val prefs by lazy { KaonPrefs.from(this) }
     private val speech by lazy { SpeechModelController.get(this) }
 

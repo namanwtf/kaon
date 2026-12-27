@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">자판 편집기, 자판 편집, 사용자 지정 자판, 내 자판, 키 변경, 키 바꾸기, 키 매핑, 길게 누르기 문자, 악센트, 숫자 줄, 키보드 자판, 자판 만들기, 자판 복사, 자판 가져오기, 자판 파일, 공유된 자판, 자판 내보내기, 자판 공유, layout</string>
+</resources>

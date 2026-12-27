@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">prudente, correzione automatica, autocorrezione, correzione, correzione sbagliata, parole brevi, nomi, lingue, lingue miste, annulla, autocorrect</string>
+    <string name="ui_kw_fix_apostrophes">apostrofo, apostrofi, contrazione, contrazioni, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, correzione automatica, autocorrect, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">scorrimento, scorsa, scrittura a scorrimento, parole scorse, scivolare, scrittura gestuale, apostrofo</string>
+    <string name="ui_kw_pairs_word_after">parola successiva, parola che segue, correggi la parola prima, parola prima corretta, coppia scorsa, rimetti la parola scorsa</string>
+    <string name="ui_kw_pairs_by_sentence">were o we\'re, well o we\'ll, ill o i\'ll, hell o he\'ll, shell o she\'ll, id o i\'d, lose o loose, then o than, affect o effect, your o you\'re, their o there, coppie, parole confuse, parola prima, contesto della frase, in base alla frase, apostrofo</string>
+    <string name="ui_kw_pairs_de_fr">tedesco, francese, deutsch, français, a o à, son o sont, on o ont, et o est, ce o se, la o là, quelle o qu\'elle, peu o peut, ma o m\'a, das o dass, den o denn, wen o wenn, seid o seit, wieder o wider, coppie tedesche, coppie francesi, in base alla frase</string>
+    <string name="ui_kw_light_grammar">grammatica, controllo grammaticale, a o an, an apple, articolo, parola doppia, parola ripetuta, the the, should of, could of, would of, should have, alot, a lot, i maiuscola, i minuscola, correzioni grammaticali</string>
+    <string name="ui_kw_its_by_sentence">its o it\'s, its vs it\'s, possessivo, its possessivo, it is, grammatica, in base alla frase, parola prima, contesto della frase, its sbagliato, apostrofo</string>
+    <string name="ui_kw_page_learned">dizionario, le mie parole, rimuovi parola, dimentica parola, elimina parola, apprese, vocabolario, errore di battitura, parola sbagliata, cosa sa kaon, nomi, luoghi, indirizzi email, numeri di telefono, indirizzi, dati personali, cifrato, privacy</string>
+</resources>

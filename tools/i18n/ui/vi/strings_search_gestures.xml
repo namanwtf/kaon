@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">từ trên ngón tay, từ nổi, từ trực tiếp, xem trước khi vuốt, thấy từ khi vuốt, word above finger, swipe preview, glide preview</string>
+    <string name="ui_kw_swipe_context">ngữ cảnh vuốt, câu, từ trước, cặp từ, dấu nháy, độ chính xác khi vuốt, vuốt thông minh, swipe context, sentence, previous word, swipe accuracy</string>
+    <string name="ui_kw_swipe_model_context">ngữ cảnh vuốt, hai từ trước, các từ trước, mô hình từ tiếp theo, gợi ý tốt hơn, tải xuống, độ chính xác khi vuốt, vuốt thông minh, từ vuốt sai, swipe context, next-word model, better suggestions, swipe accuracy</string>
+    <string name="ui_kw_swipe_sharper">độ chính xác khi vuốt, vuốt chính xác hơn, vuốt tốt hơn, chữ đôi, chữ lặp, khớp vuốt, từ vuốt sai, swipe accuracy, sharper swipe, double letters</string>
+    <string name="ui_kw_swipe_long_words">từ dài, vuốt dài, từ dài hơn, độ chính xác khi vuốt, khớp vuốt, từ dài sai, long words, long swipe, swipe accuracy</string>
+    <string name="ui_kw_swipe_record">ghi lượt vuốt, ghi lại vuốt, dữ liệu vuốt, xuất lượt vuốt, chia sẻ lượt vuốt, xoá lượt vuốt, cải thiện vuốt để gõ, vết vuốt, nhật ký vuốt, record swipes, export swipes, share swipes, swipe log</string>
+    <string name="ui_kw_swipe_short_words">từ ngắn, vuốt ngắn, từ hai chữ, từ ba chữ, độ chính xác khi vuốt, khớp vuốt, short words, short swipe, small words, swipe accuracy</string>
+    <string name="ui_kw_swipe_typing">vuốt, vuốt để gõ, lướt, gõ bằng cử chỉ, trượt, vẽ từ, glide, gesture typing, slide, swipe, trace, shape writing</string>
+    <string name="ui_kw_flick">búng, từ nhanh, từ dự đoán, vuốt lên, chèn từ, lối tắt, lên, flick, quick word, predicted word, swipe up</string>
+    <string name="ui_kw_flick_hints">gợi ý nhỏ, nhãn, từ nhỏ, từ trên phím, từ dự đoán, hint, hints, labels, words on keys</string>
+    <string name="ui_kw_flick_fill">lấp phím, mọi phím, tất cả phím, nhiều từ hơn, ít từ hơn, từ ngẫu nhiên, từ trên phím, câu, từ tiếp theo, fill keys, every key, words on keys, next word</string>
+    <string name="ui_kw_symbols">số, chữ số, ký tự đặc biệt, dấu câu, vuốt xuống, ký hiệu, xuống, numbers, digits, special characters, punctuation, swipe down, symbol</string>
+    <string name="ui_kw_trackpad">con trỏ, di chuyển con trỏ, phím cách, trượt, bàn di chuột, trackpad, sửa văn bản, cursor, caret, move cursor, space bar, spacebar, touchpad</string>
+    <string name="ui_kw_delete">xoá từ, backspace, xoá, bỏ từ, vuốt sang trái, lỡ tay, delete word, erase, remove word, swipe left</string>
+    <string name="ui_kw_undo">khôi phục, đưa lại, đặt lại, bỏ xoá, vuốt sang phải, làm lại, restore, bring back, undelete, swipe right, redo</string>
+    <string name="ui_kw_trackpad_hold">con trỏ, di chuyển con trỏ, giữ, nhấn giữ, kéo, trackpad, cursor, move cursor, hold, long press, drag</string>
+    <string name="ui_kw_sensitivity">độ nhạy, nhẹ, chắc, bình thường, cử chỉ, búng, vuốt, bao xa, lỡ tay, quá dễ, quá khó, sensitivity, light, firm, normal, gestures</string>
+    <string name="ui_kw_backspace_slide">trượt backspace, trượt phím xoá, chọn từ, xoá từ, trượt sang trái, xoá, bỏ từ, backspace slide, select words, delete words, slide left</string>
+    <string name="ui_kw_delete_run">xoá từ, vuốt lặp lại, vuốt để xoá, nhanh hơn, nhiều từ, delete words, repeated swipes, swipe delete, faster</string>
+    <string name="ui_kw_trackpad_select">chọn, vùng chọn, tô sáng, ngón thứ hai, hai ngón, shift, trackpad, con trỏ, sao chép, select, selection, highlight, two fingers, copy</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">सीखना</string>
+    <string name="ui_learn_touch">आप कैसे टाइप करते हैं, यह सीखें</string>
+    <string name="ui_learn_touch_summary">सीखता है कि हर अक्षर कुंजी पर आपकी उँगलियाँ कहाँ पड़ती हैं और उसके हिसाब से अक्षरों के बीच की सीमाएँ थोड़ी खिसकाता है, हर स्क्रीन साइज़ के लिए अलग। सिर्फ़ आपके टाइप करके रखे शब्दों से, पासवर्ड या गुप्त फ़ील्ड में कभी नहीं, और सिर्फ़ इसी फ़ोन पर। बंद पर, कुंजियाँ पहले जैसी रहती हैं।</string>
+    <string name="ui_learn_names">नाम और जगहें सीखें</string>
+    <string name="ui_learn_names_summary">hi और with जैसे शब्दों के बाद आपके टाइप किए नाम सुझाता है, Kaon के सीखे शब्द स्वाइप करने देता है, और किसी शब्द को छोटे अक्षरों में रखता है जब उसे बड़ा अक्षर सिर्फ़ वाक्य की शुरुआत की वजह से मिला हो। बंद पर, पहले जैसा।</string>
+    <string name="ui_learn_corrections">आपके सुधारों से सीखें</string>
+    <string name="ui_learn_corrections_summary">जब आप एक ही टाइपो को हाथ से दो बार ठीक करते हैं, तो उसके बाद Kaon उसे आपके लिए ठीक करता है, और जो सुधार आप दो बार पहले जैसा करते हैं वह भुला दिया जाता है। नाम, ईमेल पते, फ़ोन नंबर या पते कभी नहीं, पासवर्ड या गुप्त फ़ील्ड में कभी नहीं, और सिर्फ़ इसी फ़ोन पर। बंद पर, पहले जैसा।</string>
+    <string name="ui_chat_shorthand">चैट के छोटे रूप जैसे टाइप करें वैसे रहने दें</string>
+    <string name="ui_chat_shorthand_summary">gng, rn और idk जैसे शब्द वैसे ही रहते हैं जैसे आप टाइप करते हैं, और पूरा रूप बार पर सुझाया जाता है। बंद पर, पहले जैसा।</string>
+    <string name="ui_learn_touch_reset">आप कैसे टाइप करते हैं, इसे रीसेट करें</string>
+    <string name="ui_learn_touch_reset_hint">हर स्क्रीन साइज़ के लिए भूल जाता है कि आपके टैप कुंजियों पर कहाँ पड़ते हैं। सिर्फ़ टैप की जगह रखी जाती है, आप क्या टाइप करते हैं वह कभी नहीं।</string>
+    <string name="ui_learn_touch_reset_empty">अभी कुछ नहीं सीखा। सिर्फ़ टैप की जगह रखी जाती है, आप क्या टाइप करते हैं वह कभी नहीं।</string>
+    <string name="ui_learn_touch_reset_summary">सीखे गए टैप: %1$d, स्क्रीन साइज़: %2$d। सिर्फ़ टैप की जगह रखी जाती है, आप क्या टाइप करते हैं वह कभी नहीं।</string>
+    <string name="ui_learn_touch_reset_confirm_title">आप कैसे टाइप करते हैं, इसे रीसेट करें?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon हर स्क्रीन साइज़ के लिए भूल जाता है कि आपकी उँगलियाँ कुंजियों पर कहाँ पड़ती हैं, और कुंजियों की सामान्य सीमाओं पर लौट आता है। इसे पहले जैसा नहीं किया जा सकता।</string>
+    <string name="ui_learn_touch_reset_confirm_yes">रीसेट करें</string>
+    <string name="ui_learn_touch_reset_done">हो गया। कुंजियों की सीमाएँ फिर से सामान्य हैं।</string>
+</resources>

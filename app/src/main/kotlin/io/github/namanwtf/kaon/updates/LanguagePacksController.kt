@@ -15,6 +15,7 @@ import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.langpacks.PackFile
 import io.github.namanwtf.kaon.langpacks.EmojiPacks
 import io.github.namanwtf.kaon.langpacks.PredictionPacks
+import io.github.namanwtf.kaon.langpacks.UiPacks
 import io.github.namanwtf.kaon.langpacks.PackFileKind
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.LanguagePacksHost
@@ -29,6 +30,7 @@ import io.github.namanwtf.kaon.updater.ModelDownloader
 import io.github.namanwtf.kaon.updater.ModelFile
 import io.github.namanwtf.kaon.updater.EmojiPackSource
 import io.github.namanwtf.kaon.updater.PredictionPackSource
+import io.github.namanwtf.kaon.updater.UiPackSource
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
 import java.io.File
@@ -337,6 +339,31 @@ class LanguagePacksController(
          */
         fun predictions(context: Context): LanguagePacksController = predictions ?: synchronized(this) {
             predictions ?: createPredictions(context.applicationContext).also { predictions = it }
+        }
+
+        @Volatile
+        private var translations: LanguagePacksController? = null
+
+        /**
+         * The downloads of "Kaon in <language>" (docs/TRANSLATIONS.md): the same machinery with their own catalog, folder and
+         * releases ([UiPackSource]). A translation adds no layout; one that arrives or goes changes Kaon's texts
+         * ([UiPacks.changed]: the settings and the keyboard show it at once).
+         */
+        fun ui(context: Context): LanguagePacksController = translations ?: synchronized(this) {
+            translations ?: run {
+                val app = context.applicationContext
+                val main = Handler(Looper.getMainLooper())
+                val store = UiPacks.store(app)
+                val release = store.catalog.release
+                LanguagePacksController(
+                    store = store,
+                    downloader = { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files, { UiPackSource.url(release, it) }) },
+                    background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-ui-packs").apply { isDaemon = true } },
+                    onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
+                    addLayout = {},
+                    onChanged = UiPacks::changed,
+                )
+            }.also { translations = it }
         }
 
         private fun createPredictions(app: Context): LanguagePacksController =

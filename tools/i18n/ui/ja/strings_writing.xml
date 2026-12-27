@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">文章ヘルプ</string>
+    <string name="writing_style_proofread">校正</string>
+    <string name="writing_style_clearer">わかりやすく</string>
+    <string name="writing_style_friendlier">親しみやすく</string>
+    <string name="writing_style_formal">丁寧に</string>
+    <string name="writing_style_shorter">短く</string>
+    <string name="writing_panel_replace">置き換え</string>
+    <string name="writing_panel_cancel">キャンセル</string>
+    <string name="writing_panel_close">文章ヘルプを閉じる</string>
+    <string name="writing_panel_hint">この欄のテキスト、または選択した部分に使うものを選んでください。先に提案が表示され、[置き換え] をタップするまで何も変わりません。</string>
+    <string name="writing_panel_working">この端末上で提案を書いています…</string>
+    <string name="writing_panel_empty">この欄にはまだ対象になるものがありません。</string>
+    <string name="writing_panel_too_long">文章ヘルプには長すぎます: 最大 %1$d 文字です。一部を選択してください。</string>
+    <string name="writing_panel_too_long_selection">選択が長すぎます: 最大 %1$d 文字です。</string>
+    <string name="writing_panel_no_change">問題なさそうです: 変更はありません。</string>
+    <string name="writing_panel_nothing">今回は提案がありません。別のものをお試しください。</string>
+    <string name="writing_panel_missing">文章ヘルプは端末からなくなっています。[設定] > [文章ヘルプ] でもう一度ダウンロードしてください。</string>
+    <string name="writing_panel_unsupported">この端末では文章ヘルプを使えません。</string>
+    <string name="writing_panel_failed">文章ヘルプが止まりました。もう一度お試しください。</string>
+    <string name="writing_panel_changed">テキストが変わりました。もう一度選んでください。</string>
+    <string name="writing_panel_replaced">置き換えました。元に戻すで戻せます。</string>
+    <string name="ui_nav_writing">文章ヘルプ</string>
+    <string name="ui_nav_writing_summary">ダウンロードするまでオフ</string>
+    <string name="ui_nav_writing_ready">この端末にあります</string>
+    <string name="ui_writing_title">文章ヘルプ</string>
+    <string name="ui_writing_intro">書いた内容を校正したり、よりわかりやすく、親しみやすく、丁寧に、短く書き直したりします。この端末上で動作します。下でダウンロードすると、ツールバーに [文章ヘルプ] ボタンが加わります。何かが変わる前に必ず提案が表示されます。テキストがどこかに送信、保存、学習されることはありません。</string>
+    <string name="ui_writing_unsupported">文章ヘルプには、Android 9 以降の 64 ビットの端末 (x86-64、または ARMv8.2 のドット積命令を持つ 2018 年頃以降の ARM) が必要です。この端末では何も変わりません。</string>
+    <string name="ui_writing_section_keyboard">キーボード</string>
+    <string name="ui_writing_button">文章ヘルプのボタン</string>
+    <string name="ui_writing_button_summary">ダウンロードすると、テキスト欄でツールバー ([入力] > [ツールバーボタンを表示]) に [文章ヘルプ] を表示します。パスワード、メール、ウェブアドレス、シークレットの欄や、候補なしを求める欄では表示しません。オフにすると 以前のツールバーです。</string>
+    <string name="ui_writing_section_download">モデル</string>
+    <string name="ui_writing_download_summary">文章ヘルプのモデルとエンジンをダウンロードまたは削除します。ダウンロードはタップしたときだけで、各ファイルはアプリ内の SHA-256 で確認されます。</string>
+    <string name="ui_writing_missing">文章ヘルプ: ダウンロード %1$s、端末で %2$s</string>
+    <string name="ui_writing_download">ダウンロード</string>
+    <string name="ui_writing_cancel">キャンセル</string>
+    <string name="ui_writing_delete">削除</string>
+    <string name="ui_writing_stored">文章ヘルプ: この端末にあり、%1$s</string>
+    <string name="ui_writing_not_published">文章ヘルプはまだ公開されていません。何もダウンロードされておらず、Kaon が自動で再試行することはありません。</string>
+    <string name="ui_writing_check_again">もう一度確認</string>
+    <string name="ui_writing_failed">文章ヘルプ: ダウンロードが止まりました。%1$s</string>
+    <string name="ui_writing_confirm_title">文章ヘルプをダウンロードしますか？</string>
+    <string name="ui_writing_part_model">モデル: IBM Granite 4.0 350M (Apache-2.0)、%1$s、github.com/namanwtf/kaon から</string>
+    <string name="ui_writing_part_engine">エンジン (%1$s): llama.cpp (MIT)、Kaon がビルド、%2$s、github.com/namanwtf/kaon から</string>
+    <string name="ui_writing_confirm_total">合計でダウンロード %1$s、この端末で %2$s、Kaon の非公開ストレージに保存。各ファイルはアプリ内の SHA-256 で確認されます。Wi-Fi をおすすめします。送信されるのはファイルのリクエストだけです。</string>
+    <string name="ui_writing_confirm_yes">ダウンロード</string>
+    <string name="ui_writing_delete_title">文章ヘルプを削除しますか？</string>
+    <string name="ui_writing_delete_body">%1$s を解放します。もう一度ダウンロードするまで [文章ヘルプ] ボタンはなくなります。</string>
+    <string name="ui_writing_delete_yes">削除</string>
+    <string name="ui_writing_notice_title">文章ヘルプのエンジンのライセンス</string>
+    <string name="ui_writing_note">モデルが動くのはパネルを使っている間だけです: ボタンのどれかをタップすると読み込まれ、最後の提案から 1 分後か、キーボードが閉じると解放されます。英語で最もよく動作し、ドイツ語、スペイン語、フランス語、日本語、ポルトガル語、アラビア語、チェコ語、イタリア語、韓国語、オランダ語、中国語も扱えます。提案が間違っていることもあるので、置き換える前に読んでください。</string>
+</resources>

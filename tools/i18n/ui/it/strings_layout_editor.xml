@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">I tuoi layout</string>
+    <string name="ui_cl_intro">Copia un layout qualsiasi per cambiarne i tasti, i caratteri della pressione prolungata e le file. Scrive nella lingua del layout da cui l\'hai copiato. Attiva un layout salvato in Lingue. I layout inclusi in Kaon non cambiano mai.</string>
+    <string name="ui_cl_new">Nuovo layout</string>
+    <string name="ui_cl_import">Importa un file di layout</string>
+    <string name="ui_cl_share">Condividi</string>
+    <string name="ui_cl_save_file">Salva in un file</string>
+    <string name="ui_cl_default_name">%1$s (personalizzato)</string>
+    <string name="ui_cl_too_many">Hai %1$d layout, il massimo che Kaon conserva.</string>
+    <string name="ui_cl_import_failed">Questo file non è un layout di Kaon, oppure è troppo grande.</string>
+    <string name="ui_cl_import_newer">Questo layout richiede una versione più recente di Kaon.</string>
+    <string name="ui_cl_import_line">La riga %1$d di questo file di layout non si può leggere.</string>
+    <string name="ui_cl_tap_hint">Tocca un tasto sulla tastiera o qui sotto per cambiarlo.</string>
+    <string name="ui_cl_name">Nome</string>
+    <string name="ui_cl_row">Fila %1$d</string>
+    <string name="ui_cl_add_row">Aggiungi una fila</string>
+    <string name="ui_cl_key_title">Tasto %1$d della fila %2$d</string>
+    <string name="ui_cl_character">Carattere</string>
+    <string name="ui_cl_shifted">Con Maiusc (vuoto per la maiuscola)</string>
+    <string name="ui_cl_popups">Pressione prolungata (separati da spazi)</string>
+    <string name="ui_cl_width">Larghezza %1$s</string>
+    <string name="ui_cl_narrower">Più stretto</string>
+    <string name="ui_cl_wider">Più largo</string>
+    <string name="ui_cl_move_left">Sposta a sinistra</string>
+    <string name="ui_cl_move_right">Sposta a destra</string>
+    <string name="ui_cl_add_key">Aggiungi un tasto</string>
+    <string name="ui_cl_add_gap">Aggiungi uno spazio</string>
+    <string name="ui_cl_key_gap">Spazio</string>
+    <string name="ui_cl_discard">Uscire senza salvare?</string>
+    <string name="ui_cl_leave">Esci</string>
+    <string name="ui_cl_p_name">Dagli un nome di al massimo %1$d caratteri visibili.</string>
+    <string name="ui_cl_p_layout">Un layout ha da 1 a %1$d file, al massimo %2$d tasti e almeno una lettera.</string>
+    <string name="ui_cl_p_row">Fila %1$d: da 1 a %2$d tasti, larghezza al massimo %3$d (almeno 2 per la fila della barra spaziatrice).</string>
+    <string name="ui_cl_p_key">%1$s: il carattere, il carattere con Maiusc, un carattere della pressione prolungata o la larghezza non si possono usare, oppure un altro tasto scrive la stessa lettera.</string>
+    <string name="ui_cl_p_special">Deve esserci esattamente un tasto %1$s.</string>
+</resources>

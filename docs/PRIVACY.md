@@ -212,6 +212,7 @@ headers (`User-Agent: Kaon-Updater`, no identifier):
 | Settings, Translation, *Download* | a language's model files (6, or 7 or 8 for Japanese, Korean and Chinese) | `translate-models-2` (the 22 models of 0.1.31 also `translate-models-1`) | `models.tsv` in the app |
 | the same tap, when the engine is not on the phone (the first language; again after a delete), or a language new in `translate-models-2` with the engine of 0.1.37; Settings, Translation, *Update* (that engine kept) | the translation engine (1 file, for the ABI Kaon's own code was installed for) | `translate-engine-2` (`translate-engine-1` for the 11 first languages while it is not published) | `engine.tsv` in the app, and again in full before loading |
 | Settings, Writing help, *Download* | the writing help engine (1 file, for the ABI Kaon's own code was installed for) and its model (1 file: the small one, or the larger one) | `writing-help-2` | `writing.tsv` in the app, and the engine again in full before loading |
+| Settings, Languages, *App language*, or Home's offer of the phone's language | "Kaon in <language>": the table of Kaon's own texts (1 file) | `ui-translations-1` | `uipacks.tsv` in the app |
 | Settings, Languages, adding a language of after 0.1.30 (or the keyboard's *Download* notice, which opens that confirmation) | its language pack (2 to 4 files) | `language-packs-1` | `langpacks.tsv` in the app |
 | Settings, Stickers, *Download* | the sticker pack (1 file) | `stickers-1` | `stickers.tsv` in the app |
 

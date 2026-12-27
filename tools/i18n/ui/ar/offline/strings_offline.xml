@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">استيراد الملفات</string>
+    <string name="ui_offline_version">%1$s، الإصدار غير المتصل</string>
+    <string name="ui_offline_where">ليس لهذا الإصدار من Kaon أي وصول إلى الإنترنت، لذا لا ينزّل أي شيء أبدًا. احصل على هذه الملفات من أي جهاز (حاسوب، أو متصفح على هذا الهاتف) من github.com/namanwtf/kaon/releases:</string>
+    <string name="ui_offline_from_release">الإصدار %1$s:</string>
+    <string name="ui_offline_also_in">(أو الملفات نفسها من %1$s)</string>
+    <string name="ui_offline_how">ضعها على هذا الهاتف، وانقر على «استيراد الملفات» واخترها، كلها دفعة واحدة أو بعضها في كل مرة. لا يقرأ Kaon إلا الملفات التي تختارها، ولا يستخدم ملفًا إلا إذا كان SHA-256 الخاص به هو المدمج في التطبيق، ويحتفظ بنسخته الخاصة في مساحة التخزين الخاصة، فيمكنك حذف ما اخترته بعد ذلك.</string>
+    <string name="ui_offline_err_not_imported">لا يزال ناقصًا: %1$s. انقر على «استيراد الملفات» واختره؛ وإذا كنت قد اخترته بالفعل، فربما نُقل أو أنه من إصدار آخر من Kaon.</string>
+    <string name="ui_offline_updates">Kaon %1$s. ليس لهذا الإصدار إذن الإنترنت: لا يتحقق من التحديثات ولا ينزّل أي شيء أبدًا. الإصدارات الجديدة على github.com/namanwtf/kaon/releases باسم kaon-offline-(الإصدار)-(نوع الهاتف).apk؛ وتثبيت أحدها فوق هذا التطبيق يحتفظ بكل ما ضبطته وتعلّمته. ويُثبَّت الإصدار القياسي (kaon-(الإصدار)-(نوع الهاتف).apk، من الصفحة نفسها) فوقه بالطريقة نفسها، والعكس صحيح.</string>
+    <string name="ui_offline_sent_body">لا شيء. بدون إذن الإنترنت، يرفض Android أي اتصال قد يحاوله Kaon: لا يغادر الهاتف أبدًا أي شيء تكتبه أو تقوله أو تستورده أو تضبطه، ولا يعلم أحد أنك تستخدم Kaon.</string>
+    <string name="ui_offline_addon">إضافة Kaon Voice غير مثبّتة، ولا تحتاجها: الكتابة بالصوت مدمجة. لا ينزّل هذا الإصدار التطبيقات؛ والإضافة، إن أردتها، هي kaon-voice-(الإصدار)-(نوع الهاتف).apk في صفحة الإصدارات.</string>
+    <string name="ui_offline_bg_net">لا شيء. هذا هو الإصدار غير المتصل: ليس لديه إذن الإنترنت، لذا يرفض Android نفسه أي اتصال. نموذج الكلام والصوت الأدق والترجمة ومساعدة الكتابة وحزم اللغات والتنبؤ تُستورد من ملفات تختارها، وهذا لا يحتاج إلى أي إذن، ويُتحقَّق من كل منها مقابل SHA-256 المدمج في التطبيق.</string>
+</resources>

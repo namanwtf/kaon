@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">टाइपिंग के आँकड़े</string>
+    <string name="ui_nav_stats_summary">शब्द, स्वाइप और बचे टैप, सिर्फ़ इसी फ़ोन पर</string>
+    <string name="ui_stats_title">टाइपिंग के आँकड़े</string>
+    <string name="ui_stats_empty">टाइप करने के साथ नंबर बढ़ते हैं।</string>
+    <string name="ui_stats_off">गिनती बंद है। जब तक आप इसे फिर से चालू नहीं करते, कुछ नहीं गिना जाता। नीचे के नंबर पहले के हैं।</string>
+    <string name="ui_stats_off_empty">गिनती बंद है। कुछ नहीं गिना जाता।</string>
+    <string name="ui_stats_learned">सीखे गए शब्द</string>
+    <string name="ui_stats_learned_note">टाइप करने के साथ बढ़ता है। इसी फ़ोन पर रहता है।</string>
+    <string name="ui_stats_words">टाइप किए शब्द</string>
+    <string name="ui_stats_share">स्वाइप से शब्दों का हिस्सा</string>
+    <string name="ui_stats_swiped">स्वाइप किए शब्द</string>
+    <string name="ui_stats_picked">सुझावों से</string>
+    <string name="ui_stats_flicked">ऊपर फ़्लिक किए</string>
+    <string name="ui_stats_saved">बचे टैप (अनुमान)</string>
+    <string name="ui_stats_corrected">ऑटो-करेक्शन</string>
+    <string name="ui_stats_undone">पहले जैसे किए सुधार</string>
+    <string name="ui_stats_emoji">चुने गए इमोजी</string>
+    <string name="ui_stats_unknown">उपलब्ध नहीं</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">बचे टैप एक अनुमान है। स्वाइप किए, सुझाए या फ़्लिक किए शब्द के लिए यह उन अक्षरों को गिनता है जिन्हें आपने टैप नहीं किया, उसकी जगह किए एक टच को घटाकर।</string>
+    <string name="ui_stats_section_counting">गिनती</string>
+    <string name="ui_stats_switch">मेरी टाइपिंग गिनें</string>
+    <string name="ui_stats_switch_summary">आप कैसे टाइप करते हैं, इसके कुछ कुल नंबर रखें। पासवर्ड फ़ील्ड या निजी टाइपिंग में कुछ नहीं गिना जाता।</string>
+    <string name="ui_stats_reset">आँकड़े रीसेट करें</string>
+    <string name="ui_stats_reset_summary">ऊपर की गिनती को फिर से शून्य करें। सीखे गए शब्द बने रहते हैं।</string>
+    <string name="ui_stats_reset_confirm_title">टाइपिंग के आँकड़े रीसेट करें?</string>
+    <string name="ui_stats_reset_confirm_body">इस पेज की गिनती शून्य पर लौट जाती है। आपके सीखे गए शब्द और सेटिंग्स छुए नहीं जाते।</string>
+    <string name="ui_stats_reset_confirm_yes">रीसेट करें</string>
+    <string name="ui_stats_kept_title">क्या रखा जाता है</string>
+    <string name="ui_stats_kept_body">सिर्फ़ यहाँ दिखाए कुल नंबर, सादे नंबरों के रूप में, इस फ़ोन पर Kaon के निजी स्टोरेज में। Kaon कभी शब्द, ऐप, फ़ील्ड का प्रकार, या आपने कब टाइप किया इसका लॉग नहीं रखता। पासवर्ड फ़ील्ड में, ईमेल और वेब पते के फ़ील्ड में, सुझाव न चाहने वाले फ़ील्ड में, या निजी टाइपिंग चालू होने पर कुछ नहीं गिना जाता। कुछ भी शेयर नहीं होता, और इन नंबरों को भेजने या एक्सपोर्ट करने का कोई तरीका नहीं है।</string>
+    <string name="ui_priv_point_stats">टाइपिंग के आँकड़े इस फ़ोन पर कुछ कुल नंबर हैं, आपके शब्द कभी नहीं। आप इन्हें टाइपिंग के आँकड़े में बंद या रीसेट कर सकते हैं।</string>
+</resources>

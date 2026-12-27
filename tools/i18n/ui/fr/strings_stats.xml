@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Statistiques de saisie</string>
+    <string name="ui_nav_stats_summary">Mots, gestes et appuis économisés, sur ce téléphone seulement</string>
+    <string name="ui_stats_title">Statistiques de saisie</string>
+    <string name="ui_stats_empty">Les chiffres augmentent au fil de votre saisie.</string>
+    <string name="ui_stats_off">Le comptage est désactivé. Rien n\'est compté jusqu\'à ce que vous le réactiviez. Les chiffres ci-dessous datent d\'avant.</string>
+    <string name="ui_stats_off_empty">Le comptage est désactivé. Rien n\'est compté.</string>
+    <string name="ui_stats_learned">Mots appris</string>
+    <string name="ui_stats_learned_note">Augmente au fil de votre saisie. Reste sur ce téléphone.</string>
+    <string name="ui_stats_words">Mots tapés</string>
+    <string name="ui_stats_share">Part des mots par geste</string>
+    <string name="ui_stats_swiped">Mots glissés</string>
+    <string name="ui_stats_picked">Depuis les suggestions</string>
+    <string name="ui_stats_flicked">Par flick vers le haut</string>
+    <string name="ui_stats_saved">Appuis économisés (estimation)</string>
+    <string name="ui_stats_corrected">Corrections automatiques</string>
+    <string name="ui_stats_undone">Corrections annulées</string>
+    <string name="ui_stats_emoji">Emoji choisis</string>
+    <string name="ui_stats_unknown">Non disponible</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Les appuis économisés sont une estimation. Pour un mot glissé, suggéré ou obtenu par flick, on compte les lettres que vous n\'avez pas touchées, moins une pour le geste fait à la place.</string>
+    <string name="ui_stats_section_counting">Comptage</string>
+    <string name="ui_stats_switch">Compter ma saisie</string>
+    <string name="ui_stats_switch_summary">Garde quelques totaux sur votre façon de taper. Rien n\'est compté dans les champs de mot de passe ni pendant la saisie privée.</string>
+    <string name="ui_stats_reset">Réinitialiser les statistiques</string>
+    <string name="ui_stats_reset_summary">Remet à zéro les compteurs ci-dessus. Les mots appris restent.</string>
+    <string name="ui_stats_reset_confirm_title">Réinitialiser les statistiques de saisie ?</string>
+    <string name="ui_stats_reset_confirm_body">Les compteurs de cette page reviennent à zéro. Vos mots appris et vos paramètres ne sont pas touchés.</string>
+    <string name="ui_stats_reset_confirm_yes">Réinitialiser</string>
+    <string name="ui_stats_kept_title">Ce qui est gardé</string>
+    <string name="ui_stats_kept_body">Seulement les totaux affichés ici, sous forme de simples chiffres, dans le stockage privé de Kaon sur ce téléphone. Kaon ne garde jamais les mots, les applis, le type de champ ni un journal de vos moments de saisie. Rien n\'est compté dans les champs de mot de passe, les champs d\'e-mail et d\'adresse web, les champs qui ne veulent pas de suggestions ni pendant la saisie privée. Rien n\'est partagé, et il n\'y a aucun moyen d\'envoyer ou d\'exporter ces chiffres.</string>
+    <string name="ui_priv_point_stats">Les statistiques de saisie sont quelques totaux sur ce téléphone, jamais vos mots. Vous pouvez les désactiver ou les réinitialiser dans Statistiques de saisie.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">dịch, bản dịch, trình dịch, dịch ngoại tuyến, ngôn ngữ khác, ngoại ngữ, tiếng việt sang tiếng anh, tiếng anh sang tiếng việt, translate, translation, translator, offline translation, other language, foreign language, hindi to english, english to hindi, hinglish</string>
+    <string name="ui_kw_translate_button">nút dịch, thanh công cụ, phím dịch, thanh dịch, hiện dịch, ẩn dịch, translate button, toolbar, translate key, translation bar</string>
+    <string name="ui_kw_translate_languages">tải ngôn ngữ, gói ngôn ngữ, mô hình dịch, xoá ngôn ngữ, bộ nhớ, megabyte, ngoại tuyến, mô hình, download language, language pack, translation model, delete language, storage, megabytes, offline, models</string>
+</resources>

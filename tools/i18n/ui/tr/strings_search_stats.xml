@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">istatistikler, sayılar, sayaçlar, yazılan kelimeler, kaydırma, kazanılan dokunuşlar, öğrenilen kelimeler, otomatik düzeltme, yazma</string>
+    <string name="ui_kw_stats_count">say, sayma, izle, izleme, istatistikler, gizlilik, kapat, saymayı durdur</string>
+    <string name="ui_kw_stats_reset">temizle, sıfır, sil, baştan başla, istatistikler, sayılar</string>
+</resources>

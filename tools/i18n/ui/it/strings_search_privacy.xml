@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">privato, non imparare mai, apprendimento, cronologia, memoria, smetti di imparare, ricordare, dimenticare, privacy, incognito</string>
+    <string name="ui_kw_clear">elimina, dimentica, cancella, parole apprese, dizionario personale, rimuovi parole, azzera, privacy, dati</string>
+    <string name="ui_kw_export">backup, trasferire, passare a un altro telefono, salva parole, file, parole apprese, privacy, dati</string>
+    <string name="ui_kw_import">ripristina, trasferire, passare a questo telefono, carica parole, file, parole apprese, dati</string>
+    <string name="ui_kw_clipboard_suggest">appunti, testo copiato, incolla, copia, copiato di recente, elemento</string>
+    <string name="ui_kw_clipboard_history">cronologia degli appunti, gestore degli appunti, appunti, cronologia delle copie, elementi copiati, cronologia di incolla, fissa, elementi fissati, elementi salvati, copie recenti</string>
+    <string name="ui_kw_clipboard_history_keep">cronologia degli appunti, scadenza, scade, dimentica gli elementi, per quanto tempo, conserva gli elementi, elimina dopo, minuti, ora, giorno</string>
+    <string name="ui_kw_before_unlock">schermata di blocco, bloccato, riavvio, riavviare, dopo il riavvio, prima dello sblocco, primo sblocco, direct boot, pin, password, schermata di sblocco, avvio, cifrato, archiviazione protetta del dispositivo</string>
+    <string name="ui_kw_spell_accept_learned">controllo ortografico, ortografia, correttore, sottolineatura rossa, sottolineatura, errore di battitura, dizionario, parole apprese, le mie parole, parole proprie, dizionario personale, accetta, altre app</string>
+    <string name="ui_kw_learn_personal">email, e-mail, indirizzo email, telefono, numero di telefono, cellulare, indirizzo, indirizzo postale, indirizzo di casa, dati personali, recapiti, compilazione automatica, compilare, ricorda la mia email</string>
+    <string name="ui_kw_personal_delete">elimina email, elimina numero di telefono, elimina indirizzo, dimentica email, dimentica indirizzo, rimuovi dati personali, cancella, azzera</string>
+</resources>

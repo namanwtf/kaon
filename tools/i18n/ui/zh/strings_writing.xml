@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">写作助手</string>
+    <string name="writing_style_proofread">校对</string>
+    <string name="writing_style_clearer">更清楚</string>
+    <string name="writing_style_friendlier">更友好</string>
+    <string name="writing_style_formal">正式</string>
+    <string name="writing_style_shorter">更简短</string>
+    <string name="writing_panel_replace">替换</string>
+    <string name="writing_panel_cancel">取消</string>
+    <string name="writing_panel_close">关闭写作助手</string>
+    <string name="writing_panel_hint">为此输入框中的文字或选中的内容选择一项。您会先看到建议；在您点按“替换”之前不会有任何更改。</string>
+    <string name="writing_panel_working">正在此手机上撰写建议…</string>
+    <string name="writing_panel_empty">此输入框中还没有可处理的内容。</string>
+    <string name="writing_panel_too_long">对写作助手来说太长：最多 %1$d 个字符。请选择其中一部分。</string>
+    <string name="writing_panel_too_long_selection">选中的内容太长：最多 %1$d 个字符。</string>
+    <string name="writing_panel_no_change">看起来没问题：无需更改。</string>
+    <string name="writing_panel_nothing">这次没有建议。换一项试试。</string>
+    <string name="writing_panel_missing">写作助手已不在手机上。请在“设置 &gt; 写作助手”中重新下载。</string>
+    <string name="writing_panel_unsupported">写作助手在此手机上不可用。</string>
+    <string name="writing_panel_failed">写作助手已停止。请重试。</string>
+    <string name="writing_panel_changed">文字已更改。请重新选择。</string>
+    <string name="writing_panel_replaced">已替换。撤销即可恢复。</string>
+    <string name="ui_nav_writing">写作助手</string>
+    <string name="ui_nav_writing_summary">下载之前保持关闭</string>
+    <string name="ui_nav_writing_ready">已在此手机上</string>
+    <string name="ui_writing_title">写作助手</string>
+    <string name="ui_writing_intro">在此手机上校对您写的内容，或把它改写得更清楚、更友好、更正式或更简短。在下方下载后，工具栏会加入“写作助手”按钮。任何更改发生之前您都会先看到建议。您的文字从不发送到任何地方，不会被保存，也不会被学习。</string>
+    <string name="ui_writing_unsupported">写作助手需要 64 位手机（x86-64，或支持 ARMv8.2 点积指令的 ARM，大约 2018 年以后）上的 Android 9 或更高版本。此手机上不会有任何变化。</string>
+    <string name="ui_writing_section_keyboard">在键盘上</string>
+    <string name="ui_writing_button">写作助手按钮</string>
+    <string name="ui_writing_button_summary">下载后，在文本框中于工具栏（输入 &gt; 显示工具栏按钮）显示“写作助手”。在密码、电子邮件、网址或无痕输入框，以及不要建议的输入框中从不显示。关闭：之前的工具栏。</string>
+    <string name="ui_writing_section_download">模型</string>
+    <string name="ui_writing_download_summary">下载或删除写作助手的模型和引擎。只在您点按时下载，每个文件都会与应用内的 SHA-256 核对。</string>
+    <string name="ui_writing_missing">写作助手：下载 %1$s，在手机上占 %2$s</string>
+    <string name="ui_writing_download">下载</string>
+    <string name="ui_writing_cancel">取消</string>
+    <string name="ui_writing_delete">删除</string>
+    <string name="ui_writing_stored">写作助手：已在此手机上，%1$s</string>
+    <string name="ui_writing_not_published">写作助手尚不可用。未下载任何内容，Kaon 也不会自行重试。</string>
+    <string name="ui_writing_check_again">再次检查</string>
+    <string name="ui_writing_failed">写作助手：下载中断。%1$s</string>
+    <string name="ui_writing_confirm_title">下载写作助手？</string>
+    <string name="ui_writing_part_model">模型：IBM Granite 4.0 350M（Apache-2.0），%1$s，来自 github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">引擎（%1$s）：llama.cpp（MIT），由 Kaon 构建，%2$s，来自 github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">共需下载 %1$s，在此手机上占 %2$s，保存在 Kaon 的私有存储中。每个文件都会与应用内的 SHA-256 核对。建议使用 Wi-Fi。不发送其他任何内容：只有文件请求。</string>
+    <string name="ui_writing_confirm_yes">下载</string>
+    <string name="ui_writing_delete_title">删除写作助手？</string>
+    <string name="ui_writing_delete_body">释放 %1$s。在您重新下载之前，“写作助手”按钮会消失。</string>
+    <string name="ui_writing_delete_yes">删除</string>
+    <string name="ui_writing_notice_title">写作助手引擎许可证</string>
+    <string name="ui_writing_note">模型只在您使用面板时运行：点按其中一个按钮时加载，在最后一个建议一分钟后或键盘关闭时释放。它在英语中效果最好，也懂德语、西班牙语、法语、日语、葡萄牙语、阿拉伯语、捷克语、意大利语、韩语、荷兰语和中文。建议可能有误：替换前请先阅读。</string>
+</resources>

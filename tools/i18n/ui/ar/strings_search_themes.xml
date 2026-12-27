@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">سمات, سمة, مظاهر, معرض, أشكال, أنماط, ألوان, خلفيات</string>
+    <string name="ui_kw_gallery">سمات, معرض السمات, ألوان, شكل, مظهر, نمط, خلفية, تدرج, صورة خلفية, صورة, أسود, تباين عالٍ, إمكانية الوصول, طبيعة, kaon violet</string>
+    <string name="ui_kw_key_borders">حدود المفاتيح, إطار, حدود, حواف, خطوط المفاتيح, فصل المفاتيح</string>
+    <string name="ui_kw_key_corners">زوايا, مستديرة, مفاتيح مستديرة, مفاتيح مربعة, شكل المفتاح, نصف القطر</string>
+    <string name="ui_kw_key_gap">تباعد, فراغ, المسافة بين المفاتيح, حشو, فراغ المفاتيح, مضغوط, واسع</string>
+    <string name="ui_kw_photo_choose">صورة, صورة شخصية, خلفية مخصصة, صورة من المعرض, صورة خلفية</string>
+    <string name="ui_kw_photo_dim">تعتيم, تغميق, الظلمة, السطوع, سطوع الصورة</string>
+    <string name="ui_kw_photo_blur">تمويه, تنعيم, ناعم, الحدة, تمويه الصورة</string>
+</resources>

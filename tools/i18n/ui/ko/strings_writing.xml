@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">글쓰기 도우미</string>
+    <string name="writing_style_proofread">교정</string>
+    <string name="writing_style_clearer">더 명확하게</string>
+    <string name="writing_style_friendlier">더 친근하게</string>
+    <string name="writing_style_formal">격식체</string>
+    <string name="writing_style_shorter">더 짧게</string>
+    <string name="writing_panel_replace">바꾸기</string>
+    <string name="writing_panel_cancel">취소</string>
+    <string name="writing_panel_close">글쓰기 도우미 닫기</string>
+    <string name="writing_panel_hint">이 입력란의 텍스트나 선택한 부분에 적용할 것을 고르세요. 먼저 제안을 보여 주며, 바꾸기를 탭하기 전에는 아무것도 바뀌지 않습니다.</string>
+    <string name="writing_panel_working">이 휴대전화에서 제안을 작성하는 중…</string>
+    <string name="writing_panel_empty">이 입력란에는 아직 다듬을 내용이 없습니다.</string>
+    <string name="writing_panel_too_long">글쓰기 도우미에 너무 깁니다: 최대 %1$d자. 일부를 선택하세요.</string>
+    <string name="writing_panel_too_long_selection">선택한 부분이 너무 깁니다: 최대 %1$d자.</string>
+    <string name="writing_panel_no_change">괜찮아 보입니다. 바꿀 것이 없습니다.</string>
+    <string name="writing_panel_nothing">이번에는 제안이 없습니다. 다른 것을 시도해 보세요.</string>
+    <string name="writing_panel_missing">글쓰기 도우미가 더 이상 휴대전화에 없습니다. 설정의 글쓰기 도우미에서 다시 다운로드하세요.</string>
+    <string name="writing_panel_unsupported">이 휴대전화에서는 글쓰기 도우미가 작동하지 않습니다.</string>
+    <string name="writing_panel_failed">글쓰기 도우미가 중단되었습니다. 다시 시도하세요.</string>
+    <string name="writing_panel_changed">텍스트가 바뀌었습니다. 다시 고르세요.</string>
+    <string name="writing_panel_replaced">바꾸었습니다. 실행취소하면 되돌아옵니다.</string>
+    <string name="ui_nav_writing">글쓰기 도우미</string>
+    <string name="ui_nav_writing_summary">다운로드하기 전까지 꺼짐</string>
+    <string name="ui_nav_writing_ready">이 휴대전화에 있음</string>
+    <string name="ui_writing_title">글쓰기 도우미</string>
+    <string name="ui_writing_intro">입력한 내용을 이 휴대전화에서 교정하거나 더 명확하게, 더 친근하게, 더 격식 있게, 더 짧게 다시 씁니다. 아래에서 다운로드하면 툴바에 글쓰기 도우미 버튼이 추가됩니다. 무엇이든 바뀌기 전에 모든 제안을 먼저 봅니다. 텍스트는 어디에도 전송되지 않고, 보관되지 않으며, 학습되지 않습니다.</string>
+    <string name="ui_writing_unsupported">글쓰기 도우미에는 64비트 휴대전화(x86-64 또는 ARMv8.2 내적 명령을 지원하는 ARM, 대략 2018년 이후)의 Android 9 이상이 필요합니다. 이 휴대전화에서는 아무것도 바뀌지 않습니다.</string>
+    <string name="ui_writing_section_keyboard">키보드에서</string>
+    <string name="ui_writing_button">글쓰기 도우미 버튼</string>
+    <string name="ui_writing_button_summary">다운로드한 후 텍스트 입력란에서 툴바(입력, 툴바 버튼 표시)에 글쓰기 도우미를 표시합니다. 비밀번호, 이메일, 웹 주소, 시크릿 입력란이나 추천을 원하지 않는 입력란에서는 절대 표시하지 않습니다. 사용 안함: 이전 툴바.</string>
+    <string name="ui_writing_section_download">모델</string>
+    <string name="ui_writing_download_summary">글쓰기 도우미의 모델과 엔진을 다운로드하거나 삭제합니다. 탭할 때만 다운로드되며, 각 파일은 앱에 있는 SHA-256과 대조됩니다.</string>
+    <string name="ui_writing_missing">글쓰기 도우미: 다운로드 %1$s, 휴대전화에서 %2$s</string>
+    <string name="ui_writing_download">다운로드</string>
+    <string name="ui_writing_cancel">취소</string>
+    <string name="ui_writing_delete">삭제</string>
+    <string name="ui_writing_stored">글쓰기 도우미: 이 휴대전화에 있음, %1$s</string>
+    <string name="ui_writing_not_published">글쓰기 도우미는 아직 사용할 수 없습니다. 아무것도 다운로드하지 않았으며, Kaon이 스스로 다시 시도하지 않습니다.</string>
+    <string name="ui_writing_check_again">다시 확인</string>
+    <string name="ui_writing_failed">글쓰기 도우미: 다운로드가 중단되었습니다. %1$s</string>
+    <string name="ui_writing_confirm_title">글쓰기 도우미를 다운로드할까요?</string>
+    <string name="ui_writing_part_model">모델: IBM Granite 4.0 350M(Apache-2.0), %1$s, github.com/namanwtf/kaon에서 제공</string>
+    <string name="ui_writing_part_engine">엔진(%1$s): llama.cpp(MIT), Kaon이 빌드, %2$s, github.com/namanwtf/kaon에서 제공</string>
+    <string name="ui_writing_confirm_total">다운로드 총 %1$s, 이 휴대전화에서 %2$s, Kaon의 비공개 저장공간에 보관. 각 파일은 앱에 있는 SHA-256과 대조됩니다. Wi-Fi를 권장합니다. 그 밖에는 아무것도 전송되지 않고, 파일 요청만 보냅니다.</string>
+    <string name="ui_writing_confirm_yes">다운로드</string>
+    <string name="ui_writing_delete_title">글쓰기 도우미를 삭제할까요?</string>
+    <string name="ui_writing_delete_body">%1$s을(를) 확보합니다. 다시 다운로드할 때까지 글쓰기 도우미 버튼이 사라집니다.</string>
+    <string name="ui_writing_delete_yes">삭제</string>
+    <string name="ui_writing_notice_title">글쓰기 도우미 엔진 라이선스</string>
+    <string name="ui_writing_note">모델은 패널을 사용하는 동안에만 실행됩니다. 버튼 중 하나를 탭하면 불러오고, 마지막 제안 1분 후 또는 키보드가 닫히면 해제합니다. 영어에서 가장 잘 작동하며, 독일어, 스페인어, 프랑스어, 일본어, 포르투갈어, 아랍어, 체코어, 이탈리아어, 한국어, 네덜란드어, 중국어도 압니다. 제안이 틀릴 수 있으니 바꾸기 전에 읽어 보세요.</string>
+</resources>

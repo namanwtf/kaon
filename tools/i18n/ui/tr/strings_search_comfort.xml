@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">harf boyutu, etiket boyutu, yazı tipi boyutu, metin boyutu, daha büyük harfler, daha küçük harfler, büyük harfler, büyük metin, okunabilir, görme, tuş etiketleri</string>
+    <string name="ui_kw_light_mode">pil, pil tasarrufu, güç tasarrufu, pilden tasarruf, daha hafif, düşük güç, daha az efekt, animasyonlar, daha akıcı, performans, titreşim yok, dokunsal geri bildirim yok, ses yok, tuş sesi yok</string>
+    <string name="ui_kw_emoji_local_search">emoji arama, emoji adları, emoji dili, türkçe emoji, hintçe emoji, hinglish emoji, yerel emoji, çevrilmiş emoji, emoji bul, açıklamalar</string>
+    <string name="ui_kw_kaomoji">kaomoji, ifadeler, metin yüzler, japon ifadeleri, omuz silkme, yüzler, gülen yüzler, ascii yüzler</string>
+    <string name="ui_kw_app_language">uygulama başına dil, uygulama dili, her uygulama, dili hatırla, otomatik dil, dil değiştir, uygulamaya göre</string>
+    <string name="ui_kw_app_language_forget">uygulama dillerini unut, uygulama dillerini temizle, sil, sıfırla, uygulama başına dil</string>
+    <string name="ui_kw_backup_save">yedek, yedekle, ayarları kaydet, ayarları dışa aktar, ayar dosyası, yeni telefon, ayarları kopyala, json</string>
+    <string name="ui_kw_backup_restore">geri yükle, ayarları içe aktar, ayarları yükle, ayar dosyası, yeni telefon, yedek</string>
+</resources>

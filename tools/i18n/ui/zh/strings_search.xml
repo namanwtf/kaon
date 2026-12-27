@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">搜索</string>
+    <string name="ui_search_entry">搜索设置</string>
+    <string name="ui_search_hint">输入一个词，例如 振动</string>
+    <string name="ui_search_clear">清除搜索</string>
+    <string name="ui_search_intro">按名称、作用或您想到的词查找设置。无需联网，只搜索 Kaon 自己的设置。</string>
+    <string name="ui_search_try">试试搜索</string>
+    <string name="ui_search_try_1">振动</string>
+    <string name="ui_search_try_2">深色</string>
+    <string name="ui_search_try_3">隐私</string>
+    <string name="ui_search_try_4">语言</string>
+    <string name="ui_search_none">没有与“%1$s”相关的结果。</string>
+    <string name="ui_search_none_hint">试试更短或更简单的词，或浏览主页上的列表。</string>
+    <plurals name="ui_search_count">
+        <item quantity="other">%d 个结果</item>
+    </plurals>
+    <string name="ui_search_count_of">显示 %1$d 个结果，共 %2$d 个</string>
+    <string name="ui_search_show_all">显示全部 %1$d 个结果</string>
+    <string name="ui_search_turn_on_to_see">开启此项即可看到 %1$s</string>
+    <string name="ui_search_open_in">在 %1$s 中查看</string>
+    <string name="ui_search_screen">界面</string>
+    <string name="ui_search_showing">正在显示 %1$s</string>
+    <string name="ui_search_languages_in_use">使用中的语言</string>
+    <string name="ui_search_theme_summary">跟随系统，或始终浅色或深色。</string>
+    <string name="ui_group_expanded">已展开</string>
+    <string name="ui_group_collapsed">已折叠</string>
+    <string name="ui_group_open">展开</string>
+    <string name="ui_group_close">折叠</string>
+    <string name="ui_typing_fine_tuning">微调</string>
+    <string name="ui_typing_fine_tuning_summary">按住键多久后出现额外字符</string>
+    <string name="ui_g_advanced">删除和撤销滑动</string>
+    <string name="ui_g_advanced_summary">向左滑动删除词语，向右滑动恢复。已开启 %1$d 项，共 %2$d 项。</string>
+</resources>

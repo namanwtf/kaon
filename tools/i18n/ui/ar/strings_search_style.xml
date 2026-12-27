@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">تعلّم طريقة كتابتي, أسلوب الكتابة, نموذج اللمس, حدود المفاتيح, أصابع عريضة, إبهام, دقة, مفتاح خاطئ, تكيّف, شخصي</string>
+    <string name="ui_kw_learn_names">أسماء, أماكن, جهات اتصال, أشخاص, تعلّم الأسماء, أحرف كبيرة, سحب الكلمات المُتعلَّمة, كلمات شخصية</string>
+    <string name="ui_kw_learn_corrections">تعلّم التصحيحات, أخطائي المطبعية, أخطائي, إصلاح الكلمات, teh, becuase, التراجع عن التصحيح, تصحيح تلقائي شخصي</string>
+    <string name="ui_kw_chat_shorthand">اختصارات, دردشة, عامية, gng, rn, idk, ngl, tbh, u, ur, رسائل, عربيزي, فاصلة عليا</string>
+    <string name="ui_kw_learn_touch_reset">إعادة ضبط أسلوب الكتابة, نسيان اللمس, حدود المفاتيح, البدء من جديد, مسح, حذف, الخصوصية</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">学習</string>
+    <string name="ui_learn_touch">入力のくせを学習</string>
+    <string name="ui_learn_touch_summary">各文字キーで指が触れる位置を学習し、それに合わせて文字の境目を少しずらします。画面サイズごとに別々です。入力して残した単語からだけ学習し、パスワード欄やシークレット欄では行わず、この端末の中だけです。オフにすると 以前と同じキーになります。</string>
+    <string name="ui_learn_names">名前と地名を学習</string>
+    <string name="ui_learn_names_summary">hi や with のような単語の後に入力した名前を提案し、Kaon が学習した単語をスワイプで入力できるようにし、文頭だから大文字になっただけの単語は小文字のままにします。オフにすると 以前と同じです。</string>
+    <string name="ui_learn_corrections">自分の修正から学習</string>
+    <string name="ui_learn_corrections_summary">同じ入力ミスを自分で 2 回直すと、それ以降は Kaon が直します。2 回元に戻した修正は忘れます。名前、メールアドレス、電話番号、住所は対象外で、パスワード欄やシークレット欄では行わず、この端末の中だけです。オフにすると 以前と同じです。</string>
+    <string name="ui_chat_shorthand">チャットの略語は入力したままにする</string>
+    <string name="ui_chat_shorthand_summary">gng、rn、idk のような単語は入力したとおりに残り、正式な形は候補バーに表示されます。オフにすると 以前と同じです。</string>
+    <string name="ui_learn_touch_reset">入力のくせをリセット</string>
+    <string name="ui_learn_touch_reset_hint">すべての画面サイズで、キーをタップした位置を忘れます。保存されるのはタップした位置だけで、入力した内容は保存されません。</string>
+    <string name="ui_learn_touch_reset_empty">まだ何も学習していません。保存されるのはタップした位置だけで、入力した内容は保存されません。</string>
+    <string name="ui_learn_touch_reset_summary">学習したタップ: %1$d、画面サイズ: %2$d。保存されるのはタップした位置だけで、入力した内容は保存されません。</string>
+    <string name="ui_learn_touch_reset_confirm_title">入力のくせをリセットしますか？</string>
+    <string name="ui_learn_touch_reset_confirm_body">すべての画面サイズで指が触れる位置を忘れ、標準のキーの境目に戻ります。元に戻すことはできません。</string>
+    <string name="ui_learn_touch_reset_confirm_yes">リセット</string>
+    <string name="ui_learn_touch_reset_done">完了しました。キーは標準の境目に戻りました。</string>
+</resources>

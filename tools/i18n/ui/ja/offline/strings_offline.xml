@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">ファイルをインポート</string>
+    <string name="ui_offline_version">%1$s、オフライン版</string>
+    <string name="ui_offline_where">このエディションの Kaon にはインターネットへのアクセスがないため、何もダウンロードしません。これらのファイルは、どの端末 (パソコンやこの端末のブラウザ) からでも github.com/namanwtf/kaon/releases で入手できます:</string>
+    <string name="ui_offline_from_release">リリース %1$s:</string>
+    <string name="ui_offline_also_in">(または %1$s の同じファイル)</string>
+    <string name="ui_offline_how">ファイルをこの端末に置き、[ファイルをインポート] をタップして選んでください。一度にすべてでも、数個ずつでもかまいません。Kaon は選んだファイルだけを読み、SHA-256 がアプリに組み込まれたものと一致するファイルだけを使い、自分のコピーを非公開ストレージに保存するので、選んだものは後で削除できます。</string>
+    <string name="ui_offline_err_not_imported">まだありません: %1$s。[ファイルをインポート] をタップして選んでください。すでに選んだ場合は、移動されたか、別のバージョンの Kaon のものかもしれません。</string>
+    <string name="ui_offline_updates">Kaon %1$s。このエディションにはインターネットの権限がありません: アップデートを確認したり、何かをダウンロードしたりすることはありません。新しいバージョンは github.com/namanwtf/kaon/releases に kaon-offline-(バージョン)-(端末の種類).apk としてあります。このアプリの上にインストールすると、設定と学習したものはすべて残ります。標準エディション (同じページの kaon-(バージョン)-(端末の種類).apk) も同じように上からインストールでき、その逆もできます。</string>
+    <string name="ui_offline_sent_body">何も送信しません。インターネットの権限がないため、Kaon が試みる接続はすべて Android が拒否します: 入力、発話、インポート、設定した内容が端末から出ることはなく、Kaon を使っていることを誰にも知られません。</string>
+    <string name="ui_offline_addon">Kaon Voice アドオンはインストールされていませんが、必要ありません: 音声入力は内蔵されています。このエディションはアプリをダウンロードしません。アドオンが必要なら、リリースページの kaon-voice-(バージョン)-(端末の種類).apk です。</string>
+    <string name="ui_offline_bg_net">何もありません。これはオフライン版です: インターネットの権限がないため、Android 自体がすべての接続を拒否します。音声モデルとより正確な音声、翻訳、文章ヘルプ、言語パックと予測パックは、選んだファイルからインポートします。これには権限が不要で、それぞれアプリに組み込まれた SHA-256 で確認されます。</string>
+</resources>

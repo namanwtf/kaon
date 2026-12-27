@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">código-fonte, github, código aberto, código, repositório, desenvolvedor, source code, open source</string>
+    <string name="ui_kw_licence">licença, gpl, jurídico, termos, código aberto, license</string>
+    <string name="ui_kw_reset">redefinir, padrões, configurações padrão, restaurar, fábrica, limpar configurações, começar de novo, reset</string>
+</resources>

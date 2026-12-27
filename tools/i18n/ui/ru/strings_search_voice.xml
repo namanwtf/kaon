@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">микрофон, мик, диктовать, диктовка, речь, говорить, кнопка голоса</string>
+    <string name="ui_kw_voice_quiet_speech">тихо, тихая речь, далеко, расстояние, на расстоянии вытянутой руки, не близко, громко, громче, громкость, усиление, усилить, чувствительность микрофона, слышит, не слышит</string>
+    <string name="ui_kw_voice_live">живой текст, частичный, слова во время речи, расшифровка, батарея</string>
+    <string name="ui_kw_voice_accurate">более точный голос, лучшее распознавание, большая модель, более крупная модель, whisper small, точность, неверно расслышанные слова, лучший голосовой ввод</string>
+    <string name="ui_kw_voice_live_in_text">слова, пока я говорю, печатать, пока говорю, живой ввод, живая диктовка, слова в поле ввода, в реальном времени, потоковый, gboard, видеть слова во время речи, подчёркнутые</string>
+    <string name="ui_kw_voice_use_addon">приложение kaon voice, дополнение, отдельное приложение, старое голосовое приложение, пока</string>
+    <string name="ui_kw_voice_auto_language">определять язык, язык речи, разговорный язык, автоматический язык</string>
+    <string name="ui_kw_voice_strip_mic">микрофон в панели подсказок, микрофон справа, кнопка голоса, клавиша эмодзи, нижний ряд</string>
+    <string name="ui_kw_voice_hindi_script">хинглиш, хинди, деванагари, латиница, латинские буквы, английские буквы, транслит, письмо, транслитерация</string>
+    <string name="ui_kw_voice_stop_button">кнопка остановки, остановить диктовку, запись, индикатор записи, анимация, пульсация, слушает, анимация микрофона, отмена</string>
+    <string name="ui_kw_voice_keep_screen_on">экран включён, экран выключен, тайм-аут экрана, дисплей, не спать, сон, экран гаснет, диктовка останавливается</string>
+    <string name="ui_kw_voice_keep_interrupted">прервано, потерянные слова, текст потерян, всё пропадает, кнопка питания, экран выключен, клавиатура закрыта, смена приложения, сохранить текст</string>
+</resources>

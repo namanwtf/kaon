@@ -105,9 +105,10 @@ object SettingsBackup {
     /**
      * Keys of [KaonPrefs.Keys.ALL] that are never written to a file and never read from one: where the floating keyboard is
      * and how big. They are in this phone's screen's terms and mean nothing on another screen, and they are not a choice made
-     * in the settings but where a finger left the panel. A restore leaves them as they are (and skips them in a file).
+     * in the settings but where a finger left the panel. A restore leaves them as they are (and skips them in a file). The
+     * app language too: it names a translation that is a download of this phone, and Android keeps its own copy of it.
      */
-    val NOT_SAVED: Set<String> = setOf(K.FLOATING_PLACE)
+    val NOT_SAVED: Set<String> = setOf(K.FLOATING_PLACE, K.UI_LANGUAGE)
 
     /** A settings file is two objects deep; anything deeper is not one (and is not handed to the parser). */
     private const val MAX_DEPTH = 4

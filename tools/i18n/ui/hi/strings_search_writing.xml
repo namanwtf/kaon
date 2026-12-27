@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">लेखन सहायता, लेखन सहायक, प्रूफ़रीड, व्याकरण, वर्तनी, दोबारा लिखें, लहजा, औपचारिक, दोस्ताना, छोटा, साफ़, ऑफ़लाइन ai, भाषा मॉडल, grammar, rewrite</string>
+    <string name="ui_kw_writing_button">लेखन सहायता बटन, टूलबार, प्रूफ़रीड बटन, दोबारा लिखें बटन, लेखन सहायता दिखाएँ, लेखन सहायता छिपाएँ</string>
+    <string name="ui_kw_writing_download">लेखन सहायता डाउनलोड करें, मॉडल, लेखन सहायता मिटाएँ, स्टोरेज, मेगाबाइट, ऑफ़लाइन, granite</string>
+</resources>

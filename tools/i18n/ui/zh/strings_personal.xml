@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">学习电子邮件地址、电话号码和地址</string>
+    <string name="ui_personal_learn_summary">在专用输入框中输入的内容使用两次后会被学习。只在匹配的输入框中建议，并加密保存在此手机上。关闭：不学习也不建议；已学到的内容会保留，直到您删除。</string>
+    <string name="ui_personal_delete">删除电子邮件地址、电话号码和地址</string>
+    <string name="ui_personal_delete_summary">忘记 Kaon 学到的这些内容。您的词语会保留。</string>
+    <string name="ui_personal_delete_title">删除学习的电子邮件地址、电话号码和地址？</string>
+    <string name="ui_personal_delete_body">Kaon 会忘记它在此手机上学到的每一项。此操作无法撤销。</string>
+    <string name="ui_personal_delete_yes">删除</string>
+    <string name="ui_personal_deleted">已删除。</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">ডার্ক, ডার্ক মোড, লাইট, লাইট মোড, রাত, দিন, মোড, রং, সিস্টেম, চেহারা, থিম, dark, light, theme</string>
+    <string name="ui_kw_dynamic">ম্যাটেরিয়াল ইউ, ওয়ালপেপার, রং, অ্যাকসেন্ট, ডায়নামিক, material you, wallpaper, colour, color, accent, monet, dynamic, android 12</string>
+    <string name="ui_kw_amoled">কালো, খাঁটি কালো, ব্যাটারি, ডার্ক, পাওয়ার, সাশ্রয়, black, oled, battery, true black</string>
+    <string name="ui_kw_key_height">আকার, উঁচু, নিচু, বড়, ছোট, আরও বড়, আরও উঁচু, উচ্চতা, size, height, bigger, taller</string>
+    <string name="ui_kw_one_handed">এক হাত, বুড়ো আঙুল, ছোট কীবোর্ড, সরু, নাগাল, one hand, thumb, shrink, small keyboard</string>
+    <string name="ui_kw_side">বাঁ, ডান, বাঁহাতি, ডানহাতি, হাত, পাশ, প্রান্ত, left, right, left-handed, right-handed</string>
+    <string name="ui_kw_floating">ভাসমান, ভাসমান কীবোর্ড, সরানো যায়, কীবোর্ড সরান, কীবোর্ড টানুন, আলাদা, প্যানেল, কীবোর্ডের আকার, ছোট কীবোর্ড, কীবোর্ডের জায়গা, float, floating, floating keyboard, undock, mini keyboard</string>
+    <string name="ui_kw_floating_reset">জায়গা রিসেট, আকার রিসেট, আগের জায়গায়, ভাসমান কীবোর্ডের জায়গা, ভাসমান কীবোর্ডের আকার, হারানো কীবোর্ড, reset position, reset size, lost keyboard</string>
+    <string name="ui_kw_haptics">ভাইব্রেশন, ভাইব্রেট, কম্পন, হ্যাপটিক, ফিডব্যাক, ট্যাপ, vibrate, vibration, haptic, buzz</string>
+    <string name="ui_kw_strength">ভাইব্রেশন, তীব্রতা, হ্যাপটিক, জোরালো, হালকা, আরও জোরে, আরও নরম, vibration, intensity, strong, weak</string>
+    <string name="ui_kw_sound">ক্লিক, শব্দ, আওয়াজ, অডিও, ট্যাপের শব্দ, জোরে, নিঃশব্দ, মিউট, click, sound, mute, silent</string>
+    <string name="ui_kw_volume">ক্লিকের ভলিউম, জোরে, আস্তে, আরও জোরে, আরও আস্তে, শব্দের মাত্রা, click volume, loud, quiet</string>
+    <string name="ui_kw_big_width">ট্যাবলেট, ফোল্ডেবল, ভাঁজ, খোলা, চওড়া স্ক্রিন, বড় স্ক্রিন, কীবোর্ডের প্রস্থ, সরু, মাঝখানে, বাঁ, ডান, পুরো প্রস্থ, tablet, foldable, wide screen, large screen, full width</string>
+    <string name="ui_kw_space_full">স্পেস বার, লেবেল, ভাষার নাম, লেআউটের নাম, পুরো নাম, space bar, spacebar, label, qwerty, dvorak, full name</string>
+</resources>

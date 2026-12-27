@@ -30,6 +30,8 @@ enum class PackFileKind(val id: String) {
 
     /** An "Emoji in your languages" list: the words and phrases that suggest an emoji (`emoji/suggest_<lang>.txt`, `chat_<lang>.txt`). */
     EMOJI_WORDS("emojiwords"),
+    /** "Kaon in <language>": the texts of Kaon's own screens and keyboard in a language (`<lang>.kui`, docs/TRANSLATIONS.md). */
+    UI("strings"),
 }
 
 /**
@@ -52,6 +54,12 @@ enum class PackFlavor(val asset: String, val firstRelease: String, internal val 
     EMOJI(
         "emojipacks.tsv", "emoji-packs-1", Regex("emoji-packs-[1-9][0-9]{0,3}"),
         Regex("app/src/main/assets/emoji/(suggest|chat|names)_[a-z_]+\\.txt"), false, setOf(PackFileKind.EMOJI_WORDS, PackFileKind.EMOJI),
+    ),
+
+    /** "Kaon in <language>" (assets/uipacks.tsv, releases ui-translations-N); the layouts column holds the language's tag. */
+    UI(
+        "uipacks.tsv", "ui-translations-1", Regex("ui-translations-[1-9][0-9]{0,3}"),
+        Regex("tools/i18n/packs/[a-z]{2}\\.kui\\.gz"), true, setOf(PackFileKind.UI),
     ),
 }
 

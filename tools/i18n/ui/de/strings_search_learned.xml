@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">vorsichtig, Autokorrektur, autocorrect, Korrektur, falsche Korrektur, kurze Wörter, Namen, Sprachen, gemischte Sprachen, rückgängig</string>
+    <string name="ui_kw_fix_apostrophes">Apostroph, Apostrophe, Kontraktion, Kontraktionen, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, Autokorrektur, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">wischen, gewischt, Wischeingabe, gewischte Wörter, gleiten, Gesteneingabe, swipe, Apostroph</string>
+    <string name="ui_kw_pairs_word_after">folgendes Wort, Wort danach, Wort davor korrigieren, Wort davor korrigiert, gewischtes Paar, gewischtes Wort zurückholen</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, Paare, verwechselte Wörter, Wort davor, Satzkontext, nach dem Satz, Apostroph</string>
+    <string name="ui_kw_pairs_de_fr">Deutsch, Französisch, français, das oder dass, den oder denn, wen oder wenn, seid oder seit, wieder oder wider, a ou à, son ou sont, on ou ont, et ou est, ce ou se, la ou là, quelle ou qu\'elle, peu ou peut, ma ou m\'a, deutsche Paare, französische Paare, nach dem Satz</string>
+    <string name="ui_kw_light_grammar">Grammatik, Grammatikprüfung, a or an, an apple, Artikel, doppeltes Wort, wiederholtes Wort, the the, should of, could of, would of, should have, alot, a lot, großes i, kleines i, Grammatikkorrekturen</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, Possessiv, possessives its, it is, Grammatik, nach dem Satz, Wort davor, Satzkontext, falsches its, Apostroph</string>
+    <string name="ui_kw_page_learned">Wörterbuch, meine Wörter, Wort entfernen, Wort vergessen, Wort löschen, gelernt, Wortschatz, Tippfehler, falsches Wort, was Kaon weiß, Namen, Orte, E-Mail-Adressen, Telefonnummern, Adressen, persönliche Daten, verschlüsselt, Datenschutz</string>
+</resources>

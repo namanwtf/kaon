@@ -9,4 +9,6 @@
     <string name="ui_kw_cjk_learn">japanese, chinese, 日本語, 中文, kanji, conversion, convert, learn conversions, remember my choice, kana kanji, pinyin, candidates, order, ranking</string>
     <string name="ui_kw_zh_shortcuts">chinese, 中文, pinyin, initials, abbreviations, shorthand, first letters, jianpin, 简拼, apostrophe, syllable separator, xi\'an</string>
     <string name="ui_kw_translit_swipe">hindi, devanagari, transliteration, swipe hindi, glide hindi, swipe in english letters, latin to devanagari, swipe converts, bengali, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi</string>
+    <string name="ui_kw_kaon_language">app language, language of the app, interface language, menu language, display language, translation, translate kaon, my language, locale, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文</string>
+    <string name="ui_kw_kaon_language_suggest">suggest, offer, translation, phone language, card on home, not now</string>
 </resources>

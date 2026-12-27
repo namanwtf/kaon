@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">تعلّم عناوين البريد الإلكتروني وأرقام الهواتف والعناوين</string>
+    <string name="ui_personal_learn_summary">ما تكتبه في الحقول المخصصة لها، بعد أن تستخدمه مرتين. لا يُعرض إلا في الحقول المطابقة، ويُحفظ على هذا الهاتف مشفّرًا. عند الإيقاف: لا يُتعلَّم شيء ولا يُعرض، ويبقى ما تُعلِّم حتى تحذفه.</string>
+    <string name="ui_personal_delete">حذف عناوين البريد الإلكتروني وأرقام الهواتف والعناوين</string>
+    <string name="ui_personal_delete_summary">نسيان ما تعلّمه Kaon منها. تبقى كلماتك.</string>
+    <string name="ui_personal_delete_title">حذف عناوين البريد الإلكتروني وأرقام الهواتف والعناوين المُتعلَّمة؟</string>
+    <string name="ui_personal_delete_body">ينسى Kaon كل ما تعلّمه منها، على هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
+    <string name="ui_personal_delete_yes">حذف</string>
+    <string name="ui_personal_deleted">تم الحذف.</string>
+</resources>

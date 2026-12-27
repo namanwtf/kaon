@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Lernen</string>
+    <string name="ui_learn_touch">Lernen, wie du tippst</string>
+    <string name="ui_learn_touch_summary">Lernt, wo deine Finger auf jeder Buchstabentaste landen, und verschiebt die Grenzen zwischen den Buchstaben ein wenig passend dazu, getrennt für jede Bildschirmgröße. Nur aus Wörtern, die du getippt und behalten hast, nie in Passwort- oder Inkognito-Feldern und nur auf diesem Telefon. Aus: Die Tasten bleiben wie bisher.</string>
+    <string name="ui_learn_names">Namen und Orte lernen</string>
+    <string name="ui_learn_names_summary">Bietet die Namen an, die du nach Wörtern wie hallo und mit tippst, lässt dich die Wörter wischen, die Kaon gelernt hat, und schreibt ein Wort klein, wenn nur der Satzanfang es großgeschrieben hat. Aus: wie bisher.</string>
+    <string name="ui_learn_corrections">Aus deinen Korrekturen lernen</string>
+    <string name="ui_learn_corrections_summary">Wenn du denselben Tippfehler zweimal von Hand korrigierst, korrigiert Kaon ihn ab dann für dich, und eine Korrektur, die du zweimal rückgängig machst, wird vergessen. Nie Namen, E-Mail-Adressen, Telefonnummern oder Adressen, nie in Passwort- oder Inkognito-Feldern und nur auf diesem Telefon. Aus: wie bisher.</string>
+    <string name="ui_chat_shorthand">Chat-Abkürzungen so lassen, wie du sie tippst</string>
+    <string name="ui_chat_shorthand_summary">Wörter wie gng, rn und idk bleiben so, wie du sie tippst, und die volle Form wird in der Leiste angeboten. Aus: wie bisher.</string>
+    <string name="ui_learn_touch_reset">Tippverhalten zurücksetzen</string>
+    <string name="ui_learn_touch_reset_hint">Vergisst, wo deine Fingertipps auf den Tasten landen, für jede Bildschirmgröße. Nur wo die Tipps landen, wird behalten, nie, was du tippst.</string>
+    <string name="ui_learn_touch_reset_empty">Noch nichts gelernt. Nur wo die Tipps landen, wird behalten, nie, was du tippst.</string>
+    <string name="ui_learn_touch_reset_summary">Gelernte Tipps: %1$d, Bildschirmgrößen: %2$d. Nur wo die Tipps landen, wird behalten, nie, was du tippst.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Tippverhalten zurücksetzen?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon vergisst, wo deine Finger auf den Tasten landen, für jede Bildschirmgröße, und kehrt zu den Standardgrenzen der Tasten zurück. Das lässt sich nicht rückgängig machen.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Zurücksetzen</string>
+    <string name="ui_learn_touch_reset_done">Erledigt. Die Tasten haben wieder ihre Standardgrenzen.</string>
+</resources>

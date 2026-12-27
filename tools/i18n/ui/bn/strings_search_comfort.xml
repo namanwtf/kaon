@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">অক্ষরের আকার, লেবেলের আকার, ফন্টের আকার, টেক্সটের আকার, বড় অক্ষর, ছোট অক্ষর, বড় লেখা, পড়া সহজ, চোখ, letter size, font size, text size, big letters</string>
+    <string name="ui_kw_light_mode">ব্যাটারি, ব্যাটারি সেভার, পাওয়ার সাশ্রয়, ব্যাটারি বাঁচান, হালকা, কম পাওয়ার, কম ইফেক্ট, অ্যানিমেশন, মসৃণ, পারফরম্যান্স, ভাইব্রেশন নেই, শব্দ নেই, battery, battery saver, power saving, lighter, low power</string>
+    <string name="ui_kw_emoji_local_search">ইমোজি খোঁজা, ইমোজির নাম, ইমোজির ভাষা, বাংলা ইমোজি, হিন্দি ইমোজি, স্থানীয় ইমোজি, অনুবাদ করা ইমোজি, ইমোজি খুঁজুন, emoji search, emoji names, bengali emoji, hindi emoji, hinglish emoji</string>
+    <string name="ui_kw_kaomoji">কাওমোজি, ইমোটিকন, টেক্সটের মুখ, জাপানি ইমোটিকন, মুখ, স্মাইলি, kaomoji, emoticons, text faces, shrug, ascii faces</string>
+    <string name="ui_kw_app_language">প্রতিটি অ্যাপের ভাষা, অ্যাপের ভাষা, প্রতিটি অ্যাপ, ভাষা মনে রাখুন, স্বয়ংক্রিয় ভাষা, ভাষা বদলান, language per app, app language, remember language</string>
+    <string name="ui_kw_app_language_forget">অ্যাপের ভাষা ভুলে যান, অ্যাপের ভাষা মুছুন, মুছুন, রিসেট, প্রতিটি অ্যাপের ভাষা, forget app languages, clear app languages, reset</string>
+    <string name="ui_kw_backup_save">ব্যাকআপ, সেটিংস সেভ, সেটিংস এক্সপোর্ট, সেটিংস ফাইল, নতুন ফোন, সেটিংস কপি, backup, back up, save settings, export settings, settings file, new phone, json</string>
+    <string name="ui_kw_backup_restore">ফেরান, রিস্টোর, সেটিংস ইমপোর্ট, সেটিংস লোড, সেটিংস ফাইল, নতুন ফোন, ব্যাকআপ, restore, import settings, load settings, backup</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">Área de transferência</string>
+    <string name="clip_history_title">Área de transferência</string>
+    <string name="clip_history_clear">Apagar tudo</string>
+    <string name="clip_history_clear_description">Apagar todos os itens não fixados</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">Nada ainda. O texto que você copiar aparece aqui.</string>
+    <string name="clip_history_paste_action">Colar</string>
+    <string name="clip_history_pin">Fixar: %1$s</string>
+    <string name="clip_history_unpin">Desafixar: %1$s</string>
+    <string name="clip_history_delete">Apagar: %1$s</string>
+    <string name="clip_history_pinned_item">Fixado. %1$s</string>
+    <string name="clip_history_pinned_full">No máximo 10 itens podem ser fixados</string>
+    <string name="clip_history_cleared">Itens apagados</string>
+    <string name="ui_clipboard_history">Manter um histórico da área de transferência</string>
+    <string name="ui_clipboard_history_summary">O texto que você copia é guardado por um tempo, criptografado, para colar de novo pelo botão Área de transferência. Nunca texto sensível ou parecido com senha, campos de senha ou anônimos, nem a tela de bloqueio; nunca é aprendido. Só texto. Desativar apaga tudo.</string>
+    <string name="ui_clipboard_history_keep">Esquecer itens não fixados depois de</string>
+    <string name="ui_clip_keep_15m">15 min</string>
+    <string name="ui_clip_keep_1h">1 hora</string>
+    <string name="ui_clip_keep_1d">1 dia</string>
+</resources>

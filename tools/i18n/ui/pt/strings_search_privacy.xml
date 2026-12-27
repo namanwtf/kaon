@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">privado, nunca aprender, aprendizado, histórico, memória, parar de aprender, lembrar, esquecer, privacidade, anônimo</string>
+    <string name="ui_kw_clear">apagar, esquecer, limpar, palavras aprendidas, dicionário pessoal, remover palavras, zerar, privacidade, dados</string>
+    <string name="ui_kw_export">backup, transferir, passar para outro celular, salvar palavras, arquivo, palavras aprendidas, privacidade, dados</string>
+    <string name="ui_kw_import">restaurar, transferir, passar para este celular, carregar palavras, arquivo, palavras aprendidas, dados</string>
+    <string name="ui_kw_clipboard_suggest">área de transferência, texto copiado, colar, copiar, copiado recentemente, recorte</string>
+    <string name="ui_kw_clipboard_history">histórico da área de transferência, gerenciador da área de transferência, área de transferência, histórico de cópias, itens copiados, histórico de colagem, fixar, itens fixados, itens salvos, cópias recentes</string>
+    <string name="ui_kw_clipboard_history_keep">histórico da área de transferência, expirar, validade, esquecer itens, por quanto tempo, manter itens, apagar depois, minutos, hora, dia</string>
+    <string name="ui_kw_before_unlock">tela de bloqueio, bloqueado, reiniciar, reinicialização, depois de reiniciar, antes de desbloquear, primeiro desbloqueio, direct boot, pin, senha, tela de desbloqueio, inicialização, criptografado, armazenamento protegido do dispositivo</string>
+    <string name="ui_kw_spell_accept_learned">corretor ortográfico, ortografia, verificação ortográfica, sublinhado vermelho, sublinhado, erro de digitação, dicionário, palavras aprendidas, minhas palavras, palavras próprias, dicionário pessoal, aceitar, outros apps</string>
+    <string name="ui_kw_learn_personal">e-mail, email, endereço de e-mail, telefone, número de telefone, celular, endereço, endereço postal, endereço de casa, dados pessoais, dados de contato, preenchimento automático, preencher, lembrar meu e-mail</string>
+    <string name="ui_kw_personal_delete">apagar e-mail, apagar telefone, apagar endereço, esquecer e-mail, esquecer endereço, remover dados pessoais, apagar, zerar</string>
+</resources>

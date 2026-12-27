@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">言語, 配列, キーボードの言語, 地球儀, qwerty, azerty, qwertz, 言語を追加, 言語を切り替え, 多言語, バイリンガル, インドの言語, ベトナム語, 韓国語, ハングル, 日本語, ローマ字, かな, 漢字, 中国語, ピンイン, 簡体字, 中文, 한국어</string>
+    <string name="ui_kw_one_language_globe">地球儀キー, 言語キー, スペースバーの名前, 言語名, 1 つの配列, 1 つの言語</string>
+    <string name="ui_kw_mix_languages">多言語入力, 言語の混在, 2 つの言語, バイリンガル, ヒングリッシュ, 切り替えなし, 複数の言語, 同時に複数の言語, すべての言語で提案, 2 つの言語で自動修正</string>
+    <string name="ui_kw_translit_space">ヒンディー語, デーヴァナーガリー, 翻字, ラテン文字のヒンディー語, ローマ字のヒンディー語, スペースで変換, ベンガル語, マラーティー語, タミル語, テルグ語, グジャラート語, カンナダ語, マラヤーラム語, パンジャブ語, インドの言語, 固有の文字</string>
+    <string name="ui_kw_vietnamese_telex">ベトナム語, telex, tiếng việt, 声調, 発音区別符号, アクセント, dấu, vni, unikey, đ</string>
+    <string name="ui_kw_translit_swipe">ヒンディー語, デーヴァナーガリー, 翻字, ヒンディー語をスワイプ, ラテン文字でスワイプ, スワイプで変換, ベンガル語, マラーティー語, タミル語, テルグ語, グジャラート語, カンナダ語, マラヤーラム語, パンジャブ語</string>
+    <string name="ui_kw_kaon_language">アプリの言語, 表示言語, インターフェースの言語, メニューの言語, 翻訳, 日本語化, 自分の言語, ロケール, 日本語, english, español, 中文, 한국어</string>
+    <string name="ui_kw_kaon_language_suggest">提案, 翻訳, 端末の言語, ホームのカード, 後で</string>
+</resources>

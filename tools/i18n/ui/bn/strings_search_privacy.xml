@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">প্রাইভেট, কখনও শিখবে না, শেখা, ইতিহাস, মেমরি, শেখা বন্ধ, মনে রাখা, ভুলে যাওয়া, গোপনীয়তা, private, never learn, incognito, stop learning, privacy</string>
+    <string name="ui_kw_clear">মুছুন, ভুলে যান, শেখা শব্দ, ব্যক্তিগত অভিধান, শব্দ সরান, গোপনীয়তা, ডেটা, delete, forget, erase, learned words, personal dictionary, wipe, privacy</string>
+    <string name="ui_kw_export">ব্যাকআপ, স্থানান্তর, অন্য ফোনে নিন, শব্দ সেভ, ফাইল, শেখা শব্দ, গোপনীয়তা, ডেটা, backup, transfer, move to another phone, save words, file, learned words</string>
+    <string name="ui_kw_import">ফেরান, স্থানান্তর, এই ফোনে আনুন, শব্দ লোড, ফাইল, শেখা শব্দ, ডেটা, restore, transfer, load words, file, learned words</string>
+    <string name="ui_kw_clipboard_suggest">ক্লিপবোর্ড, কপি করা টেক্সট, পেস্ট, কপি, সম্প্রতি কপি করা, ক্লিপ, clipboard, copied text, paste, copy, recently copied</string>
+    <string name="ui_kw_clipboard_history">ক্লিপবোর্ড ইতিহাস, ক্লিপবোর্ড ম্যানেজার, ক্লিপবোর্ড, কপির ইতিহাস, কপি করা জিনিস, পেস্টের ইতিহাস, পিন, পিন করা ক্লিপ, সেভ করা ক্লিপ, clipboard history, clipboard manager, copy history, pinned clips</string>
+    <string name="ui_kw_clipboard_history_keep">ক্লিপবোর্ড ইতিহাস, মেয়াদ, ক্লিপ ভুলে যান, কতক্ষণ, ক্লিপ রাখুন, পরে মুছুন, মিনিট, ঘণ্টা, দিন, clipboard history, expire, expiry, how long, keep clips</string>
+    <string name="ui_kw_before_unlock">লক স্ক্রিন, লক করা, রিস্টার্ট, রিবুট, রিস্টার্টের পরে, আনলকের আগে, প্রথম আনলক, পিন, পাসওয়ার্ড, বুট, এনক্রিপ্ট, lock screen, restart, reboot, before unlock, first unlock, direct boot, device protected storage</string>
+    <string name="ui_kw_spell_accept_learned">বানান পরীক্ষক, বানান, লাল দাগ, দাগ, টাইপো, অভিধান, শেখা শব্দ, আমার শব্দ, নিজের শব্দ, ব্যক্তিগত অভিধান, গ্রহণ, অন্য অ্যাপ, spell checker, spelling, spell check, red underline, typo, learned words, other apps</string>
+    <string name="ui_kw_learn_personal">ইমেল, ইমেল ঠিকানা, ফোন, ফোন নম্বর, মোবাইল, ঠিকানা, ডাক ঠিকানা, বাড়ির ঠিকানা, ব্যক্তিগত তথ্য, যোগাযোগের তথ্য, অটোফিল, আমার ইমেল মনে রাখুন, email, e-mail, email address, phone number, address, autofill</string>
+    <string name="ui_kw_personal_delete">ইমেল মুছুন, ফোন নম্বর মুছুন, ঠিকানা মুছুন, ইমেল ভুলে যান, ঠিকানা ভুলে যান, ব্যক্তিগত তথ্য সরান, delete email, delete phone number, delete address, erase, wipe</string>
+</resources>

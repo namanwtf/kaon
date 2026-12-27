@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">টাইপিংয়ের পরিসংখ্যান</string>
+    <string name="ui_nav_stats_summary">শব্দ, সোয়াইপ ও বাঁচানো ট্যাপ, শুধু এই ফোনে</string>
+    <string name="ui_stats_title">টাইপিংয়ের পরিসংখ্যান</string>
+    <string name="ui_stats_empty">আপনি টাইপ করার সঙ্গে সঙ্গে সংখ্যা বাড়ে।</string>
+    <string name="ui_stats_off">গণনা বন্ধ। আবার চালু না করা পর্যন্ত কিছুই গোনা হয় না। নিচের সংখ্যাগুলো আগের।</string>
+    <string name="ui_stats_off_empty">গণনা বন্ধ। কিছুই গোনা হয় না।</string>
+    <string name="ui_stats_learned">শেখা শব্দ</string>
+    <string name="ui_stats_learned_note">আপনি টাইপ করার সঙ্গে সঙ্গে বাড়ে। এই ফোনেই থাকে।</string>
+    <string name="ui_stats_words">টাইপ করা শব্দ</string>
+    <string name="ui_stats_share">সোয়াইপে লেখা শব্দের ভাগ</string>
+    <string name="ui_stats_swiped">সোয়াইপ করা শব্দ</string>
+    <string name="ui_stats_picked">সাজেশন থেকে</string>
+    <string name="ui_stats_flicked">উপরে ফ্লিক করা</string>
+    <string name="ui_stats_saved">বাঁচানো ট্যাপ (আনুমানিক)</string>
+    <string name="ui_stats_corrected">অটো-কারেকশন</string>
+    <string name="ui_stats_undone">আনডু করা সংশোধন</string>
+    <string name="ui_stats_emoji">বেছে নেওয়া ইমোজি</string>
+    <string name="ui_stats_unknown">পাওয়া যাচ্ছে না</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">বাঁচানো ট্যাপ একটি অনুমান। সোয়াইপ করা, সাজেশন থেকে নেওয়া বা ফ্লিক করা শব্দের জন্য এটি সেই অক্ষরগুলো গোনে যেগুলো আপনি ট্যাপ করেননি, বদলে করা স্পর্শের জন্য একটি কম।</string>
+    <string name="ui_stats_section_counting">গণনা</string>
+    <string name="ui_stats_switch">আমার টাইপিং গুনুন</string>
+    <string name="ui_stats_switch_summary">আপনি কীভাবে টাইপ করেন তার কয়েকটি মোট সংখ্যা রাখে। পাসওয়ার্ড ফিল্ডে বা প্রাইভেট টাইপিংয়ে কিছুই গোনা হয় না।</string>
+    <string name="ui_stats_reset">পরিসংখ্যান রিসেট করুন</string>
+    <string name="ui_stats_reset_summary">উপরের সংখ্যাগুলো আবার শূন্য করুন। শেখা শব্দ থাকে।</string>
+    <string name="ui_stats_reset_confirm_title">টাইপিংয়ের পরিসংখ্যান রিসেট করবেন?</string>
+    <string name="ui_stats_reset_confirm_body">এই পেজের সংখ্যাগুলো শূন্যে ফিরে যায়। আপনার শেখা শব্দ ও সেটিংসে হাত দেওয়া হয় না।</string>
+    <string name="ui_stats_reset_confirm_yes">রিসেট</string>
+    <string name="ui_stats_kept_title">কী রাখা হয়</string>
+    <string name="ui_stats_kept_body">শুধু এখানে দেখানো মোট সংখ্যাগুলো, সাধারণ সংখ্যা হিসেবে, এই ফোনে Kaon-এর প্রাইভেট স্টোরেজে। Kaon কখনও শব্দ, অ্যাপ, ফিল্ডের ধরন বা কখন টাইপ করেছেন তার লগ রাখে না। পাসওয়ার্ড ফিল্ডে, ইমেল ও ওয়েব ঠিকানার ফিল্ডে, সাজেশন চায় না এমন ফিল্ডে বা প্রাইভেট টাইপিং চালু থাকলে কিছুই গোনা হয় না। কিছুই শেয়ার হয় না, আর এই সংখ্যাগুলো পাঠানো বা এক্সপোর্ট করার কোনো উপায় নেই।</string>
+    <string name="ui_priv_point_stats">টাইপিংয়ের পরিসংখ্যান এই ফোনে কয়েকটি মোট সংখ্যা, কখনও আপনার শব্দ নয়। টাইপিংয়ের পরিসংখ্যান-এ এগুলো বন্ধ বা রিসেট করতে পারেন।</string>
+</resources>

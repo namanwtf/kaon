@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">scuro, modalità scura, tema scuro, chiaro, modalità chiara, notte, giorno, modalità, colori, sistema, aspetto, tema, dark mode</string>
+    <string name="ui_kw_dynamic">material you, sfondo, colori, colore di accento, monet, dinamico, android 12, colori abbinati</string>
+    <string name="ui_kw_amoled">nero, oled, amoled, batteria, scuro, nero puro, energia, risparmio</string>
+    <string name="ui_kw_key_height">dimensione, più alta, più bassa, più grande, più piccola, ingrandire, alzare, scala, altezza, ridimensiona</string>
+    <string name="ui_kw_one_handed">una mano, pollice, ridurre, tastiera piccola, più stretta, portata, una mano sola</string>
+    <string name="ui_kw_side">sinistra, destra, mancino, destrorso, mano, lato, bordo</string>
+    <string name="ui_kw_floating">fluttuante, tastiera fluttuante, mobile, sposta la tastiera, trascina la tastiera, staccare, sganciare, pannello, ridimensiona la tastiera, tastiera piccola, posizione della tastiera, mini tastiera, float</string>
+    <string name="ui_kw_floating_reset">ripristina la posizione, ripristina la dimensione, rimetti a posto, posizione della tastiera fluttuante, dimensione della tastiera fluttuante, tastiera persa, posizione predefinita</string>
+    <string name="ui_kw_haptics">vibrazione, vibrare, aptico, feedback aptico, feedback, tocco, vibra, haptic</string>
+    <string name="ui_kw_strength">vibrazione, forza, intensità, aptico, forte, debole, più forte, più leggera</string>
+    <string name="ui_kw_sound">clic, suono, audio, suono dei tasti, forte, silenzioso, muto, suono della tastiera</string>
+    <string name="ui_kw_volume">volume del clic, alto, basso, più alto, più basso, volume del suono</string>
+    <string name="ui_kw_big_width">tablet, pieghevole, piegabile, aperto, schermo largo, schermo grande, larghezza della tastiera, più stretta, centro, sinistra, destra, allungata, larghezza piena</string>
+    <string name="ui_kw_space_full">barra spaziatrice, tasto spazio, etichetta, nome della lingua, nome del layout, qwerty, azerty, dvorak, nome completo</string>
+</resources>

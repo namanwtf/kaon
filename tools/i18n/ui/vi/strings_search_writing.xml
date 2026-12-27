@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">trợ giúp viết, trợ lý viết, soát lỗi, ngữ pháp, chính tả, viết lại, giọng điệu, trang trọng, thân thiện, ngắn hơn, rõ hơn, ai ngoại tuyến, mô hình ngôn ngữ, writing help, writing assistant, proofread, grammar, rewrite, tone, formal, friendly, shorter, clearer, offline ai, language model</string>
+    <string name="ui_kw_writing_button">nút trợ giúp viết, thanh công cụ, nút soát lỗi, nút viết lại, hiện trợ giúp viết, ẩn trợ giúp viết, writing help button, toolbar, proofread button, rewrite button</string>
+    <string name="ui_kw_writing_download">tải trợ giúp viết, mô hình, xoá trợ giúp viết, bộ nhớ, megabyte, ngoại tuyến, download writing help, model, delete writing help, storage, megabytes, offline, granite</string>
+</resources>

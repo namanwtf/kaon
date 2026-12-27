@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">आँकड़े, नंबर, काउंटर, टाइप किए शब्द, स्वाइप, बचे टैप, सीखे गए शब्द, ऑटोकरेक्ट, टाइपिंग, statistics</string>
+    <string name="ui_kw_stats_count">गिनती, गिनना, ट्रैक, ट्रैकिंग, आँकड़े, निजता, बंद करें, गिनना बंद करें</string>
+    <string name="ui_kw_stats_reset">साफ़ करें, शून्य, मिटाएँ, फिर से शुरू, आँकड़े, नंबर</string>
+</resources>

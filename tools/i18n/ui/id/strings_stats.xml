@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Statistik mengetik</string>
+    <string name="ui_nav_stats_summary">Kata, gesekan, dan ketukan yang dihemat, hanya di ponsel ini</string>
+    <string name="ui_stats_title">Statistik mengetik</string>
+    <string name="ui_stats_empty">Angkanya bertambah saat Anda mengetik.</string>
+    <string name="ui_stats_off">Penghitungan nonaktif. Tidak ada yang dihitung sampai Anda mengaktifkannya lagi. Angka di bawah berasal dari sebelumnya.</string>
+    <string name="ui_stats_off_empty">Penghitungan nonaktif. Tidak ada yang dihitung.</string>
+    <string name="ui_stats_learned">Kata yang dipelajari</string>
+    <string name="ui_stats_learned_note">Bertambah saat Anda mengetik. Tetap di ponsel ini.</string>
+    <string name="ui_stats_words">Kata yang diketik</string>
+    <string name="ui_stats_share">Porsi kata lewat geser</string>
+    <string name="ui_stats_swiped">Kata yang digeser</string>
+    <string name="ui_stats_picked">Dari saran</string>
+    <string name="ui_stats_flicked">Dijentik ke atas</string>
+    <string name="ui_stats_saved">Ketukan yang dihemat (perkiraan)</string>
+    <string name="ui_stats_corrected">Koreksi otomatis</string>
+    <string name="ui_stats_undone">Koreksi yang diurungkan</string>
+    <string name="ui_stats_emoji">Emoji yang dipilih</string>
+    <string name="ui_stats_unknown">Tidak tersedia</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Ketukan yang dihemat adalah perkiraan. Untuk kata yang digeser, disarankan, atau dijentik, yang dihitung adalah huruf yang tidak Anda ketuk, dikurangi satu untuk sentuhan yang Anda lakukan sebagai gantinya.</string>
+    <string name="ui_stats_section_counting">Penghitungan</string>
+    <string name="ui_stats_switch">Hitung pengetikan saya</string>
+    <string name="ui_stats_switch_summary">Menyimpan beberapa total tentang cara Anda mengetik. Tidak ada yang dihitung di kolom sandi atau pengetikan pribadi.</string>
+    <string name="ui_stats_reset">Reset statistik</string>
+    <string name="ui_stats_reset_summary">Kembalikan hitungan di atas ke nol. Kata yang dipelajari tetap ada.</string>
+    <string name="ui_stats_reset_confirm_title">Reset statistik mengetik?</string>
+    <string name="ui_stats_reset_confirm_body">Hitungan di halaman ini kembali ke nol. Kata yang Anda pelajari dan setelan Anda tidak disentuh.</string>
+    <string name="ui_stats_reset_confirm_yes">Reset</string>
+    <string name="ui_stats_kept_title">Apa yang disimpan</string>
+    <string name="ui_stats_kept_body">Hanya total yang ditampilkan di sini, sebagai angka biasa, di penyimpanan pribadi Kaon di ponsel ini. Kaon tidak pernah menyimpan kata, aplikasi, jenis kolom, atau catatan kapan Anda mengetik. Tidak ada yang dihitung di kolom sandi, kolom email dan alamat web, kolom yang tidak meminta saran, atau saat pengetikan pribadi aktif. Tidak ada yang dibagikan, dan tidak ada cara untuk mengirim atau mengekspor angka-angka ini.</string>
+    <string name="ui_priv_point_stats">Statistik mengetik hanyalah beberapa total di ponsel ini, tidak pernah kata-kata Anda. Anda bisa menonaktifkan atau meresetnya di Statistik mengetik.</string>
+</resources>

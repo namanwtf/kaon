@@ -34,13 +34,15 @@ class DownloadsList(
     /** The sticker pack (docs/STICKERS.md); none in tests that do not ask. */
     private val stickers: io.github.namanwtf.kaon.ui.state.StickersHost = io.github.namanwtf.kaon.ui.state.NoStickers,
     private val stickersRelease: String = "",
+    /** "Kaon in <language>" (docs/TRANSLATIONS.md); none in tests that do not ask. */
+    private val translations: LanguagePacksHost = NoLanguagePacks,
 ) : DownloadsHost {
 
     constructor(context: Context, speech: SpeechModelHost?) :
         this(
             LanguagePacksController.get(context), TranslationModelsController.get(context), speech, LanguagePacksController.predictions(context),
             WritingHelpController.get(context), LanguagePacksController.emoji(context), StickersController.get(context),
-            StickersController.pins(context)?.release.orEmpty(),
+            StickersController.pins(context)?.release.orEmpty(), LanguagePacksController.ui(context),
         )
 
     override val items: List<DownloadItem>
@@ -76,6 +78,10 @@ class DownloadsList(
             }
             (writing.state as? WritingHelpState.Ready)?.let { out += DownloadItem.Writing(it.bytes, io.github.namanwtf.kaon.writing.WritingCatalog.BUILT_IN.release) }
             (stickers.state as? WritingHelpState.Ready)?.let { out += DownloadItem.Stickers(it.bytes, stickersRelease) }
+            for (p in translations.packs) {
+                val s = p.state
+                if (s is PackState.Ready) out += DownloadItem.Translated(p.layouts.firstOrNull() ?: p.id, s.bytes, translations.release, p.id)
+            }
             return out
         }
 
@@ -88,6 +94,7 @@ class DownloadsList(
             is DownloadItem.Prediction -> (if (item.emoji) emoji else predictions).remove(item.id)
             is DownloadItem.Writing -> writing.remove()
             is DownloadItem.Stickers -> stickers.remove()
+            is DownloadItem.Translated -> translations.remove(item.id)
         }
     }
 
@@ -99,5 +106,6 @@ class DownloadsList(
         emoji.refresh()
         writing.refresh()
         stickers.refresh()
+        translations.refresh()
     }
 }

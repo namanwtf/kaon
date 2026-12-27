@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">لغة, تخطيط, تخطيطات, لغة لوحة المفاتيح, الكرة الأرضية, qwerty, azerty, qwertz, إضافة لغة, تبديل اللغة, متعدد اللغات, ثنائي اللغة, العربية, عربي, اللغات الهندية, الأردية, الفيتنامية, الكورية, اليابانية, الصينية, 한국어, 日本語, 中文</string>
+    <string name="ui_kw_one_language_globe">مفتاح الكرة الأرضية, مفتاح اللغة, اسم مفتاح المسافة, اسم اللغة, تخطيط واحد, لغة واحدة</string>
+    <string name="ui_kw_mix_languages">كتابة متعددة اللغات, لغات مختلطة, لغتان, ثنائي اللغة, عربيزي, بلا تبديل, عدة لغات, لغات في آن واحد, الاقتراح بكل لغاتي, التصحيح التلقائي بلغتين</string>
+    <string name="ui_kw_translit_space">الهندية, الديفاناغارية, النقل الحرفي, الهندية بأحرف إنجليزية, الهندية اللاتينية, المسافة تحوّل, التحويل إلى الهندية, البنغالية, الماراثية, التاميلية, التيلوغوية, الغوجاراتية, الكانادية, المالايالامية, البنجابية, الخط الأصلي</string>
+    <string name="ui_kw_vietnamese_telex">الفيتنامية, telex, tiếng việt, النغمات, علامات التشكيل, dấu, vni, unikey, đ</string>
+    <string name="ui_kw_translit_swipe">الهندية, الديفاناغارية, النقل الحرفي, سحب الهندية, السحب بأحرف إنجليزية, اللاتينية إلى الديفاناغارية, البنغالية, الماراثية, التاميلية, التيلوغوية, الغوجاراتية, الكانادية, المالايالامية, البنجابية</string>
+    <string name="ui_kw_kaon_language">لغة التطبيق, لغة الواجهة, لغة القوائم, لغة العرض, ترجمة, تعريب, ترجمة kaon, لغتي, اللغة المحلية, العربية, english, español, français</string>
+    <string name="ui_kw_kaon_language_suggest">اقتراح, عرض, ترجمة, لغة الهاتف, بطاقة الرئيسية, ليس الآن</string>
+</resources>

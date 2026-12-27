@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">mikrofon, mik, dikte et, dikte, konuşma, konuş, ses düğmesi</string>
+    <string name="ui_kw_voice_quiet_speech">sessiz, alçak ses, uzak, mesafe, kol mesafesi, yakın değil, yüksek, daha yüksek, ses düzeyi, kazanç, güçlendir, mikrofon hassasiyeti, duy, duymuyor</string>
+    <string name="ui_kw_voice_live">canlı metin, kısmi, konuşurken kelimeler, döküm, pil</string>
+    <string name="ui_kw_voice_accurate">daha doğru ses, daha iyi tanıma, daha büyük model, whisper small, doğruluk, yanlış duyulan kelimeler, daha iyi sesle yazma</string>
+    <string name="ui_kw_voice_live_in_text">konuşurken kelimeler, konuşurken yaz, canlı yazma, canlı dikte, metin kutusundaki kelimeler, gerçek zamanlı, akış, gboard, konuşurken kelimeleri gör, altı çizili</string>
+    <string name="ui_kw_voice_use_addon">kaon voice uygulaması, eklenti, ayrı uygulama, eski ses uygulaması, şimdilik</string>
+    <string name="ui_kw_voice_auto_language">dili algıla, konuşulan dil, konuşma dili, otomatik dil</string>
+    <string name="ui_kw_voice_strip_mic">öneri çubuğunda mikrofon, sağda mikrofon, ses düğmesi, emoji tuşu, alt sıra</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hintçe, devanagari, latin harfleri, ingilizce harfler, roman, latinleştirilmiş, alfabe, harf çevirisi</string>
+    <string name="ui_kw_voice_stop_button">durdurma düğmesi, dikteyi durdur, kayıt, kayıt göstergesi, animasyon, nabız, dinliyor, mikrofon animasyonu, iptal</string>
+    <string name="ui_kw_voice_keep_screen_on">ekran açık, ekran kapalı, ekran zaman aşımı, ekran, uyanık, uyku, ekran kapanıyor, dikte duruyor</string>
+    <string name="ui_kw_voice_keep_interrupted">kesintiye uğradı, kaybolan kelimeler, metin kayboldu, her şey gidiyor, güç düğmesi, ekran kapalı, klavye kapandı, uygulama değişimi, metni sakla</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">статистика, числа, счётчики, напечатано слов, свайпы, сэкономлено нажатий, выученные слова, автоисправление, ввод</string>
+    <string name="ui_kw_stats_count">подсчёт, считать, отслеживать, отслеживание, статистика, конфиденциальность, отключить, перестать считать</string>
+    <string name="ui_kw_stats_reset">очистить, обнулить, удалить, начать заново, статистика, числа</string>
+</resources>

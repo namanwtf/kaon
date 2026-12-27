@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">tối, chế độ tối, sáng, chế độ sáng, đêm, ngày, chế độ, màu, hệ thống, giao diện, chủ đề, dark, light, theme, dark mode</string>
+    <string name="ui_kw_dynamic">material you, hình nền, màu, màu nhấn, động, android 12, đồng bộ màu, wallpaper, colour, color, accent, monet, dynamic</string>
+    <string name="ui_kw_amoled">đen, đen tuyệt đối, oled, pin, tối, tiết kiệm năng lượng, black, true black, battery, power, saving</string>
+    <string name="ui_kw_key_height">kích thước, cao, thấp, lớn, nhỏ, lớn hơn, cao hơn, tỉ lệ, chiều cao, size, height, bigger, taller, resize</string>
+    <string name="ui_kw_one_handed">một tay, ngón cái, thu nhỏ, bàn phím nhỏ, hẹp, tầm với, one hand, thumb, shrink, small keyboard</string>
+    <string name="ui_kw_side">trái, phải, thuận tay trái, thuận tay phải, tay, bên, cạnh, left, right, left-handed, right-handed</string>
+    <string name="ui_kw_floating">nổi, bàn phím nổi, di chuyển được, di chuyển bàn phím, kéo bàn phím, tách, bảng, đổi kích thước bàn phím, bàn phím nhỏ, vị trí bàn phím, bàn phím mini, float, floating, floating keyboard, undock, mini keyboard</string>
+    <string name="ui_kw_floating_reset">đặt lại vị trí, đặt lại kích thước, đưa về chỗ cũ, vị trí bàn phím nổi, kích thước bàn phím nổi, mất bàn phím, vị trí mặc định, reset position, reset size, lost keyboard</string>
+    <string name="ui_kw_haptics">rung, phản hồi xúc giác, haptic, phản hồi, chạm, vibrate, vibration, haptics, buzz</string>
+    <string name="ui_kw_strength">rung, cường độ, haptic, mạnh, yếu, mạnh hơn, nhẹ hơn, vibration, intensity, strong, weak</string>
+    <string name="ui_kw_sound">tiếng click, tiếng ồn, âm thanh, âm thanh chạm, to, im lặng, tắt tiếng, click, sound, mute, silent</string>
+    <string name="ui_kw_volume">âm lượng click, to, nhỏ, to hơn, nhỏ hơn, mức âm thanh, click volume, loud, quiet</string>
+    <string name="ui_kw_big_width">máy tính bảng, điện thoại gập, gập, mở ra, màn hình rộng, màn hình lớn, chiều rộng bàn phím, hẹp hơn, giữa, trái, phải, kéo giãn, toàn chiều rộng, tablet, foldable, wide screen, large screen, full width</string>
+    <string name="ui_kw_space_full">phím cách, nhãn, tên ngôn ngữ, tên bố cục, tên đầy đủ, space bar, spacebar, label, qwerty, dvorak, full name</string>
+</resources>

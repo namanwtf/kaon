@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">ইমোজি</string>
+    <string name="emoji_cat_recents">সাম্প্রতিক</string>
+    <string name="emoji_cat_smileys">স্মাইলি</string>
+    <string name="emoji_cat_people">মানুষ</string>
+    <string name="emoji_cat_animals">প্রাণী</string>
+    <string name="emoji_cat_food">খাবার</string>
+    <string name="emoji_cat_activities">কার্যকলাপ</string>
+    <string name="emoji_cat_travel">ভ্রমণ</string>
+    <string name="emoji_cat_objects">জিনিস</string>
+    <string name="emoji_cat_symbols">চিহ্ন</string>
+    <string name="emoji_cat_flags">পতাকা</string>
+    <string name="emoji_tone_0">হালকা স্কিন টোন</string>
+    <string name="emoji_tone_1">মাঝারি-হালকা স্কিন টোন</string>
+    <string name="emoji_tone_2">মাঝারি স্কিন টোন</string>
+    <string name="emoji_tone_3">মাঝারি-গাঢ় স্কিন টোন</string>
+    <string name="emoji_tone_4">গাঢ় স্কিন টোন</string>
+    <string name="emoji_tone_default">ডিফল্ট স্কিন টোন</string>
+    <string name="emoji_tone_action">স্কিন টোন: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">অক্ষরে ফিরে যান</string>
+    <string name="emoji_search_button">ইমোজি খুঁজুন</string>
+    <string name="emoji_delete">মুছুন</string>
+    <string name="emoji_remove_recent">সাম্প্রতিক থেকে সরান</string>
+    <string name="emoji_removed_recent">সাম্প্রতিক থেকে সরানো হয়েছে</string>
+    <string name="emoji_loading">ইমোজি লোড হচ্ছে…</string>
+    <string name="emoji_load_failed">ইমোজি লোড করা যায়নি</string>
+    <string name="emoji_empty_search">কোনো ইমোজি পাওয়া যায়নি</string>
+    <string name="emoji_search_hint">খুঁজতে টাইপ করুন</string>
+    <string name="emoji_search_back">খোঁজা বন্ধ করুন</string>
+    <string name="toolbar_open">টুলবার দেখান</string>
+    <string name="toolbar_close">টুলবার লুকান</string>
+    <string name="toolbar_emoji">ইমোজি</string>
+    <string name="toolbar_settings">সেটিংস</string>
+    <string name="undo_chip">আনডু</string>
+    <string name="undo_chip_word">আনডু: মোছা শব্দ ফেরান</string>
+    <string name="undo_chip_correction">আনডু: আপনি যা টাইপ করেছিলেন তাতে ফিরুন</string>
+    <string name="ui_toolbar_section">টুলবার ও ইমোজি</string>
+    <string name="ui_toolbar_button">টুলবার বোতাম দেখান</string>
+    <string name="ui_toolbar_button_summary">সাজেশন সারিতে এক সারি বোতাম দেখায়: এডিট কী, আনডু ও রিডু, ইমোজি ও সেটিংস, অথবা নিচে বেছে নেওয়া বোতাম। এটি খালি সাজেশন সারি ভরায়; সাজেশন দেখানোর সময় একটি ছোট বোতাম দিয়ে খোলে। এই অপশন বন্ধ থাকলে কীবোর্ড থেকে ইমোজি প্যানেল খোলা যায় না, তবে ইমোজি সাজেশন কাজ করে।</string>
+    <string name="ui_suggest_emoji">ইমোজি সাজেশন</string>
+    <string name="ui_suggest_emoji_summary">আপনি যা টাইপ করেন তার ইমোজি থাকলে, যেমন পিৎজা, ভালোবাসি বা শুভ জন্মদিন, সাজেশন সারিতে একটি ছোট ইমোজি বোতাম দেখায়। পাসওয়ার্ড, ইমেল, ওয়েব ঠিকানা ও প্রাইভেট ফিল্ডে কখনও কিছু সাজেশন করে না, আর শব্দ শুধু এই ফোনেই খোঁজে।</string>
+    <string name="ui_fewer_emoji">কম ইমোজি সাজেশন</string>
+    <string name="ui_fewer_emoji_summary">প্রথম Kaon-এর মতো: শুধু একটি শব্দের জন্য সাজেশন দেয়, দুই শব্দ একসঙ্গে হলে কখনও নয়, আর আপনি একটি এড়িয়ে গেলে প্রতিবার কম কম দেয়। বন্ধ থাকলে: শুভ রাত্রির মতো বাক্যাংশও ধরে, আর বৃষ্টি বা কফির মতো বিষয় বাক্যের পরের পাঁচ শব্দ পর্যন্ত নিজের ইমোজি রাখে।</string>
+    <string name="emoji_suggestion_description">ইমোজি বসান: %1$s</string>
+    <string name="ui_emoji_clear">সাম্প্রতিক ইমোজি মুছুন</string>
+    <string name="ui_emoji_clear_summary">সম্প্রতি ব্যবহৃত ইমোজি ও বেছে নেওয়া স্কিন টোন ভুলে যান। এগুলো শুধু এই ফোনেই আছে।</string>
+    <string name="ui_emoji_clear_confirm_title">সাম্প্রতিক ইমোজি মুছবেন?</string>
+    <string name="ui_emoji_clear_confirm_body">সম্প্রতি ব্যবহৃত ইমোজি ও বেছে নেওয়া স্কিন টোন একসঙ্গে ভুলে যায়। এটি আনডু করা যায় না।</string>
+    <string name="ui_emoji_clear_confirm_yes">মুছুন</string>
+    <string name="ui_emoji_cleared">হয়ে গেছে। সাম্প্রতিক ইমোজি ও স্কিন টোন ভুলে যাওয়া হয়েছে।</string>
+</resources>

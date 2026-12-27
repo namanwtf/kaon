@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">Schreibhilfe</string>
+    <string name="writing_style_proofread">Korrektur lesen</string>
+    <string name="writing_style_clearer">Klarer</string>
+    <string name="writing_style_friendlier">Freundlicher</string>
+    <string name="writing_style_formal">Förmlich</string>
+    <string name="writing_style_shorter">Kürzer</string>
+    <string name="writing_panel_replace">Ersetzen</string>
+    <string name="writing_panel_cancel">Abbrechen</string>
+    <string name="writing_panel_close">Schreibhilfe schließen</string>
+    <string name="writing_panel_hint">Wähle eine Option für den Text dieses Feldes oder die Auswahl. Du siehst zuerst den Vorschlag; nichts ändert sich, bevor du auf Ersetzen tippst.</string>
+    <string name="writing_panel_working">Vorschlag wird auf diesem Telefon geschrieben …</string>
+    <string name="writing_panel_empty">In diesem Feld gibt es noch nichts zu bearbeiten.</string>
+    <string name="writing_panel_too_long">Zu lang für die Schreibhilfe: höchstens %1$d Zeichen. Wähle einen Teil davon aus.</string>
+    <string name="writing_panel_too_long_selection">Die Auswahl ist zu lang: höchstens %1$d Zeichen.</string>
+    <string name="writing_panel_no_change">Sieht richtig aus: nichts zu ändern.</string>
+    <string name="writing_panel_nothing">Diesmal kein Vorschlag. Probier eine andere Option.</string>
+    <string name="writing_panel_missing">Die Schreibhilfe ist nicht mehr auf dem Telefon. Lade sie unter Einstellungen, Schreibhilfe erneut herunter.</string>
+    <string name="writing_panel_unsupported">Die Schreibhilfe funktioniert auf diesem Telefon nicht.</string>
+    <string name="writing_panel_failed">Die Schreibhilfe wurde abgebrochen. Versuch es noch einmal.</string>
+    <string name="writing_panel_changed">Der Text hat sich geändert. Wähle erneut eine Option.</string>
+    <string name="writing_panel_replaced">Ersetzt. Rückgängig holt es zurück.</string>
+    <string name="ui_nav_writing">Schreibhilfe</string>
+    <string name="ui_nav_writing_summary">Aus, bis du sie herunterlädst</string>
+    <string name="ui_nav_writing_ready">Auf diesem Telefon</string>
+    <string name="ui_writing_title">Schreibhilfe</string>
+    <string name="ui_writing_intro">Lies Korrektur, was du geschrieben hast, oder schreib es klarer, freundlicher, förmlicher oder kürzer um, auf diesem Telefon. Lade sie unten herunter, und eine Schreibhilfe-Schaltfläche kommt in die Symbolleiste. Du siehst jeden Vorschlag, bevor sich etwas ändert. Dein Text wird nie irgendwohin gesendet, behalten oder gelernt.</string>
+    <string name="ui_writing_unsupported">Die Schreibhilfe braucht Android 9 oder neuer auf einem 64-Bit-Telefon (x86-64, oder ARM ab etwa 2018, mit den ARMv8.2-Skalarprodukt-Befehlen). Auf diesem Telefon ändert sich nichts.</string>
+    <string name="ui_writing_section_keyboard">Auf der Tastatur</string>
+    <string name="ui_writing_button">Schreibhilfe-Schaltfläche</string>
+    <string name="ui_writing_button_summary">Zeigt Schreibhilfe in der Symbolleiste (Tippen, Schaltfläche für die Symbolleiste anzeigen) in Textfeldern, sobald sie heruntergeladen ist. Nie in Passwort-, E-Mail-, Webadress- oder Inkognito-Feldern oder in Feldern, die keine Vorschläge wollen. Aus: die frühere Symbolleiste.</string>
+    <string name="ui_writing_section_download">Das Modell</string>
+    <string name="ui_writing_download_summary">Modell und Engine der Schreibhilfe herunterladen oder löschen. Nur heruntergeladen, wenn du tippst, jede Datei mit dem SHA-256 in der App geprüft.</string>
+    <string name="ui_writing_missing">Schreibhilfe: %1$s zum Herunterladen, %2$s auf dem Telefon</string>
+    <string name="ui_writing_download">Herunterladen</string>
+    <string name="ui_writing_cancel">Abbrechen</string>
+    <string name="ui_writing_delete">Löschen</string>
+    <string name="ui_writing_stored">Schreibhilfe: auf diesem Telefon, %1$s</string>
+    <string name="ui_writing_not_published">Die Schreibhilfe ist noch nicht verfügbar. Nichts wurde heruntergeladen, und Kaon versucht es nicht von selbst erneut.</string>
+    <string name="ui_writing_check_again">Erneut prüfen</string>
+    <string name="ui_writing_failed">Schreibhilfe: Der Download wurde abgebrochen. %1$s</string>
+    <string name="ui_writing_confirm_title">Schreibhilfe herunterladen?</string>
+    <string name="ui_writing_part_model">Das Modell: IBM Granite 4.0 350M (Apache-2.0), %1$s, von github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">Die Engine (%1$s): llama.cpp (MIT), von Kaon erstellt, %2$s, von github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">Insgesamt %1$s zum Herunterladen, %2$s auf diesem Telefon, in Kaons privatem Speicher. Jede Datei wird mit dem SHA-256 in der App geprüft. WLAN wird empfohlen. Sonst wird nichts gesendet: nur die Anfrage nach den Dateien.</string>
+    <string name="ui_writing_confirm_yes">Herunterladen</string>
+    <string name="ui_writing_delete_title">Schreibhilfe löschen?</string>
+    <string name="ui_writing_delete_body">Gibt %1$s frei. Die Schreibhilfe-Schaltfläche verschwindet, bis du sie erneut herunterlädst.</string>
+    <string name="ui_writing_delete_yes">Löschen</string>
+    <string name="ui_writing_notice_title">Lizenz der Schreibhilfe-Engine</string>
+    <string name="ui_writing_note">Das Modell läuft nur, während du den Bereich nutzt: Es wird geladen, wenn du auf eine seiner Schaltflächen tippst, und eine Minute nach dem letzten Vorschlag oder beim Schließen der Tastatur wieder freigegeben. Es funktioniert am besten auf Englisch; es kann auch Deutsch, Spanisch, Französisch, Japanisch, Portugiesisch, Arabisch, Tschechisch, Italienisch, Koreanisch, Niederländisch und Chinesisch. Vorschläge können falsch sein: Lies sie, bevor du ersetzt.</string>
+</resources>

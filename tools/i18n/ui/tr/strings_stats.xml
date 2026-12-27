@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Yazma istatistikleri</string>
+    <string name="ui_nav_stats_summary">Kelimeler, kaydırmalar ve kazanılan dokunuşlar, yalnızca bu telefonda</string>
+    <string name="ui_stats_title">Yazma istatistikleri</string>
+    <string name="ui_stats_empty">Siz yazdıkça sayılar büyür.</string>
+    <string name="ui_stats_off">Sayma kapalı. Siz yeniden açana kadar hiçbir şey sayılmaz. Aşağıdaki sayılar öncesinden.</string>
+    <string name="ui_stats_off_empty">Sayma kapalı. Hiçbir şey sayılmıyor.</string>
+    <string name="ui_stats_learned">Öğrenilen kelimeler</string>
+    <string name="ui_stats_learned_note">Siz yazdıkça büyür. Bu telefonda kalır.</string>
+    <string name="ui_stats_words">Yazılan kelimeler</string>
+    <string name="ui_stats_share">Kaydırarak yazılan kelimelerin payı</string>
+    <string name="ui_stats_swiped">Kaydırılan kelimeler</string>
+    <string name="ui_stats_picked">Önerilerden</string>
+    <string name="ui_stats_flicked">Yukarı fiskeyle</string>
+    <string name="ui_stats_saved">Kazanılan dokunuşlar (tahmini)</string>
+    <string name="ui_stats_corrected">Otomatik düzeltmeler</string>
+    <string name="ui_stats_undone">Geri alınan düzeltmeler</string>
+    <string name="ui_stats_emoji">Seçilen emojiler</string>
+    <string name="ui_stats_unknown">Mevcut değil</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Kazanılan dokunuşlar bir tahmindir. Kaydırılan, önerilen ya da fiskeyle eklenen bir kelime için dokunmadığınız harfleri, bunun yerine yaptığınız dokunuş için bir eksiğiyle sayar.</string>
+    <string name="ui_stats_section_counting">Sayma</string>
+    <string name="ui_stats_switch">Yazmamı say</string>
+    <string name="ui_stats_switch_summary">Nasıl yazdığınızla ilgili birkaç toplam tutar. Şifre alanlarında ya da gizli yazmada hiçbir şey sayılmaz.</string>
+    <string name="ui_stats_reset">İstatistikleri sıfırla</string>
+    <string name="ui_stats_reset_summary">Yukarıdaki sayıları sıfıra döndür. Öğrenilen kelimeler kalır.</string>
+    <string name="ui_stats_reset_confirm_title">Yazma istatistikleri sıfırlansın mı?</string>
+    <string name="ui_stats_reset_confirm_body">Bu sayfadaki sayılar sıfıra döner. Öğrenilen kelimelerinize ve ayarlarınıza dokunulmaz.</string>
+    <string name="ui_stats_reset_confirm_yes">Sıfırla</string>
+    <string name="ui_stats_kept_title">Ne tutulur</string>
+    <string name="ui_stats_kept_body">Yalnızca burada gösterilen toplamlar, düz sayılar olarak, Kaon\'un bu telefondaki özel depolamasında. Kaon kelimeleri, uygulamaları, alan türünü ya da ne zaman yazdığınızın kaydını asla tutmaz. Şifre alanlarında, e-posta ve web adresi alanlarında, öneri istemeyen alanlarda ya da gizli yazma açıkken hiçbir şey sayılmaz. Hiçbir şey paylaşılmaz ve bu sayıları göndermenin ya da dışa aktarmanın bir yolu yoktur.</string>
+    <string name="ui_priv_point_stats">Yazma istatistikleri bu telefondaki birkaç toplamdır, asla kelimeleriniz değil. Yazma istatistikleri altında kapatabilir ya da sıfırlayabilirsiniz.</string>
+</resources>

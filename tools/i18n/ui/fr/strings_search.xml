@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Recherche</string>
+    <string name="ui_search_entry">Rechercher dans les paramètres</string>
+    <string name="ui_search_hint">Tapez un mot, comme vibrer</string>
+    <string name="ui_search_clear">Effacer la recherche</string>
+    <string name="ui_search_intro">Trouvez un paramètre par son nom, par ce qu\'il fait ou par un mot que vous utiliseriez pour lui. Cela fonctionne sans internet et ne regarde rien d\'autre que les paramètres de Kaon.</string>
+    <string name="ui_search_try">Essayez</string>
+    <string name="ui_search_try_1">vibrer</string>
+    <string name="ui_search_try_2">sombre</string>
+    <string name="ui_search_try_3">confidentialité</string>
+    <string name="ui_search_try_4">langue</string>
+    <string name="ui_search_none">Rien trouvé pour « %1$s ».</string>
+    <string name="ui_search_none_hint">Essayez un mot plus court ou plus simple, ou parcourez les listes de l\'écran d\'accueil.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d résultat</item>
+        <item quantity="many">%d de résultats</item>
+        <item quantity="other">%d résultats</item>
+    </plurals>
+    <string name="ui_search_count_of">Affichage de %1$d résultats sur %2$d</string>
+    <string name="ui_search_show_all">Afficher les %1$d résultats</string>
+    <string name="ui_search_turn_on_to_see">Activez ceci pour voir %1$s</string>
+    <string name="ui_search_open_in">Afficher dans %1$s</string>
+    <string name="ui_search_screen">Écran</string>
+    <string name="ui_search_showing">Affichage de %1$s</string>
+    <string name="ui_search_languages_in_use">Langues utilisées</string>
+    <string name="ui_search_theme_summary">Suivre le système, ou toujours clair ou sombre.</string>
+    <string name="ui_group_expanded">Développé</string>
+    <string name="ui_group_collapsed">Réduit</string>
+    <string name="ui_group_open">Développer</string>
+    <string name="ui_group_close">Réduire</string>
+    <string name="ui_typing_fine_tuning">Réglages fins</string>
+    <string name="ui_typing_fine_tuning_summary">Combien de temps maintenir une touche avant que ses caractères supplémentaires apparaissent</string>
+    <string name="ui_g_advanced">Gestes d\'effacement et d\'annulation</string>
+    <string name="ui_g_advanced_summary">Glissez vers la gauche pour effacer un mot, vers la droite pour le remettre. %1$d sur %2$d activés.</string>
+</resources>

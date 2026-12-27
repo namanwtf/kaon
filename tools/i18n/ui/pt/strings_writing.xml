@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">Ajuda para escrever</string>
+    <string name="writing_style_proofread">Revisar</string>
+    <string name="writing_style_clearer">Mais claro</string>
+    <string name="writing_style_friendlier">Mais amigável</string>
+    <string name="writing_style_formal">Formal</string>
+    <string name="writing_style_shorter">Mais curto</string>
+    <string name="writing_panel_replace">Substituir</string>
+    <string name="writing_panel_cancel">Cancelar</string>
+    <string name="writing_panel_close">Fechar a ajuda para escrever</string>
+    <string name="writing_panel_hint">Escolha uma opção para o texto deste campo, ou para o que estiver selecionado. Você vê a sugestão primeiro; nada muda até você tocar em Substituir.</string>
+    <string name="writing_panel_working">Escrevendo uma sugestão neste celular…</string>
+    <string name="writing_panel_empty">Ainda não há nada para trabalhar neste campo.</string>
+    <string name="writing_panel_too_long">Longo demais para a ajuda para escrever: no máximo %1$d caracteres. Selecione uma parte.</string>
+    <string name="writing_panel_too_long_selection">A seleção é longa demais: no máximo %1$d caracteres.</string>
+    <string name="writing_panel_no_change">Parece certo: nada para mudar.</string>
+    <string name="writing_panel_nothing">Nenhuma sugestão desta vez. Tente outra opção.</string>
+    <string name="writing_panel_missing">A ajuda para escrever não está mais no celular. Baixe-a de novo em Configurações, Ajuda para escrever.</string>
+    <string name="writing_panel_unsupported">A ajuda para escrever não funciona neste celular.</string>
+    <string name="writing_panel_failed">A ajuda para escrever parou. Tente de novo.</string>
+    <string name="writing_panel_changed">O texto mudou. Escolha de novo.</string>
+    <string name="writing_panel_replaced">Substituído. Desfazer traz de volta.</string>
+    <string name="ui_nav_writing">Ajuda para escrever</string>
+    <string name="ui_nav_writing_summary">Desativada até você baixá-la</string>
+    <string name="ui_nav_writing_ready">Neste celular</string>
+    <string name="ui_writing_title">Ajuda para escrever</string>
+    <string name="ui_writing_intro">Revise o que você escreveu, ou reescreva de forma mais clara, mais amigável, mais formal ou mais curta, neste celular. Baixe-a abaixo e um botão Ajuda para escrever entra na barra de ferramentas. Você vê cada sugestão antes de qualquer mudança. Seu texto nunca é enviado para lugar nenhum, guardado ou aprendido.</string>
+    <string name="ui_writing_unsupported">A ajuda para escrever precisa do Android 9 ou mais recente em um celular de 64 bits (x86-64, ou ARM de mais ou menos 2018 em diante, com as instruções de produto escalar do ARMv8.2). Nada muda neste celular.</string>
+    <string name="ui_writing_section_keyboard">No teclado</string>
+    <string name="ui_writing_button">Botão Ajuda para escrever</string>
+    <string name="ui_writing_button_summary">Mostra Ajuda para escrever na barra de ferramentas (Digitação, Mostrar o botão da barra de ferramentas) em campos de texto depois que ela é baixada. Nunca em campos de senha, e-mail, endereço da web ou anônimos, nem em campos que pedem nenhuma sugestão. Desativado: a barra de ferramentas anterior.</string>
+    <string name="ui_writing_section_download">O modelo</string>
+    <string name="ui_writing_download_summary">Baixar ou apagar o modelo e o motor da ajuda para escrever. Baixados só com o seu toque, cada arquivo conferido com o SHA-256 do app.</string>
+    <string name="ui_writing_missing">Ajuda para escrever: %1$s para baixar, %2$s no celular</string>
+    <string name="ui_writing_download">Baixar</string>
+    <string name="ui_writing_cancel">Cancelar</string>
+    <string name="ui_writing_delete">Apagar</string>
+    <string name="ui_writing_stored">Ajuda para escrever: neste celular, %1$s</string>
+    <string name="ui_writing_not_published">A ajuda para escrever ainda não está disponível. Nada foi baixado, e o Kaon não vai tentar de novo sozinho.</string>
+    <string name="ui_writing_check_again">Verificar de novo</string>
+    <string name="ui_writing_failed">Ajuda para escrever: o download parou. %1$s</string>
+    <string name="ui_writing_confirm_title">Baixar a ajuda para escrever?</string>
+    <string name="ui_writing_part_model">O modelo: IBM Granite 4.0 350M (Apache-2.0), %1$s, de github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">O motor (%1$s): llama.cpp (MIT), compilado pelo Kaon, %2$s, de github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">Ao todo %1$s para baixar, %2$s neste celular, no armazenamento privado do Kaon. Cada arquivo é conferido com o SHA-256 do app. Recomendamos Wi-Fi. Nada mais é enviado: só o pedido dos arquivos.</string>
+    <string name="ui_writing_confirm_yes">Baixar</string>
+    <string name="ui_writing_delete_title">Apagar a ajuda para escrever?</string>
+    <string name="ui_writing_delete_body">Libera %1$s. O botão Ajuda para escrever some até você baixá-la de novo.</string>
+    <string name="ui_writing_delete_yes">Apagar</string>
+    <string name="ui_writing_notice_title">Licença do motor da ajuda para escrever</string>
+    <string name="ui_writing_note">O modelo só roda enquanto você usa o painel: ele é carregado quando você toca em um dos botões e liberado um minuto depois da última sugestão, ou quando o teclado fecha. Funciona melhor em inglês; também conhece alemão, espanhol, francês, japonês, português, árabe, tcheco, italiano, coreano, holandês e chinês. As sugestões podem estar erradas: leia antes de substituir.</string>
+</resources>

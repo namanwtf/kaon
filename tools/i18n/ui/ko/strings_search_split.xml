@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">분할, 분할 키보드, 두 부분, 나뉜, 엄지, 엄지 키보드, 폴더블, 펼친, 내부 화면, 태블릿, 가로, 가로 모드, 간격, split</string>
+    <string name="ui_kw_split_repeat">키 반복, 중복 키, 가운데 키, 양쪽 절반, 양쪽, g와 v, 숨은 키, 분할</string>
+    <string name="ui_kw_split_gap">간격, 공간, 가운데, 빈 가운데, 거리, 더 가까운 절반, 더 큰 절반, 더 큰 키, 분할</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Suche</string>
+    <string name="ui_search_entry">Einstellungen durchsuchen</string>
+    <string name="ui_search_hint">Tippe ein Wort, etwa vibrieren</string>
+    <string name="ui_search_clear">Suche löschen</string>
+    <string name="ui_search_intro">Finde eine Einstellung über ihren Namen, über das, was sie tut, oder über ein Wort, das du dafür verwenden würdest. Es funktioniert ohne Internet und schaut nur in Kaons eigene Einstellungen.</string>
+    <string name="ui_search_try">Probier</string>
+    <string name="ui_search_try_1">vibrieren</string>
+    <string name="ui_search_try_2">dunkel</string>
+    <string name="ui_search_try_3">Datenschutz</string>
+    <string name="ui_search_try_4">Sprache</string>
+    <string name="ui_search_none">Nichts gefunden für „%1$s“.</string>
+    <string name="ui_search_none_hint">Probier ein kürzeres oder einfacheres Wort, oder schau dir die Listen auf dem Startbildschirm an.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d Ergebnis</item>
+        <item quantity="other">%d Ergebnisse</item>
+    </plurals>
+    <string name="ui_search_count_of">%1$d von %2$d Ergebnissen werden angezeigt</string>
+    <string name="ui_search_show_all">Alle %1$d Ergebnisse anzeigen</string>
+    <string name="ui_search_turn_on_to_see">Schalte dies ein, um %1$s zu sehen</string>
+    <string name="ui_search_open_in">In %1$s anzeigen</string>
+    <string name="ui_search_screen">Bildschirm</string>
+    <string name="ui_search_showing">%1$s wird angezeigt</string>
+    <string name="ui_search_languages_in_use">Verwendete Sprachen</string>
+    <string name="ui_search_theme_summary">Dem System folgen, oder immer hell oder dunkel.</string>
+    <string name="ui_group_expanded">Ausgeklappt</string>
+    <string name="ui_group_collapsed">Eingeklappt</string>
+    <string name="ui_group_open">Ausklappen</string>
+    <string name="ui_group_close">Einklappen</string>
+    <string name="ui_typing_fine_tuning">Feinabstimmung</string>
+    <string name="ui_typing_fine_tuning_summary">Wie lange eine Taste gehalten wird, bevor ihre zusätzlichen Zeichen erscheinen</string>
+    <string name="ui_g_advanced">Wischen zum Löschen und Zurückholen</string>
+    <string name="ui_g_advanced_summary">Wische nach links, um ein Wort zu löschen, nach rechts, um es zurückzuholen. %1$d von %2$d eingeschaltet.</string>
+</resources>

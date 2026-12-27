@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">خاص, عدم التعلّم أبدًا, تعلّم, سجل, ذاكرة, إيقاف التعلّم, تذكّر, نسيان, الخصوصية</string>
+    <string name="ui_kw_clear">حذف, نسيان, مسح, كلمات مُتعلَّمة, القاموس الشخصي, إزالة الكلمات, الخصوصية, بيانات</string>
+    <string name="ui_kw_export">نسخ احتياطي, نقل, النقل إلى هاتف آخر, حفظ الكلمات, ملف, كلمات مُتعلَّمة, الخصوصية, بيانات</string>
+    <string name="ui_kw_import">استعادة, نقل, النقل إلى هذا الهاتف, تحميل الكلمات, ملف, كلمات مُتعلَّمة, بيانات</string>
+    <string name="ui_kw_clipboard_suggest">الحافظة, نص منسوخ, لصق, نسخ, منسوخ مؤخرًا, مقتطف</string>
+    <string name="ui_kw_clipboard_history">سجل الحافظة, مدير الحافظة, الحافظة, سجل النسخ, العناصر المنسوخة, سجل اللصق, تثبيت, مقتطفات مثبّتة, مقتطفات محفوظة</string>
+    <string name="ui_kw_clipboard_history_keep">سجل الحافظة, انتهاء الصلاحية, نسيان المقتطفات, كم من الوقت, الاحتفاظ بالمقتطفات, الحذف بعد, دقائق, ساعة, يوم</string>
+    <string name="ui_kw_before_unlock">شاشة القفل, مقفل, إعادة التشغيل, بعد إعادة التشغيل, قبل إلغاء القفل, أول إلغاء قفل, direct boot, رقم التعريف الشخصي, كلمة المرور, التشغيل, مشفّر</string>
+    <string name="ui_kw_spell_accept_learned">المدقق الإملائي, الإملاء, التدقيق الإملائي, خط أحمر, تسطير, خطأ مطبعي, قاموس, كلمات مُتعلَّمة, كلماتي, القاموس الشخصي, قبول, تطبيقات أخرى</string>
+    <string name="ui_kw_learn_personal">بريد إلكتروني, عنوان البريد الإلكتروني, هاتف, رقم الهاتف, جوال, عنوان, العنوان البريدي, عنوان المنزل, بيانات شخصية, بيانات الاتصال, الملء التلقائي, تذكّر بريدي</string>
+    <string name="ui_kw_personal_delete">حذف البريد الإلكتروني, حذف رقم الهاتف, حذف العنوان, نسيان البريد الإلكتروني, نسيان العنوان, إزالة البيانات الشخصية, مسح</string>
+</resources>

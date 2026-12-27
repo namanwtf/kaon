@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">لوحة مفاتيح مقسّمة</string>
+    <string name="ui_ap_split_summary">على شاشة كبيرة تذهب الأحرف إلى الجانبين، تحت إبهاميك، مع مساحة فارغة هادئة بينهما. «تلقائي» يقسّم الشاشة الداخلية المفتوحة للهاتف القابل للطي والجهاز اللوحي الممسوك أفقيًا؛ و«دائمًا على الشاشات الكبيرة» يقسّم أيضًا الجهاز اللوحي الممسوك عموديًا؛ و«متوقف» يُبقي لوحة المفاتيح كاملة، كما كانت. لا تُقسَّم الهواتف وشاشة الغطاء أبدًا، وتبقى لوحات الأرقام كاملة، في الوسط. حيث تكون لوحة المفاتيح مقسّمة، يُترك وضع اليد الواحدة وعرض الشاشة الكبيرة جانبًا؛ ولا يزالان يُطبَّقان حيث تكون كاملة، كما على شاشة الغطاء.</string>
+    <string name="ui_split_auto">تلقائي</string>
+    <string name="ui_split_big_screens">دائمًا على الشاشات الكبيرة</string>
+    <string name="ui_split_off">متوقف</string>
+    <string name="ui_split_sketch">رسم لشاشة عريضة مع لوحة المفاتيح في الأسفل: %1$s.</string>
+    <string name="ui_split_sketch_split">في نصفين عند الحافتين</string>
+    <string name="ui_split_sketch_whole">كاملة، في الوسط</string>
+    <string name="ui_ap_split_repeat">تكرار المفاتيح الوسطى</string>
+    <string name="ui_ap_split_gap">المسافة بين النصفين</string>
+    <string name="ui_ap_split_gap_summary">عرض الوسط الفارغ للوحة المفاتيح المقسّمة. «متوسط» بحجم نصفي Gboard؛ و«ضيق» يجعل النصفين ومفاتيحهما أكبر قليلًا؛ و«واسع» هو لوحة المفاتيح المقسّمة كما كانت حتى الآن، بأصغر المفاتيح. على جهاز لوحي كبير يتوقف النصفان عند مدى الإبهام تقريبًا ويأخذ الوسط الباقي.</string>
+    <string name="ui_split_gap_narrow">ضيق</string>
+    <string name="ui_split_gap_medium">متوسط</string>
+    <string name="ui_split_gap_wide">واسع</string>
+    <string name="ui_ap_split_repeat_summary">المفتاح الذي يقسمه وسط الصف، مثل G و V، يكون على كلا النصفين، فيصل إليه أي من الإبهامين.</string>
+    <string name="ui_ap_one_handed_split">غير مستخدم على هذه الشاشة: لوحة المفاتيح مقسّمة هنا، فالنصفان تحت إبهاميك بالفعل. ولا يزال يُطبَّق حيث تكون لوحة المفاتيح كاملة، كما على شاشة الغطاء. لاستخدامه على هذه الشاشة، اضبط «لوحة مفاتيح مقسّمة» على «متوقف».</string>
+    <string name="ui_ap_one_handed_auto_split">ضغط المفاتيح نحو جانب واحد من الشاشة حيث تكون لوحة المفاتيح كاملة، كما على شاشة الغطاء. على هذه الشاشة يقسّم «تلقائي» لوحة المفاتيح، فالنصفان تحت إبهاميك بالفعل وليس لهذا أي تأثير هنا.</string>
+    <string name="ui_ap_big_width_split">غير مستخدم على هذه الشاشة: لوحة المفاتيح مقسّمة هنا، فيذهب النصفان إلى الحافتين وتبقى لوحات الأرقام في الوسط. ولا يزال يُطبَّق حيث تكون لوحة المفاتيح كاملة. لاختيار عرض لهذه الشاشة، اضبط «لوحة مفاتيح مقسّمة» على «متوقف».</string>
+    <string name="ui_split_last">آخر ما قررته لوحة المفاتيح: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">آخر ما قررته لوحة المفاتيح: %1$s.</string>
+    <string name="ui_split_estimate">تقدير لهذه الشاشة، حتى تظهر لوحة المفاتيح بهذا الإعداد: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp، و%3$d × %4$d بحجم العرض الافتراضي</string>
+    <string name="ui_split_here_size_unknown">الحجم غير معروف</string>
+    <string name="ui_split_here_split">مقسّمة</string>
+    <string name="ui_split_here_off">كاملة، لأن «لوحة مفاتيح مقسّمة» متوقفة</string>
+    <string name="ui_split_here_phone">كاملة، لأن الشاشة بحجم هاتف، كشاشة الغطاء</string>
+    <string name="ui_split_here_tablet_upright">كاملة، لأن «تلقائي» لا يقسّم الجهاز اللوحي إلا عندما يُمسك أفقيًا</string>
+    <string name="ui_split_here_narrow">كاملة، لأن لوحة المفاتيح أضيق من أن تُقسم إلى نصفين</string>
+    <string name="ui_split_here_unknown">كاملة، لأن حجم الشاشة غير معروف</string>
+    <string name="key_right_half">%1$s، النصف الأيمن</string>
+</resources>

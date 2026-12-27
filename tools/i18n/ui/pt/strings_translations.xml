@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Idioma do Kaon</string>
+    <string name="ui_applang_title">Idioma do app</string>
+    <string name="ui_applang_summary">O idioma das telas, painéis e mensagens do próprio Kaon. O que as teclas digitam é escolhido acima.</string>
+    <string name="ui_applang_phone">Idioma do celular (%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s, download de %2$s</string>
+    <string name="ui_applang_offer">Kaon em %1$s, download de %2$s</string>
+    <string name="ui_applang_offer_note">As telas e os textos do teclado do Kaon em %1$s. Uma primeira tradução, ainda não revisada por falantes nativos.</string>
+    <string name="ui_applang_ready">O Kaon em %1$s está neste celular (%2$s).</string>
+    <string name="ui_applang_failed">Kaon em %1$s: o download parou, nada foi guardado. %2$s</string>
+    <string name="ui_applang_not_published">O Kaon em %1$s ainda não está disponível. Nada foi baixado.</string>
+    <string name="ui_applang_suggest">Sugerir o Kaon no idioma do celular</string>
+    <string name="ui_applang_suggest_summary">A tela inicial oferece a tradução quando o celular está em um idioma para o qual o Kaon tem uma. Nada é baixado sem um toque.</string>
+    <string name="ui_downloads_ui">Kaon em %1$s (as telas e os textos do teclado)</string>
+    <string name="ui_downloads_from_ui">De github.com/namanwtf/kaon, versão %1$s (traduções escritas para o Kaon, GPL-3.0)</string>
+</resources>

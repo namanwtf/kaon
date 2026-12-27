@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">文字の大きさ, ラベルの大きさ, フォントサイズ, 大きい文字, 小さい文字, 読みやすい, 視力, キーの文字</string>
+    <string name="ui_kw_light_mode">電池, バッテリー, バッテリー セーバー, 省電力, 電池を節約, 軽量, 効果を減らす, アニメーション, なめらか, パフォーマンス, 振動なし, 音なし</string>
+    <string name="ui_kw_emoji_local_search">絵文字検索, 絵文字の名前, 絵文字の言語, 日本語の絵文字, 絵文字を探す</string>
+    <string name="ui_kw_kaomoji">顔文字, エモティコン, かおもじ, 肩をすくめる, 顔, スマイリー</string>
+    <string name="ui_kw_app_language">アプリごとの言語, アプリの言語, 各アプリ, 言語を記憶, 自動で言語, 言語を切り替え</string>
+    <string name="ui_kw_app_language_forget">アプリの言語を忘れる, 消去, 削除, リセット, アプリごとの言語</string>
+    <string name="ui_kw_backup_save">バックアップ, 設定を保存, 設定をエクスポート, 設定ファイル, 新しい端末, 設定をコピー, json</string>
+    <string name="ui_kw_backup_restore">復元, 設定をインポート, 設定を読み込む, 設定ファイル, 新しい端末, バックアップ</string>
+</resources>

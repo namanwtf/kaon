@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">निजी, कभी न सीखें, सीखना, हिस्ट्री, याददाश्त, सीखना बंद करें, याद रखना, भूलना, निजता, incognito</string>
+    <string name="ui_kw_clear">मिटाएँ, भूलें, मिटाना, सीखे गए शब्द, निजी शब्दकोश, शब्द हटाएँ, साफ़ करें, निजता, डेटा, clear</string>
+    <string name="ui_kw_export">बैकअप, ट्रांसफ़र, दूसरे फ़ोन पर ले जाएँ, शब्द सेव करें, फ़ाइल, सीखे गए शब्द, निजता, डेटा, export</string>
+    <string name="ui_kw_import">रिस्टोर, वापस लाएँ, ट्रांसफ़र, इस फ़ोन पर लाएँ, शब्द लोड करें, फ़ाइल, सीखे गए शब्द, डेटा, import</string>
+    <string name="ui_kw_clipboard_suggest">क्लिपबोर्ड, कॉपी किया टेक्स्ट, पेस्ट, कॉपी, हाल में कॉपी किया, क्लिप, clipboard</string>
+    <string name="ui_kw_clipboard_history">क्लिपबोर्ड हिस्ट्री, क्लिपबोर्ड मैनेजर, क्लिपबोर्ड, कॉपी हिस्ट्री, कॉपी की गई चीज़ें, पेस्ट हिस्ट्री, पिन, पिन की गई क्लिप, सेव की गई क्लिप, हाल की कॉपी, clipboard history</string>
+    <string name="ui_kw_clipboard_history_keep">क्लिपबोर्ड हिस्ट्री, समय सीमा, क्लिप भूलें, कितनी देर, क्लिप रखें, इसके बाद मिटाएँ, मिनट, घंटा, दिन</string>
+    <string name="ui_kw_before_unlock">लॉक स्क्रीन, लॉक, रीस्टार्ट, रीबूट, रीस्टार्ट के बाद, अनलॉक से पहले, पहली अनलॉक, direct boot, पिन, पासवर्ड, अनलॉक स्क्रीन, बूट, एन्क्रिप्टेड, डिवाइस सुरक्षित स्टोरेज</string>
+    <string name="ui_kw_spell_accept_learned">स्पेल चेकर, वर्तनी, स्पेलिंग, स्पेल चेक, लाल रेखा, अंडरलाइन, टाइपो, शब्दकोश, सीखे गए शब्द, मेरे शब्द, अपने शब्द, निजी शब्दकोश, स्वीकार करें, दूसरे ऐप, spell check</string>
+    <string name="ui_kw_learn_personal">ईमेल, e-mail, ईमेल पता, फ़ोन, फ़ोन नंबर, मोबाइल, पता, डाक पता, घर का पता, निजी जानकारी, संपर्क जानकारी, ऑटोफ़िल, भरें, मेरा ईमेल याद रखें, email</string>
+    <string name="ui_kw_personal_delete">ईमेल मिटाएँ, फ़ोन नंबर मिटाएँ, पता मिटाएँ, ईमेल भूलें, पता भूलें, निजी जानकारी हटाएँ, मिटाना, साफ़ करें</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">テーマ, スキン, ギャラリー, 見た目, スタイル, 色, 背景</string>
+    <string name="ui_kw_gallery">テーマ, テーマ ギャラリー, 色, 見た目, スキン, スタイル, 背景, グラデーション, 壁紙, 写真, 黒, ハイコントラスト, ユーザー補助, 自然, kaon violet</string>
+    <string name="ui_kw_key_borders">キーの枠, 輪郭, 枠, 端, キーの線, キーを区切る</string>
+    <string name="ui_kw_key_corners">角, 丸い, 丸いキー, 四角いキー, キーの形, 半径</string>
+    <string name="ui_kw_key_gap">間隔, 隙間, キーの間, 余白, キーの隙間, 詰める, 広い</string>
+    <string name="ui_kw_photo_choose">写真, 画像, 自分の写真, カスタム背景, ギャラリーの画像, 壁紙</string>
+    <string name="ui_kw_photo_dim">暗く, 暗さ, 明るさ, 写真の明るさ</string>
+    <string name="ui_kw_photo_blur">ぼかし, やわらかく, 鮮明さ, 写真のぼかし</string>
+</resources>

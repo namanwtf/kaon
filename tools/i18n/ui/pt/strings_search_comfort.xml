@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">tamanho das letras, tamanho do rótulo, tamanho da fonte, tamanho do texto, letras maiores, letras menores, letras grandes, texto grande, legível, visão, rótulos das teclas</string>
+    <string name="ui_kw_light_mode">bateria, economia de bateria, economizar energia, economizar bateria, mais leve, baixo consumo, menos efeitos, animações, mais fluido, desempenho, sem vibração, sem resposta tátil, sem som, sem som das teclas</string>
+    <string name="ui_kw_emoji_local_search">pesquisa de emoji, nomes dos emojis, idioma dos emojis, emoji em hindi, emoji em hinglish, emoji local, emoji traduzido, encontrar emoji, anotações</string>
+    <string name="ui_kw_kaomoji">kaomoji, emoticons, rostos de texto, emoticons japoneses, shrug, rostos, carinhas, rostos ascii</string>
+    <string name="ui_kw_app_language">idioma por app, idioma do app, cada app, lembrar idioma, idioma automático, trocar idioma, por app</string>
+    <string name="ui_kw_app_language_forget">esquecer idiomas dos apps, limpar idiomas dos apps, apagar, redefinir, idioma por app</string>
+    <string name="ui_kw_backup_save">backup, cópia de segurança, salvar configurações, exportar configurações, arquivo de configurações, celular novo, copiar configurações, json</string>
+    <string name="ui_kw_backup_restore">restaurar, importar configurações, carregar configurações, arquivo de configurações, celular novo, backup</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">редактор раскладок, изменить раскладку, своя раскладка, моя раскладка, собственная раскладка, настроить клавиши, изменить клавиши, переназначить клавиши, назначение клавиш, символы долгого нажатия, диакритика, ряд цифр, раскладка клавиатуры, создать раскладку, сделать раскладку, копировать раскладку, импорт раскладки, загрузить раскладку, файл раскладки, общая раскладка, экспорт раскладки, поделиться раскладкой</string>
+</resources>

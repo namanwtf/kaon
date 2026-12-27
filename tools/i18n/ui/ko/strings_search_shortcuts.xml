@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">내 단어, 단어 추가, 개인 사전, 사용자 사전, 사전, 사용자 지정 단어, 단축어, 텍스트 단축어, 텍스트 확장, 약어, 문구, omw</string>
+    <string name="ui_kw_text_shortcuts">단축어, 텍스트 단축어, 텍스트 확장, 확장, 약어, 문구, 스니펫, omw, on my way, 바꾸기</string>
+    <string name="ui_kw_shortcuts_on_space">스페이스로 확장, 스페이스바, 자동 확장, 텍스트 확장, 자동으로 바꾸기, 단축어</string>
+    <string name="ui_kw_own_delete_all">내 단어 삭제, 단축어 삭제, 사전 지우기, 모두 삭제, 개인정보</string>
+    <string name="ui_kw_inline_autofill">자동 완성, 자동 채우기, 비밀번호, 비밀번호 관리자, 주소, 로그인, 저장된 로그인, 이메일 주소, 신용카드, 일회용 코드, otp, 칩, 자동 완성 칩, 인라인 추천, autofill</string>
+</resources>

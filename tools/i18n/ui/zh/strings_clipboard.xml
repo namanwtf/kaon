@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">剪贴板</string>
+    <string name="clip_history_title">剪贴板</string>
+    <string name="clip_history_clear">全部清除</string>
+    <string name="clip_history_clear_description">清除所有未固定的剪贴内容</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">这里还没有内容。您复制的文字会显示在这里。</string>
+    <string name="clip_history_paste_action">粘贴</string>
+    <string name="clip_history_pin">固定：%1$s</string>
+    <string name="clip_history_unpin">取消固定：%1$s</string>
+    <string name="clip_history_delete">删除：%1$s</string>
+    <string name="clip_history_pinned_item">已固定。%1$s</string>
+    <string name="clip_history_pinned_full">最多可固定 10 条剪贴内容</string>
+    <string name="clip_history_cleared">剪贴内容已清除</string>
+    <string name="ui_clipboard_history">保留剪贴板历史</string>
+    <string name="ui_clipboard_history_summary">将您复制的文字加密保存一段时间，以便用剪贴板按钮再次粘贴。敏感或像密码的文字、密码或无痕输入框中的内容以及锁屏上的内容从不保存，也从不学习。只保存文字。关闭后会删除历史。</string>
+    <string name="ui_clipboard_history_keep">多久后忘记未固定的剪贴内容</string>
+    <string name="ui_clip_keep_15m">15 分钟</string>
+    <string name="ui_clip_keep_1h">1 小时</string>
+    <string name="ui_clip_keep_1d">1 天</string>
+</resources>

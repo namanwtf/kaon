@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">traducir, traducción, traductor, traducción sin conexión, otro idioma, idioma extranjero, inglés a español, español a inglés, hindi, hinglish</string>
+    <string name="ui_kw_translate_button">botón de traducir, barra de herramientas, tecla de traducir, barra de traducción, mostrar traducir, ocultar traducir</string>
+    <string name="ui_kw_translate_languages">descargar idioma, paquete de idioma, modelo de traducción, borrar idioma, almacenamiento, megabytes, sin conexión, modelos</string>
+</resources>

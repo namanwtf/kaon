@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">büyük harf, büyük harfler, büyük harfle başla, shift, cümle, ilk harf, büyük yaz</string>
+    <string name="ui_kw_auto_correct">otomatik düzeltme, yazım, yazım denetimi, yazım hatası, yazım hataları, hata, hatalar, kelimeleri düzelt, kelimeleri değiştir, düzeltme</string>
+    <string name="ui_kw_spatial_correct">dokunduğunuz yer, dokunma konumu, uzamsal, kalın parmaklar, yanlış tuş, kıl payı, tuş kenarı, özensiz yazma, otomatik düzeltme, düzeltme</string>
+    <string name="ui_kw_strong_correct">daha güçlü düzeltme, hızlı yazma, hızlı yazmak, birkaç yazım hatası, atlanan boşluk, birleşik kelimeler, birleşmiş kelimeler, agresif otomatik düzeltme, daha güçlü otomatik düzeltme, düzeltme</string>
+    <string name="ui_kw_suggestions">tahminler, tahmin, kelime çubuğu, öneri çubuğu, otomatik tamamlama, kelimeleri tamamla, sonraki kelime, şerit</string>
+    <string name="ui_kw_next_word_data">önceki kelime, sonraki kelime, kelime çiftleri, takip, bağlam, diğer diller, dil verisi, fiske kelimeleri, sıralama, şerit</string>
+    <string name="ui_kw_better_suggestions">tahmin paketi, sonraki kelime modeli, dil modeli, indir, daha iyi tahminler, daha akıllı öneriler, kelime tahmini, tamamlamalar, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">sonraki kelime, kelime çiftleri, dil paketleri, indirilen diller, bengalce, marathi, tamilce, telugu, gucaratça, kannada, malayalam, pencapça, urduca, vietnamca, hırvatça, boşnakça, sırpça, azerbaycanca, özbekçe, svahili, baskça, galiçyaca, galce, gürcüce, ermenice</string>
+    <string name="ui_kw_double_space">nokta, cümle sonu, iki kez boşluk, iki boşluk, çift boşluk, cümleyi bitir</string>
+    <string name="ui_kw_smart_punct">noktalama, virgül, virgüller, aralık, boşluklar, düzenle, temizle</string>
+    <string name="ui_kw_number_row">rakamlar, sayılar, sayısal, üst sıra, 1234</string>
+    <string name="ui_kw_top_row_numbers">küçük sayılar, küçük rakamlar, tuşlardaki sayılar, tuşlardaki rakamlar, sayı ipuçları, köşedeki sayılar, qwerty sayıları, aşağı kaydırarak sayı, sayıları gizle</string>
+    <string name="ui_kw_key_preview">açılır pencere, balon, büyüt, daha büyük harf, önizleme, tuşa basma</string>
+    <string name="ui_kw_long_press">basılı tut, basılı tutulan, gecikme, aksanlar, ek karakterler, açılır pencere, zamanlama, ne kadar süre, hız, yavaş, hızlı</string>
+    <string name="ui_kw_faster_backspace">backspace, sil, basılı tut, tekrarla, hız, daha hızlı, hızlı silme</string>
+</resources>

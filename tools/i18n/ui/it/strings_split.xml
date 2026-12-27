@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Tastiera divisa</string>
+    <string name="ui_ap_split_summary">Su uno schermo grande le lettere vanno ai due lati, sotto i pollici, con uno spazio vuoto e tranquillo in mezzo. Automatica divide lo schermo interno aperto di un pieghevole e un tablet tenuto in orizzontale; Sempre sugli schermi grandi divide anche un tablet tenuto in verticale; Disattivata mantiene la tastiera intera, come prima. Telefoni e schermo esterno non vengono mai divisi, e i tastierini numerici restano interi, al centro. Dove la tastiera è divisa, la modalità a una mano e la larghezza per schermi grandi vengono messe da parte; valgono ancora dove è intera, come sullo schermo esterno.</string>
+    <string name="ui_split_auto">Automatica</string>
+    <string name="ui_split_big_screens">Sempre sugli schermi grandi</string>
+    <string name="ui_split_off">Disattivata</string>
+    <string name="ui_split_sketch">Schizzo di uno schermo largo con la tastiera in basso: %1$s.</string>
+    <string name="ui_split_sketch_split">in due metà ai bordi</string>
+    <string name="ui_split_sketch_whole">intera, al centro</string>
+    <string name="ui_ap_split_repeat">Ripeti i tasti centrali</string>
+    <string name="ui_ap_split_gap">Spazio tra le metà</string>
+    <string name="ui_ap_split_gap_summary">Quanto è largo il centro vuoto della tastiera divisa. Medio è la dimensione delle metà di Gboard; Stretto rende le metà e i loro tasti un po\' più grandi; Largo è la tastiera divisa com\'era finora, con i tasti più piccoli. Su un tablet grande le metà si fermano a circa la portata di un pollice e il centro prende il resto.</string>
+    <string name="ui_split_gap_narrow">Stretto</string>
+    <string name="ui_split_gap_medium">Medio</string>
+    <string name="ui_split_gap_wide">Largo</string>
+    <string name="ui_ap_split_repeat_summary">Un tasto che il centro di una fila taglia in due, come G e V, è su entrambe le metà, così ci arriva l\'uno o l\'altro pollice.</string>
+    <string name="ui_ap_one_handed_split">Non usata su questo schermo: qui la tastiera è divisa, quindi le metà sono già sotto i pollici. Vale ancora dove la tastiera è intera, come sullo schermo esterno. Per usarla su questo schermo, imposta Tastiera divisa su Disattivata.</string>
+    <string name="ui_ap_one_handed_auto_split">Stringe i tasti verso un lato dello schermo dove la tastiera è intera, come sullo schermo esterno. Su questo schermo Automatica divide la tastiera, quindi le metà sono già sotto i pollici e qui non ha effetto.</string>
+    <string name="ui_ap_big_width_split">Non usata su questo schermo: qui la tastiera è divisa, quindi le metà vanno ai bordi e i tastierini numerici restano al centro. Vale ancora dove la tastiera è intera. Per scegliere una larghezza per questo schermo, imposta Tastiera divisa su Disattivata.</string>
+    <string name="ui_split_last">L\'ultima decisione della tastiera: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">L\'ultima decisione della tastiera: %1$s.</string>
+    <string name="ui_split_estimate">Stima per questo schermo, finché la tastiera non viene mostrata con questa impostazione: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d con la dimensione di visualizzazione predefinita</string>
+    <string name="ui_split_here_size_unknown">dimensione sconosciuta</string>
+    <string name="ui_split_here_split">divisa</string>
+    <string name="ui_split_here_off">intera, perché Tastiera divisa è Disattivata</string>
+    <string name="ui_split_here_phone">intera, perché lo schermo ha le dimensioni di un telefono, come lo schermo esterno</string>
+    <string name="ui_split_here_tablet_upright">intera, perché Automatica divide un tablet solo quando è tenuto in orizzontale</string>
+    <string name="ui_split_here_narrow">intera, perché la tastiera è troppo stretta per due metà</string>
+    <string name="ui_split_here_unknown">intera, perché la dimensione dello schermo non è nota</string>
+    <string name="key_right_half">%1$s, metà destra</string>
+</resources>

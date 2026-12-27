@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">검색</string>
+    <string name="ui_search_entry">설정 검색</string>
+    <string name="ui_search_hint">단어를 입력하세요. 예: 진동</string>
+    <string name="ui_search_clear">검색어 지우기</string>
+    <string name="ui_search_intro">설정 이름, 하는 일, 또는 떠오르는 단어로 설정을 찾으세요. 인터넷 없이 작동하며 Kaon 자체 설정만 살펴봅니다.</string>
+    <string name="ui_search_try">추천 검색어</string>
+    <string name="ui_search_try_1">진동</string>
+    <string name="ui_search_try_2">다크</string>
+    <string name="ui_search_try_3">개인정보</string>
+    <string name="ui_search_try_4">언어</string>
+    <string name="ui_search_none">“%1$s”에 대한 결과가 없습니다.</string>
+    <string name="ui_search_none_hint">더 짧거나 쉬운 단어로 검색하거나, 홈 화면의 목록을 살펴보세요.</string>
+    <plurals name="ui_search_count">
+        <item quantity="other">결과 %d개</item>
+    </plurals>
+    <string name="ui_search_count_of">결과 %2$d개 중 %1$d개 표시</string>
+    <string name="ui_search_show_all">결과 %1$d개 모두 보기</string>
+    <string name="ui_search_turn_on_to_see">%1$s을(를) 보려면 이 옵션을 켜세요</string>
+    <string name="ui_search_open_in">%1$s에서 보기</string>
+    <string name="ui_search_screen">화면</string>
+    <string name="ui_search_showing">%1$s 표시 중</string>
+    <string name="ui_search_languages_in_use">사용 중인 언어</string>
+    <string name="ui_search_theme_summary">시스템을 따르거나 항상 밝게 또는 어둡게.</string>
+    <string name="ui_group_expanded">펼쳐짐</string>
+    <string name="ui_group_collapsed">접힘</string>
+    <string name="ui_group_open">펼치기</string>
+    <string name="ui_group_close">접기</string>
+    <string name="ui_typing_fine_tuning">세부 조정</string>
+    <string name="ui_typing_fine_tuning_summary">추가 문자가 나타나기 전까지 키를 누르고 있는 시간</string>
+    <string name="ui_g_advanced">삭제 및 실행취소 스와이프</string>
+    <string name="ui_g_advanced_summary">왼쪽으로 스와이프해 단어를 삭제하고, 오른쪽으로 스와이프해 되돌립니다. %2$d개 중 %1$d개 켜짐.</string>
+</resources>

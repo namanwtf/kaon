@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">ダーク, ダークモード, ライト, ライトモード, 夜, 昼, モード, 色, システム, 見た目, 外観</string>
+    <string name="ui_kw_dynamic">material you, 壁紙, 色, アクセント, monet, ダイナミック, android 12, 合わせる</string>
+    <string name="ui_kw_amoled">黒, oled, 電池, バッテリー, ダーク, 真っ黒, 電力, 節約</string>
+    <string name="ui_kw_key_height">サイズ, 高い, 低い, 大きい, 小さい, 大きく, 高く, 拡大, 高さ, サイズ変更</string>
+    <string name="ui_kw_one_handed">片手, 親指, 縮小, 小さいキーボード, 狭い, 届く</string>
+    <string name="ui_kw_side">左, 右, 左利き, 右利き, 手, 側, 端</string>
+    <string name="ui_kw_floating">フローティング, フローティング キーボード, 移動, キーボードを移動, ドラッグ, 切り離す, パネル, サイズ変更, 小さいキーボード, キーボードの位置, ミニキーボード</string>
+    <string name="ui_kw_floating_reset">位置をリセット, サイズをリセット, 元に戻す, フローティング キーボードの位置, 見失った, 元の場所</string>
+    <string name="ui_kw_haptics">振動, バイブ, バイブレーション, 触覚, ハプティクス, フィードバック, タップ</string>
+    <string name="ui_kw_strength">振動, 強さ, 触覚, 強い, 弱い, 強く, 弱く</string>
+    <string name="ui_kw_sound">クリック, 音, オーディオ, タップ音, 大きい, 無音, ミュート</string>
+    <string name="ui_kw_volume">クリックの音量, 大きい, 小さい, 大きく, 小さく, 音量</string>
+    <string name="ui_kw_big_width">タブレット, 折りたたみ, 開いた状態, 横長の画面, 大画面, キーボードの幅, 狭く, 中央, 左, 右, 全幅</string>
+    <string name="ui_kw_space_full">スペースバー, ラベル, 言語名, 配列名, qwerty, dvorak, 正式名</string>
+</resources>

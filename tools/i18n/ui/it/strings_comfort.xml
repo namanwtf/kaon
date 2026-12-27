@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Dimensione delle lettere</string>
+    <string name="ui_ap_label_size_summary">Quanto sono grandi le lettere sui tasti. Suggerimenti piccoli, simboli ed emoji si ingrandiscono e rimpiccioliscono con loro; i tasti restano della stessa dimensione. 100% è la dimensione normale.</string>
+    <string name="ui_ap_light">Tastiera leggera</string>
+    <string name="ui_ap_light_summary">Toglie il suono dei tasti, la vibrazione dei tasti, i fumetti dei tasti e le animazioni per risparmiare batteria. Per impostazione predefinita quando il Risparmio energetico è attivo; Disattivata mantiene ogni effetto, come prima.</string>
+    <string name="ui_light_off">Disattivata</string>
+    <string name="ui_light_battery_saver">Con il Risparmio energetico attivo</string>
+    <string name="ui_light_always">Sempre</string>
+    <string name="ui_light_now_on">Il Risparmio energetico è attivo adesso, quindi la tastiera è leggera.</string>
+    <string name="ui_emoji_local_search">Nomi delle emoji nella tua lingua</string>
+    <string name="ui_emoji_local_search_summary">Cerca le emoji e leggine i nomi nella lingua della tastiera, come italiano, hindi, tedesco o Hinglish. I nomi inglesi le trovano comunque. Disattivato: cerca solo in inglese, come prima.</string>
+    <string name="ui_kaomoji_tab">Scheda kaomoji</string>
+    <string name="ui_kaomoji_tab_summary">Un\'ultima scheda nel pannello emoji: facce fatte di caratteri, come (^‿^) o ¯\\_(ツ)_/¯, raggruppate per stato d\'animo.</string>
+    <string name="ui_lang_per_app">Ricorda la lingua per ogni app</string>
+    <string name="ui_lang_per_app_summary">La tastiera si apre nell\'ultima lingua scelta in quell\'app. Resta su questo telefono: solo il nome dell\'app e la lingua, mai ciò che scrivi. Mai nei campi in incognito e password.</string>
+    <string name="ui_lang_per_app_forget">Dimentica le lingue delle app</string>
+    <string name="ui_lang_per_app_count">Ricordata per %1$d app.</string>
+    <string name="ui_lang_per_app_none">Nessuna app ricordata finora.</string>
+    <string name="ui_lang_per_app_forgotten">Fatto. Ogni app si apre di nuovo nell\'ultima lingua usata.</string>
+    <string name="ui_backup_section">Le tue impostazioni</string>
+    <string name="ui_backup_save">Salva le impostazioni in un file</string>
+    <string name="ui_backup_save_summary">Scrive tutte le impostazioni della tastiera in un piccolo file che scegli tu, per configurare un nuovo telefono o tornare indietro più tardi. Non contiene nulla di ciò che scrivi né di ciò che Kaon ha imparato.</string>
+    <string name="ui_backup_restore">Ripristina le impostazioni da un file</string>
+    <string name="ui_backup_restore_summary">Configura la tastiera come dice il file. Le impostazioni assenti dal file tornano ai valori predefiniti, tranne gli interruttori della privacy, e ciò che Kaon ha imparato resta intatto.</string>
+    <string name="ui_backup_restore_confirm_title">Ripristinare le impostazioni da questo file?</string>
+    <string name="ui_backup_restore_confirm_body">Le impostazioni della tastiera vengono sostituite da quelle del file. Le impostazioni assenti dal file tornano ai valori predefiniti. “Non imparare mai”, ciò che Kaon può imparare e “Mostra il testo copiato di recente” restano come sono, a meno che il file non li imposti. Ciò che Kaon ha imparato resta intatto.</string>
+    <string name="ui_backup_restore_confirm_yes">Ripristina</string>
+    <string name="ui_backup_saved">Salvate %1$d impostazioni diverse dai valori predefiniti.</string>
+    <string name="ui_backup_restored">Ripristinate %1$d impostazioni.</string>
+    <string name="ui_backup_restored_skipped">Ripristinate %1$d impostazioni. %2$d del file non sono disponibili qui e sono state saltate.</string>
+    <string name="ui_backup_open_language_moved">La lingua di apertura impostata nel file non è tra le lingue della tastiera, quindi la tastiera si apre nella prima.</string>
+    <string name="ui_backup_not_settings">Questo file non è un file di impostazioni di Kaon. Non è cambiato nulla.</string>
+    <string name="ui_backup_failed">Impossibile aprire il file. Non è cambiato nulla.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d di %3$d</string>
+    <string name="kaomoji_joy">Gioia</string>
+    <string name="kaomoji_love">Amore</string>
+    <string name="kaomoji_hello">Ciao</string>
+    <string name="kaomoji_cheer">Evviva</string>
+    <string name="kaomoji_shy">Timido</string>
+    <string name="kaomoji_unsure">Incerto</string>
+    <string name="kaomoji_surprise">Sorpresa</string>
+    <string name="kaomoji_sad">Triste</string>
+    <string name="kaomoji_angry">Arrabbiato</string>
+    <string name="kaomoji_sleepy">Assonnato</string>
+    <string name="kaomoji_animals">Animali</string>
+</resources>

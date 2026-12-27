@@ -231,6 +231,19 @@ completion of the word (a search or web field that selects the rest of the word 
 Undo stays greyed there. Every undo and redo also checks that the text after it is still what followed it. A selection made by the keyboard
 (Select word, Select all, the editing keys, the trackpad) is undone to the text it replaced.
 
+## Kaon's language
+
+Settings, Languages ends with a section *Kaon's language* (docs/TRANSLATIONS.md): *App language* (`languages.app_language`, an
+`ActionRow` that opens a dialog: the phone's language, English, or a translation with its download size) and *Suggest Kaon in
+the phone's language* (`languages.app_language_suggest`, `ui_language_offer`, on). On Android 13 and later the app language is
+Android's per-app language (`LocaleManager.applicationLocales`, the languages of `res/xml/locales_config.xml`); before 13 it is
+`ui_language` (a text: "" the phone's language, the default; "en" English; or a translation's id). A translation is used only
+once it is downloaded (a tap: picking it in the dialog, or Download on Home's offer or on the section's card); without one every
+screen is that of 0.1.37 whatever the two settings say (`UiPacksTest.withoutATranslationTheResourcesAreAndroidsOwn`). Home's offer
+shows only when the phone's language (or the one chosen) has a translation that is not on the phone and the switch is on; *Not
+now* turns the switch off. Neither key is in the settings file (`SettingsBackup.NOT_SAVED`: the language belongs to the phone).
+*Reset all settings* sets the app language back to the phone's, and Android's per-app language with it.
+
 ## The floating keyboard
 
 Settings, Appearance, Size, after one-handed mode: "Floating keyboard" (`floating_keyboard`, off: the docked keyboard of
@@ -282,7 +295,7 @@ the keys of `KaonPrefs.Keys.ALL` that differ from their defaults, as JSON:
 (`SettingsBackup.TOOLBAR_ITEMS_SINCE`).
 
 Never in it: what Kaon learned (learned words have their own export, which says it is plain text), the recent emoji, the language
-remembered for each app, typing totals, the settings app's own state, and a photo used as the keyboard's background (the file
+remembered for each app, the app language (`ui_language`), typing totals, the settings app's own state, and a photo used as the keyboard's background (the file
 names the photo theme; a restore keeps the theme in use instead).
 
 A restore reads and checks the file, asks "Restore settings from this file?" (nothing changes on Cancel; the question survives a

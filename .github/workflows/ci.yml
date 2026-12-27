@@ -108,6 +108,12 @@ jobs:
       # the "Emoji in your languages" catalog (assets/emojipacks.tsv) pins exactly the emoji lists in app/src/main/assets/emoji/
       - name: Emoji pack catalog matches its files
         run: python3 -I tools/emoji/emoji_packs.py --check
+      # "Kaon in <language>" (docs/TRANSLATIONS.md): every translation keeps the placeholders, line breaks and plurals of the
+      # English text it translates, and the catalog (assets/uipacks.tsv) pins exactly the committed packs
+      - name: Translations keep their placeholders and match their packs
+        run: |
+          python3 -I tools/i18n/test_translations.py
+          python3 -I tools/i18n/translations.py check
       # Every download catalog (language packs, translation models, engine) pins exactly the files its release tag's manifest
       # lists, no manifest of main was changed, and a release already published carries those files: a pin changed without a
       # new tag fails here (docs/UPDATES.md, "Publishing the downloads").

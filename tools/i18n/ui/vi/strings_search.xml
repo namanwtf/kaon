@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Tìm kiếm</string>
+    <string name="ui_search_entry">Tìm trong cài đặt</string>
+    <string name="ui_search_hint">Gõ một từ, ví dụ rung</string>
+    <string name="ui_search_clear">Xoá tìm kiếm</string>
+    <string name="ui_search_intro">Tìm một cài đặt theo tên, theo chức năng, hoặc theo từ bạn hay dùng cho nó. Hoạt động không cần internet và chỉ xem cài đặt của chính Kaon.</string>
+    <string name="ui_search_try">Thử</string>
+    <string name="ui_search_try_1">rung</string>
+    <string name="ui_search_try_2">tối</string>
+    <string name="ui_search_try_3">quyền riêng tư</string>
+    <string name="ui_search_try_4">ngôn ngữ</string>
+    <string name="ui_search_none">Không tìm thấy gì cho “%1$s”.</string>
+    <string name="ui_search_none_hint">Hãy thử một từ ngắn hơn hoặc đơn giản hơn, hoặc xem các danh sách trên màn hình chính.</string>
+    <plurals name="ui_search_count">
+        <item quantity="other">%d kết quả</item>
+    </plurals>
+    <string name="ui_search_count_of">Đang hiện %1$d trên %2$d kết quả</string>
+    <string name="ui_search_show_all">Hiện tất cả %1$d kết quả</string>
+    <string name="ui_search_turn_on_to_see">Bật mục này để thấy %1$s</string>
+    <string name="ui_search_open_in">Hiện trong %1$s</string>
+    <string name="ui_search_screen">Màn hình</string>
+    <string name="ui_search_showing">Đang hiện %1$s</string>
+    <string name="ui_search_languages_in_use">Ngôn ngữ đang dùng</string>
+    <string name="ui_search_theme_summary">Theo hệ thống, hoặc luôn sáng hay tối.</string>
+    <string name="ui_group_expanded">Đã mở rộng</string>
+    <string name="ui_group_collapsed">Đã thu gọn</string>
+    <string name="ui_group_open">Mở rộng</string>
+    <string name="ui_group_close">Thu gọn</string>
+    <string name="ui_typing_fine_tuning">Tinh chỉnh</string>
+    <string name="ui_typing_fine_tuning_summary">Thời gian giữ phím trước khi các ký tự phụ hiện ra</string>
+    <string name="ui_g_advanced">Vuốt để xoá và hoàn tác</string>
+    <string name="ui_g_advanced_summary">Vuốt sang trái để xoá một từ, vuốt sang phải để đưa nó trở lại. Đã bật %1$d trên %2$d.</string>
+</resources>

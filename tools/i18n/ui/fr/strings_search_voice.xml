@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">micro, microphone, dicter, dictée, parole, parler, bouton vocal</string>
+    <string name="ui_kw_voice_quiet_speech">bas, doux, loin, distance, à bout de bras, pas près, fort, plus fort, volume, gain, amplifier, sensibilité du micro, entendre, n\'entend pas</string>
+    <string name="ui_kw_voice_live">texte en direct, partiel, mots pendant que je parle, transcription, batterie</string>
+    <string name="ui_kw_voice_accurate">voix plus précise, meilleure reconnaissance, modèle plus grand, whisper small, précision, mots mal entendus, meilleure saisie vocale</string>
+    <string name="ui_kw_voice_live_in_text">mots pendant que je parle, taper en parlant, saisie en direct, dictée en direct, mots dans la zone de texte, temps réel, streaming, gboard, voir les mots en parlant, souligné</string>
+    <string name="ui_kw_voice_use_addon">appli kaon voice, module, appli séparée, ancienne appli vocale, pour l\'instant</string>
+    <string name="ui_kw_voice_auto_language">détecter la langue, langue parlée, langue de la parole, langue automatique</string>
+    <string name="ui_kw_voice_strip_mic">micro dans la barre de suggestions, micro à droite, bouton vocal, touche emoji, rangée du bas</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanagari, lettres latines, lettres anglaises, romanisé, écriture, translittérer</string>
+    <string name="ui_kw_voice_stop_button">bouton stop, arrêter la dictée, enregistrement, indicateur d\'enregistrement, animation, pulsation, écoute, animation du micro, annuler</string>
+    <string name="ui_kw_voice_keep_screen_on">écran allumé, écran éteint, mise en veille de l\'écran, affichage, éveillé, veille, l\'écran s\'éteint, la dictée s\'arrête</string>
+    <string name="ui_kw_voice_keep_interrupted">interrompu, mots perdus, texte perdu, tout disparaît, bouton marche, écran éteint, clavier fermé, changement d\'appli, garder le texte</string>
+</resources>

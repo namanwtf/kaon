@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">palabra sobre el dedo, palabra flotante, palabra en directo, vista previa del deslizamiento, ver la palabra al deslizar</string>
+    <string name="ui_kw_swipe_context">contexto del deslizamiento, frase, palabra anterior, pares de palabras, apóstrofo, precisión del deslizamiento, deslizamiento más listo</string>
+    <string name="ui_kw_swipe_model_context">contexto del deslizamiento, dos palabras antes, palabras anteriores, modelo de siguiente palabra, mejores sugerencias, descargar, precisión del deslizamiento, palabra deslizada equivocada</string>
+    <string name="ui_kw_swipe_sharper">precisión del deslizamiento, deslizamiento más preciso, mejor deslizamiento, letras dobles, letras repetidas, palabra deslizada equivocada</string>
+    <string name="ui_kw_swipe_long_words">palabras largas, deslizamiento largo, palabras más largas, precisión del deslizamiento, palabra larga equivocada</string>
+    <string name="ui_kw_swipe_record">grabar deslizamientos, grabación de deslizamientos, datos de deslizamiento, exportar deslizamientos, compartir deslizamientos, borrar deslizamientos, mejorar la escritura deslizando, trazos</string>
+    <string name="ui_kw_swipe_short_words">palabras cortas, deslizamiento corto, palabras pequeñas, palabras de dos letras, palabras de tres letras, precisión del deslizamiento</string>
+    <string name="ui_kw_swipe_typing">deslizar, escritura con gestos, gesto, trazo, dibujar palabras, escritura deslizando</string>
+    <string name="ui_kw_flick">toque rápido, palabra rápida, palabra prevista, deslizar hacia arriba, insertar palabra, atajo, arriba</string>
+    <string name="ui_kw_flick_hints">pista, pistas, etiquetas, palabras pequeñas, palabras en las teclas, palabras previstas</string>
+    <string name="ui_kw_flick_fill">llenar teclas, todas las teclas, más palabras, menos palabras, palabras al azar, palabras en las teclas, frase, siguiente palabra</string>
+    <string name="ui_kw_symbols">números, dígitos, caracteres especiales, puntuación, deslizar hacia abajo, símbolo, abajo</string>
+    <string name="ui_kw_trackpad">cursor, mover el cursor, barra espaciadora, espacio, deslizar, puntero, panel táctil, trackpad, editar texto</string>
+    <string name="ui_kw_delete">borrar palabra, retroceso, eliminar palabra, deslizar a la izquierda, sin querer</string>
+    <string name="ui_kw_undo">restaurar, recuperar, devolver, deshacer borrado, deslizar a la derecha, rehacer</string>
+    <string name="ui_kw_trackpad_hold">cursor, mover el cursor, mantener, pulsación larga, arrastrar, trackpad</string>
+    <string name="ui_kw_sensitivity">sensibilidad, suave, firme, normal, gestos, deslizar, distancia, sin querer, demasiado fácil, demasiado difícil</string>
+    <string name="ui_kw_backspace_slide">deslizar retroceso, deslizar tecla borrar, seleccionar palabras, borrar palabras, deslizar a la izquierda, eliminar palabras</string>
+    <string name="ui_kw_delete_run">borrar palabras, deslizamientos repetidos, borrar deslizando, más rápido, varias palabras, seguidas</string>
+    <string name="ui_kw_trackpad_select">seleccionar, selección, resaltar, segundo dedo, dos dedos, mayúsculas, trackpad, cursor, copiar</string>
+</resources>

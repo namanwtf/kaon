@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">分割キーボード</string>
+    <string name="ui_ap_split_summary">大きな画面では文字が左右の親指の下に分かれ、間に落ち着いた空白ができます。[自動] は折りたたみ端末の開いた内側の画面と横向きのタブレットで分割し、[大画面では常に] は縦向きのタブレットでも分割し、[オフ] は今までどおりキーボードを分割しません。スマートフォンとカバー画面は分割せず、テンキーは中央で分割しません。分割している間は片手モードと大画面の幅は使われませんが、カバー画面のように分割していないところでは使われます。</string>
+    <string name="ui_split_auto">自動</string>
+    <string name="ui_split_big_screens">大画面では常に</string>
+    <string name="ui_split_off">オフ</string>
+    <string name="ui_split_sketch">下にキーボードがある横長の画面の図: %1$s。</string>
+    <string name="ui_split_sketch_split">両端に 2 つに分割</string>
+    <string name="ui_split_sketch_whole">分割せず中央に</string>
+    <string name="ui_ap_split_repeat">中央のキーを繰り返す</string>
+    <string name="ui_ap_split_gap">分割の間隔</string>
+    <string name="ui_ap_split_gap_summary">分割キーボードの中央の空白の幅です。[中] は Gboard の分割と同じ大きさ、[狭い] は左右とキーが少し大きくなり、[広い] は今までの分割キーボードと同じでキーが最も小さくなります。大きなタブレットでは、左右は親指が届く程度までで、残りが中央になります。</string>
+    <string name="ui_split_gap_narrow">狭い</string>
+    <string name="ui_split_gap_medium">中</string>
+    <string name="ui_split_gap_wide">広い</string>
+    <string name="ui_ap_split_repeat_summary">G や V のように行の中央で分かれるキーは左右の両方に置かれ、どちらの親指でも届きます。</string>
+    <string name="ui_ap_one_handed_split">この画面では使われません: ここではキーボードが分割されていて、左右がすでに親指の下にあります。カバー画面のように分割していないところでは使われます。この画面で使うには [分割キーボード] を [オフ] にしてください。</string>
+    <string name="ui_ap_one_handed_auto_split">カバー画面のようにキーボードが分割されていないところで、キーを画面の片側に寄せます。この画面では [自動] でキーボードが分割され、左右がすでに親指の下にあるので、ここでは効果がありません。</string>
+    <string name="ui_ap_big_width_split">この画面では使われません: ここではキーボードが分割されていて、左右は端に、テンキーは中央に置かれます。分割していないところでは使われます。この画面の幅を選ぶには [分割キーボード] を [オフ] にしてください。</string>
+    <string name="ui_split_last">キーボードの最後の判断: %1$s (%2$s)。</string>
+    <string name="ui_split_last_no_size">キーボードの最後の判断: %1$s。</string>
+    <string name="ui_split_estimate">この設定でキーボードが表示されるまでの、この画面での推定: %1$s (%2$s)。</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp、デフォルトの表示サイズでは %3$d × %4$d</string>
+    <string name="ui_split_here_size_unknown">サイズ不明</string>
+    <string name="ui_split_here_split">分割</string>
+    <string name="ui_split_here_off">[分割キーボード] が [オフ] なので分割しない</string>
+    <string name="ui_split_here_phone">カバー画面のようにスマートフォンの大きさの画面なので分割しない</string>
+    <string name="ui_split_here_tablet_upright">[自動] はタブレットを横向きにしたときだけ分割するので分割しない</string>
+    <string name="ui_split_here_narrow">キーボードが 2 つに分けるには狭すぎるので分割しない</string>
+    <string name="ui_split_here_unknown">画面のサイズが不明なので分割しない</string>
+    <string name="key_right_half">%1$s、右半分</string>
+</resources>

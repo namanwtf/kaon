@@ -657,6 +657,22 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val STICKERS = "stickers"
 
+        /**
+         * String (after 0.1.37). "App language" (Settings, Languages, "Kaon's language"; docs/TRANSLATIONS.md): the language of
+         * Kaon's own screens and keyboard texts. "" (the default) follows the phone, "en" is always English, anything else is the
+         * id of a translation ("es", "zh"). A translation is a download of its own; until it is on the phone, Kaon is in English
+         * as in 0.1.37. On Android 13 and later the choice is also Android's own per-app language (Settings, Apps, Kaon,
+         * Language), which wins when the two differ.
+         */
+        const val UI_LANGUAGE = "ui_language"
+
+        /**
+         * Boolean (after 0.1.37). "Suggest Kaon in the phone's language" (Settings, Languages): when the phone is set to a
+         * language Kaon has a translation for that is not on the phone, Home offers it (one tap downloads it, nothing happens by
+         * itself). Off: Home is that of 0.1.37.
+         */
+        const val UI_LANGUAGE_OFFER = "ui_language_offer"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -702,6 +718,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             CJK_LEARN, ZH_SHORTCUTS,
             WRITING_SHOW_CHANGES, WRITING_TRY_AGAIN, WRITING_SELECTION_FIRST, WRITING_CHECK_SUGGESTIONS,
             STICKERS,
+            UI_LANGUAGE, UI_LANGUAGE_OFFER,
         )
     }
 
@@ -937,6 +954,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On: the Stickers tab once there are stickers on the phone (off: the emoji panel as before). */
         const val STICKERS = true
+
+        /** The phone's language: with no translation downloaded that is English, as in 0.1.37. */
+        const val UI_LANGUAGE = ""
+
+        /** On, but it shows only on a phone in a language Kaon has a translation for, and downloads nothing by itself. */
+        const val UI_LANGUAGE_OFFER = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1456,6 +1479,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var writingSelectionFirst: Boolean
         get() = prefs.getBoolean(Keys.WRITING_SELECTION_FIRST, Defaults.WRITING_SELECTION_FIRST)
         set(v) = put(Keys.WRITING_SELECTION_FIRST, v)
+    /** "App language" ([Keys.UI_LANGUAGE]): "", "en" or a translation's id; set it with `UiPacks.choose`, which also tells Android. */
+    var uiLanguage: String
+        get() = prefs.getString(Keys.UI_LANGUAGE, Defaults.UI_LANGUAGE) ?: Defaults.UI_LANGUAGE
+        set(v) = put(Keys.UI_LANGUAGE, v)
+
+    /** "Suggest Kaon in the phone's language" ([Keys.UI_LANGUAGE_OFFER]). */
+    var uiLanguageOffer: Boolean
+        get() = prefs.getBoolean(Keys.UI_LANGUAGE_OFFER, Defaults.UI_LANGUAGE_OFFER)
+        set(v) = put(Keys.UI_LANGUAGE_OFFER, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the

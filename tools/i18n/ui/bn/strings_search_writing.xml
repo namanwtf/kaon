@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">লেখার সহায়তা, লেখার সহকারী, প্রুফরিড, ব্যাকরণ, বানান, নতুন করে লেখা, সুর, আনুষ্ঠানিক, বন্ধুত্বপূর্ণ, ছোট, স্পষ্ট, অফলাইন এআই, ভাষার মডেল, writing help, writing assistant, proofread, grammar, rewrite, tone, formal, friendly, shorter, clearer, offline ai, language model</string>
+    <string name="ui_kw_writing_button">লেখার সহায়তা বোতাম, টুলবার, প্রুফরিড বোতাম, নতুন করে লেখার বোতাম, লেখার সহায়তা দেখান, লেখার সহায়তা লুকান, writing help button, toolbar, proofread button, rewrite button</string>
+    <string name="ui_kw_writing_download">লেখার সহায়তা ডাউনলোড, মডেল, লেখার সহায়তা মুছুন, স্টোরেজ, মেগাবাইট, অফলাইন, download writing help, model, delete writing help, storage, megabytes, offline, granite</string>
+</resources>

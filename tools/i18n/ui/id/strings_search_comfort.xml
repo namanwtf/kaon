@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">ukuran huruf, ukuran label, ukuran font, ukuran teks, huruf lebih besar, huruf lebih kecil, huruf besar, teks besar, mudah dibaca, penglihatan, label tombol</string>
+    <string name="ui_kw_light_mode">baterai, penghemat baterai, hemat daya, hemat baterai, lebih ringan, daya rendah, lebih sedikit efek, animasi, lebih mulus, performa, tanpa getar, tanpa umpan balik haptik, tanpa suara, tanpa suara tombol</string>
+    <string name="ui_kw_emoji_local_search">cari emoji, nama emoji, bahasa emoji, emoji hindi, emoji hinglish, emoji lokal, emoji terjemahan, temukan emoji, anotasi</string>
+    <string name="ui_kw_kaomoji">kaomoji, emotikon, wajah teks, emotikon jepang, angkat bahu, wajah, smiley, wajah ascii</string>
+    <string name="ui_kw_app_language">bahasa per aplikasi, bahasa aplikasi, setiap aplikasi, ingat bahasa, bahasa otomatis, ganti bahasa, per aplikasi</string>
+    <string name="ui_kw_app_language_forget">lupakan bahasa aplikasi, hapus bahasa aplikasi, hapus, reset, bahasa per aplikasi</string>
+    <string name="ui_kw_backup_save">cadangan, backup, simpan setelan, ekspor setelan, file setelan, ponsel baru, salin setelan, json</string>
+    <string name="ui_kw_backup_restore">pulihkan, impor setelan, muat setelan, file setelan, ponsel baru, cadangan</string>
+</resources>

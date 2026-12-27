@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">ইমেল ঠিকানা, ফোন নম্বর ও ঠিকানা শিখুন</string>
+    <string name="ui_personal_learn_summary">এগুলোর জন্য তৈরি ফিল্ডে আপনি যা টাইপ করেন, দুবার ব্যবহার করার পরে। শুধু মানানসই ফিল্ডে দেওয়া হয়, এই ফোনে এনক্রিপ্ট করে রাখা। বন্ধ থাকলে: কিছুই শেখা বা দেওয়া হয় না, আর যা শেখা হয়েছে তা আপনি না মোছা পর্যন্ত থাকে।</string>
+    <string name="ui_personal_delete">ইমেল ঠিকানা, ফোন নম্বর ও ঠিকানা মুছুন</string>
+    <string name="ui_personal_delete_summary">Kaon-এর শেখা গুলো ভুলে যান। আপনার শব্দ থাকে।</string>
+    <string name="ui_personal_delete_title">শেখা ইমেল ঠিকানা, ফোন নম্বর ও ঠিকানা মুছবেন?</string>
+    <string name="ui_personal_delete_body">এই ফোনে Kaon-এর শেখা প্রতিটি ভুলে যায়। এটি আনডু করা যায় না।</string>
+    <string name="ui_personal_delete_yes">মুছুন</string>
+    <string name="ui_personal_deleted">মুছে ফেলা হয়েছে।</string>
+</resources>

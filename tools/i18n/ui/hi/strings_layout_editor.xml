@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">आपके अपने लेआउट</string>
+    <string name="ui_cl_intro">कोई भी लेआउट कॉपी करें और उसकी कुंजियाँ, देर तक दबाने वाले अक्षर और पंक्तियाँ बदलें। यह उसी लेआउट की भाषा में टाइप करता है जिससे इसे कॉपी किया गया। सेव किए लेआउट को भाषाएँ में चालू करें। Kaon के साथ आने वाले लेआउट कभी नहीं बदलते।</string>
+    <string name="ui_cl_new">नया लेआउट</string>
+    <string name="ui_cl_import">लेआउट फ़ाइल इंपोर्ट करें</string>
+    <string name="ui_cl_share">शेयर करें</string>
+    <string name="ui_cl_save_file">फ़ाइल में सेव करें</string>
+    <string name="ui_cl_default_name">%1$s (कस्टम)</string>
+    <string name="ui_cl_too_many">आपके %1$d अपने लेआउट हैं, जितने Kaon ज़्यादा से ज़्यादा रखता है।</string>
+    <string name="ui_cl_import_failed">यह फ़ाइल Kaon लेआउट नहीं है, या बहुत बड़ी है।</string>
+    <string name="ui_cl_import_newer">इस लेआउट के लिए Kaon का नया वर्ज़न चाहिए।</string>
+    <string name="ui_cl_import_line">इस लेआउट फ़ाइल की लाइन %1$d पढ़ी नहीं जा सकती।</string>
+    <string name="ui_cl_tap_hint">किसी कुंजी को बदलने के लिए उस पर टैप करें, कीबोर्ड पर या नीचे।</string>
+    <string name="ui_cl_name">नाम</string>
+    <string name="ui_cl_row">पंक्ति %1$d</string>
+    <string name="ui_cl_add_row">पंक्ति जोड़ें</string>
+    <string name="ui_cl_key_title">पंक्ति %2$d की कुंजी %1$d</string>
+    <string name="ui_cl_character">अक्षर</string>
+    <string name="ui_cl_shifted">Shift के साथ (खाली: बड़ा अक्षर)</string>
+    <string name="ui_cl_popups">देर तक दबाने पर (बीच में स्पेस)</string>
+    <string name="ui_cl_width">चौड़ाई %1$s</string>
+    <string name="ui_cl_narrower">कम चौड़ा</string>
+    <string name="ui_cl_wider">ज़्यादा चौड़ा</string>
+    <string name="ui_cl_move_left">बाएँ खिसकाएँ</string>
+    <string name="ui_cl_move_right">दाएँ खिसकाएँ</string>
+    <string name="ui_cl_add_key">कुंजी जोड़ें</string>
+    <string name="ui_cl_add_gap">खाली जगह जोड़ें</string>
+    <string name="ui_cl_key_gap">खाली जगह</string>
+    <string name="ui_cl_discard">बिना सेव किए निकलें?</string>
+    <string name="ui_cl_leave">निकलें</string>
+    <string name="ui_cl_p_name">इसे %1$d अक्षरों तक का ऐसा नाम दें जो पूरा दिखाया जा सके।</string>
+    <string name="ui_cl_p_layout">एक लेआउट में 1 से %1$d पंक्तियाँ, ज़्यादा से ज़्यादा %2$d कुंजियाँ और कम से कम एक अक्षर होता है।</string>
+    <string name="ui_cl_p_row">पंक्ति %1$d: 1 से %2$d कुंजियाँ, ज़्यादा से ज़्यादा %3$d चौड़ी (स्पेस बार वाली पंक्ति कम से कम 2)।</string>
+    <string name="ui_cl_p_key">%1$s: इसका अक्षर, Shift या देर तक दबाने वाले अक्षर या चौड़ाई इस्तेमाल नहीं हो सकती, या कोई दूसरी कुंजी वही अक्षर टाइप करती है।</string>
+    <string name="ui_cl_p_special">इसमें एक %1$s कुंजी चाहिए, और सिर्फ़ एक।</string>
+</resources>

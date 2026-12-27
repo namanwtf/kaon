@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">絵文字</string>
+    <string name="strip_mic">音声入力</string>
+    <string name="popup_keyboards">キーボードを選択</string>
+    <string name="clip_chip_dismiss">閉じる</string>
+    <string name="clip_chip_paste">貼り付け</string>
+    <string name="clip_chip_description">コピーしたテキストを貼り付け: %1$s</string>
+    <string name="clip_chip_description_hidden">コピーしたテキストを貼り付け。プライベートな内容のようなので非表示</string>
+    <string name="ui_voice_strip_mic">候補バーにマイク</string>
+    <string name="ui_voice_strip_mic_summary">マイクを候補バーの右端に置きます。オフにすると今までどおり一番下の行のキーになります。</string>
+    <string name="ui_lang_one_globe">配列が 1 つでも地球儀キーと言語名</string>
+    <string name="ui_lang_one_globe_summary">配列が 1 つだけのときは切り替えるものがないため、地球儀キーとスペースバーの名前は非表示になり、カンマキーの長押しで他のキーボードを選べます。オンにすると、それでも表示します。</string>
+    <string name="ui_emoji_key">一番下の行に絵文字キー</string>
+    <string name="ui_emoji_key_summary">カンマの隣のキーで絵文字パネルを開きます。オフにすると、代わりにカンマキーの長押しで絵文字を選べます。</string>
+    <string name="ui_clipboard_suggest">最近コピーしたテキストを表示</string>
+    <string name="ui_clipboard_suggest_summary">テキストをコピーしてから 1 分間、キーボードを開くと候補バーで貼り付けを提案します。パスワード欄、候補なしの欄、シークレット欄では行いません。プライベートな内容のようなテキストは、中身を見せずに提案します。テキストは保存されません。</string>
+    <string name="ui_comma_settings">カンマキーに設定</string>
+    <string name="ui_comma_settings_summary">カンマキーを長押しして歯車までスライドすると Kaon の設定が開きます。長押しして離すと、今までどおりカンマを入力します。</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">书写, 按键, 文字, 字母, 拼写, 大写字母</string>
+    <string name="ui_kw_page_gestures">滑动, 滑行, 轻扫, 触摸, 手指, 动作</string>
+    <string name="ui_kw_page_appearance">外观, 主题, 颜色, 深色模式, 大小, 振动, 声音, 反馈, 设计</string>
+    <string name="ui_kw_page_languages">语言, 布局, 键盘语言, 多语言, 地球, 翻译</string>
+    <string name="ui_kw_page_voice">语音输入, 语音, 麦克风, mic, 说话, 讲话, 语音转文字, 插件, voice</string>
+    <string name="ui_kw_page_privacy">私密, 数据, 学习的词, 跟踪, 无痕, 安全, 保密, 互联网, 网络, privacy</string>
+    <string name="ui_kw_page_background">后台, 权限, 互联网, 网络, 服务, 电池, 跟踪, 运行什么, 数据, 私密, 隐私, 安全</string>
+    <string name="ui_kw_page_updates">更新, 升级, 新版本, 下载, 安装, 版本发布, github, 互联网, 网络, 隐私</string>
+    <string name="ui_kw_page_about">版本, 许可证, license, 致谢, 源代码, 开源, 重置</string>
+    <string name="ui_kw_page_licences">许可证, licence, license, 开源, 致谢, 库, 法律, gpl</string>
+</resources>

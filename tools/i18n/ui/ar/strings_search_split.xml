@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">تقسيم, لوحة مفاتيح مقسّمة, نصفان, مقسّمة, إبهامان, قابل للطي, مفتوح, الشاشة الداخلية, جهاز لوحي, أفقي, فراغ</string>
+    <string name="ui_kw_split_repeat">تكرار المفاتيح, مفاتيح مكررة, المفاتيح الوسطى, كلا النصفين, كلا الجانبين, g و v, مفاتيح مخفية, تقسيم</string>
+    <string name="ui_kw_split_gap">فراغ, مسافة, الوسط, وسط فارغ, المسافة, تقريب النصفين, نصفان أكبر, مفاتيح أكبر, تقسيم</string>
+</resources>

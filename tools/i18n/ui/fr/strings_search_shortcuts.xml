@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">propres mots, ajouter un mot, mes mots, dictionnaire personnel, dictionnaire utilisateur, dictionnaire, mots personnalisés, raccourcis, raccourcis de texte, expansion de texte, abréviations, phrases, omw</string>
+    <string name="ui_kw_text_shortcuts">raccourcis, raccourcis de texte, expansion de texte, développer, abréviations, phrases, extraits, omw, on my way, remplacer</string>
+    <string name="ui_kw_shortcuts_on_space">développer avec espace, barre d\'espace, développer automatiquement, expansion de texte, remplacer automatiquement, raccourcis</string>
+    <string name="ui_kw_own_delete_all">supprimer mes mots, supprimer les raccourcis, vider le dictionnaire, tout supprimer, confidentialité</string>
+    <string name="ui_kw_inline_autofill">saisie automatique, remplissage automatique, autofill, mots de passe, gestionnaire de mots de passe, adresses, identifiants, identifiants enregistrés, adresses e-mail, carte bancaire, code à usage unique, otp, puces, puces de saisie automatique, suggestions intégrées</string>
+</resources>

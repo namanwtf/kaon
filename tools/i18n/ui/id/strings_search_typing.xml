@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">kapital, huruf kapital, huruf besar, shift, kalimat, huruf pertama, kapitalisasi</string>
+    <string name="ui_kw_auto_correct">koreksi otomatis, autocorrect, ejaan, cek ejaan, salah ketik, typo, kesalahan, perbaiki kata, ganti kata, koreksi</string>
+    <string name="ui_kw_spatial_correct">tempat Anda mengetuk, posisi sentuhan, spasial, jari besar, tombol salah, nyaris, tepi tombol, mengetik asal, koreksi otomatis, koreksi</string>
+    <string name="ui_kw_strong_correct">koreksi lebih kuat, mengetik cepat, ketik cepat, banyak salah ketik, spasi terlewat, kata menyatu, kata tergabung, koreksi otomatis agresif, koreksi otomatis lebih kuat, koreksi</string>
+    <string name="ui_kw_suggestions">prediksi, bilah kata, bilah saran, pelengkapan otomatis, lengkapi kata, kata berikutnya, bilah</string>
+    <string name="ui_kw_next_word_data">kata sebelumnya, kata berikutnya, pasangan kata, ikuti, konteks, bahasa lain, data bahasa, kata jentik, peringkat, bilah</string>
+    <string name="ui_kw_better_suggestions">paket prediksi, model kata berikutnya, model bahasa, unduh, prediksi lebih baik, saran lebih pintar, prediksi kata, pelengkapan, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">kata berikutnya, pasangan kata, paket bahasa, bahasa yang diunduh, bengali, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, urdu, vietnam, kroasia, bosnia, serbia, azerbaijan, uzbek, swahili, basque, galisia, wales, georgia, armenia</string>
+    <string name="ui_kw_double_space">titik, akhir kalimat, spasi dua kali, dua spasi, spasi ganda, akhiri kalimat</string>
+    <string name="ui_kw_smart_punct">tanda baca, koma, spasi, jarak, rapikan, bersihkan</string>
+    <string name="ui_kw_number_row">digit, angka, numerik, baris atas, 1234</string>
+    <string name="ui_kw_top_row_numbers">angka kecil, digit kecil, angka di tombol, digit di tombol, petunjuk angka, angka di sudut, angka qwerty, geser ke bawah angka, sembunyikan angka</string>
+    <string name="ui_kw_key_preview">popup, gelembung, perbesar, huruf lebih besar, pratinjau, tekan tombol</string>
+    <string name="ui_kw_long_press">tahan, ditahan, jeda, aksen, karakter tambahan, popup, waktu, berapa lama, kecepatan, lambat, cepat</string>
+    <string name="ui_kw_faster_backspace">backspace, hapus, tahan, ulangi, kecepatan, lebih cepat, hapus cepat</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">chữ hoa, viết hoa, in hoa, shift, câu, chữ đầu, capital, capitals, capital letters, uppercase, upper case, sentence, first letter, capitalise, capitalize</string>
+    <string name="ui_kw_auto_correct">tự động sửa, chính tả, kiểm tra chính tả, lỗi gõ, lỗi, sửa từ, thay từ, sửa lỗi, autocorrect, spelling, spell check, typo, typos, mistake, fix words, correction</string>
+    <string name="ui_kw_spatial_correct">chỗ bạn chạm, vị trí chạm, ngón tay to, sai phím, suýt trúng, cạnh phím, gõ ẩu, tự động sửa, sửa lỗi, where you tap, touch position, spatial, fat fingers, wrong key, near miss, sloppy typing, autocorrect</string>
+    <string name="ui_kw_strong_correct">sửa mạnh hơn, gõ nhanh, nhiều lỗi gõ, thiếu dấu cách, từ dính nhau, tự động sửa mạnh, sửa lỗi, stronger correction, fast typing, several typos, missed space, joined words, aggressive autocorrect</string>
+    <string name="ui_kw_suggestions">dự đoán, thanh từ, thanh gợi ý, tự hoàn thành, hoàn thành từ, từ tiếp theo, dải, predictions, prediction, word bar, suggestion bar, autocomplete, complete words, next word</string>
+    <string name="ui_kw_next_word_data">từ trước, từ tiếp theo, cặp từ, theo sau, ngữ cảnh, ngôn ngữ khác, dữ liệu ngôn ngữ, từ búng, xếp hạng, previous word, next word, word pairs, context, other languages, language data, ranking</string>
+    <string name="ui_kw_better_suggestions">gói dự đoán, mô hình từ tiếp theo, mô hình ngôn ngữ, tải xuống, dự đoán tốt hơn, gợi ý thông minh hơn, dự đoán từ, hoàn thành từ, prediction pack, next-word model, language model, download, better predictions, smarter suggestions, completions, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">từ tiếp theo, cặp từ, gói ngôn ngữ, ngôn ngữ đã tải, tiếng việt, next word, word pairs, language packs, downloaded languages, bengali, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, urdu, vietnamese, croatian, bosnian, serbian, azerbaijani, uzbek, swahili, basque, galician, welsh, georgian, armenian</string>
+    <string name="ui_kw_double_space">dấu chấm, chấm hết câu, chấm, hai lần dấu cách, hai dấu cách, kết thúc câu, period, full stop, dot, space twice, two spaces, end sentence</string>
+    <string name="ui_kw_smart_punct">dấu câu, dấu phẩy, khoảng cách, dấu cách, gọn gàng, dọn dẹp, punctuation, comma, commas, spacing, spaces, tidy, clean up</string>
+    <string name="ui_kw_number_row">chữ số, số, hàng trên, 1234, digits, numbers, numeric, top row, figures</string>
+    <string name="ui_kw_top_row_numbers">số nhỏ, chữ số nhỏ, số trên phím, chữ số trên phím, gợi ý số, số ở góc, vuốt xuống ra số, ẩn số, small numbers, small digits, numbers on keys, number hints, qwerty numbers, swipe down number, hide numbers</string>
+    <string name="ui_kw_key_preview">cửa sổ bật lên, bong bóng, phóng to, chữ to hơn, xem trước, nhấn phím, popup, pop-up, bubble, magnify, bigger letter, preview, key press</string>
+    <string name="ui_kw_long_press">giữ, nhấn giữ, độ trễ, dấu, ký tự phụ, cửa sổ bật lên, thời gian, bao lâu, tốc độ, chậm, nhanh, hold, held, delay, accents, extra characters, popup, timing, how long, speed</string>
+    <string name="ui_kw_faster_backspace">backspace, xoá, giữ, lặp lại, tốc độ, nhanh hơn, xoá nhanh, delete, hold, repeat, speed, faster, quick delete</string>
+</resources>

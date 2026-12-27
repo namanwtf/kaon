@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">클립보드</string>
+    <string name="clip_history_title">클립보드</string>
+    <string name="clip_history_clear">모두 지우기</string>
+    <string name="clip_history_clear_description">고정되지 않은 클립 모두 지우기</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">아직 없습니다. 복사한 텍스트가 여기에 표시됩니다.</string>
+    <string name="clip_history_paste_action">붙여넣기</string>
+    <string name="clip_history_pin">고정: %1$s</string>
+    <string name="clip_history_unpin">고정 해제: %1$s</string>
+    <string name="clip_history_delete">삭제: %1$s</string>
+    <string name="clip_history_pinned_item">고정됨. %1$s</string>
+    <string name="clip_history_pinned_full">클립은 최대 10개까지 고정할 수 있습니다</string>
+    <string name="clip_history_cleared">클립을 지웠습니다</string>
+    <string name="ui_clipboard_history">클립보드 기록 보관</string>
+    <string name="ui_clipboard_history_summary">복사한 텍스트를 클립보드 버튼으로 다시 붙여넣을 수 있도록 잠시 암호화해 보관합니다. 민감하거나 비밀번호 같은 텍스트, 비밀번호 또는 시크릿 입력란, 잠금 화면에서는 절대 보관하지 않으며 학습하지도 않습니다. 텍스트만 보관합니다. 끄면 기록이 삭제됩니다.</string>
+    <string name="ui_clipboard_history_keep">고정되지 않은 클립을 잊는 시간</string>
+    <string name="ui_clip_keep_15m">15분</string>
+    <string name="ui_clip_keep_1h">1시간</string>
+    <string name="ui_clip_keep_1d">1일</string>
+</resources>

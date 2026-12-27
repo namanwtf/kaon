@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Teclado dividido</string>
+    <string name="ui_ap_split_summary">Em uma tela grande, as letras vão para os dois lados, embaixo dos polegares, com um espaço vazio e tranquilo entre elas. Automático divide a tela interna desdobrada de um dobrável e um tablet deitado; Sempre em telas grandes também divide um tablet em pé; Desativado mantém o teclado inteiro, como antes. Celulares e a tela externa nunca são divididos, e os teclados numéricos ficam inteiros, no meio. Onde o teclado está dividido, o modo de uma mão e a largura para telas grandes ficam de lado; eles continuam valendo onde ele está inteiro, como na tela externa.</string>
+    <string name="ui_split_auto">Automático</string>
+    <string name="ui_split_big_screens">Sempre em telas grandes</string>
+    <string name="ui_split_off">Desativado</string>
+    <string name="ui_split_sketch">Esboço de uma tela larga com o teclado embaixo: %1$s.</string>
+    <string name="ui_split_sketch_split">em duas metades nas bordas</string>
+    <string name="ui_split_sketch_whole">inteiro, no meio</string>
+    <string name="ui_ap_split_repeat">Repetir as teclas do meio</string>
+    <string name="ui_ap_split_gap">Espaço entre as metades</string>
+    <string name="ui_ap_split_gap_summary">A largura do meio vazio do teclado dividido. Médio é o tamanho das metades do Gboard; Estreito deixa as metades e as teclas um pouco maiores; Largo é o teclado dividido como era até agora, com as menores teclas. Em um tablet grande, as metades param mais ou menos onde o polegar alcança e o meio fica com o resto.</string>
+    <string name="ui_split_gap_narrow">Estreito</string>
+    <string name="ui_split_gap_medium">Médio</string>
+    <string name="ui_split_gap_wide">Largo</string>
+    <string name="ui_ap_split_repeat_summary">Uma tecla que o meio de uma fileira corta em duas, como G e V, fica nas duas metades, para qualquer polegar alcançá-la.</string>
+    <string name="ui_ap_one_handed_split">Não é usado nesta tela: o teclado está dividido aqui, então as metades já estão embaixo dos polegares. Continua valendo onde o teclado está inteiro, como na tela externa. Para usá-lo nesta tela, coloque Teclado dividido em Desativado.</string>
+    <string name="ui_ap_one_handed_auto_split">Aperta as teclas para um lado da tela onde o teclado está inteiro, como na tela externa. Nesta tela, Automático divide o teclado, então as metades já estão embaixo dos polegares e isto não tem efeito aqui.</string>
+    <string name="ui_ap_big_width_split">Não é usado nesta tela: o teclado está dividido aqui, então as metades vão para as bordas e os teclados numéricos ficam no meio. Continua valendo onde o teclado está inteiro. Para escolher uma largura para esta tela, coloque Teclado dividido em Desativado.</string>
+    <string name="ui_split_last">O teclado decidiu por último: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">O teclado decidiu por último: %1$s.</string>
+    <string name="ui_split_estimate">Estimativa para esta tela, até o teclado aparecer com esta configuração: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d no tamanho de exibição padrão</string>
+    <string name="ui_split_here_size_unknown">tamanho desconhecido</string>
+    <string name="ui_split_here_split">dividido</string>
+    <string name="ui_split_here_off">inteiro, porque Teclado dividido está Desativado</string>
+    <string name="ui_split_here_phone">inteiro, porque a tela é do tamanho de um celular, como a tela externa</string>
+    <string name="ui_split_here_tablet_upright">inteiro, porque Automático divide um tablet só quando está deitado</string>
+    <string name="ui_split_here_narrow">inteiro, porque o teclado é estreito demais para duas metades</string>
+    <string name="ui_split_here_unknown">inteiro, porque o tamanho da tela não é conhecido</string>
+    <string name="key_right_half">%1$s, metade direita</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- es translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">aprender cómo escribo, estilo de escritura, modelo táctil, bordes de las teclas, dedos gruesos, pulgar, precisión, tecla equivocada, adaptar, personal</string>
+    <string name="ui_kw_learn_names">nombres, lugares, contactos, personas, aprender nombres, mayúsculas, deslizar palabras aprendidas, palabras personales</string>
+    <string name="ui_kw_learn_corrections">aprender correcciones, mis erratas, mis errores, corregir palabras, deshacer corrección, autocorrección personal, la autocorrección aprende</string>
+    <string name="ui_kw_chat_shorthand">abreviaturas, chat, jerga, gng, rn, idk, ngl, tbh, xq, tmb, mensajes, hinglish, apóstrofo</string>
+    <string name="ui_kw_learn_touch_reset">restablecer estilo de escritura, olvidar toques, bordes de las teclas, empezar de nuevo, borrar, eliminar, privacidad</string>
+</resources>

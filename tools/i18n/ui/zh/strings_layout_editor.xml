@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">您的布局</string>
+    <string name="ui_cl_intro">复制任意布局，即可修改它的键、长按字符和行。它按复制来源布局的语言输入。在“语言”中启用保存的布局。Kaon 自带的布局永远不会改变。</string>
+    <string name="ui_cl_new">新布局</string>
+    <string name="ui_cl_import">导入布局文件</string>
+    <string name="ui_cl_share">分享</string>
+    <string name="ui_cl_save_file">保存到文件</string>
+    <string name="ui_cl_default_name">%1$s（自定义）</string>
+    <string name="ui_cl_too_many">您已有 %1$d 个布局，这是 Kaon 最多保存的数量。</string>
+    <string name="ui_cl_import_failed">此文件不是 Kaon 布局，或者太大。</string>
+    <string name="ui_cl_import_newer">此布局需要更新版本的 Kaon。</string>
+    <string name="ui_cl_import_line">无法读取此布局文件的第 %1$d 行。</string>
+    <string name="ui_cl_tap_hint">点按键盘上或下方的键进行修改。</string>
+    <string name="ui_cl_name">名称</string>
+    <string name="ui_cl_row">第 %1$d 行</string>
+    <string name="ui_cl_add_row">添加一行</string>
+    <string name="ui_cl_key_title">第 %2$d 行第 %1$d 个键</string>
+    <string name="ui_cl_character">字符</string>
+    <string name="ui_cl_shifted">按 Shift 时（留空则为大写）</string>
+    <string name="ui_cl_popups">长按（用空格分隔）</string>
+    <string name="ui_cl_width">宽度 %1$s</string>
+    <string name="ui_cl_narrower">更窄</string>
+    <string name="ui_cl_wider">更宽</string>
+    <string name="ui_cl_move_left">左移</string>
+    <string name="ui_cl_move_right">右移</string>
+    <string name="ui_cl_add_key">添加键</string>
+    <string name="ui_cl_add_gap">添加间隔</string>
+    <string name="ui_cl_key_gap">间隔</string>
+    <string name="ui_cl_discard">不保存就离开？</string>
+    <string name="ui_cl_leave">离开</string>
+    <string name="ui_cl_p_name">为它命名，最多 %1$d 个可显示的字符。</string>
+    <string name="ui_cl_p_layout">布局需要 1 到 %1$d 行、最多 %2$d 个键，以及至少一个字母。</string>
+    <string name="ui_cl_p_row">第 %1$d 行：1 到 %2$d 个键，宽度最多 %3$d（空格键所在行至少为 2）。</string>
+    <string name="ui_cl_p_key">%1$s：字符、Shift 字符、长按字符或宽度无法使用，或者另一个键输入的是同一个字母。</string>
+    <string name="ui_cl_p_special">必须恰好有一个 %1$s 键。</string>
+</resources>

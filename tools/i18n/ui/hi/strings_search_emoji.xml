@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">टूलबार, इमोजी बटन, सेटिंग्स बटन, शॉर्टकट, पट्टी, सुझाव बार, कुंजियों के ऊपर बटन, toolbar</string>
+    <string name="ui_kw_suggest_emoji">इमोजी, इमोटिकॉन, सुझाव, स्माइली, इमोजी सुझाव, दिल, चेहरे, emoji</string>
+    <string name="ui_kw_fewer_emoji">कम इमोजी, इमोजी कम बार, कभी-कभार इमोजी, बहुत ज़्यादा इमोजी, इमोजी वाक्यांश, पुराने इमोजी सुझाव</string>
+    <string name="ui_kw_emoji_clear">हाल के इमोजी, इमोजी हिस्ट्री, इमोजी भूलें, त्वचा का रंग, मिटाएँ, साफ़ करें, निजता</string>
+    <string name="ui_kw_emoji_key">इमोजी कुंजी, स्माइली कुंजी, नीचे की पंक्ति, इमोजी बटन, कॉमा के पास की कुंजी</string>
+    <string name="ui_kw_comma_settings">कॉमा कुंजी, देर तक दबाएँ, कॉमा दबाए रखें, सेटिंग्स शॉर्टकट, गियर</string>
+    <string name="ui_kw_toolbar_classic">टूलबार, पुराना टूलबार, पहले वाला टूलबार, सिर्फ़ इमोजी और सेटिंग्स, क्लासिक, सादा</string>
+    <string name="ui_kw_toolbar_items">टूलबार, बटन, एडिट, एडिटिंग कुंजियाँ, पहले जैसा करें, फिर से करें, पेस्ट, एक हाथ, गुप्त, क्रम, कस्टमाइज़, क्विक एक्शन, undo, redo, paste</string>
+</resources>

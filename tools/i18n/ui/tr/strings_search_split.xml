@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">bölünmüş, bölünmüş klavye, iki yarı, bölünmüş düzen, başparmaklar, başparmak klavyesi, katlanabilir, açılmış, iç ekran, tablet, yatay, yan, boşluk, split</string>
+    <string name="ui_kw_split_repeat">tuşları tekrarla, yinelenen tuşlar, orta tuşlar, her iki yarı, her iki taraf, g ve v, gizli tuşlar, bölünmüş</string>
+    <string name="ui_kw_split_gap">boşluk, aralık, orta, boş orta, mesafe, yarılar daha yakın, daha büyük yarılar, daha büyük tuşlar, bölünmüş</string>
+</resources>

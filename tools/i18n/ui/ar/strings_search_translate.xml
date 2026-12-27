@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">ترجمة, مترجم, ترجمة بلا إنترنت, لغة أخرى, لغة أجنبية, العربية إلى الإنجليزية, الإنجليزية إلى العربية</string>
+    <string name="ui_kw_translate_button">زر الترجمة, شريط الأدوات, مفتاح الترجمة, شريط الترجمة, إظهار الترجمة, إخفاء الترجمة</string>
+    <string name="ui_kw_translate_languages">تنزيل لغة, حزمة لغة, نموذج الترجمة, حذف لغة, التخزين, ميغابايت, بلا إنترنت, نماذج</string>
+</resources>

@@ -6,7 +6,7 @@
     <string name="ui_own_intro">Words you add are never corrected away and are offered as you type. A shortcut offers its text on the bar when you type it.</string>
     <string name="ui_own_privacy">Kept encrypted on this phone and never sent anywhere. Exporting learned words includes them. Deleting learned words leaves them here.</string>
     <string name="ui_text_shortcuts">Offer your shortcuts</string>
-    <string name="ui_text_shortcuts_summary">Typing a shortcut offers its text in the middle of the bar. Off, shortcuts are not offered, as in Kaon 0.1.13.</string>
+    <string name="ui_text_shortcuts_summary">Typing a shortcut offers its text in the middle of the bar. Off, shortcuts are not offered, as before.</string>
     <string name="ui_shortcuts_on_space">Expand shortcuts with space</string>
     <string name="ui_shortcuts_on_space_summary">Space puts the text in for you. Backspace straight after brings the shortcut back. Never in password, email or web address fields.</string>
     <string name="ui_own_section_shortcuts">Shortcuts</string>

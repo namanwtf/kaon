@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fr translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">scindé, clavier scindé, deux moitiés, divisé, pouces, clavier pour les pouces, pliable, déplié, écran intérieur, tablette, paysage, à l\'horizontale, espace</string>
+    <string name="ui_kw_split_repeat">répéter les touches, touches en double, touches du milieu, les deux moitiés, les deux côtés, g et v, touches cachées, scindé</string>
+    <string name="ui_kw_split_gap">espace, écart, milieu, milieu vide, distance, moitiés plus proches, moitiés plus grandes, touches plus grandes, scindé</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">メールアドレス、電話番号、住所を学習</string>
+    <string name="ui_personal_learn_summary">専用の欄に入力したもので、2 回使ったものが対象です。一致する欄でだけ提案し、この端末に暗号化して保存します。オフにすると何も学習・提案せず、学習済みのものは削除するまで残ります。</string>
+    <string name="ui_personal_delete">メールアドレス、電話番号、住所を削除</string>
+    <string name="ui_personal_delete_summary">Kaon が学習したものを忘れます。単語は残ります。</string>
+    <string name="ui_personal_delete_title">学習したメールアドレス、電話番号、住所を削除しますか？</string>
+    <string name="ui_personal_delete_body">この端末で学習したものをすべて忘れます。元に戻すことはできません。</string>
+    <string name="ui_personal_delete_yes">削除</string>
+    <string name="ui_personal_deleted">削除しました。</string>
+</resources>

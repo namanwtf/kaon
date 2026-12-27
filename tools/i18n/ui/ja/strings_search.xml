@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">検索</string>
+    <string name="ui_search_entry">設定を検索</string>
+    <string name="ui_search_hint">振動 のような言葉を入力</string>
+    <string name="ui_search_clear">検索をクリア</string>
+    <string name="ui_search_intro">設定の名前、機能、思いつく言葉で設定を探せます。インターネットなしで動作し、Kaon 自身の設定以外は見ません。</string>
+    <string name="ui_search_try">例</string>
+    <string name="ui_search_try_1">振動</string>
+    <string name="ui_search_try_2">ダーク</string>
+    <string name="ui_search_try_3">プライバシー</string>
+    <string name="ui_search_try_4">言語</string>
+    <string name="ui_search_none">「%1$s」に一致するものは見つかりませんでした。</string>
+    <string name="ui_search_none_hint">短い言葉や簡単な言葉で試すか、ホーム画面の一覧を見てください。</string>
+    <string name="ui_search_count_of">%2$d 件中 %1$d 件を表示</string>
+    <string name="ui_search_show_all">%1$d 件すべてを表示</string>
+    <string name="ui_search_turn_on_to_see">オンにすると %1$s が表示されます</string>
+    <string name="ui_search_open_in">%1$s で表示</string>
+    <string name="ui_search_screen">画面</string>
+    <string name="ui_search_showing">%1$s を表示中</string>
+    <string name="ui_search_languages_in_use">使用中の言語</string>
+    <string name="ui_search_theme_summary">システムに合わせるか、常にライトまたはダーク。</string>
+    <string name="ui_group_expanded">展開</string>
+    <string name="ui_group_collapsed">折りたたみ</string>
+    <string name="ui_group_open">展開する</string>
+    <string name="ui_group_close">折りたたむ</string>
+    <string name="ui_typing_fine_tuning">微調整</string>
+    <string name="ui_typing_fine_tuning_summary">キーを長押ししてから追加の文字が出るまでの時間</string>
+    <string name="ui_g_advanced">削除と元に戻すスワイプ</string>
+    <string name="ui_g_advanced_summary">左にスワイプすると単語を削除、右にスワイプすると元に戻します。%2$d 個中 %1$d 個がオン。</string>
+    <plurals name="ui_search_count">
+        <item quantity="other">%d 件</item>
+    </plurals>
+</resources>

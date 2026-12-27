@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">বড় হাতের অক্ষর, ক্যাপিটাল, আপারকেস, শিফট, বাক্য, প্রথম অক্ষর, capital, capitals, capital letters, uppercase, upper case, shift, sentence, first letter, capitalise, capitalize</string>
+    <string name="ui_kw_auto_correct">অটোকারেক্ট, বানান, বানান পরীক্ষা, টাইপো, ভুল, শব্দ ঠিক করুন, শব্দ বদলান, সংশোধন, autocorrect, spelling, spell check, typo, typos, mistake, fix words, correction</string>
+    <string name="ui_kw_spatial_correct">যেখানে ট্যাপ করেন, স্পর্শের জায়গা, মোটা আঙুল, ভুল কী, অল্পের জন্য ফসকানো, কী-এর প্রান্ত, অগোছালো টাইপিং, অটোকারেক্ট, সংশোধন, where you tap, touch position, spatial, fat fingers, wrong key, near miss, sloppy typing, autocorrect</string>
+    <string name="ui_kw_strong_correct">জোরালো সংশোধন, দ্রুত টাইপিং, কয়েকটি টাইপো, বাদ পড়া স্পেস, জোড়া লাগা শব্দ, জোরালো অটোকারেক্ট, সংশোধন, stronger correction, fast typing, several typos, missed space, joined words, aggressive autocorrect</string>
+    <string name="ui_kw_suggestions">প্রেডিকশন, শব্দের বার, সাজেশন বার, অটোকমপ্লিট, শব্দ সম্পূর্ণ, পরের শব্দ, predictions, prediction, word bar, suggestion bar, autocomplete, complete words, next word</string>
+    <string name="ui_kw_next_word_data">আগের শব্দ, পরের শব্দ, শব্দজোড়া, প্রসঙ্গ, অন্য ভাষা, ভাষার ডেটা, ফ্লিক শব্দ, ক্রম, previous word, next word, word pairs, context, other languages, language data, ranking</string>
+    <string name="ui_kw_better_suggestions">প্রেডিকশন প্যাক, পরের শব্দের মডেল, ভাষার মডেল, ডাউনলোড, আরও ভালো প্রেডিকশন, স্মার্ট সাজেশন, শব্দ প্রেডিকশন, শব্দ সম্পূর্ণ, prediction pack, next-word model, language model, download, better predictions, smarter suggestions, completions, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">পরের শব্দ, শব্দজোড়া, ভাষা প্যাক, ডাউনলোড করা ভাষা, বাংলা, next word, word pairs, language packs, downloaded languages, bengali, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, urdu, vietnamese, croatian, bosnian, serbian, azerbaijani, uzbek, swahili, basque, galician, welsh, georgian, armenian</string>
+    <string name="ui_kw_double_space">দাঁড়ি, ফুল স্টপ, বিন্দু, দুবার স্পেস, দুটি স্পেস, বাক্য শেষ, period, full stop, dot, space twice, two spaces, end sentence</string>
+    <string name="ui_kw_smart_punct">যতিচিহ্ন, কমা, ব্যবধান, স্পেস, পরিপাটি, পরিষ্কার, punctuation, comma, commas, spacing, spaces, tidy, clean up</string>
+    <string name="ui_kw_number_row">অঙ্ক, সংখ্যা, উপরের সারি, ১২৩৪, digits, numbers, numeric, top row, figures, 1234</string>
+    <string name="ui_kw_top_row_numbers">ছোট সংখ্যা, ছোট অঙ্ক, কী-তে সংখ্যা, কী-তে অঙ্ক, সংখ্যার হিন্ট, কোণের সংখ্যা, নিচে সোয়াইপে সংখ্যা, সংখ্যা লুকান, small numbers, small digits, numbers on keys, number hints, qwerty numbers, swipe down number, hide numbers</string>
+    <string name="ui_kw_key_preview">পপআপ, বাবল, বড় করে দেখা, বড় অক্ষর, প্রিভিউ, কী চাপা, popup, pop-up, bubble, magnify, bigger letter, preview, key press</string>
+    <string name="ui_kw_long_press">চেপে রাখা, দেরি, অ্যাকসেন্ট, অতিরিক্ত অক্ষর, পপআপ, সময়, কতক্ষণ, গতি, ধীর, দ্রুত, hold, held, delay, accents, extra characters, popup, timing, how long, speed</string>
+    <string name="ui_kw_faster_backspace">ব্যাকস্পেস, মুছুন, চেপে রাখা, পুনরাবৃত্তি, গতি, আরও দ্রুত, দ্রুত মোছা, backspace, delete, hold, repeat, speed, faster, quick delete</string>
+</resources>

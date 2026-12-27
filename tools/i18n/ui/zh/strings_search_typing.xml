@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">大写, 大写字母, 首字母大写, shift, 句子, 第一个字母, 自动大写, capital</string>
+    <string name="ui_kw_auto_correct">自动更正, 自动纠错, 拼写, 拼写检查, 错别字, 错误, 修正词语, 替换词语, 更正, autocorrect</string>
+    <string name="ui_kw_spatial_correct">点按位置, 触摸位置, 空间, 手指粗, 按错键, 差一点, 按键边缘, 打字马虎, 自动更正, 更正</string>
+    <string name="ui_kw_strong_correct">更强的更正, 快速打字, 打字快, 多个错别字, 漏掉空格, 词连在一起, 连在一起的词, 激进的自动更正, 更强的自动更正, 更正</string>
+    <string name="ui_kw_suggestions">预测, 联想, 候选栏, 建议栏, 自动补全, 补全词语, 下一个词, 候选</string>
+    <string name="ui_kw_next_word_data">前一个词, 下一个词, 词对, 接续, 上下文, 其他语言, 语言数据, 轻扫词, 排序, 候选</string>
+    <string name="ui_kw_better_suggestions">预测包, 下一个词模型, 语言模型, 下载, 更好的预测, 更智能的建议, 词语预测, 补全, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">下一个词, 词对, 语言包, 已下载的语言, 孟加拉语, 马拉地语, 泰米尔语, 泰卢固语, 古吉拉特语, 卡纳达语, 马拉雅拉姆语, 旁遮普语, 乌尔都语, 越南语, 克罗地亚语, 波斯尼亚语, 塞尔维亚语, 阿塞拜疆语, 乌兹别克语, 斯瓦希里语, 巴斯克语, 加利西亚语, 威尔士语, 格鲁吉亚语, 亚美尼亚语</string>
+    <string name="ui_kw_double_space">句号, 句点, 点, 两次空格, 两个空格, 结束句子</string>
+    <string name="ui_kw_smart_punct">标点, 逗号, 间距, 空格, 整理, 清理</string>
+    <string name="ui_kw_number_row">数字, 数字键, 顶行, 数字行, 1234</string>
+    <string name="ui_kw_top_row_numbers">小数字, 键上的数字, 数字提示, 角落数字, qwerty 数字, 向下滑输入数字, 隐藏数字</string>
+    <string name="ui_kw_key_preview">弹出, 气泡, 放大, 大字母, 预览, 按键</string>
+    <string name="ui_kw_long_press">按住, 长按, 延迟, 重音, 额外字符, 弹出, 时间, 多久, 速度, 慢, 快</string>
+    <string name="ui_kw_faster_backspace">退格, 删除, 按住, 重复, 速度, 更快, 快速删除</string>
+</resources>

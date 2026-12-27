@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">terpisah, keyboard terpisah, dua bagian, dibagi, jempol, keyboard jempol, ponsel lipat, terbuka, layar dalam, tablet, lanskap, menyamping, celah, split</string>
+    <string name="ui_kw_split_repeat">ulangi tombol, tombol ganda, tombol tengah, kedua bagian, kedua sisi, g dan v, tombol tersembunyi, terpisah</string>
+    <string name="ui_kw_split_gap">celah, ruang, tengah, tengah kosong, jarak, bagian lebih dekat, bagian lebih besar, tombol lebih besar, terpisah</string>
+</resources>

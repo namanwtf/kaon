@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">학습</string>
+    <string name="ui_learn_touch">입력 습관 학습</string>
+    <string name="ui_learn_touch_summary">각 글자 키에서 손가락이 닿는 위치를 학습하고, 그에 맞게 글자 사이의 경계를 조금 옮깁니다. 화면 크기마다 따로 학습합니다. 입력하고 남긴 단어에서만, 비밀번호나 시크릿 입력란에서는 절대 하지 않으며, 이 휴대전화에서만 학습합니다. 사용 안함: 키는 이전과 같습니다.</string>
+    <string name="ui_learn_names">이름과 장소 학습</string>
+    <string name="ui_learn_names_summary">hi나 with 같은 단어 뒤에 입력하는 이름을 추천하고, Kaon이 학습한 단어를 스와이프로 입력할 수 있게 하며, 문장 처음이어서 대문자가 된 단어는 소문자로 유지합니다. 사용 안함: 이전과 같습니다.</string>
+    <string name="ui_learn_corrections">내 수정 내용 학습</string>
+    <string name="ui_learn_corrections_summary">같은 오타를 직접 두 번 고치면 그 후로는 Kaon이 대신 고쳐 주고, 두 번 실행취소한 수정은 잊습니다. 이름, 이메일 주소, 전화번호, 주소는 절대 학습하지 않으며, 비밀번호나 시크릿 입력란에서는 하지 않고, 이 휴대전화에서만 학습합니다. 사용 안함: 이전과 같습니다.</string>
+    <string name="ui_chat_shorthand">채팅 줄임말은 입력한 그대로 두기</string>
+    <string name="ui_chat_shorthand_summary">gng, rn, idk 같은 단어는 입력한 그대로 두고, 전체 형태는 추천 막대에 제안합니다. 사용 안함: 이전과 같습니다.</string>
+    <string name="ui_learn_touch_reset">입력 습관 초기화</string>
+    <string name="ui_learn_touch_reset_hint">모든 화면 크기에 대해 키를 탭한 위치를 잊습니다. 탭한 위치만 보관하며, 입력한 내용은 절대 보관하지 않습니다.</string>
+    <string name="ui_learn_touch_reset_empty">아직 학습한 내용이 없습니다. 탭한 위치만 보관하며, 입력한 내용은 절대 보관하지 않습니다.</string>
+    <string name="ui_learn_touch_reset_summary">학습한 탭: %1$d, 화면 크기: %2$d. 탭한 위치만 보관하며, 입력한 내용은 절대 보관하지 않습니다.</string>
+    <string name="ui_learn_touch_reset_confirm_title">입력 습관을 초기화할까요?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon이 모든 화면 크기에 대해 키에서 손가락이 닿는 위치를 잊고, 표준 키 경계로 돌아갑니다. 되돌릴 수 없습니다.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">초기화</string>
+    <string name="ui_learn_touch_reset_done">완료. 키가 다시 표준 경계를 사용합니다.</string>
+</resources>

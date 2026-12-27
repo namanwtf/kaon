@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ja translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">統計, 数, カウンター, 入力した単語, スワイプ, 節約したタップ, 学習した単語, 自動修正, 入力</string>
+    <string name="ui_kw_stats_count">カウント, 記録, 統計, プライバシー, オフ, 数えない</string>
+    <string name="ui_kw_stats_reset">消去, ゼロ, 削除, やり直す, 統計, 数</string>
+</resources>

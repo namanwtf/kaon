@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">Mikrofon, mic, diktieren, Diktat, Sprache, sprechen, reden, Sprachtaste</string>
+    <string name="ui_kw_voice_quiet_speech">leise, sanft, weit weg, Entfernung, Armlänge, nicht nah, laut, lauter, Lautstärke, Verstärkung, verstärken, Mikrofonempfindlichkeit, hören, hört nicht</string>
+    <string name="ui_kw_voice_live">Live-Text, teilweise, Wörter beim Sprechen, Transkript, Akku</string>
+    <string name="ui_kw_voice_accurate">genauere Stimme, bessere Erkennung, größeres Modell, whisper small, Genauigkeit, falsch verstandene Wörter, bessere Spracheingabe</string>
+    <string name="ui_kw_voice_live_in_text">Wörter beim Sprechen, tippen beim Sprechen, Live-Tippen, Live-Diktat, Wörter im Textfeld, Echtzeit, Streaming, gboard, Wörter beim Reden sehen, unterstrichen</string>
+    <string name="ui_kw_voice_use_addon">Kaon Voice App, Add-on, separate App, alte Sprach-App, vorerst</string>
+    <string name="ui_kw_voice_auto_language">Sprache erkennen, gesprochene Sprache, Sprechsprache, automatische Sprache</string>
+    <string name="ui_kw_voice_strip_mic">Mikrofon in der Vorschlagsleiste, Mikrofon rechts, Sprachtaste, Emoji-Taste, untere Reihe</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, Hindi, Devanagari, lateinische Buchstaben, englische Buchstaben, romanisiert, Schrift, transliterieren</string>
+    <string name="ui_kw_voice_stop_button">Stopp-Schaltfläche, Diktat beenden, Aufnahme, Aufnahmeanzeige, Animation, Pulsieren, Zuhören, Mikrofon-Animation, abbrechen</string>
+    <string name="ui_kw_voice_keep_screen_on">Bildschirm an, Bildschirm aus, Bildschirm-Timeout, Display, wach, Ruhezustand, Bildschirm schaltet sich aus, Diktat stoppt</string>
+    <string name="ui_kw_voice_keep_interrupted">unterbrochen, verlorene Wörter, Text verloren, alles weg, Ein-/Aus-Taste, Bildschirm aus, Tastatur geschlossen, App-Wechsel, Text behalten</string>
+</resources>

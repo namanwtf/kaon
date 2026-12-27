@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tr translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">yazma yardımı, yazma asistanı, düzelti, dil bilgisi, yazım, yeniden yaz, ton, resmi, samimi, daha kısa, daha açık, çevrimdışı yapay zekâ, dil modeli</string>
+    <string name="ui_kw_writing_button">yazma yardımı düğmesi, araç çubuğu, düzelti düğmesi, yeniden yazma düğmesi, yazma yardımını göster, yazma yardımını gizle</string>
+    <string name="ui_kw_writing_download">yazma yardımını indir, model, yazma yardımını sil, depolama, megabayt, çevrimdışı, granite</string>
+</resources>

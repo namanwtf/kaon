@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Seus próprios layouts</string>
+    <string name="ui_cl_intro">Copie qualquer layout e mude as teclas, os caracteres de toque longo e as fileiras. Ele digita no idioma do layout de onde foi copiado. Ative um layout salvo em Idiomas. Os layouts que vêm com o Kaon nunca mudam.</string>
+    <string name="ui_cl_new">Novo layout</string>
+    <string name="ui_cl_import">Importar um arquivo de layout</string>
+    <string name="ui_cl_share">Compartilhar</string>
+    <string name="ui_cl_save_file">Salvar em um arquivo</string>
+    <string name="ui_cl_default_name">%1$s (Personalizado)</string>
+    <string name="ui_cl_too_many">Você tem %1$d layouts próprios, o máximo que o Kaon guarda.</string>
+    <string name="ui_cl_import_failed">Este arquivo não é um layout do Kaon, ou é grande demais.</string>
+    <string name="ui_cl_import_newer">Este layout precisa de uma versão mais nova do Kaon.</string>
+    <string name="ui_cl_import_line">Não é possível ler a linha %1$d deste arquivo de layout.</string>
+    <string name="ui_cl_tap_hint">Toque em uma tecla, no teclado ou abaixo, para mudá-la.</string>
+    <string name="ui_cl_name">Nome</string>
+    <string name="ui_cl_row">Fileira %1$d</string>
+    <string name="ui_cl_add_row">Adicionar uma fileira</string>
+    <string name="ui_cl_key_title">Tecla %1$d da fileira %2$d</string>
+    <string name="ui_cl_character">Caractere</string>
+    <string name="ui_cl_shifted">Com shift (vazio: a maiúscula)</string>
+    <string name="ui_cl_popups">Toque longo (separados por espaços)</string>
+    <string name="ui_cl_width">Largura %1$s</string>
+    <string name="ui_cl_narrower">Mais estreita</string>
+    <string name="ui_cl_wider">Mais larga</string>
+    <string name="ui_cl_move_left">Mover para a esquerda</string>
+    <string name="ui_cl_move_right">Mover para a direita</string>
+    <string name="ui_cl_add_key">Adicionar uma tecla</string>
+    <string name="ui_cl_add_gap">Adicionar um espaço vazio</string>
+    <string name="ui_cl_key_gap">Espaço vazio</string>
+    <string name="ui_cl_discard">Sair sem salvar?</string>
+    <string name="ui_cl_leave">Sair</string>
+    <string name="ui_cl_p_name">Dê um nome de até %1$d caracteres que possam ser todos exibidos.</string>
+    <string name="ui_cl_p_layout">Um layout tem de 1 a %1$d fileiras, no máximo %2$d teclas e pelo menos uma letra.</string>
+    <string name="ui_cl_p_row">Fileira %1$d: de 1 a %2$d teclas, no máximo %3$d de largura (a fileira da barra de espaço, pelo menos 2).</string>
+    <string name="ui_cl_p_key">%1$s: o caractere, os caracteres com shift ou de toque longo ou a largura não podem ser usados, ou outra tecla digita a mesma letra.</string>
+    <string name="ui_cl_p_special">Precisa de uma tecla %1$s, e só uma.</string>
+</resources>

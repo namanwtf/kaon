@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">بحث</string>
+    <string name="ui_search_entry">البحث في الإعدادات</string>
+    <string name="ui_search_hint">اكتب كلمة، مثل اهتزاز</string>
+    <string name="ui_search_clear">مسح البحث</string>
+    <string name="ui_search_intro">اعثر على إعداد باسمه، أو بما يفعله، أو بكلمة قد تستخدمها له. يعمل بلا إنترنت ولا ينظر إلا في إعدادات Kaon نفسه.</string>
+    <string name="ui_search_try">جرّب</string>
+    <string name="ui_search_try_1">اهتزاز</string>
+    <string name="ui_search_try_2">داكن</string>
+    <string name="ui_search_try_3">الخصوصية</string>
+    <string name="ui_search_try_4">اللغة</string>
+    <string name="ui_search_none">لم يُعثر على شيء لـ «%1$s».</string>
+    <string name="ui_search_none_hint">جرّب كلمة أقصر أو أبسط، أو انظر في القوائم على الشاشة الرئيسية.</string>
+    <string name="ui_search_count_of">عرض %1$d من %2$d من النتائج</string>
+    <string name="ui_search_show_all">عرض كل النتائج (%1$d)</string>
+    <string name="ui_search_turn_on_to_see">شغّل هذا لترى %1$s</string>
+    <string name="ui_search_open_in">العرض في %1$s</string>
+    <string name="ui_search_screen">الشاشة</string>
+    <string name="ui_search_showing">عرض %1$s</string>
+    <string name="ui_search_languages_in_use">اللغات المستخدمة</string>
+    <string name="ui_search_theme_summary">اتباع النظام، أو فاتح دائمًا، أو داكن دائمًا.</string>
+    <string name="ui_group_expanded">موسّع</string>
+    <string name="ui_group_collapsed">مطوي</string>
+    <string name="ui_group_open">توسيع</string>
+    <string name="ui_group_close">طي</string>
+    <string name="ui_typing_fine_tuning">الضبط الدقيق</string>
+    <string name="ui_typing_fine_tuning_summary">مدة الضغط على المفتاح قبل ظهور أحرفه الإضافية</string>
+    <string name="ui_g_advanced">السحب للحذف والتراجع</string>
+    <string name="ui_g_advanced_summary">اسحب لليسار لحذف كلمة، ولليمين لإعادتها. %1$d من %2$d مفعّلة.</string>
+    <plurals name="ui_search_count">
+        <item quantity="zero">لا توجد نتائج</item>
+        <item quantity="one">نتيجة واحدة</item>
+        <item quantity="two">نتيجتان</item>
+        <item quantity="few">%d نتائج</item>
+        <item quantity="many">%d نتيجة</item>
+        <item quantity="other">%d نتيجة</item>
+    </plurals>
+</resources>

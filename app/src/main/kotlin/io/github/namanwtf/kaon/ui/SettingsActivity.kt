@@ -72,6 +72,15 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     private var imeStatus by mutableStateOf(ImeStatus.NONE)
     private var voiceState by mutableStateOf(VoiceAddonState.NOT_INSTALLED)
 
+    /** Kaon's texts in the user's language while a translation is on the phone (langpacks/UiPacks); else Android's own. */
+    private var uiResources: android.content.res.Resources? = null
+    private val uiSeen = io.github.namanwtf.kaon.langpacks.UiPacks.version
+
+    override fun getResources(): android.content.res.Resources {
+        val base = super.getResources()
+        return io.github.namanwtf.kaon.langpacks.UiPacks.resources(this, base, uiResources).also { if (it !== base) uiResources = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs.migrate() // settings stored by an older version, brought up to date once (before anything shows them)
@@ -79,6 +88,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         refreshState()
         if (savedInstanceState == null) packRequest = packRequestOf(intent)
         setContent {
+            io.github.namanwtf.kaon.ui.screens.TranslatedDirection {
             SettingsApp(
                 prefs = prefs,
                 uiPrefs = uiPrefs,
@@ -114,7 +124,9 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 downloads = { DownloadsList(this, speech) },
                 packRequest = packRequest,
                 onPackRequestShown = { packRequest = null },
+                uiPacks = { LanguagePacksController.ui(this) },
             )
+            }
         }
         // when Android reports that the add-on is installed, read its state again at once (it asks the add-on about its microphone
         // permission and model), so the screen goes on to "open the add-on once" without a restart; the activity can be recreated
@@ -147,9 +159,21 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     // paused or without window focus: read it when it comes back. No polling, no broadcast receivers.
     override fun onResume() {
         super.onResume()
+        // a translation came, went or was chosen ("Kaon's language", Settings, Languages): the screens show it at once
+        io.github.namanwtf.kaon.langpacks.UiPacks.onChange = { runOnUiThread { uiChanged() } }
+        uiChanged()
         refreshState()
         // the add-on's own state (microphone, model) is only known by asking it: once per visit, answered in a moment
         voice.refresh { voiceState = voice.state() }
+    }
+
+    override fun onPause() {
+        io.github.namanwtf.kaon.langpacks.UiPacks.onChange = null
+        super.onPause()
+    }
+
+    private fun uiChanged() {
+        if (!isFinishing && !isDestroyed && io.github.namanwtf.kaon.langpacks.UiPacks.version != uiSeen) recreate()
     }
 
     override fun onDestroy() {

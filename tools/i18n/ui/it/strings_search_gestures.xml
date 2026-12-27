@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- it translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">parola sopra il dito, parola fluttuante, parola dal vivo, anteprima dello scorrimento, anteprima, vedi la parola mentre scorri</string>
+    <string name="ui_kw_swipe_context">contesto dello scorrimento, frase, parola precedente, coppie di parole, apostrofo, precisione dello scorrimento, scorrimento intelligente</string>
+    <string name="ui_kw_swipe_model_context">contesto dello scorrimento, due parole prima, parole precedenti, modello della parola successiva, suggerimenti migliori, download, precisione dello scorrimento, scorrimento intelligente, parola scorsa sbagliata</string>
+    <string name="ui_kw_swipe_sharper">precisione dello scorrimento, scorrimento più preciso, scorrimento migliore, doppie, lettere doppie, riconoscimento dello scorrimento, parola scorsa sbagliata</string>
+    <string name="ui_kw_swipe_long_words">parole lunghe, scorrimento lungo, parole più lunghe, parole grandi, precisione dello scorrimento, riconoscimento dello scorrimento, parola lunga sbagliata</string>
+    <string name="ui_kw_swipe_record">registra gli scorrimenti, registrazione degli scorrimenti, dati degli scorrimenti, esporta gli scorrimenti, condividi gli scorrimenti, elimina gli scorrimenti, migliora la scrittura a scorrimento, tracce di scorrimento, registro degli scorrimenti</string>
+    <string name="ui_kw_swipe_short_words">parole brevi, scorrimento breve, parole piccole, parole di due lettere, parole di tre lettere, precisione dello scorrimento, riconoscimento dello scorrimento</string>
+    <string name="ui_kw_swipe_typing">scivolare, scrittura gestuale, scorrere, scorrimento, gesto della parola, tracciare, disegnare parole, swipe</string>
+    <string name="ui_kw_flick">colpetto, parola rapida, parola prevista, scorri in su, inserisci parola, scorciatoia, su, flick</string>
+    <string name="ui_kw_flick_hints">suggerimento, indicazioni, etichette, parole piccole, parole sui tasti, parole previste</string>
+    <string name="ui_kw_flick_fill">riempi i tasti, ogni tasto, tutti i tasti, più parole, meno parole, parole a caso, parole sui tasti, frase, parola successiva</string>
+    <string name="ui_kw_symbols">numeri, cifre, caratteri speciali, punteggiatura, scorri in giù, simbolo, giù</string>
+    <string name="ui_kw_trackpad">cursore, punto di inserimento, sposta il cursore, barra spaziatrice, spazio, scorrere, puntatore, touchpad, trackpad, modifica il testo</string>
+    <string name="ui_kw_delete">elimina parola, backspace, cancella, rimuovi parola, scorri a sinistra, scivola a sinistra, per sbaglio</string>
+    <string name="ui_kw_undo">ripristina, riporta, rimetti, recupera, scorri a destra, ripeti</string>
+    <string name="ui_kw_trackpad_hold">cursore, punto di inserimento, sposta il cursore, tieni premuto, pressione prolungata, trascina, trackpad</string>
+    <string name="ui_kw_sensitivity">sensibilità, leggera, decisa, normale, gesti, colpetto, scorrimento, quanto lontano, per sbaglio, troppo facile, troppo difficile</string>
+    <string name="ui_kw_backspace_slide">scorrimento dal backspace, scorrimento del tasto elimina, seleziona parole, elimina parole, scorri a sinistra, cancella, rimuovi parole</string>
+    <string name="ui_kw_delete_run">elimina parole, scorrimenti ripetuti, elimina scorrendo, più veloce, più parole, raffica</string>
+    <string name="ui_kw_trackpad_select">seleziona, selezione, evidenzia, secondo dito, due dita, maiusc, shift, trackpad, cursore, copia</string>
+</resources>

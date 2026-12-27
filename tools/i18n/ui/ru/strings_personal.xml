@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ru translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Запоминать адреса электронной почты, номера телефонов и адреса</string>
+    <string name="ui_personal_learn_summary">То, что вы вводите в предназначенные для этого поля, после двух использований. Предлагается только в подходящих полях, хранится на этом телефоне в зашифрованном виде. Выкл.: ничего не запоминается и не предлагается, а уже выученное остаётся, пока вы его не удалите.</string>
+    <string name="ui_personal_delete">Удалить адреса электронной почты, номера телефонов и адреса</string>
+    <string name="ui_personal_delete_summary">Забыть те, что выучил Kaon. Ваши слова сохранятся.</string>
+    <string name="ui_personal_delete_title">Удалить выученные адреса электронной почты, номера телефонов и адреса?</string>
+    <string name="ui_personal_delete_body">Kaon забудет все выученные, на этом телефоне. Это нельзя отменить.</string>
+    <string name="ui_personal_delete_yes">Удалить</string>
+    <string name="ui_personal_deleted">Удалено.</string>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bn translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">লেখার সহায়তা</string>
+    <string name="writing_style_proofread">প্রুফরিড</string>
+    <string name="writing_style_clearer">আরও স্পষ্ট</string>
+    <string name="writing_style_friendlier">আরও বন্ধুত্বপূর্ণ</string>
+    <string name="writing_style_formal">আনুষ্ঠানিক</string>
+    <string name="writing_style_shorter">আরও ছোট</string>
+    <string name="writing_panel_replace">বদলে দিন</string>
+    <string name="writing_panel_cancel">বাতিল</string>
+    <string name="writing_panel_close">লেখার সহায়তা বন্ধ করুন</string>
+    <string name="writing_panel_hint">এই ফিল্ডের টেক্সট বা বাছাই করা অংশের জন্য একটি বেছে নিন। আগে সাজেশনটি দেখবেন; বদলে দিন-এ ট্যাপ না করা পর্যন্ত কিছুই বদলায় না।</string>
+    <string name="writing_panel_working">এই ফোনে একটি সাজেশন লেখা হচ্ছে…</string>
+    <string name="writing_panel_empty">এই ফিল্ডে এখনও কাজ করার মতো কিছু নেই।</string>
+    <string name="writing_panel_too_long">লেখার সহায়তার জন্য খুব লম্বা: সর্বোচ্চ %1$dটি অক্ষর। এর একটি অংশ বাছাই করুন।</string>
+    <string name="writing_panel_too_long_selection">বাছাই খুব লম্বা: সর্বোচ্চ %1$dটি অক্ষর।</string>
+    <string name="writing_panel_no_change">ঠিকই দেখাচ্ছে: বদলানোর কিছু নেই।</string>
+    <string name="writing_panel_nothing">এবার কোনো সাজেশন নেই। অন্য একটি চেষ্টা করুন।</string>
+    <string name="writing_panel_missing">লেখার সহায়তা আর ফোনে নেই। সেটিংস, লেখার সহায়তা-এ আবার ডাউনলোড করুন।</string>
+    <string name="writing_panel_unsupported">এই ফোনে লেখার সহায়তা কাজ করে না।</string>
+    <string name="writing_panel_failed">লেখার সহায়তা থেমে গেছে। আবার চেষ্টা করুন।</string>
+    <string name="writing_panel_changed">টেক্সট বদলে গেছে। আবার বেছে নিন।</string>
+    <string name="writing_panel_replaced">বদলানো হয়েছে। আনডু এটি ফিরিয়ে আনে।</string>
+    <string name="ui_nav_writing">লেখার সহায়তা</string>
+    <string name="ui_nav_writing_summary">ডাউনলোড না করা পর্যন্ত বন্ধ</string>
+    <string name="ui_nav_writing_ready">এই ফোনে আছে</string>
+    <string name="ui_writing_title">লেখার সহায়তা</string>
+    <string name="ui_writing_intro">আপনি যা লেখেন তা প্রুফরিড করুন, অথবা আরও স্পষ্ট, বন্ধুত্বপূর্ণ, আনুষ্ঠানিক বা ছোট করে নতুন করে লিখুন, এই ফোনেই। নিচে ডাউনলোড করুন, আর টুলবারে একটি লেখার সহায়তা বোতাম যোগ হবে। কিছু বদলানোর আগে প্রতিটি সাজেশন দেখবেন। আপনার টেক্সট কখনও কোথাও পাঠানো, রাখা বা শেখা হয় না।</string>
+    <string name="ui_writing_unsupported">লেখার সহায়তার জন্য 64-বিট ফোনে Android 9 বা তার পরের সংস্করণ লাগবে (x86-64, অথবা ARMv8.2-এর ডট-প্রোডাক্ট নির্দেশনা সহ ARM, মোটামুটি 2018 থেকে)। এই ফোনে কিছুই বদলায় না।</string>
+    <string name="ui_writing_section_keyboard">কীবোর্ডে</string>
+    <string name="ui_writing_button">লেখার সহায়তা বোতাম</string>
+    <string name="ui_writing_button_summary">ডাউনলোডের পরে টেক্সট ফিল্ডে টুলবারে (টাইপিং, টুলবার বোতাম দেখান) লেখার সহায়তা দেখায়। পাসওয়ার্ড, ইমেল, ওয়েব ঠিকানা বা ইনকগনিটো ফিল্ডে, বা সাজেশন চায় না এমন ফিল্ডে কখনও নয়। বন্ধ থাকলে: আগের টুলবার।</string>
+    <string name="ui_writing_section_download">মডেল</string>
+    <string name="ui_writing_download_summary">লেখার সহায়তার মডেল ও ইঞ্জিন ডাউনলোড বা মুছুন। শুধু আপনি ট্যাপ করলে ডাউনলোড হয়, আর প্রতিটি ফাইল অ্যাপের SHA-256-এর সঙ্গে মিলিয়ে দেখা হয়।</string>
+    <string name="ui_writing_missing">লেখার সহায়তা: %1$s ডাউনলোড, ফোনে %2$s</string>
+    <string name="ui_writing_download">ডাউনলোড</string>
+    <string name="ui_writing_cancel">বাতিল</string>
+    <string name="ui_writing_delete">মুছুন</string>
+    <string name="ui_writing_stored">লেখার সহায়তা: এই ফোনে, %1$s</string>
+    <string name="ui_writing_not_published">লেখার সহায়তা এখনও পাওয়া যাচ্ছে না। কিছুই ডাউনলোড হয়নি, আর Kaon নিজে থেকে আবার চেষ্টা করবে না।</string>
+    <string name="ui_writing_check_again">আবার দেখুন</string>
+    <string name="ui_writing_failed">লেখার সহায়তা: ডাউনলোড থেমে গেছে। %1$s</string>
+    <string name="ui_writing_confirm_title">লেখার সহায়তা ডাউনলোড করবেন?</string>
+    <string name="ui_writing_part_model">মডেল: IBM Granite 4.0 350M (Apache-2.0), %1$s, github.com/namanwtf/kaon থেকে</string>
+    <string name="ui_writing_part_engine">ইঞ্জিন (%1$s): llama.cpp (MIT), Kaon-এর তৈরি, %2$s, github.com/namanwtf/kaon থেকে</string>
+    <string name="ui_writing_confirm_total">মোট %1$s ডাউনলোড, এই ফোনে %2$s, Kaon-এর প্রাইভেট স্টোরেজে। প্রতিটি ফাইল অ্যাপের SHA-256-এর সঙ্গে মিলিয়ে দেখা হয়। Wi-Fi ব্যবহারের পরামর্শ দেওয়া হয়। আর কিছুই পাঠানো হয় না: শুধু ফাইলের অনুরোধ।</string>
+    <string name="ui_writing_confirm_yes">ডাউনলোড</string>
+    <string name="ui_writing_delete_title">লেখার সহায়তা মুছবেন?</string>
+    <string name="ui_writing_delete_body">%1$s খালি হয়। আবার ডাউনলোড না করা পর্যন্ত লেখার সহায়তা বোতাম চলে যায়।</string>
+    <string name="ui_writing_delete_yes">মুছুন</string>
+    <string name="ui_writing_notice_title">লেখার সহায়তা ইঞ্জিনের লাইসেন্স</string>
+    <string name="ui_writing_note">মডেলটি শুধু আপনি প্যানেল ব্যবহার করার সময় চলে: এর কোনো বোতামে ট্যাপ করলে লোড হয় এবং শেষ সাজেশনের এক মিনিট পরে বা কীবোর্ড বন্ধ হলে ছেড়ে দেওয়া হয়। ইংরেজিতে সবচেয়ে ভালো কাজ করে; জার্মান, স্প্যানিশ, ফরাসি, জাপানি, পর্তুগিজ, আরবি, চেক, ইতালীয়, কোরীয়, ডাচ ও চীনাও জানে। সাজেশন ভুল হতে পারে: বদলানোর আগে পড়ে নিন।</string>
+</resources>

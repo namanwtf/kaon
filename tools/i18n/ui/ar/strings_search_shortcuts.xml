@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ar translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">كلماتي, إضافة كلمة, القاموس الشخصي, قاموس المستخدم, قاموس, كلمات مخصصة, اختصارات, اختصارات النص, توسيع النص, عبارات</string>
+    <string name="ui_kw_text_shortcuts">اختصارات, اختصارات النص, توسيع النص, توسيع, عبارات, مقتطفات, استبدال</string>
+    <string name="ui_kw_shortcuts_on_space">التوسيع بالمسافة, مفتاح المسافة, توسيع تلقائي, توسيع النص, استبدال تلقائي, اختصارات</string>
+    <string name="ui_kw_own_delete_all">حذف كلماتي, حذف الاختصارات, مسح القاموس, إزالة الكل, الخصوصية</string>
+    <string name="ui_kw_inline_autofill">الملء التلقائي, كلمات المرور, مدير كلمات المرور, عناوين, تسجيلات الدخول, تسجيلات الدخول المحفوظة, عناوين البريد الإلكتروني, بطاقة ائتمان, رمز لمرة واحدة, otp, شرائح, اقتراحات مضمّنة</string>
+</resources>

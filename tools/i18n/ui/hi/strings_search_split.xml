@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">स्प्लिट, स्प्लिट कीबोर्ड, दो हिस्से, बँटा हुआ, अंगूठे, अंगूठे वाला कीबोर्ड, फ़ोल्डेबल, खुला, अंदर की स्क्रीन, टैबलेट, लैंडस्केप, आड़ा, खाली जगह, split</string>
+    <string name="ui_kw_split_repeat">कुंजियाँ दोहराएँ, दोहरी कुंजियाँ, बीच की कुंजियाँ, दोनों हिस्से, दोनों तरफ़, g और v, छिपी कुंजियाँ, स्प्लिट</string>
+    <string name="ui_kw_split_gap">खाली जगह, दूरी, बीच, खाली बीच, हिस्से पास, बड़े हिस्से, बड़ी कुंजियाँ, स्प्लिट</string>
+</resources>

@@ -40,6 +40,8 @@ internal fun packParts(kinds: List<PackFileKind>): String {
             PackFileKind.EMOJI -> stringResource(R.string.ui_pack_part_emoji)
             PackFileKind.PREDICTION -> stringResource(R.string.ui_pack_part_prediction)
             PackFileKind.EMOJI_WORDS -> stringResource(R.string.ui_pack_part_emojiwords)
+            // a translation (PackFileKind.UI) is never part of a language pack: never shown here
+            PackFileKind.UI -> stringResource(R.string.ui_pack_part_prediction)
         }
     }
     val and = stringResource(R.string.ui_pack_and)

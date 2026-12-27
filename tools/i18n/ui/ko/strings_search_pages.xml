@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ko translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">쓰기, 키, 텍스트, 글자, 맞춤법, 대문자</string>
+    <string name="ui_kw_page_gestures">스와이프, 글라이드, 밀기, 플릭, 터치, 손가락, 동작</string>
+    <string name="ui_kw_page_appearance">모양, 테마, 색상, 다크 모드, 크기, 진동, 소리, 피드백, 디자인</string>
+    <string name="ui_kw_page_languages">언어, 자판, 키보드 언어, 다국어, 지구본, 번역</string>
+    <string name="ui_kw_page_voice">받아쓰기, 음성, 마이크, 말하기, 음성을 텍스트로, 애드온, voice</string>
+    <string name="ui_kw_page_privacy">비공개, 데이터, 학습한 단어, 추적, 시크릿, 안전, 보안, 인터넷, 네트워크, privacy</string>
+    <string name="ui_kw_page_background">백그라운드, 권한, 인터넷, 네트워크, 서비스, 배터리, 추적, 실행되는 것, 데이터, 비공개, 개인정보, 안전</string>
+    <string name="ui_kw_page_updates">업데이트, 업그레이드, 새 버전, 다운로드, 설치, 릴리스, github, 인터넷, 네트워크, 개인정보</string>
+    <string name="ui_kw_page_about">버전, 라이선스, license, 만든 사람들, 소스 코드, 오픈소스, 초기화</string>
+    <string name="ui_kw_page_licences">라이선스, licence, license, 오픈소스, 만든 사람들, 라이브러리, 법적 고지, gpl</string>
+</resources>

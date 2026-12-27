@@ -141,6 +141,8 @@ fun SettingsApp(
      */
     packRequest: String? = null,
     onPackRequestShown: () -> Unit = {},
+    /** "Kaon in <language>" (docs/TRANSLATIONS.md), made when Languages opens or Home has one to offer (the app passes the real one). */
+    uiPacks: () -> LanguagePacksHost = { NoLanguagePacks },
 ) {
     val model = rememberPrefsModel(prefs)
     val resetScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -245,6 +247,9 @@ fun SettingsApp(
                         voiceModelReady = builtInVoice?.let { it.speech.state is SpeechModelState.Ready },
                         translationLanguages = remember(nav) { io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(context).size },
                         writingHelpReady = remember(nav) { io.github.namanwtf.kaon.writing.WritingFiles.installed(context) },
+                        translationOffer = remember { if (prefs.uiLanguageOffer) io.github.namanwtf.kaon.langpacks.UiPacks.offerFor(context) else null }?.let { id ->
+                            { io.github.namanwtf.kaon.ui.screens.HomeTranslationOffer(model, remember(uiPacks) { uiPacks() }, id) }
+                        },
                     ) { nav = nav.push(it) }
                     Route.ONBOARDING -> OnboardingScreen(
                         state = onboarding,
@@ -267,7 +272,7 @@ fun SettingsApp(
                     Route.THEMES -> ThemesScreen(model) { nav = nav.pop() }
                     Route.LANGUAGES -> LanguagesScreen(
                         model, remember(languagePacks) { languagePacks() }, packRequest = packRequest, onPackRequestShown = onPackRequestShown,
-                        onOpenCustomLayouts = { nav = nav.push(Route.CUSTOM_LAYOUTS) },
+                        onOpenCustomLayouts = { nav = nav.push(Route.CUSTOM_LAYOUTS) }, uiPacks = remember(uiPacks) { uiPacks() },
                     ) { nav = nav.pop() }
                     Route.CUSTOM_LAYOUTS -> io.github.namanwtf.kaon.ui.screens.CustomLayoutsScreen(model) { nav = nav.pop() }
                     Route.VOICE -> VoiceScreen(
@@ -297,7 +302,11 @@ fun SettingsApp(
                         onOpenUrl = platform::openUrl,
                         // the photo theme's picture goes with the settings: nothing is kept that no setting uses
                         onReset = {
+                            // App language goes back to the phone's too (on Android 13 and later Android's per-app language,
+                            // docs/TRANSLATIONS.md); untouched when it is the phone's already
+                            val ownLanguage = io.github.namanwtf.kaon.langpacks.UiPacks.choice(context).isNotEmpty()
                             prefs.resetAll()
+                            if (ownLanguage) io.github.namanwtf.kaon.langpacks.UiPacks.choose(context, "")
                             io.github.namanwtf.kaon.ui.state.ThemeChoice.removePhoto(context, prefs)
                             // the remembered apps go with the switch (off by default), read and written off the main thread
                             resetScope.launch(kotlinx.coroutines.Dispatchers.IO) {

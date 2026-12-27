@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The releases the app downloads files from on a tap (docs/UPDATES.md, "Publishing the downloads"), and their pins.
 
-Seven catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
+Nine catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
 `release` line:
 
   models   translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv   translate-models-N
@@ -13,6 +13,7 @@ Seven catalogs compiled into the app pin every file the app downloads, and name 
            the base speech model, is the release workflow's, pinned in tools/voice/models.sha256)
   writing  writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv     writing-help-N
   stickers app/src/main/assets/stickers.tsv                                           stickers-N
+  ui       app/src/main/assets/uipacks.tsv                                            ui-translations-N
 
 A release is published once and never changed: a phone with this build asks that tag for exactly these files. So a pin that
 changes needs a new tag. tools/downloads/manifests/<tag>.tsv records, once and for good, the files of each tag (name, SHA-256,
@@ -72,6 +73,8 @@ KINDS = {
                 {"LICENSE-model.txt", "NOTICE-engine.txt", "notes.md"}),
     # stickers (docs/STICKERS.md): the optional sticker pack, one zip of WebP pictures
     "stickers": ("app/src/main/assets/stickers.tsv", "stickers", (2, 3, 4), {"NOTICE-stickers.txt", "notes.md"}),
+    # "Kaon in <language>" (docs/TRANSLATIONS.md): the tables of Kaon's own texts, one per language
+    "ui": ("app/src/main/assets/uipacks.tsv", "ui-translations", (3, 4, 5), {"notes.md"}),
 }
 # the catalogs that may name files an earlier release of theirs carries byte for byte (`fallback` lines, docs/UPDATES.md)
 FALLBACK_KINDS = ("packs", "models")

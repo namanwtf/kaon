@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">E-Mail-Adressen, Telefonnummern und Adressen lernen</string>
+    <string name="ui_personal_learn_summary">Was du in dafür vorgesehene Felder tippst, sobald du es zweimal verwendet hast. Nur in passenden Feldern angeboten, auf diesem Telefon gespeichert, verschlüsselt. Aus: Nichts wird gelernt oder angeboten, und was gelernt wurde, bleibt, bis du es löschst.</string>
+    <string name="ui_personal_delete">E-Mail-Adressen, Telefonnummern und Adressen löschen</string>
+    <string name="ui_personal_delete_summary">Die vergessen, die Kaon gelernt hat. Deine Wörter bleiben.</string>
+    <string name="ui_personal_delete_title">Gelernte E-Mail-Adressen, Telefonnummern und Adressen löschen?</string>
+    <string name="ui_personal_delete_body">Kaon vergisst alle, die es gelernt hat, auf diesem Telefon. Das lässt sich nicht rückgängig machen.</string>
+    <string name="ui_personal_delete_yes">Löschen</string>
+    <string name="ui_personal_deleted">Gelöscht.</string>
+</resources>

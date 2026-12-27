@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">माइक्रोफ़ोन, माइक, डिक्टेट, डिक्टेशन, बोलना, बोलें, बात करें, वॉइस बटन, voice, mic</string>
+    <string name="ui_kw_voice_quiet_speech">धीमा, हल्का, दूर, दूरी, हाथ भर की दूरी, पास नहीं, तेज़, ज़्यादा तेज़, वॉल्यूम, गेन, बूस्ट, माइक्रोफ़ोन संवेदनशीलता, सुनना, नहीं सुनता</string>
+    <string name="ui_kw_voice_live">लाइव टेक्स्ट, आंशिक, बोलते समय शब्द, ट्रांसक्रिप्ट, बैटरी</string>
+    <string name="ui_kw_voice_accurate">ज़्यादा सटीक आवाज़, बेहतर पहचान, बड़ा मॉडल, whisper small, सटीकता, गलत सुने शब्द, बेहतर वॉइस टाइपिंग</string>
+    <string name="ui_kw_voice_live_in_text">बोलते ही शब्द, बोलते ही टाइप, लाइव टाइपिंग, लाइव डिक्टेशन, टेक्स्ट बॉक्स में शब्द, रियल टाइम, स्ट्रीमिंग, gboard, बोलते समय शब्द देखें, अंडरलाइन</string>
+    <string name="ui_kw_voice_use_addon">kaon voice ऐप, ऐड-ऑन, अलग ऐप, पुराना वॉइस ऐप, अभी के लिए</string>
+    <string name="ui_kw_voice_auto_language">भाषा पहचानें, बोली गई भाषा, बोलने की भाषा, अपने आप भाषा</string>
+    <string name="ui_kw_voice_strip_mic">सुझाव बार में माइक्रोफ़ोन, दाईं ओर माइक, वॉइस बटन, इमोजी कुंजी, नीचे की पंक्ति</string>
+    <string name="ui_kw_voice_hindi_script">हिंग्लिश, hinglish, हिन्दी, देवनागरी, लैटिन अक्षर, अंग्रेज़ी अक्षर, रोमन, लिपि, लिप्यंतरण</string>
+    <string name="ui_kw_voice_stop_button">रोकें बटन, डिक्टेशन रोकें, रिकॉर्डिंग, रिकॉर्डिंग संकेत, एनिमेशन, धड़कन, सुन रहा है, माइक एनिमेशन, रद्द करें</string>
+    <string name="ui_kw_voice_keep_screen_on">स्क्रीन चालू, स्क्रीन बंद, स्क्रीन टाइमआउट, डिस्प्ले, जागा हुआ, स्लीप, स्क्रीन बंद हो जाती है, डिक्टेशन रुक जाता है</string>
+    <string name="ui_kw_voice_keep_interrupted">बीच में रुका, खोए शब्द, टेक्स्ट खो गया, सब गायब, पावर बटन, स्क्रीन बंद, कीबोर्ड बंद, ऐप बदलना, टेक्स्ट रखें</string>
+</resources>

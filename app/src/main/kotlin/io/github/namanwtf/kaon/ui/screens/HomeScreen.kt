@@ -35,6 +35,8 @@ fun HomeScreen(
     translationLanguages: Int = 0,
     /** Writing help is downloaded (Settings, Writing help). */
     writingHelpReady: Boolean = false,
+    /** "Kaon in <the phone's language>" (docs/TRANSLATIONS.md), when there is one to offer; null: Home as before. */
+    translationOffer: (@Composable () -> Unit)? = null,
     onNavigate: (Route) -> Unit,
 ) {
     SettingsScaffold(
@@ -69,6 +71,7 @@ fun HomeScreen(
             SearchEntry(stringResource(R.string.ui_search_entry), { onNavigate(Route.SEARCH) })
         }
         Spacer(Modifier.height(8.dp))
+        translationOffer?.invoke()
 
         val enabledCount = model.read { enabledLayouts.size }
         NavRow(Glyph.KEYBOARD, stringResource(R.string.ui_nav_typing), stringResource(R.string.ui_nav_typing_summary), { onNavigate(Route.TYPING) })

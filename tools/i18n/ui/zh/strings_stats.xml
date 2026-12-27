@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">打字统计</string>
+    <string name="ui_nav_stats_summary">词语、滑动和节省的点按，只在此手机上</string>
+    <string name="ui_stats_title">打字统计</string>
+    <string name="ui_stats_empty">打字越多，数字越大。</string>
+    <string name="ui_stats_off">计数已关闭。在您重新开启之前不会计数。下面的数字来自之前。</string>
+    <string name="ui_stats_off_empty">计数已关闭。不会计数任何内容。</string>
+    <string name="ui_stats_learned">学习的词</string>
+    <string name="ui_stats_learned_note">随打字增长。保存在此手机上。</string>
+    <string name="ui_stats_words">输入的词</string>
+    <string name="ui_stats_share">滑动输入的词所占比例</string>
+    <string name="ui_stats_swiped">滑动输入的词</string>
+    <string name="ui_stats_picked">来自建议</string>
+    <string name="ui_stats_flicked">向上轻扫</string>
+    <string name="ui_stats_saved">节省的点按（估计）</string>
+    <string name="ui_stats_corrected">自动更正</string>
+    <string name="ui_stats_undone">撤销的更正</string>
+    <string name="ui_stats_emoji">选择的表情</string>
+    <string name="ui_stats_unknown">不可用</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">节省的点按是估计值。对于滑动、建议或轻扫输入的词，它计算您没有点按的字母数，再减去您替代的那一次触摸。</string>
+    <string name="ui_stats_section_counting">计数</string>
+    <string name="ui_stats_switch">统计我的打字</string>
+    <string name="ui_stats_switch_summary">保存一些关于您打字方式的总数。在密码输入框或私密输入中不计数。</string>
+    <string name="ui_stats_reset">重置统计</string>
+    <string name="ui_stats_reset_summary">将上面的计数归零。学习的词会保留。</string>
+    <string name="ui_stats_reset_confirm_title">重置打字统计？</string>
+    <string name="ui_stats_reset_confirm_body">此页的计数会归零。您学习的词和设置不受影响。</string>
+    <string name="ui_stats_reset_confirm_yes">重置</string>
+    <string name="ui_stats_kept_title">保存了什么</string>
+    <string name="ui_stats_kept_body">只有这里显示的总数，以纯数字形式保存在此手机上 Kaon 的私有存储中。Kaon 从不保存词语、应用、输入框类型或打字时间记录。在密码输入框、电子邮件和网址输入框、不要建议的输入框中，或开启私密输入时，都不计数。不会分享任何内容，也没有办法发送或导出这些数字。</string>
+    <string name="ui_priv_point_stats">打字统计只是此手机上的几个总数，从不包含您的词语。您可以在“打字统计”中关闭或重置它们。</string>
+</resources>
