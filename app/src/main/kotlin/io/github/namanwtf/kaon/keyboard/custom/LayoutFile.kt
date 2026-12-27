@@ -155,6 +155,7 @@ object CustomLayoutCompiler {
         append("dir: ").append(if (base.rtl) "rtl" else "ltr").append('\n')
         append("lettersLabel: ").append(base.lettersLabel).append('\n')
         append("digits: ").append(base.digits).append('\n')
+        if (base.flick) append("flick: yes\n") // a layout made from the Japanese 12 keys flicks as they do
         append("---\n")
         append(draft.rowsText()).append('\n')
     }

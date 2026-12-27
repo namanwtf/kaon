@@ -39,6 +39,9 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
     override fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) =
         swallow { inner.onSuggestionPicked(word, previousWord, languageId) }
 
+    override fun onConversionTaken(reading: String, text: String, first: Boolean, languageId: String) =
+        swallow { inner.onConversionTaken(reading, text, first, languageId) }
+
     override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String, committed: Boolean) =
         swallow { inner.onWordFixed(typed, meant, previousWord, viaBar, languageId, committed) }
 

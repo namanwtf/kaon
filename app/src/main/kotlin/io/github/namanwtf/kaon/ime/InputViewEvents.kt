@@ -35,6 +35,20 @@ internal object InputViewEvents {
     @Synchronized
     fun recent(): String = events.joinToString("\n")
 
+    /**
+     * The layout (its language id) whose page the keyboard was last given to draw: the emulator tests that open a language
+     * wait for it before the first tap. Debug builds only; empty until then and in other builds.
+     */
+    @Volatile
+    var shownLayout = ""
+        private set
+
+    fun shown(layoutId: String) {
+        if (!BuildConfig.DEBUG || layoutId == shownLayout) return
+        shownLayout = layoutId
+        state { "layout $layoutId" }
+    }
+
     private const val TOUCHES_KEPT = 48
     private val touches = ArrayDeque<String>()
 

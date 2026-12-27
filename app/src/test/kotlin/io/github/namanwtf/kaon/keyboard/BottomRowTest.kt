@@ -59,6 +59,8 @@ class BottomRowTest {
         for (id in languages) for (layer in listOf(LayerKind.LETTERS, LayerKind.SYMBOLS1, LayerKind.SYMBOLS2)) {
             for (variant in FieldVariant.entries) for (emojiKey in listOf(false, true)) {
                 val with = repo.resolve(id, layer, variant, false, emojiKey = emojiKey)
+                // a flick pad's keys stay in their columns: the key after the globe takes its place (JapaneseFlickTest)
+                if (with.flick) continue
                 val without = repo.resolve(id, layer, variant, false, emojiKey = emojiKey, languageKey = false)
                 assertEquals(0, without.count(KeyType.LANGUAGE_SWITCH), "$id $layer $variant")
                 assertEquals(with.rows.size, without.rows.size)
@@ -96,6 +98,8 @@ class BottomRowTest {
         for (id in languages) {
             val plain = repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, false)
             val with = repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, false, commaActions = actions)
+            // a flick pad's comma keeps its directions first, the actions after them (JapaneseFlickTest)
+            if (plain.flick) continue
             val a = plain.keys.filter { it.type == KeyType.COMMA }
             val b = with.keys.filter { it.type == KeyType.COMMA }
             assertEquals(a.size, b.size, id)

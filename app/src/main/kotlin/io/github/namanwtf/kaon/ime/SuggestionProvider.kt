@@ -110,6 +110,10 @@ data class SuggestionRequest(
     val pairsDeFr: Boolean = false,
     val adjacentGlued: Boolean = false,
     val strongCorrection: Boolean = false,
+    /** Japanese and Chinese: the conversions the user picked come first ("Learn the words you convert"; off: as in 0.1.37). */
+    val conversionsLearned: Boolean = true,
+    /** Chinese: a reading of consonants alone is read as initials ("Pinyin initials and syllable breaks"; off: as in 0.1.37). */
+    val conversionShortcuts: Boolean = true,
 )
 
 /**
@@ -150,6 +154,13 @@ interface SuggestionProvider {
      * is an explicit choice, so providers may learn it faster than one that was merely typed.
      */
     fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {}
+
+    /**
+     * On a converting layout (Japanese, Chinese: docs/CJK.md), [text] was committed for [reading], the part of the reading it
+     * covers: tapped on the strip, or the first conversion ([first]: what a space takes, or a tap on it). Only called where the
+     * keyboard may learn (not incognito, not a password or no-suggestion field). Providers decide what is worth learning.
+     */
+    fun onConversionTaken(reading: String, text: String, first: Boolean, languageId: String) {}
 
     /**
      * The user swiped [word] (after [onWordCommitted] for it): a word they mean, as a picked one is, but without the pick's boost.

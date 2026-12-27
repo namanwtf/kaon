@@ -76,6 +76,14 @@ class ConversionDictionary private constructor(private val b: ByteBuffer) {
         return true
     }
 
+    /** Whether the reading of record [i] has [c] at [from] or after it. */
+    fun hasAt(i: Int, c: Char, from: Int): Boolean {
+        val p = recordAt(i)
+        val n = b.get(p).toInt() and 0xFF
+        for (k in from until n) if (b.getChar(p + 1 + 2 * k) == c) return true
+        return false
+    }
+
     /** The words of record [i], cheapest first, at most [max]. */
     fun words(i: Int, max: Int = Int.MAX_VALUE): List<Word> {
         var p = recordAt(i)

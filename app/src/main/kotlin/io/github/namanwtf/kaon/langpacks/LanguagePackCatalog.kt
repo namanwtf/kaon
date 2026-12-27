@@ -146,7 +146,7 @@ class LanguagePackCatalog(
 
         private val PIN = Regex("[0-9a-f]{64}")
         private val NAME = Regex("[A-Za-z0-9._-]+\\.gz")
-        private val ID = Regex("[a-z]{2}(-latn)?")
+        private val ID = Regex("[a-z]{2}(-latn|-hant)?")
 
         /**
          * Reads the catalog's lines (`pack layouts kind name sha256 bytes unpacked_sha256 unpacked_bytes path`, tab separated;

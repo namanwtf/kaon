@@ -241,6 +241,12 @@ something, a default setting nobody tests) therefore need their own check: the `
   the job log even when the test passes (`RobotReport`, through `/data/local/tmp/kaon-robot-report.txt`), and a keyboard
   that moves more than twice after the field has settled fails the test, with the moves in the message. A skipped test
   (an assumption not met) is not a failure: no device context is recorded for it.
+* A test that opens a field on a language other than English (`openEditor(language = ...)`: the Korean and Japanese
+  tests) waits until the keyboard draws that layout (`InputViewEvents.shownLayout`, kept by debug builds only) before the
+  first tap. As Kaon is selected again for a test, the system may hand it the subtype an earlier test left behind, and the
+  keyboard follows that language: taps computed for Hangul or kana then typed the Latin letters at the same places ("rkqt"
+  for 값, "t fsj" for こんにちは). When the layout is not drawn within 3 s, the test chooses it in the settings again, as a
+  user would, the robot's report says so as a warning, and the keyboard's bounds are read again on the right page.
 
 Some flakes were the keyboard's own bugs, fixed in the app: a dictionary load that finished just as the keyboard asked
 again (the bar shown or hidden moves the keys, so the engine built meanwhile is out of date) dropped that question as

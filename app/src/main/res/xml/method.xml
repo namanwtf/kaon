@@ -466,9 +466,21 @@
         android:imeSubtypeMode="keyboard"
         android:imeSubtypeExtraValue="KeyboardLayoutSet=ja_romaji" />
     <subtype
+        android:label="@string/subtype_ja_12key"
+        android:imeSubtypeLocale="ja_JP"
+        android:languageTag="ja-JP"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ja_12key" />
+    <subtype
         android:label="@string/subtype_zh"
         android:imeSubtypeLocale="zh_CN"
         android:languageTag="zh-CN"
         android:imeSubtypeMode="keyboard"
         android:imeSubtypeExtraValue="KeyboardLayoutSet=zh_pinyin" />
+    <subtype
+        android:label="@string/subtype_zh_hant"
+        android:imeSubtypeLocale="zh_TW"
+        android:languageTag="zh-TW"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=zh_hant_pinyin" />
 </input-method>

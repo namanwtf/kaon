@@ -182,6 +182,18 @@ fun LanguagesScreen(
                 PrefSwitchRow(model, R.string.ui_vietnamese_telex, KaonPrefs::vietnameseTelex, summary = R.string.ui_vietnamese_telex_summary)
             }
         }
+        // the switches of the Japanese and Chinese layouts: shown only while one of them is in use (search finds them all the same)
+        val converting = selection.enabled.filter { io.github.namanwtf.kaon.ime.cjk.Cjk.converts(it) }
+        if (converting.isNotEmpty()) {
+            SectionTitle(stringResource(R.string.ui_cjk_heading))
+            SettingsGroup {
+                PrefSwitchRow(model, R.string.ui_cjk_learn, KaonPrefs::cjkLearn, summary = R.string.ui_cjk_learn_summary)
+                if (converting.any { io.github.namanwtf.kaon.ime.cjk.Cjk.conversionLanguage(it) == "zh" }) {
+                    RowDivider()
+                    PrefSwitchRow(model, R.string.ui_zh_shortcuts, KaonPrefs::zhShortcuts, summary = R.string.ui_zh_shortcuts_summary)
+                }
+            }
+        }
         AppLanguageSection(model)
         // the layout editor: a screen of its own (docs/MULTILANGUAGE.md, "Your own layouts")
         SettingsGroup {

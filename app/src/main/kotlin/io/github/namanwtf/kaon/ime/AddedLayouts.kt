@@ -16,7 +16,7 @@ object AddedLayouts {
         "vi_qwerty", "hr_qwertz", "bs_qwertz", "sr_latn_qwertz", "sr_cyrillic", "az_qwerty", "uz_qwerty", "sw_qwerty",
         "eu_qwerty", "gl_qwerty", "cy_qwerty", "ka_qwerty", "hy_phonetic",
         // Korean, Japanese and Chinese (docs/CJK.md)
-        "ko_dubeolsik", "ja_romaji", "zh_pinyin",
+        "ko_dubeolsik", "ja_romaji", "ja_12key", "zh_pinyin", "zh_hant_pinyin",
     )
 
     /**
@@ -28,7 +28,7 @@ object AddedLayouts {
         "bn_inscript", "mr_inscript", "ta_inscript", "te_inscript", "gu_inscript", "kn_inscript", "ml_inscript", "pa_inscript",
         "ka_qwerty",
         // Korean has no capitals: a shifted key is a doubled consonant or another vowel
-        "ko_dubeolsik", "ja_romaji", "zh_pinyin",
+        "ko_dubeolsik", "ja_romaji", "ja_12key", "zh_pinyin", "zh_hant_pinyin",
     )
 
     /** The automatic shift for a sentence start on the language layout [languageId]: none on [NO_AUTO_SHIFT] (a custom layout as its base). */

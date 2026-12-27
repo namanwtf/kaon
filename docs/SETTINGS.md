@@ -194,6 +194,14 @@ stays "this", "sex" gives sẽ, "did" gives đi alone and stays "did" after "I")
 paste or dictation). Off, every key types its own
 letter, exactly as 0.1.33. Only tapped letters on that layout, and not in password, email, web address or no-suggestion
 fields; swiped words are the dictionary's (docs/MULTILANGUAGE.md, "Vietnamese Telex").
+After them (after 0.1.37), a group *Japanese and Chinese*, shown only while a Japanese or Chinese layout is in use (search
+finds it either way): "Learn the words you convert" (`languages.cjk_learn`, `cjk_learn`, on): the word picked on the strip for
+a reading comes first for it next time, kept with the learned words (encrypted; Settings, Learned words lists and forgets
+them; never in incognito, no-learning or no-suggestion fields, nor with "Never learn" on); off, nothing is learned from a
+conversion and the strip is the dictionary's, exactly as 0.1.37. Then, only while a Chinese layout is in use, "Pinyin
+initials and syllable breaks" (`languages.zh_shortcuts`, `zh_shortcuts`, on): consonants alone are read as words' initials (zg
+中国) and an apostrophe after a letter splits two syllables (xi'an 西安); off, the consonants are only letters and the
+apostrophe ends the reading and is typed, exactly as 0.1.37. Both are booleans. See docs/CJK.md.
 
 ## Choosing and ordering the toolbar's buttons
 

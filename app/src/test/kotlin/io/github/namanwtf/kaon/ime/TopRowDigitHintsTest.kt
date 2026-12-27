@@ -122,7 +122,8 @@ class TopRowDigitHintsTest {
         for (id in ids) {
             val layout = repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, false)
             val withHint = layout.keys.indices.filter { layout.keys[it].hint != null }
-            if (id in withoutHints) assertEquals(emptyList(), withHint, id)
+            // a flick pad (the Japanese 12 keys) has no digits: a move down on a key types the kana below
+            if (id in withoutHints || layout.flick) assertEquals(emptyList(), withHint, id)
             else assertTrue(withHint.size >= 9, "$id: the digits are still on the keys (a swipe down types them): ${withHint.size}")
             val v = viewWith(layout)
             assertFalse(v.digitHintsVisible, "off unless asked for")
@@ -147,7 +148,7 @@ class TopRowDigitHintsTest {
             val layout = repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, false)
             val v = viewWith(layout) { it.digitHintsVisible = true }
             val expected = layout.keys.indices.filter { layout.keys[it].hint != null }.associateWith { layout.keys[it].hint!! }
-            if (id !in withoutHints) assertTrue(expected.size >= 9, id)
+            if (id !in withoutHints && !layout.flick) assertTrue(expected.size >= 9, id)
             assertEquals(expected, digitsDrawnInCorners(v, layout), "$id: every digit in the top right corner of its key")
         }
     }

@@ -5,8 +5,8 @@ The *.kdic files in this folder are adapted databases built by tools/dicts/build
 the GPL-3.0 licence of Kaon's source code. The word lists and frequencies are licensed under
 Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/
-The conversion dictionaries of Japanese and Chinese (ja.kconv and zh.kconv, built by tools/dicts/build_cjk.py) are under
-the licences of their own sources instead: see sources 15 and 16.
+The conversion dictionaries of Japanese and Chinese (ja.kconv, zh.kconv and zh-hant.kconv, built by
+tools/dicts/build_cjk.py) are under the licences of their own sources instead: see sources 15, 16 and 17.
 
 If you redistribute these files or build on them you must credit the sources below, say that they were changed, and
 share your version under CC BY-SA 4.0 (or a compatible licence).
@@ -335,13 +335,22 @@ binary format (prediction/docs/kdic-format.md).
    Chinese Characters (8105 characters, readings from Wiktionary) with character frequencies of a 2.5 billion character
    corpus (BLCU). What was changed: the words with a weight of at least 1000 and every character of the table were kept,
    their weights turned into costs (the character table's weights scaled by a hundredth), and the syllables of each word
-   joined into one key, packed by tools/dicts/build_cjk.py into the KCNV format. This file is licensed under GPL-3.0.
+   joined into one key (also with an apostrophe before a syllable that starts with a, o or e, and, for the likeliest words
+   of two or three syllables, as the syllables' initials), packed by tools/dicts/build_cjk.py into the KCNV format (from
+   language-packs-4 on). This file is licensed under GPL-3.0.
+
+17. Chinese, Traditional characters (zh-hant.kconv, in the Traditional Chinese language pack from language-packs-4 on):
+   OpenCC, Open Chinese Convert, by Carbo Kuo (BYVoid) and its contributors (https://github.com/BYVoid/OpenCC,
+   data/dictionary/STPhrases.txt and data/dictionary/STCharacters.txt, release 1.1.9), licensed under the Apache License,
+   Version 2.0 (its text follows below). What was changed: the first Traditional writing of each Simplified phrase and
+   character was kept, without the characters written the same and the phrases its characters already convert the same
+   way, packed by tools/dicts/build_cjk.py into the KCNV format.
 
 These dictionaries are statistical: they contain misspellings that are common in the source texts and miss many names.
 They are provided without any warranty.
 
-The text of the Apache License, Version 2.0 (the licence of Hinglish-TOP, source 7; the app's Jetpack Compose and AndroidX
-libraries are under it too) follows.
+The text of the Apache License, Version 2.0 (the licence of Hinglish-TOP, source 7, and of OpenCC, source 17; the app's
+Jetpack Compose and AndroidX libraries are under it too) follows.
 
                                  Apache License
                            Version 2.0, January 2004

@@ -191,6 +191,18 @@ class InputLogic(
          * `KaonPrefs.Keys.VIETNAMESE_TELEX`. Off (the default): every letter types as itself, as in 0.1.33.
          */
         var vietnameseTelex = false
+
+        /**
+         * The apostrophe that splits two syllables on the Chinese layouts (xi'an), `KaonPrefs.Keys.ZH_SHORTCUTS`. Off: an
+         * apostrophe ends the reading and is typed, as in 0.1.37.
+         */
+        var zhShortcuts = true
+
+        /**
+         * Japanese and Chinese learn the conversion picked (`KaonPrefs.Keys.CJK_LEARN`). Off: no pick is reported and the
+         * conversions are asked for without the learned ones, as in 0.1.37.
+         */
+        var cjkLearn = true
     }
 
     /** What Telex remembers of the word it changed last (the Vietnamese layout, [Config.vietnameseTelex]). */
@@ -696,6 +708,12 @@ class InputLogic(
     fun onText(text: String) {
         val ed = editor ?: return
         if (text.isEmpty()) return
+        if (Cjk.isKanaKeys(languageId) && Romaji.isMark(text)) {
+            // the 12-key layout's marks key: the last kana typed becomes voiced or small (が from か), in any field
+            ed.batch { markKana(ed, text) }
+            afterEdit()
+            return
+        }
         personal?.typed(text)
         if (converting()) {
             ed.batch { convertingText(ed, text) }
@@ -804,7 +822,7 @@ class InputLogic(
             ed.batch {
                 if (Cjk.conversionLanguage(languageId) == "ja") setComposing(ed, Romaji.finish(composing))
                 val best = conversionsOf(composing.toString()).firstOrNull()
-                if (best != null) pickConversion(ed, best) else commitReading(ed)
+                if (best != null) pickConversion(ed, best, first = true) else commitReading(ed)
             }
             afterEdit()
             return
@@ -1995,7 +2013,7 @@ class InputLogic(
         val ed = editor ?: return
         val cand = candidates.getOrNull(index) ?: return
         if (converting() && composing.isNotEmpty()) {
-            ed.batch { pickConversion(ed, cand) }
+            ed.batch { pickConversion(ed, cand, first = index == 0) }
             afterEdit()
             return
         }
@@ -2684,6 +2702,12 @@ class InputLogic(
         val c = text.singleOrNull()
         val japanese = Cjk.conversionLanguage(languageId) == "ja"
         val letter = c != null && (c in 'a'..'z' || c in 'A'..'Z')
+        // Chinese: an apostrophe splits two syllables of the reading (xi'an), once, after a letter
+        val split = !japanese && config.zhShortcuts && (c == '\'' || c == '’') && composing.isNotEmpty() && composing.last() != '\''
+        if (split) {
+            setComposing(ed, "$composing'")
+            return
+        }
         if (letter || japanese && c != null && Romaji.isKana(text)) {
             if (composing.isEmpty() && ed.hasSelection()) ed.commitText("") // typing over a selection replaces it
             setComposing(ed, if (japanese && letter) Romaji.type(composing, text) else composing.toString() + text.lowercase())
@@ -2693,6 +2717,20 @@ class InputLogic(
         ed.commitText(text)
     }
 
+    /** The 12-key marks key ([Romaji.marked]): the last kana of the reading, or else the one before the cursor, changed by [mark]. */
+    private fun markKana(ed: TextEditor, mark: String) {
+        if (composing.isNotEmpty()) {
+            val c = Romaji.marked(composing.last(), mark) ?: return
+            setComposing(ed, composing.substring(0, composing.length - 1) + c)
+            return
+        }
+        if (ed.hasSelection()) return
+        val before = ed.textBefore(1)
+        val c = before.singleOrNull()?.let { Romaji.marked(it, mark) } ?: return
+        ed.deleteSurroundingText(1, 0)
+        ed.commitText(c.toString())
+    }
+
     /** The reading as typed (a trailing n as ん in Japanese). */
     private fun commitReading(ed: TextEditor) {
         val t = if (Cjk.conversionLanguage(languageId) == "ja") Romaji.finish(composing) else composing.toString()
@@ -2700,17 +2738,26 @@ class InputLogic(
         ed.commitText(t)
     }
 
-    /** Commits [cand] for the part of the reading it covers; the rest of the reading stays, to be converted on. */
-    private fun pickConversion(ed: TextEditor, cand: Candidate) {
+    /**
+     * Commits [cand] for the part of the reading it covers; the rest of the reading stays, to be converted on. The provider
+     * hears of it where the keyboard may learn ([first]: the strip's first, what a space takes).
+     */
+    private fun pickConversion(ed: TextEditor, cand: Candidate, first: Boolean) {
         val covers = if (cand.covers in 1..composing.length) cand.covers else composing.length
         val rest = composing.substring(covers)
+        if (learns && config.cjkLearn) provider.onConversionTaken(composing.substring(0, covers), cand.text, first, languageId)
         composing.setLength(0)
         ed.commitText(cand.text)
         if (rest.isNotEmpty()) setComposing(ed, rest)
     }
 
     private fun conversionsOf(reading: String): List<Candidate> =
-        provider.suggest(SuggestionRequest(reading, emptyList(), languageId, locale, MAX_CONVERSIONS, incognito, false))
+        provider.suggest(
+            SuggestionRequest(
+                reading, emptyList(), languageId, locale, MAX_CONVERSIONS, incognito, false,
+                conversionsLearned = config.cjkLearn, conversionShortcuts = config.zhShortcuts,
+            ),
+        )
 
     private fun afterEdit() {
         winValid = false

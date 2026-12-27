@@ -61,11 +61,10 @@ object LayoutTransforms {
         val b = layout.bottomRowIndex()
         if (b < 0) return layout
         val keys = layout.rows[b].keys.toMutableList()
-        val lang = keys.indexOfFirst { it.type == KeyType.LANGUAGE_SWITCH }
-        val at = if (lang >= 0) lang + 1 else keys.indexOfFirst { it.type == KeyType.SPACE }
+        val at = addedKeyAt(layout, keys)
         if (at < 0) return layout
         keys.add(at, KeyDef.special(KeyType.MIC, MIC_WEIGHT))
-        keys.shrinkSpace(MIC_WEIGHT)
+        keys.shrinkSpace(MIC_WEIGHT, layout.flick)
         val rows = layout.rows.toMutableList()
         rows[b] = RowDef(keys)
         return layout.withRows(rows)
@@ -83,11 +82,10 @@ object LayoutTransforms {
         val b = layout.bottomRowIndex()
         if (b < 0) return layout
         val keys = layout.rows[b].keys.toMutableList()
-        val lang = keys.indexOfFirst { it.type == KeyType.LANGUAGE_SWITCH }
-        val at = if (lang >= 0) lang + 1 else keys.indexOfFirst { it.type == KeyType.SPACE }
+        val at = addedKeyAt(layout, keys)
         if (at < 0) return layout
         keys.add(at, KeyDef.special(KeyType.EMOJI, MIC_WEIGHT))
-        keys.shrinkSpace(MIC_WEIGHT)
+        keys.shrinkSpace(MIC_WEIGHT, layout.flick)
         val rows = layout.rows.toMutableList()
         rows[b] = RowDef(keys)
         return layout.withRows(rows)
@@ -106,7 +104,8 @@ object LayoutTransforms {
             val keys = row.keys.toMutableList()
             keys.removeAt(lang)
             val space = keys.indexOfFirst { it.type == KeyType.SPACE }
-            val heir = if (space >= 0) space else lang.coerceAtMost(keys.size - 1)
+            // a flick layout's keys stay in their columns: the key after the globe takes its place
+            val heir = if (space >= 0 && !layout.flick) space else lang.coerceAtMost(keys.size - 1)
             if (heir >= 0) keys[heir] = keys[heir].copy(weight = keys[heir].weight + weight)
             RowDef(keys)
         }
@@ -141,6 +140,11 @@ object LayoutTransforms {
             if (row.keys.none { it.type == KeyType.COMMA }) row
             else RowDef(row.keys.map { k ->
                 if (k.type != KeyType.COMMA) k
+                // a flick layout's comma keeps its directions first (KeyboardLayout.flick): the actions come after them
+                else if (layout.flick) k.copy(
+                    popups = k.popups.filter { !PopupActions.isAction(it) } + actions,
+                    shiftedPopups = k.shiftedPopups.filter { !PopupActions.isAction(it) } + actions,
+                )
                 else k.copy(
                     popups = commaFirst(k.text, k.popups) + actions,
                     shiftedPopups = commaFirst(k.shiftedText, k.shiftedPopups) + actions,
@@ -153,9 +157,19 @@ object LayoutTransforms {
     private fun commaFirst(comma: String, popups: List<String>): List<String> =
         listOf(comma) + popups.filter { it != comma && !PopupActions.isAction(it) }
 
-    private fun MutableList<KeyDef>.shrinkSpace(by: Float): MutableList<KeyDef> {
+    /**
+     * Where the microphone or emoji key goes in the bottom row [keys]: right after the language key, or before the space bar;
+     * on a flick layout always before the space bar, so the keys above and beside it stay in their columns.
+     */
+    private fun addedKeyAt(layout: KeyboardLayout, keys: List<KeyDef>): Int {
+        val lang = keys.indexOfFirst { it.type == KeyType.LANGUAGE_SWITCH }
+        return if (lang >= 0 && !layout.flick) lang + 1 else keys.indexOfFirst { it.type == KeyType.SPACE }
+    }
+
+    /** Takes [by] from the space bar's width, down to 1.5 (1 on a flick layout, whose keys are all 1 wide). */
+    private fun MutableList<KeyDef>.shrinkSpace(by: Float, flick: Boolean = false): MutableList<KeyDef> {
         val i = indexOfFirst { it.type == KeyType.SPACE }
-        if (i >= 0) this[i] = this[i].copy(weight = (this[i].weight - by).coerceAtLeast(1.5f))
+        if (i >= 0) this[i] = this[i].copy(weight = (this[i].weight - by).coerceAtLeast(if (flick) 1f else 1.5f))
         return this
     }
 

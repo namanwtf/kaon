@@ -1,0 +1,17 @@
+# 日本語 (Japanese), the 12 kana keys of a phone: a tap types the kana on the key (か), a flick left, up, right or down the kana
+# shown on that side (き く け こ), as the row goes in the gojūon; a hold shows them to slide to. The ゛ key changes the last
+# kana: a tap goes round its forms (か が, つ っ づ, は ば ぱ), a flick to ゜ or 小 gives that one. Five columns, every key of
+# weight 1 (the space bar 2), so that the keys added to the bottom row (emoji, microphone) take the space bar's place only. The strip converts the kana
+# into kanji as on the romaji layout (docs/CJK.md, "Japanese"); space takes the strip's first word. The Japanese pack brings
+# the conversion dictionary; without it the kana are typed as they are. EXPERIMENTAL: not reviewed by a native speaker.
+name: 日本語 (12キー, experimental)
+locale: ja-JP
+script: japanese
+lettersLabel: あいう
+flick: yes
+letters: あかさたなはまやらわ
+---
+「[」『』] あ[いうえお] か[きくけこ] さ[しすせそ] {delete}*1
+{period:。}[？！…] た[ちつてと] な[にぬねの] は[ひふへほ] {comma:、}[・]
+{layer:symbols}*1 ま[みむめも] や[（ゆ）よ] ら[りるれろ] {enter}*1
+{lang} ゛[゜小] わ[をんー] {space}*2

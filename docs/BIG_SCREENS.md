@@ -324,7 +324,8 @@ A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 5
 - Split pages: the letters of every language (with or without the number row, the voice key or the emoji key) and both
   symbols pages. **Number and phone pads stay whole**, planned as Comfortable and centred, whatever the width setting says
   (a Left, Right or Full width is set aside on a screen that splits, so the pads do not jump to one side or stretch between
-  pages). They are short pads typed with a finger, and cutting a 3-column pad into halves would only scatter it. The **emoji panel** spans the full width
+  pages). They are short pads typed with a finger, and cutting a 3-column pad into halves would only scatter it. The
+  Japanese 12 kana keys (`ja_12key`, a flick pad of five columns) stay whole the same way; their symbols pages split. The **emoji panel** spans the full width
   while the keys are split.
 - **One-handed mode** is set aside on a screen that splits, because the two halves are already under the two thumbs; the
   number pads shown whole there are centred too (also where a raised display size puts the screen's smallest width under

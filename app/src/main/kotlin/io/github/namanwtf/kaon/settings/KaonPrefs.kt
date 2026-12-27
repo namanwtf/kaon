@@ -608,6 +608,21 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val WRITING_HELP_BUTTON = "writing_help_button"
 
+        /**
+         * Boolean (after 0.1.37). "Learn the words you convert" (Settings, Languages, shown while a Japanese or Chinese layout is
+         * in use): the word the user picks on the strip for what they typed comes first for it the next time, kept with the
+         * learned words (encrypted, Settings, Learned words; never in incognito or no-learning fields). On by default. Off: nothing
+         * is learned from a conversion and the strip's order is the dictionary's, exactly as in 0.1.37.
+         */
+        const val CJK_LEARN = "cjk_learn"
+
+        /**
+         * Boolean (after 0.1.37). "Initials and apostrophe" on the Chinese layouts: a reading of consonants only is read as the
+         * initials of words (zg 中国), and an apostrophe after a letter splits two syllables (xi'an 西安). On by default. Off: the
+         * consonants are only letters and an apostrophe ends the reading and is typed, exactly as in 0.1.37.
+         */
+        const val ZH_SHORTCUTS = "zh_shortcuts"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -650,6 +665,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SWIPE_MODEL_CONTEXT,
             VOICE_LIVE_IN_TEXT,
             WRITING_HELP_BUTTON,
+            CJK_LEARN, ZH_SHORTCUTS,
         )
     }
 
@@ -864,6 +880,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On, but nothing shows until writing help is downloaded: without it the toolbar is that of 0.1.36. */
         const val WRITING_HELP_BUTTON = true
+
+        /** On: a conversion picked comes first next time; off learns nothing from conversions (0.1.37). */
+        const val CJK_LEARN = true
+
+        /** On: Chinese initials (zg) and the apostrophe (xi'an); off types them as 0.1.37 did. */
+        const val ZH_SHORTCUTS = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1348,6 +1370,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var writingHelpButton: Boolean
         get() = prefs.getBoolean(Keys.WRITING_HELP_BUTTON, Defaults.WRITING_HELP_BUTTON)
         set(v) = put(Keys.WRITING_HELP_BUTTON, v)
+
+    /** "Learn the words you convert" on the Japanese and Chinese layouts ([Keys.CJK_LEARN]). */
+    var cjkLearn: Boolean
+        get() = prefs.getBoolean(Keys.CJK_LEARN, Defaults.CJK_LEARN)
+        set(v) = put(Keys.CJK_LEARN, v)
+
+    /** "Initials and apostrophe" on the Chinese layouts ([Keys.ZH_SHORTCUTS]). */
+    var zhShortcuts: Boolean
+        get() = prefs.getBoolean(Keys.ZH_SHORTCUTS, Defaults.ZH_SHORTCUTS)
+        set(v) = put(Keys.ZH_SHORTCUTS, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the

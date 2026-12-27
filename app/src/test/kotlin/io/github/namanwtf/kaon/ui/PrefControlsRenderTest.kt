@@ -743,6 +743,34 @@ class PrefControlsRenderTest {
     }
 
     /**
+     * The Japanese and Chinese switches (after 0.1.37): on the Languages screen only while such a layout is in use ("Chinese
+     * initials and apostrophe" with a Chinese one only), on at first; a click stores it.
+     */
+    @Test
+    fun theJapaneseAndChineseSwitchesAreShownWithTheirLayoutsOnAtFirstAndAClickStoresThem() {
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.LANGUAGES, rememberPrefsModel(prefs)) } }
+        fun row(title: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(title))
+        val learn = row(io.github.namanwtf.kaon.R.string.ui_cjk_learn)
+        val zh = row(io.github.namanwtf.kaon.R.string.ui_zh_shortcuts)
+        assertTrue(rule.onAllNodes(learn).fetchSemanticsNodes().isEmpty(), "not shown without a Japanese or Chinese layout")
+        prefs.enabledLayouts = prefs.enabledLayouts + io.github.namanwtf.kaon.ime.cjk.Cjk.JAPANESE_12KEY
+        rule.waitForIdle()
+        rule.onNode(learn).performScrollTo().assertIsOn()
+        assertTrue(rule.onAllNodes(zh).fetchSemanticsNodes().isEmpty(), "the Chinese switch only with a Chinese layout")
+        rule.onNode(learn).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.cjkLearn, "the click is stored")
+        prefs.enabledLayouts = prefs.enabledLayouts + io.github.namanwtf.kaon.ime.cjk.Cjk.CHINESE_TRADITIONAL
+        rule.waitForIdle()
+        rule.onNode(zh).performScrollTo().assertIsOn()
+        rule.onNode(zh).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.zhShortcuts, "the click is stored")
+        prefs.resetAll()
+    }
+
+    /**
      * "Type in several languages at once" (after 0.1.36): on the Languages screen only while two languages of the same letters
      * are in use (with one it changes nothing), on at first; a click stores it, and a choice made is kept while it is hidden.
      */

@@ -6,7 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 
 /**
  * What the robot waited out though the test passed: each time the keyboard moved after the field had settled
- * ([KeyboardRobot.awaitKeyboard]), with the test it happened in. Written to [FILE] (the shell's folder: the app cannot write
+ * ([KeyboardRobot.awaitKeyboard]) or drew another layout than the one the test opened, with the test it happened in. Written to [FILE] (the shell's folder: the app cannot write
  * there, the shell can), which the emulator job prints as warnings, so a relayout glitch is seen even when nothing fails.
  */
 object RobotReport {
@@ -19,8 +19,15 @@ object RobotReport {
     var currentTest: String = "?"
 
     @Synchronized
-    fun keyboardMoved(moves: List<String>) {
-        val line = "$currentTest: the keyboard moved ${moves.size} time(s) after the field had settled, waited out: " + moves.joinToString("; ")
+    fun keyboardMoved(moves: List<String>) =
+        add("$currentTest: the keyboard moved ${moves.size} time(s) after the field had settled, waited out: " + moves.joinToString("; "))
+
+    /** The keyboard drew [other] for a field opened on [layout], and the test chose [layout] again ([KeyboardTestBase.openEditor]). */
+    @Synchronized
+    fun layoutChosenAgain(layout: String, other: String) =
+        add("$currentTest: the keyboard drew '$other', not '$layout', as the field opened; $layout was chosen in the settings again")
+
+    private fun add(line: String) {
         Log.w(TAG, line)
         lines += line
         // the whole report each time (dd of= replaces the file): no append without `sh -c`

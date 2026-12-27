@@ -823,6 +823,9 @@ The **layouts stay in the APK** (a few KB each), so every language is still list
 packs carry only their dictionary: no emoji names (emoji search uses English there) and no next-word table yet. Until
 `language-packs-3` is published they are "not available yet" and cannot be added; a layout switched on without its pack types
 Hangul without suggestions, kana without kanji, and Pinyin letters as they are.
+After 0.1.37 the catalog names `language-packs-4`: the files of `language-packs-3`, with `zh.kconv` rebuilt (3.3 MB, the
+initials and apostrophe readings of docs/CJK.md) and a new pack, Traditional Chinese (`zh-hant`: `zh.kconv` and OpenCC's
+table `zh-hant.kconv`, 0.14 MB), and the 12-key Japanese layout in the Japanese pack.
 
 **Adding a language waits for its pack.** Tapping a new language in Settings, Languages, *More layouts* opens a confirmation
 that names what will be downloaded ("Add Bengali (InScript)? Bengali: dictionary, Latin-letters table, Latin-letters rules
@@ -870,7 +873,7 @@ as missing.
 size and Delete (a dictionary shared with another pack on the phone stays); Settings, Updates, *What's downloaded* lists them
 too. Deleting a pack keeps its layouts on, typing as a plain keyboard.
 
-**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the distinct files of the catalog (81 in `language-packs-3`) with the licence
+**Publishing** is the owner's step: `tools/dicts/publish_language_packs.sh` stages the distinct files of the catalog (82 in `language-packs-4`) with the licence
 notices of the dictionaries and the emoji names and prints the `gh release create <tag> --prerelease
 --latest=false` command; `--run`, or the *Publish downloads* workflow (docs/UPDATES.md), publishes and checks every file
 back against the pins. The tag is the catalog's `release` line; a pin that changes needs a new tag and its manifest (CI's
