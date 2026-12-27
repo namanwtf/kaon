@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">सावधान, ऑटोकरेक्ट, autocorrect, सुधार, गलत सुधार, छोटे शब्द, नाम, भाषाएँ, मिली-जुली भाषाएँ, पहले जैसा करें</string>
+    <string name="ui_kw_fix_apostrophes">अपॉस्ट्रॉफ़ी, apostrophe, contraction, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, ऑटोकरेक्ट, autocorrect, हिंग्लिश, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">स्वाइप, स्वाइप किया, स्वाइप टाइपिंग, स्वाइप किए शब्द, ग्लाइड, ग्लाइड टाइपिंग, जेस्चर टाइपिंग, अपॉस्ट्रॉफ़ी</string>
+    <string name="ui_kw_pairs_word_after">अगला शब्द, बाद में आने वाला शब्द, पहले का शब्द ठीक करें, पहले का शब्द ठीक हुआ, स्वाइप किया जोड़ा, स्वाइप किया शब्द वापस लाएँ</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, जोड़े, उलझन वाले शब्द, पहले का शब्द, वाक्य का संदर्भ, वाक्य के हिसाब से, अपॉस्ट्रॉफ़ी</string>
+    <string name="ui_kw_pairs_de_fr">जर्मन, फ़्रेंच, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, जर्मन जोड़े, फ़्रेंच जोड़े, वाक्य के हिसाब से</string>
+    <string name="ui_kw_light_grammar">व्याकरण, ग्रामर, व्याकरण जाँच, a or an, an apple, आर्टिकल, दोहराया शब्द, the the, should of, could of, would of, should have, alot, a lot, बड़ा i, छोटा i, व्याकरण सुधार, grammar</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, possessive, it is, व्याकरण, ग्रामर, वाक्य के हिसाब से, पहले का शब्द, वाक्य का संदर्भ, गलत its, अपॉस्ट्रॉफ़ी</string>
+    <string name="ui_kw_page_learned">शब्दकोश, डिक्शनरी, मेरे शब्द, शब्द हटाएँ, शब्द भूलें, शब्द मिटाएँ, सीखा हुआ, शब्दावली, टाइपो, गलत शब्द, Kaon क्या जानता है, नाम, जगहें, ईमेल पते, फ़ोन नंबर, पते, निजी जानकारी, एन्क्रिप्टेड, निजता, dictionary</string>
+</resources>

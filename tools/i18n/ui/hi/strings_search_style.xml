@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">मैं कैसे टाइप करता हूँ सीखें, टाइपिंग स्टाइल, टच मॉडल, कुंजियों की सीमाएँ, मोटी उँगलियाँ, अंगूठा, सटीकता, गलत कुंजी, ढलना, निजी</string>
+    <string name="ui_kw_learn_names">नाम, जगहें, संपर्क, लोग, नाम सीखें, बड़े अक्षर, सीखे शब्द स्वाइप करें, निजी शब्द</string>
+    <string name="ui_kw_learn_corrections">सुधार सीखें, मेरे टाइपो, मेरी गलतियाँ, शब्द ठीक करें, teh, becuase, सुधार पहले जैसा करें, निजी ऑटोकरेक्ट, ऑटोकरेक्ट सीखता है</string>
+    <string name="ui_kw_chat_shorthand">छोटे रूप, चैट, स्लैंग, संक्षिप्त रूप, gng, rn, idk, ngl, tbh, u, ur, टेक्स्टिंग, हिंग्लिश, nhi, kr, अपॉस्ट्रॉफ़ी, cest</string>
+    <string name="ui_kw_learn_touch_reset">टाइपिंग स्टाइल रीसेट करें, टच भूलें, कुंजियों की सीमाएँ, फिर से शुरू, साफ़ करें, मिटाएँ, निजता</string>
+</resources>

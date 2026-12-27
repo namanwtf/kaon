@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">थीम, स्किन, गैलरी, लुक, स्टाइल, रंग, बैकग्राउंड, themes</string>
+    <string name="ui_kw_gallery">थीम, थीम गैलरी, रंग, लुक, स्किन, स्टाइल, बैकग्राउंड, ग्रेडिएंट, वॉलपेपर, तस्वीर, काला, हाई कंट्रास्ट, ऐक्सेसिबिलिटी, प्रकृति, kaon violet</string>
+    <string name="ui_kw_key_borders">कुंजियों की बॉर्डर, आउटलाइन, बॉर्डर, किनारे, कुंजियों की रेखाएँ, अलग कुंजियाँ</string>
+    <string name="ui_kw_key_corners">कोने, गोल, गोल कुंजियाँ, चौकोर कुंजियाँ, कुंजी का आकार, रेडियस</string>
+    <string name="ui_kw_key_gap">दूरी, खाली जगह, कुंजियों के बीच जगह, पैडिंग, कुंजियों की दूरी, सघन, चौड़ा</string>
+    <string name="ui_kw_photo_choose">फ़ोटो, तस्वीर, इमेज, अपनी फ़ोटो, कस्टम बैकग्राउंड, गैलरी इमेज, वॉलपेपर, photo</string>
+    <string name="ui_kw_photo_dim">धुँधला, गहरा करें, अँधेरा, चमक, फ़ोटो की चमक</string>
+    <string name="ui_kw_photo_blur">ब्लर, नरम, धुंध, तीखापन, फ़ोटो ब्लर</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">अनुवाद, अनुवाद करें, अनुवादक, ऑफ़लाइन अनुवाद, दूसरी भाषा, विदेशी भाषा, हिन्दी से अंग्रेज़ी, अंग्रेज़ी से हिन्दी, हिंग्लिश, translate</string>
+    <string name="ui_kw_translate_button">अनुवाद बटन, टूलबार, अनुवाद कुंजी, अनुवाद बार, अनुवाद दिखाएँ, अनुवाद छिपाएँ</string>
+    <string name="ui_kw_translate_languages">भाषा डाउनलोड करें, भाषा पैक, अनुवाद मॉडल, भाषा मिटाएँ, स्टोरेज, मेगाबाइट, ऑफ़लाइन, मॉडल</string>
+</resources>

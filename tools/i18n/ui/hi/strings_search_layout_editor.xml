@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">लेआउट एडिटर, लेआउट एडिट करें, कस्टम लेआउट, मेरा लेआउट, अपना लेआउट, कुंजियाँ कस्टमाइज़ करें, कुंजियाँ बदलें, कुंजी मैपिंग, देर तक दबाने वाले अक्षर, मात्राएँ, नंबर पंक्ति, कीबोर्ड लेआउट, लेआउट बनाएँ, लेआउट कॉपी करें, लेआउट इंपोर्ट करें, लेआउट लोड करें, लेआउट फ़ाइल, शेयर किया लेआउट, लेआउट एक्सपोर्ट करें, लेआउट शेयर करें, custom layout</string>
+</resources>

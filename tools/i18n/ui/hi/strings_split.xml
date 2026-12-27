@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">स्प्लिट कीबोर्ड</string>
+    <string name="ui_ap_split_summary">बड़ी स्क्रीन पर अक्षर दोनों तरफ़ चले जाते हैं, आपके अंगूठों के नीचे, बीच में एक शांत खाली जगह के साथ। अपने आप फ़ोल्डेबल की खुली अंदर की स्क्रीन और आड़े पकड़े टैबलेट पर स्प्लिट करता है; बड़ी स्क्रीन पर हमेशा सीधे पकड़े टैबलेट को भी स्प्लिट करता है; बंद कीबोर्ड को पूरा रखता है, पहले जैसा। फ़ोन और कवर स्क्रीन कभी स्प्लिट नहीं होते, और नंबर पैड पूरे, बीच में रहते हैं। जहाँ कीबोर्ड स्प्लिट है, वहाँ एक हाथ वाला मोड और बड़ी स्क्रीन की चौड़ाई अलग रख दिए जाते हैं; जहाँ वह पूरा है, जैसे कवर स्क्रीन पर, वहाँ वे लागू रहते हैं।</string>
+    <string name="ui_split_auto">अपने आप</string>
+    <string name="ui_split_big_screens">बड़ी स्क्रीन पर हमेशा</string>
+    <string name="ui_split_off">बंद</string>
+    <string name="ui_split_sketch">नीचे कीबोर्ड के साथ चौड़ी स्क्रीन का स्केच: %1$s।</string>
+    <string name="ui_split_sketch_split">किनारों पर दो हिस्सों में</string>
+    <string name="ui_split_sketch_whole">पूरा, बीच में</string>
+    <string name="ui_ap_split_repeat">बीच की कुंजियाँ दोहराएँ</string>
+    <string name="ui_ap_split_gap">हिस्सों के बीच की जगह</string>
+    <string name="ui_ap_split_gap_summary">स्प्लिट कीबोर्ड का खाली बीच कितना चौड़ा हो। मध्यम Gboard के हिस्सों जितना है; पतला हिस्सों और उनकी कुंजियों को थोड़ा बड़ा करता है; चौड़ा स्प्लिट कीबोर्ड है जैसा वह अब तक था, सबसे छोटी कुंजियों के साथ। बड़े टैबलेट पर हिस्से अंगूठे की पहुँच तक रुकते हैं और बाकी बीच ले लेता है।</string>
+    <string name="ui_split_gap_narrow">पतला</string>
+    <string name="ui_split_gap_medium">मध्यम</string>
+    <string name="ui_split_gap_wide">चौड़ा</string>
+    <string name="ui_ap_split_repeat_summary">जिस कुंजी को पंक्ति का बीच दो हिस्सों में काटता है, जैसे G और V, वह दोनों हिस्सों पर होती है, ताकि कोई भी अंगूठा उस तक पहुँच सके।</string>
+    <string name="ui_ap_one_handed_split">इस स्क्रीन पर इस्तेमाल नहीं होता: यहाँ कीबोर्ड स्प्लिट है, इसलिए हिस्से पहले से आपके अंगूठों के नीचे हैं। जहाँ कीबोर्ड पूरा है, जैसे कवर स्क्रीन पर, वहाँ यह लागू रहता है। इसे इस स्क्रीन पर इस्तेमाल करने के लिए, स्प्लिट कीबोर्ड को बंद करें।</string>
+    <string name="ui_ap_one_handed_auto_split">जहाँ कीबोर्ड पूरा है, जैसे कवर स्क्रीन पर, वहाँ कुंजियों को स्क्रीन की एक तरफ़ समेटें। इस स्क्रीन पर अपने आप कीबोर्ड को स्प्लिट करता है, इसलिए हिस्से पहले से आपके अंगूठों के नीचे हैं और इसका यहाँ कोई असर नहीं है।</string>
+    <string name="ui_ap_big_width_split">इस स्क्रीन पर इस्तेमाल नहीं होता: यहाँ कीबोर्ड स्प्लिट है, इसलिए हिस्से किनारों पर जाते हैं और नंबर पैड बीच में रहते हैं। जहाँ कीबोर्ड पूरा है, वहाँ यह लागू रहता है। इस स्क्रीन के लिए चौड़ाई चुनने के लिए, स्प्लिट कीबोर्ड को बंद करें।</string>
+    <string name="ui_split_last">कीबोर्ड ने पिछली बार तय किया: %1$s (%2$s)।</string>
+    <string name="ui_split_last_no_size">कीबोर्ड ने पिछली बार तय किया: %1$s।</string>
+    <string name="ui_split_estimate">इस स्क्रीन के लिए अनुमान, जब तक कीबोर्ड इस सेटिंग के साथ नहीं दिखता: %1$s (%2$s)।</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, डिफ़ॉल्ट डिस्प्ले साइज़ पर %3$d × %4$d</string>
+    <string name="ui_split_here_size_unknown">आकार पता नहीं</string>
+    <string name="ui_split_here_split">स्प्लिट</string>
+    <string name="ui_split_here_off">पूरा, क्योंकि स्प्लिट कीबोर्ड बंद है</string>
+    <string name="ui_split_here_phone">पूरा, क्योंकि स्क्रीन फ़ोन जितनी है, जैसे कवर स्क्रीन</string>
+    <string name="ui_split_here_tablet_upright">पूरा, क्योंकि अपने आप टैबलेट को सिर्फ़ आड़ा पकड़ने पर स्प्लिट करता है</string>
+    <string name="ui_split_here_narrow">पूरा, क्योंकि कीबोर्ड दो हिस्सों के लिए बहुत पतला है</string>
+    <string name="ui_split_here_unknown">पूरा, क्योंकि स्क्रीन का आकार पता नहीं है</string>
+    <string name="key_right_half">%1$s, दायाँ हिस्सा</string>
+</resources>

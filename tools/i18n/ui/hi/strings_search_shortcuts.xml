@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">अपने शब्द, शब्द जोड़ें, मेरे शब्द, निजी शब्दकोश, यूज़र डिक्शनरी, शब्दकोश, कस्टम शब्द, शॉर्टकट, टेक्स्ट शॉर्टकट, टेक्स्ट एक्सपैंशन, संक्षिप्त रूप, वाक्यांश, omw</string>
+    <string name="ui_kw_text_shortcuts">शॉर्टकट, टेक्स्ट शॉर्टकट, टेक्स्ट एक्सपैंशन, फैलाएँ, संक्षिप्त रूप, वाक्यांश, स्निपेट, omw, on my way, बदलें, shortcuts</string>
+    <string name="ui_kw_shortcuts_on_space">स्पेस पर फैलाएँ, स्पेस बार, अपने आप फैलाएँ, टेक्स्ट एक्सपैंशन, अपने आप बदलें, शॉर्टकट</string>
+    <string name="ui_kw_own_delete_all">मेरे शब्द मिटाएँ, शॉर्टकट मिटाएँ, शब्दकोश साफ़ करें, सब हटाएँ, निजता</string>
+    <string name="ui_kw_inline_autofill">ऑटोफ़िल, autofill, पासवर्ड, पासवर्ड मैनेजर, पते, लॉगिन, सेव किए लॉगिन, ईमेल पते, क्रेडिट कार्ड, वन टाइम कोड, otp, चिप, ऑटोफ़िल चिप, इनलाइन सुझाव</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">इमोजी</string>
+    <string name="emoji_cat_recents">हाल के</string>
+    <string name="emoji_cat_smileys">स्माइली</string>
+    <string name="emoji_cat_people">लोग</string>
+    <string name="emoji_cat_animals">जानवर</string>
+    <string name="emoji_cat_food">खाना</string>
+    <string name="emoji_cat_activities">गतिविधियाँ</string>
+    <string name="emoji_cat_travel">यात्रा</string>
+    <string name="emoji_cat_objects">चीज़ें</string>
+    <string name="emoji_cat_symbols">चिह्न</string>
+    <string name="emoji_cat_flags">झंडे</string>
+    <string name="emoji_tone_0">हल्का त्वचा रंग</string>
+    <string name="emoji_tone_1">मध्यम-हल्का त्वचा रंग</string>
+    <string name="emoji_tone_2">मध्यम त्वचा रंग</string>
+    <string name="emoji_tone_3">मध्यम-गहरा त्वचा रंग</string>
+    <string name="emoji_tone_4">गहरा त्वचा रंग</string>
+    <string name="emoji_tone_default">डिफ़ॉल्ट त्वचा रंग</string>
+    <string name="emoji_tone_action">त्वचा का रंग: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">अक्षरों पर वापस</string>
+    <string name="emoji_search_button">इमोजी खोजें</string>
+    <string name="emoji_delete">मिटाएँ</string>
+    <string name="emoji_remove_recent">हाल के इमोजी से हटाएँ</string>
+    <string name="emoji_removed_recent">हाल के इमोजी से हटाया गया</string>
+    <string name="emoji_loading">इमोजी लोड हो रहे हैं…</string>
+    <string name="emoji_load_failed">इमोजी लोड नहीं हो सके</string>
+    <string name="emoji_empty_search">कोई इमोजी नहीं मिला</string>
+    <string name="emoji_search_hint">खोजने के लिए टाइप करें</string>
+    <string name="emoji_search_back">खोज बंद करें</string>
+    <string name="toolbar_open">टूलबार दिखाएँ</string>
+    <string name="toolbar_close">टूलबार छिपाएँ</string>
+    <string name="toolbar_emoji">इमोजी</string>
+    <string name="toolbar_settings">सेटिंग्स</string>
+    <string name="undo_chip">पहले जैसा करें</string>
+    <string name="undo_chip_word">पहले जैसा करें: मिटाया गया शब्द वापस लाएँ</string>
+    <string name="undo_chip_correction">पहले जैसा करें: शब्द वैसा ही वापस लाएँ जैसा आपने टाइप किया था</string>
+    <string name="ui_toolbar_section">टूलबार और इमोजी</string>
+    <string name="ui_toolbar_button">टूलबार बटन दिखाएँ</string>
+    <string name="ui_toolbar_button_summary">सुझाव बार में बटनों की एक पंक्ति: एडिटिंग कुंजियाँ, पहले जैसा करें और फिर से करें, इमोजी और सेटिंग्स, या वे जो आप नीचे चुनते हैं। यह खाली बार को भरती है, और सुझाव दिखते समय एक छोटा बटन इसे खोलता है। इसके बंद होने पर इमोजी पैनल कीबोर्ड से नहीं खुल सकता, पर इमोजी सुझाव फिर भी काम करते हैं।</string>
+    <string name="ui_suggest_emoji">इमोजी सुझाएँ</string>
+    <string name="ui_suggest_emoji_summary">जब आपके टाइप किए शब्द से कोई इमोजी बनता हो, जैसे pizza, love या happy birthday, तो सुझाव पंक्ति में एक छोटा इमोजी बटन दिखाता है। पासवर्ड, ईमेल, वेब पते या निजी फ़ील्ड में कुछ नहीं सुझाया जाता, और शब्द सिर्फ़ इसी फ़ोन पर देखे जाते हैं।</string>
+    <string name="ui_fewer_emoji">कम इमोजी सुझाव</string>
+    <string name="ui_fewer_emoji_summary">सिर्फ़ अकेले शब्दों के लिए, लगातार दो शब्दों के लिए कभी नहीं, और हर बार छोड़ने पर और कम, जैसा Kaon शुरू में करता था। बंद पर, good night जैसे वाक्यांश भी गिने जाते हैं, और बारिश या कॉफ़ी जैसा विषय अपने वाक्य के अगले पाँच शब्दों तक अपना इमोजी बनाए रखता है।</string>
+    <string name="emoji_suggestion_description">इमोजी डालें: %1$s</string>
+    <string name="ui_emoji_clear">हाल के इमोजी मिटाएँ</string>
+    <string name="ui_emoji_clear_summary">हाल में इस्तेमाल किए इमोजी और चुने गए त्वचा रंग भूल जाता है। ये सिर्फ़ इसी फ़ोन पर रहते हैं।</string>
+    <string name="ui_emoji_clear_confirm_title">हाल के इमोजी मिटाएँ?</string>
+    <string name="ui_emoji_clear_confirm_body">इससे हाल में इस्तेमाल किए इमोजी और चुने गए त्वचा रंग तुरंत भूल जाते हैं। इसे पहले जैसा नहीं किया जा सकता।</string>
+    <string name="ui_emoji_clear_confirm_yes">मिटाएँ</string>
+    <string name="ui_emoji_cleared">हो गया। हाल के इमोजी और त्वचा रंग भुला दिए गए।</string>
+</resources>

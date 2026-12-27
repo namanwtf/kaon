@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">डार्क, डार्क मोड, लाइट, लाइट मोड, रात, दिन, मोड, रंग, सिस्टम, दिखावट, थीम, dark, light, theme</string>
+    <string name="ui_kw_dynamic">material you, वॉलपेपर, रंग, एक्सेंट, monet, डायनैमिक, android 12, मिलता-जुलता</string>
+    <string name="ui_kw_amoled">काला, oled, amoled, बैटरी, डार्क, पूरा काला, पावर, बचत, black</string>
+    <string name="ui_kw_key_height">आकार, ऊँचा, छोटा, बड़ा, ज़्यादा बड़ा, ज़्यादा ऊँचा, स्केल, ऊँचाई, साइज़, size, height</string>
+    <string name="ui_kw_one_handed">एक हाथ, अंगूठा, छोटा करें, छोटा कीबोर्ड, पतला, पहुँच, one hand</string>
+    <string name="ui_kw_side">बाएँ, दाएँ, बाएँ हाथ वाले, दाएँ हाथ वाले, हाथ, तरफ़, किनारा, left, right</string>
+    <string name="ui_kw_floating">फ़्लोट, फ़्लोटिंग, फ़्लोटिंग कीबोर्ड, खिसकाने वाला, कीबोर्ड खिसकाएँ, कीबोर्ड खींचें, अलग करें, पैनल, कीबोर्ड का आकार, छोटा कीबोर्ड, कीबोर्ड की जगह, मिनी कीबोर्ड, floating</string>
+    <string name="ui_kw_floating_reset">जगह रीसेट करें, आकार रीसेट करें, वापस ले जाएँ, फ़्लोटिंग कीबोर्ड की जगह, फ़्लोटिंग कीबोर्ड का आकार, खोया कीबोर्ड, डिफ़ॉल्ट जगह</string>
+    <string name="ui_kw_haptics">कंपन, वाइब्रेट, वाइब्रेशन, हैप्टिक, हैप्टिक्स, फ़ीडबैक, टैप, झनझनाहट, vibrate, vibration, haptic</string>
+    <string name="ui_kw_strength">कंपन, वाइब्रेशन, तीव्रता, हैप्टिक, तेज़, हल्का, ज़्यादा तेज़, ज़्यादा हल्का</string>
+    <string name="ui_kw_sound">क्लिक, आवाज़, ऑडियो, टैप की आवाज़, तेज़, चुप, म्यूट, साउंड, sound, click</string>
+    <string name="ui_kw_volume">क्लिक वॉल्यूम, वॉल्यूम, तेज़, धीमा, ज़्यादा तेज़, ज़्यादा धीमा, आवाज़ का स्तर, volume</string>
+    <string name="ui_kw_big_width">टैबलेट, फ़ोल्डेबल, फ़ोल्ड, खुला, चौड़ी स्क्रीन, बड़ी स्क्रीन, कीबोर्ड की चौड़ाई, कम चौड़ा, बीच में, बाएँ, दाएँ, फैलाएँ, पूरी चौड़ाई, tablet</string>
+    <string name="ui_kw_space_full">स्पेस बार, spacebar, लेबल, भाषा का नाम, लेआउट का नाम, qwerty, dvorak, पूरा नाम</string>
+</resources>

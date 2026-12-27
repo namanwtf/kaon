@@ -2,4 +2,5 @@
 # tools/downloads/downloads.py write-manifest and never changed: a pin that changes needs a new release tag.
 ar.kui.gz	a298591d0c8238011854d11ef043ab80680f07ea18176c84b88025954f69e1eb	47279
 es.kui.gz	af57f51f350860e6aace9d0883c526e0e3064c6646e5bd94d39c7d8701031721	43618
+hi.kui.gz	49c009562c4b06ef2b08fb972208042046ee0f0b3248bc120d589364bb50c092	51857
 ja.kui.gz	691b9a156e3d0bb9903d72f68db8c1ce6016f81c1bacb4c620adaff5496f675c	44782

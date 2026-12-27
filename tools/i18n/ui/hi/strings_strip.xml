@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">इमोजी</string>
+    <string name="strip_mic">वॉइस टाइपिंग</string>
+    <string name="popup_keyboards">कीबोर्ड चुनें</string>
+    <string name="clip_chip_dismiss">हटाएँ</string>
+    <string name="clip_chip_paste">पेस्ट करें</string>
+    <string name="clip_chip_description">कॉपी किया टेक्स्ट पेस्ट करें: %1$s</string>
+    <string name="clip_chip_description_hidden">कॉपी किया टेक्स्ट पेस्ट करें, छिपाया गया क्योंकि यह निजी लगता है</string>
+    <string name="ui_voice_strip_mic">सुझाव बार में माइक</string>
+    <string name="ui_voice_strip_mic_summary">माइक्रोफ़ोन सुझाव बार के दाएँ सिरे पर रहता है। बंद पर: यह नीचे की पंक्ति में एक कुंजी है, पहले जैसा।</string>
+    <string name="ui_lang_one_globe">एक लेआउट के साथ ग्लोब कुंजी और भाषा का नाम</string>
+    <string name="ui_lang_one_globe_summary">सिर्फ़ एक लेआउट होने पर बदलने को कुछ नहीं होता, इसलिए ग्लोब कुंजी और स्पेस बार पर नाम छिपे रहते हैं, और कॉमा कुंजी दबाए रखने पर दूसरे कीबोर्ड मिलते हैं। फिर भी उन्हें दिखाने के लिए इसे चालू करें।</string>
+    <string name="ui_emoji_key">नीचे की पंक्ति में इमोजी कुंजी</string>
+    <string name="ui_emoji_key_summary">कॉमा के पास की एक कुंजी इमोजी पैनल खोलती है। बंद पर: कॉमा कुंजी दबाए रखने पर इमोजी मिलते हैं।</string>
+    <string name="ui_clipboard_suggest">हाल में कॉपी किया टेक्स्ट दिखाएँ</string>
+    <string name="ui_clipboard_suggest_summary">टेक्स्ट कॉपी करने के एक मिनट तक, कीबोर्ड खुलने पर सुझाव बार उसे पेस्ट करने का विकल्प देता है। पासवर्ड, बिना सुझाव वाले या गुप्त फ़ील्ड में कभी नहीं। जो टेक्स्ट निजी लगता है वह बिना दिखाए पेश किया जाता है। टेक्स्ट सेव नहीं होता।</string>
+    <string name="ui_comma_settings">कॉमा कुंजी पर सेटिंग्स</string>
+    <string name="ui_comma_settings_summary">Kaon की सेटिंग्स खोलने के लिए कॉमा कुंजी दबाए रखें और गियर पर खिसकाएँ। दबाकर छोड़ने से अब भी कॉमा टाइप होता है।</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hi translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">बड़ा अक्षर, बड़े अक्षर, कैपिटल, अपरकेस, shift, वाक्य, पहला अक्षर, capital</string>
+    <string name="ui_kw_auto_correct">ऑटोकरेक्ट, autocorrect, वर्तनी, स्पेल चेक, टाइपो, गलती, गलतियाँ, शब्द ठीक करें, शब्द बदलें, सुधार</string>
+    <string name="ui_kw_spatial_correct">कहाँ टैप किया, टच की जगह, स्थानिक, मोटी उँगलियाँ, गलत कुंजी, ज़रा-सी चूक, कुंजी का किनारा, लापरवाह टाइपिंग, ऑटोकरेक्ट, सुधार</string>
+    <string name="ui_kw_strong_correct">तेज़ सुधार, तेज़ टाइपिंग, जल्दी टाइप करना, कई टाइपो, छूटा स्पेस, जुड़े शब्द, सख़्त ऑटोकरेक्ट, ज़्यादा ऑटोकरेक्ट, सुधार</string>
+    <string name="ui_kw_suggestions">अनुमान, प्रेडिक्शन, शब्द बार, सुझाव बार, ऑटोकम्प्लीट, शब्द पूरे करें, अगला शब्द, पट्टी, suggestions</string>
+    <string name="ui_kw_next_word_data">पिछला शब्द, अगला शब्द, शब्द-जोड़े, बाद में आना, संदर्भ, दूसरी भाषाएँ, भाषा डेटा, फ़्लिक शब्द, क्रम, पट्टी</string>
+    <string name="ui_kw_better_suggestions">प्रेडिक्शन पैक, अगले शब्द का मॉडल, भाषा मॉडल, डाउनलोड, बेहतर अनुमान, समझदार सुझाव, शब्द अनुमान, शब्द पूरे करना, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">अगला शब्द, शब्द-जोड़े, भाषा पैक, डाउनलोड की गई भाषाएँ, बांग्ला, मराठी, तमिल, तेलुगु, गुजराती, कन्नड़, मलयालम, पंजाबी, उर्दू, वियतनामी, क्रोएशियाई, बोस्नियाई, सर्बियाई, अज़रबैजानी, उज़्बेक, स्वाहिली, बास्क, गैलिशियन, वेल्श, जॉर्जियाई, आर्मेनियाई</string>
+    <string name="ui_kw_double_space">पूर्ण विराम, फ़ुल स्टॉप, बिंदु, दो बार स्पेस, दो स्पेस, वाक्य खत्म करें, period</string>
+    <string name="ui_kw_smart_punct">विराम चिह्न, कॉमा, स्पेसिंग, स्पेस, साफ़-सुथरा, सुधारें, punctuation</string>
+    <string name="ui_kw_number_row">अंक, नंबर, संख्या, ऊपर की पंक्ति, आँकड़े, 1234, number row</string>
+    <string name="ui_kw_top_row_numbers">छोटे नंबर, छोटे अंक, कुंजियों पर नंबर, कुंजियों पर अंक, नंबर संकेत, कोने के नंबर, qwerty नंबर, नीचे स्वाइप से नंबर, नंबर छिपाएँ</string>
+    <string name="ui_kw_key_preview">पॉपअप, pop-up, बबल, बड़ा दिखाएँ, बड़ा अक्षर, प्रीव्यू, कुंजी दबाना</string>
+    <string name="ui_kw_long_press">दबाए रखें, दबा हुआ, देरी, मात्राएँ, अतिरिक्त अक्षर, पॉपअप, समय, कितनी देर, गति, धीमा, तेज़, long press</string>
+    <string name="ui_kw_faster_backspace">बैकस्पेस, मिटाएँ, दबाए रखें, दोहराएँ, गति, तेज़, जल्दी मिटाएँ, backspace</string>
+</resources>
