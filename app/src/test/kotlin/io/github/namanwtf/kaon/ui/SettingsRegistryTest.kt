@@ -179,7 +179,7 @@ class SettingsRegistryTest {
         assertEquals(Route.TYPING, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.24" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         // right after the other auto-correct switches on its screen
         val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
         assertTrue(typing.indexOf("typing.fix_apostrophes") > typing.indexOf("typing.careful_correct"), "$typing")
@@ -211,7 +211,7 @@ class SettingsRegistryTest {
         assertEquals(Route.TYPING, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.25" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         assertTrue("swipe" in summary.lowercase(), "and that it needs swipe typing: $summary")
         // right under "Fix missing apostrophes"
         val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
@@ -225,7 +225,7 @@ class SettingsRegistryTest {
         assertEquals(Route.GESTURES, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.26" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         // right under "Sharper swipe matching"
         val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
         assertEquals(gestures.indexOf("gestures.swipe_sharper") + 1, gestures.indexOf("gestures.swipe_short_words"), "$gestures")
@@ -238,7 +238,7 @@ class SettingsRegistryTest {
         assertEquals(Route.GESTURES, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.36" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         assertTrue("Better suggestions" in summary, "the description names the download it needs: $summary")
         // right under "Pick swiped words by the sentence"
         val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
@@ -253,7 +253,7 @@ class SettingsRegistryTest {
         assertEquals(Route.GESTURES, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.27" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         // right under "Better short words"
         val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
         assertEquals(gestures.indexOf("gestures.swipe_short_words") + 1, gestures.indexOf("gestures.swipe_long_words"), "$gestures")
@@ -266,7 +266,7 @@ class SettingsRegistryTest {
         assertEquals(Route.TYPING, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.28" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         assertTrue("it's" in summary && "its" in summary, "and what it picks between: $summary")
         // right under "Also for swiped words"
         val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
@@ -282,7 +282,7 @@ class SettingsRegistryTest {
             assertEquals(Route.TYPING, e.route)
             assertEquals(SettingEntry.Kind.SETTING, e.kind)
             val summary = context.getString(assertNotNull(e.summary))
-            assertTrue("0.1.30" in summary, "the description says what off does: $summary")
+            assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
             assertTrue("spell checker" in summary, "and that the spell checker follows it: $summary")
         }
         assertTrue("we're" in context.getString(SettingsRegistry.byId("typing.pairs_by_sentence")!!.summary!!))
@@ -301,7 +301,7 @@ class SettingsRegistryTest {
         assertEquals(Route.TYPING, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.33" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         assertTrue("spell checker" in summary, "and that the spell checker follows it: $summary")
         assertTrue("quant à" in summary && "für das" in summary, "and gives examples of both languages: $summary")
         val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
@@ -315,7 +315,7 @@ class SettingsRegistryTest {
         assertEquals(Route.TYPING, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.33" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         assertTrue("of the" in summary, "and names the missed space: $summary")
         val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
         assertEquals(typing.indexOf("typing.spatial_correct") + 1, typing.indexOf("typing.strong_correct"), "$typing")
@@ -410,7 +410,7 @@ class SettingsRegistryTest {
         assertEquals("Writing help button", context.getString(e.title))
         val summary = context.getString(assertNotNull(e.summary))
         assertTrue("password" in summary && "incognito" in summary, "the help says where it never is: $summary")
-        assertTrue("0.1.36" in summary, "and what off means: $summary")
+        assertTrue(saysWhatOffDoes(summary), "and what off means: $summary")
         assertEquals(null, e.revealedBy)
         assertNotNull(SettingsRegistry.byId("page.writing"))
         assertEquals(Route.WRITING_HELP, SettingsRegistry.byId("writing.download")?.route)
@@ -425,7 +425,7 @@ class SettingsRegistryTest {
         assertEquals("Translate button", context.getString(e.title))
         val summary = context.getString(assertNotNull(e.summary))
         assertTrue("password" in summary && "incognito" in summary, "the help says where it never is: $summary")
-        assertTrue("0.1.30" in summary, "and what off means: $summary")
+        assertTrue(saysWhatOffDoes(summary), "and what off means: $summary")
         assertEquals(null, e.revealedBy)
         assertNotNull(SettingsRegistry.byId("page.translation"))
         assertEquals(Route.TRANSLATION, SettingsRegistry.byId("translation.languages")?.route)
@@ -438,13 +438,13 @@ class SettingsRegistryTest {
         assertEquals(KaonPrefs.Keys.NEXT_WORD_PACK_LANGUAGES, packs.prefKey)
         assertEquals(SettingEntry.Kind.SETTING, packs.kind)
         assertEquals(typing.indexOf("typing.next_word_data") + 1, typing.indexOf("typing.next_word_pack_languages"), "$typing")
-        assertTrue("0.1.33" in context.getString(assertNotNull(packs.summary)))
+        assertTrue(saysWhatOffDoes(context.getString(assertNotNull(packs.summary))))
         val telex = assertNotNull(SettingsRegistry.byId("languages.vietnamese_telex"))
         assertEquals(KaonPrefs.Keys.VIETNAMESE_TELEX, telex.prefKey)
         assertEquals(Route.LANGUAGES, telex.route)
         assertEquals("Telex", context.getString(telex.title))
         val summary = context.getString(assertNotNull(telex.summary))
-        assertTrue("0.1.33" in summary && "dd" in summary && "Swiped" in summary, summary)
+        assertTrue(saysWhatOffDoes(summary) && "dd" in summary && "Swiped" in summary, summary)
     }
 
     @Test
@@ -458,7 +458,7 @@ class SettingsRegistryTest {
             assertEquals(Route.VOICE, e.route)
             assertEquals(SettingEntry.Kind.SETTING, e.kind)
             val summary = context.getString(assertNotNull(e.summary))
-            assertTrue("0.1.32" in summary, "the description says what off does: $summary")
+            assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         }
         assertTrue("wake lock" in context.getString(SettingsRegistry.byId("voice.keep_screen_on")!!.summary!!))
         val kept = context.getString(SettingsRegistry.byId("voice.keep_interrupted")!!.summary!!)
@@ -489,7 +489,7 @@ class SettingsRegistryTest {
         assertEquals(Route.TYPING, e.route)
         assertEquals(SettingEntry.Kind.SETTING, e.kind)
         val summary = context.getString(assertNotNull(e.summary))
-        assertTrue("0.1.33" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
         // after the German and French pairs (after 0.1.33), which come right after the pairs
         assertEquals(typing.indexOf("typing.pairs_de_fr") + 1, typing.indexOf("typing.pairs_word_after"), "$typing")
@@ -522,11 +522,15 @@ class SettingsRegistryTest {
         assertEquals(SettingEntry.Kind.SETTING, live.kind)
         assertEquals(voice.indexOf("voice.live") + 1, voice.indexOf("voice.live_in_text"), "$voice")
         val summary = context.getString(assertNotNull(live.summary))
-        assertTrue("0.1.36" in summary, "the description says what off does: $summary")
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         assertTrue("incognito" in summary, "and where the words stay on the strip: $summary")
         val accurate = assertNotNull(SettingsRegistry.byId("voice.accurate"))
         assertEquals(Route.VOICE, accurate.route)
         assertEquals(SettingEntry.Kind.ACTION, accurate.kind)
         assertTrue("download" in context.getString(assertNotNull(accurate.summary)))
     }
+
+    /** A switch's description says what off does, in words rather than a version number: as before, the earlier way, or as usual. */
+    private fun saysWhatOffDoes(summary: String) =
+        ("Off" in summary || "off" in summary) && ("before" in summary || "earlier" in summary || "as usual" in summary)
 }
