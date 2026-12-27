@@ -42,7 +42,9 @@ private storage (Android's file-based encryption protects it while the phone is 
 
 **How you type** (*Learn how you type*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) is, per keyboard (layout, key arrangement
 and screen width), for each letter key: the average offset of your taps from the key's centre, their spread, and how many
-taps that is. Never a letter typed, a word, the order of the taps or when they were made. The file keeps the name it had
+taps that is; with *Learn where you swipe* (docs/GESTURES.md) also one average, per keyboard, of how far your swipes lie from
+the keys of the words you kept, with the same three numbers. Never a letter typed, a word, a stroke, the order of the taps or
+when they were made. The file keeps the name it had
 before it was encrypted (`touch_model.txt`) but is sealed like the others, under the label `touch`.
 
 *Use where you tap to correct words* ([AUTOCORRECT.md](AUTOCORRECT.md)) keeps where each letter of the word being typed was

@@ -498,4 +498,58 @@ class SwipeTypingControllerTest {
         assertTrue("people" in await().orEmpty())
         assertEquals(true, engine.longWords)
     }
+
+    /** "Sharper word choice" off decodes as in 0.1.37: the setting reaches the engine before each stroke, apart from the others. */
+    @Test
+    fun theWordChoiceSettingReachesTheEngine() {
+        enable()
+        swipe("hello")
+        assertTrue("hello" in await().orEmpty())
+        val engine = assertNotNull(lastEngine)
+        assertEquals(true, engine.rerank, "sharper word choice is the default")
+        ctl.rerank = false
+        swipe("world")
+        assertTrue("world" in await().orEmpty())
+        assertEquals(false, engine.rerank)
+        assertEquals(true, engine.longWords, "better long words is its own switch")
+        assertEquals(false, engine.classic, "sharper matching is its own switch")
+        ctl.rerank = true
+        swipe("people")
+        assertTrue("people" in await().orEmpty())
+        assertEquals(true, engine.rerank)
+    }
+
+    /**
+     * "Learn where you swipe": the offset is asked once a stroke, and the stroke is decoded moved back by it (a stroke drawn a
+     * third of a row low reads as drawn on the keys); with no source or no answer the stroke is decoded as drawn.
+     */
+    @Test
+    fun theLearnedOffsetMovesTheStrokeBackBeforeItIsDecoded() {
+        enable()
+        swipe("hello")
+        val plain = await()
+        assertEquals("hello", plain?.first())
+        var asked = 0
+        ctl.offsetSource = { asked++; null }
+        swipe("hello")
+        assertEquals(plain, await(), "no answer: decoded as drawn")
+        assertEquals(1, asked, "asked once a stroke")
+        // the same stroke, drawn far off to the right and below: moved back by what was learned, it reads as before
+        val pitch = SwipeTestSupport.centre(geo, 'a').second - SwipeTestSupport.centre(geo, 'q').second
+        val keyW = SwipeTestSupport.centre(geo, 'w').first - SwipeTestSupport.centre(geo, 'q').first
+        val pts = SwipeTestSupport.trace(geo, "hello").map { Triple(it.first + 0.4f * keyW, it.second + 0.4f * pitch, it.third) }
+        fun draw() {
+            latch = CountDownLatch(1)
+            received = null
+            ctl.onStrokeStart(pts[0].first, pts[0].second, pts[0].third)
+            for (p in pts.subList(1, pts.size - 1)) ctl.onStrokePoint(p.first, p.second, p.third)
+            ctl.onStrokeEnd(pts.last().first, pts.last().second, pts.last().third, false)
+        }
+        ctl.offsetSource = { floatArrayOf(0.4f, 0.4f) }
+        draw()
+        assertEquals("hello", await()?.first(), "moved back onto the keys")
+        ctl.offsetSource = { throw IllegalStateException("broken") }
+        draw()
+        assertNotNull(await(), "a failing source never loses the swipe")
+    }
 }

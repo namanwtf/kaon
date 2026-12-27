@@ -22,6 +22,11 @@ the key it meant.
   use eight (two screens, upright and sideways, two languages), one-handed and split widths add to it, and so do the key
   arrangements of a profile's variant (whole or split, the number row, an email or web address field's keys). When a 25th
   is needed, the profile used least recently goes (access order, so the keyboard used every day is never the one dropped).
+* *Learn where you swipe* (`swipe_learn_offset`, docs/GESTURES.md) keeps one more slot per profile, `~swipe` (a label no
+  key has, so the taps never read it): the running average of how far a swipe, as a whole, lay from the keys of the word kept
+  for it, in key widths and row pitches, with the same weight cap, decay and file. It is read back pulled towards none
+  (10 swipes of prior) and capped at 0.4 of a key; the taps' averages and count do not change, and *Reset how you type*
+  forgets it too.
 * `TouchKeys`: what the keyboard view asks instead of `KeyboardGeometry.keyAt`. A boundary between two letter keys (next to
   each other in a row, or one above the other in two rows) moves to where their learned distributions meet, by at most a
   quarter of the smaller key's width or height; the central half of every key is always that key, so no key can be lost.

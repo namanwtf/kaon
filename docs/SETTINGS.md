@@ -117,7 +117,19 @@ off is the matching of 0.1.22), "Better short words" (`gestures.swipe_short_word
 typing is off): off, every stroke is matched exactly as in 0.1.26 (`SwipeEngine.shortWords`; docs/GESTURES.md,
 swipe/docs/swipe-accuracy.md), and "Better long words" (`gestures.swipe_long_words`, `swipe_long_words`, on; dimmed while swipe
 typing is off): off, every stroke is matched exactly as in 0.1.27 (`SwipeEngine.longWords`). The three switches are
-independent: all off is the matching of 0.1.22. After them comes "Record my swipes to improve swipe typing"
+independent: all off is the matching of 0.1.22. Then "Sharper word choice" (`gestures.swipe_word_choice`,
+`swipe_word_choice`, on after 0.1.37; dimmed while swipe typing is off): the decoder's best 12 words are put in order once
+more by 16 fixed numbers in the code (`SwipeReranker`; nothing learned or stored; a short stroke and a list whose best word
+has an apostrophe keep their order); off, every stroke is matched exactly as in
+0.1.37 (`SwipeEngine.rerank`, `SwipeWordChoiceTest`). And "Learn where you swipe" (`gestures.swipe_learn_offset`,
+`swipe_learn_offset`, on after 0.1.37; dimmed while swipe typing is off): one average per keyboard of how far the user's swipes
+lie from the keys of the words they keep, encrypted in the file of *Learn how you type*, never learned in a private field,
+over the lock screen or in incognito, forgotten by *Reset how you type*; each new stroke is moved back by it before it is
+decoded. Off, nothing is learned or read and strokes are decoded as drawn, as in 0.1.37 (`TouchKeysSwipeOffsetTest`). Both
+are new keys with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`, block `swipe0137`). Tested
+by `SwipeWordChoiceTest`, `SwipeHandOffsetTest`, `TouchKeysSwipeOffsetTest`, `SwipeOutcomesPairTest`,
+`SwipeTypingControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`; docs/GESTURES.md,
+swipe/docs/swipe-accuracy.md. After them comes "Record my swipes to improve swipe typing"
 (`gestures.swipe_record`, `swipe_record`, **off**; dimmed while swipe typing is off): on, each swipe's stroke, the letter keys
 and the word finally kept are written to the app's private no-backup storage, about the last 2000 swipes, never in a password,
 incognito, no-learning or no-suggestion field, a field that declares itself as a personal-detail field (email, phone, web

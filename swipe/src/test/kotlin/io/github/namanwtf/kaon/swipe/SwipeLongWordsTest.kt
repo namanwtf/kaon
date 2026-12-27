@@ -133,7 +133,7 @@ class SwipeLongWordsTest {
 
     /** The engine of 0.1.27, with the encoder's model and the shipped English dictionary. */
     private fun engines(model: EmissionModel) =
-        SwipeEngine(model) to SwipeEngine(model, neuralLongWords = null)
+        SwipeEngine(model).also { it.rerank = false } to SwipeEngine(model, neuralLongWords = null, neuralReranker = null)
 
     private val shipped: SwipeLexicon by lazy {
         val file = File("../app/src/main/assets/dicts/en.kdic")

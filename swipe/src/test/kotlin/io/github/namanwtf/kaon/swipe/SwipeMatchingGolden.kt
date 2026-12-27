@@ -204,6 +204,8 @@ object SwipeMatchingGolden {
         e.classic = c.classic
         e.shortWords = c.shortWords
         e.longWords = c.longWords
+        // "Sharper word choice" (after 0.1.37) is off for these files: both were recorded before it (SwipeWordChoiceTest)
+        e.rerank = false
         return e
     }
 

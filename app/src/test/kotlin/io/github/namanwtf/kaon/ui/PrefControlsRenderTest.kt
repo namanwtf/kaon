@@ -495,6 +495,53 @@ class PrefControlsRenderTest {
         prefs.resetAll()
     }
 
+    /**
+     * "Sharper word choice" and "Learn where you swipe": right under "Better long words" on the gestures screen, in this order,
+     * on at first, each stored on its own, dimmed (keeping their values) while swipe typing is off.
+     */
+    @Test
+    fun theWordChoiceAndSwipeOffsetSwitchesAreUnderLongWordsAndDimmedWithoutSwipeTyping() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SWIPE_WORD_CHOICE && it.route == Route.GESTURES })
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SWIPE_LEARN_OFFSET && it.route == Route.GESTURES })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.GESTURES, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val choice = row(io.github.namanwtf.kaon.R.string.ui_swipe_word_choice)
+        val learn = row(io.github.namanwtf.kaon.R.string.ui_swipe_learn_offset)
+        rule.onNode(choice).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(learn).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(choice).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.swipeWordChoice, "the click is stored")
+        assertEquals(true, prefs.swipeLearnOffset, "and only this switch changed")
+        assertEquals(true, prefs.swipeLongWords, "and only this switch changed")
+        rule.onNode(choice).assertIsOff()
+        rule.onNode(learn).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.swipeLearnOffset, "the click is stored")
+        assertEquals(false, prefs.swipeWordChoice)
+        rule.onNode(choice).performClick()
+        rule.onNode(learn).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.swipeWordChoice)
+        assertEquals(true, prefs.swipeLearnOffset)
+        // dimmed (and keeping their values) while swipe typing is off
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(choice).assertIsNotEnabled().assertIsOn()
+        rule.onNode(learn).assertIsNotEnabled().assertIsOn()
+        prefs.swipeTyping = true
+        rule.waitForIdle()
+        // right under "Better long words", in this order
+        val long = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_swipe_long_words)).fetchSemanticsNode().boundsInRoot
+        val a = rule.onNode(choice).fetchSemanticsNode().boundsInRoot
+        val b = rule.onNode(learn).fetchSemanticsNode().boundsInRoot
+        assertTrue(a.top >= long.bottom - 1f && a.top - long.bottom < long.height, "under better long words: $long, $a")
+        assertTrue(b.top >= a.bottom - 1f && b.top - a.bottom < a.height, "under sharper word choice: $a, $b")
+        prefs.resetAll()
+    }
+
     /** "Better long words": right under "Better short words" on the gestures screen, on at first, dimmed while swipe typing is off. */
     @Test
     fun theLongWordsSwitchIsUnderShortWordsAndDimmedWithoutSwipeTyping() {
@@ -919,10 +966,10 @@ class PrefControlsRenderTest {
         rule.onNode(row).assertIsNotEnabled().assertIsOff()
         prefs.swipeTyping = true
         rule.waitForIdle()
-        val long = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_long_words), substring = true))
+        val learn = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_learn_offset), substring = true))
             .fetchSemanticsNode().boundsInRoot
         val rec = rule.onNode(row).fetchSemanticsNode().boundsInRoot
-        assertTrue(rec.top >= long.bottom - 1f && rec.top - long.bottom < long.height, "under better long words: $long, $rec")
+        assertTrue(rec.top >= learn.bottom - 1f && rec.top - learn.bottom < learn.height, "under learn where you swipe: $learn, $rec")
     }
 
     /** "Let the next word fix a swiped pair": right under the pairs switch, on at first, dimmed while it or swipe typing is off. */

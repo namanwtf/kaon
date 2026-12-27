@@ -141,7 +141,7 @@ class SwipeSharperMatchingTest {
         // 0.1.22 had none of the later switches: "Better short words" (after 0.1.26) and "Better long words" (after 0.1.27) are off
         val old = SwipeEngine(
             fixedModel("son"), neuralParams = SwipeScoringParams.tunedV3(), fallbackParams = SwipeScoringParams.geometricV3(),
-            neuralShortShape = null, neuralLongWords = null,
+            neuralShortShape = null, neuralLongWords = null, neuralReranker = null,
         )
         engine(fixedModel("son")).use { e ->
             e.classic = true

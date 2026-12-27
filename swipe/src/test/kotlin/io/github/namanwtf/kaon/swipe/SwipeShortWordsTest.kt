@@ -86,7 +86,8 @@ class SwipeShortWordsTest {
             val words = listOf(path to 150, path.substring(0, path.length - 1) + "e" to 140, "q" + path.substring(1) to 130, path.reversed() to 120)
             val lex = SwipeLexiconBuilder.build(letters, words)
             val free = SwipeEngine(fixedModel(path), neuralShape = null)
-            val e = SwipeEngine(fixedModel(path))
+            // "Sharper word choice" (after 0.1.37) off: the shape's own penalty is what is measured
+            val e = SwipeEngine(fixedModel(path)).also { it.rerank = false }
             val withoutShape = decode(free, lex, path).associate { it.surface to it.score }
             e.shortWords = false
             val off = decode(e, lex, path).associate { it.surface to it.score }
@@ -109,7 +110,8 @@ class SwipeShortWordsTest {
 
     /** The engine of 0.1.26, with the encoder's model and the shipped English dictionary ("Better long words" came later). */
     private fun engines(model: EmissionModel) =
-        SwipeEngine(model).also { it.longWords = false } to SwipeEngine(model, neuralShortShape = null, neuralLongWords = null)
+        SwipeEngine(model).also { it.longWords = false; it.rerank = false } to
+            SwipeEngine(model, neuralShortShape = null, neuralLongWords = null, neuralReranker = null)
 
     private val shipped: SwipeLexicon by lazy {
         val file = File("../app/src/main/assets/dicts/en.kdic")

@@ -75,6 +75,11 @@ class SwipeRecorder(
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
     private val recordableNow: () -> Boolean = { true },
     private val generation: () -> Int = { 0 },
+    /**
+     * False: the field is never asked where a word starts ([listening] stays false, so the keyboard makes no extra call to the
+     * field per word); only words kept are handed on, never a word typed again in the place of one taken back.
+     */
+    private val needsPlaces: Boolean = true,
     private val sink: (SwipeRecord) -> Unit,
 ) : SwipeOutcomes {
 
@@ -85,7 +90,7 @@ class SwipeRecorder(
             if (!value) forget()
         }
 
-    override val listening: Boolean get() = enabled
+    override val listening: Boolean get() = enabled && needsPlaces
 
     private class Stroke(
         val xs: FloatArray, val ys: FloatArray, val ts: LongArray, val n: Int, val layout: SwipeLayout,

@@ -224,6 +224,23 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_LONG_WORDS = "swipe_long_words"
 
         /**
+         * Boolean (after 0.1.37). "Sharper word choice": the 12 best words for a swipe are put in order once more by a weighted sum
+         * of what is known of each (how well it fits the stroke, how far the stroke starts and ends from its first and last keys,
+         * how the stroke's length compares with its keys' path, how common it is; swipe/docs/swipe-accuracy.md), the same few
+         * numbers for everyone, in the code. On by default; off is the swipe matching of 0.1.37.
+         */
+        const val SWIPE_WORD_CHOICE = "swipe_word_choice"
+
+        /**
+         * Boolean (after 0.1.37). "Learn where you swipe": how far this user's swipes lie, as a whole, from the keys of the words they
+         * keep is learned (one average per keyboard, kept encrypted with "Learn how you type"'s taps, at most 0.4 key, older swipes
+         * counting less) and each new stroke is moved back by it before it is read. Never learned in password, incognito or
+         * no-learning fields, nor before the first unlock. On by default; off is the swipe matching of 0.1.37 (and nothing
+         * learned).
+         */
+        const val SWIPE_LEARN_OFFSET = "swipe_learn_offset"
+
+        /**
          * Boolean (after 0.1.33). "Record my swipes to improve swipe typing (stays on this phone)": each swipe's stroke, the letter
          * keys and the word finally kept are written to the app's private no-backup storage, capped at about the last 2000
          * swipes, never in password, incognito, no-learning or personal-detail fields and never before the first unlock
@@ -719,6 +736,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             WRITING_SHOW_CHANGES, WRITING_TRY_AGAIN, WRITING_SELECTION_FIRST, WRITING_CHECK_SUGGESTIONS,
             STICKERS,
             UI_LANGUAGE, UI_LANGUAGE_OFFER,
+            SWIPE_WORD_CHOICE, SWIPE_LEARN_OFFSET,
         )
     }
 
@@ -794,6 +812,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_SHORT_WORDS = true
         /** On: the swipe model counts more for a long word (off is the swipe matching of 0.1.27). */
         const val SWIPE_LONG_WORDS = true
+        /** On: the best words are put in order once more by the learned weights (off is the swipe matching of 0.1.37). */
+        const val SWIPE_WORD_CHOICE = true
+        /** On: where the user's swipes lie is learned and taken off new strokes (off is 0.1.37, nothing learned). */
+        const val SWIPE_LEARN_OFFSET = true
         /** Off: no swipe is recorded (on keeps the user's own swipes on the phone, to share by hand). */
         const val SWIPE_RECORD = false
         /** On: the word after a swiped pair word can put the word as swiped back (off is 0.1.33). */
@@ -1138,6 +1160,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeLongWords: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_LONG_WORDS, Defaults.SWIPE_LONG_WORDS)
         set(v) = put(Keys.SWIPE_LONG_WORDS, v)
+
+    /** "Sharper word choice" under "Better long words" ([Keys.SWIPE_WORD_CHOICE]). */
+    var swipeWordChoice: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_WORD_CHOICE, Defaults.SWIPE_WORD_CHOICE)
+        set(v) = put(Keys.SWIPE_WORD_CHOICE, v)
+
+    /** "Learn where you swipe" under "Sharper word choice" ([Keys.SWIPE_LEARN_OFFSET]). */
+    var swipeLearnOffset: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_LEARN_OFFSET, Defaults.SWIPE_LEARN_OFFSET)
+        set(v) = put(Keys.SWIPE_LEARN_OFFSET, v)
 
     /** "Record my swipes to improve swipe typing" under "Better long words" ([Keys.SWIPE_RECORD]). */
     var swipeRecord: Boolean

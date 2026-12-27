@@ -260,6 +260,26 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun sharperWordChoiceAndLearnWhereYouSwipeAreGesturesSwitchesRightAfterLongWords() {
+        val choice = assertNotNull(SettingsRegistry.byId("gestures.swipe_word_choice"), "the setting is gone from the registry")
+        val offset = assertNotNull(SettingsRegistry.byId("gestures.swipe_learn_offset"), "the setting is gone from the registry")
+        assertEquals(KaonPrefs.Keys.SWIPE_WORD_CHOICE, choice.prefKey)
+        assertEquals(KaonPrefs.Keys.SWIPE_LEARN_OFFSET, offset.prefKey)
+        for (e in listOf(choice, offset)) {
+            assertEquals(Route.GESTURES, e.route)
+            assertEquals(SettingEntry.Kind.SETTING, e.kind)
+            val summary = context.getString(assertNotNull(e.summary))
+            assertTrue("0.1.37" in summary, "the description says what off does: $summary")
+        }
+        val learn = context.getString(assertNotNull(offset.summary))
+        assertTrue("encrypted" in learn && "private fields" in learn, "the description says where it is kept and where it never learns: $learn")
+        // right under "Better long words", in this order, then "Record my swipes"
+        val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
+        assertEquals(gestures.indexOf("gestures.swipe_long_words") + 1, gestures.indexOf("gestures.swipe_word_choice"), "$gestures")
+        assertEquals(gestures.indexOf("gestures.swipe_word_choice") + 1, gestures.indexOf("gestures.swipe_learn_offset"), "$gestures")
+    }
+
+    @Test
     fun itsBySentenceIsATypingSwitchRightAfterTheSwipedApostrophes() {
         val e = assertNotNull(SettingsRegistry.byId("typing.its_by_sentence"), "the setting is gone from the registry")
         assertEquals(KaonPrefs.Keys.ITS_BY_SENTENCE, e.prefKey)
@@ -518,7 +538,7 @@ class SettingsRegistryTest {
     }
 
     @Test
-    fun recordSwipesIsAGesturesSwitchRightAfterLongWords() {
+    fun recordSwipesIsAGesturesSwitchRightAfterLearnWhereYouSwipe() {
         val e = assertNotNull(SettingsRegistry.byId("gestures.swipe_record"), "the setting is gone from the registry")
         assertEquals(KaonPrefs.Keys.SWIPE_RECORD, e.prefKey)
         assertEquals(Route.GESTURES, e.route)
@@ -526,7 +546,7 @@ class SettingsRegistryTest {
         val summary = context.getString(assertNotNull(e.summary))
         assertTrue("phone" in summary && "password" in summary, "the description says it stays on the phone and where it never records: $summary")
         val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
-        assertEquals(gestures.indexOf("gestures.swipe_long_words") + 1, gestures.indexOf("gestures.swipe_record"), "$gestures")
+        assertEquals(gestures.indexOf("gestures.swipe_learn_offset") + 1, gestures.indexOf("gestures.swipe_record"), "$gestures")
     }
 
     @Test

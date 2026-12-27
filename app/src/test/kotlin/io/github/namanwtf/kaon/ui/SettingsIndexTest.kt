@@ -281,6 +281,24 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun swipeWordChoiceAndOffsetAreFound() {
+        for (q in listOf("word choice", "sharper word choice", "swipe ranking")) {
+            assertEquals("gestures.swipe_word_choice", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("learn where you swipe", "swipe offset", "swipe calibration", "swipe lands low")) {
+            assertEquals("gestures.swipe_learn_offset", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("swipe accuracy", "wrong swiped word")) {
+            assertTrue(index().search(q).any { it.item.id == "gestures.swipe_word_choice" }, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("swipe accuracy").any { it.item.id == "gestures.swipe_learn_offset" }, titles("swipe accuracy").toString())
+        // the words that found the switches before them still find them first
+        assertEquals("gestures.swipe_long_words", index().search("long words").firstOrNull()?.item?.id, titles("long words").toString())
+        assertEquals("gestures.swipe_record", index().search("record swipes").firstOrNull()?.item?.id, titles("record swipes").toString())
+        assertEquals("typing.learn_touch", index().search("learn how you type").firstOrNull()?.item?.id, titles("learn how you type").toString())
+    }
+
+    @Test
     fun longSwipedWordsFindTheLongWordsSwitch() {
         for (q in listOf("long words", "better long words", "long swiped words")) {
             assertEquals("gestures.swipe_long_words", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")

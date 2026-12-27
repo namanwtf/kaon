@@ -16,8 +16,9 @@ import java.util.Locale
  *
  * What is stored: per profile its name (layout id, key arrangement and width class, for example
  * `en_qwerty|full.1a2b3c4d|w416`), the day it was last used, how many taps it learned from, and per letter key six numbers
- * (keyed by its label, or "label#id" for the right-hand copy of a key on both halves), the keys in alphabetical order. No text,
- * no order of taps or of keys, no time of day. The file is [serialize]'s text, at most a few tens of kilobytes.
+ * (keyed by its label, or "label#id" for the right-hand copy of a key on both halves), the keys in alphabetical order, and with
+ * "Learn where you swipe" the same six numbers for the swipes' offset from the keys of the words kept ([SWIPE_LABEL],
+ * [learnSwipe]; a label no key has, so the taps never read it). No text, no order of taps or of keys, no time of day. The file is [serialize]'s text, at most a few tens of kilobytes.
  *
  * At most [MAX_PROFILES] profiles are kept; when another is needed, the one used longest ago goes (asking for a profile with
  * [find] or [profile] counts as using it).
@@ -95,10 +96,28 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
             return Math.sqrt(s.toDouble()).toFloat().coerceIn(MIN_SPREAD, MAX_SPREAD)
         }
 
+        /**
+         * "Learn where you swipe": how far this user's swipes lie from the keys of the words kept, as a whole (key widths and row
+         * pitches), pulled towards no offset while few swipes were learned ([SWIPE_PRIOR]) and bounded by [MAX_OFFSET]; 0 when
+         * nothing was learned. Kept in the slot [SWIPE_LABEL], which no key has, so the taps' numbers never see it.
+         */
+        fun swipeOffset(horizontal: Boolean): Float {
+            val s = slotOf(SWIPE_LABEL)
+            if (s < 0) return 0f
+            val w = weight[s]
+            val m = if (horizontal) meanX[s] else meanY[s]
+            return (w * m / (w + SWIPE_PRIOR)).coerceIn(-MAX_OFFSET, MAX_OFFSET)
+        }
+
         internal fun add(slot: Int, dx: Float, dy: Float) {
             update(slot, dx, dy)
             update(GLOBAL, dx, dy)
             taps++
+            version++
+        }
+
+        internal fun addSwipe(slot: Int, dx: Float, dy: Float) {
+            update(slot, dx, dy)
             version++
         }
 
@@ -192,6 +211,20 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
         val slot = profile.slotFor(label)
         if (slot < 0) return
         profile.add(slot, dx, dy)
+        version++
+    }
+
+    /**
+     * One swipe kept as the word it was drawn for: [dx] and [dy] are the stroke's mean offset from the word's keys, in key widths
+     * and row pitches ([io.github.namanwtf.kaon.swipe.SwipeHandOffset.measure]). Learned into [SWIPE_LABEL] only: the taps' own
+     * averages, the profile's average and its tap count do not change. Further than [MAX_SAMPLE] teaches nothing.
+     */
+    @Synchronized
+    fun learnSwipe(profile: Profile, dx: Float, dy: Float) {
+        if (!dx.isFinite() || !dy.isFinite() || Math.abs(dx) > MAX_SAMPLE || Math.abs(dy) > MAX_SAMPLE) return
+        val slot = profile.slotFor(SWIPE_LABEL)
+        if (slot < 0) return
+        profile.addSwipe(slot, dx, dy)
         version++
     }
 
@@ -332,6 +365,12 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
         const val DEFAULT_SPREAD = 0.22f
         const val MIN_SPREAD = 0.1f
         const val MAX_SPREAD = 0.45f
+
+        /** The slot "Learn where you swipe" keeps its offset in: a label no key has (keys are one letter, or "label#id"). */
+        const val SWIPE_LABEL = "~swipe"
+
+        /** The swipe offset is trusted half after this many swipes, and not at all before the first. */
+        const val SWIPE_PRIOR = 10f
 
         /** A profile left unused this long counts half. */
         const val HALF_LIFE_DAYS = 60.0

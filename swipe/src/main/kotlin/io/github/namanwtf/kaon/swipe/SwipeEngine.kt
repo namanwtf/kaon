@@ -30,6 +30,10 @@ import kotlin.math.sqrt
  * [longWords] ("Better long words") decodes a long word with the encoder's model by [neuralLongWords] (its CTC score
  * counts more, [LongWords]); off, or with [neuralLongWords] null, every stroke is decoded as in Kaon 0.1.27. Neither the
  * model-free fallback nor the matching of 0.1.22 ([classic]) is changed by it.
+ *
+ * [rerank] ("Sharper word choice") orders the best words decoded with the encoder's model once more by [SwipeReranker]
+ * (after the shape check and the sentence context); off, or with [neuralReranker] null, every stroke is decoded as in Kaon
+ * 0.1.37. Neither the model-free fallback nor the matching of 0.1.22 ([classic]) is changed by it.
  */
 class SwipeEngine(
     neural: EmissionModel?,
@@ -42,6 +46,7 @@ class SwipeEngine(
     private val classicFallbackParams: SwipeScoringParams = SwipeScoringParams.geometricV3(),
     neuralShortShape: ShapeRescoring? = neuralShape?.withBetterShortWords(),
     private val neuralLongWords: LongWords? = LongWords(),
+    neuralReranker: DoubleArray? = SwipeReranker.WEIGHTS,
 ) : Closeable {
 
     @Volatile
@@ -53,6 +58,7 @@ class SwipeEngine(
     private val neuralRescorer = neuralShape?.let { SwipeShapeRescorer(it) }
     private val neuralShortRescorer = neuralShortShape?.let { SwipeShapeRescorer(it) }
     private val fallbackRescorer = fallbackShape?.let { SwipeShapeRescorer(it) }
+    private val reranker = neuralReranker?.let { SwipeReranker(it) }
 
     /**
      * True: decode with the matching of Kaon 0.1.22 ("Sharper swipe matching" off): every letter of a doubled letter counts
@@ -75,6 +81,14 @@ class SwipeEngine(
      */
     @Volatile
     var longWords: Boolean = true
+
+    /**
+     * "Sharper word choice" (on by default): the best words decoded with the encoder's model are ordered once more by the
+     * learned weights of [SwipeReranker]. False decodes every stroke as Kaon 0.1.37 did. Read at the start of each [decode];
+     * may be set from any thread.
+     */
+    @Volatile
+    var rerank: Boolean = true
 
     // scratch for normalised points, grown on demand
     private var nx = DoubleArray(256)
@@ -189,6 +203,7 @@ class SwipeEngine(
         val short = shortWords
         val long = if (longWords) neuralLongWords else null
         var decodeLong: LongWords? = null
+        var reorder: SwipeReranker? = null
         var emissions: Emissions? = null
         var decoder = if (old) classicFallbackDecoder else fallbackDecoder
         var rescorer = fallbackRescorer
@@ -203,6 +218,7 @@ class SwipeEngine(
                     decoder = if (old) classicNeuralDecoder else neuralDecoder
                     rescorer = if (short && neuralShortRescorer != null) neuralShortRescorer else neuralRescorer
                     if (!old) decodeLong = long
+                    if (!old && rerank) reorder = reranker
                 }
             } catch (e: Exception) {
                 disableNeural(e)
@@ -212,6 +228,14 @@ class SwipeEngine(
         }
         if (emissions == null) emissions = fallback.emit(features, padded)
         val remapped = emissions.remap(columnMap(layout, lexicon))
+        if (reorder != null && rescorer != null) {
+            val pool = maxOf(topK, rescorer.config.pool, PRIOR_POOL)
+            val decoded = decoder.decode(remapped, lexicon, pool, decodeLong)
+            val shaped = rescorer.rescore(decoded, nx, ny, m, layout, lexicon, pool)
+            val withContext = if (prior == null) shaped else withPrior(shaped, prior, pool)
+            val stroke = reorder.stroke(nx, ny, nt, m, layout)
+            return reorder.rerank(withContext, scoresOf(decoded), scoresOf(shaped), stroke, layout, lexicon, topK)
+        }
         if (prior == null) {
             if (rescorer == null) return decoder.decode(remapped, lexicon, topK, decodeLong)
             val pool = maxOf(topK, rescorer.config.pool)
@@ -261,6 +285,12 @@ class SwipeEngine(
             }
             out.sortByDescending { it.score }
             return if (out.size > topK) out.subList(0, topK).toList() else out
+        }
+
+        private fun scoresOf(candidates: List<SwipeCandidate>): Map<String, Double> {
+            val map = HashMap<String, Double>(candidates.size * 2)
+            for (c in candidates) map[c.surface] = c.score
+            return map
         }
 
         /** Fewer samples than this is a tap. */
