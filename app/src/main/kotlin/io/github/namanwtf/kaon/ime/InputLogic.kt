@@ -2428,7 +2428,7 @@ class InputLogic(
             while (composing.isNotEmpty() && steps++ < MAX_CONVERSION_STEPS) {
                 val left = composing.length
                 val best = conversionsOf(composing.toString()).firstOrNull()
-                if (best != null) pickConversion(ed, best) else commitReading(ed)
+                if (best != null) pickConversion(ed, best, first = true) else commitReading(ed)
                 if (composing.length >= left) break
             }
             if (composing.isNotEmpty()) commitReading(ed)
