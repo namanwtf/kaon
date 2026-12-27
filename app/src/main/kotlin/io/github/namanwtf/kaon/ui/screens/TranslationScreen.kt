@@ -73,7 +73,7 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
         val languagesTitle = stringResource(R.string.ui_translate_section_languages)
         SectionTitle(languagesTitle, Modifier.settingAnchor(languagesTitle))
         val busy = host.busy
-        // the languages the keyboard types first (the ones most likely wanted), then the others by name: 36 are offered
+        // the languages the keyboard types first (the ones most likely wanted), then the others by name: 48 are offered
         val typed = model.read { enabledLayouts }.mapNotNull { LanguagePairs.languageOf(KdicDictionaries.languageOf(it)) }
         for (lang in inSettingsOrder(host.languages, typed)) {
             val name = TranslateBar.nameOf(lang.code)

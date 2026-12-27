@@ -15,7 +15,7 @@
 # Usage: tools/translate/publish_models.sh [--dest DIR] [--run | --extras-only]
 #   --extras-only writes only the release notes and Mozilla's licence into DIR, from this checkout (the publish job's way of
 #   never taking them from the prepared files).
-#   DIR defaults to build/translate-release (about 1.5 GB: 36 languages since translate-models-2).
+#   DIR defaults to build/translate-release (about 2.1 GB: 48 languages since translate-models-2).
 #
 # The "Publish downloads" workflow runs it without --run, in a job whose token cannot write, and creates the release in a
 # second job that checks every prepared file again (tools/downloads/downloads.py verify) before uploading it.

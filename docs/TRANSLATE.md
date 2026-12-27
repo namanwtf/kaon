@@ -54,7 +54,7 @@ names every part and where it comes from, for example:
 > • Translation engine (arm64-v8a), 7.6 MB, from github.com/namanwtf/kaon (built by Kaon from Mozilla's Bergamot sources)
 > In all 36.5 MB to download, 49.8 MB on this phone, in Kaon's private storage. Each file is checked against the SHA-256 in the app. […]
 
-Sizes are in MB of 1,048,576 bytes, rounded up, as everywhere in Settings (the engine's 7,884,792 bytes show as 7.6 MB).
+Sizes are in MB of 1,048,576 bytes, rounded up, as everywhere in Settings (the engine's 7,885,864 bytes show as 7.6 MB).
 The engine line is there only for the first language (or after the engine was deleted, or an update pinned another one).
 Both directions with English come together, then the engine: the models first, so that a release that is not published yet
 leaves nothing behind. Models whose engine did not come (deleted, not published yet, or another one pinned) stay and say so:
@@ -72,7 +72,7 @@ github.com redirects to its download hosts: the same hosts as the updater, no ne
 text and a note of where each file comes from. **Creating the release is the owner's step**:
 `tools/translate/make_catalog.py --stage DIR` downloads the chosen models from Mozilla's registry, checks them against the
 registry's hashes and writes the catalog with the pins (already done: the catalog is committed).
-`tools/translate/publish_models.sh [--dest DIR]` fetches the 221 files of the catalog (1.6 GB) from Mozilla's bucket, checks
+`tools/translate/publish_models.sh [--dest DIR]` fetches the 293 files of the catalog (2.1 GB) from Mozilla's bucket, checks
 each against its pin, its size and its unpacked size, adds Mozilla's licence and a note, and prints the `gh release create
 translate-models-2 --prerelease --latest=false ...` command; with `--run` it creates the release itself (refusing when it
 exists) and checks every published file against its pin again. **Until the release exists**, Download gets HTTP 404 for
@@ -98,10 +98,11 @@ languages then say they need the engine (Download fetches only it).
 
 ## More languages
 
-Since the release after 0.1.37 the catalog has 25 more languages, 36 in all, each with English both ways and through English
+Since the release after 0.1.37 the catalog has 37 more languages, 48 in all, each with English both ways and through English
 with each other: Japanese, Korean, Chinese in Simplified and in Traditional characters, Turkish, Dutch, Polish, Indonesian,
 Vietnamese, Ukrainian, Persian, Urdu, Marathi, Gujarati, Thai, Kannada, Malayalam, Malay, Filipino, Romanian, Hungarian,
-Greek, Czech, Swedish and Hebrew. They are Mozilla's Firefox Translations models too, chosen the same way by
+Greek, Czech, Swedish, Hebrew, Bulgarian, Catalan, Danish, Basque, Finnish, Galician, Icelandic, Lithuanian, Latvian,
+Norwegian Bokmål, Slovak and Slovenian. They are Mozilla's Firefox Translations models too, chosen the same way by
 `tools/translate/make_catalog.py` from Mozilla's registry (December 2026): a released model each way, Android's where Mozilla
 marks one, else the smallest (tiny before base-memory). Same engine, same licence (MPL-2.0, redistributable, compatible with
 Kaon's GPL-3.0), same download path; the only new thing the engine is given is a vocabulary for each side: the newer
@@ -119,8 +120,8 @@ the real English-Japanese models both ways and Japanese to Hindi through English
 | Dutch | base-memory | 51.6 | 58.4 / 0.865 | 59.3 / 0.866 | 55.5 / 26.2 | 59.0 / 28.9 |
 | Polish | base-memory | 50.4 | 52.2 / 0.868 | 56.9 / 0.847 | 45.2 / 15.3 | 52.7 / 20.7 |
 | Indonesian | tiny | 29.8 | 71.2 / 0.905 | 65.5 / 0.874 | 67.1 / 39.6 | 63.0 / 33.9 |
-| Vietnamese | base-memory to, tiny back | 42.1 | 60.5 / 0.871 | 59.1 / 0.849 | 57.2 / 39.6 | 56.7 / 30.9 |
-| Ukrainian | base-memory to, tiny back | 39.7 | 59.5 / 0.879 | 61.8 / 0.846 | 57.4 / 28.9 | 55.1 / 25.2 |
+| Vietnamese | base-memory to vi, tiny back | 42.1 | 60.5 / 0.871 | 59.1 / 0.849 | 57.2 / 39.6 | 56.7 / 30.9 |
+| Ukrainian | base-memory to uk, tiny back | 39.7 | 59.5 / 0.879 | 61.8 / 0.846 | 57.4 / 28.9 | 55.1 / 25.2 |
 | Persian | tiny | 30.6 | 53.3 / 0.846 | 60.3 / 0.857 | 47.8 / 19.9 | 52.2 / 21.7 |
 | Urdu | base-memory | 49.7 | 52.7 / 0.832 | 59.6 / 0.848 | 51.1 / 22.6 | 59.9 / 31.7 |
 | Marathi | base-memory | 49.8 | 55.3 / 0.760 | 60.9 / 0.864 | 50.6 / 12.2 | 59.2 / 31.2 |
@@ -131,11 +132,23 @@ the real English-Japanese models both ways and Japanese to Hindi through English
 | Malay | tiny | 30.6 | 69.0 / 0.881 | 65.0 / 0.866 | 71.4 / 46.5 | 63.9 / 37.1 |
 | Filipino (Mozilla's `tl`) | base-memory | 51.4 | 62.4 / 0.834 | 66.8 / 0.854 | 58.0 / 25.8 | 61.3 / 36.0 |
 | Romanian | tiny | 29.7 | 65.1 / 0.885 | 66.6 / 0.877 | 53.9 / 27.9 | 59.3 / 28.3 |
-| Hungarian | base-memory to, tiny back | 41.5 | 60.4 / 0.886 | 60.3 / 0.859 | 45.6 / 16.4 | 50.0 / 21.0 |
+| Hungarian | base-memory to hu, tiny back | 41.5 | 60.4 / 0.886 | 60.3 / 0.859 | 45.6 / 16.4 | 50.0 / 21.0 |
 | Greek | tiny | 29.5 | 53.7 / 0.872 | 59.4 / 0.855 | 54.5 / 28.7 | 59.6 / 31.2 |
 | Czech | base-memory | 51.2 | 59.8 / 0.891 | 64.8 / 0.875 | 55.6 / 27.4 | 62.2 / 33.3 |
 | Swedish | tiny | 30.5 | 69.5 / 0.892 | 69.2 / 0.886 | 61.1 / 30.4 | 61.7 / 35.0 |
 | Hebrew | tiny | 30.6 | 61.7 / 0.868 | 65.1 / 0.857 | 46.9 / 19.1 | 56.8 / 26.3 |
+| Bulgarian | base-memory | 50.4 | 68.6 / 0.899 | 66.3 / 0.872 | 53.5 / 25.6 | 58.5 / 27.8 |
+| Catalan | base-memory | 51.1 | 67.3 / 0.870 | 68.8 / 0.878 | 56.8 / 29.3 | 60.9 / 28.7 |
+| Danish | tiny | 29.8 | 69.6 / 0.891 | 70.4 / 0.892 | 63.1 / 39.3 | 67.4 / 43.5 |
+| Basque | base-memory | 50.7 | 59.6 / 0.863 | 57.7 / 0.862 | 46.5 / 8.8 | 49.3 / 17.2 |
+| Finnish | base-memory | 50.8 | 60.4 / 0.908 | 60.6 / 0.886 | 56.6 / 18.1 | 56.7 / 26.8 |
+| Galician | base-memory | 51.1 | 62.4 / 0.862 | 65.5 / 0.873 | 62.7 / 36.8 | 63.7 / 35.0 |
+| Icelandic | base-memory | 50.6 | 55.4 / 0.837 | 59.2 / 0.847 | 52.0 / 24.7 | 57.3 / 30.7 |
+| Lithuanian | base-memory to lt, tiny back | 40.3 | 60.0 / 0.883 | 58.0 / 0.837 | 61.7 / 28.7 | 59.2 / 29.1 |
+| Latvian | base-memory to lv, tiny back | 41.1 | 60.6 / 0.869 | 60.4 / 0.850 | 49.9 / 16.4 | 57.1 / 25.0 |
+| Norwegian Bokmål | tiny | 31.2 | 76.7 / 0.901 | 74.6 / 0.896 | 56.2 / 29.0 | 61.6 / 33.7 |
+| Slovak | base-memory to sk, tiny back | 40.6 | 62.4 / 0.886 | 62.9 / 0.856 | 51.3 / 21.8 | 56.6 / 25.6 |
+| Slovenian | base-memory | 51.1 | 59.0 / 0.879 | 60.4 / 0.860 | 59.8 / 32.1 | 58.9 / 28.2 |
 
 * Download: both directions in MB of 10^6 bytes (Settings shows MiB, rounded up). The first eleven languages are 29 to 53 MB.
 * Mozilla's figures are from the registry (`flores200-plus`, their own evaluation of exactly these files). For comparison:
@@ -156,16 +169,14 @@ the real English-Japanese models both ways and Japanese to Hindi through English
   engine process peaked at about 330 MB with English to Japanese or Korean open, against 220 MB for English to Spanish and
   150 MB for English to Hindi (the JVM included). Phones short of memory already run the engine with a smaller workspace and
   without *As I type*.
-* Not offered yet, though Mozilla has a released model each way: Bulgarian, Catalan, Danish, Basque, Finnish, Galician,
-  Icelandic, Lithuanian, Latvian, Norwegian Bokmål, Slovak and Slovenian (checked the same way: NTREX chrF 46 to 67). Each
-  language costs the APK about 330 bytes of pins in the catalog, and these twelve would have taken this change over its APK
-  size budget; a later release can add them with a new tag.
 
 ## The engine is a download
 
 `libkaontranslate.so` is not in the APK (it was 7.9 MB of every arm64-v8a APK in 0.1.31 and 0.1.32, whether translation was
-used or not). It is one file per ABI in Kaon's release `translate-engine-1`, fetched with the first language, on that tap only,
-after the language's models.
+used or not). It is one file per ABI in Kaon's release `translate-engine-2` (0.1.31 to 0.1.37: `translate-engine-1`), fetched
+with the first language, on that tap only, after the language's models. A phone that has the engine of `translate-engine-1`
+fetches the new one on the next Download (its pin is not the app's any more), and until then its languages say they need
+the engine.
 
 **Which ABI.** The one Kaon's own native code was installed for (the last part of `ApplicationInfo.nativeLibraryDir`:
 `arm64` is arm64-v8a, `x86_64` is x86_64), not the phone's first 64-bit ABI: a phone that runs ARM apps on an x86-64
@@ -212,12 +223,20 @@ CI's *engine* job rebuilds both ABIs and fails unless they are byte for byte the
 | Strip | `llvm-strip --strip-unneeded` |
 | Sources | `third_party/translations` at 69c16b73f5e9 (mozilla/translations), `third_party/pcre2` at 52c08847921a (10.42), as the superproject pins them |
 
-The same sources built in two different checkout folders and with the NDK at two different places (`/opt/android-sdk` and the CI runners' `/usr/local/lib/android/sdk`) gave identical files (arm64-v8a f06f73f9…, x86_64 cca572df…).
+The same sources built in two different checkout folders and with the NDK at two different places (`/opt/android-sdk` and the CI runners' `/usr/local/lib/android/sdk`) gave identical files (`translate-engine-1`: arm64-v8a f06f73f9…, x86_64 cca572df…).
 
-| File in `translate-engine-1` | Bytes | SHA-256 |
+`translate-engine-2` changes only the JNI glue (`kaon_translate_jni.cpp`): the open models share one Bergamot service, made
+with the first and gone with the last. With one service per model (`translate-engine-1`) a second model could not be opened
+while one was (Marian's loggers are process-wide by name: "logger with name 'general' already exists"), so a pair without
+English and switching back to the other direction failed. Measured on the host build with the real models: switching back
+to English to Japanese right after Japanese to English 8 ms (still open; before: a failure, and with one model at a time a
+reload of about 290 ms), Japanese to Hindi through English 145 ms the first time (loading English to Hindi) and 12 ms the
+next (nothing loaded; one model at a time would load both, about 430 ms, at every translation, *As I type* too).
+
+| File in `translate-engine-2` | Bytes | SHA-256 |
 |---|---:|---|
-| `libkaontranslate-arm64-v8a.so` | 7,884,792 | `f06f73f9dc162551b53f7534982eb752f66307b69c71768136e795c77e2e6db6` |
-| `libkaontranslate-x86_64.so` | 8,092,480 | `cca572df45f3e0f1b3dbfdce8f451bb339be3ff273a3f2b94bb65ae3d757913a` |
+| `libkaontranslate-arm64-v8a.so` | 7,885,864 | `da9068855fd3659b36d1e1c0168be9c4ca4cb11df541d6f8f8d9b75dae6d99d7` |
+| `libkaontranslate-x86_64.so` | 8,093,424 | `f34b9401173ef7aba625de5280771d77d64e8b3c2e0699c43b9ab0777e8a23f7` |
 
 The release also carries the licence notice (the same as Settings, About shows) and a note of the build. It is made by
 `tools/translate/publish_engine.sh` (it rebuilds, checks the pins, stages; `--run` publishes and checks every file back), or by
@@ -290,12 +309,12 @@ x86_64 server core (Xeon 2.1 GHz):
 | Peak of the test process (JVM included) | 214 MB | |
 
 The keyboard's own process does not grow: it holds only the bar and a Binder connection. The engine process is started on
-the first Translate, keeps one model open and is destroyed, its native memory freed, a minute after the last translation.
-Through English (Japanese to Hindi, say) it translates with the first model, closes it and opens the second: until the
-release after 0.1.37 it opened both, which this engine cannot do (each model has its own Bergamot service, and a second one
-fails while the first lives: "logger with name 'general' already exists"), so every pair without English, and switching
-direction (Hindi to English after English to Hindi), failed with "could not be opened". The cost is a model load (0.3 to 0.6 s
-on a phone, estimated) whenever the direction changes, and two for each translation through English. No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
+the first Translate, keeps at most two models (a pair through English needs two, and both directions of a pair stay open
+while you switch between them) and is destroyed, its native memory freed, a minute after the last translation. Up to
+`translate-engine-1` the native library made a Bergamot service for each model, and a second one fails while the first lives
+("logger with name 'general' already exists"): every pair without English, and switching direction (Hindi to English after
+English to Hindi), failed with "could not be opened". Since `translate-engine-2` the open models share one service, which
+goes with the last of them (see "The engine is a download"). No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
 measurement.
 
 **Sizes.** The engine adds nothing to the APK: it is a 7.9 MB download on arm64-v8a (8.1 MB on x86_64; stripped
@@ -314,19 +333,17 @@ Translation, each with Download (after a confirmation with the sizes), Cancel wh
 
 ## Limits
 
-- The release `translate-models-2` does not exist yet (`translate-models-1` and `translate-engine-1` are published, December
-  2026): the owner creates it with the *Publish downloads* workflow (docs/UPDATES.md). Until then the eleven first languages
-  download from `translate-models-1` and the 25 others say language downloads are not available yet; nothing else changes.
+- The releases `translate-models-2` and `translate-engine-2` do not exist yet (`translate-models-1` and `translate-engine-1`
+  are published, December 2026): the owner creates them with the *Publish downloads* workflow (docs/UPDATES.md, "models" and
+  "engine"). Until `translate-engine-2` exists no language downloads (the engine is asked first and Download says language
+  downloads are not available yet); once it does and `translate-models-2` does not, the eleven first languages download
+  from `translate-models-1` and the 37 others say not available yet. `translate-engine-1` cannot stand in: its bytes are
+  not the pinned ones.
 - Of Kaon's typing languages these have no translation: Croatian, Serbian and Bosnian (Mozilla has English to each, but only
   one Serbo-Croatian model back, `hbs-en`, and no released `hr-en`, `sr-en`, `bs-en`), Azerbaijani (only English to it is
   released), Armenian, Georgian, Welsh, Swahili, Uzbek, Punjabi, Macedonian (no released model either way, December 2026).
-- Bulgarian, Catalan, Danish, Basque, Finnish, Galician, Icelandic, Lithuanian, Latvian, Norwegian Bokmål, Slovak and
-  Slovenian have released models but are not in the catalog yet ("More languages").
 - Japanese and Chinese typed with Kaon's own keys: Translate first writes a reading still being typed as Space would
   (its best conversion), so check the text before Replace; *As I type* waits while a reading is being typed.
-- Two languages without English (Japanese to Hindi) load both models one after the other for every translation, *As I
-  type* too: slower and more work than a pair with English. Keeping both open needs a change in the engine (one Bergamot
-  service for both models) and so a new engine release.
 - The phone numbers above are estimates from a server core, not measurements on a phone.
 - Hinglish is transliterated word by word first; English words inside Hinglish are sometimes transliterated too.
 - 2000 characters per translation; longer text must be selected in parts.

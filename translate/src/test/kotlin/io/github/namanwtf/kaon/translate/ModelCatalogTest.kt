@@ -11,13 +11,14 @@ class ModelCatalogTest {
     private val catalog = ModelCatalog.BUILT_IN
 
     @Test
-    fun theBuiltInCatalogHasEnglishWithThirtySixLanguagesBothWays() {
+    fun theBuiltInCatalogHasEnglishWithFortyEightLanguagesBothWays() {
         // the eleven of translate-models-1 first, in their order, then those translate-models-2 added
         assertEquals(listOf("hi", "es", "fr", "de", "pt", "it", "ru", "ar", "bn", "ta", "te"), catalog.languages.take(11).map { it.code })
         assertEquals(
             listOf(
                 "ja", "ko", "zh", "zh_hant", "tr", "nl", "pl", "id", "vi", "uk", "fa", "ur", "mr", "gu", "th",
                 "kn", "ml", "ms", "tl", "ro", "hu", "el", "cs", "sv", "he",
+                "bg", "ca", "da", "eu", "fi", "gl", "is", "lt", "lv", "nb", "sk", "sl",
             ),
             catalog.languages.drop(11).map { it.code },
         )

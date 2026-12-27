@@ -461,7 +461,7 @@ The message says how many settings were restored and how many entries of the fil
 - The downloaded languages are files, not settings: a settings file neither carries nor removes them. A new key with nothing to
   migrate (`PreferenceCompatibilityTest`). Tested by `TranslateBarTest`, `TranslateToolbarTest`,
   `TranslationModelsControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
-- The languages (36 since the release after 0.1.37, each with English both ways, each with its download size and the room it
+- The languages (48 since the release after 0.1.37, each with English both ways, each with its download size and the room it
   takes) are not settings but downloads. Settings, Translation lists first the languages the keyboard types (in the order of
   Settings, Languages), then the others by their name in the phone's language (`inSettingsOrder`); a download does not move a
   row. Chinese is listed as "Chinese (Simplified)" and "Chinese (Traditional)", Mozilla's Tagalog model as Filipino. No new

@@ -34,12 +34,13 @@ SOURCES = os.path.join(ROOT, "tools/translate/sources.tsv")
 REGISTRY_URL = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json"
 
 # English with each of these, both ways. Every one is in the registry (December 2026). The first eleven are those of
-# translate-models-1 (0.1.31), in their order; then the 25 of translate-models-2 (Mozilla's codes: "zh_hant" is Chinese in
-# Traditional characters, "tl" Filipino). Each language costs the APK about 0.33 KB of pins: the other Kaon languages with a
-# released model each way (bg ca da eu fi gl is lt lv nb sk sl) are left for a later release (docs/TRANSLATE.md).
+# translate-models-1 (0.1.31), in their order; then the 37 of translate-models-2, Kaon's typing languages with a released
+# model each way (Mozilla's codes: "zh_hant" is Chinese in Traditional characters, "tl" Filipino). Each language costs the APK
+# about 0.33 KB of pins.
 LANGUAGES = ["hi", "es", "fr", "de", "pt", "it", "ru", "ar", "bn", "ta", "te",
              "ja", "ko", "zh", "zh_hant", "tr", "nl", "pl", "id", "vi", "uk", "fa", "ur", "mr", "gu", "th",
-             "kn", "ml", "ms", "tl", "ro", "hu", "el", "cs", "sv", "he"]
+             "kn", "ml", "ms", "tl", "ro", "hu", "el", "cs", "sv", "he",
+             "bg", "ca", "da", "eu", "fi", "gl", "is", "lt", "lv", "nb", "sk", "sl"]
 # smaller first: on a phone the smallest released model of a direction wins
 ARCHITECTURES = ["tiny", "base-memory", "base"]
 # a model has one vocabulary for both sides, or (the newer CJK models) one for the source and one for the target

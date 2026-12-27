@@ -145,16 +145,22 @@ class BergamotEngineTest {
         assertFalse(Regex("[。？！][ \u3000]").containsMatchIn(ja), "no space between Japanese sentences: $ja")
         val en = assertIs<Translator.Result.Done>(translator.translate("おはようございます。駅はどこですか？ありがとう！", "ja", "en")).text
         assertTrue(en.count { it == ' ' } >= 4 && !Regex("[.?!][A-Za-z]").containsMatchIn(en), "English sentences keep their spaces: $en")
+        // both directions stay open (one Bergamot service for both, translate-engine-2): switching back loads nothing
+        assertEquals(setOf(Direction("en", "ja"), Direction("ja", "en")), engine.openDirections())
+        val tBack = System.nanoTime()
+        assertTrue(japanese(assertIs<Translator.Result.Done>(translator.translate("Thank you.", "en", "ja")).text))
+        val backMs = (System.nanoTime() - tBack) / 1e6
         val t1 = System.nanoTime()
         val hi = assertIs<Translator.Result.Done>(translator.translate("駅はどこですか？", "ja", "hi")).text
         val pivotMs = (System.nanoTime() - t1) / 1e6
         assertTrue(hi.any { it in 'ऀ'..'ॿ' }, "Japanese to Hindi through English: $hi")
-        // one model open at a time: the engine cannot make a second Bergamot service while one lives
-        assertEquals(setOf(Direction("en", "hi")), engine.openDirections())
-        // and back: each direction opens again after another one was used
-        assertTrue(japanese(assertIs<Translator.Result.Done>(translator.translate("Thank you.", "en", "ja")).text))
-        println("Bergamot en-ja on this host: first translation (model load + three sentences) %.0f ms -> %s; ja-en -> %s; ja-hi through English %.0f ms (two models loaded one after the other) -> %s"
-            .format(firstMs, ja, en, pivotMs, hi))
+        // the two models of the route are open together; the next translation through English loads nothing
+        assertEquals(setOf(Direction("ja", "en"), Direction("en", "hi")), engine.openDirections())
+        val t2 = System.nanoTime()
+        assertTrue(assertIs<Translator.Result.Done>(translator.translate("ありがとう。", "ja", "hi")).text.any { it in 'ऀ'..'ॿ' })
+        val pivotAgainMs = (System.nanoTime() - t2) / 1e6
+        println("Bergamot en-ja on this host: first translation (model load + three sentences) %.0f ms -> %s; ja-en -> %s; back to en-ja, still open, %.0f ms; ja-hi through English %.0f ms (en-hi loaded) -> %s, again %.0f ms (nothing loaded)"
+            .format(firstMs, ja, en, backMs, pivotMs, hi, pivotAgainMs))
         engine.close()
     }
 

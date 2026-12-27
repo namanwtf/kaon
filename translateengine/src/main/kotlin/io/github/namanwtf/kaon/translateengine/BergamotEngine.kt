@@ -11,10 +11,9 @@ import io.github.namanwtf.kaon.translate.TranslationException
 /**
  * [TranslationEngine] on Bergamot. A direction's model is opened on first use (its files are read into memory: about 20 MB for
  * the small models, 35 MB for the others, 50 MB for Japanese, Korean and Chinese, plus Marian's workspace) and stays open until
- * [close] or until another direction is needed: one is open at a time ([MAX_OPEN]). Each open model has its own Bergamot
- * service, and a second service cannot be made while one lives (Marian's loggers are process-wide: "logger with name 'general'
- * already exists"), so a route through English translates with its first model, closes it, then translates the English with
- * its second. Not thread safe: one caller thread.
+ * [close]; at most [MAX_OPEN] are open at once, the one used longest ago is closed first. All open models share one Bergamot
+ * service in the native library since translate-engine-2 (with translate-engine-1 a second model could not be opened while one
+ * was: a route through English, or switching back to the other direction, failed). Not thread safe: one caller thread.
  *
  * [libraryPath]: the library to load. On a phone the engine file the app downloaded, opened once and its SHA-256 checked
  * through that open file just before (`/proc/self/fd/N`; the app's VerifiedEngine); in the JVM tests a host build. Null:
@@ -59,14 +58,12 @@ class BergamotEngine(
 
     override fun translate(text: String, route: List<Direction>): String {
         require(route.size in 1..2) { "a route is one or two directions" }
-        // one model at a time: through English, the English of the first step is what the second translates
-        var t = text
-        for (d in route) {
-            val out = BergamotNative.nativeTranslate(handle(d), 0L, t.toByteArray(Charsets.UTF_8))
-                ?: throw TranslationException("the engine failed")
-            t = String(out, Charsets.UTF_8)
-        }
-        return t
+        // the first is opened (or touched) first, so opening the second never closes it (the least recently used goes)
+        val first = handle(route[0])
+        val second = if (route.size == 2) handle(route[1]) else 0L
+        val out = BergamotNative.nativeTranslate(first, second, text.toByteArray(Charsets.UTF_8))
+            ?: throw TranslationException("the engine failed")
+        return String(out, Charsets.UTF_8)
     }
 
     /** Which directions are open now (for the tests and the memory report). */
@@ -78,7 +75,7 @@ class BergamotEngine(
     }
 
     companion object {
-        /** One: the engine cannot hold a second model while one is open (see [BergamotEngine]). */
-        const val MAX_OPEN = 1
+        /** Two: a route through English needs both of its models at once. */
+        const val MAX_OPEN = 2
     }
 }

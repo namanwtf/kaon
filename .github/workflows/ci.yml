@@ -257,7 +257,7 @@ jobs:
 
   # The translation engine is a download (docs/TRANSLATE.md, "The engine is a download"): the app accepts only the bytes pinned
   # in translate/src/main/resources/.../engine.tsv. Both ABIs are rebuilt here from the sources with the pinned NDK and must
-  # come out byte for byte the pinned files, so that what translate-engine-1 carries is what this repository builds.
+  # come out byte for byte the pinned files, so that what the release engine.tsv names carries is what this repository builds.
   engine:
     name: Translation engine rebuilds to its pins
     runs-on: ubuntu-latest

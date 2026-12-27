@@ -53,7 +53,8 @@ class EngineCatalogTest {
         }
         // the release it is on: one line, a tag of the engine's kind
         assertEquals("translate-engine-3", parse("", "release\ttranslate-engine-3\n").release)
-        assertEquals(EngineCatalog.FIRST_RELEASE, EngineCatalog.BUILT_IN.release)
+        // translate-engine-2: one Bergamot service for all open models (docs/TRANSLATE.md)
+        assertEquals("translate-engine-2", EngineCatalog.BUILT_IN.release)
         assertFailsWith<IllegalArgumentException> { parse("", "") }
         assertFailsWith<IllegalArgumentException> { parse("", "release\ttranslate-models-1\n") }
         assertFailsWith<IllegalArgumentException> { parse("", "release\ttranslate-engine-1\nrelease\ttranslate-engine-1\n") }
