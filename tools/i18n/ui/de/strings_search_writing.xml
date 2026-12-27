@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">Schreibhilfe, Schreibassistent, Korrektur lesen, Grammatik, Rechtschreibung, umschreiben, Ton, förmlich, freundlich, kürzer, klarer, Offline-KI, Sprachmodell</string>
+    <string name="ui_kw_writing_button">Schreibhilfe-Schaltfläche, Symbolleiste, Korrekturlesen-Schaltfläche, Umschreiben-Schaltfläche, Schreibhilfe anzeigen, Schreibhilfe ausblenden</string>
+    <string name="ui_kw_writing_download">Schreibhilfe herunterladen, Modell, Schreibhilfe löschen, Speicher, Megabyte, offline, granite</string>
+</resources>

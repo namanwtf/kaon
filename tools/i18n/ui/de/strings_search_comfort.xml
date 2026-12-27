@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">Buchstabengröße, Beschriftungsgröße, Schriftgröße, Textgröße, größere Buchstaben, kleinere Buchstaben, große Buchstaben, große Schrift, lesbar, Sehkraft, Tastenbeschriftung</string>
+    <string name="ui_kw_light_mode">Akku, Energiesparmodus, Strom sparen, Akku sparen, leichter, wenig Energie, weniger Effekte, Animationen, flüssiger, Leistung, keine Vibration, kein haptisches Feedback, kein Ton, kein Tastenton</string>
+    <string name="ui_kw_emoji_local_search">Emoji-Suche, Emoji-Namen, Emoji-Sprache, Emojis auf Hindi, Emojis auf Hinglish, lokale Emojis, übersetzte Emojis, Emoji finden, Annotationen</string>
+    <string name="ui_kw_kaomoji">kaomoji, Emoticons, Textgesichter, japanische Emoticons, Schulterzucken, Gesichter, Smileys, ASCII-Gesichter</string>
+    <string name="ui_kw_app_language">Sprache pro App, App-Sprache, jede App, Sprache merken, automatische Sprache, Sprache wechseln, pro App</string>
+    <string name="ui_kw_app_language_forget">App-Sprachen vergessen, App-Sprachen löschen, löschen, zurücksetzen, Sprache pro App</string>
+    <string name="ui_kw_backup_save">Sicherung, sichern, Backup, Einstellungen speichern, Einstellungen exportieren, Einstellungsdatei, neues Telefon, Einstellungen kopieren, json</string>
+    <string name="ui_kw_backup_restore">wiederherstellen, Einstellungen importieren, Einstellungen laden, Einstellungsdatei, neues Telefon, Sicherung</string>
+</resources>

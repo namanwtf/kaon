@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">Layout-Editor, Layout bearbeiten, eigenes Layout, mein Layout, Tasten anpassen, Tasten ändern, Tasten neu belegen, Tastenbelegung, Langdruck-Zeichen, Akzente, Zahlenreihe, Tastaturlayout, Layout erstellen, Layout anlegen, Layout kopieren, Layout importieren, Layout laden, Layoutdatei, geteiltes Layout, Layout exportieren, Layout teilen</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">privat, nie lernen, Lernen, Verlauf, Gedächtnis, Lernen stoppen, merken, vergessen, Datenschutz, Inkognito</string>
+    <string name="ui_kw_clear">löschen, vergessen, radieren, gelernte Wörter, persönliches Wörterbuch, Wörter entfernen, leeren, Datenschutz, Daten</string>
+    <string name="ui_kw_export">Sicherung, übertragen, auf ein anderes Telefon umziehen, Wörter speichern, Datei, gelernte Wörter, Datenschutz, Daten</string>
+    <string name="ui_kw_import">wiederherstellen, übertragen, auf dieses Telefon umziehen, Wörter laden, Datei, gelernte Wörter, Daten</string>
+    <string name="ui_kw_clipboard_suggest">Zwischenablage, kopierter Text, einfügen, kopieren, kürzlich kopiert, Eintrag</string>
+    <string name="ui_kw_clipboard_history">Zwischenablageverlauf, Zwischenablage-Manager, Zwischenablage, Kopierverlauf, kopierte Einträge, Einfügeverlauf, anheften, angeheftete Einträge, gespeicherte Einträge, letzte Kopien</string>
+    <string name="ui_kw_clipboard_history_keep">Zwischenablageverlauf, ablaufen, Ablauf, Einträge vergessen, wie lange, Einträge behalten, löschen nach, Minuten, Stunde, Tag</string>
+    <string name="ui_kw_before_unlock">Sperrbildschirm, gesperrt, Neustart, neu starten, nach dem Neustart, vor dem Entsperren, erstes Entsperren, direct boot, PIN, Passwort, Entsperrbildschirm, Hochfahren, verschlüsselt, gerätegeschützter Speicher</string>
+    <string name="ui_kw_spell_accept_learned">Rechtschreibprüfung, Rechtschreibung, rote Unterstreichung, unterstrichen, Tippfehler, Wörterbuch, gelernte Wörter, meine Wörter, eigene Wörter, persönliches Wörterbuch, akzeptieren, andere Apps</string>
+    <string name="ui_kw_learn_personal">E-Mail, email, E-Mail-Adresse, Telefon, Telefonnummer, Handy, Adresse, Postanschrift, Heimadresse, persönliche Daten, Kontaktdaten, Autofill, ausfüllen, meine E-Mail merken</string>
+    <string name="ui_kw_personal_delete">E-Mail löschen, Telefonnummer löschen, Adresse löschen, E-Mail vergessen, Adresse vergessen, persönliche Daten entfernen, radieren, leeren</string>
+</resources>

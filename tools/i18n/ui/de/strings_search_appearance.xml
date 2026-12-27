@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">dunkel, Dunkelmodus, dark mode, hell, heller Modus, Nacht, Tag, Modus, Farbe, System, Darstellung, Design</string>
+    <string name="ui_kw_dynamic">material you, Hintergrundbild, Farbe, Akzent, monet, dynamisch, android 12, passend</string>
+    <string name="ui_kw_amoled">schwarz, oled, amoled, Akku, dunkel, echtes Schwarz, Energie, sparen</string>
+    <string name="ui_kw_key_height">Größe, hoch, niedrig, groß, klein, größer, höher, Skalierung, Höhe, Größe ändern</string>
+    <string name="ui_kw_one_handed">eine Hand, Daumen, verkleinern, kleine Tastatur, schmal, Reichweite, einhändig</string>
+    <string name="ui_kw_side">links, rechts, Linkshänder, Rechtshänder, Hand, Seite, Rand</string>
+    <string name="ui_kw_floating">schwebend, schwebende Tastatur, verschiebbar, Tastatur verschieben, Tastatur ziehen, lösen, abdocken, Fenster, Tastaturgröße ändern, kleine Tastatur, Tastaturposition, Mini-Tastatur, floating</string>
+    <string name="ui_kw_floating_reset">Position zurücksetzen, Größe zurücksetzen, zurückholen, Position der schwebenden Tastatur, Größe der schwebenden Tastatur, Tastatur verloren, Standardplatz</string>
+    <string name="ui_kw_haptics">vibrieren, Vibration, Brummen, haptisch, Haptik, Feedback, tippen, Rütteln</string>
+    <string name="ui_kw_strength">Vibration, Intensität, haptisch, stark, schwach, stärker, sanfter</string>
+    <string name="ui_kw_sound">Klick, Geräusch, Audio, Tastenton, laut, still, stumm, klicken, Ton</string>
+    <string name="ui_kw_volume">Klicklautstärke, laut, leise, lauter, leiser, Lautstärke</string>
+    <string name="ui_kw_big_width">Tablet, Foldable, faltbar, aufgeklappt, Breitbild, großer Bildschirm, Tastaturbreite, schmaler, zentriert, links, rechts, strecken, volle Breite</string>
+    <string name="ui_kw_space_full">Leertaste, Beschriftung, Sprachname, Layoutname, qwertz, qwerty, dvorak, vollständiger Name</string>
+</resources>

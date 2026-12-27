@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Tippstatistik</string>
+    <string name="ui_nav_stats_summary">Wörter, Wischgesten und gesparte Tipps, nur auf diesem Telefon</string>
+    <string name="ui_stats_title">Tippstatistik</string>
+    <string name="ui_stats_empty">Die Zahlen wachsen, während du tippst.</string>
+    <string name="ui_stats_off">Das Zählen ist aus. Nichts wird gezählt, bis du es wieder einschaltest. Die Zahlen unten stammen von vorher.</string>
+    <string name="ui_stats_off_empty">Das Zählen ist aus. Nichts wird gezählt.</string>
+    <string name="ui_stats_learned">Gelernte Wörter</string>
+    <string name="ui_stats_learned_note">Wächst, während du tippst. Bleibt auf diesem Telefon.</string>
+    <string name="ui_stats_words">Getippte Wörter</string>
+    <string name="ui_stats_share">Anteil der gewischten Wörter</string>
+    <string name="ui_stats_swiped">Gewischte Wörter</string>
+    <string name="ui_stats_picked">Aus Vorschlägen</string>
+    <string name="ui_stats_flicked">Per Flick nach oben</string>
+    <string name="ui_stats_saved">Gesparte Tipps (Schätzung)</string>
+    <string name="ui_stats_corrected">Autokorrekturen</string>
+    <string name="ui_stats_undone">Rückgängig gemachte Korrekturen</string>
+    <string name="ui_stats_emoji">Gewählte Emojis</string>
+    <string name="ui_stats_unknown">Nicht verfügbar</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Gesparte Tipps sind eine Schätzung. Für ein gewischtes, vorgeschlagenes oder per Flick eingefügtes Wort zählt sie die Buchstaben, die du nicht getippt hast, abzüglich einer Berührung für die Geste, die du stattdessen gemacht hast.</string>
+    <string name="ui_stats_section_counting">Zählen</string>
+    <string name="ui_stats_switch">Mein Tippen zählen</string>
+    <string name="ui_stats_switch_summary">Behält ein paar Summen darüber, wie du tippst. In Passwortfeldern und bei privater Eingabe wird nichts gezählt.</string>
+    <string name="ui_stats_reset">Statistik zurücksetzen</string>
+    <string name="ui_stats_reset_summary">Setzt die Zähler oben auf null zurück. Gelernte Wörter bleiben.</string>
+    <string name="ui_stats_reset_confirm_title">Tippstatistik zurücksetzen?</string>
+    <string name="ui_stats_reset_confirm_body">Die Zähler auf dieser Seite gehen auf null zurück. Deine gelernten Wörter und deine Einstellungen bleiben unberührt.</string>
+    <string name="ui_stats_reset_confirm_yes">Zurücksetzen</string>
+    <string name="ui_stats_kept_title">Was behalten wird</string>
+    <string name="ui_stats_kept_body">Nur die hier gezeigten Summen, als einfache Zahlen, in Kaons privatem Speicher auf diesem Telefon. Kaon behält nie die Wörter, die Apps, die Art des Feldes oder ein Protokoll, wann du getippt hast. Nichts wird gezählt in Passwortfeldern, in E-Mail- und Webadressfeldern, in Feldern, die keine Vorschläge wollen, oder während private Eingabe an ist. Nichts wird geteilt, und es gibt keine Möglichkeit, diese Zahlen zu senden oder zu exportieren.</string>
+    <string name="ui_priv_point_stats">Die Tippstatistik besteht aus ein paar Summen auf diesem Telefon, nie aus deinen Wörtern. Du kannst sie unter Tippstatistik ausschalten oder zurücksetzen.</string>
+</resources>

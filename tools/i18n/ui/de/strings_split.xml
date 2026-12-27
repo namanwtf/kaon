@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Geteilte Tastatur</string>
+    <string name="ui_ap_split_summary">Auf einem großen Bildschirm wandern die Buchstaben an die beiden Seiten, unter deine Daumen, mit einem ruhigen leeren Raum dazwischen. Automatisch teilt den aufgeklappten inneren Bildschirm eines Foldables und ein quer gehaltenes Tablet; Immer auf großen Bildschirmen teilt auch ein hochkant gehaltenes Tablet; Aus lässt die Tastatur ganz, wie bisher. Telefone und der Außenbildschirm werden nie geteilt, und Ziffernblöcke bleiben ganz, in der Mitte. Wo die Tastatur geteilt ist, werden der Einhandmodus und die Breite auf großen Bildschirmen beiseitegelegt; sie gelten weiterhin dort, wo sie ganz ist, etwa auf dem Außenbildschirm.</string>
+    <string name="ui_split_auto">Automatisch</string>
+    <string name="ui_split_big_screens">Immer auf großen Bildschirmen</string>
+    <string name="ui_split_off">Aus</string>
+    <string name="ui_split_sketch">Skizze eines breiten Bildschirms mit der Tastatur unten: %1$s.</string>
+    <string name="ui_split_sketch_split">in zwei Hälften an den Rändern</string>
+    <string name="ui_split_sketch_whole">ganz, in der Mitte</string>
+    <string name="ui_ap_split_repeat">Mittlere Tasten wiederholen</string>
+    <string name="ui_ap_split_gap">Abstand zwischen den Hälften</string>
+    <string name="ui_ap_split_gap_summary">Wie breit die leere Mitte der geteilten Tastatur ist. Mittel entspricht der Größe der Hälften von Gboard; Schmal macht die Hälften und ihre Tasten etwas größer; Breit ist die geteilte Tastatur, wie sie bisher war, mit den kleinsten Tasten. Auf einem großen Tablet enden die Hälften etwa in Daumenreichweite, und die Mitte nimmt den Rest.</string>
+    <string name="ui_split_gap_narrow">Schmal</string>
+    <string name="ui_split_gap_medium">Mittel</string>
+    <string name="ui_split_gap_wide">Breit</string>
+    <string name="ui_ap_split_repeat_summary">Eine Taste, die die Mitte einer Reihe in zwei schneidet, etwa G und V, ist auf beiden Hälften, damit jeder Daumen sie erreicht.</string>
+    <string name="ui_ap_one_handed_split">Auf diesem Bildschirm nicht verwendet: Die Tastatur ist hier geteilt, die Hälften liegen also schon unter deinen Daumen. Es gilt weiterhin dort, wo die Tastatur ganz ist, etwa auf dem Außenbildschirm. Um es auf diesem Bildschirm zu nutzen, stelle Geteilte Tastatur auf Aus.</string>
+    <string name="ui_ap_one_handed_auto_split">Schiebt die Tasten zu einer Seite des Bildschirms, wo die Tastatur ganz ist, etwa auf dem Außenbildschirm. Auf diesem Bildschirm teilt Automatisch die Tastatur, die Hälften liegen also schon unter deinen Daumen, und dies hat hier keine Wirkung.</string>
+    <string name="ui_ap_big_width_split">Auf diesem Bildschirm nicht verwendet: Die Tastatur ist hier geteilt, die Hälften gehen also an die Ränder und Ziffernblöcke bleiben in der Mitte. Es gilt weiterhin dort, wo die Tastatur ganz ist. Um für diesen Bildschirm eine Breite zu wählen, stelle Geteilte Tastatur auf Aus.</string>
+    <string name="ui_split_last">Die Tastatur hat zuletzt entschieden: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Die Tastatur hat zuletzt entschieden: %1$s.</string>
+    <string name="ui_split_estimate">Schätzung für diesen Bildschirm, bis die Tastatur mit dieser Einstellung angezeigt wird: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d bei der Standard-Anzeigegröße</string>
+    <string name="ui_split_here_size_unknown">Größe unbekannt</string>
+    <string name="ui_split_here_split">geteilt</string>
+    <string name="ui_split_here_off">ganz, weil Geteilte Tastatur auf Aus steht</string>
+    <string name="ui_split_here_phone">ganz, weil der Bildschirm Telefongröße hat, etwa der Außenbildschirm</string>
+    <string name="ui_split_here_tablet_upright">ganz, weil Automatisch ein Tablet nur teilt, wenn es quer gehalten wird</string>
+    <string name="ui_split_here_narrow">ganz, weil die Tastatur für zwei Hälften zu schmal ist</string>
+    <string name="ui_split_here_unknown">ganz, weil die Größe des Bildschirms nicht bekannt ist</string>
+    <string name="key_right_half">%1$s, rechte Hälfte</string>
+</resources>

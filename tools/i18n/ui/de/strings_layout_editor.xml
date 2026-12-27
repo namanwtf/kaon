@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Eigene Layouts</string>
+    <string name="ui_cl_intro">Kopiere ein beliebiges Layout und ändere seine Tasten, Langdruck-Zeichen und Reihen. Es tippt in der Sprache des Layouts, von dem es kopiert wurde. Schalte ein gespeichertes unter Sprachen ein. Die Layouts, die mit Kaon kommen, ändern sich nie.</string>
+    <string name="ui_cl_new">Neues Layout</string>
+    <string name="ui_cl_import">Layoutdatei importieren</string>
+    <string name="ui_cl_share">Teilen</string>
+    <string name="ui_cl_save_file">In eine Datei speichern</string>
+    <string name="ui_cl_default_name">%1$s (eigenes)</string>
+    <string name="ui_cl_too_many">Du hast %1$d eigene Layouts, die meisten, die Kaon behält.</string>
+    <string name="ui_cl_import_failed">Diese Datei ist kein Kaon-Layout, oder sie ist zu groß.</string>
+    <string name="ui_cl_import_newer">Dieses Layout braucht eine neuere Version von Kaon.</string>
+    <string name="ui_cl_import_line">Zeile %1$d dieser Layoutdatei kann nicht gelesen werden.</string>
+    <string name="ui_cl_tap_hint">Tippe auf eine Taste, auf der Tastatur oder unten, um sie zu ändern.</string>
+    <string name="ui_cl_name">Name</string>
+    <string name="ui_cl_row">Reihe %1$d</string>
+    <string name="ui_cl_add_row">Reihe hinzufügen</string>
+    <string name="ui_cl_key_title">Taste %1$d in Reihe %2$d</string>
+    <string name="ui_cl_character">Zeichen</string>
+    <string name="ui_cl_shifted">Mit Umschalt (leer: der Großbuchstabe)</string>
+    <string name="ui_cl_popups">Langdruck (durch Leerzeichen getrennt)</string>
+    <string name="ui_cl_width">Breite %1$s</string>
+    <string name="ui_cl_narrower">Schmaler</string>
+    <string name="ui_cl_wider">Breiter</string>
+    <string name="ui_cl_move_left">Nach links</string>
+    <string name="ui_cl_move_right">Nach rechts</string>
+    <string name="ui_cl_add_key">Taste hinzufügen</string>
+    <string name="ui_cl_add_gap">Lücke hinzufügen</string>
+    <string name="ui_cl_key_gap">Lücke</string>
+    <string name="ui_cl_discard">Ohne Speichern verlassen?</string>
+    <string name="ui_cl_leave">Verlassen</string>
+    <string name="ui_cl_p_name">Gib ihm einen Namen mit bis zu %1$d Zeichen, die alle angezeigt werden können.</string>
+    <string name="ui_cl_p_layout">Ein Layout hat 1 bis %1$d Reihen, höchstens %2$d Tasten und mindestens einen Buchstaben.</string>
+    <string name="ui_cl_p_row">Reihe %1$d: 1 bis %2$d Tasten, höchstens %3$d breit (die Reihe der Leertaste mindestens 2).</string>
+    <string name="ui_cl_p_key">%1$s: Ihr Zeichen, ihre Umschalt- oder Langdruck-Zeichen oder ihre Breite können nicht verwendet werden, oder eine andere Taste tippt denselben Buchstaben.</string>
+    <string name="ui_cl_p_special">Es braucht eine %1$s-Taste, und nur eine.</string>
+</resources>

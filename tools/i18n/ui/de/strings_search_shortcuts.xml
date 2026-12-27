@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">eigene Wörter, Wort hinzufügen, meine Wörter, persönliches Wörterbuch, Benutzerwörterbuch, Wörterbuch, eigene Begriffe, Kürzel, Textkürzel, Textbausteine, Abkürzungen, Phrasen, omw</string>
+    <string name="ui_kw_text_shortcuts">Kürzel, Textkürzel, Textbausteine, erweitern, Abkürzungen, Phrasen, Schnipsel, omw, on my way, ersetzen</string>
+    <string name="ui_kw_shortcuts_on_space">mit Leertaste erweitern, Leertaste, automatisch erweitern, Textbausteine, automatisch ersetzen, Kürzel</string>
+    <string name="ui_kw_own_delete_all">meine Wörter löschen, Kürzel löschen, Wörterbuch leeren, alles entfernen, Datenschutz</string>
+    <string name="ui_kw_inline_autofill">Autofill, automatisch ausfüllen, Passwörter, Passwortmanager, Adressen, Anmeldedaten, gespeicherte Anmeldedaten, E-Mail-Adressen, Kreditkarte, Einmalcode, otp, Chips, Autofill-Chips, Inline-Vorschläge</string>
+</resources>

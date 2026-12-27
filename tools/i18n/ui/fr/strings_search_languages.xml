@@ -7,6 +7,6 @@
     <string name="ui_kw_translit_space">hindi, devanagari, translittération, translittérer, hindi en lettres latines, hindi romanisé, latin vers devanagari, taper l\'hindi phonétiquement, l\'espace convertit, convertir en hindi, bengali, marathi, tamoul, télougou, gujarati, kannada, malayalam, pendjabi, gurmukhi, langues indiennes en lettres latines, écriture d\'origine</string>
     <string name="ui_kw_vietnamese_telex">vietnamien, telex, tieng viet, tiếng việt, tons, diacritiques, accents, dấu, vni, unikey, aa, dd, đ</string>
     <string name="ui_kw_translit_swipe">hindi, devanagari, translittération, glisser en hindi, saisie gestuelle en hindi, glisser en lettres latines, latin vers devanagari, le geste convertit, bengali, marathi, tamoul, télougou, gujarati, kannada, malayalam, pendjabi, gurmukhi</string>
-    <string name="ui_kw_kaon_language">langue de l\'appli, langue de kaon, langue de l\'interface, langue des menus, langue d\'affichage, traduction, traduire kaon, ma langue, français, english, anglais</string>
+    <string name="ui_kw_kaon_language">langue de l\'appli, langue de kaon, langue de l\'interface, langue des menus, langue d\'affichage, traduction, traduire kaon, ma langue, français, english, anglais, español, português, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文</string>
     <string name="ui_kw_kaon_language_suggest">suggérer, proposer, traduction, langue du téléphone, carte sur l\'accueil, pas maintenant</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">lernen, wie ich tippe, Tippstil, Berührungsmodell, Tastengrenzen, dicke Finger, Daumen, Genauigkeit, falsche Taste, anpassen, persönlich</string>
+    <string name="ui_kw_learn_names">Namen, Orte, Kontakte, Personen, Namen lernen, Großbuchstaben, gelernte Wörter wischen, persönliche Wörter</string>
+    <string name="ui_kw_learn_corrections">Korrekturen lernen, meine Tippfehler, meine Fehler, Wörter korrigieren, teh, becuase, Korrektur rückgängig, persönliche Autokorrektur, Autokorrektur lernt</string>
+    <string name="ui_kw_chat_shorthand">Abkürzungen, Chat, Slang, Kurzformen, gng, rn, idk, ngl, tbh, u, ur, Texten, hinglish, nhi, kr, Apostroph, cest, lg, vllt</string>
+    <string name="ui_kw_learn_touch_reset">Tippstil zurücksetzen, Berührung vergessen, Tastengrenzen, neu anfangen, löschen, entfernen, Datenschutz</string>
+</resources>

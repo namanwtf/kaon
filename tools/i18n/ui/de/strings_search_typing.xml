@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- de translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">groß, Großbuchstaben, Großschreibung, Versalien, Umschalt, shift, Satz, erster Buchstabe, großschreiben</string>
+    <string name="ui_kw_auto_correct">Autokorrektur, autocorrect, Rechtschreibung, Rechtschreibprüfung, Tippfehler, Fehler, Wörter korrigieren, Wörter ersetzen, Korrektur</string>
+    <string name="ui_kw_spatial_correct">wo du tippst, Berührungsposition, räumlich, dicke Finger, falsche Taste, knapp daneben, Tastenrand, ungenaues Tippen, Autokorrektur, Korrektur</string>
+    <string name="ui_kw_strong_correct">stärkere Korrektur, schnelles Tippen, schnell tippen, mehrere Tippfehler, vergessenes Leerzeichen, zusammengeschriebene Wörter, verbundene Wörter, aggressive Autokorrektur, stärkere Autokorrektur, Korrektur</string>
+    <string name="ui_kw_suggestions">Vorhersagen, Vorhersage, Wortleiste, Vorschlagsleiste, Autovervollständigung, Wörter vervollständigen, nächstes Wort, Leiste</string>
+    <string name="ui_kw_next_word_data">vorheriges Wort, nächstes Wort, Wortpaare, folgen, Kontext, andere Sprachen, Sprachdaten, Flick-Wörter, Rangfolge, Leiste</string>
+    <string name="ui_kw_better_suggestions">Vorhersagepaket, Nächstes-Wort-Modell, Sprachmodell, herunterladen, bessere Vorhersagen, klügere Vorschläge, Wortvorhersage, Vervollständigungen, Trigramm</string>
+    <string name="ui_kw_next_word_pack_languages">nächstes Wort, Wortpaare, Sprachpakete, heruntergeladene Sprachen, Bengalisch, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Panjabi, Urdu, Vietnamesisch, Kroatisch, Bosnisch, Serbisch, Aserbaidschanisch, Usbekisch, Suaheli, Baskisch, Galicisch, Walisisch, Georgisch, Armenisch</string>
+    <string name="ui_kw_double_space">Punkt, Satzende, zweimal Leertaste, zwei Leerzeichen, doppeltes Leerzeichen, Satz beenden</string>
+    <string name="ui_kw_smart_punct">Zeichensetzung, Satzzeichen, Komma, Kommas, Abstände, Leerzeichen, aufräumen, säubern</string>
+    <string name="ui_kw_number_row">Ziffern, Zahlen, numerisch, obere Reihe, 1234</string>
+    <string name="ui_kw_top_row_numbers">kleine Zahlen, kleine Ziffern, Zahlen auf Tasten, Ziffern auf Tasten, Zahlenhinweise, Zahlen in der Ecke, qwertz-Zahlen, nach unten wischen Zahl, Zahlen ausblenden</string>
+    <string name="ui_kw_key_preview">Popup, Blase, vergrößern, größerer Buchstabe, Vorschau, Tastendruck</string>
+    <string name="ui_kw_long_press">halten, gehalten, Verzögerung, Akzente, zusätzliche Zeichen, Popup, Zeit, wie lange, Geschwindigkeit, langsam, schnell</string>
+    <string name="ui_kw_faster_backspace">Rücktaste, backspace, löschen, halten, wiederholen, Geschwindigkeit, schneller, schnelles Löschen</string>
+</resources>
