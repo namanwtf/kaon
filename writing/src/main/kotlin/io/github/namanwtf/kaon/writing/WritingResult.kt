@@ -24,15 +24,21 @@ object WritingResult {
     fun saysUnchanged(suggestion: String, original: String): Boolean =
         ALREADY.containsMatchIn(suggestion) && !ALREADY.containsMatchIn(original)
 
-    /** A first line that only introduces the answer: "Sure!", "Here is the rewritten text:", "Corrected version:". */
-    private val PREAMBLE = Regex(
+    /**
+     * A first line that only introduces the answer: "Sure!", "Here is the rewritten text:", "Corrected version:"; [tail] is how
+     * long the introduction may go on after its noun (*Check suggestions* off: 30, as it first came).
+     */
+    private fun preamble(tail: Int) = Regex(
         "^(?:(?:sure|okay|ok|certainly|of course|absolutely)\\b[^\\n]{0,40}?[.!:]\\s*\\n?\\s*)?" +
             "(?:(?:here(?:'s| is| are)|below is)\\b[^\\n:]{0,30}\\b(?:text|version|sentence|message|rewrite|correction|draft|" +
-            "paragraph|result|one)s?\\b[^\\n:]{0,70}:\\s*|" +
+            "paragraph|result|one)s?\\b[^\\n:]{0," + tail + "}:\\s*|" +
             "(?:corrected|rewritten|revised|proofread|edited|improved|friendlier|formal|shorter|clearer|concise|updated|new)" +
             "(?: version| text| sentence| message)?\\s*:\\s*)",
         RegexOption.IGNORE_CASE,
     )
+
+    private val PREAMBLE = preamble(70)
+    private val PLAIN_PREAMBLE = preamble(30)
     private val ONLY_ACK = Regex("^(?:sure|okay|ok|certainly|of course|absolutely)[.!]?\\s*(?:\\n|$)", RegexOption.IGNORE_CASE)
 
     private val ACK_WORD = Regex("^(?:sure|okay|ok|certainly|of course|absolutely)\\b", RegexOption.IGNORE_CASE)
@@ -47,19 +53,26 @@ object WritingResult {
 
     private val QUOTES = listOf("\"" to "\"", "“" to "”", "'" to "'", "‘" to "’", "«" to "»")
 
-    /** The suggestion for [original] from the model's [raw] answer, or null when nothing is left of it. */
-    fun clean(raw: String, original: String): String? {
+    /**
+     * The suggestion for [original] from the model's [raw] answer, or null when nothing is left of it. [checked] false (*Check
+     * suggestions* off): cleaned as Writing help first came (no role tag or half character cut, the shorter introduction).
+     */
+    fun clean(raw: String, original: String, checked: Boolean = true): String? {
         var s = raw.replace("\r\n", "\n").replace(SPECIAL, "")
-        // a role's closing tag the model wrote as text ends the answer; a character cut off by the limit (half of an emoji) goes
-        ROLE_END.find(s)?.let { s = s.substring(0, it.range.first) }
-        s = s.trimEnd('\uFFFD').trim()
+        if (checked) {
+            // a role's closing tag the model wrote as text ends the answer; a character cut off by the limit (half of an emoji) goes
+            ROLE_END.find(s)?.let { s = s.substring(0, it.range.first) }
+            s = s.trimEnd('\uFFFD')
+        }
+        s = s.trim()
         s = FENCE.replace(s, "").trim()
         s = TAG.replace(s, "").trim()
         // an afterword first (it may itself hold a colon), then the introduction
         AFTERWORD.find(s)?.let { s = s.substring(0, it.range.first).trim() }
         // (not when the text itself starts so: "Sure, see you at 5" stays)
         val o = original.trim()
-        if (PREAMBLE.find(o)?.range?.first != 0) PREAMBLE.find(s)?.let { if (it.range.first == 0) s = s.substring(it.range.last + 1).trim() }
+        val preamble = if (checked) PREAMBLE else PLAIN_PREAMBLE
+        if (preamble.find(o)?.range?.first != 0) preamble.find(s)?.let { if (it.range.first == 0) s = s.substring(it.range.last + 1).trim() }
         if (ONLY_ACK.find(o)?.range?.first != 0 && !ACK_WORD.containsMatchIn(o)) {
             ONLY_ACK.find(s)?.let { if (it.range.first == 0) s = s.substring(it.range.last + 1).trim() }
         }
@@ -83,7 +96,8 @@ object WritingResult {
     /**
      * Whether [suggestion] is a rewrite of [original] that may be shown, not one of the ways a small model goes wrong
      * (docs/WRITING_HELP.md, "What is never shown"): it translated the text into English, it wrote something else than a
-     * correction for Proofread (it kept too few of the words), Shorter came back longer, it ran on far longer than the text,
+     * correction for Proofread (it kept too few of the words), Shorter came back clearly longer or lost a hard detail (a number,
+     * link, email address, name or emoji: [WritingDiff.lost]; its wording may go, that is what shortening is), it ran on far longer than the text,
      * it repeats itself (the same emoji or word over and over), it spoke as an assistant ("as a writing assistant", "please
      * provide the text"), it left a blank to fill in ("[Your Name]") or wrote markup (`<p>`) the text did not have. The panel
      * then says there is no suggestion, and Try again asks for another one.
@@ -93,7 +107,11 @@ object WritingResult {
         val b = words(suggestion)
         if (b.isEmpty()) return false
         if (suggestion.length > original.length * 3 + 60) return false
-        if (style == WritingStyle.SHORTER && suggestion.length > original.length) return false
+        if (style == WritingStyle.SHORTER) {
+            // longer by more than a fifth: it wrote more, not less (a word or a full stop more is let through)
+            if (suggestion.length > original.length + original.length / 5 + 10) return false
+            if (WritingDiff.lost(original, suggestion).isNotEmpty()) return false
+        }
         if (REPEATS.containsMatchIn(suggestion) && !REPEATS.containsMatchIn(original)) return false
         for (r in NOT_THE_TEXT) if (r.containsMatchIn(suggestion) && !r.containsMatchIn(original)) return false
         // a text that is not English given back in English

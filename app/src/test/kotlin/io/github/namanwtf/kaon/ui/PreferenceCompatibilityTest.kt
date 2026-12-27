@@ -1522,6 +1522,7 @@ class PreferenceCompatibilityTest {
         "writing_show_changes" to true,
         "writing_try_again" to true,
         "writing_selection_first" to true,
+        "writing_check_suggestions" to true,
     )
 
     @Test
@@ -1542,25 +1543,29 @@ class PreferenceCompatibilityTest {
         assertEquals("writing_show_changes", KaonPrefs.Keys.WRITING_SHOW_CHANGES)
         assertEquals("writing_try_again", KaonPrefs.Keys.WRITING_TRY_AGAIN)
         assertEquals("writing_selection_first", KaonPrefs.Keys.WRITING_SELECTION_FIRST)
+        assertEquals("writing_check_suggestions", KaonPrefs.Keys.WRITING_CHECK_SUGGESTIONS)
         assertEquals(writing0137["writing_show_changes"], KaonPrefs.Defaults.WRITING_SHOW_CHANGES)
         assertEquals(writing0137["writing_try_again"], KaonPrefs.Defaults.WRITING_TRY_AGAIN)
         assertEquals(writing0137["writing_selection_first"], KaonPrefs.Defaults.WRITING_SELECTION_FIRST)
+        assertEquals(writing0137["writing_check_suggestions"], KaonPrefs.Defaults.WRITING_CHECK_SUGGESTIONS)
         val p = KaonPrefs.from(context)
         assertEquals(true, p.writingShowChanges)
         assertEquals(true, p.writingTryAgain)
         assertEquals(true, p.writingSelectionFirst)
+        assertEquals(true, p.writingCheckSuggestions)
         // the Writing help button they go with keeps its key and default
         assertEquals(writing0136["writing_help_button"], p.writingHelpButton)
         // an update finds nothing to bring up to date for them
         p.migrate()
         assertTrue(writing0137.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
         file.edit().putBoolean("writing_show_changes", false).putBoolean("writing_try_again", false)
-            .putBoolean("writing_selection_first", false).commit()
+            .putBoolean("writing_selection_first", false).putBoolean("writing_check_suggestions", false).commit()
         val q = KaonPrefs.from(context)
         q.migrate()
         assertEquals(false, q.writingShowChanges, "the user's own choice is kept")
         assertEquals(false, q.writingTryAgain, "the user's own choice is kept")
         assertEquals(false, q.writingSelectionFirst, "the user's own choice is kept")
+        assertEquals(false, q.writingCheckSuggestions, "the user's own choice is kept")
         q.writingTryAgain = true
         assertEquals(true, file.getBoolean("writing_try_again", false))
         file.edit().clear().commit()

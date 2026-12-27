@@ -5,6 +5,7 @@
     <string name="ui_kw_writing_button">writing help button, toolbar, proofread button, rewrite button, show writing help, hide writing help</string>
     <string name="ui_kw_writing_show_changes">show what changed, show changes, highlight changes, mark changes, differences, diff, warn lost numbers, check names</string>
     <string name="ui_kw_writing_try_again">try again, another version, retry, regenerate, rewrite again, different suggestion</string>
+    <string name="ui_kw_writing_check_suggestions">check suggestions, filter, guard, hide bad suggestions, translation, wrong language, quality check, keep details</string>
     <string name="ui_kw_writing_selection_first">selected text, selection, writing help first, quick access, toolbar order, proofread selection</string>
     <string name="ui_kw_writing_download">download writing help, model, delete writing help, storage, megabytes, offline, granite, smollm, small model, larger model, smaller download</string>
 </resources>

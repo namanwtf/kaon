@@ -44,6 +44,8 @@
     <string name="ui_writing_show_changes_summary">The suggestion marks the words it changed, and a line under it names a number, link, address, emoji or name of your text that it left out, so you can check before you replace. Off: the suggestion as plain text.</string>
     <string name="ui_writing_try_again">Try again button</string>
     <string name="ui_writing_try_again_summary">↻ beside Replace writes another version of the suggestion, for the same text and kind. Off: Replace only.</string>
+    <string name="ui_writing_check_suggestions">Check suggestions before showing them</string>
+    <string name="ui_writing_check_suggestions_summary">A suggestion that translated your text, talks about itself, leaves a blank to fill in or, for Shorter, dropped a number, link, address, name or emoji is not shown. Off: every suggestion is shown as the model wrote it.</string>
     <string name="ui_writing_selection_first">First when text is selected</string>
     <string name="ui_writing_selection_first_summary">While you have text selected, the Writing help button moves to the front of the toolbar, one tap away. Off: it stays at the end of the toolbar.</string>
     <string name="ui_writing_section_download">The model</string>

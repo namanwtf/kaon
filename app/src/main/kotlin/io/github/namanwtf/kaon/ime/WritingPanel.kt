@@ -40,6 +40,9 @@ class WritingPanel(
         /** *Try again button* (Settings, Writing help): ↻ beside Replace asks for another version. */
         fun tryAgain(): Boolean = false
 
+        /** *Check suggestions* (Settings, Writing help): false asks for the prompt and the cleaning as they first came. */
+        fun checkSuggestions(): Boolean = true
+
         /** The kinds of help offered: those of the model on the phone (Proofread alone with the small one). */
         fun styles(): Set<WritingStyle> = WritingStyle.entries.toSet()
     }
@@ -50,6 +53,9 @@ class WritingPanel(
 
         /** Another version ([variant] 1, 2, …) of the suggestion for [text] (Try again). */
         fun rewrite(text: String, style: WritingStyle, variant: Int): Int = rewrite(text, style)
+
+        /** As [rewrite], with *Check suggestions* off ([WritingHelper.rewrite]'s `checked` false). */
+        fun rewritePlain(text: String, style: WritingStyle, variant: Int): Int = rewrite(text, style, variant)
         fun cancel()
         fun release()
     }
@@ -57,6 +63,7 @@ class WritingPanel(
     private class ClientRequests(private val client: WritingClient) : Requests {
         override fun rewrite(text: String, style: WritingStyle) = client.rewrite(text, style)
         override fun rewrite(text: String, style: WritingStyle, variant: Int) = client.rewrite(text, style, variant)
+        override fun rewritePlain(text: String, style: WritingStyle, variant: Int) = client.rewrite(text, style, variant, plain = true)
         override fun cancel() = client.cancel()
         override fun release() = client.release()
     }
@@ -180,7 +187,12 @@ class WritingPanel(
                 source = f
                 working = true
                 requestsMade = true
-                waitingFor = if (variant > 0) requests.rewrite(f.text.trim(), s, variant) else requests.rewrite(f.text.trim(), s)
+                val t = f.text.trim()
+                waitingFor = when {
+                    !host.checkSuggestions() -> requests.rewritePlain(t, s, variant)
+                    variant > 0 -> requests.rewrite(t, s, variant)
+                    else -> requests.rewrite(t, s)
+                }
             }
         }
         render()

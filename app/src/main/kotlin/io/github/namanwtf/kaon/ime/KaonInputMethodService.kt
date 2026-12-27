@@ -2607,6 +2607,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         override fun showChanges(): Boolean = prefs.writingShowChanges
         override fun tryAgain(): Boolean = prefs.writingTryAgain
+        override fun checkSuggestions(): Boolean = prefs.writingCheckSuggestions
         override fun styles(): Set<io.github.namanwtf.kaon.writing.WritingStyle> = io.github.namanwtf.kaon.writing.WritingFiles.styles(this@KaonInputMethodService)
     }
 

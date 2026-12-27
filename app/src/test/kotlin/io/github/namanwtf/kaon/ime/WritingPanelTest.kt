@@ -44,17 +44,27 @@ class WritingPanelTest {
     private class FakeRequests : WritingPanel.Requests {
         val sent = ArrayList<Pair<String, WritingStyle>>()
         val variants = ArrayList<Int>()
+        /** Per request: sent with *Check suggestions* off. */
+        val plain = ArrayList<Boolean>()
         var cancelled = 0
         var released = 0
         private var id = 0
         override fun rewrite(text: String, style: WritingStyle): Int {
             sent += text to style
             variants += 0
+            plain += false
             return ++id
         }
         override fun rewrite(text: String, style: WritingStyle, variant: Int): Int {
             sent += text to style
             variants += variant
+            plain += false
+            return ++id
+        }
+        override fun rewritePlain(text: String, style: WritingStyle, variant: Int): Int {
+            sent += text to style
+            variants += variant
+            plain += true
             return ++id
         }
         override fun cancel() { cancelled++ }
@@ -68,6 +78,8 @@ class WritingPanelTest {
         var changes = false
         var again = false
         var kinds = WritingStyle.entries.toSet()
+        var checks = false
+        override fun checkSuggestions() = checks
         override fun showChanges() = changes
         override fun tryAgain() = again
         override fun styles() = kinds
@@ -292,7 +304,12 @@ class WritingPanelTest {
         assertFalse(againShown(), "no Try again: ${shown()}")
         assertEquals(emptyList(), marks(), "plain text")
         assertEquals(listOf(0), requests.variants)
+        assertEquals(listOf(true), requests.plain, "the prompt and cleaning as they first came")
         assertFalse(shown().contains("leaves out"), shown())
+        // Check suggestions on: the request asks for the checks
+        host.checks = true
+        tapStyle(WritingStyle.SHORTER)
+        assertEquals(listOf(true, false), requests.plain)
     }
 
     @Test

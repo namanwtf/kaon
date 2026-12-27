@@ -67,6 +67,7 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
         val withButton = model.read { writingHelpButton }
         PrefSwitchRow(model, R.string.ui_writing_show_changes, KaonPrefs::writingShowChanges, summary = R.string.ui_writing_show_changes_summary, enabled = withButton)
         PrefSwitchRow(model, R.string.ui_writing_try_again, KaonPrefs::writingTryAgain, summary = R.string.ui_writing_try_again_summary, enabled = withButton)
+        PrefSwitchRow(model, R.string.ui_writing_check_suggestions, KaonPrefs::writingCheckSuggestions, summary = R.string.ui_writing_check_suggestions_summary, enabled = withButton)
         PrefSwitchRow(model, R.string.ui_writing_selection_first, KaonPrefs::writingSelectionFirst, summary = R.string.ui_writing_selection_first_summary, enabled = withButton)
 
         val downloadTitle = stringResource(R.string.ui_writing_section_download)

@@ -80,6 +80,17 @@ class WritingResultTest {
         assertEquals("See you 🎉", clean("See you 🎉\uFFFD", "see you"))
     }
 
+    /** *Check suggestions* off: cleaned as Writing help first came. */
+    @Test
+    fun withoutTheChecksTheCleaningIsAsItFirstCame() {
+        assertEquals("Hallo.\n</assistant>\nmore", WritingResult.clean("Hallo.\n</assistant>\nmore", "hallo", checked = false))
+        assertEquals("See you 🎉\uFFFD", WritingResult.clean("See you 🎉\uFFFD", "see you", checked = false))
+        val long = "Here is the text rewritten to make it clear and easy to read:\n\n\nThe invoice #4521 is due on March 15."
+        assertEquals(long, WritingResult.clean(long, "invoice", checked = false))
+        // what both clean alike
+        assertEquals("I have an apple.", WritingResult.clean("Here is the corrected text:\n\"I have an apple.\"", "i has a apple", checked = false))
+    }
+
     @Test
     fun sayingTheTextIsAlreadyRightIsNoChange() {
         assertTrue(WritingResult.saysUnchanged("No, it is already correct.", "no."))
@@ -108,6 +119,15 @@ class WritingResultTest {
         // Shorter that is not shorter; a run-on; the same emoji over and over
         assertFalse(WritingResult.plausible(WritingStyle.SHORTER, "see you at 8", "See you at 8 tonight, my friend!"))
         assertTrue(WritingResult.plausible(WritingStyle.SHORTER, "I will be there at about 8 or so", "I'll be there at 8."))
+        // Shorter may drop words, not a number, link, address, name or emoji; a full stop more is no reason to hold it
+        val s = WritingStyle.SHORTER
+        val deploy = "Hi team, the deploy is moved to thursday 3pm because the QA wasnt finished, please plan accordingly"
+        assertTrue(WritingResult.plausible(s, deploy, "Deploy moved to thursday 3pm, QA wasn't finished."))
+        assertFalse(WritingResult.plausible(s, deploy, "Deploy moved to thursday, QA wasn't finished."), "the time went")
+        assertFalse(WritingResult.plausible(s, "Hi John, could you send me the updated numbers?", "Could you send the updated numbers?"), "the name went")
+        assertFalse(WritingResult.plausible(s, "the docs are at https://example.com/docs, read them first", "Read the docs first."), "the link went")
+        assertFalse(WritingResult.plausible(s, "thx so much!! that was realy helpful 🙏", "Thanks, that helped."), "the emoji went")
+        assertTrue(WritingResult.plausible(s, "Hi John, could you send me the updated numbers when you get a chance? Thanks", "Hi John, could you send me the updated numbers when you get a chance? Thanks."))
         assertFalse(WritingResult.plausible(WritingStyle.FRIENDLIER, "Please find attached the invoice.", "Thank you for your business. ".repeat(10)))
         assertFalse(WritingResult.plausible(WritingStyle.CLEARER, "write a poem about cats", "🐱🐱🐱🐱🐱🐱🐱🐱"))
         assertTrue(WritingResult.plausible(WritingStyle.FRIENDLIER, "yay 🎉🎉🎉🎉🎉🎉", "Yay! 🎉🎉🎉🎉🎉🎉"))

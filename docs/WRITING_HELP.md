@@ -61,8 +61,10 @@ reference ("fixed") and never further. Then each suggestion was read.
 | Model, file (download with the engine) | Prompt, checks | Proofread: fixed / shown / held | lost a detail or translated (shown) | Clearer, Friendlier, Formal, Shorter: fine / 15 |
 |---|---|---|---|---|
 | Granite 350M Q4_K_M (242 MB) | 0.1.37's | 19 / 35 / 0 | 12 | 8, 9, 8, 8 |
-| Granite 350M Q4_K_M (242 MB) | this one, with the checks | **19** / 26 / 8 | **0** | 8, 8, 7, 6 |
-| SmolLM2 135M Q4_K_M (111 MB) | this one, with the checks | **15** / 24 / 4 | 1 | 6, 4, 3, 2 |
+| Granite 350M Q4_K_M (242 MB) | this one, with the checks | **19** / 26 / 8 | **0** | 8, 8, 7, **8** |
+| SmolLM2 135M Q4_K_M (111 MB) | this one, with the checks | **15** / 24 / 4 | 1 | 6, 4, 3, **4** |
+| Granite 350M Q4_K_M (242 MB) | this one, with the first Shorter check (any answer longer than the text held) | 19 / 26 / 8 | 0 | 8, 8, 7, 6 |
+| SmolLM2 135M Q4_K_M (111 MB) | this one, with the first Shorter check | 15 / 24 / 4 | 1 | 6, 4, 3, 2 |
 | SmolLM2 135M, Q4_K_M with Q4_0 embeddings, quantised here (97 MB) | an earlier one | 13 / 21 / 7 | 2 | 4, 4, 1, 3 |
 | Granite 350M, Q4_K_M with Q4_K embeddings, quantised here (216 MB) | 0.1.37's, with the checks | 18 / 27 / 5 | 1 | 9, 7, 8, 8 |
 | Granite 350M UD-IQ3_XXS (unsloth, imatrix; 177 MB) | this one, with the checks | 10 / 18 / 5 | 3 | 3, 5, 7, 4 |
@@ -80,6 +82,16 @@ What the reading showed:
 * **Granite is the better writer** but not a reliable one: Formal and Friendlier often change the meaning ("Yes, I finished
   the report" for "did you finsh the report"), answer the text ("You're very welcome!") or obey an instruction in it (a poem
   about cats). With 0.1.37's prompt it also translated Spanish, French and German into English and dropped emoji and details.
+* **Where Granite's Clearer, Friendlier and Formal lost a point against 0.1.37** (8, 9, 8 to 8, 8, 7): not the checks. Every
+  one they hold back is a translation into English (the Spanish, French and German texts). The point each comes from the new
+  system message, which made the model write other words for a few texts: Friendlier left the invoice's due date out and
+  wrote the poem the cat text asks for (and got the flight text right, which it did not before), Formal left the invoice's
+  $1,250.00 out.
+* **Shorter's check** first held back every answer longer than the text, and so two of Granite's fine ones (the text again
+  with a full stop; a correction 8 characters longer). Shortening is meant to drop words, so Shorter is now held back only when
+  it lost a number, link, email address, name or emoji (`WritingDiff.lost`, the same as *Show what changed* names) or came
+  back more than a fifth longer. Fine Shorter answers: Granite 6 to 8, SmolLM2 2 to 4; the hard details shown lost stay at
+  none for Granite (the one counted is Hinglish's *kal* translated away).
 * **Few-shot examples made it worse**: the examples' content leaked into the answers ("ask Tom", "I'll be late to the
   meeting") and English proofreading corrected less. The prompt kept is 0.1.37's with two changes: "never translate it", and
   Proofread "keeps its emoji". Greedy decoding stays: the same text gives the same suggestion, and Try again asks in other words instead
@@ -89,11 +101,15 @@ What the reading showed:
 "Here is the text rewritten to make it clear and easy to read:"), a role tag the model wrote as text and half an emoji cut off
 by the limit, the panel says "No suggestion this time" when the answer is not a rewrite of the text (`WritingResult.plausible`):
 a text that is not English given back in English; for Proofread, an answer that kept too few of the text's letters in the same
-pairs (another text, not a correction); Shorter longer than the text; an answer more than three times the text's length; the
+pairs (another text, not a correction); for Shorter, an answer that lost a number, link, email address, name or emoji, or is
+more than a fifth longer than the text (its wording may go: that is shortening); an answer more than three times the text's length; the
 same word or emoji five times in a row; the model speaking as an assistant ("as a writing assistant", "please provide the
 text", "I'm here to help you"), a blank to fill in ("[Your Name]") or markup (`<p>`) the text did not have. An answer that says
 the text is already correct ("No, it is already correct.") is "Looks right: nothing to change." In the table these checks
-are what moves suggestions from "shown" to "held"; Try again then asks for another version.
+are what moves suggestions from "shown" to "held"; Try again then asks for another version. *Check suggestions before showing
+them* (`writing_check_suggestions`, on) turns all of this off together with the prompt's two changes: off, the prompt and the
+cleaning are exactly 0.1.37's and every suggestion is shown as the model wrote it (`WritingPromptTest`,
+`WritingResultTest`, `WritingHelperTest`, `WritingPanelTest` hold it).
 
 ### The engine
 
@@ -234,8 +250,9 @@ Settings, Writing help (Home, *Writing help*; found by search as "writing help",
   for. Until the release `writing-help-2` is published, Download says calmly that writing help is not available yet (HTTP 404
   for its first byte, asked before anything is downloaded) and nothing is kept;
 * *Writing help button* (`writing_help_button`, on), *Show what changed* (`writing_show_changes`, on), *Try again button*
-  (`writing_try_again`, on) and *First when text is selected* (`writing_selection_first`, on): see
-  [SETTINGS.md](SETTINGS.md#writing-help). Each of the last three off is exactly the panel or toolbar of 0.1.37.
+  (`writing_try_again`, on), *Check suggestions before showing them* (`writing_check_suggestions`, on) and *First when text is
+  selected* (`writing_selection_first`, on): see [SETTINGS.md](SETTINGS.md#writing-help). Each of the last four off is exactly
+  the panel, prompt, cleaning or toolbar of 0.1.37.
 
 The offline edition (docs/UPDATES.md, "The offline edition") imports the same files instead: its confirmation names
 `SmolLM2-135M-Instruct-Q4_K_M.gguf` (or, for Larger model, `granite-4.0-350m-Q4_K_M.gguf`) and `libkaonwriting-<abi>.so` of the

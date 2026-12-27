@@ -78,8 +78,9 @@ class WritingService : Service() {
                 val text = data.getString(WritingProtocol.KEY_TEXT).orEmpty()
                 val style = WritingProtocol.styleOf(data)
                 val variant = data.getInt(WritingProtocol.KEY_VARIANT).coerceAtLeast(0)
+                val checked = !data.getBoolean(WritingProtocol.KEY_PLAIN)
                 val reply = msg.replyTo
-                worker.post { handle(id, text, style, variant, reply) }
+                worker.post { handle(id, text, style, variant, checked, reply) }
             }
             WritingProtocol.MSG_CANCEL -> {
                 // cancelled is set before running is read; the worker sets running before it reads cancelled (both
@@ -95,7 +96,7 @@ class WritingService : Service() {
         engine?.cancel()
     }
 
-    private fun handle(id: Int, text: String, style: WritingStyle?, variant: Int, reply: Messenger?) {
+    private fun handle(id: Int, text: String, style: WritingStyle?, variant: Int, checked: Boolean, reply: Messenger?) {
         val answer = when {
             id != newest -> WritingProtocol.Answer(id, WritingProtocol.Kind.SKIPPED)
             style == null -> WritingProtocol.Answer(id, WritingProtocol.Kind.FAILED)
@@ -108,7 +109,7 @@ class WritingService : Service() {
                     WritingHelper.Result.Cancelled
                 } else {
                     try {
-                        h.rewrite(text, style, variant)
+                        h.rewrite(text, style, variant, checked)
                     } catch (e: OutOfMemoryError) {
                         release()
                         WritingHelper.Result.Failed("memory")

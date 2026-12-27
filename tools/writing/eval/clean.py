@@ -63,11 +63,25 @@ NOT_THE_TEXT = [
     re.compile(r"</?(?:p|strong|em|b|i|br|span|div|h[1-6])(?:\s[^>]*)?>", re.I),
 ]
 
+# WritingDiff.lost: links, email addresses, numbers, emoji, names (a capitalised word inside a sentence)
+KEPT = re.compile(r"https?://\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\+?\d[\d ,.:/-]*\d|\d|[\U0001F300-\U0001FAFF\u2600-\u27BF]|"
+                  r"(?:(?<=[^\W_] )|(?<=[,;] ))(?P<name>[^\W\d_](?:[^\W\d_]|['’-])+)")
+def lost(original, s):
+    have = s.replace("\u00a0", " "); out = []
+    for m in KEPT.finditer(original.replace("\u00a0", " ")):
+        v = m.group(0)
+        if m.group("name") and not (v[0].isupper() and all(c.isalpha() and (c.isupper() or c.islower()) or c in "'’-" for c in v[1:])): continue
+        v = v.rstrip(".,:/-")
+        if v and v not in have and not (v[0].isalpha() and v.lower() in have.lower()) and v not in out: out.append(v)
+    return out[:3]
+
 def plausible(style, original, s):
     a, b = _words(original), _words(s)
     if not b: return False
     if len(s) > len(original) * 3 + 60: return False
-    if style == "shorter" and len(s) > len(original): return False
+    if style == "shorter":
+        if len(s) > len(original) + len(original) // 5 + 10: return False
+        if lost(original, s): return False
     if REPEATS.search(s) and not REPEATS.search(original): return False
     for r in NOT_THE_TEXT:
         if r.search(s) and not r.search(original): return False

@@ -32,9 +32,11 @@ class WritingHelper(
 
     /**
      * [variant] 0 asks for the suggestion; 1 and 2 for other versions of it (Try again: the instruction in other words,
-     * [WritingPrompt.instruction]), 3 for the first again, and so on.
+     * [WritingPrompt.instruction]), 3 for the first again, and so on. [checked] false (*Check suggestions* off): the prompt and
+     * the cleaning as Writing help first came, every suggestion shown ([WritingResult.plausible] and "it is already correct"
+     * not read).
      */
-    fun rewrite(text: String, style: WritingStyle, variant: Int = 0): Result {
+    fun rewrite(text: String, style: WritingStyle, variant: Int = 0, checked: Boolean = true): Result {
         val t = text.trim()
         if (t.isEmpty()) return Result.Empty
         if (t.length > MAX_CHARS) return Result.TooLong
@@ -42,15 +44,16 @@ class WritingHelper(
         if (!engine.available()) return Result.NotInstalled
         val tokens = engine.countTokens(WritingPrompt.sanitize(t)).takeIf { it > 0 } ?: (t.length / 3 + 1)
         return when (val g = engine.generate(
-            WritingPrompt.build(style, t, template, variant.coerceAtLeast(0) % WritingPrompt.VERSIONS),
+            WritingPrompt.build(style, t, template, variant.coerceAtLeast(0) % WritingPrompt.VERSIONS, checked),
             WritingPrompt.maxNewTokens(style, tokens),
         )) {
             is WritingEngine.Generation.Text -> {
-                val s = WritingResult.clean(g.text, t)
+                val s = WritingResult.clean(g.text, t, checked)
                 when {
                     s == null -> Result.Nothing
-                    WritingResult.same(s, t) || style == WritingStyle.PROOFREAD && WritingResult.saysUnchanged(s, t) -> Result.NoChange
-                    !WritingResult.plausible(style, t, s) -> Result.Nothing
+                    WritingResult.same(s, t) -> Result.NoChange
+                    checked && style == WritingStyle.PROOFREAD && WritingResult.saysUnchanged(s, t) -> Result.NoChange
+                    checked && !WritingResult.plausible(style, t, s) -> Result.Nothing
                     else -> Result.Done(s, clock() - started)
                 }
             }

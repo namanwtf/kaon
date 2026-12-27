@@ -469,6 +469,7 @@ The message says how many settings were restored and how many entries of the fil
 | Writing help button | Writing help, On the keyboard (`writing.button`) | `writing_help_button` | on | off: the toolbar of 0.1.36, no writing panel, the engine never started |
 | Show what changed | Writing help, On the keyboard (`writing.show_changes`) | `writing_show_changes` | on | off: the suggestion as plain text, no line about a lost detail (0.1.37) |
 | Try again button | Writing help, On the keyboard (`writing.try_again`) | `writing_try_again` | on | off: Replace alone beside the suggestion (0.1.37) |
+| Check suggestions before showing them | Writing help, On the keyboard (`writing.check_suggestions`) | `writing_check_suggestions` | on | off: the prompt and the cleaning of 0.1.37, every suggestion shown as the model wrote it |
 | First when text is selected | Writing help, On the keyboard (`writing.selection_first`) | `writing_selection_first` | on | off: the Writing help button always at the toolbar's end (0.1.37) |
 
 - On: once writing help is on the phone (downloaded in Settings, Writing help, page `page.writing`, the action
@@ -479,10 +480,16 @@ The message says how many settings were restored and how many entries of the fil
 - *Show what changed*: the words the suggestion changed are marked with a light wash of the keyboard's accent, and a line
   under it ("Check before you replace: it leaves out 8, Priya.") names a number, link, email address, emoji or name of the
   text that the suggestion does not have (`WritingDiff`). *Try again button*: ↻ beside Replace asks the model for another
-  version of the same suggestion (sampled, docs/WRITING_HELP.md, "Try again"). *First when text is selected*: while text is
-  selected, the Writing help button is the toolbar's first button instead of its last. The three only matter with the
-  button above on (their switches rest while it is off), and each one off is exactly the panel and toolbar of 0.1.37
-  (`WritingPanelTest.withTheSwitchesOffThePanelIsAsItWas`, `WritingToolbarTest.withTextSelectedTheButtonComesFirstOnlyWithItsSwitch`).
+  version of the same suggestion (the instruction in other words, docs/WRITING_HELP.md, "Try again"). *Check suggestions
+  before showing them*: the prompt asks to keep the text's language and emoji, and a suggestion that is not a rewrite of the
+  text (a translation into English, the model talking as an assistant, a blank to fill in, markup, a run-on; for Shorter, a
+  lost number, link, email address, name or emoji) is not shown (docs/WRITING_HELP.md, "What is never shown"); off, the
+  prompt and the cleaning are 0.1.37's (`WritingPromptTest.withoutTheChecksThePromptIsAsItFirstCame`,
+  `WritingResultTest.withoutTheChecksTheCleaningIsAsItFirstCame`, `WritingHelperTest.withoutTheChecksEverySuggestionIsShown`).
+  *First when text is selected*: while text is selected, the Writing help button is the toolbar's first button instead of
+  its last. The four only matter with the button above on (their switches rest while it is off), and each one off is
+  exactly the panel, prompt and toolbar of 0.1.37 (`WritingPanelTest.withTheSwitchesOffThePanelIsAsItWas`,
+  `WritingToolbarTest.withTextSelectedTheButtonComesFirstOnlyWithItsSwitch`).
 - The download is files, not a setting: a settings file neither carries nor removes it. New keys with nothing to migrate
   (`PreferenceCompatibilityTest`). Tested by `WritingPanelTest`, `WritingToolbarTest`, `WritingHelpPanelTest` (emulator),
   `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.

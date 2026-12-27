@@ -622,6 +622,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val WRITING_TRY_AGAIN = "writing_try_again"
 
         /**
+         * Boolean (after 0.1.37). "Check suggestions" (Settings, Writing help): the prompt that asks to keep the language and
+         * emoji, and the checks that keep a translation, a lost detail of Shorter, the model's own talk and the like from being
+         * shown. Off: the prompt and the cleaning of 0.1.37, every suggestion shown.
+         */
+        const val WRITING_CHECK_SUGGESTIONS = "writing_check_suggestions"
+
+        /**
          * Boolean (after 0.1.37). "First when text is selected" (Settings, Writing help): while text is selected, the Writing
          * help button moves to the front of the toolbar. Off: it stays at the toolbar's end, as in 0.1.37.
          */
@@ -669,7 +676,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SWIPE_MODEL_CONTEXT,
             VOICE_LIVE_IN_TEXT,
             WRITING_HELP_BUTTON,
-            WRITING_SHOW_CHANGES, WRITING_TRY_AGAIN, WRITING_SELECTION_FIRST,
+            WRITING_SHOW_CHANGES, WRITING_TRY_AGAIN, WRITING_SELECTION_FIRST, WRITING_CHECK_SUGGESTIONS,
         )
     }
 
@@ -890,6 +897,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On: ↻ beside Replace (off: Replace alone, as before). */
         const val WRITING_TRY_AGAIN = true
+
+        /** On: suggestions are checked before they are shown (off: the prompt and cleaning as before, every one shown). */
+        const val WRITING_CHECK_SUGGESTIONS = true
 
         /** On: the Writing help button comes first while text is selected (off: at the end, as before). */
         const val WRITING_SELECTION_FIRST = true
@@ -1387,6 +1397,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var writingTryAgain: Boolean
         get() = prefs.getBoolean(Keys.WRITING_TRY_AGAIN, Defaults.WRITING_TRY_AGAIN)
         set(v) = put(Keys.WRITING_TRY_AGAIN, v)
+
+    /** "Check suggestions" ([Keys.WRITING_CHECK_SUGGESTIONS]). */
+    var writingCheckSuggestions: Boolean
+        get() = prefs.getBoolean(Keys.WRITING_CHECK_SUGGESTIONS, Defaults.WRITING_CHECK_SUGGESTIONS)
+        set(v) = put(Keys.WRITING_CHECK_SUGGESTIONS, v)
 
     /** "First when text is selected" ([Keys.WRITING_SELECTION_FIRST]). */
     var writingSelectionFirst: Boolean
