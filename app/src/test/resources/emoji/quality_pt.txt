@@ -1,0 +1,22 @@
+# The quality set of Portuguese (EmojiLanguagesTest); the format is that of quality_es.txt.
++ feliz aniversário = 🎂
++ boa noite = 😴
++ te amo = ❤️
++ muito obrigado = 🙏
++ estou cansado = 😴
++ que fome = 🍽️
++ kkkk = 😂
++ parabéns = 🎉
++ está chovendo = 🌧️
++ meu cachorro = 🐶
++ boa sorte = 🍀
++ saudades = 🥺
+- ele bebe muito
+- não estou cansado
+- vou ao banco
+- a manga está madura
+- a vela apagou
+- a gente se vê amanhã
+- isso é para você
+- a reunião é às três
+- acho que sim

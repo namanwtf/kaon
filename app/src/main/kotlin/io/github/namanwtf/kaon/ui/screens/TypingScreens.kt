@@ -69,6 +69,8 @@ fun TypingScreen(
     onOpenOwnWords: () -> Unit = {},
     /** The "Better suggestions" downloads (docs/PREDICTION_PACKS.md); the app passes the real ones, previews and tests none. */
     predictions: LanguagePacksHost = NoLanguagePacks,
+    /** The "Emoji in your languages" downloads (docs/EMOJI.md); the app passes the real ones, previews and tests none. */
+    emojiPacks: LanguagePacksHost = NoLanguagePacks,
     onBack: () -> Unit,
 ) {
     SettingsScaffold(stringResource(R.string.ui_typing_title), onBack) {
@@ -195,6 +197,7 @@ fun TypingScreen(
                 )
             }
         }
+        BetterSuggestionsSection(model, emojiPacks, EMOJI_TEXTS)
     }
 }
 

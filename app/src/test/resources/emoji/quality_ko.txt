@@ -1,0 +1,18 @@
+# The quality set of Korean (EmojiLanguagesTest); the format is that of quality_es.txt.
++ 생일 축하해 = 🎂
++ 잘 자 = 😴
++ 사랑해 = ❤️
++ 고마워 = 🙏
++ 너무 피곤해 = 😩
++ 배고파 = 🍽️
++ ㅋㅋㅋ = 😂
++ 축하해요 = 🎉
++ 강아지 = 🐶
++ 화이팅 = 💪
++ 보고 싶어 = 🥺
+- 내일 회의가 있어요
+- 이건 너를 위한 거야
+- 세 시에 만나
+- 그런 것 같아
+- 배가 아파
+- 눈이 아파

@@ -143,6 +143,10 @@ NAME_LANGS = {
     "cy": ("cy", "c7ceb80b8985805d8270fccaf14fc3d9bc8565827f1c455b6ad09f1caf5719c1", "c0c65e5a4295becc6f8c404fdff9586bddd42ab4c8c6684d4e4ca1ea1da2e9ce"),
     "ka": ("ka", "7222c832c1ca9a01fdd83d32f75b5eb0ddb071d58705e2362a479cdede697946", "5b8d6bbf7ac2eb410cb12ef47e4117803d1cbbe89bfd6c2cdd527ed339e91edb"),
     "hy": ("hy", "bead4c0c0c27d412a282c8ea4625d8718b370905dde1ff29a09cd9e5747a9011", "30577c7f9307cc3546e61cef41ab963db830dc02fcb4856e82d89a0d6a0f213c"),
+    # Korean: not in the APK, in its "emoji in your language" download (tools/emoji/emoji_packs.py); the search composes the
+    # keys into Hangul syllables as the layout does. Japanese and Chinese keep English: their keys type romaji and Pinyin,
+    # which names written in kanji and Hanzi cannot be searched with.
+    "ko": ("ko", "a218aeb90eb919826ed8bddc174941ba45713e03be87ae11f8d0529363c3a2e6", "f03e72542e5178babfa085aeabda6e33f88191a41164c7806ebf6e07701d392c"),
 }
 INHERIT = "↑↑↑"
 # Locales whose parent is English: CLDR names only what differs (Hinglish names 618 of the 1,923 emoji itself), the rest is English.
@@ -590,6 +594,333 @@ def parse_chat(path, order, deny):
     return out, allowed
 
 
+# ---- emoji suggestions in the other languages (the "emoji in your language" downloads, docs/EMOJI.md) ----
+#
+# Each language below gets suggest_<lang>.txt and chat_<lang>.txt like English, from its own hand-written lists (CC0):
+# tools/emoji/curated_suggest_<lang>.txt, curated_chat_<lang>.txt and deny_suggest_<lang>.txt. They are not in the APK but in
+# the language's small download (tools/emoji/emoji_packs.py pins them in app/src/main/assets/emojipacks.tsv); English stays
+# as it is. Their words are folded the "wide" way (fold_wide: any script, accents removed only from Latin letters), which the
+# file says with "@fold<TAB>wide", so the keyboard folds what is typed the same way (TextFold.foldWide). A curated chat file
+# may start with "@not <words>" (the words after which nothing is offered: "no", "nunca") and "@plural <endings>" (endings
+# that are the same word: "s es"); both are copied into suggest_<lang>.txt, folded.
+#
+# The words derived from emoji names (as English does for "pizza", "taco") come only from the emoji English derives them
+# for (concrete things, animals, food, places, reviewed there), and only when the language's own CLDR spoken name of the
+# emoji is one word, not among its 2,000 most frequent words and not on its deny list. The "p<n>" and "w" marks and the
+# most frequent words come from the language's own dictionary (app/src/main/assets/dicts/<dict>.kdic, CC BY-SA 4.0, built
+# from wordfreq data): no word list is shipped.
+#
+# language -> (CLDR names language of NAME_LANGS, dictionary, endings that leave a word the same word for the "p<n>" marks)
+SUGGEST_LANGS = {
+    "es": ("es", "es", ("", "s", "es")),
+    "fr": ("fr", "fr", ("", "s", "x", "e", "es")),
+    "de": ("de", "de", ("", "e", "en", "n", "s", "es", "er", "ern")),
+    "it": ("it", "it", ("", "a", "e", "i", "o")),
+    "pt": ("pt", "pt", ("", "s", "es")),
+    "nl": ("nl", "nl", ("", "s", "en", "e")),
+    "hi": ("hi", "hi", ("",)),
+    "hi_latn": ("hi_latn", "hi-latn", ("",)),
+    "ru": ("ru", "ru", ("", "а", "у", "ы", "и", "ом", "ой", "е")),
+    "tr": ("tr", "tr", ("", "lar", "ler", "ı", "i", "u", "ü")),
+    "pl": ("pl", "pl", ("", "a", "u", "y", "i", "e", "ów", "ami")),
+    "id": ("id", "id", ("", "nya")),
+    "ko": ("ko", "ko", ("",)),
+}
+WIDE_SPECIAL = {"ı": "i", "İ": "i", "ł": "l", "Ł": "l", "ß": "ss", "ẞ": "ss", "ё": "е", "Ё": "е", "\u0901": "\u0902"}
+WIDE_DROP = {"\u093c", "\u200c", "\u200d", "'", "’", "ʼ", "`"}
+WIDE_KEEP = {"Lu", "Ll", "Lt", "Lm", "Lo", "Nd", "Mn", "Mc"}
+MAX_WORD = 24  # TextFold.MAX_WORD
+
+
+def is_latin_letter(c):
+    o = ord(c)
+    return "a" <= c <= "z" or "A" <= c <= "Z" or 0xC0 <= o <= 0x24F or 0x1E00 <= o <= 0x1EFF
+
+
+def fold_wide(w):
+    """The folded form of a word of any language, as TextFold.foldWide folds what is typed: lower case; accents removed from
+    Latin letters only ("café" is "cafe", "дом" and "दिल" keep every letter and sign); ı and İ are i, ł is l, ß is ss, ё is е; the
+    Devanagari nukta, zero-width joiners and apostrophes are dropped, candrabindu is anusvara. None when anything but letters,
+    digits and the signs of a script is left, or when it is empty or longer than MAX_WORD."""
+    if len(w) > 2 * MAX_WORD:
+        return None
+    out = []
+    for ch in w:
+        if ord(ch) > 0xFFFF:
+            return None  # TextFold works on UTF-16 units: no letter of these languages lies outside the BMP
+        if ch in WIDE_SPECIAL:
+            out.extend(WIDE_SPECIAL[ch])
+            continue
+        if ch in WIDE_DROP:
+            continue
+        if unicodedata.category(ch) == "Mn" and out and is_latin_letter(out[-1]):
+            continue  # an accent typed on its own after a Latin letter
+        if is_latin_letter(ch):
+            for c in unicodedata.normalize("NFD", ch.lower()):
+                if unicodedata.category(c) != "Mn":
+                    out.append(c)
+            continue
+        low = ch.lower()
+        if len(low) != 1:
+            return None
+        out.append(low)
+    if not out or len(out) > MAX_WORD or any(unicodedata.category(c) not in WIDE_KEEP for c in out):
+        return None
+    return "".join(out)
+
+
+def kdic_words(name):
+    """(word, frequency) of a Kaon dictionary, most frequent first (equal ones alphabetically): read with tools/dicts/kdic.py."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("kdic", os.path.join(ROOT, "tools", "dicts", "kdic.py"))
+    kdic = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(kdic)
+    with open(os.path.join(ROOT, "app", "src", "main", "assets", "dicts", name + ".kdic"), "rb") as f:
+        k = kdic.KdicFile(f.read())
+    return sorted(((w, fr) for w, fr, _ in k.words), key=lambda x: (-x[1], x[0]))
+
+
+def lexicon_of(ranked, fold, limit):
+    out = {}
+    for w, fr in ranked:
+        f = fold(w)
+        if f and f not in out:
+            out[f] = fr
+            if len(out) >= limit:
+                break
+    return out
+
+
+def prefix_starts_fast(words, lexicon, endings):
+    """prefix_starts() for a large lexicon and the language's own endings (bisect instead of a scan of every word)."""
+    import bisect
+    lex = sorted(lexicon)
+    out = {}
+    for w in words:
+        for n in range(PREFIX_MIN, len(w)):
+            pre = w[:n]
+            i = bisect.bisect_left(lex, pre)
+            clash = False
+            while i < len(lex) and lex[i].startswith(pre):
+                c = lex[i]
+                if not (c.startswith(w) and c[len(w):] in endings):
+                    clash = True
+                    break
+                i += 1
+            if not clash:
+                out[w] = n
+                break
+    return out
+
+
+def waiting_words_with(words, freq, endings):
+    """waiting_words() with the language's own endings."""
+    import bisect
+    lex = sorted(freq)
+    out = set()
+    for w in words:
+        own = freq.get(w, 0)
+        i = bisect.bisect_left(lex, w)
+        while i < len(lex) and lex[i].startswith(w):
+            c = lex[i]
+            if c != w and c[len(w):] not in endings and freq[c] >= own - WAIT_MARGIN:
+                out.add(w)
+                break
+            i += 1
+    return out
+
+
+def read_wide_list(path):
+    out = set()
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                for w in line.split():
+                    fw = fold_wide(w)
+                    if fw is None:
+                        sys.exit("%s: unusable word %r" % (path, w))
+                    out.add(fw)
+    return out
+
+
+def parse_curated_wide(path, order):
+    """parse_curated() for a language folded the wide way."""
+    pos = {}
+    for i, (s, _) in enumerate(order):
+        pos.setdefault(s.replace(text_of([VS16]), ""), i)
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split()
+            w = fold_wide(parts[0])
+            if w is None or len(w) < 2:
+                sys.exit("%s:%d: unusable word %r" % (path, n, parts[0]))
+            idx = []
+            for e in parts[1:3]:
+                k = e.replace(text_of([VS16]), "")
+                if k not in pos:
+                    sys.exit("%s:%d: %r is not in the emoji list" % (path, n, e))
+                if pos[k] not in idx:
+                    idx.append(pos[k])
+            if not idx or len(parts) > 3:
+                sys.exit("%s:%d: one or two emoji expected" % (path, n))
+            if w in out:
+                sys.exit("%s:%d: %r is listed twice" % (path, n, w))
+            out[w] = idx
+    return out
+
+
+def parse_chat_wide(path, order, deny):
+    """parse_chat() for a language folded the wide way; also returns its directives ({"not": [...], "plural": [...]})."""
+    pos = {}
+    for i, (s, _) in enumerate(order):
+        pos.setdefault(s.replace(text_of([VS16]), ""), i)
+    out, allowed, directives = {}, set(), {}
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("@"):
+                name, _, rest = line[1:].partition(" ")
+                if name not in ("not", "plural") or name in directives:
+                    sys.exit("%s:%d: unknown or repeated directive %r" % (path, n, line))
+                vals = [fold_wide(w) for w in rest.split()]
+                if not vals or None in vals:
+                    sys.exit("%s:%d: unusable words in %r" % (path, n, line))
+                directives[name] = vals
+                continue
+            if " = " not in line:
+                sys.exit("%s:%d: no ' = ' in %r" % (path, n, line))
+            left, right = line.split(" = ", 1)
+            bang = left.startswith("!")
+            words = [fold_wide(w) for w in left.lstrip("!").split()]
+            if not 1 <= len(words) <= CHAT_MAX_WORDS or None in words:
+                sys.exit("%s:%d: unusable words %r" % (path, n, left))
+            key = " ".join(words)
+            denied = [w for w in words if w in deny]
+            if denied and not bang:
+                sys.exit("%s:%d: %r holds words of the deny list (%s); start the line with '!' if the whole entry is fine"
+                         % (path, n, left, ", ".join(denied)))
+            if bang and not denied:
+                sys.exit("%s:%d: '!' on an entry without a word of the deny list" % (path, n))
+            if key in out:
+                sys.exit("%s:%d: %r is listed twice" % (path, n, key))
+            parts = right.split()
+            if parts == ["-"]:
+                if len(words) < 2:
+                    sys.exit("%s:%d: only a phrase can block" % (path, n))
+                out[key] = ([], False)
+                continue
+            topic = bool(parts) and parts[-1] == "topic"
+            if topic:
+                parts = parts[:-1]
+            if not 1 <= len(parts) <= 2:
+                sys.exit("%s:%d: one or two emoji expected" % (path, n))
+            idx = []
+            for e in parts:
+                k = e.replace(text_of([VS16]), "")
+                if k not in pos:
+                    sys.exit("%s:%d: %r is not in the emoji list" % (path, n, e))
+                if pos[k] not in idx:
+                    idx.append(pos[k])
+            out[key] = (idx, topic)
+            if bang:
+                allowed.add(key)
+    return out, allowed, directives
+
+
+def derive_other(order, tts, english_derived, deny, common):
+    """The derived words of another language: its own one-word CLDR spoken name of an emoji English derives a word for."""
+    out = {}
+    for i in sorted(english_derived):
+        name = tts.get(order[i][0].replace(text_of([VS16]), ""))
+        if not name or len(name.split()) != 1:
+            continue
+        w = fold_wide(name)
+        if w is None or len(w) < 3 or w in deny or w in common:
+            continue
+        out.setdefault(w, [])
+        if len(out[w]) < 2:
+            out[w].append(i)
+    return out
+
+
+def tts_of(locale, ann_sha, derived_sha, cache):
+    tts = {}
+    for d, sha in (("annotations", ann_sha), ("annotationsDerived", derived_sha)):
+        for k, v in parse_tts(fetch("common/%s/%s.xml" % (d, locale), sha, cache)).items():
+            if v != INHERIT:
+                tts.setdefault(k, v)
+    return tts
+
+
+def build_language(lang, order, digest, english_derived, cache):
+    """suggest_<lang>.txt and chat_<lang>.txt of a language of SUGGEST_LANGS."""
+    names_lang, dict_name, endings = SUGGEST_LANGS[lang]
+    here = os.path.dirname(os.path.abspath(__file__))
+    deny = read_wide_list(os.path.join(here, "deny_suggest_%s.txt" % lang))
+    curated = parse_curated_wide(os.path.join(here, "curated_suggest_%s.txt" % lang), order)
+    chat, allowed, directives = parse_chat_wide(os.path.join(here, "curated_chat_%s.txt" % lang), order, deny)
+    clash = sorted(set(curated) & deny)
+    if clash:
+        sys.exit("curated_suggest_%s.txt names words of the deny list: %s" % (lang, ", ".join(clash)))
+    ranked = kdic_words(dict_name)
+    common = set(lexicon_of(ranked, fold_wide, COMMON_TOP))
+    lexicon = lexicon_of(ranked, fold_wide, 60000)
+    wait_lex = lexicon_of(ranked, fold_wide, WAIT_TOP)
+    locale, ann_sha, derived_sha = NAME_LANGS[names_lang]
+    derived = derive_other(order, tts_of(locale, ann_sha, derived_sha, cache), english_derived, deny, common)
+    merged = dict(derived)
+    merged.update(curated)
+    note = ("# p<n> and w are worked out from the most frequent words of Kaon's dictionary app/src/main/assets/dicts/%s.kdic "
+            "(CC BY-SA 4.0, built from wordfreq data); no word list is shipped." % dict_name)
+    head = ["@fold\twide"]
+    if "not" in directives:
+        head.append("@not\t" + " ".join(directives["not"]))
+    if "plural" in directives:
+        head.append("@plural\t" + " ".join(directives["plural"]))
+    sug = [
+        "# Kaon emoji suggestions (%s), generated by tools/emoji/build_emoji.py. Do not edit by hand." % lang,
+        "# From tools/emoji/curated_suggest_%s.txt (CC0) and the CLDR %s names (Unicode License v3, see NOTICE.txt)." % (lang, CLDR_TAG),
+        note,
+        "set %d %s" % (len(order), digest),
+    ] + head
+    starts = prefix_starts_fast(merged, lexicon, endings)
+    waits = waiting_words_with(merged, wait_lex, endings)
+    for w in sorted(merged):
+        sug.append(w + "\t" + " ".join(str(i) for i in merged[w]) + (" p%d" % starts[w] if w in starts else "") + (" w" if w in waits else ""))
+    lines_chat = [
+        "# Kaon chat words and phrases that suggest an emoji (%s), generated by tools/emoji/build_emoji.py. Do not edit by hand." % lang,
+        "# From tools/emoji/curated_chat_%s.txt (CC0). Words are folded and joined by one space; \"t\" marks a topic, \"w\" a word that waits for its space, \"p<n>\" the letters of a phrase's last word from which it is offered, \"x\" a phrase that offers nothing." % lang,
+        note,
+        "set %d %s" % (len(order), digest),
+    ]
+    chat_waits = waiting_words_with([k for k in chat if " " not in k], wait_lex, endings)
+    lasts = sorted({k.split(" ")[-1] for k in chat if " " in k and chat[k][0]})
+    last_starts = prefix_starts_fast(lasts, lexicon, endings)
+    for key in sorted(chat):
+        idx, topic = chat[key]
+        if not idx:
+            lines_chat.append(key + "\tx")
+            continue
+        p = last_starts.get(key.split(" ")[-1]) if " " in key else None
+        lines_chat.append(key + "\t" + " ".join(str(i) for i in idx) + (" p%d" % p if p else "")
+                          + (" t" if topic else "") + (" w" if key in chat_waits else ""))
+    print("%s: %d suggestion words (%d curated, %d derived only), %d chat entries (%d phrases, %d topics)" % (
+        lang, len(merged), len(curated), len(set(derived) - set(curated)), len(chat), sum(1 for k in chat if " " in k),
+        sum(1 for v in chat.values() if v[1])))
+    return {"suggest_%s.txt" % lang: "\n".join(sug) + "\n", "chat_%s.txt" % lang: "\n".join(lines_chat) + "\n"}
+
+
 def build(cache):
     emoji_src = fetch(EMOJI_TEST[0], EMOJI_TEST[1], cache)
     m = re.search(r"# Version: (\S+)", emoji_src)
@@ -649,6 +980,7 @@ def build(cache):
         if clash:
             sys.exit("curated_suggest_%s.txt names words of the deny list: %s" % (lang, ", ".join(clash)))
         derived = derive_suggestions(order, cat_of, [n for _, n in order], deny, common)
+        english_derived = {v[0] for v in derived.values()}
         merged = dict(derived)
         merged.update(curated)
         sug = [
@@ -690,6 +1022,10 @@ def build(cache):
     english = {"digest": digest, "lines": english_lines}
     for lang, (locale, ann_sha, derived_sha) in sorted(NAME_LANGS.items()):
         files["names_%s.txt" % lang] = other_names(lang, locale, ann_sha, derived_sha, order, english, cache)
+    for lang in sorted(SUGGEST_LANGS):
+        if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "curated_chat_%s.txt" % lang)):
+            sys.exit("tools/emoji/curated_chat_%s.txt is missing" % lang)
+        files.update(build_language(lang, order, digest, english_derived, cache))
     return files
 
 

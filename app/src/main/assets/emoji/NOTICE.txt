@@ -17,6 +17,13 @@ generator).
 suggest_en.txt additionally contains words and emoji from tools/emoji/curated_suggest_en.txt, which was written for Kaon and
 is released under CC0 (no rights reserved).
 
+The "Emoji in your languages" downloads (release emoji-packs-N, docs/EMOJI.md) hold suggest_<language>.txt and
+chat_<language>.txt for es fr de it pt nl hi hi_latn ru tr pl id ko, made from the word lists tools/emoji/curated_*_<language>.txt
+and deny_suggest_<language>.txt, written for Kaon and released under CC0 (no rights reserved), and from the CLDR names of 3.
+Korean's download also holds names_ko.txt (CLDR 49, common/annotations/ko.xml and annotationsDerived/ko.xml). Which letters
+offer a word (p<n>, w) is worked out from the word frequencies of Kaon's dictionaries (assets/dicts, wordfreq data, CC BY-SA
+4.0, see the dictionaries' NOTICE.txt); no word list of them is in these files.
+
 kaomoji.txt is not Unicode data: it is a list of kaomoji written for Kaon and released under CC0 (no rights reserved).
 
 What was changed: skin-tone variants were folded into their base emoji, groups were renamed to Kaon's categories, and the

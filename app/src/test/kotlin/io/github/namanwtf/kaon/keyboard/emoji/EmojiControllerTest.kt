@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -30,7 +31,8 @@ class EmojiControllerTest {
         val completions = ArrayList<String?>()
         override fun insertSuggestedEmoji(text: String, completeTo: String?): Boolean = insertSuggestedEmoji(text).also { if (it) completions += completeTo }
         override fun mayRemember() = remember
-        override fun layoutId() = "en_qwerty"
+        var layout = "en_qwerty"
+        override fun layoutId() = layout
         override fun categoryTitle(category: EmojiCategory) = category.id
         override val recentsTitle = "Recent"
         override val searchHint = "Search"
@@ -53,8 +55,10 @@ class EmojiControllerTest {
         build()
     }
 
+    private var packs = false
+
     private fun build() {
-        val repo = EmojiTestSupport.repository(probe = EmojiTestSupport.FakeProbe { deny(it) })
+        val repo = EmojiTestSupport.repository(probe = EmojiTestSupport.FakeProbe { deny(it) }, source = EmojiTestSupport.DiskSource(packs = packs))
         controller = EmojiController(repo, store, host)
     }
 
@@ -195,6 +199,31 @@ class EmojiControllerTest {
         assertEquals("piz", controller.query)
         controller.deleteSearchWord()
         assertEquals("", controller.query)
+    }
+
+    @Test
+    fun koreanSearchComposesSyllablesWithItsNamesOnly() {
+        host.layout = "ko_dubeolsik"
+        // without the download: English names, and the keys are typed as they are (Kaon 0.1.37)
+        controller.openPanel()
+        controller.openSearch()
+        for (c in "ㄱㅗㅇㅑㅇㅇㅣ") controller.typeSearch(c.toString())
+        assertEquals("ㄱㅗㅇㅑㅇㅇㅣ", controller.query)
+        controller.closeSearch()
+        // with Korean's names (its emoji download): the keys compose as in the field, and backspace takes back one key
+        packs = true
+        build()
+        controller.openPanel()
+        controller.openSearch()
+        for (c in "ㄱㅗㅇㅑㅇㅇㅣ") controller.typeSearch(c.toString())
+        assertEquals("고양이", controller.query)
+        assertContains(controller.searchState().results, "🐱")
+        controller.deleteSearch()
+        assertEquals("고양ㅇ", controller.query)
+        controller.deleteSearch()
+        assertEquals("고양", controller.query)
+        controller.typeSearch(" ")
+        assertEquals("고양 ", controller.query)
     }
 
     @Test

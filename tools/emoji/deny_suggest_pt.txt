@@ -1,0 +1,11 @@
+# Portuguese words that never suggest an emoji (CC0, written for Kaon): as deny_suggest_en.txt.
+deus jesus cristo natal páscoa igreja templo mesquita missa rezar oração anjo diabo inferno céu cruz
+gay lésbica trans orgulho sexo sexy nu nua grávida
+câncer cancro doente doença vírus febre tosse depressão
+morte morto morta morrer matar assassinato sangue arma pistola faca bomba guerra caveira caixão túmulo
+droga maconha cerveja vinho bêbado cigarro tabaco
+bandeira brasil portugal angola
+idiota burro porra merda caralho
+banco pilha manga rede carta lima vela bala pena
+cobra metro barata macaco coroa erva
+bebe

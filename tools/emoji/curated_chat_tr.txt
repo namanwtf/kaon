@@ -1,0 +1,144 @@
+# Emoji for Turkish chat words and short phrases, written for Kaon (CC0). The format is that of curated_chat_en.txt (see
+# curated_chat_es.txt for the "@" lines). Words are folded: "ı" is "i", accents go ("doğum" is "dogum"). Turkish negates
+# with a suffix ("yorgun değilim"): a negation after the word is not seen in time.
+@not değil degil yok asla hiç
+# doğum günü ve bayramlar
+doğum günün kutlu olsun = 🎂 🎉
+iyi ki doğdun = 🎂 🎉
+doğum günü = 🎂 🎉
+nice yaşlara = 🎂 🎉
+mutlu yıllar = 🎆 🎉
+yeni yılın kutlu olsun = 🎆 🎉
+yılbaşı = 🎆 🎉
+bayramın mübarek olsun = 🎉 🙏
+iyi bayramlar = 🎉 😊
+evlilik yıl dönümü = 💕 🥂
+sevgililer günü = 💕 🌹
+# gece ve uyku
+iyi geceler = 😴 🌙
+tatlı rüyalar = 😴 🌙
+uyuyorum = 😴 💤
+uyumaya gidiyorum = 😴 💤
+yatağa gidiyorum = 😴 🌙
+yataktayım = 😴 🛌 topic
+yorgunum = 😴 🥱 topic
+çok yorgunum = 😴 🥱 topic
+yorgun = 😴 🥱 topic
+yoruldum = 😩 😴 topic
+uykum var = 😴 🥱 topic
+uykum geldi = 😴 🥱 topic
+# selamlaşma
+günaydın = ☀️ 😊
+iyi günler = 😊 ☀️
+iyi akşamlar = 🌆 😊
+merhaba = 👋 😊
+selam = 👋 😊
+slm = 👋 😊
+iyi hafta sonları = 😊 🎉
+görüşürüz = 👋 😊
+görüşmek üzere = 👋 😊
+yarın görüşürüz = 👋 😊
+hoşça kal = 👋 😊
+kendine iyi bak = 🤗 ❤️
+memnun oldum = 🤝 😊
+özledim seni = 🥺 ❤️
+# teşekkürler
+teşekkürler = 🙏 😊
+teşekkür ederim = 🙏 😊
+çok teşekkürler = 🙏 ❤️
+çok teşekkür ederim = 🙏 ❤️
+sağ ol = 🙏 😊
+sağol = 🙏 😊
+eyvallah = 🙏 👍
+rica ederim = 😊 🤗
+önemli değil = 👍 😊
+sorun yok = 👍 😊
+# sevgi
+seni seviyorum = ❤️ 😘
+seni çok seviyorum = ❤️ 😘
+ben de seni seviyorum = ❤️ 😘
+seni özledim = 🥺 ❤️
+çok özledim = 🥺 ❤️
+özledim = 🥺 ❤️
+sarılıyorum = 🤗 ❤️
+kocaman sarıl = 🤗 ❤️
+öpüyorum = 😘 ❤️
+öptüm = 😘 ❤️
+# özür, üzüntü
+özür dilerim = 😔 🙏
+kusura bakma = 😔 🙏
+pardon = 😔 🙏
+çok üzgünüm = 😢 😔
+üzgünüm = 😔 🙏
+ne yazık = 😢 😔
+# gülme, şaşkınlık
+haha = 😂 😄
+hahaha = 😂 🤣
+ahah = 😂 😄
+sjsj = 🤣 😂
+çok komik = 😂 🤣
+gülmekten öldüm = 🤣 😂
+aman allahım = 😮 😱
+vay be = 😮 😱
+cidden = 😮 🤔
+inanamıyorum = 😮 😱
+# tebrikler
+tebrikler = 🎉 👏
+tebrik ederim = 🎉 👏
+aferin = 👏 🎉
+helal olsun = 👏 💪
+seninle gurur duyuyorum = 🥹 👏
+bol şans = 🍀 🤞
+başarılar = 🍀 💪
+yapabilirsin = 💪 🍀
+geçmiş olsun = 🤒 💐
+acil şifalar = 🤒 💐
+# yolda
+yoldayım = 🚗 🏃
+geliyorum = 🚗 🏃
+geç kalıyorum = ⏰ 🏃
+hemen dönerim = ⏳ 👋
+iyi yolculuklar = ✈️ 🙏
+geldim = 🛬 😊
+# yemek
+acıktım = 🍽️ 😋 topic
+çok acıktım = 🍽️ 😋 topic
+açım = 🍽️ 😋 topic
+çok lezzetli = 😋 🤤
+lezzetli = 😋 🤤
+afiyet olsun = 🍽️ 😋
+kahve = ☕ topic
+çay = 🍵 ☕ topic
+dondurma = 🍦 😋
+çikolata = 🍫 😋
+pizza = 🍕 😋
+mangal = 🍖 🔥
+# hava
+yağmur = 🌧️ ☔ topic
+yağmur yağıyor = 🌧️ ☔ topic
+fırtına = ⛈️ 🌩️ topic
+kar = ❄️ ☃️ topic
+kar yağıyor = ❄️ ☃️ topic
+çok soğuk = 🥶 ❄️ topic
+dondum = 🥶 ❄️ topic
+çok sıcak = 🥵 ☀️ topic
+güneşli = ☀️ 😎 topic
+# spor
+spor salonu = 💪 🏋️ topic
+antrenman = 💪 🏋️ topic
+koşu = 🏃 👟
+# ruh hali
+sabırsızlanıyorum = 🤩 🥳
+yaşasın = 🎉 🥳
+sıkıldım = 😑 🥱
+çok sıkıcı = 😑 🥱
+sinir oldum = 😤 😠
+korkuyorum = 😨 😱
+çok tatlı = 🥰 😍
+tamam = 👍 😊
+tmm = 👍 😊
+okey = 👍 😊
+süper = 🤩 👍
+mükemmel = 💯 👍
+hadi = 🔥 💪
+of = 😩 😑

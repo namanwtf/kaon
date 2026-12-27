@@ -568,3 +568,10 @@ not-yet-published states as for the language packs), and What's downloaded lists
 the phone the keyboard suggests exactly as 0.1.33 (`NoModelGoldenTest` compares the engine with 0.1.33's answers,
 `PredictionPackOffTest` the whole typing path). With one, the model is used for that language's next words and completions;
 deleting it is the way back.
+
+The "Emoji in your languages" downloads (docs/EMOJI.md) add no setting either: Settings, Typing has a section "Emoji in your
+languages" (registry action `typing.emoji_languages`, after the emoji settings) with one card per language of an enabled layout
+that has lists in `assets/emojipacks.tsv` (the same cards, dialogs and states as "Better suggestions"), and What's downloaded
+lists each with Delete. "Suggest emoji" off still turns every emoji suggestion off, "Fewer emoji suggestions" brings back the
+rules of 0.1.6 for every language, and "Emoji names in your language" off keeps Korean's search in English. Without a download
+the keyboard is exactly 0.1.37 (`EmojiLanguagesTest`).

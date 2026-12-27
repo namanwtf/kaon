@@ -11,6 +11,8 @@ name: Publish downloads
 #   engine   translate-engine-N   the translation engine, built from the pinned submodules (tools/translate/publish_engine.sh)
 #   prediction  prediction-packs-N   the "Better suggestions" next-word models, the files committed in this repository
 #                                 (tools/dicts/publish_prediction_packs.sh)
+#   emoji    emoji-packs-N        "Emoji in your languages", compressed from the files in this repository
+#                                 (tools/emoji/publish_emoji_packs.sh)
 #   voice    voice-models-N (N >= 2)  the optional "More accurate voice" speech model, fetched from Hugging Face at a pinned
 #                                 commit (tools/voice/publish_voice_models.sh); voice-models-1 is the release workflow's
 #   writing  writing-help-N       writing help: IBM's Granite model, fetched from IBM's repository at the pinned revision, and
@@ -36,6 +38,7 @@ on:
           - packs
           - engine
           - prediction
+          - emoji
           - voice
           - writing
 
@@ -99,6 +102,10 @@ jobs:
         if: inputs.kind == 'prediction'
         run: tools/dicts/publish_prediction_packs.sh --dest "$RUNNER_TEMP/out"
 
+      - name: Emoji packs
+        if: inputs.kind == 'emoji'
+        run: tools/emoji/publish_emoji_packs.sh --dest "$RUNNER_TEMP/out"
+
       - name: More accurate voice
         if: inputs.kind == 'voice'
         run: tools/voice/publish_voice_models.sh --dest "$RUNNER_TEMP/out"
@@ -152,6 +159,7 @@ jobs:
             packs) tools/dicts/publish_language_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             engine) tools/translate/publish_engine.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             prediction) tools/dicts/publish_prediction_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            emoji) tools/emoji/publish_emoji_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             voice) tools/voice/publish_voice_models.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             writing) tools/writing/publish.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
@@ -182,6 +190,7 @@ jobs:
             packs) title="Language packs" ;;
             engine) title="Translation engine" ;;
             prediction) title="Better suggestions (prediction packs)" ;;
+            emoji) title="Emoji in your languages (emoji packs)" ;;
             voice) title="More accurate voice (speech model)" ;;
             writing) title="Writing help" ;;
             *) echo "::error::unknown kind"; exit 1 ;;

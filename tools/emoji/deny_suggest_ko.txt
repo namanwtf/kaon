@@ -1,0 +1,9 @@
+# Korean words that never suggest an emoji (CC0, written for Kaon): as deny_suggest_en.txt.
+하나님 하느님 예수 교회 절 성당 기도 천사 악마 지옥 천국 십자가
+섹스 임신
+암 병 아파 감기 열 기침 우울
+죽음 죽어 죽다 피 총 칼 폭탄 전쟁 해골 무덤
+마약 맥주 술 소주 담배
+국기 한국
+바보 병신 씨발
+배 눈 말 밤 차 다리 손 발 해 달 일 비

@@ -1,0 +1,91 @@
+# Emoji suggested for common Dutch words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
+liefde ❤️ 😍
+hart ❤️ 💕
+verliefd 😍 ❤️
+blij 😊 😄
+gelukkig 😊 😄
+vrolijk 😊 😄
+glimlach 😊 😄
+lachen 😂 😊
+verdrietig 😢 😔
+huilen 😭 😢
+boos 😠 😡
+slapen 😴 💤
+nacht 🌙
+ochtend 🌅
+welkom 🤗
+geweldig 🤩
+fantastisch 🤩
+feest 🥳
+feestje 🥳
+vieren 🎉
+verjaardag 🎂
+taart 🎂
+cadeau 🎁
+cadeautje 🎁
+kus 😘
+verrassing 😮
+bang 😨
+idee 💡
+eten 🍽️
+avondeten 🍽️
+lunch 🥪
+ontbijt 🍳
+water 💧
+vuur 🔥
+zon ☀️
+maan 🌙
+ster ⭐
+sterren ⭐
+geld 💰
+werk 💼
+kantoor 🏢
+school 🏫
+studeren 📚
+boek 📖
+muziek 🎵
+liedje 🎵
+zingen 🎤
+dansen 💃
+voetbal ⚽
+wedstrijd ⚽
+film 🎬
+telefoon 📱
+auto 🚗
+trein 🚆
+vliegtuig ✈️
+reis ✈️
+vakantie 🏖️
+strand 🏖️
+zee 🌊
+hond 🐶
+hondje 🐶
+kat 🐱
+poes 🐱
+baby 👶
+bloem 🌸
+bloemen 💐
+boom 🌳
+geluk 🍀
+winnen 🏆
+kampioen 🏆
+sterk 💪
+zwemmen 🏊
+fiets 🚲
+fietsen 🚴
+wekker ⏰
+klaar ✅
+hulp 🆘
+vraag ❓
+geheim 🤫
+stil 🤫
+mooi 😍
+trots 🥹
+zenuwachtig 😬
+hoop 🤞
+droom 💭
+spook 👻
+applaus 👏
+vrede ✌️
+raket 🚀
+wereld 🌍

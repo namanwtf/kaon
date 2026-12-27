@@ -1,0 +1,153 @@
+# Emoji for Polish chat words and short phrases, written for Kaon (CC0). The format is that of curated_chat_en.txt (see
+# curated_chat_es.txt for the "@" lines). Words are folded: "ł" is "l", accents go ("dziękuję" is "dziekuje").
+@not nie bez nigdy ani
+# urodziny i święta
+wszystkiego najlepszego = 🎂 🎉
+sto lat = 🎂 🎉
+z okazji urodzin = 🎂 🎉
+najlepszego = 🎉 🎂
+szczęśliwego nowego roku = 🎆 🎉
+nowy rok = 🎆 🎉
+sylwester = 🎆 🎉
+wesołych świąt = 🎄 🎁
+wesołych = 🎄 🎁
+zdrowych świąt = 🎄 ❄️
+walentynki = 💕 🌹
+# noc i sen
+dobranoc = 😴 🌙
+dobrej nocy = 😴 🌙
+słodkich snów = 😴 🌙
+idę spać = 😴 💤
+lecę spać = 😴 💤
+do łóżka = 😴 🌙 topic
+w łóżku = 😴 🛌 topic
+drzemka = 😴 💤 topic
+zmęczony = 😴 🥱 topic
+zmęczona = 😴 🥱 topic
+jestem zmęczony = 😴 🥱 topic
+jestem zmęczona = 😴 🥱 topic
+padnięty = 😩 😴 topic
+padnięta = 😩 😴 topic
+śpiący = 😴 🥱 topic
+śpiąca = 😴 🥱 topic
+# powitania
+dzień dobry = ☀️ 😊
+dobry wieczór = 🌆 😊
+cześć = 👋 😊
+hej = 👋 😊
+siema = 👋 😊
+miłego dnia = 😊 ☀️
+miłego weekendu = 😊 🎉
+do zobaczenia = 👋 😊
+do później = 👋 😊
+do jutra = 👋 😊
+na razie = 👋 😊
+pa pa = 👋 😊
+uważaj na siebie = 🤗 ❤️
+dbaj o siebie = 🤗 ❤️
+miło cię poznać = 🤝 😊
+dawno się nie widzieliśmy = 🤗 👋
+# dziękuję
+dziękuję = 🙏 😊
+dzięki = 🙏 😊
+bardzo dziękuję = 🙏 ❤️
+dzięki wielkie = 🙏 ❤️
+proszę bardzo = 😊 🤗
+nie ma za co = 😊 🤗
+nie ma problemu = 👍 😊
+spoko = 👍 😊
+# miłość
+kocham cię = ❤️ 😘
+kocham = ❤️ 😘
+też cię kocham = ❤️ 😘
+tęsknię = 🥺 ❤️
+tęsknię za tobą = 🥺 ❤️
+przytulam = 🤗 ❤️
+buziaki = 😘 ❤️
+buziak = 😘 ❤️
+całuję = 😘 ❤️
+# przeprosiny, smutek
+przepraszam = 😔 🙏
+sorry = 😔 🙏
+sorki = 😔 🙏
+przykro mi = 😔 🙏
+szkoda = 😢 😔
+jak smutno = 😢 😔
+# śmiech, zdziwienie
+haha = 😂 😄
+hahaha = 😂 🤣
+xd = 😂 🤣
+xdd = 🤣 😂
+ale śmieszne = 😂 🤣
+umieram ze śmiechu = 🤣 😂
+!o mój boże = 😮 😱
+o kurczę = 😮 😱
+serio = 😮 🤔
+nie wierzę = 😮 😱
+# gratulacje
+gratulacje = 🎉 👏
+gratuluję = 🎉 👏
+brawo = 👏 🎉
+dobra robota = 👏 👍
+jestem z ciebie dumny = 🥹 👏
+jestem z ciebie dumna = 🥹 👏
+powodzenia = 🍀 🤞
+trzymam kciuki = 🤞 🍀
+dasz radę = 💪 🍀
+zdrowiej szybko = 🤒 💐
+wracaj do zdrowia = 🤒 💐
+# w drodze
+jestem w drodze = 🚗 🏃
+już jadę = 🚗 🏃
+już idę = 🚗 🏃
+spóźnię się = ⏰ 🏃
+zaraz wracam = ⏳ 👋
+szerokiej drogi = 🚗 🙏
+miłej podróży = ✈️ 🙏
+już jestem = 🛬 😊
+# jedzenie
+głodny = 🍽️ 😋 topic
+głodna = 🍽️ 😋 topic
+jestem głodny = 🍽️ 😋 topic
+jestem głodna = 🍽️ 😋 topic
+pyszne = 😋 🤤
+pycha = 😋 🤤
+smacznego = 🍽️ 😋
+kawa = ☕ topic
+kawka = ☕ 😊
+lody = 🍦 😋
+czekolada = 🍫 😋
+pizza = 🍕 😋
+grill = 🍖 🔥
+# pogoda
+deszcz = 🌧️ ☔ topic
+pada deszcz = 🌧️ ☔ topic
+burza = ⛈️ 🌩️ topic
+śnieg = ❄️ ☃️ topic
+pada śnieg = ❄️ ☃️ topic
+zimno = 🥶 ❄️ topic
+ale zimno = 🥶 ❄️ topic
+gorąco = 🥵 ☀️ topic
+ale gorąco = 🥵 ☀️ topic
+upał = 🥵 ☀️ topic
+słonecznie = ☀️ 😎 topic
+# sport
+siłownia = 💪 🏋️ topic
+na siłownię = 💪 🏋️ topic
+trening = 💪 🏋️ topic
+bieganie = 🏃 👟
+# nastrój
+nie mogę się doczekać = 🤩 🥳
+hurra = 🎉 🥳
+jupi = 🎉 🥳
+nudno = 😑 🥱
+nudzę się = 😑 🥱
+wkurza mnie = 😤 😠
+boję się = 😨 😱
+jakie słodkie = 🥰 😍
+słodkie = 🥰 😍
+okej = 👍 😊
+ok = 👍 😊
+super = 🤩 👍
+idealnie = 💯 👍
+dawaj = 🔥 💪

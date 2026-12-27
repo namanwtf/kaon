@@ -1,0 +1,167 @@
+# Emoji for Hinglish (Hindi in Latin letters) chat words and short phrases, written for Kaon (CC0). The format is that of
+# curated_chat_en.txt (see curated_chat_es.txt for the "@" lines). Spellings vary: the common ones are listed ("pyaar" and
+# "pyar"). English chat words that Hinglish typists use (lol, omg, gn) are here too. Hindi puts most negations after the
+# verb ("thaka nahi"): those are not seen in time.
+@not nahi nahin na mat bina
+# janamdin aur tyohaar
+janamdin mubarak = 🎂 🎉
+janmdin mubarak = 🎂 🎉
+happy birthday = 🎂 🎉
+happy bday = 🎂 🎉
+hbd = 🎂 🎉
+janamdin ki badhai = 🎂 🎉
+naya saal mubarak = 🎆 🎉
+happy new year = 🎆 🎉
+!happy diwali = 🪔 🎆
+!diwali mubarak = 🪔 🎆
+!happy holi = 🎨 🎉
+!holi mubarak = 🎨 🎉
+saalgirah mubarak = 💕 🥂
+happy anniversary = 💕 🥂
+# raat aur neend
+shubh ratri = 😴 🌙
+good night = 😴 🌙
+gn = 😴 🌙
+so ja = 😴 🌙
+so jao = 😴 🌙
+sone ja raha = 😴 💤
+sone ja rahi = 😴 💤
+sweet dreams = 😴 🌙
+thak gaya = 😴 🥱 topic
+thak gayi = 😴 🥱 topic
+thaka hua = 😴 🥱 topic
+thaki hui = 😴 🥱 topic
+bahut thak gaya = 😩 😴 topic
+bahut thak gayi = 😩 😴 topic
+neend aa rahi = 😴 🥱 topic
+# abhivaadan
+suprabhat = ☀️ 😊
+good morning = ☀️ 😊
+gm = ☀️ 😊
+namaste = 🙏 😊
+namaskar = 🙏 😊
+phir milenge = 👋 😊
+kal milte hai = 👋 😊
+kal milte hain = 👋 😊
+baad me baat karte = 👋 📞
+apna khayal rakhna = 🤗 ❤️
+khayal rakhna = 🤗 ❤️
+take care = 🤗 ❤️
+bahut din baad = 🤗 👋
+# dhanyavaad
+dhanyavaad = 🙏 😊
+dhanyawad = 🙏 😊
+shukriya = 🙏 😊
+bahut shukriya = 🙏 ❤️
+thank you = 🙏 😊
+thanks = 🙏 😊
+thnx = 🙏 😊
+ty = 🙏 😊
+koi baat nahi = 👍 😊
+koi nahi = 👍 😊
+# pyaar
+i love you = ❤️ 😘
+love you = ❤️ 😘
+tumse pyaar hai = ❤️ 😘
+tumse pyar hai = ❤️ 😘
+tumse pyaar karta = ❤️ 😘
+tumse pyar karta = ❤️ 😘
+tumse pyaar karti = ❤️ 😘
+tumse pyar karti = ❤️ 😘
+miss you = 🥺 ❤️
+yaad aa rahi = 🥺 ❤️
+teri yaad aa = 🥺 ❤️
+tumhari yaad aa = 🥺 ❤️
+jaan = ❤️ 😘
+# maafi, udaasi
+maaf karna = 😔 🙏
+maaf kar do = 😔 🙏
+maafi = 😔 🙏
+sorry = 😔 🙏
+bahut bura laga = 😢 😔
+# hasi, hairaani
+haha = 😂 😄
+hahaha = 😂 🤣
+hehe = 😄 😂
+lol = 😂 🤣
+lmao = 🤣 😂
+bahut mazedaar = 😂 🤣
+maza aa gaya = 😂 🤩
+mazaa aa gaya = 😂 🤩
+!hey bhagwan = 😮 😱
+are baap re = 😮 😱
+arey baap re = 😮 😱
+omg = 😮 😱
+sach me = 😮 🤔
+sach mein = 😮 🤔
+# badhai
+badhai ho = 🎉 👏
+badhaai ho = 🎉 👏
+congrats = 🎉 👏
+congratulations = 🎉 👏
+shabash = 👏 🎉
+bahut badhiya = 👏 👍
+garv hai = 🥹 👏
+all the best = 🍀 🤞
+best of luck = 🍀 🤞
+jaldi theek ho jao = 🤒 💐
+get well soon = 🤒 💐
+# raaste mein
+raaste me hoon = 🚗 🏃
+raaste mein hoon = 🚗 🏃
+aa raha hoon = 🚗 🏃
+aa rahi hoon = 🚗 🏃
+aa raha hu = 🚗 🏃
+aa rahi hu = 🚗 🏃
+der ho gayi = ⏰ 🏃
+late ho gaya = ⏰ 🏃
+abhi aaya = ⏳ 👋
+shubh yatra = ✈️ 🙏
+happy journey = ✈️ 🙏
+pahunch gaya = 🛬 😊
+pahunch gayi = 🛬 😊
+# khaana
+bhookh lagi hai = 🍽️ 😋 topic
+bhook lagi hai = 🍽️ 😋 topic
+bhookh lagi = 🍽️ 😋 topic
+bhook lagi = 🍽️ 😋 topic
+bhookh = 🍽️ 😋 topic
+bhook = 🍽️ 😋 topic
+swadisht = 😋 🤤
+bahut tasty = 😋 🤤
+chai = ☕ topic
+coffee = ☕ topic
+pizza = 🍕 😋
+ice cream = 🍦 😋
+mithai = 🍬 😋
+# mausam
+baarish = 🌧️ ☔ topic
+barish = 🌧️ ☔ topic
+baarish ho rahi = 🌧️ ☔ topic
+thand = 🥶 ❄️ topic
+thandi = 🥶 ❄️ topic
+bahut thand = 🥶 ❄️ topic
+garmi = 🥵 ☀️ topic
+bahut garmi = 🥵 ☀️ topic
+dhoop = ☀️ 😎 topic
+# kasrat
+gym = 💪 🏋️ topic
+kasrat = 💪 🏋️ topic
+workout = 💪 🏋️ topic
+# mann
+bahut excited = 🤩 🥳
+theek hai = 👍 😊
+thik hai = 👍 😊
+ok = 👍 😊
+okay = 👍 😊
+badhiya = 👍 😊
+mast = 😎 👍
+wah = 🤩 😮
+waah = 🤩 😮
+kya baat hai = 🤩 👏
+darr lag raha = 😨 😱
+dar lag raha = 😨 😱
+bore ho raha = 😑 🥱
+bore ho rahi = 😑 🥱
+bahut pyaara = 🥰 😍
+bahut pyari = 🥰 😍

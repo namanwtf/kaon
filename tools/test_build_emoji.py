@@ -226,8 +226,9 @@ class OtherNamesTest(unittest.TestCase):
             parts = f.split(".")[0].split("_")
             if parts[0] in ("numeric", "phone", "symbols1", "symbols2"):
                 continue
-            # Korean, Japanese and Chinese have no emoji names yet: English's (EmojiRepository.namesLanguageOf, docs/CJK.md)
-            if parts[0] in ("ko", "ja", "zh"):
+            # Japanese and Chinese have no emoji names: English's (EmojiRepository.namesLanguageOf, docs/CJK.md); Korean's
+            # come with its emoji download
+            if parts[0] in ("ja", "zh"):
                 continue
             langs.add(parts[0] + "_latn" if len(parts) > 1 and parts[1] == "latn" else parts[0])
         langs.discard("en")
@@ -235,6 +236,80 @@ class OtherNamesTest(unittest.TestCase):
         for lang, entry in be.NAME_LANGS.items():
             for sha in entry[1:]:
                 self.assertRegex(sha, "^[0-9a-f]{64}$", lang)
+
+
+class OtherLanguagesTest(unittest.TestCase):
+    """The suggestion lists of the languages other than English ("Emoji in your languages", docs/EMOJI.md)."""
+
+    def test_the_wide_fold_is_the_keyboards(self):
+        # the same cases as EmojiLanguagesTest.theWideFoldIsTheGeneratorsFold (TextFold.foldWide)
+        cases = {"Café": "cafe", "NIÑO": "nino", "Straße": "strasse", "İstanbul": "istanbul", "ılık": "ilik", "Łódź": "lodz",
+                 "Всё": "все", "हूँ": "हूं", "ख़ुशी": "खुशी", "t'aime": "taime", "d’accord": "daccord", "사랑해": "사랑해",
+                 "ㅋㅋㅋ": "ㅋㅋㅋ", "çok": "cok", "ü": "u", "Œuf": "œuf", "love's": "loves"}
+        for typed, folded in cases.items():
+            self.assertEqual(be.fold_wide(typed), folded, typed)
+        for bad in ("", "e-mail", "a/b", "😀", "x" * (be.MAX_WORD + 1), "#tag"):
+            self.assertIsNone(be.fold_wide(bad), bad)
+
+    def test_directives_negations_and_plurals(self):
+        order = [("🎂", "birthday cake"), ("😴", "sleeping face"), ("🍀", "four leaf clover")]
+        path = chat_file("@not no nunca\n@plural s es\nfeliz cumpleaños = 🎂\ncansado = 😴 topic\n!buena suerte = 🍀\n")
+        try:
+            out, allowed, directives = be.parse_chat_wide(path, order, {"suerte"})
+        finally:
+            os.unlink(path)
+        self.assertEqual(directives, {"not": ["no", "nunca"], "plural": ["s", "es"]})
+        self.assertEqual(out["feliz cumpleanos"], ([0], False))
+        self.assertEqual(out["cansado"], ([1], True))
+        self.assertEqual(allowed, {"buena suerte"})
+        for text in ("@nope x\n", "@not\n", "@not a\n@not b\n", "!feliz = 🎂\n", "suerte = 🍀\n"):
+            path = chat_file(text)
+            try:
+                with self.assertRaises(SystemExit, msg=text):
+                    be.parse_chat_wide(path, order, {"suerte"})
+            finally:
+                os.unlink(path)
+
+    def test_a_language_derives_only_its_own_one_word_names_of_what_english_derives(self):
+        order = [("🍕", "pizza"), ("🦁", "lion"), ("🌮", "taco"), ("🏦", "bank")]
+        tts = {"🍕": "Pizza", "🦁": "León", "🌮": "taco al pastor", "🏦": "Banco"}
+        out = be.derive_other(order, tts, {0, 1, 2, 3}, {"banco"}, {"pizza"})
+        self.assertEqual(out, {"leon": [1]}, "common, denied and longer names are left out")
+
+    def test_every_language_has_its_lists_and_common_words_trigger_only_when_curated(self):
+        here = os.path.join(_here, "emoji")
+        assets = os.path.join(_here, "..", "app", "src", "main", "assets", "emoji")
+        for lang, (names, dict_name, _) in sorted(be.SUGGEST_LANGS.items()):
+            for f in ("curated_chat_%s.txt", "curated_suggest_%s.txt", "deny_suggest_%s.txt"):
+                self.assertTrue(os.path.isfile(os.path.join(here, f % lang)), f % lang)
+            self.assertIn(names, be.NAME_LANGS)
+            with open(os.path.join(assets, "suggest_%s.txt" % lang), encoding="utf-8") as fh:
+                lines = fh.read().splitlines()
+            self.assertIn("@fold\twide", lines)
+            words = {l.split("\t")[0] for l in lines if "\t" in l and not l.startswith("@") and not l.startswith("# ")}
+            curated = set(be.parse_curated_wide(os.path.join(here, "curated_suggest_%s.txt" % lang), be_order()))
+            common = list(be.lexicon_of(be.kdic_words(dict_name), be.fold_wide, be.COMMON_TOP))
+            triggers = [w for w in common if w in words]
+            print("%s: %d of the %d most frequent words suggest an emoji, all hand-picked" % (lang, len(triggers), len(common)))
+            self.assertEqual([w for w in triggers if w not in curated], [], lang)
+
+
+_ORDER = None
+
+
+def be_order():
+    """The emoji list of the APK (app/src/main/assets/emoji/emoji.txt) as the generator orders it: (emoji, name)."""
+    global _ORDER
+    if _ORDER is None:
+        out = []
+        with open(os.path.join(_here, "..", "app", "src", "main", "assets", "emoji", "emoji.txt"), encoding="utf-8") as f:
+            for line in f:
+                line = line.rstrip("\n")
+                if not line or line.startswith("=") or line.startswith("kaon-emoji") or line.startswith("# "):
+                    continue
+                out.append((line.split("\t")[0], ""))
+        _ORDER = out
+    return _ORDER
 
 
 if __name__ == "__main__":

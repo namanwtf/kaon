@@ -1,0 +1,24 @@
+# The quality set of French (EmojiLanguagesTest); the format is that of quality_es.txt.
++ joyeux anniversaire = 🎂
++ bonne nuit = 😴
++ je t'aime = ❤️
++ merci beaucoup = 🙏
++ je suis fatigué = 😴
++ j'ai faim = 🍽️
++ mdr = 😂
++ félicitations = 🎉
++ il pleut = 🌧️
++ mon chien = 🐶
++ bonne chance = 🍀
++ tu me manques = 🥺
++ bon appétit = 🍽️
+- je ne suis pas fatigué
+- je vais à la banque
+- un avocat au tribunal
+- la tour Eiffel
+- il faut que je parte
+- on verra demain
+- c'est pour toi
+- la réunion est à trois heures
+- je pense que oui
+- la pile est vide

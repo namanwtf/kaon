@@ -103,10 +103,17 @@ object LanguagePacks {
         return PackDictionarySource(AssetDictionarySource(app.assets), pairs = { KaonPrefs.from(app).nextWordPackLanguages }) { files(app) }
     }
 
-    /** The emoji files: the APK's, then the packs' emoji names (`names_<language>.txt`). */
+    /**
+     * The emoji files: the APK's, then the packs' emoji names (`names_<language>.txt`), then the "Emoji in your languages"
+     * downloads' lists and names ([EmojiPacks]).
+     */
     fun emojiSource(context: Context, assets: AssetManager): EmojiSource {
         val app = context.applicationContext
-        return PackEmojiSource(AssetEmojiSource(assets)) { files(app) }
+        return PackEmojiSource(AssetEmojiSource(assets)) {
+            val packs = files(app)
+            val emoji = EmojiPacks.files(app)
+            if (emoji.isEmpty()) packs else if (packs.isEmpty()) emoji else packs + emoji
+        }
     }
 
     /** A Latin-letters table or rules file (`translit/bn.tsv`): the APK's, else the pack's; null when neither is there. */

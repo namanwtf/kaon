@@ -30,8 +30,11 @@ sealed interface DownloadItem {
     /** The translation engine of this phone's ABI. */
     data class Engine(val abi: String, override val bytes: Long, override val release: String = "") : DownloadItem
 
-    /** A "Better suggestions" next-word model of one language (docs/PREDICTION_PACKS.md): its language (`en`). */
-    data class Prediction(val id: String, override val bytes: Long, override val release: String = "") : DownloadItem
+    /**
+     * A "Better suggestions" next-word model of one language (docs/PREDICTION_PACKS.md): its language (`en`); with [emoji], the
+     * "Emoji in your languages" lists of one language instead (docs/EMOJI.md).
+     */
+    data class Prediction(val id: String, override val bytes: Long, override val release: String = "", val emoji: Boolean = false) : DownloadItem
 
     /** Writing help: its model and this phone's engine (docs/WRITING_HELP.md), deleted together. */
     data class Writing(override val bytes: Long, override val release: String = "") : DownloadItem

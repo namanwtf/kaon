@@ -1,0 +1,12 @@
+# Spanish words that never suggest an emoji (CC0, written for Kaon): as deny_suggest_en.txt. They stay in the panel and the
+# search. Religion, health, death and violence, drugs and drink, countries, insults, and everyday words with another meaning.
+dios jesús cristo navidad pascua iglesia templo mezquita misa rezar oración ángel diablo infierno cielo cruz
+gay lesbiana trans orgullo sexo sexy desnudo embarazada
+cáncer enfermo enferma enfermedad virus fiebre tos depresión
+muerte muerto muerta morir matar asesinato sangre arma pistola cuchillo bomba guerra calavera ataúd tumba
+droga drogas marihuana cerveza vino copa borracho cigarro tabaco brindis
+bandera españa méxico argentina colombia chile perú cuba venezuela
+idiota tonto tonta estúpido puta mierda
+banco pila bota llama lima cola papa nada bolsa planta sobre carta
+sal corona diana bicho
+bebe

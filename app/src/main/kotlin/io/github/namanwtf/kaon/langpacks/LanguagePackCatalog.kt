@@ -27,11 +27,15 @@ enum class PackFileKind(val id: String) {
 
     /** A "Better suggestions" download: the next-word model of a language (`<lang>.kdlm`, docs/PREDICTION_PACKS.md). */
     PREDICTION("prediction"),
+
+    /** An "Emoji in your languages" list: the words and phrases that suggest an emoji (`emoji/suggest_<lang>.txt`, `chat_<lang>.txt`). */
+    EMOJI_WORDS("emojiwords"),
 }
 
 /**
- * The two catalogs of downloads per language, read the same way: the language packs (`assets/langpacks.tsv`, releases
- * `language-packs-N`) and the "Better suggestions" downloads (`assets/predictionpacks.tsv`, releases `prediction-packs-N`).
+ * The catalogs of downloads per language, read the same way: the language packs (`assets/langpacks.tsv`, releases
+ * `language-packs-N`), the "Better suggestions" downloads (`assets/predictionpacks.tsv`, releases `prediction-packs-N`) and the
+ * "Emoji in your languages" downloads (`assets/emojipacks.tsv`, releases `emoji-packs-N`, docs/EMOJI.md).
  * [path] is what a line's repository path must look like: the unpacked file the release's `.gz` is made from (language packs),
  * or the committed `.gz` itself (prediction packs, [pathIsName]).
  */
@@ -44,6 +48,10 @@ enum class PackFlavor(val asset: String, val firstRelease: String, internal val 
     PREDICTION(
         "predictionpacks.tsv", "prediction-packs-1", Regex("prediction-packs-[1-9][0-9]{0,3}"),
         Regex("tools/dicts/predpacks/[a-z]{2}(-latn)?\\.kdlm\\.gz"), true, setOf(PackFileKind.PREDICTION),
+    ),
+    EMOJI(
+        "emojipacks.tsv", "emoji-packs-1", Regex("emoji-packs-[1-9][0-9]{0,3}"),
+        Regex("app/src/main/assets/emoji/(suggest|chat|names)_[a-z_]+\\.txt"), false, setOf(PackFileKind.EMOJI_WORDS, PackFileKind.EMOJI),
     ),
 }
 

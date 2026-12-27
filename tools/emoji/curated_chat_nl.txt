@@ -1,0 +1,157 @@
+# Emoji for Dutch chat words and short phrases, written for Kaon (CC0). The format is that of curated_chat_en.txt (see
+# curated_chat_es.txt for the "@" lines).
+@not niet geen nooit zonder noch
+@plural s en
+# verjaardagen en feestdagen
+gefeliciteerd = 🎉 🎂
+van harte gefeliciteerd = 🎉 🎂
+fijne verjaardag = 🎂 🎉
+gelukkige verjaardag = 🎂 🎉
+hoera = 🎉 🥳
+gelukkig nieuwjaar = 🎆 🎉
+fijne jaarwisseling = 🎆 🎉
+oud en nieuw = 🎆 🎉
+!fijne kerst = 🎄 🎁
+vrolijk kerstfeest = 🎄 🎁
+fijne feestdagen = 🎄 ❄️
+fijne valentijn = 💕 🌹
+# nacht en slapen
+welterusten = 😴 🌙
+slaap lekker = 😴 🌙
+truste = 😴 🌙
+droom zacht = 😴 🌙
+ik ga slapen = 😴 💤
+naar bed = 😴 🌙 topic
+in bed = 😴 🛌 topic
+dutje = 😴 💤 topic
+moe = 😴 🥱 topic
+zo moe = 😴 🥱 topic
+heel moe = 😴 🥱 topic
+doodmoe = 😩 😴 topic
+uitgeput = 😩 😴 topic
+kapot = 😩 😴 topic
+slaperig = 😴 🥱 topic
+# groeten
+goedemorgen = ☀️ 😊
+goeiemorgen = ☀️ 😊
+goedemiddag = ☀️ 😊
+goedenavond = 🌆 😊
+hoi = 👋 😊
+hallo = 👋 😊
+doei = 👋 😊
+fijne dag = 😊 ☀️
+fijn weekend = 😊 🎉
+tot straks = 👋 😊
+tot later = 👋 😊
+tot morgen = 👋 😊
+tot zo = 👋 😊
+doe voorzichtig = 🤗 ❤️
+pas goed op jezelf = 🤗 ❤️
+leuk je te ontmoeten = 🤝 😊
+lang niet gezien = 🤗 👋
+# bedankt
+bedankt = 🙏 😊
+dank je = 🙏 😊
+dank je wel = 🙏 😊
+dankjewel = 🙏 😊
+heel erg bedankt = 🙏 ❤️
+thanks = 🙏 😊
+graag gedaan = 😊 🤗
+geen probleem = 👍 😊
+geeft niks = 👍 😊
+# liefde
+ik hou van je = ❤️ 😘
+ik hou van jou = ❤️ 😘
+hou van je = ❤️ 😘
+ik ook van jou = ❤️ 😘
+ik mis je = 🥺 ❤️
+mis je = 🥺 ❤️
+knuffel = 🤗 ❤️
+dikke knuffel = 🤗 ❤️
+kusjes = 😘 ❤️
+kusje = 😘 ❤️
+xx = 😘 ❤️
+xxx = 😘 ❤️
+# sorry, verdriet
+sorry = 😔 🙏
+het spijt me = 😔 🙏
+excuses = 😔 🙏
+wat jammer = 😢 😔
+jammer = 😢 😔
+wat verdrietig = 😢 😔
+# lachen, verbazing
+haha = 😂 😄
+hahaha = 😂 🤣
+lol = 😂 🤣
+wat grappig = 😂 🤣
+dubbel liggen = 🤣 😂
+!oh mijn god = 😮 😱
+echt waar = 😮 🤔
+serieus = 😮 🤔
+niet te geloven = 😮 😱
+# felicitaties
+goed gedaan = 👏 🎉
+knap gedaan = 👏 🎉
+top = 👍 🎉
+super trots = 🥹 👏
+trots op je = 🥹 👏
+succes = 🍀 🤞
+veel succes = 🍀 🤞
+duimen = 🤞 🍀
+je kan het = 💪 🍀
+beterschap = 🤒 💐
+word snel beter = 🤒 💐
+# onderweg
+onderweg = 🚗 🏃
+ik kom eraan = 🚗 🏃
+kom eraan = 🚗 🏃
+ik ben laat = ⏰ 🏃
+te laat = ⏰ 🏃
+ben zo terug = ⏳ 👋
+goede reis = ✈️ 🙏
+net aangekomen = 🛬 😊
+# eten
+honger = 🍽️ 😋 topic
+ik heb honger = 🍽️ 😋 topic
+wat lekker = 😋 🤤
+heerlijk = 😋 🤤
+smakelijk = 🍽️ 😋
+eet smakelijk = 🍽️ 😋
+koffie = ☕ topic
+koffietje = ☕ 😊
+ijsje = 🍦 😋
+chocola = 🍫 😋
+pizza = 🍕 😋
+borrel = 🥂 😊
+# weer
+regen = 🌧️ ☔ topic
+het regent = 🌧️ ☔ topic
+onweer = ⛈️ 🌩️ topic
+sneeuw = ❄️ ☃️ topic
+het sneeuwt = ❄️ ☃️ topic
+koud = 🥶 ❄️ topic
+zo koud = 🥶 ❄️ topic
+warm = 🥵 ☀️ topic
+zo warm = 🥵 ☀️ topic
+heet = 🥵 ☀️ topic
+zonnig = ☀️ 😎 topic
+# sport
+sportschool = 💪 🏋️ topic
+gym = 💪 🏋️ topic
+trainen = 💪 🏋️ topic
+hardlopen = 🏃 👟
+# stemming
+kan niet wachten = 🤩 🥳
+zin in = 🤩 🥳
+jippie = 🎉 🥳
+saai = 😑 🥱
+balen = 😩 😑
+ik baal = 😩 😑
+wat eng = 😨 😱
+wat schattig = 🥰 😍
+schattig = 🥰 😍
+oké = 👍 😊
+ok = 👍 😊
+prima = 👍 😊
+perfect = 💯 👍
+kom op = 🔥 💪

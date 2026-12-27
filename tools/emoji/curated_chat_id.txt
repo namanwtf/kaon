@@ -1,0 +1,162 @@
+# Emoji for Indonesian chat words and short phrases, written for Kaon (CC0). The format is that of curated_chat_en.txt
+# (see curated_chat_es.txt for the "@" lines). Common chat spellings (makasih, gpp, wkwk) are listed too.
+@not tidak tak gak nggak enggak bukan jangan tanpa belum
+# ulang tahun dan hari raya
+selamat ulang tahun = 🎂 🎉
+met ultah = 🎂 🎉
+selamat ultah = 🎂 🎉
+hbd = 🎂 🎉
+ulang tahun = 🎂 🎉
+selamat tahun baru = 🎆 🎉
+tahun baru = 🎆 🎉
+!selamat natal = 🎄 🎁
+selamat idul fitri = 🙏 🎉
+maaf lahir batin = 🙏 😊
+selamat hari raya = 🎉 🙏
+selamat hari valentine = 💕 🌹
+# malam dan tidur
+selamat malam = 😴 🌙
+selamat tidur = 😴 🌙
+met bobo = 😴 🌙
+mimpi indah = 😴 🌙
+mau tidur = 😴 💤
+tidur dulu = 😴 💤
+bobo = 😴 💤
+ngantuk = 😴 🥱 topic
+capek = 😴 🥱 topic
+capek banget = 😩 😴 topic
+lelah = 😴 🥱 topic
+cape = 😴 🥱 topic
+# salam
+selamat pagi = ☀️ 😊
+pagi = ☀️ 😊
+selamat siang = ☀️ 😊
+selamat sore = 🌆 😊
+halo = 👋 😊
+hai = 👋 😊
+dadah = 👋 😊
+selamat jalan = 👋 🙏
+sampai jumpa = 👋 😊
+sampai nanti = 👋 😊
+sampai besok = 👋 😊
+hati hati = 🤗 ❤️
+jaga diri = 🤗 ❤️
+senang bertemu = 🤝 😊
+lama tak jumpa = 🤗 👋
+# terima kasih
+terima kasih = 🙏 😊
+terimakasih = 🙏 😊
+makasih = 🙏 😊
+makasih banyak = 🙏 ❤️
+terima kasih banyak = 🙏 ❤️
+thanks = 🙏 😊
+sama sama = 😊 🤗
+gpp = 👍 😊
+tidak apa apa = 👍 😊
+gak papa = 👍 😊
+santai = 👍 😊
+# cinta
+aku cinta kamu = ❤️ 😘
+aku sayang kamu = ❤️ 😘
+sayang kamu = ❤️ 😘
+love you = ❤️ 😘
+aku juga sayang = ❤️ 😘
+kangen = 🥺 ❤️
+aku kangen kamu = 🥺 ❤️
+kangen banget = 🥺 ❤️
+rindu = 🥺 ❤️
+peluk = 🤗 ❤️
+cium = 😘 ❤️
+muach = 😘 ❤️
+# maaf, sedih
+maaf = 😔 🙏
+mohon maaf = 😔 🙏
+maafkan aku = 😔 🙏
+sori = 😔 🙏
+sedih banget = 😢 😔
+sayang sekali = 😢 😔
+# tawa, kaget
+haha = 😂 😄
+hahaha = 😂 🤣
+wkwk = 😂 🤣
+wkwkwk = 🤣 😂
+wkwkwkwk = 🤣 😂
+lucu banget = 😂 🤣
+ngakak = 🤣 😂
+ya ampun = 😮 😱
+astaga = 😮 😱
+serius = 😮 🤔
+masa sih = 😮 🤔
+gak percaya = 😮 😱
+# selamat
+selamat ya = 🎉 👏
+selamat = 🎉 👏
+hebat = 👏 🎉
+keren = 👏 😎
+mantap = 👍 🔥
+mantul = 👍 🔥
+bangga sama kamu = 🥹 👏
+semoga sukses = 🍀 🤞
+semangat = 💪 🔥
+kamu pasti bisa = 💪 🍀
+cepat sembuh = 🤒 💐
+semoga cepat sembuh = 🤒 💐
+# di jalan
+otw = 🚗 🏃
+lagi di jalan = 🚗 🏃
+on the way = 🚗 🏃
+aku datang = 🚗 🏃
+telat = ⏰ 🏃
+terlambat = ⏰ 🏃
+sebentar ya = ⏳ 👋
+hati hati di jalan = 🚗 🙏
+udah sampai = 🛬 😊
+sudah sampai = 🛬 😊
+# makanan
+lapar = 🍽️ 😋 topic
+laper = 🍽️ 😋 topic
+lapar banget = 🍽️ 😋 topic
+enak = 😋 🤤
+enak banget = 😋 🤤
+lezat = 😋 🤤
+selamat makan = 🍽️ 😋
+kopi = ☕ topic
+ngopi = ☕ 😊
+es krim = 🍦 😋
+cokelat = 🍫 😋
+pizza = 🍕 😋
+bakso = 🍜 😋
+nasi goreng = 🍛 😋
+# cuaca
+hujan = 🌧️ ☔ topic
+lagi hujan = 🌧️ ☔ topic
+badai = ⛈️ 🌩️ topic
+dingin = 🥶 ❄️ topic
+dingin banget = 🥶 ❄️ topic
+panas = 🥵 ☀️ topic
+panas banget = 🥵 ☀️ topic
+gerah = 🥵 ☀️ topic
+cerah = ☀️ 😎 topic
+# olahraga
+gym = 💪 🏋️ topic
+olahraga = 💪 🏋️ topic
+latihan = 💪 🏋️ topic
+lari pagi = 🏃 👟
+# suasana hati
+gak sabar = 🤩 🥳
+tidak sabar = 🤩 🥳
+hore = 🎉 🥳
+asyik = 🎉 🥳
+bosan = 😑 🥱
+bosen = 😑 🥱
+kesel = 😤 😠
+takut = 😨 😱
+gemes = 🥰 😍
+lucu = 🥰 😍
+oke = 👍 😊
+ok = 👍 😊
+siap = 👍 😊
+sip = 👍 😊
+sempurna = 💯 👍
+ayo = 🔥 💪
+yuk = 🔥 💪

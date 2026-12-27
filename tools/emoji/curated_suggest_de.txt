@@ -1,0 +1,100 @@
+# Emoji suggested for common German words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
+liebe ❤️ 😍
+herz ❤️ 💕
+verliebt 😍 ❤️
+glücklich 😊 😄
+froh 😊 😄
+freude 😊 😄
+lächeln 😊 😄
+lachen 😂 😊
+traurig 😢 😔
+weinen 😭 😢
+bitte 🙏 🥺
+wütend 😠 😡
+sauer 😠 😡
+schlafen 😴 💤
+nacht 🌙
+willkommen 🤗
+toll 👍
+klasse 👍
+cool 😎
+geil 🔥
+genial 🤩
+wunderbar 🤩
+wunderschön 😍
+party 🥳
+feiern 🎉
+geburtstag 🎂
+kuchen 🎂
+torte 🎂
+geschenk 🎁
+geschenke 🎁
+umarmen 🤗
+überraschung 😮
+angst 😨
+idee 💡
+essen 🍽️
+frühstück 🍳
+abendessen 🍽️
+mittagessen 🥪
+wasser 💧
+feuer 🔥
+mond 🌙
+stern ⭐
+sterne ⭐
+geld 💰
+arbeit 💼
+büro 🏢
+schule 🏫
+lernen 📚
+buch 📖
+musik 🎵
+lied 🎵
+singen 🎤
+tanzen 💃
+fußball ⚽
+spiel 🎮
+film 🎬
+handy 📱
+auto 🚗
+bus 🚌
+zug 🚆
+flug ✈️
+urlaub 🏖️
+reise ✈️
+strand 🏖️
+hund 🐶
+welpe 🐶
+katze 🐱
+kätzchen 🐱
+baby 👶
+blume 🌸
+blumen 💐
+baum 🌳
+glück 🍀
+gewinnen 🏆
+sieg 🏆
+stark 💪
+schwimmen 🏊
+fahrrad 🚴
+wecker ⏰
+fertig ✅
+hilfe 🆘
+frage ❓
+geheimnis 🤫
+psst 🤫
+hoppla 😬
+peinlich 😳
+süß 🥰
+hübsch 😍
+aufgeregt 🤩
+nervös 😬
+sorgen 😟
+hoffnung 🤞
+traum 💭
+gespenst 👻
+applaus 👏
+frieden ✌️
+rakete 🚀
+welt 🌍
+stolz 🥹

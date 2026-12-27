@@ -26,8 +26,18 @@ object EmojiTestSupport {
 
     val direct = Executor { it.run() }
 
-    /** Serves the real files from disk. */
-    class DiskSource(private val extra: Map<String, String> = emptyMap(), private val hide: Set<String> = emptySet()) : EmojiSource {
+    /**
+     * The files of the "Emoji in your languages" downloads (assets/emojipacks.tsv): on disk beside the APK's, but not in the
+     * APK, so [DiskSource] leaves them out unless a test asks for them (a phone without the download is Kaon 0.1.37).
+     */
+    val packFiles: Set<String> by lazy {
+        File("src/main/assets/emojipacks.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("release\t") }
+            .map { it.split('\t').last().substringAfterLast('/') }.toSet()
+    }
+
+    /** Serves the real files from disk: those of the APK, and with [packs] those of the emoji downloads too; [extra] wins over both. */
+    class DiskSource(private val extra: Map<String, String> = emptyMap(), hide: Set<String> = emptySet(), packs: Boolean = false) : EmojiSource {
+        private val hide = if (packs) hide else hide + (packFiles - extra.keys)
         override fun has(file: String) = file !in hide && (file in extra || EmojiTestSupport.file(file).isFile)
         override fun open(file: String): InputStream? {
             if (file in hide) return null

@@ -16,6 +16,7 @@ import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.dictation.VoiceModels
 import io.github.namanwtf.kaon.langpacks.LanguagePackCatalog
 import io.github.namanwtf.kaon.langpacks.LanguagePackStore
+import io.github.namanwtf.kaon.langpacks.PackFlavor
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.AccurateVoiceCard
@@ -125,9 +126,9 @@ class OfflineEditionTest {
         return WritingHelpController(store, { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files) }, never, { it() }, supported = true)
     }
 
-    /** The language packs of this build's catalog (assets/langpacks.tsv), on an empty folder. */
-    private fun languagePacks(): LanguagePacksController {
-        val catalog = repoFile("app/src/main/assets/langpacks.tsv").inputStream().use { LanguagePackCatalog.parse(it) }
+    /** The language packs of this build's catalog (assets/langpacks.tsv), or another [flavor]'s, on an empty folder. */
+    private fun languagePacks(flavor: PackFlavor = PackFlavor.LANGUAGE): LanguagePacksController {
+        val catalog = repoFile("app/src/main/assets/" + flavor.asset).inputStream().use { LanguagePackCatalog.parse(it, flavor) }
         val root = Files.createTempDirectory("langpacks").toFile().also { it.deleteOnExit() }
         val never = Executor { error("nothing runs in this test") }
         return LanguagePacksController(LanguagePackStore(root, catalog), { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files) },
@@ -290,6 +291,18 @@ class OfflineEditionTest {
             packs.getValue("zh-hant").releaseFiles,
         )
         assertTrue(packs.getValue("bn").releaseFiles.any { it.alsoIn == "language-packs-1" })
+    }
+
+    @Test
+    fun theEmojiPacksNameTheirFilesOnlyInTheOfflineEdition() {
+        val packs = languagePacks(PackFlavor.EMOJI).packs.associateBy { it.id }
+        if (!Edition.OFFLINE) {
+            assertTrue(packs.values.all { it.releaseFiles.isEmpty() })
+            return
+        }
+        assertEquals(listOf("suggest_de.txt.gz", "chat_de.txt.gz"), packs.getValue("de").releaseFiles.map { it.name })
+        assertTrue(packs.values.flatMap { it.releaseFiles }.all { it.release == "emoji-packs-1" })
+        assertEquals(3, packs.getValue("ko").releaseFiles.size)
     }
 
     // ---- both ----

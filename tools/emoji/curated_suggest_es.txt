@@ -1,0 +1,126 @@
+# Emoji suggested for common Spanish words, written for Kaon (CC0). One line per word: the word, then one or two emoji. The
+# generator adds only the one-word CLDR names of the things English derives a word for (pizza, taco), never a very common word.
+amor ❤️ 😍
+amo ❤️ 😍
+corazón ❤️ 💕
+enamorado 😍 ❤️
+enamorada 😍 ❤️
+feliz 😊 😄
+felices 😊 😄
+contento 😊 😄
+contenta 😊 😄
+alegría 😊 😄
+sonrisa 😊 😄
+risa 😂 😊
+triste 😢 😔
+tristeza 😢 😔
+llorar 😭 😢
+llorando 😭 😢
+porfa 🙏 🥺
+enfadado 😠 😡
+enfadada 😠 😡
+enojado 😠 😡
+enojada 😠 😡
+dormir 😴 💤
+sueño 😴 💭
+noche 🌙
+hola 👋
+holi 👋
+adiós 👋
+chao 👋
+chau 👋
+bienvenido 🤗
+bienvenida 🤗
+ok 👍
+okey 👍
+increíble 🤩
+maravilloso 🤩
+maravillosa 🤩
+fiesta 🥳
+celebrar 🎉
+cumpleaños 🎂
+pastel 🎂
+tarta 🎂
+regalo 🎁
+regalos 🎁
+beso 😘
+abrazo 🤗
+guau 😮
+sorpresa 😮
+miedo 😨
+susto 😱
+pensando 🤔
+idea 💡
+comida 🍽️
+cena 🍽️
+almuerzo 🥪
+desayuno 🍳
+agua 💧
+fuego 🔥
+sol ☀️
+luna 🌙
+estrella ⭐
+estrellas ⭐
+dinero 💰
+trabajo 💼
+oficina 🏢
+escuela 🏫
+estudiar 📚
+libro 📖
+música 🎵
+canción 🎵
+cantar 🎤
+bailar 💃
+fútbol ⚽
+baloncesto 🏀
+película 🎬
+teléfono 📱
+coche 🚗
+carro 🚗
+autobús 🚌
+tren 🚆
+vuelo ✈️
+viaje ✈️
+playa 🏖️
+vacaciones 🏖️
+perro 🐶
+perrito 🐶
+gato 🐱
+gatito 🐱
+flor 🌸
+flores 💐
+árbol 🌳
+suerte 🍀
+ganar 🏆
+campeón 🏆
+campeones 🏆
+nadar 🏊
+bici 🚴
+bicicleta 🚴
+reloj ⏰
+alarma ⏰
+listo ✅
+ayuda 🆘
+pregunta ❓
+secreto 🤫
+silencio 🤫
+vergüenza 😳
+aburrido 😑
+bonito 😍
+bonita 😍
+guapo 😎
+guapa 😍
+orgulloso 🥹
+orgullosa 🥹
+emocionado 🤩
+emocionada 🤩
+nervioso 😬
+nerviosa 😬
+preocupado 😟
+preocupada 😟
+ojalá 🤞
+fantasma 👻
+aplausos 👏
+paz ✌️
+cohete 🚀
+mundo 🌍

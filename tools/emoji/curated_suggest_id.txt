@@ -1,0 +1,78 @@
+# Emoji suggested for common Indonesian words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
+cinta ❤️ 😍
+sayang ❤️ 😍
+hati ❤️ 💕
+senang 😊 😄
+bahagia 😊 😄
+gembira 😊 😄
+senyum 😊 😄
+tertawa 😂 😊
+sedih 😢 😔
+menangis 😭 😢
+nangis 😭 😢
+marah 😠 😡
+tidur 😴 💤
+malam 🌙
+pesta 🥳
+rayakan 🎉
+kue 🎂
+hadiah 🎁
+kado 🎁
+kejutan 😮
+ide 💡
+sarapan 🍳
+air 💧
+api 🔥
+matahari ☀️
+bulan 🌙
+bintang ⭐
+uang 💰
+duit 💰
+kerja 💼
+kantor 🏢
+sekolah 🏫
+belajar 📚
+buku 📖
+musik 🎵
+lagu 🎵
+nyanyi 🎤
+menari 💃
+joget 💃
+bola ⚽
+film 🎬
+hp 📱
+ponsel 📱
+mobil 🚗
+motor 🏍️
+kereta 🚆
+pesawat ✈️
+liburan 🏖️
+pantai 🏖️
+laut 🌊
+kucing 🐱
+bayi 👶
+bunga 🌸
+pohon 🌳
+beruntung 🍀
+menang 🏆
+juara 🏆
+kuat 💪
+berenang 🏊
+sepeda 🚲
+alarm ⏰
+beres ✅
+tolong 🆘
+pertanyaan ❓
+rahasia 🤫
+malu 😳
+cantik 😍
+ganteng 😎
+cakep 😍
+gugup 😬
+khawatir 😟
+harapan 🤞
+mimpi 💭
+hantu 👻
+damai ✌️
+roket 🚀
+dunia 🌍

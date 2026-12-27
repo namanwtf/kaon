@@ -15,4 +15,6 @@ internal val emojiSettings: List<SettingEntry> = listOf(
     setting(id = "typing.suggest_emoji", route = Route.TYPING, title = R.string.ui_suggest_emoji, summary = R.string.ui_suggest_emoji_summary, keywords = R.string.ui_kw_suggest_emoji, key = KaonPrefs.Keys.SUGGEST_EMOJI),
     setting(id = "typing.fewer_emoji", route = Route.TYPING, title = R.string.ui_fewer_emoji, summary = R.string.ui_fewer_emoji_summary, keywords = R.string.ui_kw_fewer_emoji, key = KaonPrefs.Keys.FEWER_EMOJI),
     action(id = "typing.emoji_clear", route = Route.TYPING, title = R.string.ui_emoji_clear, summary = R.string.ui_emoji_clear_summary, keywords = R.string.ui_kw_emoji_clear),
+    // the optional "Emoji in your languages" downloads (docs/EMOJI.md): a section of buttons, no stored setting
+    action(id = "typing.emoji_languages", route = Route.TYPING, title = R.string.ui_emojipack_section, summary = R.string.ui_emojipack_search_summary, keywords = R.string.ui_kw_emoji_languages),
 )

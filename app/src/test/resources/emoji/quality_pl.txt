@@ -1,0 +1,21 @@
+# The quality set of Polish (EmojiLanguagesTest); the format is that of quality_es.txt.
++ wszystkiego najlepszego = 🎂
++ dobranoc = 😴
++ kocham cię = ❤️
++ bardzo dziękuję = 🙏
++ jestem zmęczona = 😴
++ jestem głodny = 🍽️
++ xd = 😂
++ gratulacje = 🎉
++ pada deszcz = 🌧️
++ mój pies = 🐶
++ powodzenia = 🍀
++ tęsknię za tobą = 🥺
+- nie jestem zmęczony
+- zamek jest stary
+- klucz do domu
++ do zobaczenia = 👋
+- jutro mam spotkanie
+- to dla ciebie
+- spotkanie o trzeciej
+- myślę że tak

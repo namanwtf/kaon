@@ -12,7 +12,10 @@ class EmojiData(
     private val supported: BooleanArray,
     val nameLanguage: String,
     private val probe: GlyphProbe,
-    /** The language of the layout this was loaded for ("de" for "de_qwertz"), which may differ from [nameLanguage] (names fall back to English). */
+    /**
+     * The language of the layout this was loaded for, as [EmojiRepository.suggestLanguageOf] gives it ("de" for "de_qwertz",
+     * "hi_latn" for Hinglish), which may differ from [nameLanguage] (names fall back to English).
+     */
     val layoutLanguage: String = nameLanguage,
     /** The words that suggest an emoji while typing, only for a language that has its own list (English words are not suggested in a German field). */
     val suggest: EmojiWordIndex? = null,
@@ -106,6 +109,15 @@ class EmojiRepository(
     fun languageOf(layoutId: String): String = layoutId.substringBefore('_').lowercase()
 
     /**
+     * The language whose suggestion lists (suggest_<lang>.txt, chat_<lang>.txt) are read for [layoutId]: its language, or
+     * "hi_latn" for Hinglish, which is written in Latin letters ("Hindi (Latin to Devanagari)" writes Devanagari: "hi").
+     */
+    fun suggestLanguageOf(layoutId: String): String {
+        val l = layoutId.lowercase()
+        return if (l.startsWith("hi_latn")) "hi_latn" else languageOf(l)
+    }
+
+    /**
      * "Emoji search in your language" (on by default): the names and search keywords of the layout's language, English words
      * still finding every emoji. Off: English names only, as in 0.1.13. Main thread; data for the other choice is read again.
      */
@@ -119,9 +131,9 @@ class EmojiRepository(
     fun namesFor(layoutId: String): String = if (localNames) namesLanguageOf(layoutId) else FALLBACK_LANGUAGE
 
     /** Whether [d] is the data for [layoutId] as things are set now. */
-    fun isFor(d: EmojiData, layoutId: String): Boolean = d.layoutLanguage == languageOf(layoutId) && d.namesWanted == namesFor(layoutId)
+    fun isFor(d: EmojiData, layoutId: String): Boolean = d.layoutLanguage == suggestLanguageOf(layoutId) && d.namesWanted == namesFor(layoutId)
 
-    private fun keyOf(layoutId: String) = languageOf(layoutId) + "|" + namesFor(layoutId)
+    private fun keyOf(layoutId: String) = suggestLanguageOf(layoutId) + "|" + namesFor(layoutId)
 
     /**
      * Makes the data for [layoutId]'s language available; [onReady] runs on the main thread when it is (at once if it is). Names fall
@@ -129,7 +141,7 @@ class EmojiRepository(
      */
     fun ensureLoaded(layoutId: String, onReady: () -> Unit = {}) {
         val wanted = keyOf(layoutId)
-        val lang = languageOf(layoutId)
+        val lang = suggestLanguageOf(layoutId)
         val names = namesFor(layoutId)
         val current = data
         if (current != null && isFor(current, layoutId)) {
@@ -229,14 +241,20 @@ class EmojiRepository(
     companion object {
         const val FALLBACK_LANGUAGE = "en"
 
+        /** The names language whose search composes the keys into Hangul syllables ([EmojiController.typeSearch]). */
+        const val KOREAN = "ko"
+
         /**
          * "hi_latn" for "hi_latn_qwerty" (Hinglish, Hindi in Latin letters), "de" for "de_qwertz". "hi_translit_qwerty" (Hindi
          * typed in Latin letters, written in Devanagari) searches with Hinglish's names too: the search is typed on its Latin keys.
          * The other Latin-letters layouts of the Indian languages ("bn_translit_qwerty") have no such names: English.
          */
         fun namesLanguageOf(layoutId: String): String {
-            // Korean, Japanese and Chinese have no emoji names of their own yet (docs/CJK.md): English's
-            if (io.github.namanwtf.kaon.ime.cjk.Cjk.isLayout(layoutId)) return FALLBACK_LANGUAGE
+            // Korean's names come with its emoji download (English until then); Japanese and Chinese are typed in romaji and
+            // Pinyin, which names in kanji and Hanzi cannot be searched with: English's (docs/CJK.md)
+            if (io.github.namanwtf.kaon.ime.cjk.Cjk.isLayout(layoutId)) {
+                return if (io.github.namanwtf.kaon.ime.cjk.Cjk.isKorean(layoutId)) KOREAN else FALLBACK_LANGUAGE
+            }
             val parts = layoutId.lowercase().split('_')
             if (parts.size >= 2 && parts[1] == "translit" && parts[0] != "hi") return FALLBACK_LANGUAGE
             return if (parts.size >= 2 && (parts[1] == "latn" || parts[1] == "translit")) parts[0] + "_latn" else parts[0]

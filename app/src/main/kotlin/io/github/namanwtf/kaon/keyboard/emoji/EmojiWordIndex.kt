@@ -19,6 +19,12 @@ class EmojiWordIndex private constructor(
     private val second: ShortArray,
     private val prefix: ByteArray,
     private val flags: ByteArray,
+    /** The words are folded with [TextFold.foldWideInto] ("@fold wide" in the file: every language but English). */
+    val wide: Boolean = false,
+    /** The language's negations ("@not" in the file), folded, or null for the English ones. */
+    val negations: Array<String>? = null,
+    /** The plural endings tried when a word is not found ("@plural" in the file), or null for English's "s". */
+    val plurals: Array<String>? = null,
 ) {
     val size: Int get() = words.size
 
@@ -90,13 +96,17 @@ class EmojiWordIndex private constructor(
 
     companion object {
         private const val MAX_PREFIX = 40
+        private const val MAX_LIST = 16
+        private const val MAX_ENDING = 4
         private const val TOPIC = 1
         private const val WAIT = 2
         private const val BLOCK = 4
 
         /**
          * Reads a suggestion file. Null when it is for a different emoji list ([setHash] and [emojiCount] must match the
-         * "set" line) or has no words; malformed lines are skipped, and an emoji position outside the list drops the word.
+         * "set" line) or has no words; malformed lines are skipped, and an emoji position outside the list drops the word. Lines
+         * that start with "@" describe the language ("@fold wide", "@not <words>", "@plural <endings>"; Kaon 0.1.37 skips
+         * them as malformed).
          */
         fun parse(reader: Reader, setHash: String, emojiCount: Int): EmojiWordIndex? {
             val br = if (reader is BufferedReader) reader else BufferedReader(reader, 16 * 1024)
@@ -106,6 +116,9 @@ class EmojiWordIndex private constructor(
             val b = ArrayList<Int>(2600)
             val pf = ArrayList<Int>(2600)
             val fl = ArrayList<Int>(2600)
+            var wide = false
+            var negations: Array<String>? = null
+            var plurals: Array<String>? = null
             while (true) {
                 val line = try { br.readLine() } catch (_: IOException) { return null } ?: break
                 if (line.isEmpty() || line.startsWith("# ")) continue
@@ -117,6 +130,15 @@ class EmojiWordIndex private constructor(
                 }
                 val tab = line.indexOf('\t')
                 if (tab <= 0) continue
+                if (line[0] == '@') {
+                    val values = line.substring(tab + 1).split(' ').filter { it.isNotEmpty() && it.length <= TextFold.MAX_WORD }
+                    when (line.substring(0, tab)) {
+                        "@fold" -> wide = values == listOf("wide")
+                        "@not" -> negations = values.take(MAX_LIST).toTypedArray()
+                        "@plural" -> plurals = values.filter { it.length <= MAX_ENDING }.take(MAX_LIST).toTypedArray()
+                    }
+                    continue
+                }
                 val word = line.substring(0, tab)
                 // "<emoji> [<emoji>] [p<letters>] [t] [w]", or "x" alone (a phrase that blocks)
                 var i0 = -1
@@ -153,6 +175,9 @@ class EmojiWordIndex private constructor(
                 ShortArray(order.size) { b[order[it]].toShort() },
                 ByteArray(order.size) { pf[order[it]].toByte() },
                 ByteArray(order.size) { fl[order[it]].toByte() },
+                wide,
+                negations,
+                plurals,
             )
         }
     }

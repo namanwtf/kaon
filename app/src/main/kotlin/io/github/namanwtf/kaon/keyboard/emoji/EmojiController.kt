@@ -1,5 +1,6 @@
 package io.github.namanwtf.kaon.keyboard.emoji
 
+import io.github.namanwtf.kaon.ime.cjk.Hangul
 import io.github.namanwtf.kaon.keyboard.StripSearch
 
 /**
@@ -388,7 +389,8 @@ class EmojiController(
     fun typeSearch(text: String) {
         if (mode != Mode.SEARCH || text.isEmpty()) return
         if (query.length + text.length > MAX_QUERY) return
-        query += text
+        // Korean names (from its emoji download): the keys compose syllables as in the field, so "ㄱㅏ" searches "가"
+        query = if (composesHangul() && text.length == 1 && Hangul.isJamo(text[0])) Hangul.type(query, text) else query + text
         cachedResults = null
         host.changed()
     }
@@ -396,10 +398,13 @@ class EmojiController(
     /** Backspace in the search field. */
     fun deleteSearch() {
         if (mode != Mode.SEARCH || query.isEmpty()) return
-        query = query.substring(0, query.offsetByCodePoints(query.length, -1))
+        query = if (composesHangul() && Hangul.composes(query)) Hangul.backspace(query) else query.substring(0, query.offsetByCodePoints(query.length, -1))
         cachedResults = null
         host.changed()
     }
+
+    /** The search is over Korean names: its keys compose Hangul syllables (without them, the jamo are typed as they are, as before). */
+    private fun composesHangul(): Boolean = data?.nameLanguage == EmojiRepository.KOREAN
 
     /** Removes the last word of the query (the delete-word gesture). */
     fun deleteSearchWord() {

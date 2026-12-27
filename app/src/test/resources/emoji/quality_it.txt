@@ -1,0 +1,22 @@
+# The quality set of Italian (EmojiLanguagesTest); the format is that of quality_es.txt.
++ buon compleanno = 🎂
++ buonanotte = 😴
++ ti amo = ❤️
++ grazie mille = 🙏
++ sono stanco = 😴
++ ho fame = 🍽️
++ ahahah = 😂
++ congratulazioni = 🎉
++ piove = 🌧️
++ il mio cane = 🐶
++ in bocca al lupo = 🍀
++ mi manchi = 🥺
+- non sono stanco
+- vado in banca
+- la pesca è buona
+- il riso è pronto
++ ci vediamo = 👋
+- domani pomeriggio ci sono
+- questo è per te
+- la riunione è alle tre
+- penso di sì

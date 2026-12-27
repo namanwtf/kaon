@@ -73,6 +73,7 @@ import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.ClipboardPanelView
 import io.github.namanwtf.kaon.keyboard.EditingPanelView
+import io.github.namanwtf.kaon.langpacks.EmojiPacks
 import io.github.namanwtf.kaon.langpacks.LanguagePacks
 import io.github.namanwtf.kaon.langpacks.PredictionPacks
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiCategory
@@ -759,8 +760,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private var lastEditorInfo: EditorInfo? = null
 
-    /** [LanguagePacks.version] when the keyboard last looked (see onStartInputView). */
-    private var packsSeen = LanguagePacks.version
+    /** [LanguagePacks.version] and [EmojiPacks.version] when the keyboard last looked (see onStartInputView). */
+    private var packsSeen = LanguagePacks.version + EmojiPacks.version
 
     /** [CustomLayoutStore.version] when the layouts were last read (see [customLayoutsChanged]). */
     private var customLayoutsSeen = CustomLayoutStore.version
@@ -884,8 +885,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         mainHandler.removeCallbacks(releaseEmoji)
         // a language pack came or went in Settings, Languages: the emoji names read before are read again when next needed
         // (the dictionaries and tables are let go by KaonPrediction itself). Never for whoever adds no language.
-        if (LanguagePacks.version != packsSeen) {
-            packsSeen = LanguagePacks.version
+        // (an "Emoji in your languages" download came or went: the same)
+        if (LanguagePacks.version + EmojiPacks.version != packsSeen) {
+            packsSeen = LanguagePacks.version + EmojiPacks.version
             emoji.release()
         }
         // a layout of the user's own was saved or deleted in Settings, Languages: the layouts are read again (never for whoever

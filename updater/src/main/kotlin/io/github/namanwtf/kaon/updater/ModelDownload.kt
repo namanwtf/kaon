@@ -152,6 +152,17 @@ object PredictionPackSource {
     }
 }
 
+/** Where the "Emoji in your languages" downloads come from (docs/EMOJI.md): their own releases, `emoji-packs-N`. */
+object EmojiPackSource {
+    val TAG = Regex("emoji-packs-[1-9][0-9]{0,3}")
+
+    /** The file [name] of the release [tag] (one of [TAG]; anything else is refused, never put into a link). */
+    fun url(tag: String, name: String): String {
+        require(TAG.matches(tag)) { "not a release of this source: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
+}
+
 /**
  * Downloads model files (voice typing's, translation's) into [dir], on a tap, on the caller's (background) thread.
  *

@@ -34,6 +34,14 @@ val languagePackFiles: List<String> = file("src/main/assets/langpacks.tsv").read
     .map { it.split('\t').last().substringAfterLast('/') }
     .distinct().sorted()
 
+// "Emoji in your languages" (docs/EMOJI.md): the phrase and topic emoji of the languages other than English (and Korean's emoji
+// names) are downloaded on a tap, not shipped; tools/emoji/emoji_packs.py pins them in assets/emojipacks.tsv, and every file it
+// names is left out of the APK here, so the APK suggests and searches emoji exactly as 0.1.37.
+val emojiPackFiles: List<String> = file("src/main/assets/emojipacks.tsv").readLines()
+    .filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("release\t") }
+    .map { it.split('\t').last().substringAfterLast('/') }
+    .distinct().sorted()
+
 // -Pkaon.edition=offline builds the offline edition (docs/UPDATES.md, "The offline edition"): the same app, package name and
 // signing key, without the INTERNET and REQUEST_INSTALL_PACKAGES permissions (app/src/offline/AndroidManifest.xml removes them),
 // without the update check, and with every download (voice typing's model, translation, language and prediction packs)
@@ -303,8 +311,8 @@ android {
     // array on the loading thread (KdicDictionaries, never mapped from the APK), so storing them uncompressed saved nothing but
     // the inflating, about 4 ms for English's 0.6 MB on a desktop, and cost 4.3 MB of every APK (they deflate to 66 %).
     androidResources {
-        // AGP's default ignore list, plus the dictionaries nothing can use, plus the files of the language packs
-        val leftOut = (if (shipAllDictionaries) emptyList() else unusedDictionaries) + languagePackFiles
+        // AGP's default ignore list, plus the dictionaries nothing can use, plus the files of the language and emoji packs
+        val leftOut = (if (shipAllDictionaries) emptyList() else unusedDictionaries) + languagePackFiles + emojiPackFiles
         if (leftOut.isNotEmpty()) {
             ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:" +
                 leftOut.distinct().joinToString(":")
