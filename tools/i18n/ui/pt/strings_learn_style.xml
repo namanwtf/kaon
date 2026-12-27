@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Aprendizado</string>
+    <string name="ui_learn_touch">Aprender como você digita</string>
+    <string name="ui_learn_touch_summary">Aprende onde seus dedos tocam em cada tecla de letra e move um pouco as bordas entre as letras para combinar, separadamente para cada tamanho de tela. Só a partir de palavras que você digitou e manteve, nunca em campos de senha ou anônimos, e só neste celular. Desativado, as teclas ficam como antes.</string>
+    <string name="ui_learn_names">Aprender nomes e lugares</string>
+    <string name="ui_learn_names_summary">Oferece os nomes que você digita depois de palavras como oi e com, deixa você deslizar as palavras que o Kaon aprendeu e mantém uma palavra em minúsculas quando só o começo da frase lhe deu maiúscula. Desativado, como antes.</string>
+    <string name="ui_learn_corrections">Aprender com suas correções</string>
+    <string name="ui_learn_corrections_summary">Quando você corrige o mesmo erro à mão duas vezes, o Kaon passa a corrigi-lo para você, e uma correção que você desfaz duas vezes é esquecida. Nunca nomes, e-mails, telefones ou endereços, nunca em campos de senha ou anônimos, e só neste celular. Desativado, como antes.</string>
+    <string name="ui_chat_shorthand">Deixar as abreviações de chat como você digita</string>
+    <string name="ui_chat_shorthand_summary">Palavras como gng, rn e idk ficam como você digita, e a forma completa é oferecida na barra. Desativado, como antes.</string>
+    <string name="ui_learn_touch_reset">Redefinir como você digita</string>
+    <string name="ui_learn_touch_reset_hint">Esquece onde seus toques caem nas teclas, para todos os tamanhos de tela. Só onde os toques caem é guardado, nunca o que você digita.</string>
+    <string name="ui_learn_touch_reset_empty">Nada aprendido ainda. Só onde os toques caem é guardado, nunca o que você digita.</string>
+    <string name="ui_learn_touch_reset_summary">Toques aprendidos: %1$d, tamanhos de tela: %2$d. Só onde os toques caem é guardado, nunca o que você digita.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Redefinir como você digita?</string>
+    <string name="ui_learn_touch_reset_confirm_body">O Kaon esquece onde seus dedos tocam nas teclas, para todos os tamanhos de tela, e volta às bordas padrão das teclas. Não pode ser desfeito.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Redefinir</string>
+    <string name="ui_learn_touch_reset_done">Pronto. As teclas voltaram às bordas padrão.</string>
+</resources>

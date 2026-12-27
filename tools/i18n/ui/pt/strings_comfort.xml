@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Tamanho das letras</string>
+    <string name="ui_ap_label_size_summary">O tamanho das letras nas teclas. As dicas pequenas, os símbolos e os emojis aumentam e diminuem junto; as teclas continuam do mesmo tamanho. 100% é o tamanho habitual.</string>
+    <string name="ui_ap_light">Teclado mais leve</string>
+    <string name="ui_ap_light_summary">Para economizar bateria: sem som das teclas, sem vibração ao tocar, sem balões das teclas e sem animações. Enquanto a Economia de bateria estiver ativada é o padrão; Desativado mantém todos os efeitos, como antes.</string>
+    <string name="ui_light_off">Desativado</string>
+    <string name="ui_light_battery_saver">Enquanto a Economia de bateria estiver ativada</string>
+    <string name="ui_light_always">Sempre</string>
+    <string name="ui_light_now_on">A Economia de bateria está ativada agora, então o teclado está mais leve.</string>
+    <string name="ui_emoji_local_search">Nomes dos emojis no seu idioma</string>
+    <string name="ui_emoji_local_search_summary">Pesquise os emojis e veja os nomes deles no idioma do teclado, como hindi, alemão ou hinglish; os nomes em inglês ainda os encontram. Desativado pesquisa só em inglês, como antes.</string>
+    <string name="ui_kaomoji_tab">Aba de kaomojis</string>
+    <string name="ui_kaomoji_tab_summary">Uma última aba no painel de emojis com rostos feitos de caracteres, como (^‿^) e ¯\\_(ツ)_/¯, agrupados por sentimento.</string>
+    <string name="ui_lang_per_app">Lembrar o idioma de cada app</string>
+    <string name="ui_lang_per_app_summary">O teclado abre no idioma para o qual você trocou por último naquele app. Guardado só neste celular: o nome do app e o idioma, nunca o que você digita. Não em campos anônimos ou de senha.</string>
+    <string name="ui_lang_per_app_forget">Esquecer os idiomas dos apps</string>
+    <string name="ui_lang_per_app_count">Lembrado para %1$d apps.</string>
+    <string name="ui_lang_per_app_none">Nenhum app lembrado ainda.</string>
+    <string name="ui_lang_per_app_forgotten">Pronto. Todos os apps abrem de novo no último idioma.</string>
+    <string name="ui_backup_section">Suas configurações</string>
+    <string name="ui_backup_save">Salvar as configurações em um arquivo</string>
+    <string name="ui_backup_save_summary">Todas as configurações do teclado em um arquivo pequeno que você escolhe, para configurar um celular novo ou voltar depois. Nada do que você digitou ou o Kaon aprendeu está nele.</string>
+    <string name="ui_backup_restore">Restaurar as configurações de um arquivo</string>
+    <string name="ui_backup_restore_summary">Configura o teclado como o arquivo diz. As configurações que não estão no arquivo voltam ao padrão, exceto as chaves de privacidade; o que o Kaon aprendeu não é tocado.</string>
+    <string name="ui_backup_restore_confirm_title">Restaurar as configurações deste arquivo?</string>
+    <string name="ui_backup_restore_confirm_body">As configurações do seu teclado passam a ser as do arquivo. As que não estão no arquivo voltam ao padrão. \"Nunca aprender\", o que o Kaon pode aprender e \"Mostrar texto copiado recentemente\" ficam como estão, a não ser que o arquivo as defina. Nada que o Kaon aprendeu é tocado.</string>
+    <string name="ui_backup_restore_confirm_yes">Restaurar</string>
+    <string name="ui_backup_saved">%1$d configurações diferentes do padrão foram salvas.</string>
+    <string name="ui_backup_restored">%1$d configurações restauradas.</string>
+    <string name="ui_backup_restored_skipped">%1$d configurações restauradas. %2$d do arquivo não puderam ser usadas aqui e ficaram de fora.</string>
+    <string name="ui_backup_open_language_moved">O idioma em que o arquivo abre o teclado não é um dos idiomas dele, então o teclado abre no primeiro deles.</string>
+    <string name="ui_backup_not_settings">Este arquivo não é um arquivo de configurações do Kaon. Nada mudou.</string>
+    <string name="ui_backup_failed">Não foi possível abrir o arquivo. Nada mudou.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d de %3$d</string>
+    <string name="kaomoji_joy">Feliz</string>
+    <string name="kaomoji_love">Amor</string>
+    <string name="kaomoji_hello">Oi e tchau</string>
+    <string name="kaomoji_cheer">Comemoração</string>
+    <string name="kaomoji_shy">Tímido</string>
+    <string name="kaomoji_unsure">Em dúvida</string>
+    <string name="kaomoji_surprise">Surpreso</string>
+    <string name="kaomoji_sad">Triste</string>
+    <string name="kaomoji_angry">Bravo</string>
+    <string name="kaomoji_sleepy">Com sono</string>
+    <string name="kaomoji_animals">Animais</string>
+</resources>

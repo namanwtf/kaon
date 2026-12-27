@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">microfone, mic, ditar, ditado, fala, falar, botão de voz</string>
+    <string name="ui_kw_voice_quiet_speech">baixo, suave, longe, distância, braço esticado, não perto, alto, mais alto, volume, ganho, amplificar, sensibilidade do microfone, ouvir, não ouve</string>
+    <string name="ui_kw_voice_live">texto ao vivo, parcial, palavras enquanto fala, transcrição, bateria</string>
+    <string name="ui_kw_voice_accurate">voz mais precisa, reconhecimento melhor, modelo maior, whisper small, precisão, palavras mal ouvidas, digitação por voz melhor</string>
+    <string name="ui_kw_voice_live_in_text">palavras enquanto falo, digitar enquanto falo, digitação ao vivo, ditado ao vivo, palavras na caixa de texto, tempo real, streaming, gboard, ver palavras enquanto fala, sublinhado</string>
+    <string name="ui_kw_voice_use_addon">app kaon voice, complemento, app separado, app de voz antigo, por enquanto</string>
+    <string name="ui_kw_voice_auto_language">detectar idioma, idioma falado, idioma da fala, idioma automático</string>
+    <string name="ui_kw_voice_strip_mic">microfone na barra de sugestões, mic à direita, botão de voz, tecla de emoji, fileira de baixo</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanágari, letras latinas, letras em inglês, romanizado, escrita, transliterar</string>
+    <string name="ui_kw_voice_stop_button">botão parar, parar de ditar, gravação, indicador de gravação, animação, pulso, ouvindo, animação do mic, cancelar</string>
+    <string name="ui_kw_voice_keep_screen_on">tela ligada, tela desligada, tempo limite da tela, tela, acordado, suspensão, a tela desliga, o ditado para</string>
+    <string name="ui_kw_voice_keep_interrupted">interrompido, palavras perdidas, texto perdido, tudo some, botão liga/desliga, tela desligada, teclado fechado, troca de app, manter texto</string>
+</resources>

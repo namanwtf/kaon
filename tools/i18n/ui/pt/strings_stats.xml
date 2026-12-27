@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Estatísticas de digitação</string>
+    <string name="ui_nav_stats_summary">Palavras, deslizes e toques economizados, só neste celular</string>
+    <string name="ui_stats_title">Estatísticas de digitação</string>
+    <string name="ui_stats_empty">Os números crescem conforme você digita.</string>
+    <string name="ui_stats_off">A contagem está desativada. Nada é contado até você ativá-la de novo. Os números abaixo são de antes.</string>
+    <string name="ui_stats_off_empty">A contagem está desativada. Nada é contado.</string>
+    <string name="ui_stats_learned">Palavras aprendidas</string>
+    <string name="ui_stats_learned_note">Cresce conforme você digita. Fica neste celular.</string>
+    <string name="ui_stats_words">Palavras digitadas</string>
+    <string name="ui_stats_share">Parte das palavras por deslize</string>
+    <string name="ui_stats_swiped">Palavras deslizadas</string>
+    <string name="ui_stats_picked">Das sugestões</string>
+    <string name="ui_stats_flicked">Com flick para cima</string>
+    <string name="ui_stats_saved">Toques economizados (estimativa)</string>
+    <string name="ui_stats_corrected">Correções automáticas</string>
+    <string name="ui_stats_undone">Correções desfeitas</string>
+    <string name="ui_stats_emoji">Emojis escolhidos</string>
+    <string name="ui_stats_unknown">Não disponível</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Toques economizados é uma estimativa. Para uma palavra deslizada, sugerida ou com flick, conta as letras que você não tocou, menos uma pelo toque que você fez no lugar.</string>
+    <string name="ui_stats_section_counting">Contagem</string>
+    <string name="ui_stats_switch">Contar minha digitação</string>
+    <string name="ui_stats_switch_summary">Guarda alguns totais sobre como você digita. Nada é contado em campos de senha nem na digitação privada.</string>
+    <string name="ui_stats_reset">Zerar as estatísticas</string>
+    <string name="ui_stats_reset_summary">Volta as contagens acima para zero. As palavras aprendidas ficam.</string>
+    <string name="ui_stats_reset_confirm_title">Zerar as estatísticas de digitação?</string>
+    <string name="ui_stats_reset_confirm_body">As contagens desta página voltam para zero. Suas palavras aprendidas e suas configurações não são tocadas.</string>
+    <string name="ui_stats_reset_confirm_yes">Zerar</string>
+    <string name="ui_stats_kept_title">O que é guardado</string>
+    <string name="ui_stats_kept_body">Só os totais mostrados aqui, como números simples, no armazenamento privado do Kaon neste celular. O Kaon nunca guarda as palavras, os apps, o tipo de campo nem um registro de quando você digitou. Nada é contado em campos de senha, em campos de e-mail e de endereço da web, em campos que pedem nenhuma sugestão ou enquanto a digitação privada está ativada. Nada é compartilhado, e não há como enviar ou exportar esses números.</string>
+    <string name="ui_priv_point_stats">As estatísticas de digitação são alguns totais neste celular, nunca suas palavras. Você pode desativá-las ou zerá-las em Estatísticas de digitação.</string>
+</resources>

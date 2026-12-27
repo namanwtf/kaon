@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">dividido, teclado dividido, duas metades, separado, polegares, teclado para polegares, dobrável, desdobrado, tela interna, tablet, paisagem, deitado, espaço</string>
+    <string name="ui_kw_split_repeat">repetir teclas, teclas duplicadas, teclas do meio, as duas metades, os dois lados, g e v, teclas escondidas, dividido</string>
+    <string name="ui_kw_split_gap">espaço, vão, meio, meio vazio, distância, metades mais próximas, metades maiores, teclas maiores, dividido</string>
+</resources>
