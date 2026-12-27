@@ -10,6 +10,7 @@ import io.github.namanwtf.kaon.translate.ModelCatalog
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.TranslationScreen
 import io.github.namanwtf.kaon.ui.state.LanguageModelState
+import io.github.namanwtf.kaon.ui.state.TranslationEngineInfo
 import io.github.namanwtf.kaon.ui.state.TranslationHost
 import io.github.namanwtf.kaon.ui.state.TranslationLanguage
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
@@ -58,6 +59,53 @@ class TranslationScreenTest {
         assertEquals(listOf(host.languages[0].code), host.downloads)
         rule.onAllNodesWithText("Dismiss")[0].performScrollTo().performClick()
         assertEquals(listOf(host.languages[0].code), host.dismissed)
+    }
+
+    /**
+     * A phone updated from 0.1.37 with translate-engine-1: Hindi is ready, the engine card offers the faster engine quietly, and
+     * it comes only after a tap and a confirmation that names it with its size.
+     */
+    @Test
+    fun theOlderEngineKeepsWorkingAndTheUpdateIsOfferedQuietly() {
+        var updates = 0
+        val host = object : TranslationHost {
+            override val supported = true
+            override val languages = ModelCatalog.BUILT_IN.languages.map { l ->
+                TranslationLanguage(
+                    l.code, l.downloadBytes, l.diskBytes,
+                    if (l.code == "hi") LanguageModelState.Ready(l.diskBytes) else LanguageModelState.Missing,
+                    runsOnOlderEngine = ModelCatalog.BUILT_IN.inFirstRelease(l.code),
+                )
+            }
+            override val engine = TranslationEngineInfo(
+                "arm64-v8a", "libkaontranslate-arm64-v8a.so", 7_885_864, onPhone = true, diskBytes = 7_884_856, release = "translate-engine-2", older = true,
+            )
+            override fun download(code: String) {}
+            override fun updateEngine() { updates++ }
+            override fun cancel() {}
+            override fun remove(code: String) {}
+            override fun dismiss(code: String) {}
+            override fun refresh() {}
+        }
+        val prefs = KaonPrefs(FakeSharedPreferences())
+        rule.setContent { KaonTheme(UiThemeSpec(dark = false, dynamic = false, amoled = false)) { TranslationScreen(rememberPrefsModel(prefs), host) {} } }
+        rule.waitForIdle()
+        assertEquals(1, rule.onAllNodesWithText("Faster language switching: 7.6 MB update", substring = true).fetchSemanticsNodes().size)
+        assertEquals(0, updates, "never by itself")
+        rule.onAllNodesWithText("Update")[0].performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(1, rule.onAllNodesWithText("Update the translation engine?").fetchSemanticsNodes().size)
+        assertEquals(1, rule.onAllNodesWithText("Translation engine (arm64-v8a), 7.6 MB", substring = true).fetchSemanticsNodes().size)
+        assertEquals(0, updates)
+        rule.onNode(androidx.compose.ui.test.hasText("Download") and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).performClick()
+        rule.waitForIdle()
+        assertEquals(1, updates)
+        // a first-release language brings no engine with engine-1 on the phone; a new one brings the update with it
+        val hi = host.languages.single { it.code == "hi" }
+        val ja = host.languages.single { it.code == "ja" }
+        assertEquals(false, host.engine.comesWith(host.languages.single { it.code == "ta" }))
+        assertEquals(true, host.engine.comesWith(ja))
+        assertEquals(true, hi.runsOnOlderEngine)
     }
 
     /** The keyboard's languages first, in their order, then the others by name; the names say which Chinese, and Filipino. */

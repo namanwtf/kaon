@@ -14,12 +14,24 @@ import java.security.MessageDigest
  */
 data class EnginePin(val abi: String, val name: String, val sha256: String, val bytes: Long)
 
+/** An engine of an earlier [release] (`translate-engine-M`) that the app still accepts on the phone, by its [pin]. */
+data class OlderEngine(val release: String, val pin: EnginePin) {
+    val number: Int get() = release.substringAfterLast('-').toInt()
+}
+
 /**
  * The pins of `engine.tsv`, one per ABI (arm64-v8a, x86_64): read by the app, by tools/translate/build_engine.sh and by CI.
  * [release] is the release that carries them (`translate-engine-N`, the file's `release` line): new pins need a new tag.
+ *
+ * [older]: the engines of earlier releases that a phone may still have (the file's `older` lines: `translate-engine-1`, which
+ * 0.1.31 to 0.1.37 downloaded). One that is on the phone is used as it is, never downloaded again: an update of Kaon keeps
+ * translation working without a download ([EngineStore.installedPin]). CI checks each against that release's manifest.
  */
-class EngineCatalog(val pins: List<EnginePin>, val release: String = FIRST_RELEASE) {
+class EngineCatalog(val pins: List<EnginePin>, val release: String = FIRST_RELEASE, val older: List<OlderEngine> = emptyList()) {
     fun pin(abi: String?): EnginePin? = pins.firstOrNull { it.abi == abi }
+
+    /** The older engines for [abi], newest first. */
+    fun older(abi: String?): List<OlderEngine> = older.filter { it.pin.abi == abi }.sortedByDescending { it.number }
 
     companion object {
         /** Where the pins are among the app's Java resources (an absolute path: a minified build finds it too). */
@@ -31,18 +43,29 @@ class EngineCatalog(val pins: List<EnginePin>, val release: String = FIRST_RELEA
         }
 
         const val FIRST_RELEASE = "translate-engine-1"
-        private val RELEASE = Regex("translate-engine-[1-9][0-9]{0,3}")
+        private val RELEASE = Regex("translate-engine-([1-9][0-9]{0,3})")
         private val PIN = Regex("[0-9a-f]{64}")
         private val ABI = Regex("arm64-v8a|x86_64")
         private val NAME = Regex("libkaontranslate-(arm64-v8a|x86_64)\\.so")
 
         /**
-         * `abi name sha256 bytes`, tab separated, `#` starts a comment, and one `release<TAB>translate-engine-N` line. A
+         * `abi name sha256 bytes`, tab separated, `#` starts a comment, one `release<TAB>translate-engine-N` line, and
+         * `older<TAB>translate-engine-M<TAB>abi name sha256 bytes` lines for engines of earlier releases (M below N). A
          * malformed line is an error (a test reads the file).
          */
         fun parse(input: InputStream): EngineCatalog {
             val pins = ArrayList<EnginePin>()
             val releases = ArrayList<String>()
+            val older = ArrayList<OlderEngine>()
+            fun pinOf(f: List<String>, line: String): EnginePin {
+                require(f.size == 4) { "engine line has ${f.size} fields: $line" }
+                require(ABI.matches(f[0])) { "bad ABI: ${f[0]}" }
+                require(NAME.matches(f[1]) && f[1] == "libkaontranslate-${f[0]}.so") { "bad file name: ${f[1]}" }
+                require(PIN.matches(f[2])) { "bad SHA-256 for ${f[1]}" }
+                val bytes = f[3].toLong()
+                require(bytes > 0) { "bad size for ${f[1]}" }
+                return EnginePin(f[0], f[1], f[2], bytes)
+            }
             input.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
                 val line = raw.trimEnd('\r')
                 if (line.isBlank() || line.startsWith("#")) return@forEachLine
@@ -52,17 +75,20 @@ class EngineCatalog(val pins: List<EnginePin>, val release: String = FIRST_RELEA
                     releases += f[1]
                     return@forEachLine
                 }
-                require(f.size == 4) { "engine line has ${f.size} fields: $line" }
-                require(ABI.matches(f[0])) { "bad ABI: ${f[0]}" }
-                require(NAME.matches(f[1]) && f[1] == "libkaontranslate-${f[0]}.so") { "bad file name: ${f[1]}" }
-                require(PIN.matches(f[2])) { "bad SHA-256 for ${f[1]}" }
-                val bytes = f[3].toLong()
-                require(bytes > 0) { "bad size for ${f[1]}" }
-                pins += EnginePin(f[0], f[1], f[2], bytes)
+                if (f[0] == "older") {
+                    require(f.size == 6 && RELEASE.matches(f[1])) { "bad older line: $line" }
+                    older += OlderEngine(f[1], pinOf(f.drop(2), line))
+                    return@forEachLine
+                }
+                pins += pinOf(f, line)
             }
             require(pins.map { it.abi }.toSet().size == pins.size) { "an ABI is pinned twice" }
             require(releases.size == 1) { "engine.tsv needs one release line, has ${releases.size}" }
-            return EngineCatalog(pins, releases[0])
+            val number = RELEASE.matchEntire(releases[0])!!.groupValues[1].toInt()
+            require(older.all { it.number < number }) { "an older engine of a release that is not earlier than ${releases[0]}" }
+            require(older.map { it.release to it.pin.abi }.toSet().size == older.size) { "an older engine named twice" }
+            require(older.none { o -> pins.any { it.sha256 == o.pin.sha256 } }) { "an older engine that is the current one" }
+            return EngineCatalog(pins, releases[0], older)
         }
     }
 }
@@ -74,22 +100,36 @@ class EngineCatalog(val pins: List<EnginePin>, val release: String = FIRST_RELEA
  * [installed] is the cheap check (the note and the exact size, as for a model); [verifiedFile] hashes the whole file and is
  * what the engine's process asks before it loads the library: code is loaded only when its bytes are exactly the pinned ones.
  */
-class EngineStore(val root: File, val pin: EnginePin?) {
+class EngineStore(val root: File, val pin: EnginePin?, val older: List<OlderEngine> = emptyList()) {
     val dir: File get() = File(root, FOLDER)
 
     val file: File? get() = pin?.let { File(dir, it.name) }
 
+    /** The pinned engine is on the phone (the cheap check). */
     fun installed(): Boolean = pin != null && ModelStore.verified(dir, pin.name, pin.sha256, pin.bytes)
 
     /**
-     * The library when it is installed, read-only and its SHA-256 is the pin (read in full: a few tens of milliseconds), else
+     * The pin of the engine on the phone: the pinned one, else an older engine the catalog still accepts (`translate-engine-1`
+     * kept from 0.1.37: it translates, one model at a time), else null. The cheap check, as [installed].
+     */
+    fun installedPin(): EnginePin? = when {
+        pin == null -> null
+        installed() -> pin
+        else -> older.firstOrNull { it.pin.abi == pin.abi && ModelStore.verified(dir, it.pin.name, it.pin.sha256, it.pin.bytes) }?.pin
+    }
+
+    /** The older engine on the phone, when it is one (not the pinned one): it works, and the pinned one is an update to offer. */
+    fun olderInstalled(): OlderEngine? = installedPin()?.let { p -> older.firstOrNull { it.pin == p } }
+
+    /**
+     * The library when it is installed, read-only and its SHA-256 is its pin ([installedPin]: the pinned one or an accepted
+     * older engine's; read in full: a few tens of milliseconds), else
      * null. Read-only is applied again first (as the download left it), and checked: a file that cannot be made read-only is
      * never handed to the loader. On the phone the engine's process uses the app's VerifiedEngine instead, which hashes and
      * loads one open file; this is the same check by path (the JVM tests, and what the settings show).
      */
     fun verifiedFile(): File? {
-        val p = pin ?: return null
-        if (!installed()) return null
+        val p = installedPin() ?: return null
         val f = File(dir, p.name)
         f.setReadOnly()
         if (!readOnly(f)) return null

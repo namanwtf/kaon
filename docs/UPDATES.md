@@ -38,7 +38,8 @@ trusts only the system certificate authorities):
 | Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | Download more accurate voice (Settings, Voice typing, once the speech model is on the phone), on a tap | `GET` of `ggml-small-q5_1.bin` from the fixed release `voice-models-2` (app/voicemodels.tsv); a `Range` header when an interrupted download continues | the same hosts |
 | Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip; seven or eight for Japanese, Korean and Chinese, whose models may have a vocabulary for each side) from the fixed release `translate-models-2` (a model of `translate-models-1`, the eleven languages of 0.1.31, from there when `translate-models-2` answers "not found"); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
-| The same tap, for the first language only (or after the engine was deleted) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-2` | the same hosts |
+| The same tap, for the first language only (or after the engine was deleted, or a language new in `translate-models-2` on a phone that kept `translate-engine-1`) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-2` (with no engine on the phone and a language of `translate-models-1`, `translate-engine-1` when `translate-engine-2` answers "not found") | the same hosts |
+| Update the translation engine (Settings, Translation, on a phone that kept `translate-engine-1` from 0.1.37), on a tap after a confirmation | `GET` of `libkaontranslate-<abi>.so` from `translate-engine-2`; nothing else, the languages stay | the same hosts |
 | Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, next-word table, Latin-letters table and rules, emoji names; 3 to 5 files, gzip) from the fixed release `language-packs-3`; for a file `language-packs-1` carries byte for byte, `language-packs-1` when `language-packs-3` answers "not found" (below, "Language packs from the first release") | the same hosts |
 | Download the files a newer release added to a pack already on the phone (Settings, Languages, *Downloaded languages*, Download), on a tap | `GET` of only those files (the next-word table; for Malayalam and Punjabi also the Latin-letters table and rules) from `language-packs-3` | the same hosts |
 | Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-1` | the same hosts |
@@ -84,7 +85,8 @@ The seven releases the app downloads from are made by hand, once, by the owner: 
 `voice-models-2` (the more accurate voice, docs/VOICE.md), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
 0.1.37 name, published December 2026; `translate-models-2` holds its 66 files and the 227 of the 37 languages added after
 0.1.37, docs/TRANSLATE.md), `translate-engine-2` (after `translate-engine-1`, published December 2026, whose engine cannot
-open two models at once, docs/TRANSLATE.md), `language-packs-3` (after
+open two models at once; a phone that has it keeps using it, one model at a time, and is offered the new one, docs/TRANSLATE.md,
+"Updating from 0.1.37"), `language-packs-3` (after
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, and `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, docs/CJK.md), `prediction-packs-1` and `writing-help-1`. The last six are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
@@ -183,9 +185,10 @@ smaller). It works as for the language packs: when `translate-models-2` answers 
 `translate-models-1` (`TranslationModelsController.fallbackUrl`) and checks the same pin, and CI (`tools/downloads/downloads.py
 check`) checks every file of such a direction against the first release's manifest. So:
 
-* Only `translate-models-1` (published, December 2026; what 0.1.31 to 0.1.37 ask), with `translate-engine-2` (the engine
-  this build pins; without it no language downloads, docs/TRANSLATE.md): the eleven languages download from it; the 37 added
-  languages say "not available yet" (their first file is asked first, so nothing of them is left behind).
+* Only `translate-models-1` and `translate-engine-1` (published, December 2026; what 0.1.31 to 0.1.37 ask): the eleven
+  languages download from them, with `translate-engine-1` when no engine is on the phone (docs/TRANSLATE.md, "Updating from
+  0.1.37"); the 37 added languages say "not available yet" (the engine's release is asked first, so nothing of them is left
+  behind). A phone that kept `translate-engine-1` translates as before, with nothing downloaded.
 * `translate-models-2` published too (the *Publish downloads* workflow, "models", once this is on `main`): every file comes
   from it. Phones on 0.1.37 keep asking `translate-models-1`, which stays.
 

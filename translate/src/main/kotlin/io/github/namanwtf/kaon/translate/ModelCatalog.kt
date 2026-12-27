@@ -106,6 +106,15 @@ class ModelCatalog(
 
     fun language(code: String): CatalogLanguage? = languages.firstOrNull { it.code == code }
 
+    /**
+     * Whether [code] is a language of the first release, translate-models-1 (both its directions are that release's files
+     * byte for byte, or this catalog is that release): the languages 0.1.37 translated with translate-engine-1, which an
+     * update keeps translating with that engine when it is still on the phone (docs/TRANSLATE.md).
+     */
+    fun inFirstRelease(code: String): Boolean = language(code)?.directions?.all {
+        release == FIRST_RELEASE || fallbacks[it.direction] == FIRST_RELEASE
+    } == true
+
     /** Every language that can be chosen on either side: English first, then the catalog's. */
     val codes: List<String> get() = listOf(ENGLISH) + languages.map { it.code }
 

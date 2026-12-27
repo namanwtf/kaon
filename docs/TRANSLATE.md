@@ -174,9 +174,23 @@ the real English-Japanese models both ways and Japanese to Hindi through English
 
 `libkaontranslate.so` is not in the APK (it was 7.9 MB of every arm64-v8a APK in 0.1.31 and 0.1.32, whether translation was
 used or not). It is one file per ABI in Kaon's release `translate-engine-2` (0.1.31 to 0.1.37: `translate-engine-1`), fetched
-with the first language, on that tap only, after the language's models. A phone that has the engine of `translate-engine-1`
-fetches the new one on the next Download (its pin is not the app's any more), and until then its languages say they need
-the engine.
+with the first language, on that tap only, after the language's models.
+
+**Updating from 0.1.37.** A phone that has `translate-engine-1` keeps it and keeps translating, with nothing downloaded:
+engine.tsv names that release's files on `older` lines (CI checks them against `tools/downloads/manifests/translate-engine-1.tsv`),
+and a file whose pin note, size and, before it is loaded, full SHA-256 are one of them is used as it is
+(`EngineStore.installedPin`, `VerifiedEngine`). It runs the languages of `translate-models-1` it ran then, one model at a time
+(`BergamotEngine(oneModelAtATime = true)`): a direct route works as in 0.1.37, switching direction closes one model and opens
+the other (in 0.1.37 that failed), and a pair without English runs its two models one after the other (in 0.1.37 it failed).
+Settings, Translation shows the engine with a quiet offer, "Faster language switching: 7.6 MB update", and Update fetches
+`translate-engine-2` after a confirmation with its size and source; nothing fetches it by itself. The old file stays until
+the new one is verified, so a failed or cancelled update leaves translation as it was. A language new in `translate-models-2`
+brings `translate-engine-2` with it (its release is asked first, as for a first language); a language of `translate-models-1`
+does not. The engine process keeps the library it loaded until it ends, so after an update it goes on one model at a time
+until then (a minute after the last translation). A phone with no engine while `translate-engine-2` is not published yet gets
+`translate-engine-1` with a language of `translate-models-1`, as 0.1.37 did; the offline edition imports either file (the
+confirmation names both releases for those languages). `EngineUpgradeTest` covers each case, including engine-1 and English
+to Hindi on the phone: Hindi translates after the update and nothing is fetched.
 
 **Which ABI.** The one Kaon's own native code was installed for (the last part of `ApplicationInfo.nativeLibraryDir`:
 `arm64` is arm64-v8a, `x86_64` is x86_64), not the phone's first 64-bit ABI: a phone that runs ARM apps on an x86-64
@@ -314,7 +328,8 @@ while you switch between them) and is destroyed, its native memory freed, a minu
 `translate-engine-1` the native library made a Bergamot service for each model, and a second one fails while the first lives
 ("logger with name 'general' already exists"): every pair without English, and switching direction (Hindi to English after
 English to Hindi), failed with "could not be opened". Since `translate-engine-2` the open models share one service, which
-goes with the last of them (see "The engine is a download"). No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
+goes with the last of them (see "The engine is a download"); a phone that still has `translate-engine-1` runs it one model at a
+time, so those no longer fail either, they reload a model instead ("Updating from 0.1.37"). No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
 measurement.
 
 **Sizes.** The engine adds nothing to the APK: it is a 7.9 MB download on arm64-v8a (8.1 MB on x86_64; stripped
@@ -329,16 +344,19 @@ Korean and Chinese ("More languages" above).
 | `translate_button` | on | Settings, Translation, *Translate button* | The Translate button on the toolbar once a language is on the phone. Off, or with no language: exactly the toolbar of 0.1.30 (`TranslateToolbarTest.offIsExactlyTheToolbarOf0130`) |
 
 The languages themselves are not settings: they are the files in `no_backup/translate/`, listed with their sizes in Settings,
-Translation, each with Download (after a confirmation with the sizes), Cancel while it downloads, and Delete.
+Translation, each with Download (after a confirmation with the sizes), Cancel while it downloads, and Delete. The engine is
+listed the same way, with Delete, and on a phone that kept `translate-engine-1` with Update (after a confirmation with its
+size): not a setting either, nothing changes until it is tapped.
 
 ## Limits
 
 - The releases `translate-models-2` and `translate-engine-2` do not exist yet (`translate-models-1` and `translate-engine-1`
   are published, December 2026): the owner creates them with the *Publish downloads* workflow (docs/UPDATES.md, "models" and
-  "engine"). Until `translate-engine-2` exists no language downloads (the engine is asked first and Download says language
-  downloads are not available yet); once it does and `translate-models-2` does not, the eleven first languages download
-  from `translate-models-1` and the 37 others say not available yet. `translate-engine-1` cannot stand in: its bytes are
-  not the pinned ones.
+  "engine"). Until `translate-engine-2` exists the eleven first languages download with `translate-engine-1` (from
+  `translate-models-1` while `translate-models-2` does not exist either), and the 37 others say not available yet; the
+  engine update says the same. A phone that kept `translate-engine-1` translates as before.
+- With `translate-engine-1` a switch of direction reloads the model (about 0.3 s on the host, more on a phone) and a pair
+  without English loads both of its models each time; the update removes that.
 - Of Kaon's typing languages these have no translation: Croatian, Serbian and Bosnian (Mozilla has English to each, but only
   one Serbo-Croatian model back, `hbs-en`, and no released `hr-en`, `sr-en`, `bs-en`), Azerbaijani (only English to it is
   released), Armenian, Georgian, Welsh, Swahili, Uzbek, Punjabi, Macedonian (no released model either way, December 2026).
@@ -357,8 +375,8 @@ Translation, each with Download (after a confirmation with the sizes), Cancel wh
 
 | Where | What |
 |---|---|
-| `:translate` (pure Kotlin) | `EngineCatalog` (engine.tsv) and `EngineStore` (the engine on the phone, checked in full before loading), `ModelCatalog` (models.tsv, its fallback lines), `ModelStore` (files, pin notes, routes through English), `Translator` (white space, the 2000 character limit, Hinglish, `SentenceGaps` for Japanese and Chinese), `TranslationEngine`, `EngineConfig` (Firefox's decoding options, one vocabulary or one per side) |
-| `:translateengine` (Android library; its native code is built by `build_engine.sh`, not by Gradle) | `src/main/cpp`: the CMake build of Bergamot from `third_party/translations` (mozilla/translations, pinned) and PCRE2 (`third_party/pcre2`, 10.42, no JIT), and the JNI glue; `BergamotEngine` |
+| `:translate` (pure Kotlin) | `EngineCatalog` (engine.tsv, with the older engines still accepted) and `EngineStore` (the engine on the phone, the pinned one or `translate-engine-1`, checked in full before loading), `ModelCatalog` (models.tsv, its fallback lines), `ModelStore` (files, pin notes, routes through English), `Translator` (white space, the 2000 character limit, Hinglish, `SentenceGaps` for Japanese and Chinese), `TranslationEngine`, `EngineConfig` (Firefox's decoding options, one vocabulary or one per side) |
+| `:translateengine` (Android library; its native code is built by `build_engine.sh`, not by Gradle) | `src/main/cpp`: the CMake build of Bergamot from `third_party/translations` (mozilla/translations, pinned) and PCRE2 (`third_party/pcre2`, 10.42, no JIT), and the JNI glue; `BergamotEngine` (two models open, or one at a time for `translate-engine-1`) |
 | `:updater` | `ModelDownloader` downloads, verifies and now also unpacks (`ModelFile.unpackTo`) |
 | app, `translation/` | `TranslationService` (the `:translate` process), `TranslationClient` (the keyboard's side), the bar, the settings screen and its download controller |
 | `tools/translate/` | `checkout_engine.sh` (the sources), `make_catalog.py` (catalog and staging), `publish_models.sh` (the release, owner only), `make_notice.py` (the licence notice), `build_engine.sh` (the phone's library, reproducible, `--check` against the pins), `publish_engine.sh` (its release, owner only), `build_host_engine.sh` and `fetch_test_model.sh` (the real-model test, which loads the host library through an `EngineStore` as the app does) |

@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.translation
 import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
 import android.system.Os
+import io.github.namanwtf.kaon.translate.EnginePin
 import io.github.namanwtf.kaon.translate.EngineStore
 import java.io.Closeable
 import java.io.File
@@ -21,6 +22,8 @@ import java.io.IOException
  * the library is loaded, then [close]d.
  */
 internal class VerifiedEngine private constructor(
+    /** The pin the file matched: the catalog's, or an older engine's it still accepts ([EngineStore.installedPin]). */
+    val pin: EnginePin,
     private val pfd: ParcelFileDescriptor,
     private val file: File,
     private val device: Long,
@@ -47,11 +50,13 @@ internal class VerifiedEngine private constructor(
     companion object {
         private const val WRITE_BITS = 0b010_010_010 // S_IWUSR | S_IWGRP | S_IWOTH
 
-        /** The engine of [store], open and verified; null when it is not on the phone or is not exactly the pinned file. */
+        /**
+         * The engine of [store], open and verified; null when it is not on the phone or is not exactly the pinned file (or an
+         * older engine the catalog still accepts: translate-engine-1, kept from 0.1.37).
+         */
         fun open(store: EngineStore): VerifiedEngine? {
-            val pin = store.pin ?: return null
-            if (!store.installed()) return null
-            val f = store.file ?: return null
+            val pin = store.installedPin() ?: return null
+            val f = java.io.File(store.dir, pin.name)
             // read-only, as the download left it: applied again (a no-op unless something changed it), then checked below
             f.setReadOnly()
             val pfd = try {
@@ -66,7 +71,7 @@ internal class VerifiedEngine private constructor(
                 // the descriptor; the linker opens /proc/self/fd/N afresh, from the start of the file
                 val sha = EngineStore.sha256(FileInputStream(pfd.fileDescriptor))
                 if (sha != pin.sha256) return null.also { pfd.close() }
-                return VerifiedEngine(pfd, f, st.st_dev, st.st_ino)
+                return VerifiedEngine(pin, pfd, f, st.st_dev, st.st_ino)
             } catch (_: ErrnoException) {
                 pfd.close()
             } catch (_: IOException) {

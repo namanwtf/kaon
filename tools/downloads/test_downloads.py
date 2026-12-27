@@ -140,6 +140,30 @@ class FallbackTest(unittest.TestCase):
                 downloads.read_catalog_fallbacks("packs", "release\tlanguage-packs-2\n" + line + "\n")
 
 
+class OlderEngineTest(unittest.TestCase):
+    """The engine of 0.1.37 (translate-engine-1) stays accepted on a phone: engine.tsv names it on `older` lines."""
+
+    def test_the_real_older_engines_are_the_files_of_translate_engine_1(self):
+        tag, pins = downloads.read_catalog("engine")
+        older = downloads.read_older_engines()
+        self.assertEqual({"translate-engine-1"}, {o[0] for o in older})
+        self.assertEqual({"libkaontranslate-arm64-v8a.so", "libkaontranslate-x86_64.so"}, {o[1] for o in older})
+        self.assertEqual([], downloads.check_older(tag, pins, older))
+
+    def test_older_lines_are_not_pins(self):
+        text = "release\ttranslate-engine-2\narm64-v8a\tlibkaontranslate-arm64-v8a.so\t%s\t10\n" \
+               "older\ttranslate-engine-1\tarm64-v8a\tlibkaontranslate-arm64-v8a.so\t%s\t9\n" % (A, B)
+        self.assertEqual([("libkaontranslate-arm64-v8a.so", A, 10)], downloads.read_catalog("engine", text)[1])
+        self.assertEqual([("translate-engine-1", "libkaontranslate-arm64-v8a.so", B, 9)], downloads.read_older_engines(text))
+
+    def test_an_older_engine_not_in_its_manifest_or_not_earlier_fails(self):
+        tag, pins = downloads.read_catalog("engine")
+        self.assertTrue(downloads.check_older(tag, pins, [("translate-engine-1", "libkaontranslate-arm64-v8a.so", A, 7884792)]))
+        self.assertTrue(downloads.check_older(tag, pins, [(tag, "libkaontranslate-arm64-v8a.so", A, 1)]))
+        with self.assertRaises(SystemExit):
+            downloads.read_older_engines("older\ttranslate-engine-1\tarm64-v8a\tother.so\t%s\t9\n" % A)
+
+
 class VerifyTest(unittest.TestCase):
     """The check both publish jobs run on the prepared files: every pin exactly, the release's extras, nothing else."""
 

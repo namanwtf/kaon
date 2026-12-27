@@ -78,7 +78,7 @@ mapfile -t abis < <(awk -F'\t' '!/^#/ && NF == 4 { print $1 }' "$pins")
 mkdir -p "$dest"
 names=()
 while IFS=$'\t' read -r abi name sha bytes; do
-  case "$abi" in \#*|""|release) continue ;; esac
+  case "$abi" in \#*|""|release|older) continue ;; esac
   cp "$root/build/translate-engine/$abi/libkaontranslate.so" "$dest/$name"
   [ "$(sha256sum "$dest/$name" | cut -d' ' -f1)" = "$sha" ] && [ "$(stat -c %s "$dest/$name")" = "$bytes" ] || {
     echo "error: $name is not the pinned file" >&2; exit 1; }

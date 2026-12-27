@@ -51,6 +51,7 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
     var confirmDownload by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDeleteEngine by rememberSaveable { mutableStateOf(false) }
+    var confirmUpdateEngine by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     val calm = colors.surfaceContainer to colors.onSurface
     val primary = colors.secondaryContainer to colors.onSecondaryContainer
@@ -126,10 +127,36 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
                     }
             }
         }
-        // the engine, once it is on the phone: what it is, the room it takes, and Delete
+        // the engine, once it is on the phone: what it is, the room it takes, and Delete. The older engine of 0.1.37 keeps
+        // working; this build's engine is offered quietly beside it, fetched only on a tap
         if (engine != null && engine.onPhone) {
-            AddonCard(stringResource(R.string.ui_translate_engine_stored, engine.abi, mbText(engine.diskBytes)), Glyph.CHECK, good, Modifier) {
-                if (!busy) KaonTonalButton(stringResource(R.string.ui_translate_delete), { confirmDeleteEngine = true })
+            val stored = stringResource(R.string.ui_translate_engine_stored, engine.abi, mbText(engine.diskBytes))
+            val engineName = stringResource(R.string.ui_translate_engine_name)
+            when (val u = engine.update) {
+                is LanguageModelState.Downloading ->
+                    AddonCard(
+                        downloadingText(engineName, u.file, u.done, u.total), Glyph.UPDATE, primary, live,
+                        below = { LinearProgressIndicator(progress = { u.percent / 100f }, modifier = Modifier.fillMaxWidth()) },
+                    ) { KaonTonalButton(stringResource(R.string.ui_translate_cancel), host::cancel) }
+                LanguageModelState.NotPublished ->
+                    AddonCard(stored + "\n" + stringResource(R.string.ui_translate_engine_update_not_published), Glyph.INFO, calm, live) {
+                        KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(TranslationHost.ENGINE) })
+                    }
+                is LanguageModelState.Failed ->
+                    AddonCard(stored + "\n" + stringResource(R.string.ui_translate_failed, engineName, errorText(u.error)), Glyph.INFO, calm, live) {
+                        if (!busy) KaonTonalButton(fetchLabel(R.string.ui_upd_try_again), { confirmUpdateEngine = true })
+                        KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(TranslationHost.ENGINE) })
+                    }
+                else ->
+                    AddonCard(
+                        if (engine.older) stored + "\n" + stringResource(R.string.ui_translate_engine_update, mbText(engine.bytes)) else stored,
+                        Glyph.CHECK, good, Modifier,
+                    ) {
+                        if (engine.older && host.supported && !busy) {
+                            KaonTonalButton(fetchLabel(R.string.ui_translate_engine_update_button), { confirmUpdateEngine = true })
+                        }
+                        if (!busy) KaonTextButton(stringResource(R.string.ui_translate_delete), { confirmDeleteEngine = true })
+                    }
             }
         }
         BodyNote(stringResource(R.string.ui_translate_models_note))
@@ -177,6 +204,20 @@ fun TranslationScreen(model: PrefsModel, host: TranslationHost, onBack: () -> Un
             dismissButton = { KaonTextButton(stringResource(R.string.ui_translate_cancel), { confirmDelete = null }) },
         )
     }
+    if (confirmUpdateEngine && engine != null) {
+        AlertDialog(
+            onDismissRequest = { confirmUpdateEngine = false },
+            title = { Text(stringResource(R.string.ui_translate_engine_update_title)) },
+            text = { Text(updateText(engine) + whereToGet(listOf(io.github.namanwtf.kaon.ui.state.ReleaseFile(engine.name, engine.release)))) },
+            confirmButton = {
+                KaonTextButton(stringResource(R.string.ui_translate_confirm_yes), {
+                    confirmUpdateEngine = false
+                    fetch { host.updateEngine() }
+                })
+            },
+            dismissButton = { KaonTextButton(stringResource(R.string.ui_translate_cancel), { confirmUpdateEngine = false }) },
+        )
+    }
     if (confirmDeleteEngine) {
         AlertDialog(
             onDismissRequest = { confirmDeleteEngine = false },
@@ -208,13 +249,23 @@ internal fun confirmText(lang: TranslationLanguage, engine: TranslationEngineInf
         total += lang.downloadBytes
         disk += lang.diskBytes
     }
-    if (engine != null && !engine.onPhone) {
+    if (engine != null && engine.comesWith(lang)) {
         parts += stringResource(R.string.ui_translate_part_engine, engine.abi, mbText(engine.bytes))
         total += engine.bytes
         disk += engine.bytes
     }
     return (parts.map { "• $it" } + stringResource(R.string.ui_translate_confirm_total, mbText(total), mbText(disk))).joinToString("\n")
 }
+
+/**
+ * The confirmation of the engine's update: what it changes (translation already works), the engine with its size and source,
+ * and the total. The languages are not touched.
+ */
+@Composable
+internal fun updateText(engine: TranslationEngineInfo): String =
+    stringResource(R.string.ui_translate_engine_update_note) + "\n\n• " +
+        stringResource(R.string.ui_translate_part_engine, engine.abi, mbText(engine.bytes)) + "\n" +
+        stringResource(R.string.ui_translate_confirm_total, mbText(engine.bytes), mbText(engine.bytes))
 
 /** "Hindi: downloading model.enhi.intgemm.alphas.bin.gz, 3.2 MB of 36.5 MB": the file being fetched, and how far it is. */
 @Composable
@@ -248,4 +299,9 @@ internal fun mbText(bytes: Long): String {
 /** What the offline edition imports for [lang]: its model files unless they are on the phone, and the engine unless it is. */
 internal fun importFiles(lang: TranslationLanguage, engine: TranslationEngineInfo?): List<io.github.namanwtf.kaon.ui.state.ReleaseFile> =
     (if (lang.modelsOnPhone) emptyList() else lang.releaseFiles) +
-        listOfNotNull(engine?.takeIf { !it.onPhone }?.let { io.github.namanwtf.kaon.ui.state.ReleaseFile(it.name, it.release) })
+        listOfNotNull(
+            engine?.takeIf { it.comesWith(lang) }?.let {
+                // a first-release language takes the older engine too while this one is not there (no engine on the phone)
+                io.github.namanwtf.kaon.ui.state.ReleaseFile(it.name, it.release, it.olderRelease?.takeIf { _ -> !it.onPhone && lang.runsOnOlderEngine })
+            },
+        )

@@ -164,6 +164,34 @@ class BergamotEngineTest {
         engine.close()
     }
 
+    /**
+     * How translate-engine-1 (kept on a phone from 0.1.37) is run: one model open at a time. A direct route works as it did, a
+     * switch of direction closes the one model and opens the other, and a route through English runs its two models one after
+     * the other instead of failing. Against the host build of whichever engine the sources make (the Kotlin side is the same).
+     */
+    @Test
+    fun oneModelAtATimeIsHowTheOlderEngineRuns() {
+        ready()
+        val ok = store.installed(Direction("en", "ja")) && store.installed(Direction("ja", "en"))
+        if (required) assertTrue(ok, "the Japanese test models are required here, in $models")
+        assumeTrue("no Japanese test model", ok)
+        val engine = BergamotEngine(store, libraryPath = lib.absolutePath, oneModelAtATime = true)
+        val translator = Translator(engine, store)
+        val hi = assertIs<Translator.Result.Done>(translator.translate("Where is the station?", "en", "hi")).text
+        assertTrue(hi.any { it in 'ऀ'..'ॿ' }, hi)
+        assertEquals(setOf(Direction("en", "hi")), engine.openDirections())
+        val en = assertIs<Translator.Result.Done>(translator.translate("おはようございます。", "ja", "en")).text
+        assertTrue(en.any { it in 'a'..'z' }, en)
+        assertEquals(setOf(Direction("ja", "en")), engine.openDirections(), "the other direction was closed first")
+        val t = System.nanoTime()
+        val pivot = assertIs<Translator.Result.Done>(translator.translate("駅はどこですか？", "ja", "hi")).text
+        val pivotMs = (System.nanoTime() - t) / 1e6
+        assertTrue(pivot.any { it in 'ऀ'..'ॿ' }, "through English, one model after the other: $pivot")
+        assertEquals(setOf(Direction("en", "hi")), engine.openDirections())
+        println("one model at a time (translate-engine-1's way): ja-hi through English %.0f ms -> %s".format(pivotMs, pivot))
+        engine.close()
+    }
+
     @Test
     fun aCutShortModelNeverReachesTheEngine() {
         ready()
