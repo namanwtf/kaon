@@ -649,6 +649,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val WRITING_SELECTION_FIRST = "writing_selection_first"
 
+        /**
+         * Boolean (after 0.1.37). "Stickers" (Settings, Typing, emoji): a Stickers tab at the end of the emoji panel, sending
+         * stickers into apps that take pictures (docs/STICKERS.md). On by default, but it changes nothing until there are
+         * stickers on the phone (the optional pack, or the user's own pictures): without any, or with this off, the panel is that
+         * of 0.1.37. Never shown in password or incognito fields, nor before the first unlock.
+         */
+        const val STICKERS = "stickers"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -693,6 +701,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             WRITING_HELP_BUTTON,
             CJK_LEARN, ZH_SHORTCUTS,
             WRITING_SHOW_CHANGES, WRITING_TRY_AGAIN, WRITING_SELECTION_FIRST, WRITING_CHECK_SUGGESTIONS,
+            STICKERS,
         )
     }
 
@@ -925,6 +934,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On: the Writing help button comes first while text is selected (off: at the end, as before). */
         const val WRITING_SELECTION_FIRST = true
+
+        /** On: the Stickers tab once there are stickers on the phone (off: the emoji panel as before). */
+        const val STICKERS = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1404,6 +1416,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getString(Keys.CLIPBOARD_HISTORY_KEEP, null)?.takeIf { it in io.github.namanwtf.kaon.ime.ClipHistoryRules.KEEP_CHOICES }
             ?: Defaults.CLIPBOARD_HISTORY_KEEP
         set(v) = put(Keys.CLIPBOARD_HISTORY_KEEP, v)
+
+    /** "Stickers" ([Keys.STICKERS]); the tab shows only once there are stickers on the phone. */
+    var stickers: Boolean
+        get() = prefs.getBoolean(Keys.STICKERS, Defaults.STICKERS)
+        set(v) = put(Keys.STICKERS, v)
 
     /** "Writing help button" ([Keys.WRITING_HELP_BUTTON]); it shows only once writing help is downloaded. */
     var writingHelpButton: Boolean

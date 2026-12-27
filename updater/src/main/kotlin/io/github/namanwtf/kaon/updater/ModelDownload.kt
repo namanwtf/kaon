@@ -125,6 +125,21 @@ object WritingHelpSource {
 }
 
 /**
+ * Where the sticker pack comes from (docs/STICKERS.md): one archive of WebP pictures on its own pre-release ([TAG]), pinned in
+ * the app's catalog (assets/stickers.tsv).
+ */
+object StickersSource {
+    /** The tags this source's releases have (`stickers-N`): the app's catalog names the one its pin is on. */
+    val TAG = Regex("stickers-[1-9][0-9]{0,3}")
+
+    /** The file [name] of the release [tag] (one of [TAG]; anything else is refused, never put into a link). */
+    fun url(tag: String, name: String): String {
+        require(TAG.matches(tag)) { "not a release of this source: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
+}
+
+/**
  * Where the language packs come from (docs/MULTILANGUAGE.md, "Language packs"): the dictionaries, Latin-letters tables and
  * emoji names of the languages added after 0.1.30, gzip compressed, on a fixed pre-release ([TAG]); each file pinned in the
  * app's catalog (assets/langpacks.tsv).

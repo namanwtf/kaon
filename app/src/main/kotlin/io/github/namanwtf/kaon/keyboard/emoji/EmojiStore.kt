@@ -17,7 +17,12 @@ import io.github.namanwtf.kaon.vault.Vault
  * empty and is left as it is (and nothing is written over it, since sealing needs the same key). Without a sealer (tests) the
  * values are plain, as in 0.1.8.
  */
-class EmojiStore(private val prefs: SharedPreferences, private val sealer: Sealer? = null) {
+class EmojiStore(
+    private val prefs: SharedPreferences,
+    private val sealer: Sealer? = null,
+    /** Where the recents are kept: the recent emoji, or the recent stickers' ids ([stickers], docs/STICKERS.md). */
+    private val recentsKey: String = KEY_RECENTS,
+) {
     // the tones are read once and kept; another instance of the store (the settings screen) clears them through the same file
     private val watcher = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || key == KEY_TONES) {
@@ -38,13 +43,13 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
     private var recentsUnreadable = false
 
     fun recents(): List<String> {
-        val raw = prefs.getString(KEY_RECENTS, "") ?: ""
+        val raw = prefs.getString(recentsKey, "") ?: ""
         if (raw == recentsRaw) return recentsCache
-        val text = open(KEY_RECENTS, raw)
+        val text = open(recentsKey, raw)
         recentsUnreadable = text == null
         if (text == null) return recentsCache // what was read before, or nothing; filled in once the key is ready
         val list = text.split(SEP).filter { it.isNotEmpty() }
-        recentsRaw = prefs.getString(KEY_RECENTS, "") ?: "" // the sealed copy, when the plain one was just replaced
+        recentsRaw = prefs.getString(recentsKey, "") ?: "" // the sealed copy, when the plain one was just replaced
         recentsCache = list
         return list
     }
@@ -67,10 +72,10 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
     }
 
     private fun putRecents(list: List<String>) {
-        val stored = store(KEY_RECENTS, list.joinToString(SEP.toString())) ?: return
+        val stored = store(recentsKey, list.joinToString(SEP.toString())) ?: return
         recentsRaw = stored
         recentsCache = list
-        prefs.edit().putString(KEY_RECENTS, stored).apply()
+        prefs.edit().putString(recentsKey, stored).apply()
     }
 
     /** The skin tone chosen for the emoji whose base sequence is [base]: 0..4 (light to dark), or -1 for none. */
@@ -89,7 +94,7 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
         prefs.edit().putString(KEY_TONES, raw).apply()
     }
 
-    /** Forgets the recent emoji and every remembered skin tone. */
+    /** Forgets the recent emoji, the recent stickers and every remembered skin tone. */
     fun clear() {
         toneCache = emptyMap()
         toneRaw = ""
@@ -97,7 +102,7 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
         recentsCache = emptyList()
         recentsUnreadable = false
         tonesUnreadable = false
-        prefs.edit().remove(KEY_RECENTS).remove(KEY_TONES).apply()
+        prefs.edit().remove(KEY_RECENTS).remove(KEY_TONES).remove(KEY_STICKERS).apply()
     }
 
     /**
@@ -182,9 +187,14 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
         const val MAX_RECENTS = 30
         private const val KEY_RECENTS = "recents"
         private const val KEY_TONES = "tones"
+        private const val KEY_STICKERS = "sticker_recents"
         private const val SEP = '\n'
 
         fun from(context: Context): EmojiStore =
             EmojiStore(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, FILE_NAME), Vault.sealer(context))
+
+        /** The recent stickers (their ids), sealed like the recent emoji, in the same file; [clear] of either forgets both. */
+        fun stickers(context: Context): EmojiStore =
+            EmojiStore(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, FILE_NAME), Vault.sealer(context), KEY_STICKERS)
     }
 }

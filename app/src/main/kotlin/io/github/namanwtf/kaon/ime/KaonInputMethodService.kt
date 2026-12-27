@@ -194,6 +194,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var panel: EmojiPanelView? = null
     private lateinit var emoji: EmojiController
 
+    /** The stickers' pictures while the emoji panel is open (docs/STICKERS.md); read on their own worker, gone when idle. */
+    private lateinit var stickerThumbs: io.github.namanwtf.kaon.keyboard.stickers.StickerThumbs
+    private val stickerWorker by lazy { EmojiHooks.executor() }
+
+    /** The stickers on the phone were asked for in this opening of the panel. */
+    private var stickersAsked = false
+
     /** Undo and redo, the toolbar's buttons, the editing keys and selecting with the trackpad (see [EditingTools]). */
     private lateinit var editing: EditingTools
     private var editPanel: EditingPanelView? = null
@@ -430,7 +437,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         )
         // the recent emoji: none before the unlock, and none kept (nothing typed then is remembered)
         val emojiStore = if (locked) EmojiStore(io.github.namanwtf.kaon.directboot.MemoryPreferences()) else EmojiStore.from(this)
-        emoji = EmojiController(emojiRepo, emojiStore, EmojiHost())
+        // the recent stickers: in the same small file, apart from the emoji; none before the unlock (no sticker is shown then)
+        val stickerStore = if (locked) null else EmojiStore.stickers(this)
+        emoji = EmojiController(emojiRepo, emojiStore, EmojiHost(), stickerStore)
+        stickerThumbs = io.github.namanwtf.kaon.keyboard.stickers.StickerThumbs(stickerWorker, { main.post(it) }) {
+            panel?.invalidate()
+            strip?.takeIf { it.search?.stickers != null }?.invalidate()
+        }
         editing = EditingTools(this, logic, prefs, EditingHost())
         translateBar = TranslateBar(this, logic, TranslateHost())
         writingPanel = WritingPanel(this, logic, WritingHost())
@@ -456,6 +469,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         mainHandler.removeCallbacks(releaseEmoji)
         mainHandler.removeCallbacks(cancelHeldKeys)
         emoji.release()
+        stickerThumbs.clear()
         prefs.removeListener(prefListener)
         CustomLayoutStore.listeners.remove(customLayoutsListener)
         ownReady?.let { r -> ownStore?.listeners?.remove(r) }
@@ -618,6 +632,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.onUndoChip = ::onUndoChip
         sv.onSearchResult = { emoji.chooseResult(it); refreshUndo() }
         sv.onSearchBack = { emoji.closeSearch() }
+        sv.stickerImage = stickerThumbs::get
         sv.onEmojiSuggestion = { emoji.chooseSuggestion(it); refreshUndo() }
         sv.onMic = ::onMic
         sv.onClipChip = ::onClipChip
@@ -629,6 +644,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         pv.longPressFeedback = { kv.feedback.longPress(pv) }
         pv.tonesAvailable = { emoji.data?.hasTones(it) == true }
         pv.toneText = { e, t -> emoji.data?.textFor(e, t) ?: e.text }
+        pv.stickerImage = { s ->
+            if (pv.stickerPx > 0) stickerThumbs.sizePx = pv.stickerPx
+            stickerThumbs.get(s)
+        }
         pv.visibility = View.GONE
         val ep = EditingPanelView(this)
         ep.sizeSource = kv
@@ -1198,6 +1217,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             personalStore?.release()
             logic.releaseFlickWords()
             emoji.release()
+            stickerThumbs.clear()
         }
     }
 
@@ -2709,6 +2729,14 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         pv.rtl = session.language().rtl
         // the data was freed while the keyboard was hidden (or the language changed): read it again
         if (panelOn) emoji.preload()
+        if (mode != EmojiController.Mode.CLOSED) loadStickers() else closeStickers()
+        pv.notice = when {
+            !panelOn -> null
+            emoji.unsent != null -> getString(R.string.sticker_not_accepted)
+            emoji.sendFailed -> getString(R.string.sticker_failed)
+            else -> null
+        }
+        pv.noticeAction = if (panelOn && emoji.unsent != null) getString(R.string.ui_cl_share) else null
         if (panelOn) {
             val sections = emoji.sections()
             if (sections !== shownSections) {
@@ -2736,6 +2764,28 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         updateStrip()
         updateSwipe()
     }
+
+    /**
+     * Reads which stickers are on the phone, once per opening of the panel, on the stickers' worker (two folders, one small index):
+     * the Stickers tab appears when there are some. Not before the unlock, not with Stickers off, not in a password or incognito field.
+     */
+    private fun loadStickers() {
+        if (stickersAsked || !stickersHere()) return
+        stickersAsked = true
+        val files = AppStorage.filesDir(this)
+        stickerWorker.execute {
+            val c = io.github.namanwtf.kaon.keyboard.stickers.StickerCatalog.read(files)
+            mainHandler.post { if (emoji.mode != EmojiController.Mode.CLOSED && !c.sameAs(emoji.stickers)) emoji.stickers = c }
+        }
+    }
+
+    /** The panel closed: the stickers' pictures go (the list of them stays, small, until the emoji data is freed). */
+    private fun closeStickers() {
+        stickersAsked = false
+        stickerThumbs.clear()
+    }
+
+    private fun stickersHere(): Boolean = prefs.stickers && !beforeUnlock && !profile.isPassword && !logic.incognito
 
     /** Looks at what can be undone and shows, moves or removes the chip; one timer for the next change, and none while nothing is offered. */
     private fun refreshUndo() {
@@ -3113,7 +3163,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         override fun onClose() = emoji.closeAll()
 
-        override fun onSearch() = emoji.openSearch()
+        override fun onSearch() = emoji.openSearch(stickers = panel?.onStickerTab() == true)
+
+        override fun onNotice(act: Boolean) {
+            val s = emoji.unsent
+            emoji.clearNotice()
+            if (act && s != null) {
+                io.github.namanwtf.kaon.ime.StickerSender.share(this@KaonInputMethodService, s, getString(R.string.ui_cl_share))
+            }
+        }
     }
 
     private fun showEmojiSuggestions(items: List<EmojiItem>) {
@@ -3161,6 +3219,20 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override val searchHint: String get() = getString(R.string.emoji_search_hint)
         override val searchEmpty: String get() = getString(R.string.emoji_empty_search)
         override fun changed() = renderEmoji()
+
+        override fun stickersAllowed(): Boolean = stickersHere()
+
+        override fun insertSticker(sticker: io.github.namanwtf.kaon.keyboard.stickers.Sticker): EmojiController.StickerSend {
+            dictation.onUserTyped()
+            return StickerSender.send(this@KaonInputMethodService, currentInputConnection, currentInputEditorInfo, sticker) {
+                logic.finishForContent()
+            }
+        }
+
+        override val stickersTitle: String get() = getString(R.string.stickers)
+        override val recentStickersTitle: String get() = getString(R.string.sticker_recent)
+        override val ownStickersTitle: String get() = getString(R.string.ui_stickers_own)
+        override val stickerSearchHint: String get() = getString(R.string.sticker_search_hint)
     }
 
     companion object {

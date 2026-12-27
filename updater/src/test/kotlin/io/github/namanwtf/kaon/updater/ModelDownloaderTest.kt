@@ -192,6 +192,10 @@ class ModelDownloaderTest {
         for (bad in listOf("writing-help-0", "writing-help-1/../v1", "translate-engine-1", "", "writing-help-1?x")) {
             assertFailsWith<IllegalArgumentException> { WritingHelpSource.url(bad, "m.gguf") }
         }
+        assertEquals(base + "stickers-1/s.zip", StickersSource.url("stickers-1", "s.zip"))
+        for (bad in listOf("stickers-0", "stickers-1/../v1", "writing-help-1", "", "stickers-1?x")) {
+            assertFailsWith<IllegalArgumentException> { StickersSource.url(bad, "s.zip") }
+        }
         assertFailsWith<IllegalArgumentException> { LanguagePackSource.url("voice-models-1", "p.gz") }
         assertTrue(HostPolicy.GITHUB.allows(LanguagePackSource.url("language-packs-1", "p.gz")))
     }

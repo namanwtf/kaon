@@ -130,6 +130,19 @@
                 android:resource="@xml/swipe_export_paths" />
         </provider>
 
+        <!-- Stickers (docs/STICKERS.md): the keyboard sends a sticker to the app being typed in (commitContent) or, where that app
+             takes no pictures and the user asks, to the app picked in the share sheet. Not exported; it serves only the sticker
+             pictures (files/stickers/pack/ and files/stickers/own/), read-only, to the one app given that picture's link. -->
+        <provider
+            android:name=".keyboard.stickers.StickerProvider"
+            android:authorities="${applicationId}.stickers"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sticker_paths" />
+        </provider>
+
         <!-- androidx start-up runs the initializers its libraries declare at every process start. Two of them are
              not wanted: EmojiCompat can ask a system font provider for a downloadable emoji font (the keyboard
              never needs a downloadable font, and draws emoji with the system font), and ProcessLifecycle only exists to

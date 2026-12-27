@@ -126,6 +126,16 @@ class OfflineEditionTest {
         return WritingHelpController(store, { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files) }, never, { it() }, supported = true)
     }
 
+    /** The sticker pack of this build's catalog (assets/stickers.tsv), on an empty folder: nothing on the phone, nothing downloaded. */
+    private fun stickers(): io.github.namanwtf.kaon.updates.StickersController {
+        val pins = repoFile("app/src/main/assets/stickers.tsv").inputStream().use { io.github.namanwtf.kaon.keyboard.stickers.StickerPins.parse(it) }
+        val root = Files.createTempDirectory("stickers").toFile().also { it.deleteOnExit() }
+        val never = Executor { error("nothing runs in this test") }
+        return io.github.namanwtf.kaon.updates.StickersController(
+            root, pins, { dir, files -> ModelDownloader(Fetcher(Transport.forFiles(files)), dir, files) }, null, never, { it() },
+        )
+    }
+
     /** The language packs of this build's catalog (assets/langpacks.tsv), or another [flavor]'s, on an empty folder. */
     private fun languagePacks(flavor: PackFlavor = PackFlavor.LANGUAGE): LanguagePacksController {
         val catalog = repoFile("app/src/main/assets/" + flavor.asset).inputStream().use { LanguagePackCatalog.parse(it, flavor) }
@@ -193,6 +203,19 @@ class OfflineEditionTest {
         rule.setContent { KaonTheme(theme) { WritingHelpScreen(rememberPrefsModel(KaonPrefs.from(context())), host) {} } }
         rule.onNodeWithText("Download").performScrollTo().performClick()
         val body = text("In all ")
+        assertFalse("github.com/namanwtf/kaon/releases" in body, body)
+        assertTrue(rule.onAllNodesWithText("Import files").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun theStandardStickerPackNamesNoFilesAndDownloadsOnTheConfirmation() {
+        assumeFalse(Edition.OFFLINE)
+        val host = stickers()
+        assertEquals(emptyList(), host.releaseFiles)
+        rule.setContent { KaonTheme(theme) { io.github.namanwtf.kaon.ui.screens.StickersScreen(rememberPrefsModel(KaonPrefs.from(context())), host) {} } }
+        rule.onNodeWithText("Download").performScrollTo().performClick()
+        val body = text("stickers from Microsoft")
+        assertTrue("github.com/namanwtf/kaon" in body, body)
         assertFalse("github.com/namanwtf/kaon/releases" in body, body)
         assertTrue(rule.onAllNodesWithText("Import files").fetchSemanticsNodes().isEmpty())
     }
@@ -274,6 +297,25 @@ class OfflineEditionTest {
         assertTrue("Release $release:\n• SmolLM2-135M-Instruct-Q4_K_M.gguf\n• libkaonwriting-arm64-v8a.so" in body, body)
         assertTrue("github.com/namanwtf/kaon/releases" in body, body)
         rule.onNodeWithText("Import writing help?").assertExists()
+        rule.onNodeWithText("Import files").assertExists()
+        assertTrue(rule.onAllNodesWithText("Download", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** The sticker pack (stickers.tsv): the confirmation names its one file with its release, and imports it. */
+    @Test
+    fun theOfflineStickerPackNamesItsFileAndImports() {
+        assumeTrue(Edition.OFFLINE)
+        val host = stickers()
+        val release = "stickers-1"
+        val name = "kaon-stickers-fluent-3d-1.zip"
+        assertEquals(listOf(ReleaseFile(name, release)), host.releaseFiles)
+        rule.setContent { KaonTheme(theme) { io.github.namanwtf.kaon.ui.screens.StickersScreen(rememberPrefsModel(KaonPrefs.from(context())), host) {} } }
+        rule.onNodeWithText("to import", substring = true).assertExists()
+        rule.onNodeWithText("Import").performScrollTo().performClick()
+        val body = text("stickers from Microsoft")
+        assertTrue("Release $release:\n• $name" in body, body)
+        assertTrue("github.com/namanwtf/kaon/releases" in body, body)
+        rule.onNodeWithText("Import the sticker pack?").assertExists()
         rule.onNodeWithText("Import files").assertExists()
         assertTrue(rule.onAllNodesWithText("Download", substring = true).fetchSemanticsNodes().isEmpty())
     }

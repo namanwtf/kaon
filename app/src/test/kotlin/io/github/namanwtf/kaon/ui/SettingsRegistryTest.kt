@@ -386,6 +386,22 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun theStickersSwitchIsOnItsScreenAndSaysOffIsTheOldPanel() {
+        val e = assertNotNull(SettingsRegistry.byId("stickers.switch"), "the Stickers switch has no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        assertEquals(Route.STICKERS, e.route)
+        assertEquals(KaonPrefs.Keys.STICKERS, e.prefKey)
+        assertEquals("Stickers tab", context.getString(e.title))
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("password" in summary && "incognito" in summary, "the help says where it never is: $summary")
+        assertTrue("0.1.37" in summary, "and what off means: $summary")
+        assertEquals(null, e.revealedBy)
+        assertNotNull(SettingsRegistry.byId("page.stickers"))
+        assertEquals(Route.STICKERS, SettingsRegistry.byId("stickers.download")?.route)
+        assertEquals(Route.STICKERS, SettingsRegistry.byId("stickers.own")?.route)
+    }
+
+    @Test
     fun theWritingHelpButtonIsOnItsScreenAndSaysOffIsTheOldToolbar() {
         val e = assertNotNull(SettingsRegistry.byId("writing.button"), "the Writing help button switch has no registry line")
         assertEquals(SettingEntry.Kind.SETTING, e.kind)

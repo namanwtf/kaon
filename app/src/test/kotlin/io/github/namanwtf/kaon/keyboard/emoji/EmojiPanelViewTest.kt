@@ -155,6 +155,17 @@ class EmojiPanelViewTest {
         assertEquals(8, panel.currentSection())
     }
 
+    /** A frame drawn in the very millisecond of the tap (the jump has not moved yet) does not stop the jump at the top. */
+    @Test
+    fun aTabsJumpFromTheTopIsNotStoppedByItsFirstFrame() {
+        build()
+        val tabW = 480f / 9
+        tap(tabW * 3 + 5f, 20f) // animals
+        panel.computeScroll()
+        settle()
+        assertEquals(3, panel.currentSection())
+    }
+
     @Test
     fun recentsGetATabAndComeFirst() {
         build(recents = listOf("🍕"))

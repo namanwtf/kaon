@@ -466,6 +466,17 @@ class SettingsSearchScenarioTest {
         assertTrue(index().search("check suggestions").take(3).any { it.item.id == "writing.check_suggestions" }, titles("check suggestions").toString())
     }
 
+    /** Stickers (docs/STICKERS.md): the screen by the words people use, the switch and the pack by their own. */
+    @Test
+    fun stickersAreFoundByTheWordsPeopleUse() {
+        for (q in listOf("stickers", "sticker pack", "gif")) {
+            assertTrue(index().search(q).take(3).any { it.item.id.startsWith("page.stickers") || it.item.id.startsWith("stickers.") }, "$q: ${titles(q)}")
+        }
+        assertEquals("stickers.switch", index().search("stickers tab").firstOrNull()?.item?.id, titles("stickers tab").toString())
+        assertTrue(index().search("download stickers").any { it.item.id == "stickers.download" }, titles("download stickers").toString())
+        assertTrue(index().search("my stickers").any { it.item.id == "stickers.own" }, titles("my stickers").toString())
+    }
+
     /** The "Better suggestions" downloads (docs/PREDICTION_PACKS.md): found by their title and the words people use. */
     @Test
     fun betterSuggestionsIsFoundByTheWordsPeopleUse() {

@@ -249,7 +249,8 @@ against reality:
 - every service, receiver, provider and activity Android knows about is in `BackgroundFacts.components` and the other way round;
   the keyboard service needs `BIND_INPUT_METHOD`; the spell checker service (docs/SPELLCHECK.md) needs `BIND_TEXT_SERVICE` and is not
   direct boot aware; the start-up provider runs only the profile installer; the provider that shares recorded swipes
-  (`SwipeExportProvider`, docs/GESTURES.md "Recorded swipes") is not exported and grants access per share; the speed-up receiver
+  (`SwipeExportProvider`, docs/GESTURES.md "Recorded swipes") is not exported and grants access per share, and so is the one
+  that serves stickers (`StickerProvider`, docs/STICKERS.md); the speed-up receiver
   needs `DUMP` and listens for nothing at boot; `allowBackup` is off;
 - the hosts shown equal the updater's `HostPolicy.GITHUB`;
 - no shipped source (comments removed; the removal knows strings, so a string like `"*/*"` does not hide the lines after it) matches the patterns behind each "Kaon does not ..." sentence (alarms and jobs, wake locks,
@@ -510,6 +511,22 @@ The message says how many settings were restored and how many entries of the fil
 - The download is files, not a setting: a settings file neither carries nor removes it. New keys with nothing to migrate
   (`PreferenceCompatibilityTest`). Tested by `WritingPanelTest`, `WritingToolbarTest`, `WritingHelpPanelTest` (emulator),
   `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
+
+## Stickers
+
+| Setting | Screen | Key | Default | Off / 0.1.37 |
+|---|---|---|---|---|
+| Stickers tab | Stickers (`stickers.switch`), opened from Typing, under the emoji rows | `stickers` | on | off: the emoji panel of 0.1.37, nothing read, nothing decoded |
+
+- On: once there are stickers on the phone (the sticker pack, downloaded in Settings, Stickers, page `page.stickers`, the
+  action `stickers.download`; or your own pictures, the action `stickers.own`), a Stickers tab ends the emoji panel, never in
+  password or incognito fields and not before the first unlock. Without any sticker it changes nothing, so every phone without
+  one keeps the panel of 0.1.37 although the default is on; `EmojiStickersTest` holds both (off, and on without stickers). The
+  tab, the pack, sending and what is sent: [STICKERS.md](STICKERS.md).
+- The pack and your stickers are files, not settings: a settings file neither carries nor removes them; the recent stickers are
+  forgotten with the recent emoji. A new key with nothing to migrate (`PreferenceCompatibilityTest`). Tested by
+  `EmojiStickersTest`, `StickersTest`, `StickerProviderTest`, `StickerInsertTest` (emulator), `PrefControlsRenderTest`,
+  `SettingsRegistryTest` and `SettingsIndexTest`.
 
 ## While dictating
 

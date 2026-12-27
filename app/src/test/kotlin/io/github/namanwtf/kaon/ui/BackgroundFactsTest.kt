@@ -131,6 +131,15 @@ class BackgroundFactsTest {
     }
 
     @Test
+    fun theStickerProviderIsNotExportedAndGrantsAccessPerSticker() {
+        val provider = info(PackageManager.GET_PROVIDERS).providers!!.single { it.name.endsWith(".keyboard.stickers.StickerProvider") }
+        assertTrue(!provider.exported, "only the app a sticker is sent or shared to may read it, through a grant")
+        assertTrue(provider.grantUriPermissions)
+        assertEquals(context.packageName + io.github.namanwtf.kaon.keyboard.stickers.StickerProvider.SUFFIX, provider.authority)
+        assertTrue(!provider.directBootAware)
+    }
+
+    @Test
     fun theSpeedUpReceiverNeedsASystemOnlyPermissionAndIsNotStartedAtBoot() {
         val receiver = info(PackageManager.GET_RECEIVERS).receivers!!.single { it.name.endsWith("ProfileInstallReceiver") }
         assertEquals("android.permission.DUMP", receiver.permission)

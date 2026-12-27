@@ -44,6 +44,7 @@ trusts only the system certificate authorities):
 | Download the files a newer release added to a pack already on the phone (Settings, Languages, *Downloaded languages*, Download), on a tap | `GET` of only those files (the next-word table; for Malayalam and Punjabi also the Latin-letters table and rules) from `language-packs-4` | the same hosts |
 | Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-2` | the same hosts |
 | Download "Emoji in your languages" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's two emoji lists (for Korean also its emoji names; gzip) from the fixed release `emoji-packs-1` | the same hosts |
+| Download the sticker pack (Settings, Stickers), on a tap after a confirmation | the first byte of the archive (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of `kaon-stickers-fluent-3d-1.zip` from the fixed release `stickers-1`; a `Range` header when an interrupted download continues | the same hosts |
 | Download writing help (Settings, Writing help), on a tap after a confirmation | the first byte of the model (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of the engine `libkaonwriting-<abi>.so` and of the model `SmolLM2-135M-Instruct-Q4_K_M.gguf` (or, with *Larger model*, `granite-4.0-350m-Q4_K_M.gguf`) from the fixed release `writing-help-2`; a `Range` header when an interrupted download continues | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
@@ -65,14 +66,15 @@ unpacked (gzip, with a size limit). `translate-models-2` is a pre-release that i
 `language-packs-4` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
 [MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs"), `prediction-packs-2` (the "Better suggestions" models, against
 `app/src/main/assets/predictionpacks.tsv`, see [PREDICTION_PACKS.md](PREDICTION_PACKS.md)) and `emoji-packs-1` (the
-"Emoji in your languages" lists, against `app/src/main/assets/emojipacks.tsv`, see [EMOJI.md](EMOJI.md)).
+"Emoji in your languages" lists, against `app/src/main/assets/emojipacks.tsv`, see [EMOJI.md](EMOJI.md)) and `stickers-1` (the
+sticker pack, against `app/src/main/assets/stickers.tsv`, see [STICKERS.md](STICKERS.md)).
 
 ## What's downloaded
 
 Settings, Updates ends with *What's downloaded*: every file group Kaon downloaded on a tap, each with its size on the phone,
 where it came from (the release and whose files they are) and Delete: the language packs, the translation languages, the
-translation engine, voice typing's speech model, the "Better suggestions" models and writing help (its model and engine,
-one row). With nothing downloaded it says so. Deleting there is the same as
+translation engine, voice typing's speech model, the "Better suggestions" models, writing help (its model and engine,
+one row) and the sticker pack (your own stickers are not a download: they stay, and are removed in Settings, Stickers). With nothing downloaded it says so. Deleting there is the same as
 deleting from the screen the download was made on (a language pack's layouts stay and type without its data; the last
 translation language takes the engine with it). A language pack's row names what of it is on the phone ("Bengali language
 pack (dictionary, next-word table, ...)"); one downloaded from an older release lists only the files it has, and Settings,
@@ -83,7 +85,7 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 
 ## Publishing the downloads (owner)
 
-The eight releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
+The nine releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
 `voice-models-2` (the more accurate voice, docs/VOICE.md), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
 0.1.37 name, published December 2026; `translate-models-2` holds its 66 files and the 227 of the 37 languages added after
 0.1.37, docs/TRANSLATE.md), `translate-engine-2` (after `translate-engine-1`, published December 2026, whose engine cannot
@@ -91,12 +93,12 @@ open two models at once; a phone that has it keeps using it, one model at a time
 "Updating from 0.1.37"), `language-packs-4` (after
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
-docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1` and `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
-bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md). The last seven are made by the **Publish downloads**
+docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1`, `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
+bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md) and `stickers-1` (not published yet: Settings, Stickers says so until it is). The last eight are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
-2. Pick what to publish (models, packs, engine, prediction, emoji or writing) and run it. It always uses `main`, and the release tag is the one the
+2. Pick what to publish (models, packs, engine, prediction, emoji, writing or stickers) and run it. It always uses `main`, and the release tag is the one the
    catalog on `main` names on its `release` line.
 
 The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
@@ -107,9 +109,10 @@ The workflow has two jobs, so that nothing but the repository's own small checke
   storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository),
   `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK), `tools/dicts/publish_prediction_packs.sh`
   (the "Better suggestions" models, committed compressed in `tools/dicts/predpacks/`), `tools/emoji/publish_emoji_packs.sh`
-  (the "Emoji in your languages" lists, compressed from `app/src/main/assets/emoji/`) or `tools/writing/publish.sh` (writing
+  (the "Emoji in your languages" lists, compressed from `app/src/main/assets/emoji/`), `tools/writing/publish.sh` (writing
   help: the engine rebuilt with the pinned NDK, and IBM's model fetched from huggingface.co at the pinned revision; see
-  [WRITING_HELP.md](WRITING_HELP.md)). Each checks every file against the pins
+  [WRITING_HELP.md](WRITING_HELP.md)) or `tools/stickers/publish_stickers.sh` (the sticker pack, committed in `tools/stickers/`;
+  see [STICKERS.md](STICKERS.md)). Each checks every file against the pins
   compiled into the app; `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
   the release's notes and licences, and the folder is handed on as an artifact.
 * **publish** (`contents: write`) runs nothing the build made: it checks out `main` again and downloads the artifact, drops

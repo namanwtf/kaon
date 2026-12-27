@@ -42,6 +42,7 @@ object BackgroundFacts {
         Component(Kind.ACTIVITY, ".ui.SettingsActivity", R.string.ui_bg_c_settings, R.string.ui_bg_c_settings_what, true),
         Component(Kind.ACTIVITY, ".ui.VoiceSetupActivity", R.string.ui_bg_c_voice_setup, R.string.ui_bg_c_voice_setup_what, true),
         Component(Kind.PROVIDER, ".ime.swipe.SwipeExportProvider", R.string.ui_bg_c_swipe_export, R.string.ui_bg_c_swipe_export_what, true),
+        Component(Kind.PROVIDER, ".keyboard.stickers.StickerProvider", R.string.ui_bg_c_stickers, R.string.ui_bg_c_stickers_what, true),
         Component(Kind.PROVIDER, "androidx.startup.InitializationProvider", R.string.ui_bg_c_startup, R.string.ui_bg_c_startup_what, true),
         Component(Kind.RECEIVER, "androidx.profileinstaller.ProfileInstallReceiver", R.string.ui_bg_c_profile, R.string.ui_bg_c_profile_what, false),
     )

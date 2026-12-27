@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two folders StickerProvider serves, one picture at a time and read-only: the downloaded pack and the user's own stickers. -->
+<paths>
+    <files-path name="pack" path="stickers/pack/" />
+    <files-path name="own" path="stickers/own/" />
+</paths>

@@ -71,6 +71,8 @@ fun TypingScreen(
     predictions: LanguagePacksHost = NoLanguagePacks,
     /** The "Emoji in your languages" downloads (docs/EMOJI.md); the app passes the real ones, previews and tests none. */
     emojiPacks: LanguagePacksHost = NoLanguagePacks,
+    /** Settings, Stickers (docs/STICKERS.md). */
+    onOpenStickers: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     SettingsScaffold(stringResource(R.string.ui_typing_title), onBack) {
@@ -172,6 +174,12 @@ fun TypingScreen(
             PrefSwitchRow(model, R.string.ui_fewer_emoji, KaonPrefs::fewerEmoji, summary = R.string.ui_fewer_emoji_summary, enabled = model.read { suggestEmoji })
             RowDivider()
             EmojiComfortRows(model)
+            ActionRow(
+                title = stringResource(R.string.stickers),
+                summary = stringResource(if (model.read { stickers }) R.string.ui_nav_stickers_summary else R.string.ui_light_off),
+                onClick = onOpenStickers,
+            )
+            RowDivider()
             val context = LocalContext.current
             var cleared by remember { mutableStateOf(false) }
             var confirm by rememberSaveable { mutableStateOf(false) }

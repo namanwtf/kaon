@@ -48,9 +48,9 @@
     <string name="ui_fewer_emoji_summary">Only for single words, never for two words in a row, and less often each time you pass one by, as in Kaon 0.1.6. Off, phrases like good night count too, and a topic such as rain or coffee keeps its emoji for up to five more words of its sentence.</string>
     <string name="emoji_suggestion_description">Insert emoji: %1$s</string>
     <string name="ui_emoji_clear">Clear recent emoji</string>
-    <string name="ui_emoji_clear_summary">Forgets the emoji you used lately and the skin tones you picked. They stay on this phone only.</string>
+    <string name="ui_emoji_clear_summary">Forgets the emoji and stickers you used lately and the skin tones you picked. They stay on this phone only.</string>
     <string name="ui_emoji_clear_confirm_title">Clear recent emoji?</string>
-    <string name="ui_emoji_clear_confirm_body">This forgets the emoji you used lately and the skin tones you picked, at once. It cannot be undone.</string>
+    <string name="ui_emoji_clear_confirm_body">This forgets the emoji and stickers you used lately and the skin tones you picked, at once. It cannot be undone.</string>
     <string name="ui_emoji_clear_confirm_yes">Clear</string>
     <string name="ui_emoji_cleared">Done. Recent emoji and skin tones are forgotten.</string>
 </resources>

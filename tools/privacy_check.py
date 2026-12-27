@@ -34,9 +34,10 @@ Checks, per APK:
     receivers (boot or otherwise), no providers, no other services, and no foreground-service types;
   * for the keyboard, the manifest declares exactly: the input method service, the spell checker service (guarded by
     BIND_TEXT_SERVICE), the settings activity, voice typing's setup activity (which must not be exported), androidx start-up's
-    provider (with the profile installer as its only initializer), the profile install receiver, and the file provider that
+    provider (with the profile installer as its only initializer), the profile install receiver, the file provider that
     hands recorded swipes to the share sheet on the user's tap (which must not be exported and must grant access per share
-    only: docs/GESTURES.md, "Recorded swipes"), and nothing else (--debug adds the debug-only test and tooling activities of
+    only: docs/GESTURES.md, "Recorded swipes"), and the file provider that serves the stickers, only the two sticker folders,
+    to the app being typed in or picked in the share sheet (not exported, a grant per picture: docs/STICKERS.md), and nothing else (--debug adds the debug-only test and tooling activities of
     the debug build); no component of either APK has a foreground-service type;
   * only the keyboard's input method service is android:directBootAware (it runs before the first unlock after a restart,
     with nothing of the app's credential-encrypted storage, see docs/PRIVACY.md), and the application sets neither
@@ -113,10 +114,21 @@ KEYBOARD_SWIPE_EXPORT = "io.github.namanwtf.kaon.ime.swipe.SwipeExportProvider"
 SWIPE_EXPORT_AUTHORITY_SUFFIX = ".swipes"
 FILE_PROVIDER_PATHS = "android.support.FILE_PROVIDER_PATHS"
 SWIPE_EXPORT_PATH = ("cache-path", "swipe-export/")
+# Stickers (docs/STICKERS.md): a FileProvider that serves only the sticker pictures, to the app being typed in (rich content)
+# or the app picked in the share sheet, with a read grant per picture (grantUriPermissions). Never exported. The authority is
+# ${applicationId}.stickers, no permission or process of its own, and its paths file holds exactly the two sticker folders.
+KEYBOARD_STICKERS = "io.github.namanwtf.kaon.keyboard.stickers.StickerProvider"
+STICKERS_AUTHORITY_SUFFIX = ".stickers"
+STICKERS_PATHS = [("files-path", "stickers/pack/"), ("files-path", "stickers/own/")]
+# The file providers of the keyboard: class, authority suffix, the exact entries of its paths file, how messages name it.
+FILE_PROVIDERS = (
+    (KEYBOARD_SWIPE_EXPORT, SWIPE_EXPORT_AUTHORITY_SUFFIX, [SWIPE_EXPORT_PATH], "the swipe export provider"),
+    (KEYBOARD_STICKERS, STICKERS_AUTHORITY_SUFFIX, STICKERS_PATHS, "the sticker provider"),
+)
 KEYBOARD_COMPONENTS = {
     "service": (KEYBOARD_IME, KEYBOARD_SPELL_CHECKER, KEYBOARD_TRANSLATION, KEYBOARD_WRITING),
     "activity": (".ui.SettingsActivity", ".ui.VoiceSetupActivity"),
-    "provider": ("androidx.startup.InitializationProvider", KEYBOARD_SWIPE_EXPORT),
+    "provider": ("androidx.startup.InitializationProvider", KEYBOARD_SWIPE_EXPORT, KEYBOARD_STICKERS),
     "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
 }
 # What a keyboard APK cannot work without: the input method service and the settings screen that enables it. The start-up
@@ -126,7 +138,7 @@ KEYBOARD_REQUIRED_COMPONENTS = {
     "activity": (".ui.SettingsActivity",),
 }
 # Components of the keyboard that only Kaon itself may start.
-KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION, KEYBOARD_WRITING, KEYBOARD_SWIPE_EXPORT)
+KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION, KEYBOARD_WRITING, KEYBOARD_SWIPE_EXPORT, KEYBOARD_STICKERS)
 # Added by the debug build only (--debug): the bare editor of the emulator tests, Compose's preview host and the
 # empty activity of ui-test-manifest.
 KEYBOARD_DEBUG_COMPONENTS = {
@@ -264,6 +276,8 @@ def keyboard_problems(components, debug=False):
             problems.append(f"the spell checker must be guarded by {SPELL_CHECKER_PERMISSION}: {name}")
         if kind == "provider" and name.endswith(KEYBOARD_SWIPE_EXPORT) and not _is_true(attrs.get("grantUriPermissions", "false")):
             problems.append(f"the swipe export provider must grant access per share (grantUriPermissions): {name}")
+        if kind == "provider" and name.endswith(KEYBOARD_STICKERS) and not _is_true(attrs.get("grantUriPermissions", "false")):
+            problems.append(f"the sticker provider must grant access per picture (grantUriPermissions): {name}")
     return problems
 
 
@@ -312,39 +326,42 @@ def parse_providers(xmltree):
     return [(p["name"], p["attrs"], p["meta"], p.get("children", [])) for p in providers]
 
 
-def swipe_provider_problems(xmltree):
+def swipe_provider_problems(xmltree, provider=KEYBOARD_SWIPE_EXPORT, suffix=SWIPE_EXPORT_AUTHORITY_SUFFIX, label="the swipe export provider"):
     """Problems with the swipe export provider (if there is one), and the resource references of its paths file: the authority
     must be the application id + ".swipes", no permission, readPermission, writePermission or process, and exactly one
-    meta-data, android.support.FILE_PROVIDER_PATHS with a resource. (Not exported and granting per share: keyboard_problems.)"""
+    meta-data, android.support.FILE_PROVIDER_PATHS with a resource. (Not exported and granting per share: keyboard_problems.)
+    The same for another file provider ([provider], its authority [suffix], named [label] in the messages)."""
     problems, refs = [], []
     package = manifest_package(xmltree)
     for name, attrs, meta, children in parse_providers(xmltree):
-        if name != KEYBOARD_SWIPE_EXPORT:
+        if name != provider:
             continue
-        want = f"{package}{SWIPE_EXPORT_AUTHORITY_SUFFIX}" if package else None
+        want = f"{package}{suffix}" if package else None
         if attrs.get("authorities") != want:
-            problems.append(f"the swipe export provider's authority must be {want}: {attrs.get('authorities')}")
+            problems.append(f"{label}'s authority must be {want}: {attrs.get('authorities')}")
         for attr in ("permission", "readPermission", "writePermission", "process"):
             if attr in attrs:
-                problems.append(f"the swipe export provider must not set android:{attr}")
+                problems.append(f"{label} must not set android:{attr}")
         other = [c for c in children if c != "meta-data"]
         if other:
-            problems.append(f"the swipe export provider may hold only its paths meta-data, not {other}")
+            problems.append(f"{label} may hold only its paths meta-data, not {other}")
         if len(meta) != 1 or meta[0].get("name") != FILE_PROVIDER_PATHS:
-            problems.append(f"the swipe export provider must have exactly one meta-data, {FILE_PROVIDER_PATHS}: {[m.get('name') for m in meta]}")
+            problems.append(f"{label} must have exactly one meta-data, {FILE_PROVIDER_PATHS}: {[m.get('name') for m in meta]}")
         for m in meta:
             if m.get("name") == FILE_PROVIDER_PATHS:
                 ref = str(m.get("resource", ""))
                 if ref.startswith("@"):
                     refs.append(ref)
                 else:
-                    problems.append(f"the swipe export provider's {FILE_PROVIDER_PATHS} names no resource")
+                    problems.append(f"{label}'s {FILE_PROVIDER_PATHS} names no resource")
     return problems, refs
 
 
-def file_provider_paths_problems(xmltree):
+def file_provider_paths_problems(xmltree, expected=None, label="the swipe export provider"):
     """Problems with the text of `aapt2 dump xmltree` of the swipe export provider's paths file: it must serve exactly one
-    folder, <cache-path path="swipe-export/">, and nothing else (no root-path, files-path, external path, second entry)."""
+    folder, <cache-path path="swipe-export/">, and nothing else (no root-path, files-path, external path, second entry).
+    Another provider's file must hold exactly its [expected] entries, in order."""
+    expected = [SWIPE_EXPORT_PATH] if expected is None else expected
     entries = []
     current = None
     saw_paths = False
@@ -368,45 +385,53 @@ def file_provider_paths_problems(xmltree):
             value = a.group(3)
             q = re.match(r'^"(.*?)"(?: \(Raw:.*)?$', value)
             current["path"] = q.group(1) if q else value
+    first = expected[0]
+    wanted = " and ".join(f'<{t} path="{p}">' for t, p in expected)
     if not saw_paths:
-        return ["the swipe export provider's paths file has no <paths>"]
+        return [f"{label}'s paths file has no <paths>"]
     if any(e.get("android_path") for e in entries):
-        return ['the swipe export provider\'s paths file uses android:path, which FileProvider ignores: write path="swipe-export/"']
-    if [(e["tag"], e["path"]) for e in entries] != [SWIPE_EXPORT_PATH]:
+        return [f'{label}\'s paths file uses android:path, which FileProvider ignores: write path="{first[1]}"']
+    if [(e["tag"], e["path"]) for e in entries] != list(expected):
         shown = ", ".join(f'<{e["tag"]} path="{e["path"]}">' for e in entries) or "nothing"
-        return [f'the swipe export provider must serve only <cache-path path="swipe-export/">, not {shown}']
+        return [f'{label} must serve only {wanted}, not {shown}']
     return []
 
 
-def swipe_paths_problems(resources_dump, refs, read_tree):
+def swipe_paths_problems(resources_dump, refs, read_tree, expected=None, label="the swipe export provider"):
     """The paths file of each reference in [refs], found in the text of `aapt2 dump resources` and read with [read_tree]
     (a file path to the text of its xmltree, or None), checked by file_provider_paths_problems."""
     problems = []
     for ref in refs:
         paths = resource_files(resources_dump, ref)
         if not paths:
-            problems.append(f"could not find the swipe export provider's paths file {ref}")
+            problems.append(f"could not find {label}'s paths file {ref}")
         # every configuration's file: Android may pick any of them (res/xml-v24/... on a newer phone)
         for path in paths:
             tree = read_tree(path)
             if not tree:
-                problems.append(f"could not read the swipe export provider's paths file {path} ({ref})")
+                problems.append(f"could not read {label}'s paths file {path} ({ref})")
                 continue
-            problems += [f"{p} ({path})" for p in file_provider_paths_problems(tree)]
+            problems += [f"{p} ({path})" for p in file_provider_paths_problems(tree, expected, label)]
     return problems
 
 
 def swipe_export_problems(aapt2, apk, xmltree):
-    problems, refs = swipe_provider_problems(xmltree)
-    if not refs:
-        return problems
-    dump = subprocess.run([aapt2, "dump", "resources", apk], capture_output=True, text=True, check=True).stdout
+    """Every file provider of the keyboard (FILE_PROVIDERS): its manifest entry and its paths file."""
+    problems, dump = [], None
 
     def read(path):
         t = subprocess.run([aapt2, "dump", "xmltree", "--file", path, apk], capture_output=True, text=True)
         return t.stdout if t.returncode == 0 else None
 
-    return problems + swipe_paths_problems(dump, refs, read)
+    for provider, suffix, expected, label in FILE_PROVIDERS:
+        found, refs = swipe_provider_problems(xmltree, provider, suffix, label)
+        problems += found
+        if not refs:
+            continue
+        if dump is None:
+            dump = subprocess.run([aapt2, "dump", "resources", apk], capture_output=True, text=True, check=True).stdout
+        problems += swipe_paths_problems(dump, refs, read, expected, label)
+    return problems
 
 
 def direct_boot_problems(components, app_attrs):

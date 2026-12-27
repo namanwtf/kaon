@@ -107,6 +107,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 ),
                 translation = { TranslationModelsController.get(this) },
                 writingHelp = { io.github.namanwtf.kaon.updates.WritingHelpController.get(this) },
+                stickers = { io.github.namanwtf.kaon.updates.StickersController.get(this) },
                 languagePacks = { LanguagePacksController.get(this) },
                 predictionPacks = { LanguagePacksController.predictions(this) },
                 emojiPacks = { LanguagePacksController.emoji(this) },

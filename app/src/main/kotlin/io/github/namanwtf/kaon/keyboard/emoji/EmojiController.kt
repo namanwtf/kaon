@@ -2,6 +2,8 @@ package io.github.namanwtf.kaon.keyboard.emoji
 
 import io.github.namanwtf.kaon.ime.cjk.Hangul
 import io.github.namanwtf.kaon.keyboard.StripSearch
+import io.github.namanwtf.kaon.keyboard.stickers.Sticker
+import io.github.namanwtf.kaon.keyboard.stickers.StickerCatalog
 
 /**
  * The emoji panel's brain, with no views in it (so it is tested on the JVM): which of panel, search and letters is showing,
@@ -12,6 +14,8 @@ class EmojiController(
     private val repo: EmojiRepository,
     private val store: EmojiStore,
     private val host: Host,
+    /** The recent stickers (docs/STICKERS.md), kept like the recent emoji; none: no recents. */
+    private val stickerStore: EmojiStore? = null,
 ) {
     interface Host {
         /** Inserts [text] at the cursor of the field; false when there is no field. */
@@ -46,7 +50,22 @@ class EmojiController(
 
         /** The emoji suggested for the word being typed changed ([items], empty for none). Main thread. */
         fun suggestionsChanged(items: List<EmojiItem>) {}
+
+        /** Whether stickers may be shown in this field (the setting is on; not a password or incognito field, not locked). */
+        fun stickersAllowed(): Boolean = false
+
+        /** Sends [sticker] to the field's app. */
+        fun insertSticker(sticker: Sticker): StickerSend = StickerSend.FAILED
+
+        /** The titles of the sticker sections: the tab, the recent ones, the user's own. */
+        val stickersTitle: String get() = "Stickers"
+        val recentStickersTitle: String get() = "Recent stickers"
+        val ownStickersTitle: String get() = "Your stickers"
+        val stickerSearchHint: String get() = searchHint
     }
+
+    /** What sending a sticker did: it went in, the field takes no pictures (nothing was inserted), or it failed. */
+    enum class StickerSend { SENT, NOT_ACCEPTED, FAILED }
 
     enum class Mode { CLOSED, PANEL, SEARCH }
 
@@ -57,6 +76,32 @@ class EmojiController(
         private set
 
     private var cachedSections: List<EmojiSection>? = null
+    private var cachedWithStickers = false
+
+    /**
+     * The stickers on the phone (the service reads them when the panel opens, off the main thread); [StickerCatalog.EMPTY]: none,
+     * and the panel is that of 0.1.37.
+     */
+    var stickers: StickerCatalog = StickerCatalog.EMPTY
+        set(value) {
+            if (field === value) return
+            field = value
+            invalidate(notify = mode != Mode.CLOSED)
+        }
+
+    /** The search is for stickers (it was opened on the Stickers tab). */
+    var stickerSearch = false
+        private set
+
+    /** A sticker the field could not take, offered to be shared instead (the panel says so); null: none. */
+    var unsent: Sticker? = null
+        private set
+
+    /** Sending the last sticker failed (the panel says so calmly). */
+    var sendFailed = false
+        private set
+
+    private fun stickersShown() = !stickers.isEmpty && host.stickersAllowed()
     private var cachedResults: List<EmojiItem>? = null
 
     /** The loaded data, if it is for the language of the layout in use (after a language switch it is null until the new one is read). */
@@ -231,15 +276,19 @@ class EmojiController(
         if (mode == Mode.CLOSED && query.isEmpty()) return
         mode = Mode.CLOSED
         query = ""
+        stickerSearch = false
+        clearNotice()
         cachedResults = null
         host.changed()
         evaluate()
     }
 
-    fun openSearch() {
+    fun openSearch(stickers: Boolean = false) {
         if (mode == Mode.CLOSED) return
         setShown(NONE)
         mode = Mode.SEARCH
+        stickerSearch = stickers && stickersShown()
+        clearNotice()
         query = ""
         cachedResults = null
         warmSearch()
@@ -264,6 +313,7 @@ class EmojiController(
     fun closeSearch() {
         if (mode != Mode.SEARCH) return
         mode = Mode.PANEL
+        stickerSearch = false
         query = ""
         cachedResults = null
         host.changed()
@@ -293,6 +343,9 @@ class EmojiController(
         ctxSentence = NO_WORDS
         mode = Mode.CLOSED
         query = ""
+        stickerSearch = false
+        unsent = null
+        sendFailed = false
         cachedResults = null
         cachedSections = null
     }
@@ -306,6 +359,7 @@ class EmojiController(
 
     fun release() {
         repo.release()
+        stickers = StickerCatalog.EMPTY
         loadRequested = false
         preloading = false
         searchWarming = false
@@ -317,7 +371,9 @@ class EmojiController(
 
     /** The sections of the panel: recent emoji (when there are any), then the categories. Empty while the data is loading. */
     fun sections(): List<EmojiSection> {
-        cachedSections?.let { return it }
+        // the Stickers tab follows the field (none in a password or incognito one) and the setting, read each time
+        val withStickers = stickersShown()
+        cachedSections?.let { if (cachedWithStickers == withStickers) return it }
         val d = data ?: return emptyList()
         val out = ArrayList<EmojiSection>(10)
         val recents = recentItems(d)
@@ -339,9 +395,37 @@ class EmojiController(
                 )
             }
         }
+        if (withStickers) addStickers(d, out)
+        cachedWithStickers = withStickers
         cachedSections = out
         return out
     }
+
+    /**
+     * The Stickers tab, last: the recent stickers, the user's own, then the pack's by the emoji categories (its order is the
+     * emoji list's). Every section shares one tab, whose picture is the pack's first sticker (or the user's newest).
+     */
+    private fun addStickers(d: EmojiData, out: ArrayList<EmojiSection>) {
+        val cat = stickers
+        val icon = cat.pack.firstOrNull() ?: cat.own.firstOrNull()
+        var key = EmojiSection.STICKERS_KEY
+        fun add(title: String, list: List<Sticker>, recents: Boolean = false) {
+            if (list.isEmpty()) return
+            val first = key == EmojiSection.STICKERS_KEY
+            out += EmojiSection(
+                key++, title, if (first) STICKER_TAB else "", list.map { stickerItem(d, it) }, isRecents = recents, span = STICKER_SPAN,
+                tabTitle = host.stickersTitle, isSticker = true, rowScale = STICKER_ROWS, tabSticker = icon,
+            )
+        }
+        add(host.recentStickersTitle, recentStickers(), recents = true)
+        add(host.ownStickersTitle, cat.own)
+        val byCategory = cat.pack.groupBy { s -> s.emoji?.let { d.list.find(it)?.category } }
+        for (c in EmojiCategory.entries) add(host.categoryTitle(c), byCategory[c].orEmpty())
+    }
+
+    private fun stickerItem(d: EmojiData?, s: Sticker) = EmojiItem(s.emoji.orEmpty(), s.emoji?.let { d?.list?.find(it) }, sticker = s)
+
+    private fun recentStickers(): List<Sticker> = stickerStore?.recents()?.mapNotNull(stickers::byId).orEmpty()
 
     private fun recentItems(d: EmojiData): List<EmojiItem> {
         val out = ArrayList<EmojiItem>()
@@ -361,6 +445,8 @@ class EmojiController(
     // ---- choosing ----
 
     fun choose(item: EmojiItem) {
+        item.sticker?.let { return chooseSticker(it) }
+        clearNotice()
         if (!host.insertEmoji(item.display)) return
         // a kaomoji (no emoji entry) is typed and not remembered: the recents are emoji
         if (host.mayRemember() && item.entry != null) store.addRecent(item.display)
@@ -380,8 +466,40 @@ class EmojiController(
     }
 
     fun removeRecent(item: EmojiItem) {
-        store.removeRecent(item.display)
+        val s = item.sticker
+        if (s != null) stickerStore?.removeRecent(s.id) else store.removeRecent(item.display)
         invalidate()
+    }
+
+    /**
+     * Sends [s] to the field: in when the app takes it (and it counts in the recent stickers); where the app takes no pictures
+     * nothing is inserted, and the panel says so and offers to share it instead ([unsent]).
+     */
+    fun chooseSticker(s: Sticker) {
+        clearNotice()
+        when (host.insertSticker(s)) {
+            // remembered as the emoji are: the panel is not rearranged under the finger, the recents show it next time
+            StickerSend.SENT -> if (host.mayRemember()) stickerStore?.addRecent(s.id)
+            StickerSend.NOT_ACCEPTED -> unsent = s
+            StickerSend.FAILED -> sendFailed = true
+        }
+        if (unsent == null && !sendFailed) return
+        // the panel says what happened (a search goes back to it, so the words are seen)
+        if (mode == Mode.SEARCH) {
+            mode = Mode.PANEL
+            query = ""
+            stickerSearch = false
+            cachedResults = null
+        }
+        host.changed()
+    }
+
+    /** The panel's message about the last sticker was dismissed (or acted on). */
+    fun clearNotice() {
+        if (unsent == null && !sendFailed) return
+        unsent = null
+        sendFailed = false
+        if (mode != Mode.CLOSED) host.changed()
     }
 
     // ---- search ----
@@ -418,6 +536,22 @@ class EmojiController(
         cachedResults?.let { return it }
         val d = data
         val out = ArrayList<EmojiItem>()
+        if (stickerSearch) {
+            // the stickers of the emoji the query finds (their names and keywords, in the keyboard's language too)
+            if (query.isBlank()) {
+                for (s in (recentStickers() + stickers.own).distinct()) out += stickerItem(d, s)
+            } else {
+                val search = d?.searchIfReady()
+                if (search == null) {
+                    warmSearch()
+                    return out
+                }
+                val cat = stickers
+                for (e in search.search(query, accept = { cat.hasEmoji(it.text) })) cat.forEmoji(e.text)?.let { out += stickerItem(d, it) }
+            }
+            cachedResults = out
+            return out
+        }
         if (d != null) {
             if (query.isBlank()) {
                 out += recentItems(d)
@@ -438,6 +572,12 @@ class EmojiController(
     /** What the strip shows while searching. */
     fun searchState(): StripSearch {
         val r = results()
+        if (stickerSearch) {
+            return StripSearch(
+                query, r.map { it.display }, r.map { it.entry?.name?.ifEmpty { null } ?: host.ownStickersTitle }, host.stickerSearchHint,
+                host.searchEmpty, stickers = r.mapNotNull { it.sticker },
+            )
+        }
         return StripSearch(query, r.map { it.display }, r.map { it.entry?.name?.ifEmpty { null } ?: it.display }, host.searchHint, host.searchEmpty)
     }
 
@@ -453,6 +593,11 @@ class EmojiController(
         /** The kaomoji tab's label (where the fonts have its "‿", see [Kaomoji.tabLabel]), and how many emoji columns a kaomoji takes. */
         const val KAOMOJI_TAB = Kaomoji.TAB
         const val KAOMOJI_SPAN = 3
+
+        /** The Stickers tab's label (drawn as its first sticker's picture), how many emoji columns and rows a sticker takes. */
+        const val STICKER_TAB = "⭐"
+        const val STICKER_SPAN = 2
+        const val STICKER_ROWS = 1.8f
         const val MAX_QUERY = 40
         private val NONE: List<EmojiItem> = emptyList()
         private val NO_WORDS: List<String> = emptyList()

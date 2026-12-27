@@ -301,6 +301,57 @@ class KeyboardPolicy(unittest.TestCase):
         problems, refs = self.swipe(keyboard_tree(extra=no_resource))
         self.assertTrue(any("names no resource" in p for p in problems), problems)
 
+    STICKERS = f"""          E: provider (line=80)
+            A: {NS}name(0x01010003)="io.github.namanwtf.kaon.keyboard.stickers.StickerProvider" (Raw: "x")
+            A: {NS}exported(0x01010010)=false
+            A: {NS}authorities(0x01010018)="io.github.namanwtf.kaon.stickers" (Raw: "x")
+            A: {NS}grantUriPermissions(0x0101001b)=true
+              E: meta-data (line=85)
+                A: {NS}name(0x01010003)="android.support.FILE_PROVIDER_PATHS" (Raw: "x")
+                A: {NS}resource(0x01010025)=@0x7f150005
+"""
+    STICKER_PATHS = ('E: paths (line=3)\n'
+                     '  E: files-path (line=4)\n'
+                     '    A: name="pack" (Raw: "pack")\n'
+                     '    A: path="stickers/pack/" (Raw: "stickers/pack/")\n'
+                     '  E: files-path (line=5)\n'
+                     '    A: name="own" (Raw: "own")\n'
+                     '    A: path="stickers/own/" (Raw: "stickers/own/")\n')
+
+    def stickers(self, tree):
+        return pc.swipe_provider_problems(tree, pc.KEYBOARD_STICKERS, pc.STICKERS_AUTHORITY_SUFFIX, "the sticker provider")
+
+    def test_the_sticker_provider_passes_the_provider_checks(self):
+        tree = keyboard_tree(extra=self.SWIPE_EXPORT + self.STICKERS)
+        self.assertEqual([], self.problems(tree))
+        problems, refs = self.stickers(tree)
+        self.assertEqual([], problems)
+        self.assertEqual(["@0x7f150005"], refs)
+        self.assertEqual([], pc.file_provider_paths_problems(self.STICKER_PATHS, pc.STICKERS_PATHS, "the sticker provider"))
+
+    def test_an_exported_or_ungranting_sticker_provider_fails(self):
+        exported = self.STICKERS.replace("exported(0x01010010)=false", "exported(0x01010010)=true")
+        self.assertTrue(any("must not be exported" in p for p in self.problems(keyboard_tree(extra=exported))))
+        ungranting = self.STICKERS.replace("grantUriPermissions(0x0101001b)=true", "grantUriPermissions(0x0101001b)=false")
+        self.assertTrue(any("grantUriPermissions" in p for p in self.problems(keyboard_tree(extra=ungranting))))
+        other = self.STICKERS.replace('"io.github.namanwtf.kaon.stickers"', '"io.github.namanwtf.kaon.swipes"')
+        problems, _ = self.stickers(keyboard_tree(extra=other))
+        self.assertTrue(any("authority" in p for p in problems), problems)
+
+    def test_the_sticker_provider_serves_only_the_two_sticker_folders(self):
+        label = "the sticker provider"
+        for tree in (
+            self.STICKER_PATHS.replace('"stickers/own/"', '"."'),
+            self.STICKER_PATHS.replace('"stickers/pack/"', '"stickers/"'),
+            self.STICKER_PATHS.replace("files-path", "root-path", 1),
+            self.STICKER_PATHS + '  E: files-path (line=6)\n    A: name="learned" (Raw: "x")\n    A: path="learned/" (Raw: "x")\n',
+            self.PATHS_OK,
+            "",
+        ):
+            self.assertTrue(pc.file_provider_paths_problems(tree, pc.STICKERS_PATHS, label), tree)
+        # and the swipe export provider's file may not be the stickers'
+        self.assertTrue(pc.file_provider_paths_problems(self.STICKER_PATHS))
+
     PATHS_OK = ('E: paths (line=3)\n'
                 '  E: cache-path (line=4)\n'
                 '    A: name="swipes" (Raw: "swipes")\n'

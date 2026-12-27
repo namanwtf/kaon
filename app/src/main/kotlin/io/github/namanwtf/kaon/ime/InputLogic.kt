@@ -1923,6 +1923,33 @@ class InputLogic(
     }
 
     /**
+     * A picture is about to go into the field (a sticker, docs/STICKERS.md): the word being typed is finished as it is (never
+     * corrected), as before an emoji, so the picture lands after it. Nothing is inserted here; false when no field is attached.
+     */
+    fun finishForContent(): Boolean {
+        val ed = editor ?: return false
+        cancelDeleteSlideForTap()
+        ed.batch {
+            lastAutoCorrect = null
+            lastSwipe = null
+            lastDictation = null
+            rejectedWord = null
+            if (composing.isNotEmpty()) {
+                finishWord(ed, "", allowCorrection = false)
+                lastAutoCorrect = null
+            }
+            otherTextIn()
+            spaceAutoInserted = false
+            pendingSpaceAfter = null
+            lastSpaceAt = NEVER
+            previousWordsCache = null
+            contextWords = null
+        }
+        afterEdit()
+        return true
+    }
+
+    /**
      * Pastes [text] (the copied text the strip offered) at the cursor, replacing a selection, as one edit. Nothing of it is
      * shown to the provider: pasted text is not typed text and is never learned. Returns false when no field is attached.
      */
