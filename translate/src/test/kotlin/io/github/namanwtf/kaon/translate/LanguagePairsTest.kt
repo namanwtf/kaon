@@ -58,6 +58,10 @@ class LanguagePairsTest {
         assertEquals("pt", LanguagePairs.languageOf("PT-br"))
         assertNull(LanguagePairs.languageOf(null))
         assertNull(LanguagePairs.languageOf("emoji"))
+        // Filipino is "fil" on the keyboard and "tl" in the models' codes; Japanese, Chinese as they are
+        assertEquals("tl", LanguagePairs.languageOf("fil"))
+        assertEquals("ja", LanguagePairs.languageOf("ja"))
+        assertEquals("zh", LanguagePairs.languageOf("zh"))
         assertNull(LanguagePairs.languageOf(""))
     }
 }

@@ -16,7 +16,7 @@ import java.io.IOException
  *
  * Nothing here touches the network: the download is the settings' job (`updates/TranslationModelsController`).
  */
-class ModelStore(val root: File, private val catalog: ModelCatalog = ModelCatalog.BUILT_IN) {
+class ModelStore(val root: File, val catalog: ModelCatalog = ModelCatalog.BUILT_IN) {
 
     fun dir(direction: Direction): File = File(root, direction.id)
 

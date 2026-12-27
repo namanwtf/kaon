@@ -100,16 +100,22 @@ class TranslationService : Service() {
         // what is loaded (VerifiedEngine; null: none, or not the pinned file: nothing is loaded and nothing translates)
         val verified = VerifiedEngine.open(TranslationModels.engine(this))
         if (verified == null) Log.w(TAG, "no verified translation engine on the phone")
-        val checked = BergamotEngine(store, libraryPath = verified?.fdPath, workspaceMb = workspace, fallbackPath = { verified?.samePath() })
+        // translate-engine-1 (kept from 0.1.37) holds one model at a time. What this process loaded first stays loaded until
+        // the process ends, even when the settings updated the engine meanwhile: that decides, not the file on the disk now.
+        val older = loadedOlder ?: (verified != null && verified.pin != TranslationModels.engine(this).pin)
+        val checked = BergamotEngine(
+            store, libraryPath = verified?.fdPath, workspaceMb = workspace, fallbackPath = { verified?.samePath() }, oneModelAtATime = older,
+        )
         // loaded now, while the checked file is still open, then let go of; an engine that did not load is never tried again
         // with these paths (the descriptor's number may name another file once closed): nothing translates, as without one
         var ok = false
         if (verified != null) {
             ok = checked.available()
+            if (ok && loadedOlder == null) loadedOlder = older
             Log.i(TAG, if (ok) "engine loaded from ${if (checked.loadedFrom() == verified.fdPath) "the checked open file" else "its path"}" else "the engine did not load")
             verified.close()
         }
-        val e = if (ok) checked else BergamotEngine(store, libraryPath = null, workspaceMb = workspace)
+        val e = if (ok) checked else BergamotEngine(store, libraryPath = null, workspaceMb = workspace, oneModelAtATime = loadedOlder == true)
         engine = e
         return Translator(e, store, hinglish()).also { translator = it }
     }
@@ -131,5 +137,9 @@ class TranslationService : Service() {
 
     private companion object {
         const val TAG = "KaonTranslate"
+
+        /** Whether the engine this process loaded is an older one (translate-engine-1); null until one is loaded. */
+        @Volatile
+        var loadedOlder: Boolean? = null
     }
 }

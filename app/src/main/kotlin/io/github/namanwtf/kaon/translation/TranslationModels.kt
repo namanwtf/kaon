@@ -27,9 +27,12 @@ object TranslationModels {
 
     /**
      * The engine of this phone's ABI (docs/TRANSLATE.md, "The engine is a download"): downloaded with the first language into
-     * `no_backup/translate/engine/`, next to the models. Its pin is null where translation is not [supported].
+     * `no_backup/translate/engine/`, next to the models. Its pin is null where translation is not [supported]. An older engine
+     * still on the phone (translate-engine-1, from 0.1.37) is accepted as it is ([EngineStore.installedPin]).
      */
-    fun engine(context: Context): EngineStore = EngineStore(folder(context), EngineCatalog.BUILT_IN.pin(engineAbi(context)))
+    fun engine(context: Context): EngineStore = engineAbi(context).let { abi ->
+        EngineStore(folder(context), EngineCatalog.BUILT_IN.pin(abi), EngineCatalog.BUILT_IN.older(abi))
+    }
 
     /**
      * The ABI whose engine this app loads: the ABI its own native code was installed for, when there is an engine for it; null
@@ -103,10 +106,21 @@ object TranslationModels {
         val found = if (!folder.isDirectory) {
             emptyList()
         } else {
-            runCatching { if (engine(context).installed()) ModelStore(folder).installedLanguages() else emptyList() }.getOrDefault(emptyList())
+            runCatching { usable(engine(context), ModelStore(folder)) }.getOrDefault(emptyList())
         }
         cached = found
         return found
+    }
+
+    /**
+     * The languages of [store] that translate with the engine of [engine] on the phone: none without one, all with the pinned
+     * engine, and with an older one (translate-engine-1, kept from 0.1.37) the languages it translated then
+     * ([ModelCatalog.inFirstRelease]); the others need the pinned engine, which their download brings.
+     */
+    internal fun usable(engine: EngineStore, store: ModelStore): List<String> {
+        val pin = engine.installedPin() ?: return emptyList()
+        val all = store.installedLanguages()
+        return if (pin == engine.pin) all else all.filter(store.catalog::inFirstRelease)
     }
 
     /** A language was downloaded or deleted in this process: the next question reads the folder again. */

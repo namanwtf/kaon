@@ -123,6 +123,75 @@ class BergamotEngineTest {
         engine.close()
     }
 
+    /**
+     * Japanese both ways (fetch_test_model.sh en-ja ja-en, in CI's translate job): Mozilla's English to Japanese model reads
+     * English with one vocabulary and writes Japanese with another (srcvocab, trgvocab), which the engine is given separately;
+     * Japanese has no space between sentences, which the translation must neither lose (into English) nor add (into Japanese);
+     * Japanese to Hindi goes through English.
+     */
+    @Test
+    fun translatesJapaneseBothWaysWithItsTwoVocabularies() {
+        ready()
+        val ok = store.installed(Direction("en", "ja")) && store.installed(Direction("ja", "en"))
+        if (required) assertTrue(ok, "the Japanese test models are required here, in $models")
+        assumeTrue("no Japanese test model", ok)
+        val engine = BergamotEngine(store, libraryPath = lib.absolutePath)
+        val translator = Translator(engine, store)
+        fun japanese(s: String) = s.any { it in '\u3040'..'\u30ff' || it in '\u4e00'..'\u9fff' }
+        val t0 = System.nanoTime()
+        val ja = assertIs<Translator.Result.Done>(translator.translate("Good morning. Where is the station? Thank you!", "en", "ja")).text
+        val firstMs = (System.nanoTime() - t0) / 1e6
+        assertTrue(japanese(ja), ja)
+        assertFalse(Regex("[。？！][ \u3000]").containsMatchIn(ja), "no space between Japanese sentences: $ja")
+        val en = assertIs<Translator.Result.Done>(translator.translate("おはようございます。駅はどこですか？ありがとう！", "ja", "en")).text
+        assertTrue(en.count { it == ' ' } >= 4 && !Regex("[.?!][A-Za-z]").containsMatchIn(en), "English sentences keep their spaces: $en")
+        // both directions stay open (one Bergamot service for both, translate-engine-2): switching back loads nothing
+        assertEquals(setOf(Direction("en", "ja"), Direction("ja", "en")), engine.openDirections())
+        val tBack = System.nanoTime()
+        assertTrue(japanese(assertIs<Translator.Result.Done>(translator.translate("Thank you.", "en", "ja")).text))
+        val backMs = (System.nanoTime() - tBack) / 1e6
+        val t1 = System.nanoTime()
+        val hi = assertIs<Translator.Result.Done>(translator.translate("駅はどこですか？", "ja", "hi")).text
+        val pivotMs = (System.nanoTime() - t1) / 1e6
+        assertTrue(hi.any { it in 'ऀ'..'ॿ' }, "Japanese to Hindi through English: $hi")
+        // the two models of the route are open together; the next translation through English loads nothing
+        assertEquals(setOf(Direction("ja", "en"), Direction("en", "hi")), engine.openDirections())
+        val t2 = System.nanoTime()
+        assertTrue(assertIs<Translator.Result.Done>(translator.translate("ありがとう。", "ja", "hi")).text.any { it in 'ऀ'..'ॿ' })
+        val pivotAgainMs = (System.nanoTime() - t2) / 1e6
+        println("Bergamot en-ja on this host: first translation (model load + three sentences) %.0f ms -> %s; ja-en -> %s; back to en-ja, still open, %.0f ms; ja-hi through English %.0f ms (en-hi loaded) -> %s, again %.0f ms (nothing loaded)"
+            .format(firstMs, ja, en, backMs, pivotMs, hi, pivotAgainMs))
+        engine.close()
+    }
+
+    /**
+     * How translate-engine-1 (kept on a phone from 0.1.37) is run: one model open at a time. A direct route works as it did, a
+     * switch of direction closes the one model and opens the other, and a route through English runs its two models one after
+     * the other instead of failing. Against the host build of whichever engine the sources make (the Kotlin side is the same).
+     */
+    @Test
+    fun oneModelAtATimeIsHowTheOlderEngineRuns() {
+        ready()
+        val ok = store.installed(Direction("en", "ja")) && store.installed(Direction("ja", "en"))
+        if (required) assertTrue(ok, "the Japanese test models are required here, in $models")
+        assumeTrue("no Japanese test model", ok)
+        val engine = BergamotEngine(store, libraryPath = lib.absolutePath, oneModelAtATime = true)
+        val translator = Translator(engine, store)
+        val hi = assertIs<Translator.Result.Done>(translator.translate("Where is the station?", "en", "hi")).text
+        assertTrue(hi.any { it in 'ऀ'..'ॿ' }, hi)
+        assertEquals(setOf(Direction("en", "hi")), engine.openDirections())
+        val en = assertIs<Translator.Result.Done>(translator.translate("おはようございます。", "ja", "en")).text
+        assertTrue(en.any { it in 'a'..'z' }, en)
+        assertEquals(setOf(Direction("ja", "en")), engine.openDirections(), "the other direction was closed first")
+        val t = System.nanoTime()
+        val pivot = assertIs<Translator.Result.Done>(translator.translate("駅はどこですか？", "ja", "hi")).text
+        val pivotMs = (System.nanoTime() - t) / 1e6
+        assertTrue(pivot.any { it in 'ऀ'..'ॿ' }, "through English, one model after the other: $pivot")
+        assertEquals(setOf(Direction("en", "hi")), engine.openDirections())
+        println("one model at a time (translate-engine-1's way): ja-hi through English %.0f ms -> %s".format(pivotMs, pivot))
+        engine.close()
+    }
+
     @Test
     fun aCutShortModelNeverReachesTheEngine() {
         ready()

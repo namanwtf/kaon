@@ -6,8 +6,10 @@ model per direction from the registry, downloads its three files (model, vocabul
 checks the model against the uncompressed SHA-256 the registry gives, and writes:
 
   * the catalog compiled into the app, translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv: per file
-    the name it has in Kaon's release, the SHA-256 of that (compressed) file, its size, its size unpacked and where it came
-    from. The app downloads only these files, only from Kaon's own release, and keeps a file only when its SHA-256 matches;
+    the name it has in Kaon's release, the SHA-256 of that (compressed) file, its size and its size unpacked. The app
+    downloads only these files, only from Kaon's own release, and keeps a file only when its SHA-256 matches. Since
+    translate-models-2 where each file came from in Mozilla's registry is in tools/translate/sources.tsv, not in the app
+    (it is only a record, and its random folder names cost the APK some 4 KB);
   * with --stage DIR: the files themselves in DIR, ready to be attached to the release (tools/translate/publish_models.sh).
 
 Usage:
@@ -28,15 +30,25 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CATALOG = os.path.join(ROOT, "translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv")
+SOURCES = os.path.join(ROOT, "tools/translate/sources.tsv")
 REGISTRY_URL = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json"
 
-# English with each of these, both ways. Every one is in the registry (December 2026).
-LANGUAGES = ["hi", "es", "fr", "de", "pt", "it", "ru", "ar", "bn", "ta", "te"]
+# English with each of these, both ways. Every one is in the registry (December 2026). The first eleven are those of
+# translate-models-1 (0.1.31), in their order; then the 37 of translate-models-2, Kaon's typing languages with a released
+# model each way (Mozilla's codes: "zh_hant" is Chinese in Traditional characters, "tl" Filipino). Each language costs the APK
+# about 0.33 KB of pins.
+LANGUAGES = ["hi", "es", "fr", "de", "pt", "it", "ru", "ar", "bn", "ta", "te",
+             "ja", "ko", "zh", "zh_hant", "tr", "nl", "pl", "id", "vi", "uk", "fa", "ur", "mr", "gu", "th",
+             "kn", "ml", "ms", "tl", "ro", "hu", "el", "cs", "sv", "he",
+             "bg", "ca", "da", "eu", "fi", "gl", "is", "lt", "lv", "nb", "sk", "sl"]
 # smaller first: on a phone the smallest released model of a direction wins
 ARCHITECTURES = ["tiny", "base-memory", "base"]
-KINDS = {"model": "model", "vocab": "vocab", "lexicalShortlist": "lex"}
-HEADER = "# direction\tarchitecture\tkind\tname\tsha256\tbytes\tunpacked_bytes\tsource"
-LINE = re.compile(r"^([a-z]{2})-([a-z]{2})\t([a-z-]+)\t(model|vocab|lex)\t([A-Za-z0-9._-]+\.gz)\t([0-9a-f]{64})\t([0-9]+)\t([0-9]+)\t(\S+)$")
+# a model has one vocabulary for both sides, or (the newer CJK models) one for the source and one for the target
+KINDS = {"model": "model", "vocab": "vocab", "srcVocab": "srcvocab", "trgVocab": "trgvocab", "lexicalShortlist": "lex"}
+VOCAB_SETS = ({"model", "vocab", "lex"}, {"model", "srcvocab", "trgvocab", "lex"})
+HEADER = "# direction\tarchitecture\tkind\tname\tsha256\tbytes\tunpacked_bytes"
+CODE = r"[a-z]{2}(?:_[a-z]{4})?"
+LINE = re.compile(r"^(" + CODE + r")-(" + CODE + r")\t([a-z-]+)\t(model|vocab|srcvocab|trgvocab|lex)\t([A-Za-z0-9._-]+\.gz)\t([0-9a-f]{64})\t([0-9]+)\t([0-9]+)$")
 MAX_FILE = 64 << 20
 
 
@@ -100,7 +112,8 @@ def check(path=CATALOG):
     tags = [l.split("\t", 1)[1] for l in lines if l.startswith("release\t")]
     if len(tags) != 1 or not TAG_PATTERN.match(tags[0]):
         raise SystemExit(f"the catalog needs one release line (release<TAB>translate-models-N), has {tags}")
-    lines = [l for l in lines if not l.startswith("release\t")]
+    fallbacks = [l.split("\t") for l in lines if l.startswith("fallback\t")]
+    lines = [l for l in lines if not l.startswith("release\t") and not l.startswith("fallback\t")]
     for l in lines:
         m = LINE.match(l)
         if not m:
@@ -110,9 +123,62 @@ def check(path=CATALOG):
         names.add(m.group(5))
         directions.setdefault(f"{m.group(1)}-{m.group(2)}", set()).add(m.group(4))
     for d, kinds in directions.items():
-        if kinds != {"model", "vocab", "lex"}:
-            raise SystemExit(f"{d}: needs a model, a vocabulary and a shortlist, has {sorted(kinds)}")
-    print(f"{path}: {len(directions)} directions, {len(lines)} files")
+        if kinds not in VOCAB_SETS:
+            raise SystemExit(f"{d}: needs a model, a vocabulary (or a source and a target one) and a shortlist, has {sorted(kinds)}")
+    for f in fallbacks:
+        if len(f) != 3 or not TAG_PATTERN.match(f[1]) or f[1] == tags[0] or f[2] not in directions:
+            raise SystemExit(f"malformed fallback line: {f!r}")
+    sources = read_sources()
+    for n in names:
+        if n not in sources:
+            raise SystemExit(f"{n}: not in {os.path.relpath(SOURCES, ROOT)}")
+    print(f"{path}: {len(directions)} directions, {len(lines)} files, {len(fallbacks)} directions also in an earlier release")
+
+
+def read_sources(path=SOURCES):
+    """{release file name: its path in Mozilla's registry} (tools/translate/sources.tsv)."""
+    out = {}
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for l in f:
+                if l.strip() and not l.startswith("#"):
+                    name, src = l.rstrip("\n").split("\t")
+                    out[name] = src
+    return out
+
+
+def committed_rows(path=CATALOG):
+    """The committed catalog's lines by source path: a model already pinned is kept as it is (it was verified when it was
+    written), so that only new models are downloaded."""
+    rows = {}
+    sources = read_sources()
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for l in f:
+                m = LINE.match(l.rstrip("\n"))
+                if m and m.group(5) in sources:
+                    rows[sources[m.group(5)]] = l.rstrip("\n")
+    return rows
+
+
+def earlier_manifests(tag):
+    """{(name, sha256, bytes): earlier tag} from the committed manifests of the releases before [tag] (the newest that has the
+    file): what the `fallback` lines name, so that a file the earlier release carries may come from there while [tag] is not
+    published (tools/downloads/downloads.py checks the same)."""
+    found = {}
+    n = int(tag.rsplit("-", 1)[1])
+    for k in range(1, n):
+        older = f"translate-models-{k}"
+        p = os.path.join(ROOT, "tools", "downloads", "manifests", older + ".tsv")
+        if not os.path.isfile(p):
+            continue
+        with open(p, encoding="utf-8") as f:
+            for l in f:
+                if l.startswith("#") or not l.strip():
+                    continue
+                name, sha, size = l.rstrip("\n").split("\t")
+                found[(name, sha, int(size))] = older
+    return found
 
 
 def main():
@@ -138,6 +204,8 @@ def main():
     base = reg["baseUrl"].rstrip("/")
     os.makedirs(a.stage, exist_ok=True)
     rows = []
+    known = committed_rows()
+    sources = {}
     for lang in LANGUAGES:
         for direction in (f"en-{lang}", f"{lang}-en"):
             e = pick(reg["models"].get(direction, []))
@@ -145,7 +213,14 @@ def main():
                 print(f"{direction}: no released model, skipped", file=sys.stderr)
                 continue
             for key, kind in KINDS.items():
-                spec = e["files"][key]
+                spec = e["files"].get(key)
+                if spec is None:
+                    continue
+                if spec["path"] in known:
+                    rows.append(known[spec["path"]])
+                    sources[known[spec["path"]].split("\t")[3]] = spec["path"]
+                    print(f"{direction} {kind}: kept as pinned", file=sys.stderr)
+                    continue
                 name = os.path.basename(spec["path"])
                 dest = os.path.join(a.stage, name)
                 if not os.path.isfile(dest):
@@ -159,7 +234,8 @@ def main():
                     raise SystemExit(f"{name}: unpacked SHA-256 {raw_sha} is not the registry's {spec['uncompressedHash']}")
                 if spec.get("uncompressedSize") and raw != spec["uncompressedSize"]:
                     raise SystemExit(f"{name}: unpacked size {raw} is not the registry's {spec['uncompressedSize']}")
-                rows.append(f"{direction}\t{e['architecture']}\t{kind}\t{name}\t{sha}\t{size}\t{raw}\t{spec['path']}")
+                rows.append(f"{direction}\t{e['architecture']}\t{kind}\t{name}\t{sha}\t{size}\t{raw}")
+                sources[name] = spec["path"]
                 print(f"{direction} {kind}: {name} {size} bytes ({raw} unpacked)", file=sys.stderr)
     tag = a.release or release()
     os.makedirs(os.path.dirname(CATALOG), exist_ok=True)
@@ -172,6 +248,25 @@ def main():
         f.write(HEADER + "\n")
         for r in rows:
             f.write(r + "\n")
+        # a direction all of whose files an earlier release carries byte for byte: while the release above is not published,
+        # the app may fetch them from there (the same pins are checked)
+        older = earlier_manifests(tag)
+        by_direction = {}
+        for r in rows:
+            c = r.split("\t")
+            by_direction.setdefault(c[0], []).append(older.get((c[3], c[4], int(c[5]))))
+        also = [(d, ts[0]) for d, ts in by_direction.items() if ts[0] is not None and all(t == ts[0] for t in ts)]
+        if also:
+            f.write("# Directions whose files an earlier release carries byte for byte: while the release above is not published,\n")
+            f.write("# the app may fetch them from there (the same pins are checked): fallback<TAB>release<TAB>direction\n")
+            for d, t in also:
+                f.write(f"fallback\t{t}\t{d}\n")
+    with open(SOURCES, "w", encoding="utf-8") as f:
+        f.write("# Where each file of the translation models' catalog (translate/src/main/resources/.../models.tsv) comes from in\n")
+        f.write("# Mozilla's model registry, under " + base + "/: name<TAB>path. Written by tools/translate/make_catalog.py.\n")
+        for r in rows:
+            n = r.split("\t")[3]
+            f.write(f"{n}\t{sources[n]}\n")
     check()
 
 

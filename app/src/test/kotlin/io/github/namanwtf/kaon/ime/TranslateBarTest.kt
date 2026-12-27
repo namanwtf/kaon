@@ -295,4 +295,16 @@ class TranslateBarTest {
         bar.toggle(listOf("hi"))
         assertEquals(View.VISIBLE, live.visibility)
     }
+
+    /** A word being typed on a Latin layout is the field's text already: Translate sends it and leaves it being typed. */
+    @Test
+    fun aLatinWordBeingTypedIsTranslatedAsItIsAndStaysComposing() {
+        val ed = field("good ")
+        for (c in "mor") logic.onText(c.toString())
+        bar.toggle(listOf("hi"))
+        assertFalse(logic.readingPending)
+        tapTranslate()
+        assertEquals("good mor", requests.sent.single().first)
+        assertTrue(logic.isComposing, ed.dump())
+    }
 }

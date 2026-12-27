@@ -32,7 +32,7 @@ object FakeModels {
             for (d in WORDS.keys) {
                 val c = d.replace("-", "")
                 fun row(kind: String, name: String, bytes: ByteArray) =
-                    append("$d\ttiny\t$kind\t$name.gz\t${sha(bytes)}\t${bytes.size}\t${bytes.size}\tmodels/$d/$name.gz\n")
+                    append("$d\ttiny\t$kind\t$name.gz\t${sha(bytes)}\t${bytes.size}\t${bytes.size}\n")
                 row("model", "model.$c.intgemm.alphas.bin", modelText(d).toByteArray())
                 row("vocab", "vocab.$c.spm", vocab(d))
                 row("lex", "lex.50.50.$c.s2t.bin", lex(d))
@@ -48,7 +48,7 @@ object FakeModels {
         for (f in model.files) {
             val bytes = when (f.kind) {
                 FileKind.MODEL -> modelText(direction).toByteArray()
-                FileKind.VOCAB -> vocab(direction)
+                FileKind.VOCAB, FileKind.SRC_VOCAB, FileKind.TRG_VOCAB -> vocab(direction)
                 FileKind.LEX -> lex(direction)
             }
             File(dir, f.localName).writeBytes(bytes)

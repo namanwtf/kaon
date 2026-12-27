@@ -37,7 +37,8 @@ class Translator(
         val core = text.substring(start, end)
         if (core.length > MAX_CHARS) return Result.TooLong
         val route = store.installedRoute(from, to) ?: return Result.NotInstalled
-        val input = if (from == HINDI && transliterate != null) Hinglish.toDevanagari(core, transliterate) else core
+        val typed = if (from == HINDI && transliterate != null) Hinglish.toDevanagari(core, transliterate) else core
+        val input = if (from in WITHOUT_SPACES) SentenceGaps.open(typed) else typed
         if (input.toByteArray(Charsets.UTF_8).size > MAX_ENGINE_BYTES) return Result.TooLong
         val t0 = System.nanoTime()
         val out = try {
@@ -46,7 +47,8 @@ class Translator(
             return Result.Failed(e.message ?: "engine")
         }
         val ms = (System.nanoTime() - t0) / 1_000_000
-        return Result.Done(text.substring(0, start) + out.trim() + text.substring(end), ms)
+        val shaped = if (to in WITHOUT_SPACES) SentenceGaps.close(out.trim()) else out.trim()
+        return Result.Done(text.substring(0, start) + shaped + text.substring(end), ms)
     }
 
     companion object {
@@ -59,7 +61,32 @@ class Translator(
         const val MAX_ENGINE_BYTES = 4 * MAX_CHARS + 8
 
         const val HINDI = "hi"
+
+        /** The languages written without a space between sentences: Japanese and Chinese ([SentenceGaps]). */
+        val WITHOUT_SPACES = setOf("ja", "zh", "zh_hant")
     }
+}
+
+/**
+ * The space between sentences, for Japanese and Chinese, which have none. The engine splits a text into sentences and puts the
+ * gap that followed each in the source after its translation (Firefox tells it the languages; this build does not know them).
+ * So "おはようございます。駅はどこですか？" came back "Good morning.Where is the station?", and "Good morning. Where is the
+ * station?" in Japanese "おはようございます。 駅はどこですか?" with a space. Before Japanese or Chinese is translated a space is
+ * put after each mark that ends a sentence ([open]: "。", "！", "？", and "!" or "?" after a Chinese or Japanese character; the
+ * sentences are the same, only the gap is new, and a "!" or "?" that had none now ends one), and the spaces after such marks
+ * are taken out of a translation into Japanese or Chinese where a Chinese or Japanese character follows ([close]; after "。",
+ * "！", "？" before anything).
+ */
+object SentenceGaps {
+    private const val CJK = "\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uff66-\\uff9f"
+    private const val CLOSING = "」』）〕】”’\"')"
+    private val END_WITHOUT_GAP = Regex("(?<=[。！？]|[$CJK][!?])(?=[^\\s。！？!?$CLOSING])")
+    private val GAP_AFTER_FULL_STOP = Regex("(?<=[。！？])[ \\t\\u00A0\\u3000]+(?=\\S)")
+    private val GAP_BEFORE_CJK = Regex("(?<=[!?])[ \\t\\u00A0\\u3000]+(?=[$CJK「『（])")
+
+    fun open(text: String): String = END_WITHOUT_GAP.replace(text, " ")
+
+    fun close(text: String): String = GAP_BEFORE_CJK.replace(GAP_AFTER_FULL_STOP.replace(text, ""), "")
 }
 
 /** Hindi in Latin letters, written in Devanagari word by word before it is translated (see [Translator]). */

@@ -37,8 +37,9 @@ trusts only the system certificate authorities):
 | Download add-on, Update add-on (Voice typing) | the same release request, then `GET` of `SHA256SUMS.txt` and of `kaon-voice-<version>-<abi>.apk` | the same hosts |
 | Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | Download more accurate voice (Settings, Voice typing, once the speech model is on the phone), on a tap | `GET` of `ggml-small-q5_1.bin` from the fixed release `voice-models-2` (app/voicemodels.tsv); a `Range` header when an interrupted download continues | the same hosts |
-| Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip) from the fixed release `translate-models-1`; a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
-| The same tap, for the first language only (or after the engine was deleted) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-1` | the same hosts |
+| Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip; seven or eight for Japanese, Korean and Chinese, whose models may have a vocabulary for each side) from the fixed release `translate-models-2` (a model of `translate-models-1`, the eleven languages of 0.1.31, from there when `translate-models-2` answers "not found"); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
+| The same tap, for the first language only (or after the engine was deleted, or a language new in `translate-models-2` on a phone that kept `translate-engine-1`) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-2` (with no engine on the phone and a language of `translate-models-1`, `translate-engine-1` when `translate-engine-2` answers "not found") | the same hosts |
+| Update the translation engine (Settings, Translation, on a phone that kept `translate-engine-1` from 0.1.37), on a tap after a confirmation | `GET` of `libkaontranslate-<abi>.so` from `translate-engine-2`; nothing else, the languages stay | the same hosts |
 | Add a language of after 0.1.30 (Settings, Languages), on a tap after a confirmation | `GET` of its language pack's files (dictionary, next-word table, Latin-letters table and rules, emoji names; 3 to 5 files, gzip) from the fixed release `language-packs-4`; for a file `language-packs-1` carries byte for byte, `language-packs-1` when `language-packs-4` answers "not found" (below, "Language packs from the first release") | the same hosts |
 | Download the files a newer release added to a pack already on the phone (Settings, Languages, *Downloaded languages*, Download), on a tap | `GET` of only those files (the next-word table; for Malayalam and Punjabi also the Latin-letters table and rules) from `language-packs-4` | the same hosts |
 | Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-2` | the same hosts |
@@ -59,8 +60,8 @@ marked latest, so the check above (`/releases/latest`) never sees it.
 
 The translation models are accepted the same way, against the SHA-256 of the catalog compiled into the app
 (`translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv`, see [TRANSLATE.md](TRANSLATE.md)); then they are
-unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that is never marked latest too. So are
-`translate-engine-1` (the engine, against `engine.tsv`, see [TRANSLATE.md](TRANSLATE.md), "The engine is a download") and
+unpacked (gzip, with a size limit). `translate-models-2` is a pre-release that is never marked latest too. So are
+`translate-engine-2` (the engine, against `engine.tsv`, see [TRANSLATE.md](TRANSLATE.md), "The engine is a download") and
 `language-packs-4` (the language packs, against `app/src/main/assets/langpacks.tsv`, see
 [MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs"), `prediction-packs-2` (the "Better suggestions" models, against
 `app/src/main/assets/predictionpacks.tsv`, see [PREDICTION_PACKS.md](PREDICTION_PACKS.md)) and `emoji-packs-1` (the
@@ -83,7 +84,11 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 ## Publishing the downloads (owner)
 
 The eight releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`voice-models-2` (the more accurate voice, docs/VOICE.md), `translate-models-1`, `translate-engine-1`, `language-packs-4` (after
+`voice-models-2` (the more accurate voice, docs/VOICE.md), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
+0.1.37 name, published December 2026; `translate-models-2` holds its 66 files and the 227 of the 37 languages added after
+0.1.37, docs/TRANSLATE.md), `translate-engine-2` (after `translate-engine-1`, published December 2026, whose engine cannot
+open two models at once; a phone that has it keeps using it, one model at a time, and is offered the new one, docs/TRANSLATE.md,
+"Updating from 0.1.37"), `language-packs-4` (after
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
 docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1` and `writing-help-1`. The last seven are made by the **Publish downloads**
@@ -97,7 +102,7 @@ The workflow has two jobs, so that nothing but the repository's own small checke
 
 * **build** (`contents: read`, and the token is not even kept in git's config; its output, the tag, reaches the next job's
   scripts only through an environment variable) checks out `main` and runs the prepare script
-  without `--run`: `tools/translate/publish_models.sh` (the 66 model files, fetched from Mozilla's bucket on
+  without `--run`: `tools/translate/publish_models.sh` (the 293 model files, 2.1 GB, fetched from Mozilla's bucket on
   storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository),
   `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK), `tools/dicts/publish_prediction_packs.sh`
   (the "Better suggestions" models, committed compressed in `tools/dicts/predpacks/`), `tools/emoji/publish_emoji_packs.sh`
@@ -172,6 +177,24 @@ A pack that was on the phone stays usable whatever a later tap finds: a file not
 on its row (with Check again or Try again) and the pack keeps typing. Only the files a layout needs decide whether it is added: a next-word table that
 does not come (not published, a server error, the network dropping) is noted the same way and the language is added without it. With "Next-word suggestions in downloaded languages" off,
 the next-word table is neither downloaded nor offered.
+
+### Translation models from the first release
+
+The translation models' catalog names `translate-models-2`; its 66 files of the eleven languages of 0.1.31 to 0.1.37 (Hindi,
+Spanish, French, German, Portuguese, Italian, Russian, Arabic, Bengali, Tamil, Telugu) are byte for byte those of
+`translate-models-1`, and each of their 22 directions has a `fallback<TAB>translate-models-1<TAB>direction` line in
+`models.tsv` (written by `tools/translate/make_catalog.py` only for a direction all of whose files are in
+`tools/downloads/manifests/translate-models-1.tsv`; one line per direction rather than per file keeps the app about 1 KB
+smaller). It works as for the language packs: when `translate-models-2` answers "not found" for such a file the app asks
+`translate-models-1` (`TranslationModelsController.fallbackUrl`) and checks the same pin, and CI (`tools/downloads/downloads.py
+check`) checks every file of such a direction against the first release's manifest. So:
+
+* Only `translate-models-1` and `translate-engine-1` (published, December 2026; what 0.1.31 to 0.1.37 ask): the eleven
+  languages download from them, with `translate-engine-1` when no engine is on the phone (docs/TRANSLATE.md, "Updating from
+  0.1.37"); the 37 added languages say "not available yet" (the engine's release is asked first, so nothing of them is left
+  behind). A phone that kept `translate-engine-1` translates as before, with nothing downloaded.
+* `translate-models-2` published too (the *Publish downloads* workflow, "models", once this is on `main`): every file comes
+  from it. Phones on 0.1.37 keep asking `translate-models-1`, which stays.
 
 ## How the download is checked
 
@@ -464,7 +487,7 @@ What cannot work there, or needs F-Droid's reviewers to decide:
   can instead ship the APK signed with Kaon's key (`Binaries:` and `AllowedAPKSigningKeys:` in the recipe), so both sources
   are the same app; for that its build must give exactly the bytes of `kaon-offline-<version>-universal.apk`.
 * **The translation engine is native code built by Kaon's CI, not by F-Droid** (`libkaontranslate-<abi>.so`, release
-  `translate-engine-1`, rebuilt and compared by CI's `engine` job). The offline edition only imports it from a file the user
+  `translate-engine-2`, rebuilt and compared by CI's `engine` job). The offline edition only imports it from a file the user
   picks, but F-Droid may still want an anti-feature, or translation left out of its build.
 * **The language, prediction and speech data** are files from Kaon's releases (open data, pinned); they are imported, not
   bundled, as in every edition.

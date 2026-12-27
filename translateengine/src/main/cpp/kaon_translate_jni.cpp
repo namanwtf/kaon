@@ -6,7 +6,10 @@
 //  * Text crosses as UTF-8 byte arrays both ways (never NewStringUTF / GetStringUTFChars, which use "modified UTF-8").
 //  * C++ exceptions never cross the JNI boundary, and Marian's ABORT throws instead of ending the process
 //    (setThrowExceptionOnAbort): a damaged file is an error the keyboard shows, not a crash.
-//  * One blocking service per engine handle; the caller serialises the calls (one background thread).
+//  * One blocking service for all open handles (sharedService): Bergamot's service creates Marian's loggers, which are
+//    process-wide by name, so a second service while one lives fails ("logger with name 'general' already exists"). The
+//    service lives while a handle does and goes with the last one (its loggers dropped). The caller serialises the calls
+//    (one background thread).
 //  * Marian installs its own handlers for SIGSEGV and SIGFPE and its own std::terminate handler when it creates its loggers.
 //    The runtime that hosts us (ART on a phone, HotSpot in the tests) relies on its own SIGSEGV handling, so every entry
 //    point puts the handlers back as they were (HandlerGuard).
@@ -43,11 +46,26 @@ using marian::bergamot::ResponseOptions;
 using marian::bergamot::TranslationModel;
 
 struct Engine {
-    std::unique_ptr<BlockingService> service;
+    std::shared_ptr<BlockingService> service;  // destroyed after the model (members go in reverse order)
     std::shared_ptr<TranslationModel> model;
 };
 
 std::once_flag abortFlag;
+
+// The one service of the open handles (see the notes above): made on the first open, kept by every handle, gone with the last.
+std::mutex serviceMutex;
+std::weak_ptr<BlockingService> serviceOfHandles;
+
+std::shared_ptr<BlockingService> sharedService() {
+    std::lock_guard<std::mutex> lock(serviceMutex);
+    if (auto s = serviceOfHandles.lock()) return s;
+    BlockingService::Config serviceConfig;
+    serviceConfig.cacheSize = 0;  // nothing typed is kept after its translation is returned
+    serviceConfig.logger.level = "off";
+    auto s = std::make_shared<BlockingService>(serviceConfig);
+    serviceOfHandles = s;
+    return s;
+}
 
 // Restores the process's SIGSEGV / SIGFPE handlers and std::terminate handler on scope exit.
 class HandlerGuard {
@@ -98,10 +116,7 @@ Java_io_github_namanwtf_kaon_translateengine_BergamotNative_nativeOpen(JNIEnv *e
     std::string config = fromBytes(env, configYaml);
     try {
         auto engine = std::make_unique<Engine>();
-        BlockingService::Config serviceConfig;
-        serviceConfig.cacheSize = 0;  // nothing typed is kept after its translation is returned
-        serviceConfig.logger.level = "off";
-        engine->service = std::make_unique<BlockingService>(serviceConfig);
+        engine->service = sharedService();
         auto options = marian::bergamot::parseOptionsFromString(config, /*validate=*/false);
         engine->model = std::make_shared<TranslationModel>(options, /*replicas=*/1);
         return static_cast<jlong>(reinterpret_cast<intptr_t>(engine.release()));

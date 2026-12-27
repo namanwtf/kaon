@@ -46,6 +46,11 @@ data class TranslationLanguage(
     val modelsBytes: Long = 0L,
     /** Its model files as assets of Kaon's release: what the offline edition says to fetch and import. */
     val releaseFiles: List<ReleaseFile> = emptyList(),
+    /**
+     * A language of the first release (translate-models-1): the older engine of 0.1.37 runs it, so with that engine on the
+     * phone its download brings no engine. The others bring the pinned engine ([TranslationEngineInfo.older]).
+     */
+    val runsOnOlderEngine: Boolean = true,
 )
 
 /**
@@ -60,7 +65,19 @@ data class TranslationEngineInfo(
     val diskBytes: Long,
     /** The release it comes from (engine.tsv's release line, `translate-engine-N`). */
     val release: String = "",
-)
+    /**
+     * The engine on the phone is an older one (translate-engine-1, kept from 0.1.37): it translates the languages it did then,
+     * one model at a time, and this engine is offered as an update ([TranslationHost.updateEngine]), never fetched by itself.
+     */
+    val older: Boolean = false,
+    /** The older engine's release a first-release language may bring instead while [release] is not there (offline: import). */
+    val olderRelease: String? = null,
+    /** Where the update to this engine is: Missing (none running), Downloading, NotPublished or Failed. */
+    val update: LanguageModelState = LanguageModelState.Missing,
+) {
+    /** This engine comes with [lang]'s download: none is on the phone, or the older one, which does not run [lang]. */
+    fun comesWith(lang: TranslationLanguage): Boolean = !onPhone || (older && !lang.runsOnOlderEngine)
+}
 
 /**
  * What Settings, Translation needs from the model downloads (docs/TRANSLATE.md). Everything happens on a tap; nothing here
@@ -79,8 +96,8 @@ interface TranslationHost {
     /** The release the models come from (models.tsv's release line, `translate-models-N`). */
     val release: String get() = io.github.namanwtf.kaon.translate.ModelCatalog.BUILT_IN.release
 
-    /** A download is under way (one at a time). */
-    val busy: Boolean get() = languages.any { it.state is LanguageModelState.Downloading }
+    /** A download is under way (one at a time): a language's, or the engine's update. */
+    val busy: Boolean get() = languages.any { it.state is LanguageModelState.Downloading } || engine?.update is LanguageModelState.Downloading
 
     /**
      * Downloads both directions of [code] from Kaon's GitHub release, verified against the pins in the app, then the engine
@@ -90,6 +107,12 @@ interface TranslationHost {
 
     /** Deletes the engine (the languages stay; translating needs the engine downloaded again). */
     fun removeEngine() {}
+
+    /**
+     * Replaces the older engine on the phone with this build's (on a tap only): faster language switching. [cancel] stops it,
+     * [dismiss] with `"engine"` clears what it said.
+     */
+    fun updateEngine() {}
 
     /** Stops the running download and deletes what it had downloaded. */
     fun cancel()
@@ -102,6 +125,11 @@ interface TranslationHost {
 
     /** Looks at the files again (when the screen comes back). */
     fun refresh()
+
+    companion object {
+        /** What [dismiss] takes for the engine's update ([updateEngine]): no language has this code. */
+        const val ENGINE = "engine"
+    }
 }
 
 /** A stand-in for previews and tests: nothing on the phone, nothing happens. */

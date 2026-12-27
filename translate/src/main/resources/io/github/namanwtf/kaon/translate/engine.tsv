@@ -3,7 +3,12 @@
 # tools/translate/build_engine.sh, which gives exactly these bytes (CI's engine job rebuilds both and compares). The app keeps
 # the file only if its SHA-256 is the one here, and loads it only after checking that again. A changed file needs a new
 # release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).
-release	translate-engine-1
+release	translate-engine-2
 # abi	name	sha256	bytes
-arm64-v8a	libkaontranslate-arm64-v8a.so	f06f73f9dc162551b53f7534982eb752f66307b69c71768136e795c77e2e6db6	7884792
-x86_64	libkaontranslate-x86_64.so	cca572df45f3e0f1b3dbfdce8f451bb339be3ff273a3f2b94bb65ae3d757913a	8092480
+arm64-v8a	libkaontranslate-arm64-v8a.so	da9068855fd3659b36d1e1c0168be9c4ca4cb11df541d6f8f8d9b75dae6d99d7	7885864
+x86_64	libkaontranslate-x86_64.so	f34b9401173ef7aba625de5280771d77d64e8b3c2e0699c43b9ab0777e8a23f7	8093424
+# Engines of earlier releases a phone may still have (0.1.31 to 0.1.37 downloaded translate-engine-1): one on the phone is
+# used as it is, one model at a time, and the engine above is offered as an update, never fetched by itself. Exactly the files
+# of that release's manifest (CI checks). older	release	abi	name	sha256	bytes
+older	translate-engine-1	arm64-v8a	libkaontranslate-arm64-v8a.so	f06f73f9dc162551b53f7534982eb752f66307b69c71768136e795c77e2e6db6	7884792
+older	translate-engine-1	x86_64	libkaontranslate-x86_64.so	cca572df45f3e0f1b3dbfdce8f451bb339be3ff273a3f2b94bb65ae3d757913a	8092480

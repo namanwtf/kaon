@@ -25,7 +25,7 @@ Key: **Y** yes · **N** no · **P** partly · **?** not verified
 | Languages, as each states it | 54 (65 layouts) [1] | 900+ in 2019 [23] | 700+ (S) [54] | ? | ? | ? | ? | ? [12] | 21 for swipe [42] | 19 [43] |
 | Offline voice typing built in | Y, multilingual [1] | P, supported Pixels [17][47] | P, English beta [50] | P, Galaxy only [35] | N, hands off [4] | N, hands off [7] | Y, Whisper models [11][62] | N, hands off [12] | P, English pack [42] | N [43] |
 | Dictation tidied (fillers, self-corrections) | Y, on the phone, rules [1] | P, Rambler, Pixel 11 [47] | P, beta, after you stop [50] | ? | N | N | N\* [38] | N | N\* [42] | N |
-| Translation inside the keyboard | Y, offline, 11 languages, a download [1] | P, online (S) [48] | P, online; offline via another app (S) [52] | Y, chat translation, offline packs (S) [55][56] | N\* | N, backlog [41] | N\* [38] | N\* | N\* [42] | N\* [43] |
+| Translation inside the keyboard | Y, offline, 48 languages, a download [1] | P, online (S) [48] | P, online; offline via another app (S) [52] | Y, chat translation, offline packs (S) [55][56] | N\* | N, backlog [41] | N\* [38] | N\* | N\* [42] | N\* [43] |
 | AI writing tools (proofread, rewrite, tone) | P, light grammar rules, English [1] | Y, Gemini Nano phones, device or cloud (S) [45][46] | Y, Copilot, online (S) [51] | Y, Writing assist (S) [55] | N\* | N\* | N\* [38] | N\* | N\* | N\* |
 | Spell checker for other apps | Y, since 0.1.30 [1] | ? | ? | ? | Y [2] | N [5] | ? | ? | ? | ? |
 | Swipe typing with an open-source engine | Y, opt-in [1] | N, closed [22] | N, closed [29] | N, closed [34] | P, closed library you add [2] | P, old engine, English; rework in 0.7+ [7][41] | P, source-available [8][38] | Y [12] | Y [13][42] | Y [14] |
@@ -72,9 +72,11 @@ Key: **Y** yes · **N** no · **P** partly · **?** not verified
   text, and is reported as English only [50]. Samsung voice input has offline language packs on Galaxy phones [35]. FUTO imports
   Whisper models from its site [11][62]; CleverKeys imports an English Moonshine pack (about 45 or 142 MB) [42]. HeliBoard,
   FlorisBoard and AnySoftKeyboard switch to another app's voice input.
-* **Translation.** Kaon's runs on the phone with Mozilla's Bergamot engine: Hindi, Spanish, French, German, Portuguese,
-  Italian, Russian, Arabic, Bengali, Tamil and Telugu, each with English both ways; each language is a download of about 29 to
-  50 MB, and the engine (7.6 MB) comes with the first one [1]. Gboard's translate-as-you-type is reported as online only [48];
+* **Translation.** Kaon's runs on the phone with Mozilla's Bergamot engine: 48 languages, each with English both ways
+  (among them Hindi, Spanish, French, German, Portuguese, Italian, Russian, Arabic, Bengali, Tamil, Telugu, Japanese, Korean,
+  Chinese in Simplified and Traditional characters, Turkish, Dutch, Polish, Indonesian, Vietnamese, Ukrainian, Persian, Urdu,
+  Marathi, Gujarati and Thai); each language is a download of about 30 to 75 MB, and the engine (7.6 MB) comes with the
+  first one [1]. Gboard's translate-as-you-type is reported as online only [48];
   SwiftKey's Translator is online unless the separate Microsoft Translator app is installed [52]; Samsung's chat translation
   runs on the phone once a language pack is downloaded, with "Process data only on device" available [55][56].
 * **Writing tools.** Gboard offers Proofread, Rephrase, Professional, Friendly, Emojify, Elaborate and Shorten on phones with

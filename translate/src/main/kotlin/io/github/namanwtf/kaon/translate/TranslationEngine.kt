@@ -24,10 +24,14 @@ class TranslationException(message: String, cause: Throwable? = null) : Exceptio
  * alignment (nothing but the text comes back). [workspaceMb] is the memory Marian sets aside for one sentence's work.
  */
 object EngineConfig {
-    fun yaml(model: File, vocab: File, lex: File, workspaceMb: Int = DEFAULT_WORKSPACE_MB): String = buildString {
+    fun yaml(model: File, vocab: File, lex: File, workspaceMb: Int = DEFAULT_WORKSPACE_MB): String =
+        yaml(model, vocab, vocab, lex, workspaceMb)
+
+    /** The same for a model with a vocabulary for each side: [sourceVocab] for the text it reads, [targetVocab] for its output. */
+    fun yaml(model: File, sourceVocab: File, targetVocab: File, lex: File, workspaceMb: Int = DEFAULT_WORKSPACE_MB): String = buildString {
         fun quoted(f: File) = "\"" + f.absolutePath.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
         append("models:\n  - ").append(quoted(model)).append('\n')
-        append("vocabs:\n  - ").append(quoted(vocab)).append("\n  - ").append(quoted(vocab)).append('\n')
+        append("vocabs:\n  - ").append(quoted(sourceVocab)).append("\n  - ").append(quoted(targetVocab)).append('\n')
         append("shortlist:\n  - ").append(quoted(lex)).append("\n  - false\n")
         append("beam-size: 1\n")
         append("normalize: 1.0\n")

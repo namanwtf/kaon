@@ -38,8 +38,16 @@ class LanguagePairs(val installed: List<String>) {
     }
 
     companion object {
-        /** "hi" for a keyboard layout id such as "hi", "hi-latn" (Hinglish) or "en-US"; null for none. */
-        fun languageOf(layoutLanguage: String?): String? =
-            layoutLanguage?.lowercase()?.substringBefore('-')?.substringBefore('_')?.takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } }
+        /**
+         * "hi" for a keyboard layout id such as "hi", "hi-latn" (Hinglish) or "en-US"; null for none. Filipino, "fil" on the
+         * keyboard, is "tl" in the models' codes.
+         */
+        fun languageOf(layoutLanguage: String?): String? {
+            val code = layoutLanguage?.lowercase()?.substringBefore('-')?.substringBefore('_') ?: return null
+            return KEYBOARD_CODES[code] ?: code.takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } }
+        }
+
+        /** The keyboard's language codes that the models name otherwise. */
+        private val KEYBOARD_CODES = mapOf("fil" to "tl")
     }
 }
