@@ -1590,6 +1590,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun refreshLayout() {
         val kv = keyboardView ?: return
         kv.setLayout(session.current())
+        InputViewEvents.shown(session.languageId)
         applySpaceBar(kv)
     }
 
