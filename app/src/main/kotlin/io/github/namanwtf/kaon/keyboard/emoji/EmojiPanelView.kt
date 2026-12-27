@@ -398,10 +398,11 @@ class EmojiPanelView(context: Context) : View(context) {
 
     override fun computeScroll() {
         if (scroller.computeScrollOffset()) {
-            offset = scroller.currY.toFloat().coerceIn(0f, maxOffset())
-            if (offset <= 0f || offset >= maxOffset()) {
-                if (scroller.isFinished.not() && (offset <= 0f || offset >= maxOffset())) scroller.abortAnimation()
-            }
+            val max = maxOffset()
+            offset = scroller.currY.toFloat().coerceIn(0f, max)
+            // a fling that reached an end stops there; a tab's jump that starts at an end is on its way (its first frame can
+            // come in the very millisecond of the tap, before it has moved)
+            if ((offset <= 0f && scroller.finalY <= 0) || (offset >= max && scroller.finalY >= max.toInt())) scroller.abortAnimation()
             scrolling = true
             invalidate()
         } else if (scrolling) {
