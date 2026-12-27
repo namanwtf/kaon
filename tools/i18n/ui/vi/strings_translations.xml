@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Ngôn ngữ của Kaon</string>
+    <string name="ui_applang_title">Ngôn ngữ ứng dụng</string>
+    <string name="ui_applang_summary">Ngôn ngữ của các màn hình, bảng và thông báo của chính Kaon. Những gì các phím gõ được chọn ở trên.</string>
+    <string name="ui_applang_phone">Ngôn ngữ của điện thoại (%1$s)</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s, tải %2$s</string>
+    <string name="ui_applang_offer">Kaon bằng %1$s, tải %2$s</string>
+    <string name="ui_applang_offer_note">Màn hình và văn bản bàn phím của Kaon bằng %1$s. Bản dịch đầu tiên, chưa được người bản ngữ kiểm tra.</string>
+    <string name="ui_applang_ready">Kaon bằng %1$s đã có trên điện thoại này (%2$s).</string>
+    <string name="ui_applang_failed">Kaon bằng %1$s: quá trình tải đã dừng, không giữ lại gì. %2$s</string>
+    <string name="ui_applang_not_published">Kaon bằng %1$s chưa có. Không có gì được tải.</string>
+    <string name="ui_applang_suggest">Đề nghị Kaon bằng ngôn ngữ của điện thoại</string>
+    <string name="ui_applang_suggest_summary">Màn hình chính đề nghị bản dịch khi điện thoại được đặt sang một ngôn ngữ mà Kaon có bản dịch. Không tải gì nếu bạn không nhấn.</string>
+    <string name="ui_downloads_ui">Kaon bằng %1$s (màn hình và văn bản bàn phím)</string>
+    <string name="ui_downloads_from_ui">Từ github.com/namanwtf/kaon, bản phát hành %1$s (bản dịch viết cho Kaon, GPL-3.0)</string>
+</resources>

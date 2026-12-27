@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Bàn phím chia đôi</string>
+    <string name="ui_ap_split_summary">Trên màn hình lớn, các chữ cái chia về hai bên, ngay dưới ngón cái, với một khoảng trống yên tĩnh ở giữa. Tự động chia đôi màn hình trong đã mở của điện thoại gập và máy tính bảng cầm ngang; Luôn trên màn hình lớn còn chia cả máy tính bảng cầm dọc; Tắt giữ nguyên bàn phím, như trước. Điện thoại và màn hình ngoài không bao giờ chia đôi, và bàn phím số vẫn nguyên, ở giữa. Nơi bàn phím chia đôi, chế độ một tay và chiều rộng màn hình lớn được tạm gác; chúng vẫn áp dụng nơi bàn phím nguyên vẹn, như trên màn hình ngoài.</string>
+    <string name="ui_split_auto">Tự động</string>
+    <string name="ui_split_big_screens">Luôn trên màn hình lớn</string>
+    <string name="ui_split_off">Tắt</string>
+    <string name="ui_split_sketch">Phác hoạ màn hình rộng với bàn phím ở dưới: %1$s.</string>
+    <string name="ui_split_sketch_split">chia thành hai nửa ở hai cạnh</string>
+    <string name="ui_split_sketch_whole">nguyên vẹn, ở giữa</string>
+    <string name="ui_ap_split_repeat">Lặp lại các phím ở giữa</string>
+    <string name="ui_ap_split_gap">Khoảng cách giữa hai nửa</string>
+    <string name="ui_ap_split_gap_summary">Độ rộng của khoảng trống giữa bàn phím chia đôi. Vừa có cỡ bằng hai nửa của Gboard; Hẹp làm hai nửa và phím của chúng lớn hơn một chút; Rộng là bàn phím chia đôi như trước nay, với phím nhỏ nhất. Trên máy tính bảng lớn, hai nửa dừng ở khoảng tầm với của ngón cái và phần giữa chiếm phần còn lại.</string>
+    <string name="ui_split_gap_narrow">Hẹp</string>
+    <string name="ui_split_gap_medium">Vừa</string>
+    <string name="ui_split_gap_wide">Rộng</string>
+    <string name="ui_ap_split_repeat_summary">Một phím bị phần giữa của hàng cắt đôi, như G và V, nằm trên cả hai nửa, để ngón cái nào cũng với tới.</string>
+    <string name="ui_ap_one_handed_split">Không dùng trên màn hình này: bàn phím ở đây đã chia đôi, nên hai nửa đã nằm dưới ngón cái của bạn. Nó vẫn áp dụng nơi bàn phím nguyên vẹn, như trên màn hình ngoài. Để dùng trên màn hình này, đặt Bàn phím chia đôi thành Tắt.</string>
+    <string name="ui_ap_one_handed_auto_split">Dồn các phím về một bên màn hình nơi bàn phím nguyên vẹn, như trên màn hình ngoài. Trên màn hình này, Tự động chia đôi bàn phím, nên hai nửa đã nằm dưới ngón cái của bạn và tuỳ chọn này không có tác dụng ở đây.</string>
+    <string name="ui_ap_big_width_split">Không dùng trên màn hình này: bàn phím ở đây đã chia đôi, nên hai nửa nằm ở hai cạnh và bàn phím số ở giữa. Nó vẫn áp dụng nơi bàn phím nguyên vẹn. Để chọn chiều rộng cho màn hình này, đặt Bàn phím chia đôi thành Tắt.</string>
+    <string name="ui_split_last">Lần quyết định gần nhất của bàn phím: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Lần quyết định gần nhất của bàn phím: %1$s.</string>
+    <string name="ui_split_estimate">Ước tính cho màn hình này, cho đến khi bàn phím hiện với cài đặt này: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d ở kích thước hiển thị mặc định</string>
+    <string name="ui_split_here_size_unknown">không rõ kích thước</string>
+    <string name="ui_split_here_split">chia đôi</string>
+    <string name="ui_split_here_off">nguyên vẹn, vì Bàn phím chia đôi đang Tắt</string>
+    <string name="ui_split_here_phone">nguyên vẹn, vì màn hình có cỡ điện thoại, như màn hình ngoài</string>
+    <string name="ui_split_here_tablet_upright">nguyên vẹn, vì Tự động chỉ chia đôi máy tính bảng khi cầm ngang</string>
+    <string name="ui_split_here_narrow">nguyên vẹn, vì bàn phím quá hẹp để chia hai nửa</string>
+    <string name="ui_split_here_unknown">nguyên vẹn, vì chưa biết kích thước màn hình</string>
+    <string name="key_right_half">%1$s, nửa phải</string>
+</resources>

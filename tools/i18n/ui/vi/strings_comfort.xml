@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Cỡ chữ</string>
+    <string name="ui_ap_label_size_summary">Độ lớn của chữ trên phím. Gợi ý nhỏ, ký hiệu và biểu tượng cảm xúc cũng thay đổi theo; kích thước phím giữ nguyên. 100% là cỡ bình thường.</string>
+    <string name="ui_ap_light">Bàn phím nhẹ</string>
+    <string name="ui_ap_light_summary">Bỏ âm thanh phím, rung phím, bong bóng phím và hiệu ứng động để tiết kiệm pin. Mặc định khi Trình tiết kiệm pin đang bật; Tắt giữ mọi hiệu ứng như trước.</string>
+    <string name="ui_light_off">Tắt</string>
+    <string name="ui_light_battery_saver">Khi Trình tiết kiệm pin bật</string>
+    <string name="ui_light_always">Luôn luôn</string>
+    <string name="ui_light_now_on">Trình tiết kiệm pin đang bật, nên bàn phím đang ở chế độ nhẹ.</string>
+    <string name="ui_emoji_local_search">Tên biểu tượng cảm xúc bằng ngôn ngữ của bạn</string>
+    <string name="ui_emoji_local_search_summary">Tìm và xem tên biểu tượng cảm xúc bằng ngôn ngữ của bàn phím, như tiếng Việt, tiếng Hindi, tiếng Đức hoặc Hinglish. Tên tiếng Anh vẫn tìm được. Tắt: chỉ tìm bằng tiếng Anh, như trước.</string>
+    <string name="ui_kaomoji_tab">Thẻ kaomoji</string>
+    <string name="ui_kaomoji_tab_summary">Thẻ cuối trong bảng biểu tượng cảm xúc: khuôn mặt làm từ ký tự, như (^‿^) hoặc ¯\\_(ツ)_/¯, xếp theo tâm trạng.</string>
+    <string name="ui_lang_per_app">Nhớ ngôn ngữ cho từng ứng dụng</string>
+    <string name="ui_lang_per_app_summary">Bàn phím mở bằng ngôn ngữ bạn chọn lần cuối trong ứng dụng đó. Chỉ lưu trên điện thoại này: chỉ tên ứng dụng và ngôn ngữ, không bao giờ là những gì bạn gõ. Không bao giờ trong ô ẩn danh hay ô mật khẩu.</string>
+    <string name="ui_lang_per_app_forget">Quên ngôn ngữ của ứng dụng</string>
+    <string name="ui_lang_per_app_count">Đã nhớ cho %1$d ứng dụng.</string>
+    <string name="ui_lang_per_app_none">Chưa nhớ ứng dụng nào.</string>
+    <string name="ui_lang_per_app_forgotten">Xong. Mỗi ứng dụng lại mở bằng ngôn ngữ dùng gần nhất.</string>
+    <string name="ui_backup_section">Cài đặt của bạn</string>
+    <string name="ui_backup_save">Lưu cài đặt vào tệp</string>
+    <string name="ui_backup_save_summary">Ghi mọi cài đặt bàn phím vào một tệp nhỏ bạn chọn, để thiết lập điện thoại mới hoặc quay lại sau này. Tệp không chứa những gì bạn gõ hay những gì Kaon đã học.</string>
+    <string name="ui_backup_restore">Khôi phục cài đặt từ tệp</string>
+    <string name="ui_backup_restore_summary">Thiết lập bàn phím đúng như trong tệp. Cài đặt không có trong tệp trở về mặc định, trừ các công tắc quyền riêng tư, và những gì Kaon đã học không bị động đến.</string>
+    <string name="ui_backup_restore_confirm_title">Khôi phục cài đặt từ tệp này?</string>
+    <string name="ui_backup_restore_confirm_body">Cài đặt bàn phím được thay bằng cài đặt trong tệp. Cài đặt không có trong tệp trở về mặc định. “Không bao giờ học”, những gì Kaon được phép học và “Hiện văn bản vừa sao chép” giữ nguyên, trừ khi tệp có đặt chúng. Những gì Kaon đã học không bị động đến.</string>
+    <string name="ui_backup_restore_confirm_yes">Khôi phục</string>
+    <string name="ui_backup_saved">Đã lưu %1$d cài đặt khác mặc định.</string>
+    <string name="ui_backup_restored">Đã khôi phục %1$d cài đặt.</string>
+    <string name="ui_backup_restored_skipped">Đã khôi phục %1$d cài đặt. %2$d cài đặt trong tệp không có ở đây nên đã bỏ qua.</string>
+    <string name="ui_backup_open_language_moved">Ngôn ngữ mở đầu được đặt trong tệp không nằm trong các ngôn ngữ bàn phím của bạn, nên bàn phím mở bằng ngôn ngữ đầu tiên.</string>
+    <string name="ui_backup_not_settings">Tệp này không phải tệp cài đặt của Kaon. Không có gì thay đổi.</string>
+    <string name="ui_backup_failed">Không mở được tệp. Không có gì thay đổi.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d trên %3$d</string>
+    <string name="kaomoji_joy">Vui</string>
+    <string name="kaomoji_love">Yêu</string>
+    <string name="kaomoji_hello">Xin chào</string>
+    <string name="kaomoji_cheer">Cổ vũ</string>
+    <string name="kaomoji_shy">Ngại ngùng</string>
+    <string name="kaomoji_unsure">Phân vân</string>
+    <string name="kaomoji_surprise">Ngạc nhiên</string>
+    <string name="kaomoji_sad">Buồn</string>
+    <string name="kaomoji_angry">Giận</string>
+    <string name="kaomoji_sleepy">Buồn ngủ</string>
+    <string name="kaomoji_animals">Động vật</string>
+</resources>

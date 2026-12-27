@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Thống kê gõ phím</string>
+    <string name="ui_nav_stats_summary">Số từ, lượt vuốt và lần chạm tiết kiệm, chỉ trên điện thoại này</string>
+    <string name="ui_stats_title">Thống kê gõ phím</string>
+    <string name="ui_stats_empty">Các con số tăng dần khi bạn gõ.</string>
+    <string name="ui_stats_off">Đang tắt đếm. Không có gì được đếm cho đến khi bạn bật lại. Các con số dưới đây là từ trước.</string>
+    <string name="ui_stats_off_empty">Đang tắt đếm. Không có gì được đếm.</string>
+    <string name="ui_stats_learned">Từ đã học</string>
+    <string name="ui_stats_learned_note">Tăng dần khi bạn gõ. Chỉ ở trên điện thoại này.</string>
+    <string name="ui_stats_words">Từ đã gõ</string>
+    <string name="ui_stats_share">Tỉ lệ từ gõ bằng vuốt</string>
+    <string name="ui_stats_swiped">Từ đã vuốt</string>
+    <string name="ui_stats_picked">Từ gợi ý</string>
+    <string name="ui_stats_flicked">Búng lên</string>
+    <string name="ui_stats_saved">Lần chạm tiết kiệm (ước tính)</string>
+    <string name="ui_stats_corrected">Tự động sửa</string>
+    <string name="ui_stats_undone">Lần sửa đã hoàn tác</string>
+    <string name="ui_stats_emoji">Biểu tượng cảm xúc đã chọn</string>
+    <string name="ui_stats_unknown">Không có</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Lần chạm tiết kiệm là con số ước tính. Với một từ vuốt, từ gợi ý hay từ búng, nó đếm các chữ cái bạn không phải nhấn, trừ đi một cho lần chạm bạn đã thực hiện thay vào đó.</string>
+    <string name="ui_stats_section_counting">Đếm</string>
+    <string name="ui_stats_switch">Đếm việc gõ của tôi</string>
+    <string name="ui_stats_switch_summary">Giữ vài con số tổng về cách bạn gõ. Không có gì được đếm trong ô mật khẩu hay khi gõ riêng tư.</string>
+    <string name="ui_stats_reset">Đặt lại thống kê</string>
+    <string name="ui_stats_reset_summary">Đưa các con số ở trên về không. Các từ đã học vẫn giữ nguyên.</string>
+    <string name="ui_stats_reset_confirm_title">Đặt lại thống kê gõ phím?</string>
+    <string name="ui_stats_reset_confirm_body">Các con số trên trang này trở về không. Từ đã học và cài đặt của bạn không bị động đến.</string>
+    <string name="ui_stats_reset_confirm_yes">Đặt lại</string>
+    <string name="ui_stats_kept_title">Những gì được giữ</string>
+    <string name="ui_stats_kept_body">Chỉ các con số tổng hiện ở đây, dưới dạng số đơn thuần, trong bộ nhớ riêng của Kaon trên điện thoại này. Kaon không bao giờ giữ các từ, ứng dụng, loại ô hay nhật ký thời điểm bạn gõ. Không có gì được đếm trong ô mật khẩu, ô email và địa chỉ web, ô yêu cầu không gợi ý, hoặc khi gõ riêng tư đang bật. Không có gì được chia sẻ, và không có cách nào để gửi hay xuất các con số này.</string>
+    <string name="ui_priv_point_stats">Thống kê gõ phím là vài con số tổng trên điện thoại này, không bao giờ là từ của bạn. Bạn có thể tắt hoặc đặt lại chúng trong Thống kê gõ phím.</string>
+</resources>

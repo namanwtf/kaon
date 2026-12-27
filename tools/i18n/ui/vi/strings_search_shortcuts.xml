@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">từ riêng, thêm từ, từ của tôi, từ điển cá nhân, từ điển người dùng, từ điển, từ tuỳ chỉnh, phím tắt, phím tắt văn bản, mở rộng văn bản, viết tắt, cụm từ, own words, add word, my words, personal dictionary, user dictionary, shortcuts, text expansion, abbreviations, omw</string>
+    <string name="ui_kw_text_shortcuts">phím tắt, phím tắt văn bản, mở rộng văn bản, mở rộng, viết tắt, cụm từ, đoạn mẫu, thay thế, shortcuts, text shortcuts, text expansion, expand, abbreviations, snippets, omw, on my way</string>
+    <string name="ui_kw_shortcuts_on_space">mở rộng bằng dấu cách, phím cách, tự động mở rộng, mở rộng văn bản, tự động thay thế, phím tắt, expand on space, space bar, auto expand, text expansion, shortcuts</string>
+    <string name="ui_kw_own_delete_all">xoá từ của tôi, xoá phím tắt, xoá từ điển, xoá tất cả, quyền riêng tư, delete my words, delete shortcuts, clear dictionary, remove all</string>
+    <string name="ui_kw_inline_autofill">tự động điền, mật khẩu, trình quản lý mật khẩu, địa chỉ, đăng nhập, thông tin đăng nhập đã lưu, địa chỉ email, thẻ tín dụng, mã dùng một lần, otp, chip tự động điền, gợi ý nội tuyến, autofill, auto fill, passwords, password manager, logins, credit card, one time code, inline suggestions</string>
+</resources>

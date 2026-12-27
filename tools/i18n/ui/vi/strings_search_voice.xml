@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">micrô, mic, đọc chính tả, giọng nói, nói, nút giọng nói, microphone, dictate, dictation, speech, speak, talk, voice button</string>
+    <string name="ui_kw_voice_quiet_speech">nhỏ, khẽ, xa, khoảng cách, không gần, to, to hơn, âm lượng, khuếch đại, độ nhạy micrô, nghe, không nghe thấy, quiet, soft, far, distance, loud, volume, gain, boost, microphone sensitivity</string>
+    <string name="ui_kw_voice_live">văn bản trực tiếp, một phần, từ trong lúc nói, bản ghi, pin, live text, partial, words while speaking, transcript, battery</string>
+    <string name="ui_kw_voice_accurate">giọng nói chính xác hơn, nhận dạng tốt hơn, mô hình lớn hơn, độ chính xác, từ nghe nhầm, gõ bằng giọng nói tốt hơn, more accurate voice, better recognition, bigger model, larger model, whisper small, accuracy, misheard words</string>
+    <string name="ui_kw_voice_live_in_text">từ hiện khi tôi nói, gõ khi tôi nói, gõ trực tiếp, đọc chính tả trực tiếp, từ trong ô văn bản, thời gian thực, gạch chân, words as i speak, type as i speak, live typing, live dictation, real time, streaming, gboard, underlined</string>
+    <string name="ui_kw_voice_use_addon">ứng dụng kaon voice, tiện ích bổ sung, ứng dụng riêng, ứng dụng giọng nói cũ, lúc này, kaon voice app, add-on, separate app, old voice app, for now</string>
+    <string name="ui_kw_voice_auto_language">nhận diện ngôn ngữ, ngôn ngữ nói, ngôn ngữ giọng nói, ngôn ngữ tự động, detect language, spoken language, speech language, automatic language</string>
+    <string name="ui_kw_voice_strip_mic">micrô trên thanh gợi ý, mic bên phải, nút giọng nói, phím emoji, hàng dưới, microphone in suggestion bar, mic on the right, voice button, emoji key, bottom row</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, tiếng hindi, devanagari, chữ latinh, chữ tiếng anh, la mã, chữ viết, chuyển tự, hindi, latin letters, english letters, roman, romanised, script, transliterate</string>
+    <string name="ui_kw_voice_stop_button">nút dừng, dừng đọc, ghi âm, chỉ báo ghi âm, hiệu ứng động, nhịp, đang nghe, hiệu ứng micrô, huỷ, stop button, stop dictating, recording, recording indicator, animation, pulse, listening, cancel</string>
+    <string name="ui_kw_voice_keep_screen_on">màn hình bật, màn hình tắt, thời gian chờ màn hình, hiển thị, thức, ngủ, màn hình tự tắt, đọc chính tả bị dừng, screen on, screen off, screen timeout, display, awake, sleep, dictation stops</string>
+    <string name="ui_kw_voice_keep_interrupted">bị gián đoạn, mất từ, mất văn bản, mọi thứ biến mất, nút nguồn, màn hình tắt, bàn phím đóng, chuyển ứng dụng, giữ văn bản, interrupted, lost words, text lost, power button, screen off, keyboard closed, app switch, keep text</string>
+</resources>

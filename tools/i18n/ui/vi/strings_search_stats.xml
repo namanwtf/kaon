@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">thống kê, con số, bộ đếm, số từ đã gõ, vuốt, số lần chạm tiết kiệm, từ đã học, tự động sửa, gõ phím, statistics, numbers, counters, words typed, taps saved</string>
+    <string name="ui_kw_stats_count">đếm, theo dõi, thống kê, quyền riêng tư, tắt, ngừng đếm, count, counting, tracking, statistics, privacy, stop counting</string>
+    <string name="ui_kw_stats_reset">xoá, về không, bắt đầu lại, thống kê, con số, clear, zero, delete, start over, statistics</string>
+</resources>

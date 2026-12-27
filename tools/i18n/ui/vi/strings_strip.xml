@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">Biểu tượng cảm xúc</string>
+    <string name="strip_mic">Gõ bằng giọng nói</string>
+    <string name="popup_keyboards">Chọn bàn phím</string>
+    <string name="clip_chip_dismiss">Bỏ qua</string>
+    <string name="clip_chip_paste">Dán</string>
+    <string name="clip_chip_description">Dán văn bản đã sao chép: %1$s</string>
+    <string name="clip_chip_description_hidden">Dán văn bản đã sao chép, được ẩn vì trông có vẻ riêng tư</string>
+    <string name="ui_voice_strip_mic">Micrô trên thanh gợi ý</string>
+    <string name="ui_voice_strip_mic_summary">Micrô nằm ở đầu bên phải của thanh gợi ý. Tắt: nó là một phím ở hàng dưới, như trước.</string>
+    <string name="ui_lang_one_globe">Phím quả địa cầu và tên ngôn ngữ khi chỉ có một bố cục</string>
+    <string name="ui_lang_one_globe_summary">Khi chỉ có một bố cục thì không có gì để chuyển, nên phím quả địa cầu và tên trên phím cách được ẩn, và nhấn giữ phím dấu phẩy sẽ đề nghị các bàn phím khác. Bật mục này để vẫn hiện chúng.</string>
+    <string name="ui_emoji_key">Phím biểu tượng cảm xúc ở hàng dưới</string>
+    <string name="ui_emoji_key_summary">Một phím cạnh dấu phẩy mở bảng biểu tượng cảm xúc. Tắt: nhấn giữ phím dấu phẩy sẽ đề nghị biểu tượng cảm xúc thay thế.</string>
+    <string name="ui_clipboard_suggest">Hiện văn bản vừa sao chép</string>
+    <string name="ui_clipboard_suggest_summary">Trong một phút sau khi bạn sao chép văn bản, thanh gợi ý đề nghị dán nó khi bàn phím mở. Không bao giờ trong ô mật khẩu, ô không gợi ý hay ô ẩn danh. Văn bản trông có vẻ riêng tư được đề nghị mà không hiện ra. Văn bản không được lưu.</string>
+    <string name="ui_comma_settings">Cài đặt trên phím dấu phẩy</string>
+    <string name="ui_comma_settings_summary">Nhấn giữ phím dấu phẩy và trượt lên bánh răng để mở cài đặt Kaon. Nhấn giữ rồi thả vẫn gõ dấu phẩy.</string>
+</resources>

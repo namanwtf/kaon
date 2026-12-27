@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">chia đôi, bàn phím chia đôi, hai nửa, tách, ngón cái, điện thoại gập, mở ra, màn hình trong, máy tính bảng, nằm ngang, khoảng trống, split, split keyboard, two halves, thumbs, foldable, tablet, landscape, gap</string>
+    <string name="ui_kw_split_repeat">lặp phím, phím trùng, phím giữa, cả hai nửa, cả hai bên, g và v, phím bị ẩn, chia đôi, repeat keys, duplicate keys, middle keys, both halves, split</string>
+    <string name="ui_kw_split_gap">khoảng trống, khoảng cách, giữa, khoảng giữa trống, hai nửa gần hơn, nửa lớn hơn, phím lớn hơn, chia đôi, gap, space, middle, distance, bigger keys, split</string>
+</resources>

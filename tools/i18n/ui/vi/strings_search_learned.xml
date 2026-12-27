@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">cẩn thận, tự động sửa, sửa lỗi, sửa sai, từ ngắn, tên, ngôn ngữ, trộn ngôn ngữ, hoàn tác, careful, autocorrect, auto correct, correction, undo</string>
+    <string name="ui_kw_fix_apostrophes">dấu nháy, rút gọn, tự động sửa, apostrophe, apostrophes, contraction, contractions, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, autocorrect, auto correct, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">vuốt, từ vuốt, vuốt để gõ, lướt, gõ bằng cử chỉ, dấu nháy, swipe, swiped, swipe typing, glide, gesture typing, apostrophe</string>
+    <string name="ui_kw_pairs_word_after">từ tiếp theo, từ đứng sau, sửa từ trước, cặp từ đã vuốt, đưa lại từ đã vuốt, following word, fix the word before, swiped pair</string>
+    <string name="ui_kw_pairs_by_sentence">cặp từ, từ dễ nhầm, từ trước, ngữ cảnh câu, theo câu, dấu nháy, were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, pairs, confused words, sentence context</string>
+    <string name="ui_kw_pairs_de_fr">tiếng đức, tiếng pháp, cặp từ tiếng đức, cặp từ tiếng pháp, theo câu, german, french, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider</string>
+    <string name="ui_kw_light_grammar">ngữ pháp, kiểm tra ngữ pháp, mạo từ, từ lặp, từ gõ hai lần, sửa ngữ pháp, grammar, grammar check, a or an, an apple, article, doubled word, the the, should of, could of, would of, should have, alot, a lot, capital i, lowercase i</string>
+    <string name="ui_kw_its_by_sentence">sở hữu, ngữ pháp, theo câu, từ trước, ngữ cảnh câu, dấu nháy, its or it\'s, its vs it\'s, possessive, it is, grammar, wrong its</string>
+    <string name="ui_kw_page_learned">từ điển, từ của tôi, xoá từ, quên từ, đã học, vốn từ, lỗi gõ, từ sai, kaon biết gì, tên, địa danh, địa chỉ email, số điện thoại, địa chỉ, thông tin cá nhân, mã hoá, quyền riêng tư, dictionary, my words, learned, vocabulary, names, privacy</string>
+</resources>

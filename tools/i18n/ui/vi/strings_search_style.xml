@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">học cách tôi gõ, kiểu gõ, mô hình chạm, ranh giới phím, ngón tay to, ngón cái, độ chính xác, sai phím, thích ứng, cá nhân, learn how i type, typing style, touch model, key edges, fat fingers, accuracy, wrong key</string>
+    <string name="ui_kw_learn_names">tên, địa danh, danh bạ, người, học tên, chữ hoa, vuốt từ đã học, từ cá nhân, names, places, contacts, people, learn names, capital letters</string>
+    <string name="ui_kw_learn_corrections">học cách sửa, lỗi gõ của tôi, lỗi của tôi, sửa từ, hoàn tác sửa, tự động sửa cá nhân, learn corrections, my typos, my mistakes, teh, becuase, undo correction, autocorrect learns</string>
+    <string name="ui_kw_chat_shorthand">viết tắt, chat, tiếng lóng, nhắn tin, teencode, shorthand, slang, abbreviations, gng, rn, idk, ngl, tbh, u, ur, texting, hinglish, nhi, kr, apostrophe, cest</string>
+    <string name="ui_kw_learn_touch_reset">đặt lại kiểu gõ, quên vị trí chạm, ranh giới phím, bắt đầu lại, xoá, quyền riêng tư, reset typing style, forget touch, key edges, start again, clear</string>
+</resources>

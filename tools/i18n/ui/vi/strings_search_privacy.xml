@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">riêng tư, không bao giờ học, học, lịch sử, bộ nhớ, ngừng học, ghi nhớ, quên, quyền riêng tư, private, never learn, incognito, stop learning, privacy</string>
+    <string name="ui_kw_clear">xoá, quên, từ đã học, từ điển cá nhân, bỏ từ, xoá sạch, quyền riêng tư, dữ liệu, delete, forget, erase, learned words, personal dictionary, wipe, privacy</string>
+    <string name="ui_kw_export">sao lưu, chuyển, chuyển sang điện thoại khác, lưu từ, tệp, từ đã học, quyền riêng tư, dữ liệu, backup, transfer, move to another phone, save words, file, learned words</string>
+    <string name="ui_kw_import">khôi phục, chuyển, chuyển sang điện thoại này, tải từ, tệp, từ đã học, dữ liệu, restore, transfer, load words, file, learned words</string>
+    <string name="ui_kw_clipboard_suggest">bộ nhớ tạm, văn bản đã sao chép, dán, sao chép, vừa sao chép, clipboard, copied text, paste, copy, recently copied</string>
+    <string name="ui_kw_clipboard_history">lịch sử bộ nhớ tạm, trình quản lý bộ nhớ tạm, bộ nhớ tạm, lịch sử sao chép, mục đã sao chép, lịch sử dán, ghim, mục đã ghim, mục đã lưu, clipboard history, clipboard manager, copy history, pinned clips</string>
+    <string name="ui_kw_clipboard_history_keep">lịch sử bộ nhớ tạm, hết hạn, quên mục, bao lâu, giữ mục, xoá sau, phút, giờ, ngày, clipboard history, expire, expiry, how long, keep clips</string>
+    <string name="ui_kw_before_unlock">màn hình khoá, đã khoá, khởi động lại, sau khi khởi động lại, trước khi mở khoá, lần mở khoá đầu tiên, mã pin, mật khẩu, khởi động, mã hoá, lock screen, restart, reboot, before unlock, first unlock, direct boot, device protected storage</string>
+    <string name="ui_kw_spell_accept_learned">trình kiểm tra chính tả, chính tả, gạch chân đỏ, gạch chân, lỗi gõ, từ điển, từ đã học, từ của tôi, từ riêng, từ điển cá nhân, chấp nhận, ứng dụng khác, spell checker, spelling, spell check, red underline, typo, learned words, other apps</string>
+    <string name="ui_kw_learn_personal">email, địa chỉ email, điện thoại, số điện thoại, di động, địa chỉ, địa chỉ bưu điện, địa chỉ nhà, thông tin cá nhân, thông tin liên hệ, tự động điền, nhớ email của tôi, e-mail, email address, phone number, address, autofill</string>
+    <string name="ui_kw_personal_delete">xoá email, xoá số điện thoại, xoá địa chỉ, quên email, quên địa chỉ, xoá thông tin cá nhân, delete email, delete phone number, delete address, erase, wipe</string>
+</resources>

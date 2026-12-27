@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">mã nguồn, mã, nguồn mở, kho mã, nhà phát triển, source code, github, open source, code, repository, developer</string>
+    <string name="ui_kw_licence">giấy phép, pháp lý, điều khoản, nguồn mở, licence, license, gpl, legal, terms, open source</string>
+    <string name="ui_kw_reset">đặt lại, mặc định, cài đặt mặc định, khôi phục, gốc, xoá cài đặt, bắt đầu lại, reset, defaults, restore</string>
+</resources>

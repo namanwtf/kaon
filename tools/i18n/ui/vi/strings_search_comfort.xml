@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">cỡ chữ, cỡ nhãn, cỡ phông, cỡ văn bản, chữ to hơn, chữ nhỏ hơn, chữ to, chữ lớn, dễ đọc, thị lực, nhãn phím, letter size, font size, text size, big letters</string>
+    <string name="ui_kw_light_mode">pin, tiết kiệm pin, tiết kiệm năng lượng, nhẹ hơn, ít năng lượng, ít hiệu ứng, hiệu ứng động, mượt hơn, hiệu năng, không rung, không âm thanh, battery, battery saver, power saving, lighter, low power</string>
+    <string name="ui_kw_emoji_local_search">tìm biểu tượng cảm xúc, tên biểu tượng cảm xúc, ngôn ngữ biểu tượng cảm xúc, emoji tiếng việt, emoji tiếng hindi, emoji bản địa, emoji đã dịch, tìm emoji, emoji search, emoji names, vietnamese emoji, hindi emoji, hinglish emoji</string>
+    <string name="ui_kw_kaomoji">kaomoji, biểu tượng văn bản, mặt chữ, biểu tượng nhật bản, nhún vai, khuôn mặt, mặt cười, emoticons, text faces, shrug, ascii faces</string>
+    <string name="ui_kw_app_language">ngôn ngữ từng ứng dụng, ngôn ngữ ứng dụng, mỗi ứng dụng, nhớ ngôn ngữ, ngôn ngữ tự động, đổi ngôn ngữ, language per app, app language, remember language</string>
+    <string name="ui_kw_app_language_forget">quên ngôn ngữ ứng dụng, xoá ngôn ngữ ứng dụng, xoá, đặt lại, ngôn ngữ từng ứng dụng, forget app languages, clear app languages, reset</string>
+    <string name="ui_kw_backup_save">sao lưu, lưu cài đặt, xuất cài đặt, tệp cài đặt, điện thoại mới, sao chép cài đặt, backup, back up, save settings, export settings, settings file, new phone, json</string>
+    <string name="ui_kw_backup_restore">khôi phục, nhập cài đặt, tải cài đặt, tệp cài đặt, điện thoại mới, sao lưu, restore, import settings, load settings, backup</string>
+</resources>

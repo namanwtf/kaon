@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">Trợ giúp viết</string>
+    <string name="writing_style_proofread">Soát lỗi</string>
+    <string name="writing_style_clearer">Rõ hơn</string>
+    <string name="writing_style_friendlier">Thân thiện hơn</string>
+    <string name="writing_style_formal">Trang trọng</string>
+    <string name="writing_style_shorter">Ngắn hơn</string>
+    <string name="writing_panel_replace">Thay thế</string>
+    <string name="writing_panel_cancel">Huỷ</string>
+    <string name="writing_panel_close">Đóng trợ giúp viết</string>
+    <string name="writing_panel_hint">Chọn một kiểu cho văn bản của ô này hoặc phần được chọn. Bạn sẽ xem gợi ý trước; không có gì thay đổi cho đến khi bạn nhấn Thay thế.</string>
+    <string name="writing_panel_working">Đang viết gợi ý trên điện thoại này…</string>
+    <string name="writing_panel_empty">Chưa có gì để xử lý trong ô này.</string>
+    <string name="writing_panel_too_long">Quá dài cho trợ giúp viết: tối đa %1$d ký tự. Hãy chọn một phần.</string>
+    <string name="writing_panel_too_long_selection">Phần chọn quá dài: tối đa %1$d ký tự.</string>
+    <string name="writing_panel_no_change">Có vẻ ổn: không cần thay đổi gì.</string>
+    <string name="writing_panel_nothing">Lần này không có gợi ý. Hãy thử kiểu khác.</string>
+    <string name="writing_panel_missing">Trợ giúp viết không còn trên điện thoại. Hãy tải lại trong Cài đặt, Trợ giúp viết.</string>
+    <string name="writing_panel_unsupported">Trợ giúp viết không hoạt động trên điện thoại này.</string>
+    <string name="writing_panel_failed">Trợ giúp viết đã dừng. Hãy thử lại.</string>
+    <string name="writing_panel_changed">Văn bản đã thay đổi. Hãy chọn lại.</string>
+    <string name="writing_panel_replaced">Đã thay thế. Hoàn tác sẽ đưa nó trở lại.</string>
+    <string name="ui_nav_writing">Trợ giúp viết</string>
+    <string name="ui_nav_writing_summary">Tắt cho đến khi bạn tải nó</string>
+    <string name="ui_nav_writing_ready">Trên điện thoại này</string>
+    <string name="ui_writing_title">Trợ giúp viết</string>
+    <string name="ui_writing_intro">Soát lỗi những gì bạn viết, hoặc viết lại cho rõ hơn, thân thiện hơn, trang trọng hơn hoặc ngắn hơn, ngay trên điện thoại này. Tải nó bên dưới và nút Trợ giúp viết sẽ xuất hiện trên thanh công cụ. Bạn xem mọi gợi ý trước khi có gì thay đổi. Văn bản của bạn không bao giờ được gửi đi, lưu lại hay học.</string>
+    <string name="ui_writing_unsupported">Trợ giúp viết cần Android 9 trở lên trên điện thoại 64-bit (x86-64, hoặc ARM có lệnh tích vô hướng của ARMv8.2, khoảng từ 2018 trở đi). Không có gì thay đổi trên điện thoại này.</string>
+    <string name="ui_writing_section_keyboard">Trên bàn phím</string>
+    <string name="ui_writing_button">Nút Trợ giúp viết</string>
+    <string name="ui_writing_button_summary">Hiện Trợ giúp viết trên thanh công cụ (Gõ phím, Hiện nút thanh công cụ) trong các ô văn bản sau khi đã tải. Không bao giờ trong ô mật khẩu, email, địa chỉ web hay ẩn danh, hoặc ô yêu cầu không gợi ý. Tắt: thanh công cụ như trước.</string>
+    <string name="ui_writing_section_download">Mô hình</string>
+    <string name="ui_writing_download_summary">Tải hoặc xoá mô hình và công cụ của trợ giúp viết. Chỉ tải khi bạn nhấn, và mỗi tệp được đối chiếu với SHA-256 trong ứng dụng.</string>
+    <string name="ui_writing_missing">Trợ giúp viết: tải %1$s, %2$s trên điện thoại</string>
+    <string name="ui_writing_download">Tải xuống</string>
+    <string name="ui_writing_cancel">Huỷ</string>
+    <string name="ui_writing_delete">Xoá</string>
+    <string name="ui_writing_stored">Trợ giúp viết: trên điện thoại này, %1$s</string>
+    <string name="ui_writing_not_published">Trợ giúp viết chưa có. Không có gì được tải, và Kaon sẽ không tự thử lại.</string>
+    <string name="ui_writing_check_again">Kiểm tra lại</string>
+    <string name="ui_writing_failed">Trợ giúp viết: quá trình tải đã dừng. %1$s</string>
+    <string name="ui_writing_confirm_title">Tải trợ giúp viết?</string>
+    <string name="ui_writing_part_model">Mô hình: IBM Granite 4.0 350M (Apache-2.0), %1$s, từ github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">Công cụ (%1$s): llama.cpp (MIT), do Kaon dựng, %2$s, từ github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">Tổng cộng tải %1$s, %2$s trên điện thoại này, trong bộ nhớ riêng của Kaon. Mỗi tệp được đối chiếu với SHA-256 trong ứng dụng. Nên dùng Wi-Fi. Không gửi gì khác: chỉ yêu cầu lấy tệp.</string>
+    <string name="ui_writing_confirm_yes">Tải xuống</string>
+    <string name="ui_writing_delete_title">Xoá trợ giúp viết?</string>
+    <string name="ui_writing_delete_body">Giải phóng %1$s. Nút Trợ giúp viết biến mất cho đến khi bạn tải lại.</string>
+    <string name="ui_writing_delete_yes">Xoá</string>
+    <string name="ui_writing_notice_title">Giấy phép của công cụ trợ giúp viết</string>
+    <string name="ui_writing_note">Mô hình chỉ chạy khi bạn dùng bảng: nó được tải khi bạn nhấn một nút của bảng và được giải phóng một phút sau gợi ý cuối hoặc khi bàn phím đóng. Nó hoạt động tốt nhất với tiếng Anh; nó cũng biết tiếng Đức, Tây Ban Nha, Pháp, Nhật, Bồ Đào Nha, Ả Rập, Séc, Ý, Hàn, Hà Lan và Trung. Gợi ý có thể sai: hãy đọc trước khi thay thế.</string>
+</resources>

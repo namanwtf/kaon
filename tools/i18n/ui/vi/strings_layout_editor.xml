@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Bố cục của bạn</string>
+    <string name="ui_cl_intro">Sao chép bất kỳ bố cục nào và thay đổi phím, ký tự nhấn giữ và các hàng của nó. Nó gõ bằng ngôn ngữ của bố cục bạn sao chép. Bật bố cục đã lưu trong Ngôn ngữ. Các bố cục đi kèm Kaon không bao giờ thay đổi.</string>
+    <string name="ui_cl_new">Bố cục mới</string>
+    <string name="ui_cl_import">Nhập tệp bố cục</string>
+    <string name="ui_cl_share">Chia sẻ</string>
+    <string name="ui_cl_save_file">Lưu vào tệp</string>
+    <string name="ui_cl_default_name">%1$s (tuỳ chỉnh)</string>
+    <string name="ui_cl_too_many">Bạn có %1$d bố cục, mức tối đa Kaon giữ.</string>
+    <string name="ui_cl_import_failed">Tệp này không phải bố cục Kaon, hoặc quá lớn.</string>
+    <string name="ui_cl_import_newer">Bố cục này cần phiên bản Kaon mới hơn.</string>
+    <string name="ui_cl_import_line">Không đọc được dòng %1$d của tệp bố cục này.</string>
+    <string name="ui_cl_tap_hint">Nhấn một phím trên bàn phím hoặc bên dưới để thay đổi.</string>
+    <string name="ui_cl_name">Tên</string>
+    <string name="ui_cl_row">Hàng %1$d</string>
+    <string name="ui_cl_add_row">Thêm một hàng</string>
+    <string name="ui_cl_key_title">Phím %1$d của hàng %2$d</string>
+    <string name="ui_cl_character">Ký tự</string>
+    <string name="ui_cl_shifted">Với Shift (để trống cho chữ hoa)</string>
+    <string name="ui_cl_popups">Nhấn giữ (cách nhau bằng dấu cách)</string>
+    <string name="ui_cl_width">Chiều rộng %1$s</string>
+    <string name="ui_cl_narrower">Hẹp hơn</string>
+    <string name="ui_cl_wider">Rộng hơn</string>
+    <string name="ui_cl_move_left">Di chuyển sang trái</string>
+    <string name="ui_cl_move_right">Di chuyển sang phải</string>
+    <string name="ui_cl_add_key">Thêm phím</string>
+    <string name="ui_cl_add_gap">Thêm khoảng trống</string>
+    <string name="ui_cl_key_gap">Khoảng trống</string>
+    <string name="ui_cl_discard">Thoát mà không lưu?</string>
+    <string name="ui_cl_leave">Thoát</string>
+    <string name="ui_cl_p_name">Đặt tên tối đa %1$d ký tự hiển thị.</string>
+    <string name="ui_cl_p_layout">Một bố cục có từ 1 đến %1$d hàng, tối đa %2$d phím và ít nhất một chữ cái.</string>
+    <string name="ui_cl_p_row">Hàng %1$d: từ 1 đến %2$d phím, rộng tối đa %3$d (ít nhất 2 ở hàng phím cách).</string>
+    <string name="ui_cl_p_key">%1$s: ký tự, ký tự Shift, một ký tự nhấn giữ hoặc chiều rộng không dùng được, hoặc một phím khác gõ cùng ký tự.</string>
+    <string name="ui_cl_p_special">Phải có đúng một phím %1$s.</string>
+</resources>

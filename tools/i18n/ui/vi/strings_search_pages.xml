@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">viết, phím, văn bản, chữ cái, chính tả, chữ hoa, writing, keys, text, letters, spelling, capital letters</string>
+    <string name="ui_kw_page_gestures">vuốt, lướt, trượt, búng, chạm, ngón tay, chuyển động, swipe, glide, slide, flick, touch, finger</string>
+    <string name="ui_kw_page_appearance">giao diện, chủ đề, màu, chế độ tối, kích thước, rung, âm thanh, phản hồi, thiết kế, look, theme, colour, color, dark mode, size, vibration, sound</string>
+    <string name="ui_kw_page_languages">ngôn ngữ, bố cục, ngôn ngữ bàn phím, đa ngôn ngữ, quả địa cầu, dịch, language, layout, keyboard language, multilingual, globe, translate</string>
+    <string name="ui_kw_page_voice">đọc chính tả, giọng nói, micrô, mic, nói, chuyển giọng nói thành văn bản, tiện ích bổ sung, dictation, speech, microphone, talk, speak, voice to text, add-on</string>
+    <string name="ui_kw_page_privacy">riêng tư, dữ liệu, từ đã học, theo dõi, ẩn danh, an toàn, bảo mật, internet, mạng, private, data, learned words, tracking, incognito, safe, secure</string>
+    <string name="ui_kw_page_background">chạy nền, quyền, internet, mạng, dịch vụ, pin, theo dõi, cái gì đang chạy, dữ liệu, riêng tư, quyền riêng tư, an toàn, background, permissions, network, services, battery, tracking, privacy</string>
+    <string name="ui_kw_page_updates">cập nhật, nâng cấp, phiên bản mới, tải xuống, cài đặt, bản phát hành, internet, mạng, quyền riêng tư, update, upgrade, new version, download, install, release, github</string>
+    <string name="ui_kw_page_about">phiên bản, giấy phép, ghi công, mã nguồn, nguồn mở, đặt lại, version, licence, license, credits, source code, open source, reset</string>
+    <string name="ui_kw_page_licences">giấy phép, nguồn mở, ghi công, thư viện, pháp lý, licence, license, open source, credits, libraries, legal, gpl</string>
+</resources>

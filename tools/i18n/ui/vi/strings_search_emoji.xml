@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">thanh công cụ, nút biểu tượng cảm xúc, nút cài đặt, lối tắt, dải, thanh gợi ý, nút phía trên phím, toolbar, emoji button, settings button, suggestion bar</string>
+    <string name="ui_kw_suggest_emoji">biểu tượng cảm xúc, emoji, gợi ý, mặt cười, gợi ý emoji, trái tim, khuôn mặt, emoticons, suggestions, smileys</string>
+    <string name="ui_kw_fewer_emoji">ít emoji hơn, bớt emoji, emoji ít hơn, emoji hiếm, quá nhiều emoji, cụm từ emoji, gợi ý emoji cũ, fewer emoji, less emoji, too many emoji</string>
+    <string name="ui_kw_emoji_clear">emoji gần đây, lịch sử emoji, quên emoji, màu da, xoá, quyền riêng tư, recent emoji, emoji history, skin tone, clear</string>
+    <string name="ui_kw_emoji_key">phím emoji, phím mặt cười, hàng dưới, nút emoji, phím cạnh dấu phẩy, emoji key, smiley key, bottom row</string>
+    <string name="ui_kw_comma_settings">phím dấu phẩy, nhấn giữ, giữ dấu phẩy, lối tắt cài đặt, bánh răng, comma key, long press, hold comma, gear</string>
+    <string name="ui_kw_toolbar_classic">thanh công cụ, thanh công cụ cũ, thanh công cụ trước đây, chỉ emoji và cài đặt, cổ điển, đơn giản, toolbar, old toolbar, classic, simple</string>
+    <string name="ui_kw_toolbar_items">thanh công cụ, nút, chỉnh sửa, phím chỉnh sửa, hoàn tác, làm lại, dán, một tay, ẩn danh, thứ tự, tuỳ chỉnh, thao tác nhanh, toolbar, buttons, edit, undo, redo, paste, customise, customize</string>
+</resources>

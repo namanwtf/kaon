@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- vi translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">Nhập tệp</string>
+    <string name="ui_offline_version">%1$s, phiên bản ngoại tuyến</string>
+    <string name="ui_offline_where">Phiên bản Kaon này không có quyền truy cập internet, nên nó không bao giờ tải gì. Hãy lấy các tệp này từ github.com/namanwtf/kaon/releases trên bất kỳ thiết bị nào (máy tính hoặc trình duyệt trên điện thoại này):</string>
+    <string name="ui_offline_from_release">Bản phát hành %1$s:</string>
+    <string name="ui_offline_also_in">(hoặc các tệp giống vậy trong %1$s)</string>
+    <string name="ui_offline_how">Đặt chúng lên điện thoại này, nhấn Nhập tệp và chọn chúng, tất cả cùng lúc hoặc vài tệp một lần. Kaon chỉ đọc các tệp bạn chọn, chỉ dùng một tệp nếu SHA-256 của nó khớp với giá trị có sẵn trong ứng dụng, và giữ bản sao riêng trong bộ nhớ riêng, nên sau đó bạn có thể xoá các tệp đã chọn.</string>
+    <string name="ui_offline_err_not_imported">Vẫn cần: %1$s. Nhấn Nhập tệp và chọn nó; nếu bạn đã chọn rồi, có thể nó đã bị di chuyển hoặc thuộc một bản phát hành Kaon khác.</string>
+    <string name="ui_offline_updates">Kaon %1$s. Phiên bản này không có quyền internet: nó không bao giờ kiểm tra cập nhật và không bao giờ tải gì. Các bản phát hành mới có trên github.com/namanwtf/kaon/releases dưới tên kaon-offline-(phiên bản)-(loại điện thoại).apk; cài một bản đè lên ứng dụng này sẽ giữ mọi thứ bạn đã thiết lập và mọi thứ nó đã học. Phiên bản tiêu chuẩn (kaon-(phiên bản)-(loại điện thoại).apk từ cùng trang) cũng cài đè lên bản này theo cách đó, và ngược lại.</string>
+    <string name="ui_offline_sent_body">Không có gì. Không có quyền internet, Android từ chối mọi kết nối mà Kaon có thể thử: không gì bạn gõ, nói, nhập hay thiết lập rời khỏi điện thoại, và không ai biết bạn dùng Kaon.</string>
+    <string name="ui_offline_addon">Tiện ích Kaon Voice chưa được cài, và bạn không cần nó: gõ bằng giọng nói đã tích hợp sẵn. Phiên bản này không tải ứng dụng; nếu bạn muốn, tiện ích là kaon-voice-(phiên bản)-(loại điện thoại).apk trên trang phát hành.</string>
+    <string name="ui_offline_bg_net">Không có gì. Đây là phiên bản ngoại tuyến: nó không có quyền internet, nên chính Android từ chối mọi kết nối. Mô hình giọng nói và giọng nói chính xác hơn, tính năng dịch, trợ giúp viết, cùng các gói ngôn ngữ và gói dự đoán được nhập từ các tệp bạn chọn, việc này không cần quyền nào, và mỗi tệp được đối chiếu với một SHA-256 có sẵn trong ứng dụng.</string>
+</resources>
