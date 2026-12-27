@@ -13,22 +13,33 @@ speakers"). Help is welcome: see "Reviewing a translation" below.
 
 | Language | Folder | Texts | Offline edition | Download | On the phone | Review |
 |---|---|---|---|---|---|---|
-| Spanish (Español) | `tools/i18n/ui/es` | 1480 of 1510 | 116 of 116 | 43.7 KB | 157 KB | machine-drafted, awaiting native-speaker review |
-| Arabic (العربية), right to left | `tools/i18n/ui/ar` | 1480 of 1510 | 116 of 116 | 47.4 KB | 201 KB | machine-drafted, awaiting native-speaker review |
-| Japanese (日本語) | `tools/i18n/ui/ja` | 1480 of 1510 | 116 of 116 | 44.9 KB | 178 KB | machine-drafted, awaiting native-speaker review |
+| Spanish (Español) | `tools/i18n/ui/es` | 1480 of 1510 | 116 of 116 | 43.6 KB | 156 KB | machine-drafted, awaiting native-speaker review |
+| Portuguese, Brazil (Português do Brasil) | `tools/i18n/ui/pt` | 1480 of 1510 | 116 of 116 | 43.5 KB | 154 KB | machine-drafted, awaiting native-speaker review |
+| French (Français) | `tools/i18n/ui/fr` | 1480 of 1510 | 116 of 116 | 45.9 KB | 164 KB | machine-drafted, awaiting native-speaker review |
+| German (Deutsch) | `tools/i18n/ui/de` | 1480 of 1510 | 116 of 116 | 46.4 KB | 160 KB | machine-drafted, awaiting native-speaker review |
+| Italian (Italiano) | `tools/i18n/ui/it` | 1480 of 1510 | 116 of 116 | 43.9 KB | 157 KB | machine-drafted, awaiting native-speaker review |
+| Hindi (हिन्दी) | `tools/i18n/ui/hi` | 1480 of 1510 | 116 of 116 | 52.6 KB | 293 KB | machine-drafted, awaiting native-speaker review |
+| Indonesian (Bahasa Indonesia) | `tools/i18n/ui/id` | 1480 of 1510 | 116 of 116 | 40.8 KB | 148 KB | machine-drafted, awaiting native-speaker review |
+| Russian (Русский) | `tools/i18n/ui/ru` | 1480 of 1510 | 116 of 116 | 54.3 KB | 239 KB | machine-drafted, awaiting native-speaker review |
+| Turkish (Türkçe) | `tools/i18n/ui/tr` | 1480 of 1510 | 116 of 116 | 43.5 KB | 153 KB | machine-drafted, awaiting native-speaker review |
+| Arabic (العربية), right to left | `tools/i18n/ui/ar` | 1480 of 1510 | 116 of 116 | 47.3 KB | 201 KB | machine-drafted, awaiting native-speaker review |
+| Japanese (日本語) | `tools/i18n/ui/ja` | 1480 of 1510 | 116 of 116 | 44.8 KB | 178 KB | machine-drafted, awaiting native-speaker review |
+| Korean (한국어) | `tools/i18n/ui/ko` | 1480 of 1510 | 116 of 116 | 44.5 KB | 165 KB | machine-drafted, awaiting native-speaker review |
+| Chinese, Simplified (简体中文) | `tools/i18n/ui/zh` | 1480 of 1510 | 116 of 116 | 43.4 KB | 135 KB | machine-drafted, awaiting native-speaker review |
+| Bengali (বাংলা) | `tools/i18n/ui/bn` | 1480 of 1510 | 116 of 116 | 52.7 KB | 285 KB | machine-drafted, awaiting native-speaker review |
+| Vietnamese (Tiếng Việt) | `tools/i18n/ui/vi` | 1480 of 1510 | 116 of 116 | 47.0 KB | 179 KB | machine-drafted, awaiting native-speaker review |
 
 The 30 texts left in English in every language are Kaon's name and the names of the layouts (`subtype_*`), which Android shows in
 its own keyboard list and which are each written in their own language already.
 
-Not done yet, in the order of how many people use them: Portuguese (Brazil), French, German, Italian, Hindi, Indonesian, Russian,
-Turkish, Korean, Chinese (Simplified), Bengali, Urdu, Vietnamese, Polish, Dutch, Persian, Hebrew, Ukrainian, Thai, Malay, Swedish.
+Not done yet, in the order of how many people use them: Urdu, Polish, Dutch, Persian, Ukrainian, Thai, Malay, Hebrew, Swedish.
 `tools/i18n/translations.py` already knows their language tags and plural forms: a new folder is all a language needs.
 
 ## Why a download and not in the APK
 
 Android keeps string resources in `resources.arsc`, which an APK stores uncompressed. Measured on 0.1.37 (1 510 texts, 182 KB of
 `resources.arsc`): one language written in Latin letters adds about 147 KB to the APK, one in Devanagari about 535 KB, for every
-phone, whatever its language. Twenty languages would be several megabytes. A download costs 44 to 48 KB, once, for the one
+phone, whatever its language. Twenty languages would be several megabytes. A download costs 41 to 55 KB, once, for the one
 language the phone uses, and nothing for everyone else. The APK carries only the catalog of pins (`app/src/main/assets/
 uipacks.tsv`, under 1 KB), the list of languages Android offers (`res/xml/locales_config.xml`) and the small lookup code.
 
@@ -98,7 +109,8 @@ against the English text it translates:
 
 and when the packs, the catalog or `locales_config.xml` are not what `translations.py write` makes from the sources. The app's
 tests (`UiPacksTest`) format every translated text with the arguments of its English text, read each pack, and check the fallback;
-`TranslatedScreensTest` draws Home and the Languages screen in Spanish, Japanese and Arabic (mirrored), and English untouched.
+`TranslatedScreensTest` draws Home and the Languages screen in Spanish, Japanese and Arabic (mirrored), and English untouched;
+`UiPacksTest` reads every pack in the catalog.
 
 ## Reviewing a translation
 
@@ -118,15 +130,25 @@ Open `tools/i18n/ui/<lang>/` next to `app/src/main/res/values/` (same file names
 8. **Search keywords** (`strings_search_*.xml`): words people of that language would type to find the setting, lower case,
    comma separated.
 
-Then run `python3 -I tools/i18n/translations.py write` (it rewrites the pack, the catalog and `locales_config.xml`), `check`, and
-note the review in the table above ("reviewed by a native speaker"). A changed pack needs a new release tag: `translations.py write
---release ui-translations-N+1`, then `python3 -I tools/downloads/downloads.py write-manifest ui`.
+Then run the one step that rebuilds everything from the sources, and note the review in the table above ("reviewed by a native
+speaker"):
+
+```
+python3 -I tools/i18n/translations.py regenerate
+```
+
+It lints every language, writes the packs, the catalog and `locales_config.xml`, and writes the manifest of the catalog's release
+again, so that `check` (CI) passes. That is right while `ui-translations-1` is unpublished. Once a release is published, its
+manifest must not change: a changed pack then needs a new tag, `translations.py write --release ui-translations-N+1` and
+`python3 -I tools/downloads/downloads.py write-manifest ui`, and `regenerate` keeps that tag from then on.
 
 ## Adding a language
 
 Copy `tools/i18n/ui/es/` to `tools/i18n/ui/<lang>/` (the folder names `translations.py` knows are listed in its `LANGUAGES`; the
-offline edition's texts in `offline/`), translate, run `translations.py lint <lang>` until it says OK, then `write` (with a new
-release tag, see above) and `check`. Any number of texts may be left out: they stay in English.
+offline edition's texts in `offline/`), translate, run `translations.py lint <lang>` until it says OK, then `regenerate` (see
+above). Any number of texts may be left out: they stay in English. `translations.py todo <lang>` lists the English texts a
+language still lacks; `todo <lang> --since <git ref>` adds those whose English changed since that commit, so a translation can
+follow Kaon's new and reworded texts.
 
 ## Publishing (owner)
 

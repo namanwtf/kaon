@@ -310,8 +310,8 @@ chosen, Kaon looks as it always has. Details: [docs/THEMES.md](docs/THEMES.md).
 A settings app with search, a theme gallery drawn as live keyboards ([docs/THEMES.md](docs/THEMES.md)), key height,
 one-handed mode, a number row, vibration and sound, a page that explains what Kaon does in the background, and *Typing stats*: plain totals such as words typed and taps
 saved, kept on your phone and never the words themselves ([docs/STATS.md](docs/STATS.md)). When a release changes a default,
-there is a setting that brings the old behaviour back. Kaon's own screens can be in Spanish, Arabic or Japanese: a download of
-under 50 KB, offered on Home when the phone is in that language, never automatic; these first translations await review by
+there is a setting that brings the old behaviour back. Kaon's own screens can be in fifteen languages, from Spanish, Hindi and Portuguese to
+Arabic, Japanese and Vietnamese: a download of 41 to 55 KB, offered on Home when the phone is in that language, never automatic; these first translations await review by
 native speakers ([docs/TRANSLATIONS.md](docs/TRANSLATIONS.md)).
 
 </details>
@@ -607,7 +607,7 @@ in `app/src/androidTest` on a phone and a tablet emulator and commits the PNG fi
 | [docs/STATS.md](docs/STATS.md) | Typing stats: what is counted, what is not, and what it costs |
 | [docs/TESTING.md](docs/TESTING.md) | Unit tests, emulator tests, the minified-build check and the screenshot tours |
 | [docs/TRANSLATE.md](docs/TRANSLATE.md) | Offline translation: languages, downloads, privacy and memory |
-| [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md) | Kaon in your language: its screens in Spanish, Arabic and Japanese, a small download; status and how to review |
+| [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md) | Kaon in your language: its screens in fifteen languages, a small download each; status, how to review, the one regenerate step |
 | [docs/THEMES.md](docs/THEMES.md) | The 24 themes, how each is checked for readable text, and your own photo |
 | [docs/UPDATES.md](docs/UPDATES.md) | The in-app updater: what goes over the network and how a download is checked |
 | [docs/VOICE.md](docs/VOICE.md) | Voice typing: setup, the engine, privacy, memory, languages and building |
