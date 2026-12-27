@@ -7,6 +7,6 @@
     <string name="ui_kw_translit_space">हिन्दी, देवनागरी, लिप्यंतरण, ट्रांसलिटरेशन, अंग्रेज़ी अक्षरों में हिन्दी, रोमन हिन्दी, लैटिन से देवनागरी, हिन्दी उच्चारण से टाइप करें, स्पेस से बदले, हिन्दी में बदलें, बांग्ला, मराठी, तमिल, तेलुगु, गुजराती, कन्नड़, मलयालम, पंजाबी, गुरमुखी, अंग्रेज़ी अक्षरों में भारतीय भाषाएँ, अपनी लिपि, hindi, transliteration</string>
     <string name="ui_kw_vietnamese_telex">वियतनामी, vietnamese, telex, tieng viet, tiếng việt, टोन, मात्राएँ, accents, dấu, vni, unikey, aa, dd, đ</string>
     <string name="ui_kw_translit_swipe">हिन्दी, देवनागरी, लिप्यंतरण, हिन्दी स्वाइप, हिन्दी ग्लाइड, अंग्रेज़ी अक्षरों में स्वाइप, लैटिन से देवनागरी, स्वाइप से बदले, बांग्ला, मराठी, तमिल, तेलुगु, गुजराती, कन्नड़, मलयालम, पंजाबी, गुरमुखी, hindi, swipe</string>
-    <string name="ui_kw_kaon_language">ऐप की भाषा, ऐप की भाषा, इंटरफ़ेस की भाषा, मेन्यू की भाषा, दिखने की भाषा, अनुवाद, Kaon का अनुवाद, मेरी भाषा, locale, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文, app language</string>
+    <string name="ui_kw_kaon_language">ऐप की भाषा, इंटरफ़ेस की भाषा, मेन्यू की भाषा, दिखने की भाषा, अनुवाद, Kaon का अनुवाद, मेरी भाषा, locale, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文, app language</string>
     <string name="ui_kw_kaon_language_suggest">सुझाव, पेशकश, अनुवाद, फ़ोन की भाषा, होम पर कार्ड, अभी नहीं</string>
 </resources>
