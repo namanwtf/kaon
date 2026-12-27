@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Ukuran huruf</string>
+    <string name="ui_ap_label_size_summary">Seberapa besar huruf di tombol. Petunjuk kecil, simbol, dan emoji ikut membesar dan mengecil; ukuran tombol tetap sama. 100% adalah ukuran biasa.</string>
+    <string name="ui_ap_light">Keyboard lebih ringan</string>
+    <string name="ui_ap_light_summary">Untuk menghemat baterai: tanpa suara tombol, tanpa getar saat menekan tombol, tanpa gelembung tombol, dan tanpa animasi. Saat Penghemat Baterai aktif adalah default-nya; Nonaktif mempertahankan semua efek, seperti sebelumnya.</string>
+    <string name="ui_light_off">Nonaktif</string>
+    <string name="ui_light_battery_saver">Saat Penghemat Baterai aktif</string>
+    <string name="ui_light_always">Selalu</string>
+    <string name="ui_light_now_on">Penghemat Baterai sedang aktif, jadi keyboard lebih ringan.</string>
+    <string name="ui_emoji_local_search">Nama emoji dalam bahasa Anda</string>
+    <string name="ui_emoji_local_search_summary">Cari emoji dan lihat namanya dalam bahasa keyboard, seperti Hindi, Jerman, atau Hinglish; nama bahasa Inggris tetap bisa menemukannya. Nonaktif: hanya mencari dalam bahasa Inggris, seperti sebelumnya.</string>
+    <string name="ui_kaomoji_tab">Tab kaomoji</string>
+    <string name="ui_kaomoji_tab_summary">Tab terakhir di panel emoji berisi wajah dari karakter, seperti (^‿^) dan ¯\\_(ツ)_/¯, dikelompokkan menurut perasaan.</string>
+    <string name="ui_lang_per_app">Ingat bahasa untuk setiap aplikasi</string>
+    <string name="ui_lang_per_app_summary">Keyboard terbuka dalam bahasa yang terakhir Anda pilih di aplikasi itu. Hanya disimpan di ponsel ini: nama aplikasi dan bahasanya, tidak pernah apa yang Anda ketik. Tidak di kolom mode samaran atau sandi.</string>
+    <string name="ui_lang_per_app_forget">Lupakan bahasa aplikasi</string>
+    <string name="ui_lang_per_app_count">Diingat untuk %1$d aplikasi.</string>
+    <string name="ui_lang_per_app_none">Belum ada aplikasi yang diingat.</string>
+    <string name="ui_lang_per_app_forgotten">Selesai. Setiap aplikasi kembali terbuka dalam bahasa terakhir.</string>
+    <string name="ui_backup_section">Setelan Anda</string>
+    <string name="ui_backup_save">Simpan setelan ke file</string>
+    <string name="ui_backup_save_summary">Semua setelan keyboard dalam satu file kecil pilihan Anda, untuk menyiapkan ponsel baru atau kembali nanti. Tidak ada yang Anda ketik atau yang dipelajari Kaon di dalamnya.</string>
+    <string name="ui_backup_restore">Pulihkan setelan dari file</string>
+    <string name="ui_backup_restore_summary">Mengatur keyboard sesuai isi file. Setelan yang tidak ada di file kembali ke default, kecuali sakelar privasi; apa yang dipelajari Kaon tidak disentuh.</string>
+    <string name="ui_backup_restore_confirm_title">Pulihkan setelan dari file ini?</string>
+    <string name="ui_backup_restore_confirm_body">Setelan keyboard Anda menjadi setelan di dalam file. Setelan yang tidak ada di file kembali ke default. \"Jangan pernah belajar\", apa yang boleh dipelajari Kaon, dan \"Tampilkan teks yang baru disalin\" tetap seperti sekarang kecuali file mengaturnya. Tidak ada yang dipelajari Kaon yang disentuh.</string>
+    <string name="ui_backup_restore_confirm_yes">Pulihkan</string>
+    <string name="ui_backup_saved">%1$d setelan yang berbeda dari default telah disimpan.</string>
+    <string name="ui_backup_restored">%1$d setelan dipulihkan.</string>
+    <string name="ui_backup_restored_skipped">%1$d setelan dipulihkan. %2$d di file tidak bisa dipakai di sini dan dilewati.</string>
+    <string name="ui_backup_open_language_moved">Bahasa pembuka keyboard di file bukan salah satu bahasanya, jadi keyboard terbuka dalam bahasa pertamanya.</string>
+    <string name="ui_backup_not_settings">File ini bukan file setelan Kaon. Tidak ada yang berubah.</string>
+    <string name="ui_backup_failed">File tidak bisa dibuka. Tidak ada yang berubah.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d dari %3$d</string>
+    <string name="kaomoji_joy">Senang</string>
+    <string name="kaomoji_love">Cinta</string>
+    <string name="kaomoji_hello">Halo dan dah</string>
+    <string name="kaomoji_cheer">Bersorak</string>
+    <string name="kaomoji_shy">Malu</string>
+    <string name="kaomoji_unsure">Ragu</string>
+    <string name="kaomoji_surprise">Terkejut</string>
+    <string name="kaomoji_sad">Sedih</string>
+    <string name="kaomoji_angry">Marah</string>
+    <string name="kaomoji_sleepy">Mengantuk</string>
+    <string name="kaomoji_animals">Hewan</string>
+</resources>

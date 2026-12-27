@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">terjemahkan, terjemahan, penerjemah, terjemahan offline, bahasa lain, bahasa asing, indonesia ke inggris, inggris ke indonesia, hinglish</string>
+    <string name="ui_kw_translate_button">tombol terjemahkan, toolbar, tombol terjemahan, bilah terjemahan, tampilkan terjemahan, sembunyikan terjemahan</string>
+    <string name="ui_kw_translate_languages">unduh bahasa, paket bahasa, model terjemahan, hapus bahasa, penyimpanan, megabita, offline, model</string>
+</resources>

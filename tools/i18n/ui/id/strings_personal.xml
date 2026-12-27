@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Pelajari alamat email, nomor telepon, dan alamat</string>
+    <string name="ui_personal_learn_summary">Yang Anda ketik di kolom yang dibuat untuk itu, setelah Anda memakainya dua kali. Hanya ditawarkan di kolom yang sesuai, disimpan di ponsel ini, terenkripsi. Nonaktif: tidak ada yang dipelajari atau ditawarkan, dan yang sudah dipelajari tetap ada sampai Anda menghapusnya.</string>
+    <string name="ui_personal_delete">Hapus alamat email, nomor telepon, dan alamat</string>
+    <string name="ui_personal_delete_summary">Lupakan yang sudah dipelajari Kaon. Kata Anda tetap disimpan.</string>
+    <string name="ui_personal_delete_title">Hapus alamat email, nomor telepon, dan alamat yang dipelajari?</string>
+    <string name="ui_personal_delete_body">Kaon melupakan semua yang sudah dipelajarinya, di ponsel ini. Tidak bisa diurungkan.</string>
+    <string name="ui_personal_delete_yes">Hapus</string>
+    <string name="ui_personal_deleted">Dihapus.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">kode sumber, github, open source, kode, repositori, pengembang, source code</string>
+    <string name="ui_kw_licence">lisensi, licence, license, gpl, hukum, ketentuan, open source</string>
+    <string name="ui_kw_reset">reset, atur ulang, default, setelan default, pulihkan, pabrik, hapus setelan, mulai lagi</string>
+</resources>

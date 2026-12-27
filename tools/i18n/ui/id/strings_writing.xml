@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_writing">Bantuan menulis</string>
+    <string name="writing_style_proofread">Periksa</string>
+    <string name="writing_style_clearer">Lebih jelas</string>
+    <string name="writing_style_friendlier">Lebih ramah</string>
+    <string name="writing_style_formal">Formal</string>
+    <string name="writing_style_shorter">Lebih singkat</string>
+    <string name="writing_panel_replace">Ganti</string>
+    <string name="writing_panel_cancel">Batal</string>
+    <string name="writing_panel_close">Tutup bantuan menulis</string>
+    <string name="writing_panel_hint">Pilih satu untuk teks di kolom ini, atau yang dipilih. Anda melihat sarannya dulu; tidak ada yang berubah sampai Anda mengetuk Ganti.</string>
+    <string name="writing_panel_working">Menulis saran di ponsel ini…</string>
+    <string name="writing_panel_empty">Belum ada yang bisa diolah di kolom ini.</string>
+    <string name="writing_panel_too_long">Terlalu panjang untuk bantuan menulis: paling banyak %1$d karakter. Pilih sebagian.</string>
+    <string name="writing_panel_too_long_selection">Pilihan terlalu panjang: paling banyak %1$d karakter.</string>
+    <string name="writing_panel_no_change">Sudah benar: tidak ada yang perlu diubah.</string>
+    <string name="writing_panel_nothing">Tidak ada saran kali ini. Coba yang lain.</string>
+    <string name="writing_panel_missing">Bantuan menulis sudah tidak ada di ponsel. Unduh lagi di Setelan, Bantuan menulis.</string>
+    <string name="writing_panel_unsupported">Bantuan menulis tidak berfungsi di ponsel ini.</string>
+    <string name="writing_panel_failed">Bantuan menulis berhenti. Coba lagi.</string>
+    <string name="writing_panel_changed">Teksnya berubah. Pilih lagi.</string>
+    <string name="writing_panel_replaced">Diganti. Urungkan akan mengembalikannya.</string>
+    <string name="ui_nav_writing">Bantuan menulis</string>
+    <string name="ui_nav_writing_summary">Nonaktif sampai Anda mengunduhnya</string>
+    <string name="ui_nav_writing_ready">Di ponsel ini</string>
+    <string name="ui_writing_title">Bantuan menulis</string>
+    <string name="ui_writing_intro">Periksa yang Anda tulis, atau tulis ulang agar lebih jelas, lebih ramah, lebih formal, atau lebih singkat, di ponsel ini. Unduh di bawah dan tombol Bantuan menulis akan muncul di toolbar. Anda melihat setiap saran sebelum ada yang berubah. Teks Anda tidak pernah dikirim ke mana pun, disimpan, atau dipelajari.</string>
+    <string name="ui_writing_unsupported">Bantuan menulis memerlukan Android 9 atau yang lebih baru di ponsel 64-bit (x86-64, atau ARM sejak sekitar 2018, dengan instruksi dot product ARMv8.2). Tidak ada yang berubah di ponsel ini.</string>
+    <string name="ui_writing_section_keyboard">Di keyboard</string>
+    <string name="ui_writing_button">Tombol Bantuan menulis</string>
+    <string name="ui_writing_button_summary">Menampilkan Bantuan menulis di toolbar (Mengetik, Tampilkan tombol toolbar) di kolom teks setelah diunduh. Tidak pernah di kolom sandi, email, alamat web, atau mode samaran, atau kolom yang tidak meminta saran. Nonaktif: toolbar yang lama.</string>
+    <string name="ui_writing_section_download">Model</string>
+    <string name="ui_writing_download_summary">Unduh atau hapus model dan mesin bantuan menulis. Hanya diunduh saat Anda mengetuk, setiap file dicocokkan dengan SHA-256 di aplikasi.</string>
+    <string name="ui_writing_missing">Bantuan menulis: %1$s untuk diunduh, %2$s di ponsel</string>
+    <string name="ui_writing_download">Unduh</string>
+    <string name="ui_writing_cancel">Batal</string>
+    <string name="ui_writing_delete">Hapus</string>
+    <string name="ui_writing_stored">Bantuan menulis: di ponsel ini, %1$s</string>
+    <string name="ui_writing_not_published">Bantuan menulis belum tersedia. Tidak ada yang diunduh, dan Kaon tidak akan mencoba lagi sendiri.</string>
+    <string name="ui_writing_check_again">Periksa lagi</string>
+    <string name="ui_writing_failed">Bantuan menulis: unduhan berhenti. %1$s</string>
+    <string name="ui_writing_confirm_title">Unduh bantuan menulis?</string>
+    <string name="ui_writing_part_model">Model: IBM Granite 4.0 350M (Apache-2.0), %1$s, dari github.com/namanwtf/kaon</string>
+    <string name="ui_writing_part_engine">Mesin (%1$s): llama.cpp (MIT), dibuat Kaon, %2$s, dari github.com/namanwtf/kaon</string>
+    <string name="ui_writing_confirm_total">Total %1$s untuk diunduh, %2$s di ponsel ini, di penyimpanan pribadi Kaon. Setiap file dicocokkan dengan SHA-256 di aplikasi. Wi-Fi disarankan. Tidak ada lagi yang dikirim: hanya permintaan file.</string>
+    <string name="ui_writing_confirm_yes">Unduh</string>
+    <string name="ui_writing_delete_title">Hapus bantuan menulis?</string>
+    <string name="ui_writing_delete_body">Mengosongkan %1$s. Tombol Bantuan menulis hilang sampai Anda mengunduhnya lagi.</string>
+    <string name="ui_writing_delete_yes">Hapus</string>
+    <string name="ui_writing_notice_title">Lisensi mesin bantuan menulis</string>
+    <string name="ui_writing_note">Model hanya berjalan selama Anda memakai panel: dimuat saat Anda mengetuk salah satu tombolnya dan dilepas semenit setelah saran terakhir, atau saat keyboard ditutup. Model ini paling baik dalam bahasa Inggris; ia juga mengenal bahasa Jerman, Spanyol, Prancis, Jepang, Portugis, Arab, Ceko, Italia, Korea, Belanda, dan Mandarin. Saran bisa salah: baca dulu sebelum mengganti.</string>
+</resources>

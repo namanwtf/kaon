@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Cari</string>
+    <string name="ui_search_entry">Cari setelan</string>
+    <string name="ui_search_hint">Ketik kata, misalnya getar</string>
+    <string name="ui_search_clear">Hapus pencarian</string>
+    <string name="ui_search_intro">Temukan setelan lewat namanya, fungsinya, atau kata yang akan Anda pakai untuknya. Berfungsi tanpa internet dan hanya melihat setelan Kaon sendiri.</string>
+    <string name="ui_search_try">Coba</string>
+    <string name="ui_search_try_1">getar</string>
+    <string name="ui_search_try_2">gelap</string>
+    <string name="ui_search_try_3">privasi</string>
+    <string name="ui_search_try_4">bahasa</string>
+    <string name="ui_search_none">Tidak ada hasil untuk “%1$s”.</string>
+    <string name="ui_search_none_hint">Coba kata yang lebih pendek atau sederhana, atau lihat daftar di layar beranda.</string>
+    <plurals name="ui_search_count">
+        <item quantity="other">%d hasil</item>
+    </plurals>
+    <string name="ui_search_count_of">Menampilkan %1$d dari %2$d hasil</string>
+    <string name="ui_search_show_all">Tampilkan semua %1$d hasil</string>
+    <string name="ui_search_turn_on_to_see">Aktifkan ini untuk melihat %1$s</string>
+    <string name="ui_search_open_in">Tampilkan di %1$s</string>
+    <string name="ui_search_screen">Layar</string>
+    <string name="ui_search_showing">Menampilkan %1$s</string>
+    <string name="ui_search_languages_in_use">Bahasa yang dipakai</string>
+    <string name="ui_search_theme_summary">Ikuti sistem, atau selalu terang atau gelap.</string>
+    <string name="ui_group_expanded">Diluaskan</string>
+    <string name="ui_group_collapsed">Diciutkan</string>
+    <string name="ui_group_open">Luaskan</string>
+    <string name="ui_group_close">Ciutkan</string>
+    <string name="ui_typing_fine_tuning">Penyetelan halus</string>
+    <string name="ui_typing_fine_tuning_summary">Berapa lama tombol ditahan sebelum karakter tambahannya muncul</string>
+    <string name="ui_g_advanced">Geser untuk menghapus dan mengurungkan</string>
+    <string name="ui_g_advanced_summary">Geser ke kiri untuk menghapus kata, geser ke kanan untuk mengembalikannya. %1$d dari %2$d aktif.</string>
+</resources>

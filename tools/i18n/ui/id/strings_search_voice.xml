@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">mikrofon, mic, dikte, mendikte, ucapan, bicara, tombol suara</string>
+    <string name="ui_kw_voice_quiet_speech">pelan, lirih, jauh, jarak, sejauh lengan, tidak dekat, keras, lebih keras, volume, gain, perkuat, sensitivitas mikrofon, mendengar, tidak mendengar</string>
+    <string name="ui_kw_voice_live">teks langsung, sebagian, kata saat bicara, transkrip, baterai</string>
+    <string name="ui_kw_voice_accurate">suara lebih akurat, pengenalan lebih baik, model lebih besar, whisper small, akurasi, kata salah dengar, ketik dengan suara lebih baik</string>
+    <string name="ui_kw_voice_live_in_text">kata saat saya bicara, ketik saat bicara, mengetik langsung, dikte langsung, kata di kotak teks, waktu nyata, streaming, gboard, lihat kata saat bicara, bergaris bawah</string>
+    <string name="ui_kw_voice_use_addon">aplikasi kaon voice, add-on, aplikasi terpisah, aplikasi suara lama, untuk sementara</string>
+    <string name="ui_kw_voice_auto_language">deteksi bahasa, bahasa lisan, bahasa ucapan, bahasa otomatis</string>
+    <string name="ui_kw_voice_strip_mic">mikrofon di bilah saran, mikrofon di kanan, tombol suara, tombol emoji, baris bawah</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanagari, huruf latin, huruf inggris, romawi, aksara, transliterasi</string>
+    <string name="ui_kw_voice_stop_button">tombol berhenti, berhenti mendikte, merekam, indikator rekaman, animasi, denyut, mendengarkan, animasi mikrofon, batal</string>
+    <string name="ui_kw_voice_keep_screen_on">layar menyala, layar mati, waktu tunggu layar, tampilan, terjaga, tidur, layar mati sendiri, dikte berhenti</string>
+    <string name="ui_kw_voice_keep_interrupted">terganggu, kata hilang, teks hilang, semuanya hilang, tombol daya, layar mati, keyboard tertutup, pindah aplikasi, simpan teks</string>
+</resources>

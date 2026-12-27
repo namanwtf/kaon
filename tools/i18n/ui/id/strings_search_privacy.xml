@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">pribadi, jangan pernah belajar, pembelajaran, riwayat, memori, berhenti belajar, ingat, lupakan, privasi, mode samaran, incognito</string>
+    <string name="ui_kw_clear">hapus, lupakan, kata yang dipelajari, kamus pribadi, buang kata, bersihkan, privasi, data</string>
+    <string name="ui_kw_export">cadangan, transfer, pindah ke ponsel lain, simpan kata, file, kata yang dipelajari, privasi, data</string>
+    <string name="ui_kw_import">pulihkan, transfer, pindah ke ponsel ini, muat kata, file, kata yang dipelajari, data</string>
+    <string name="ui_kw_clipboard_suggest">papan klip, clipboard, teks yang disalin, tempel, salin, baru disalin, klip</string>
+    <string name="ui_kw_clipboard_history">riwayat papan klip, pengelola papan klip, papan klip, clipboard, riwayat salin, item yang disalin, riwayat tempel, sematkan, klip yang disematkan, klip tersimpan, salinan terbaru</string>
+    <string name="ui_kw_clipboard_history_keep">riwayat papan klip, kedaluwarsa, lupakan klip, berapa lama, simpan klip, hapus setelah, menit, jam, hari</string>
+    <string name="ui_kw_before_unlock">layar kunci, terkunci, mulai ulang, restart, reboot, setelah mulai ulang, sebelum buka kunci, buka kunci pertama, direct boot, pin, sandi, layar buka kunci, booting, terenkripsi, penyimpanan terlindungi perangkat</string>
+    <string name="ui_kw_spell_accept_learned">pemeriksa ejaan, ejaan, cek ejaan, garis bawah merah, garis bawah, salah ketik, kamus, kata yang dipelajari, kata saya, kata sendiri, kamus pribadi, terima, aplikasi lain</string>
+    <string name="ui_kw_learn_personal">email, e-mail, alamat email, telepon, nomor telepon, ponsel, hp, alamat, alamat pos, alamat rumah, data pribadi, detail kontak, isi otomatis, autofill, ingat email saya</string>
+    <string name="ui_kw_personal_delete">hapus email, hapus nomor telepon, hapus alamat, lupakan email, lupakan alamat, hapus data pribadi, bersihkan</string>
+</resources>

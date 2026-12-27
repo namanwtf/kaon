@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_updates.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_updates_auto">otomatis, secara otomatis, periksa, versi, startup, buka, internet, jaringan, privasi, versi baru</string>
+</resources>

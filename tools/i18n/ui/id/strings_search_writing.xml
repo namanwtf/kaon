@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">bantuan menulis, asisten menulis, periksa, tata bahasa, ejaan, tulis ulang, nada, formal, ramah, lebih singkat, lebih jelas, ai offline, model bahasa</string>
+    <string name="ui_kw_writing_button">tombol bantuan menulis, toolbar, tombol periksa, tombol tulis ulang, tampilkan bantuan menulis, sembunyikan bantuan menulis</string>
+    <string name="ui_kw_writing_download">unduh bantuan menulis, model, hapus bantuan menulis, penyimpanan, megabita, offline, granite</string>
+</resources>

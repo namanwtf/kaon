@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">menulis, tombol, teks, huruf, ejaan, huruf kapital, mengetik</string>
+    <string name="ui_kw_page_gestures">geser, swipe, jentik, sentuh, jari, gerakan, gestur</string>
+    <string name="ui_kw_page_appearance">tampilan, tema, warna, mode gelap, ukuran, getar, suara, umpan balik, desain</string>
+    <string name="ui_kw_page_languages">bahasa, tata letak, bahasa keyboard, multibahasa, globe, terjemahkan</string>
+    <string name="ui_kw_page_voice">dikte, ucapan, mikrofon, mic, bicara, suara ke teks, add-on</string>
+    <string name="ui_kw_page_privacy">pribadi, data, kata yang dipelajari, pelacakan, mode samaran, aman, internet, jaringan</string>
+    <string name="ui_kw_page_background">latar belakang, izin, internet, jaringan, layanan, baterai, pelacakan, yang berjalan, data, pribadi, privasi, aman</string>
+    <string name="ui_kw_page_updates">pembaruan, update, versi baru, unduh, pasang, rilis, github, internet, jaringan, privasi</string>
+    <string name="ui_kw_page_about">versi, lisensi, kredit, kode sumber, open source, reset</string>
+    <string name="ui_kw_page_licences">lisensi, open source, kredit, pustaka, hukum, gpl</string>
+</resources>

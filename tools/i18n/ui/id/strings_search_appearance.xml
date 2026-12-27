@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">gelap, mode gelap, dark mode, terang, mode terang, malam, siang, mode, warna, sistem, tampilan, tema</string>
+    <string name="ui_kw_dynamic">material you, wallpaper, warna, aksen, monet, dinamis, android 12, serasi</string>
+    <string name="ui_kw_amoled">hitam, oled, amoled, baterai, gelap, hitam pekat, daya, hemat</string>
+    <string name="ui_kw_key_height">ukuran, tinggi, pendek, besar, kecil, lebih besar, lebih tinggi, skala, tinggi tombol, ubah ukuran</string>
+    <string name="ui_kw_one_handed">satu tangan, jempol, perkecil, keyboard kecil, sempit, jangkauan, satu tangan saja</string>
+    <string name="ui_kw_side">kiri, kanan, kidal, tangan kanan, tangan, sisi, tepi</string>
+    <string name="ui_kw_floating">mengambang, keyboard mengambang, bisa dipindah, pindahkan keyboard, seret keyboard, lepaskan, lepas tambatan, panel, ubah ukuran keyboard, keyboard kecil, posisi keyboard, mini keyboard, floating</string>
+    <string name="ui_kw_floating_reset">reset posisi, reset ukuran, kembalikan, posisi keyboard mengambang, ukuran keyboard mengambang, keyboard hilang, tempat default</string>
+    <string name="ui_kw_haptics">getar, getaran, dengung, haptik, umpan balik, ketuk, vibrasi</string>
+    <string name="ui_kw_strength">getaran, intensitas, haptik, kuat, lemah, lebih kuat, lebih lembut</string>
+    <string name="ui_kw_sound">klik, bunyi, audio, suara ketukan, keras, senyap, bisu, suara tombol</string>
+    <string name="ui_kw_volume">volume klik, keras, pelan, lebih keras, lebih pelan, tingkat suara</string>
+    <string name="ui_kw_big_width">tablet, ponsel lipat, lipat, terbuka, layar lebar, layar besar, lebar keyboard, lebih sempit, di tengah, kiri, kanan, regangkan, lebar penuh</string>
+    <string name="ui_kw_space_full">tombol spasi, spasi, label, nama bahasa, nama tata letak, qwerty, dvorak, nama lengkap</string>
+</resources>
