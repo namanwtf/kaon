@@ -6,7 +6,7 @@
 <resources>
     <string name="stickers">Stickers</string>
     <string name="ui_stickers_switch">Stickers tab</string>
-    <string name="ui_stickers_switch_summary">A Stickers tab at the end of the emoji panel once there are stickers on this phone, with recent stickers and a search. Never in password or incognito fields. Off: the emoji panel of 0.1.37.</string>
+    <string name="ui_stickers_switch_summary">A Stickers tab at the end of the emoji panel once there are stickers on this phone, with recent stickers and a search. Never in password or incognito fields. Off: the emoji panel as before.</string>
     <string name="ui_stickers_pack">Sticker pack</string>
     <string name="ui_stickers_download_summary">Download or delete the optional sticker pack. Downloaded only on your tap, checked against the SHA-256 in the app.</string>
     <string name="ui_stickers_own">Your stickers</string>

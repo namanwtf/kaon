@@ -269,7 +269,7 @@ class SettingsRegistryTest {
             assertEquals(Route.GESTURES, e.route)
             assertEquals(SettingEntry.Kind.SETTING, e.kind)
             val summary = context.getString(assertNotNull(e.summary))
-            assertTrue("0.1.37" in summary, "the description says what off does: $summary")
+            assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
         }
         val learn = context.getString(assertNotNull(offset.summary))
         assertTrue("encrypted" in learn && "private fields" in learn, "the description says where it is kept and where it never learns: $learn")
@@ -414,7 +414,7 @@ class SettingsRegistryTest {
         assertEquals("Stickers tab", context.getString(e.title))
         val summary = context.getString(assertNotNull(e.summary))
         assertTrue("password" in summary && "incognito" in summary, "the help says where it never is: $summary")
-        assertTrue("0.1.37" in summary, "and what off means: $summary")
+        assertTrue(saysWhatOffDoes(summary), "and what off means: $summary")
         assertEquals(null, e.revealedBy)
         assertNotNull(SettingsRegistry.byId("page.stickers"))
         assertEquals(Route.STICKERS, SettingsRegistry.byId("stickers.download")?.route)
@@ -504,12 +504,12 @@ class SettingsRegistryTest {
         assertEquals(Route.LANGUAGES, learn.route)
         assertEquals(SettingEntry.Kind.SETTING, learn.kind)
         val learnSummary = context.getString(assertNotNull(learn.summary))
-        assertTrue("0.1.37" in learnSummary && "漢字" in learnSummary && "encrypted" in learnSummary, learnSummary)
+        assertTrue(saysWhatOffDoes(learnSummary) && "漢字" in learnSummary && "encrypted" in learnSummary, learnSummary)
         val zh = assertNotNull(SettingsRegistry.byId("languages.zh_shortcuts"))
         assertEquals(KaonPrefs.Keys.ZH_SHORTCUTS, zh.prefKey)
         assertEquals(Route.LANGUAGES, zh.route)
         val zhSummary = context.getString(assertNotNull(zh.summary))
-        assertTrue("0.1.37" in zhSummary && "zg" in zhSummary && "xi'an" in zhSummary, zhSummary)
+        assertTrue(saysWhatOffDoes(zhSummary) && "zg" in zhSummary && "xi'an" in zhSummary, zhSummary)
         val languages = entries.filter { it.route == Route.LANGUAGES }.map { it.id }
         assertEquals(languages.indexOf("languages.cjk_learn") + 1, languages.indexOf("languages.zh_shortcuts"), "$languages")
     }
