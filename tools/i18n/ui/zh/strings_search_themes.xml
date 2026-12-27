@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">主题, 皮肤, 主题库, 外观, 样式, 颜色, 背景</string>
+    <string name="ui_kw_gallery">主题, 主题库, 颜色, 外观, 皮肤, 样式, 背景, 渐变, 壁纸, 图片, 黑色, 高对比度, 无障碍, 自然, kaon violet</string>
+    <string name="ui_kw_key_borders">按键边框, 轮廓, 边框, 边缘, 按键线条, 分隔按键</string>
+    <string name="ui_kw_key_corners">圆角, 圆形, 圆键, 方键, 按键形状, 半径</string>
+    <string name="ui_kw_key_gap">间距, 间隔, 按键之间的空间, 内边距, 按键间距, 紧凑, 宽松</string>
+    <string name="ui_kw_photo_choose">照片, 图片, 图像, 自己的照片, 自定义背景, 相册图片, 壁纸</string>
+    <string name="ui_kw_photo_dim">调暗, 变暗, 暗度, 亮度, 照片亮度</string>
+    <string name="ui_kw_photo_blur">模糊, 柔化, 柔和, 清晰度, 照片模糊, blur</string>
+</resources>

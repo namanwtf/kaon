@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">分离键盘</string>
+    <string name="ui_ap_split_summary">在大屏幕上，字母分到两侧、位于拇指下方，中间留出安静的空白。“自动”会在折叠屏展开的内屏和横握的平板上分离；“大屏上始终”也会分离竖握的平板；“关闭”则像以前一样保持键盘完整。手机和外屏从不分离，数字键盘保持完整并居中。键盘分离时，单手模式和大屏宽度会暂时不用；在键盘完整的地方（如外屏）它们仍然生效。</string>
+    <string name="ui_split_auto">自动</string>
+    <string name="ui_split_big_screens">大屏上始终</string>
+    <string name="ui_split_off">关闭</string>
+    <string name="ui_split_sketch">键盘位于底部的宽屏示意图：%1$s。</string>
+    <string name="ui_split_sketch_split">分成两半位于两侧边缘</string>
+    <string name="ui_split_sketch_whole">完整，居中</string>
+    <string name="ui_ap_split_repeat">重复中间的键</string>
+    <string name="ui_ap_split_gap">两半之间的间隔</string>
+    <string name="ui_ap_split_gap_summary">分离键盘中间空白的宽度。“中”与 Gboard 两半的大小相同；“窄”让两半及其按键稍大一些；“宽”是到目前为止的分离键盘，按键最小。在大平板上，两半止于拇指够得着的地方，其余空间留给中间。</string>
+    <string name="ui_split_gap_narrow">窄</string>
+    <string name="ui_split_gap_medium">中</string>
+    <string name="ui_split_gap_wide">宽</string>
+    <string name="ui_ap_split_repeat_summary">被一行中间切成两半的键（如 G 和 V）会同时出现在两半上，任一拇指都能按到。</string>
+    <string name="ui_ap_one_handed_split">此屏幕上不使用：这里的键盘已分离，两半已经在您的拇指下方。在键盘完整的地方（如外屏）仍然生效。要在此屏幕上使用，请将“分离键盘”设为“关闭”。</string>
+    <string name="ui_ap_one_handed_auto_split">在键盘完整的地方（如外屏）把按键挤向屏幕一侧。此屏幕上“自动”会分离键盘，两半已经在您的拇指下方，因此在这里没有效果。</string>
+    <string name="ui_ap_big_width_split">此屏幕上不使用：这里的键盘已分离，两半位于边缘，数字键盘居中。在键盘完整的地方仍然生效。要为此屏幕选择宽度，请将“分离键盘”设为“关闭”。</string>
+    <string name="ui_split_last">键盘上次的决定：%1$s（%2$s）。</string>
+    <string name="ui_split_last_no_size">键盘上次的决定：%1$s。</string>
+    <string name="ui_split_estimate">在键盘以此设置显示之前，此屏幕的估计：%1$s（%2$s）。</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp，默认显示大小下为 %3$d × %4$d</string>
+    <string name="ui_split_here_size_unknown">大小未知</string>
+    <string name="ui_split_here_split">分离</string>
+    <string name="ui_split_here_off">完整，因为“分离键盘”已关闭</string>
+    <string name="ui_split_here_phone">完整，因为屏幕是手机大小（如外屏）</string>
+    <string name="ui_split_here_tablet_upright">完整，因为“自动”只在平板横握时分离</string>
+    <string name="ui_split_here_narrow">完整，因为键盘太窄，无法分成两半</string>
+    <string name="ui_split_here_unknown">完整，因为屏幕大小未知</string>
+    <string name="key_right_half">%1$s，右半边</string>
+</resources>

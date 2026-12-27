@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">导入文件</string>
+    <string name="ui_offline_version">%1$s，离线版</string>
+    <string name="ui_offline_where">此版本的 Kaon 没有联网权限，因此从不下载任何内容。请在任何设备上（电脑或此手机上的浏览器）从 github.com/namanwtf/kaon/releases 获取这些文件：</string>
+    <string name="ui_offline_from_release">版本 %1$s：</string>
+    <string name="ui_offline_also_in">（或 %1$s 中的相同文件）</string>
+    <string name="ui_offline_how">把它们放到此手机上，点按“导入文件”并选择它们，可以一次全选，也可以一次选几个。Kaon 只读取您选择的文件，只在文件的 SHA-256 与应用内置的一致时才使用它，并在私有存储中保存自己的副本，因此您之后可以删除您选择的文件。</string>
+    <string name="ui_offline_err_not_imported">仍需要：%1$s。点按“导入文件”并选择它；如果您已经选过，它可能已被移动，或属于另一个版本的 Kaon。</string>
+    <string name="ui_offline_updates">Kaon %1$s。此版本没有联网权限：它从不检查更新，也从不下载。新版本在 github.com/namanwtf/kaon/releases 上，名为 kaon-offline-(版本)-(手机类型).apk；在此应用上覆盖安装会保留您的所有设置和它学到的内容。标准版（同一页面上的 kaon-(版本)-(手机类型).apk）也可以同样方式覆盖安装，反之亦然。</string>
+    <string name="ui_offline_sent_body">什么都不发送。没有联网权限，Android 会拒绝 Kaon 可能尝试的任何连接：您输入、说出、导入或设置的任何内容都不会离开手机，也没有人知道您在使用 Kaon。</string>
+    <string name="ui_offline_addon">未安装 Kaon Voice 插件，您也不需要它：语音输入已内置。此版本不下载应用；如果您想要，插件是版本页面上的 kaon-voice-(版本)-(手机类型).apk。</string>
+    <string name="ui_offline_bg_net">什么都不连接。这是离线版：它没有联网权限，因此 Android 自身会拒绝任何连接。语音模型和更准确的语音、翻译、写作助手以及语言和预测包都从您选择的文件中导入（无需任何权限），并分别与应用内置的 SHA-256 核对。</string>
+</resources>

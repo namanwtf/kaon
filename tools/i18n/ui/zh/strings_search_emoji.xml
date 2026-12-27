@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">工具栏, 表情按钮, 设置按钮, 快捷方式, 建议栏, 候选栏, 键上方的按钮</string>
+    <string name="ui_kw_suggest_emoji">表情, emoji, 建议, 笑脸, 表情建议, 爱心, 脸</string>
+    <string name="ui_kw_fewer_emoji">更少表情, 少一些表情, 表情不那么频繁, 偶尔表情, 表情太多, 表情短语, 以前的表情建议</string>
+    <string name="ui_kw_emoji_clear">最近表情, 表情历史, 忘记表情, 肤色, 清除, 删除, 隐私</string>
+    <string name="ui_kw_emoji_key">表情键, 笑脸键, 底行, 表情按钮, 逗号旁的键</string>
+    <string name="ui_kw_comma_settings">逗号键, 长按, 长按逗号, 设置快捷方式, 齿轮</string>
+    <string name="ui_kw_toolbar_classic">工具栏, 旧工具栏, 经典工具栏, 只有表情和设置, 简单, 简洁</string>
+    <string name="ui_kw_toolbar_items">工具栏, 按钮, 编辑, 编辑键, 撤销, 重做, 粘贴, 单手, 无痕, 顺序, 自定义, 快捷操作</string>
+</resources>

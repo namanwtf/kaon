@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">分离, 分离键盘, 拆分键盘, 两半, 分开, 拇指, 拇指键盘, 折叠屏, 展开, 内屏, 平板, 横屏, 横向, 间隔, split</string>
+    <string name="ui_kw_split_repeat">重复按键, 复制按键, 中间的键, 两半都有, 两侧, g 和 v, 隐藏的键, 分离</string>
+    <string name="ui_kw_split_gap">间隔, 空间, 中间, 空出的中间, 距离, 两半更近, 更大的两半, 更大的键, 分离</string>
+</resources>

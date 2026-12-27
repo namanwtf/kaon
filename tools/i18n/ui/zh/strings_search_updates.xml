@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_updates.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_updates_auto">自动, 自动地, 检查, 版本, 启动, 打开, 互联网, 网络, 隐私, 新版本</string>
+</resources>

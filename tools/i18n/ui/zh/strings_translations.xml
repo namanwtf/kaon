@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Kaon 的语言</string>
+    <string name="ui_applang_title">应用语言</string>
+    <string name="ui_applang_summary">Kaon 自己的界面、面板和消息的语言。按键输入的语言在上方选择。</string>
+    <string name="ui_applang_phone">手机语言（%1$s）</string>
+    <string name="ui_applang_english">English</string>
+    <string name="ui_applang_size">%1$s，下载 %2$s</string>
+    <string name="ui_applang_offer">%1$s版 Kaon，下载 %2$s</string>
+    <string name="ui_applang_offer_note">%1$s的 Kaon 界面和键盘文字。初版翻译，尚未经母语者审校。</string>
+    <string name="ui_applang_ready">%1$s版 Kaon 已在此手机上（%2$s）。</string>
+    <string name="ui_applang_failed">%1$s版 Kaon：下载中断，未保留任何内容。%2$s</string>
+    <string name="ui_applang_not_published">%1$s版 Kaon 尚不可用。未下载任何内容。</string>
+    <string name="ui_applang_suggest">以手机语言推荐 Kaon</string>
+    <string name="ui_applang_suggest_summary">当手机设置为 Kaon 有翻译的语言时，主页会提供该翻译。不点按就不会下载任何内容。</string>
+    <string name="ui_downloads_ui">%1$s版 Kaon（界面和键盘文字）</string>
+    <string name="ui_downloads_from_ui">来自 github.com/namanwtf/kaon，版本 %1$s（为 Kaon 编写的翻译，GPL-3.0）</string>
+</resources>

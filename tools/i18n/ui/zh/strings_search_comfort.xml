@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">字母大小, 标签大小, 字号, 文字大小, 大字, 小字, 大号文字, 易读, 视力, 键标签</string>
+    <string name="ui_kw_light_mode">电池, 省电模式, 节能, 省电, 轻量, 低功耗, 减少效果, 动画, 流畅, 性能, 无振动, 无触感, 无声音, 无按键音</string>
+    <string name="ui_kw_emoji_local_search">表情搜索, 表情名称, 表情语言, 中文表情, 印地语表情, hinglish 表情, 本地表情, 翻译的表情, 查找表情, emoji, 注释</string>
+    <string name="ui_kw_kaomoji">颜文字, kaomoji, 表情符号, 文字表情, 日式表情, 耸肩, 脸, 笑脸, ascii 表情</string>
+    <string name="ui_kw_app_language">每个应用的语言, 应用语言, 每个应用, 记住语言, 自动语言, 切换语言, 按应用</string>
+    <string name="ui_kw_app_language_forget">忘记应用语言, 清除应用语言, 删除, 重置, 每个应用的语言</string>
+    <string name="ui_kw_backup_save">备份, 保存设置, 导出设置, 设置文件, 新手机, 复制设置, json</string>
+    <string name="ui_kw_backup_restore">恢复, 导入设置, 加载设置, 设置文件, 新手机, 备份</string>
+</resources>

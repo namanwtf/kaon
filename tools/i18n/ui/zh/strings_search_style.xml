@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">学习我的打字方式, 打字习惯, 触摸模型, 按键边界, 手指粗, 拇指, 准确度, 按错键, 适应, 个人</string>
+    <string name="ui_kw_learn_names">人名, 地名, 联系人, 人, 学习人名, 大写字母, 滑动学到的词, 个人词语</string>
+    <string name="ui_kw_learn_corrections">学习修正, 我的错别字, 我的错误, 修正词语, teh, becuase, 撤销更正, 个人自动更正, 自动更正学习</string>
+    <string name="ui_kw_chat_shorthand">缩写, 聊天, 俚语, 简称, gng, rn, idk, ngl, tbh, u, ur, 发消息, hinglish, nhi, kr, 撇号, cest, yyds, xswl</string>
+    <string name="ui_kw_learn_touch_reset">重置打字方式, 忘记触摸, 按键边界, 重新开始, 清除, 删除, 隐私</string>
+</resources>

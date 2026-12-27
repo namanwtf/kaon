@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">自己的词, 添加词, 我的词, 个人词典, 用户词典, 词典, 自定义词, 快捷短语, 文本快捷方式, 文本扩展, 缩写, 短语, omw</string>
+    <string name="ui_kw_text_shortcuts">快捷短语, 文本快捷方式, 文本扩展, 扩展, 缩写, 短语, 片段, omw, on my way, 替换</string>
+    <string name="ui_kw_shortcuts_on_space">按空格扩展, 空格键, 自动扩展, 文本扩展, 自动替换, 快捷短语</string>
+    <string name="ui_kw_own_delete_all">删除我的词, 删除快捷短语, 清空词典, 全部删除, 隐私</string>
+    <string name="ui_kw_inline_autofill">自动填充, 自动填写, 密码, 密码管理器, 地址, 登录, 保存的登录信息, 电子邮件地址, 信用卡, 一次性验证码, 验证码, otp, 标签, 自动填充标签, 内联建议, autofill</string>
+</resources>

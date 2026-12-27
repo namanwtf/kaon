@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">表情</string>
+    <string name="emoji_cat_recents">最近</string>
+    <string name="emoji_cat_smileys">笑脸</string>
+    <string name="emoji_cat_people">人物</string>
+    <string name="emoji_cat_animals">动物</string>
+    <string name="emoji_cat_food">食物</string>
+    <string name="emoji_cat_activities">活动</string>
+    <string name="emoji_cat_travel">旅行</string>
+    <string name="emoji_cat_objects">物品</string>
+    <string name="emoji_cat_symbols">符号</string>
+    <string name="emoji_cat_flags">旗帜</string>
+    <string name="emoji_tone_0">浅肤色</string>
+    <string name="emoji_tone_1">中浅肤色</string>
+    <string name="emoji_tone_2">中等肤色</string>
+    <string name="emoji_tone_3">中深肤色</string>
+    <string name="emoji_tone_4">深肤色</string>
+    <string name="emoji_tone_default">默认肤色</string>
+    <string name="emoji_tone_action">肤色：%1$s</string>
+    <string name="emoji_with_tone">%1$s，%2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">返回字母</string>
+    <string name="emoji_search_button">搜索表情</string>
+    <string name="emoji_delete">删除</string>
+    <string name="emoji_remove_recent">从最近中移除</string>
+    <string name="emoji_removed_recent">已从最近中移除</string>
+    <string name="emoji_loading">正在加载表情…</string>
+    <string name="emoji_load_failed">无法加载表情</string>
+    <string name="emoji_empty_search">未找到表情</string>
+    <string name="emoji_search_hint">输入以搜索</string>
+    <string name="emoji_search_back">关闭搜索</string>
+    <string name="toolbar_open">显示工具栏</string>
+    <string name="toolbar_close">隐藏工具栏</string>
+    <string name="toolbar_emoji">表情</string>
+    <string name="toolbar_settings">设置</string>
+    <string name="undo_chip">撤销</string>
+    <string name="undo_chip_word">撤销：恢复删除的词</string>
+    <string name="undo_chip_correction">撤销：恢复为您输入的内容</string>
+    <string name="ui_toolbar_section">工具栏和表情</string>
+    <string name="ui_toolbar_button">显示工具栏按钮</string>
+    <string name="ui_toolbar_button_summary">在建议栏中显示一排按钮：编辑键、撤销和重做、表情和设置，或您在下方选择的按钮。它会填满空的建议栏；有建议时，用一个小按钮打开。关闭后无法从键盘打开表情面板，但表情建议仍然有效。</string>
+    <string name="ui_suggest_emoji">表情建议</string>
+    <string name="ui_suggest_emoji_summary">当您输入的内容有对应表情时（如 披萨、我爱你、生日快乐），在建议栏显示一个小表情按钮。在密码、电子邮件、网址和私密输入框中从不建议；只在此手机上查找词语。</string>
+    <string name="ui_fewer_emoji">减少表情建议</string>
+    <string name="ui_fewer_emoji_summary">像最初的 Kaon 一样：只针对单个词建议，从不针对两个词的组合，并且每次略过后建议得更少。关闭：也包括 晚安 这类短语，雨或咖啡这样的话题会在该句接下来的五个词内保持表情。</string>
+    <string name="emoji_suggestion_description">插入表情：%1$s</string>
+    <string name="ui_emoji_clear">清除最近表情</string>
+    <string name="ui_emoji_clear_summary">忘记您最近使用的表情和选择的肤色。这些只保存在此手机上。</string>
+    <string name="ui_emoji_clear_confirm_title">清除最近表情？</string>
+    <string name="ui_emoji_clear_confirm_body">一次性忘记您最近使用的表情和选择的肤色。此操作无法撤销。</string>
+    <string name="ui_emoji_clear_confirm_yes">清除</string>
+    <string name="ui_emoji_cleared">完成。已忘记最近表情和肤色。</string>
+</resources>

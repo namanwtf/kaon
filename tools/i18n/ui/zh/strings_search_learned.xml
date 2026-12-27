@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">谨慎, 自动更正, 自动纠错, 更正, 错误修正, 短词, 人名, 语言, 混合语言, 撤销, autocorrect</string>
+    <string name="ui_kw_fix_apostrophes">撇号, 缩写, 缩约形式, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, 自动更正, autocorrect, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">滑动, 滑动的, 滑动输入, 滑动的词, 滑行, 滑行输入, 手势输入, 撇号</string>
+    <string name="ui_kw_pairs_word_after">后一个词, 接着的词, 修正前一个词, 前一个词已修正, 滑动的词对, 恢复滑动的词</string>
+    <string name="ui_kw_pairs_by_sentence">were 或 we\'re, well 或 we\'ll, ill 或 i\'ll, hell 或 he\'ll, shell 或 she\'ll, id 或 i\'d, lose 或 loose, then 或 than, affect 或 effect, your 或 you\'re, their 或 there, 词对, 易混词, 前一个词, 句子上下文, 根据句子, 撇号</string>
+    <string name="ui_kw_pairs_de_fr">德语, 法语, deutsch, français, a 或 à, son 或 sont, on 或 ont, et 或 est, ce 或 se, la 或 là, quelle 或 qu\'elle, peu 或 peut, ma 或 m\'a, das 或 dass, den 或 denn, wen 或 wenn, seid 或 seit, wieder 或 wider, 德语词对, 法语词对, 根据句子</string>
+    <string name="ui_kw_light_grammar">语法, 语法检查, a 或 an, an apple, 冠词, 重复的词, 重复词, the the, should of, could of, would of, should have, alot, a lot, 大写 i, 小写 i, 语法修正</string>
+    <string name="ui_kw_its_by_sentence">its 或 it\'s, its vs it\'s, 所有格, 所有格 its, it is, 语法, 根据句子, 前一个词, 句子上下文, 错误的 its, 撇号</string>
+    <string name="ui_kw_page_learned">词典, 我的词, 删除词, 忘记词, 学习的, 词汇, 错别字, 错误的词, kaon 知道什么, 人名, 地名, 电子邮件地址, 电话号码, 地址, 个人信息, 加密, 隐私</string>
+</resources>

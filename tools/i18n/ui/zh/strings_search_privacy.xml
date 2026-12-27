@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">私密, 从不学习, 学习, 历史, 记忆, 停止学习, 记住, 忘记, 隐私, incognito</string>
+    <string name="ui_kw_clear">删除, 忘记, 擦除, 学习的词, 个人词典, 移除词语, 清空, 隐私, 数据</string>
+    <string name="ui_kw_export">备份, 转移, 换到另一部手机, 保存词语, 文件, 学习的词, 隐私, 数据</string>
+    <string name="ui_kw_import">恢复, 转移, 移到这部手机, 加载词语, 文件, 学习的词, 数据</string>
+    <string name="ui_kw_clipboard_suggest">剪贴板, 复制的文字, 粘贴, 复制, 最近复制, 剪贴</string>
+    <string name="ui_kw_clipboard_history">剪贴板历史, 剪贴板管理器, 剪贴板, 复制历史, 复制的项目, 粘贴历史, 固定, 固定的剪贴, 保存的剪贴, 最近复制</string>
+    <string name="ui_kw_clipboard_history_keep">剪贴板历史, 过期, 到期, 忘记剪贴, 多久, 保留剪贴, 之后删除, 分钟, 小时, 天</string>
+    <string name="ui_kw_before_unlock">锁屏, 已锁定, 重启, 重新启动, 重启后, 解锁前, 首次解锁, direct boot, pin, 密码, 解锁界面, 开机, 加密, 设备保护存储</string>
+    <string name="ui_kw_spell_accept_learned">拼写检查, 拼写, 检查拼写, 红色下划线, 下划线, 错别字, 词典, 学习的词, 我的词, 自己的词, 个人词典, 接受, 其他应用</string>
+    <string name="ui_kw_learn_personal">电子邮件, 邮箱, e-mail, 电子邮件地址, 电话, 电话号码, 手机号, 地址, 邮寄地址, 家庭地址, 个人信息, 联系方式, 自动填充, 填写, 记住我的邮箱</string>
+    <string name="ui_kw_personal_delete">删除邮箱, 删除电话号码, 删除地址, 忘记邮箱, 忘记地址, 移除个人信息, 擦除, 清空</string>
+</resources>

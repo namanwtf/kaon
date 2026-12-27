@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- zh translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">手指上方的词, 浮动词, 实时词, 滑动预览, 预览, 滑动时显示词</string>
+    <string name="ui_kw_swipe_context">滑动上下文, 句子, 前一个词, 词对, 撇号, 滑动准确度, 智能滑动</string>
+    <string name="ui_kw_swipe_model_context">滑动上下文, 前两个词, 前面的词, 下一个词模型, 更好的建议, 下载, 滑动准确度, 智能滑动, 滑错的词</string>
+    <string name="ui_kw_swipe_sharper">滑动准确度, 更准的滑动, 更好的滑动, 双字母, 重复字母, 滑动匹配, 滑错的词</string>
+    <string name="ui_kw_swipe_long_words">长词, 长滑动, 更长的词, 大词, 滑动准确度, 滑动匹配, 错误的长词</string>
+    <string name="ui_kw_swipe_record">记录滑动, 录制滑动, 滑动数据, 导出滑动, 分享滑动, 删除滑动, 改进滑动输入, 滑动轨迹, 滑动日志</string>
+    <string name="ui_kw_swipe_short_words">短词, 短滑动, 小词, 两个字母的词, 三个字母的词, 滑动准确度, 滑动匹配</string>
+    <string name="ui_kw_swipe_typing">滑行, 手势输入, 滑动, 滑动输入, 词语手势, 描绘, 画出词语, 划词, swipe</string>
+    <string name="ui_kw_flick">轻扫, 快速词, 预测词, 向上滑, 插入词, 快捷方式, 向上, flick</string>
+    <string name="ui_kw_flick_hints">提示, 标签, 小词, 键上的词, 预测词</string>
+    <string name="ui_kw_flick_fill">填满按键, 每个键, 所有键, 更多词, 更少词, 随机词, 键上的词, 句子, 下一个词</string>
+    <string name="ui_kw_symbols">数字, 特殊字符, 标点, 向下滑, 符号, 向下</string>
+    <string name="ui_kw_trackpad">光标, 插入点, 移动光标, 空格键, 空格, 滑动, 指针, 触摸板, 触控板, 编辑文字, trackpad</string>
+    <string name="ui_kw_delete">删除词, 退格, 擦除, 移除词, 向左滑, 向左滑行, 误触</string>
+    <string name="ui_kw_undo">恢复, 找回, 放回, 撤销删除, 向右滑, 重做</string>
+    <string name="ui_kw_trackpad_hold">光标, 插入点, 移动光标, 按住, 长按, 拖动, 触控板</string>
+    <string name="ui_kw_sensitivity">灵敏度, 轻, 用力, 正常, 手势, 轻扫, 滑动, 多远, 误触, 太容易, 太难</string>
+    <string name="ui_kw_backspace_slide">退格滑动, 删除键滑动, 选择词语, 删除词语, 向左滑, 擦除, 移除词语</string>
+    <string name="ui_kw_delete_run">删除词语, 连续滑动, 滑动删除, 更快, 多个词, 连删</string>
+    <string name="ui_kw_trackpad_select">选择, 选中, 高亮, 第二根手指, 两根手指, shift, 触控板, 光标, 复制</string>
+</resources>
