@@ -602,6 +602,36 @@ The message says how many settings were restored and how many entries of the fil
   `InputLogicDictationPreviewTest`, `VoiceWhileDictatingServiceTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and
   `SettingsIndexTest`.
 
+## Voice packs
+
+| Setting | Screen | Key | Default | Off / 0.1.38 |
+|---|---|---|---|---|
+| Use voice packs | Voice typing, Voice packs, before Dictation (`voice.packs`) | `voice_packs` | on | off: no pack is offered, looked at or loaded; every language is dictated with the Whisper model (base, or the more accurate one), exactly as in 0.1.38 |
+
+- On: a language with its voice pack on the phone (TinyASR, Apache-2.0) is dictated with it; every other language, and
+  detecting the language while the speech model is on the phone, with the Whisper model as before. A pack works alone: with
+  only packs, the mic needs no speech model for their languages, and detecting the language uses the layout's pack. The section lists the user's languages (from the enabled layouts):
+  one card per pack that serves one of them, with its size and **Download voice pack**, progress, **Remove voice pack**, or "not
+  available yet" while its release `speech-packs-1` is not published, and one calm line naming the languages without a pack
+  ("Welsh: no voice pack, voice typing uses the speech model."). A pack is offered with or without the speech model; it is
+  never fetched by itself. Removing the speech model leaves the packs; each pack has its own row in What's downloaded, and the
+  engine goes with the last pack.
+- The mic's setup screen, with the switch on: when every one of the user's languages has a pack it offers the packs in place
+  of the speech model ("Voice typing for Hindi, Hinglish needs a voice pack of 47 MB"), with "Speech model instead" second; when
+  only some have, both, one line each with the languages it serves; with Detect the language on, one sentence says that with
+  only packs the layout's language is dictated. Off: the speech model's step of 0.1.38. [VOICE.md](VOICE.md), "Voice packs".
+- Which pack and code a dictation uses follows the layout: Serbian's Latin layout gets TinyASR's Latin Serbian, its Cyrillic
+  layout Cyrillic; the Traditional Chinese layout stays on the speech model (Traditional characters were not measured); the
+  card names such a language with its script ("Serbian (Latin)"). The setup screen's last step says where the packs are when one
+  would serve a language of the user's; nothing is downloaded from there.
+- The default is on, yet nothing changes on a phone until a pack is downloaded on a tap: a phone updated from 0.1.38 keeps
+  dictating with its base or more accurate model and fetches nothing (`VoicePacksTest.aPhoneWithItsSpeechModelsKeepsUsingThemWithNothingFetched`);
+  off is exactly 0.1.38 (`VoicePacksTest.offIsExactly0138`: the switch is read and nothing else, Whisper loads as before).
+- The packs are files, not settings: a settings file neither carries nor removes them. The offline edition imports them from
+  picked files (the card's button is the edition's **Import files**, and the card names the release and files to pick). A new key with nothing to migrate (`PreferenceCompatibilityTest`, map
+  `voicePacks0138`). Tested by `VoicePacksTest`, `TinyAsrContextTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and
+  `SettingsIndexTest`. Which language uses which engine, and the measurements behind it: [VOICE.md](VOICE.md), "Voice packs".
+
 ## Your own layouts (no setting)
 
 Settings, Languages, **Your own layouts** (`Route.CUSTOM_LAYOUTS`, `ui/screens/CustomLayoutsScreen.kt`): the layout editor,

@@ -1,6 +1,8 @@
 package io.github.namanwtf.kaon.updates
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.ui.state.DownloadItem
 import io.github.namanwtf.kaon.ui.state.DownloadsHost
 import io.github.namanwtf.kaon.ui.state.LanguageModelState
@@ -36,6 +38,12 @@ class DownloadsList(
     private val stickersRelease: String = "",
     /** "Kaon in <language>" (docs/TRANSLATIONS.md); none in tests that do not ask. */
     private val translations: LanguagePacksHost = NoLanguagePacks,
+    /**
+     * The voice packs on the phone (docs/VOICE.md, "Voice packs"): each pack, its languages (`lang` keys) and its download's
+     * host, one row each, independent of the speech model's; none in tests that do not ask.
+     */
+    private val voicePacks: () -> List<Triple<String, List<String>, SpeechModelHost>> = { emptyList() },
+    private val voicePacksRelease: String = "",
 ) : DownloadsHost {
 
     constructor(context: Context, speech: SpeechModelHost?) :
@@ -43,7 +51,22 @@ class DownloadsList(
             LanguagePacksController.get(context), TranslationModelsController.get(context), speech, LanguagePacksController.predictions(context),
             WritingHelpController.get(context), LanguagePacksController.emoji(context), StickersController.get(context),
             StickersController.pins(context)?.release.orEmpty(), LanguagePacksController.ui(context),
+            voicePacksOnPhone(context), io.github.namanwtf.kaon.dictation.SpeechPackCatalog.of(context).tag,
         )
+
+    private companion object {
+        /** The packs whose file is on the phone, read when the list is (a file lookup per pack), with their controllers. */
+        fun voicePacksOnPhone(context: Context): () -> List<Triple<String, List<String>, SpeechModelHost>> = {
+            val app = context.applicationContext
+            val catalog = io.github.namanwtf.kaon.dictation.SpeechPackCatalog.of(app)
+            io.github.namanwtf.kaon.dictation.SpeechPacks(app).onPhone(catalog).map { pack ->
+                Triple(pack, catalog.languages.filterValues { it.pack == pack }.keys.toList(), SpeechPackController.get(app, pack))
+            }
+        }
+    }
+
+    /** The voice packs as of the last [refresh] (the screen refreshes when it comes up). */
+    private var voicePacksNow: List<Triple<String, List<String>, SpeechModelHost>> by androidx.compose.runtime.mutableStateOf(voicePacks())
 
     override val items: List<DownloadItem>
         get() {
@@ -68,6 +91,9 @@ class DownloadsList(
             }
             engine?.let { out += DownloadItem.Engine(it.abi, it.diskBytes, it.release) }
             (speech?.state as? SpeechModelState.Ready)?.let { out += DownloadItem.Speech(it.bytes) }
+            for ((pack, languages, host) in voicePacksNow) {
+                (host.state as? SpeechModelState.Ready)?.let { out += DownloadItem.VoicePack(pack, languages, it.bytes, voicePacksRelease) }
+            }
             for (p in predictions.packs) {
                 val s = p.state
                 if (s is PackState.Ready) out += DownloadItem.Prediction(p.id, s.bytes, predictions.release)
@@ -91,6 +117,7 @@ class DownloadsList(
             is DownloadItem.Translation -> translation.remove(item.code)
             is DownloadItem.Engine -> translation.removeEngine()
             is DownloadItem.Speech -> speech?.remove()
+            is DownloadItem.VoicePack -> voicePacksNow.firstOrNull { it.first == item.pack }?.third?.remove()
             is DownloadItem.Prediction -> (if (item.emoji) emoji else predictions).remove(item.id)
             is DownloadItem.Writing -> writing.remove()
             is DownloadItem.Stickers -> stickers.remove()
@@ -101,7 +128,9 @@ class DownloadsList(
     override fun refresh() {
         packs.refresh()
         translation.refresh()
+        voicePacksNow = voicePacks()
         speech?.refresh()
+        voicePacksNow.forEach { it.third.refresh() }
         predictions.refresh()
         emoji.refresh()
         writing.refresh()

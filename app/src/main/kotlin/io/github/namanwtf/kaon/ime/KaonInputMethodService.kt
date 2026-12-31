@@ -465,7 +465,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         voice = VoiceClient(this)
         // voice typing: built in (the downloaded model), or the older add-on when the user chose it for now; nothing loads until a tap.
         // Before the unlock there is none: the speech model is in credential-encrypted storage, and the setup cannot open.
-        val engine = if (locked) NoVoiceBeforeUnlock else KeyboardVoiceEngine.forKeyboard(this, voice, main) { prefs.voiceUseAddon }
+        val engine = if (locked) NoVoiceBeforeUnlock else KeyboardVoiceEngine.forKeyboard(this, voice, main, { prefs.voiceUseAddon }) {
+            // the layout being typed on, as a voice pack hears it: with its pack on the phone, the tap needs no speech model
+            session.language().let { l -> io.github.namanwtf.kaon.dictation.spokenLanguageOf(l.id, l.locale.ifEmpty { null }) }
+        }
         dictation = DictationController(engine, ServiceDictationHost(), timer)
         val emojiRepo = EmojiRepository(
             // which emoji the phone can draw is cached in credential-encrypted storage: before the unlock it is worked out in memory
@@ -2016,6 +2019,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private inner class ServiceDictationHost : DictationHost {
         override fun canDictate(): Boolean = logic.dictationAllowed
         override fun language(): String = dictationLanguage(session.language().locale, prefs.voiceAutoLanguage)
+        // also with "Detect the language": a phone with only voice packs dictates the layout's language (never sent to the add-on)
+        override fun layoutLocale(): String? = session.language().locale.ifEmpty { null }
         override fun livePartials(): Boolean = prefs.voiceLiveText
         // "Show words as I speak": in the field, except in a private one (incognito, no suggestions), where they stay on the strip
         override fun previewInField(): Boolean = prefs.voiceLiveInText && !fieldPrivateForDictation()

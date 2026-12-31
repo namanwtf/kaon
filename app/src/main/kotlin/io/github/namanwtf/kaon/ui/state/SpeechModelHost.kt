@@ -70,4 +70,6 @@ class BuiltInVoice(
     val onRetryEngine: () -> Unit = {},
     /** The optional, more accurate speech model's download ("More accurate voice"); none in previews and most tests. */
     val accurate: SpeechModelHost = NoSpeechModel,
+    /** "Voice packs" for the user's languages (read by the screen; none in previews and most tests). */
+    val packs: () -> VoicePacks = { VoicePacks.NONE },
 )

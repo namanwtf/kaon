@@ -15,6 +15,8 @@ name: Publish downloads
 #                                 (tools/emoji/publish_emoji_packs.sh)
 #   voice    voice-models-N (N >= 2)  the optional "More accurate voice" speech model, fetched from Hugging Face at a pinned
 #                                 commit (tools/voice/publish_voice_models.sh); voice-models-1 is the release workflow's
+#   speech   speech-packs-N       "Voice packs": TinyASR's packs and voice detector, fetched from its repository at a pinned
+#                                 commit, and the speech engine built from it (tools/voice/publish_speech_packs.sh)
 #   writing  writing-help-N       writing help: its models, fetched from Hugging Face at their pinned revisions, and
 #                                 the engine, built from the pinned llama.cpp submodule (tools/writing/publish.sh)
 #   ui       ui-translations-N    "Kaon in <language>": the tables of Kaon's own texts, the files committed in this repository
@@ -45,6 +47,7 @@ on:
           - prediction
           - emoji
           - voice
+          - speech
           - writing
           - stickers
           - ui
@@ -93,7 +96,7 @@ jobs:
         run: tools/onnxruntime/checkout.sh
 
       - name: NDK and CMake
-        if: inputs.kind == 'engine' || inputs.kind == 'writing' || inputs.kind == 'onnxruntime'
+        if: inputs.kind == 'engine' || inputs.kind == 'writing' || inputs.kind == 'speech' || inputs.kind == 'onnxruntime'
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" "cmake;3.22.1"
@@ -122,6 +125,12 @@ jobs:
       - name: More accurate voice
         if: inputs.kind == 'voice'
         run: tools/voice/publish_voice_models.sh --dest "$RUNNER_TEMP/out"
+
+      # the engines are built from source with Rust (rustup's toolchain of the version build_tinyasr.sh names) and the NDK
+      - name: Voice packs
+        if: inputs.kind == 'speech'
+        run: tools/voice/publish_speech_packs.sh --dest "$RUNNER_TEMP/out"
+
       - name: Writing help
         if: inputs.kind == 'writing'
         run: tools/writing/publish.sh --dest "$RUNNER_TEMP/out"
@@ -190,6 +199,7 @@ jobs:
             prediction) tools/dicts/publish_prediction_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             emoji) tools/emoji/publish_emoji_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             voice) tools/voice/publish_voice_models.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            speech) tools/voice/publish_speech_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             writing) tools/writing/publish.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             stickers) tools/stickers/publish_stickers.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             ui) tools/i18n/publish_ui_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
@@ -224,6 +234,7 @@ jobs:
             prediction) title="Better suggestions (prediction packs)" ;;
             emoji) title="Emoji in your languages (emoji packs)" ;;
             voice) title="More accurate voice (speech model)" ;;
+            speech) title="Voice packs (TinyASR)" ;;
             writing) title="Writing help" ;;
             stickers) title="Stickers" ;;
             ui) title="Kaon in your language (translations)" ;;

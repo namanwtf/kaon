@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.namanwtf.kaon.dictation.VoiceModels
 import io.github.namanwtf.kaon.dictation.VoiceSetupLauncher
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -56,13 +57,25 @@ class VoiceSetupTest {
             InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.RECORD_AUDIO)
         }
         val scenario = launch()
-        waitFor(string("ui_vsetup_model_title"))
+        // "Voice packs" on (the default) and English has a pack: the pack in place of the speech model, which stays offered
+        // second ("Speech model instead", about 57 MB); with the switch off, the speech model's step of 0.1.38
+        val packsTitle = string("ui_vsetup_packs_title")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) {
+            listOf(string("ui_vsetup_model_title"), packsTitle).any { compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+        }
+        val packs = compose.onAllNodesWithText(packsTitle).fetchSemanticsNodes().isNotEmpty()
+        assertEquals("the step follows Voice packs", io.github.namanwtf.kaon.settings.KaonPrefs.from(context).voicePacks, packs)
+        if (packs) {
+            compose.onNodeWithText("needs a voice pack of", substring = true).assertExists()
+            compose.onNodeWithText(string("ui_vsetup_model_instead_button")).assertExists()
+        }
         compose.onNodeWithText(string("ui_vsetup_download")).assertExists()
         compose.onNodeWithText("57 MB", substring = true).assertExists()
         compose.onNodeWithText(string("ui_vsetup_cancel")).performClick()
         compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { scenario.state == Lifecycle.State.DESTROYED }
         assertFalse("Cancel downloaded nothing", VoiceModels(context).speechReady)
         assertTrue(VoiceModels(context).bytesOnDisk() == 0L)
+        assertTrue("Cancel added no voice pack", io.github.namanwtf.kaon.dictation.SpeechPacks(context).onPhone().isEmpty())
     }
 
     private fun string(name: String): String {

@@ -37,6 +37,7 @@ trusts only the system certificate authorities):
 | Download add-on, Update add-on (Voice typing) | the same release request, then `GET` of `SHA256SUMS.txt` and of `kaon-voice-<version>-<abi>.apk` | the same hosts |
 | Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | Download more accurate voice (Settings, Voice typing, once the speech model is on the phone), on a tap | `GET` of `ggml-small-q5_1.bin` from the fixed release `voice-models-2` (app/voicemodels.tsv); a `Range` header when an interrupted download continues | the same hosts |
+| Download voice pack (Settings, Voice typing, Voice packs, or voice typing's setup; with or without the speech model), on a tap | `GET` of the pack's `<pack>.tzf.gz`, and for the first pack the speech engine `libkaontinyasr-<abi>.so` and `silero_vad.onnx.gz`, from the fixed release `speech-packs-1` (app/src/main/assets/voice/speechpacks.tsv); for the first pack also `ggml-silero-v6.2.0.bin` from `voice-models-1`, unless the speech model's verified copy is on the phone (then it is linked, not fetched); a `Range` header when an interrupted download continues | the same hosts |
 | Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip; seven or eight for Japanese, Korean and Chinese, whose models may have a vocabulary for each side) from the fixed release `translate-models-2` (a model of `translate-models-1`, the eleven languages of 0.1.31, from there when `translate-models-2` answers "not found"); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 | The same tap, for the first language only (or after the engine was deleted, or a language new in `translate-models-2` on a phone that kept `translate-engine-1`) | `GET` of the translation engine `libkaontranslate-<abi>.so` from the fixed release `translate-engine-2` (with no engine on the phone and a language of `translate-models-1`, `translate-engine-1` when `translate-engine-2` answers "not found") | the same hosts |
 | Update the translation engine (Settings, Translation, on a phone that kept `translate-engine-1` from 0.1.37), on a tap after a confirmation | `GET` of `libkaontranslate-<abi>.so` from `translate-engine-2`; nothing else, the languages stay | the same hosts |
@@ -75,7 +76,7 @@ sticker pack, against `app/src/main/assets/stickers.tsv`, see [STICKERS.md](STIC
 
 Settings, Updates ends with *What's downloaded*: every file group Kaon downloaded on a tap, each with its size on the phone,
 where it came from (the release and whose files they are) and Delete: the language packs, the translation languages, the
-translation engine, voice typing's speech model, the "Better suggestions" models, writing help (its model and engine,
+translation engine, voice typing's speech model (one row with the more accurate voice, which goes with it), each voice pack (one row each, independent of the speech model; the last one takes the speech engine and voice detectors with it), the "Better suggestions" models, writing help (its model and engine,
 one row), the sticker pack (your own stickers are not a download: they stay, and are removed in Settings, Stickers) and "Kaon in <language>". With nothing downloaded it says so. Deleting there is the same as
 deleting from the screen the download was made on (a language pack's layouts stay and type without its data; the last
 translation language takes the engine with it). A language pack's row names what of it is on the phone ("Bengali language
@@ -87,8 +88,8 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 
 ## Publishing the downloads (owner)
 
-The ten releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`voice-models-2` (the more accurate voice, docs/VOICE.md), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
+The eleven releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
+`voice-models-2` (the more accurate voice, docs/VOICE.md), `speech-packs-1` (the voice packs, TinyASR, docs/VOICE.md, "Voice packs"; not published yet: each card says so until it is), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
 0.1.37 name, published December 2026; `translate-models-2` holds its 66 files and the 227 of the 37 languages added after
 0.1.37, docs/TRANSLATE.md), `translate-engine-2` (after `translate-engine-1`, published December 2026, whose engine cannot
 open two models at once; a phone that has it keeps using it, one model at a time, and is offered the new one, docs/TRANSLATE.md,
@@ -96,12 +97,12 @@ open two models at once; a phone that has it keeps using it, one model at a time
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
 docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1`, `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
-bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-2` (after `ui-translations-1`, which 0.1.38 names, published: `ui-translations-2` holds its 15 files, the same bytes, and the 9 languages added after 0.1.38; not published yet). The last nine are made by the **Publish downloads**
+bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-2` (after `ui-translations-1`, which 0.1.38 names, published: `ui-translations-2` holds its 15 files, the same bytes, and the 9 languages added after 0.1.38; not published yet). The last ten are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`), and so is one release that no phone asks: `onnxruntime-1`, Kaon's ONNX
 Runtime with the swipe model's operators only, which the APK's *build* fetches (docs/DECISIONS.md, "The APK's size"):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
-2. Pick what to publish (models, packs, engine, prediction, emoji, voice, writing, stickers, ui or onnxruntime) and run it. It always uses `main`, and the release tag is the one the
+2. Pick what to publish (models, packs, engine, prediction, emoji, voice, speech, writing, stickers, ui or onnxruntime) and run it. It always uses `main`, and the release tag is the one the
    catalog on `main` names on its `release` line.
 
 The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
@@ -112,7 +113,9 @@ The workflow has two jobs, so that nothing but the repository's own small checke
   storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository),
   `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK), `tools/dicts/publish_prediction_packs.sh`
   (the "Better suggestions" models, committed compressed in `tools/dicts/predpacks/`), `tools/emoji/publish_emoji_packs.sh`
-  (the "Emoji in your languages" lists, compressed from `app/src/main/assets/emoji/`), `tools/writing/publish.sh` (writing
+  (the "Emoji in your languages" lists, compressed from `app/src/main/assets/emoji/`), `tools/voice/publish_speech_packs.sh`
+  (the voice packs: TinyASR's packs and voice detector fetched from its repository at the pinned commit, and the speech engine
+  rebuilt from source with the pinned Rust and NDK by `tools/voice/build_tinyasr.sh`, which must give the pinned bytes), `tools/writing/publish.sh` (writing
   help: the engine rebuilt with the pinned NDK, and IBM's model fetched from huggingface.co at the pinned revision; see
   [WRITING_HELP.md](WRITING_HELP.md)), `tools/stickers/publish_stickers.sh` (the sticker pack, committed in `tools/stickers/`;
   see [STICKERS.md](STICKERS.md)), `tools/i18n/publish_ui_packs.sh` ("Kaon in <language>", the tables committed in
@@ -217,6 +220,11 @@ unpacked); in this build:
 * `predictionpacks.tsv`: `en.kdlm.gz`, `de.kdlm.gz`, `fr.kdlm.gz` and `pt.kdlm.gz` of `prediction-packs-1` (the models
   0.1.37 downloads, read by the same code: the `.kdlm` format did not change).
 * `engine.tsv`: `translate-engine-1` (docs/TRANSLATE.md, "Updating from 0.1.37"), the same rule with its own line format.
+
+Voice typing's files need no such line: the voice packs (`speech-packs-1`, after 0.1.38) are new files in a folder of their own
+(`no_backup/voice/tinyasr/`) and replace nothing. A phone that has the base model (`voice-models-1`) or the more accurate one
+(`voice-models-2`) keeps both, under the same pins, and keeps dictating with them in every language until a pack is downloaded
+on a tap; nothing is fetched by itself (`VoicePacksTest.aPhoneWithItsSpeechModelsKeepsUsingThemWithNothingFetched`).
 
 On the phone (`LanguagePackStore.usableFile`) a file whose pin note and size are those of an `older` line counts as there: the
 keyboard reads it as before (Chinese converts, Better suggestions suggests), nothing is fetched, and Settings shows the newer

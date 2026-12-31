@@ -32,7 +32,9 @@ import io.github.namanwtf.kaon.updates.SpeechModelController
  * the Kaon Voice add-on failed, and when the built-in engine is off after a crash, with Try again): first the microphone
  * permission (one sentence why, Allow or Not now; when Android will not ask again, the app's settings page), then the
  * one-time speech model download (what, how big, from where, Wi-Fi recommended; Download or Cancel, with progress), then
- * "ready". It shows only the steps that are missing, and closes itself at the end; the user goes back to typing. Someone who
+ * "ready". With "Voice packs" on, the download step offers the voice packs of the user's languages (a pack alone is enough for
+ * its languages): in place of the speech model when every language has one, next to it when only some have. It shows only the
+ * steps that are missing, and closes itself at the end; the user goes back to typing. Someone who
  * has the older Kaon Voice add-on is also offered "Use the Kaon Voice app for now", remembered until the model is downloaded.
  *
  * Nothing is asked at install or when the keyboard starts: only from here, after the user tapped the mic. Not exported: only
@@ -50,6 +52,16 @@ class VoiceSetupActivity : ComponentActivity() {
     }
 
     private val prefs by lazy { KaonPrefs.from(this) }
+
+    /**
+     * "Voice packs" on: the packs for the user's languages (read once, it is small), offered by the download step in place of
+     * the speech model or next to it. Null when the switch is off or no pack serves a language here: the step of 0.1.38.
+     */
+    private val packs by lazy {
+        if (!prefs.voicePacks) null
+        else runCatching { io.github.namanwtf.kaon.updates.SpeechPackController.offers(this, prefs.enabledLayouts) }.getOrNull()
+            ?.takeIf { it.offers.isNotEmpty() }
+    }
     private val speech by lazy { SpeechModelController.get(this) }
 
     private var micGranted by mutableStateOf(false)
@@ -107,6 +119,10 @@ class VoiceSetupActivity : ComponentActivity() {
                         engineOff = false
                     },
                     addonOffered = addonInstalled && !addonFailed,
+                    // the ready step's hint to add a pack in Settings: only when the speech model was set up and no pack is here yet
+                    packsOffered = packs?.offers?.none { it.host.state is io.github.namanwtf.kaon.ui.state.SpeechModelState.Ready } == true,
+                    packs = packs,
+                    detectLanguage = prefs.voiceAutoLanguage,
                     onUseAddon = {
                         prefs.voiceUseAddon = true
                         finish()
@@ -127,6 +143,7 @@ class VoiceSetupActivity : ComponentActivity() {
         micBlocked = !micGranted && !r && (micBlocked || remembered)
         readState()
         speech.refresh()
+        packs?.offers?.forEach { it.host.refresh() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -278,6 +278,14 @@ class VoiceClientTest {
         assertNull(DictationOptions.fromBundle(DictationOptions(language = "hi").toBundle()).textLanguage)
     }
 
+    @Test fun theLayoutsLocaleNeverGoesToTheAddon() {
+        // only the keyboard's own engine reads it (voice packs): the add-on gets the same bundle as without it
+        val withLocale = DictationOptions(language = "zh", locale = "zh-TW").toBundle()
+        val without = DictationOptions(language = "zh").toBundle()
+        assertEquals(without.keySet(), withLocale.keySet())
+        assertNull(DictationOptions.fromBundle(withLocale).locale)
+    }
+
     @Test fun onlyAnAddonWhoseServiceSaysSoReadsTheTextLanguage() {
         assertFalse(VoiceClient(app).readsTextLanguage(), "no add-on")
         install(VoiceProtocol.ADDON_PACKAGE, keyboardSignature) // 0.1.13's: no <meta-data>

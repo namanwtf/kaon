@@ -45,6 +45,12 @@ sealed interface DownloadItem {
     /** The sticker pack (docs/STICKERS.md); the user's own stickers are not a download and stay. */
     data class Stickers(override val bytes: Long, override val release: String = "") : DownloadItem
 
+    /**
+     * One voice pack ("Voice packs", docs/VOICE.md) for its languages ([languages], `lang` keys): its own file, with the speech
+     * engine and voice detectors when it is the only pack on the phone (deleting it deletes them too). Independent of [Speech].
+     */
+    data class VoicePack(val pack: String, val languages: List<String>, override val bytes: Long, override val release: String = "") : DownloadItem
+
     /** Voice typing's speech model (its two files). */
     data class Speech(override val bytes: Long, override val release: String = io.github.namanwtf.kaon.updater.VoiceModelSource.TAG) : DownloadItem
 }

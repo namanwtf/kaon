@@ -93,6 +93,39 @@ class FileSessionsTest {
     }
 
     @Test
+    fun aRecogniserGivenFirstRunsWithoutAnySpeechFileAndTheFallbackDetectorIsOpened() {
+        val l = Listener()
+        val model = Model()
+        val missing = File(Files.createTempDirectory("kaon-voice").toFile(), "gone.bin")
+        val fallback = tempFile("pack-vad.bin")
+        val opened = java.util.concurrent.CopyOnWriteArrayList<File>()
+        var speechLoaded = false
+        val s = FileSessions.create(
+            missing, missing, SessionConfig(partials = false), l, audio = ToneMic(),
+            loadSpeech = { speechLoaded = true; null },
+            loadVad = { opened += it; null },
+            loadFirst = { model },
+            vadFallback = fallback,
+        )
+        s.start()
+        assertTrue(l.ended.await(30, TimeUnit.SECONDS))
+        assertEquals(listOf("Hello there"), l.finals.toList())
+        assertTrue(!speechLoaded, "the speech file is never loaded when the first recogniser loads")
+        assertEquals(listOf(fallback), opened.toList(), "the fallback detector file is opened when the speech model's is missing")
+        assertTrue(model.closed.get())
+    }
+
+    @Test
+    fun withoutARecogniserFirstAMissingSpeechFileIsStillAModelError() {
+        val l = Listener()
+        val missing = File(Files.createTempDirectory("kaon-voice").toFile(), "gone.bin")
+        val s = FileSessions.create(missing, null, SessionConfig(partials = false), l, audio = ToneMic(), loadSpeech = { Model() }, loadFirst = { null })
+        s.start()
+        assertTrue(l.ended.await(20, TimeUnit.SECONDS))
+        assertEquals(VoiceError.MODEL_FAILED, l.errors.first())
+    }
+
+    @Test
     fun aWorkingModelTranscribesAndIsFreedAndTheVoiceDetectorIsOpenedOnceAndClosed() {
         val l = Listener()
         val model = Model()

@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.dictation
 
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuard
 import io.github.namanwtf.kaon.voice.engine.ModelSource
+import io.github.namanwtf.kaon.voice.engine.Recognizer
 import io.github.namanwtf.kaon.voice.engine.SileroVad
 import io.github.namanwtf.kaon.voice.engine.WhisperContext
 import io.github.namanwtf.kaon.voice.session.FileSessions
@@ -135,7 +136,26 @@ class BuiltInEngine(
         if (r != null) runCatching { r.cancel() }
     }
 
+    /**
+     * A voice pack for a dictation (Settings, Voice typing, "Voice packs"; docs/VOICE.md): the TinyASR recogniser for the
+     * dictation's language, loaded on the session's decode thread, or null when the switch is off, no verified pack serves the
+     * language, or it does not load. Null: the dictation loads Whisper exactly as in 0.1.38.
+     */
+    fun interface PackLoader {
+        fun load(options: DictationOptions): Recognizer?
+
+        /** The packs' own copy of the session's voice detector, for a phone without the speech model (a path, nothing read). */
+        fun detector(): java.io.File? = null
+
+        /** That copy is verified and may be used (read on the capture thread; false while the switch is off). */
+        fun detectorReady(): Boolean = false
+    }
+
     companion object {
+        /** The voice pack's recogniser for [options], if [packs] gives one; never throws (a failure is Whisper's turn). */
+        internal fun loadWithPack(packs: PackLoader?, options: DictationOptions): Recognizer? =
+            if (packs == null) null else runCatching { packs.load(options) }.getOrNull()
+
         /**
          * The speech model for one dictation, loaded on the session's decode thread: the more accurate one when it is verified
          * and there is room for it (and it loads), else the base one ([base]) when it is verified, else none.
@@ -156,13 +176,29 @@ class BuiltInEngine(
          * The optional, more accurate model ("More accurate voice") is used instead of the base one when it is downloaded and
          * verified and [roomForAccurate] says this phone has the memory for it right now; if it does not load, the base model is
          * loaded instead, in the same dictation. Without it, this is exactly 0.1.36's loading.
+         *
+         * A voice pack ([packs]) comes before both: when it serves the dictation's language and loads, the dictation runs on it
+         * (the same microphone, voice detector, gain and clean-up), also when the speech model is not on the phone at all (the
+         * voice detector is then the packs' own copy); otherwise the Whisper model loads as above. Without [packs], or when it
+         * gives nothing, this is exactly 0.1.38's loading.
          */
-        fun files(models: VoiceModels, roomForAccurate: () -> Boolean = { false }): SessionMaker = SessionMaker { options, listener ->
+        fun files(
+            models: VoiceModels,
+            roomForAccurate: () -> Boolean = { false },
+            packs: PackLoader? = null,
+            /** The microphone (the device's; the emulator tests play a recording). */
+            audio: () -> io.github.namanwtf.kaon.voice.session.AudioSource = { io.github.namanwtf.kaon.voice.audio.MicCapture() },
+        ): SessionMaker = SessionMaker { options, listener ->
             val session = FileSessions.create(
                 speech = models.speech,
                 vad = models.vad,
                 loadSpeech = { base -> loadSpeech(models, base, roomForAccurate) { WhisperContext.load(ModelSource.File(it.path)) } },
-                loadVad = { if (models.vadReady) SileroVad.load(ModelSource.File(it.path)) else null },
+                loadVad = { f ->
+                    val ok = if (f == models.vad) models.vadReady else runCatching { packs?.detectorReady() == true }.getOrDefault(false)
+                    if (ok) SileroVad.load(ModelSource.File(f.path)) else null
+                },
+                loadFirst = { loadWithPack(packs, options) },
+                vadFallback = packs?.let { p -> runCatching { p.detector() }.getOrNull() },
                 config = SessionConfig(
                     language = options.language,
                     partials = options.partials,
@@ -175,6 +211,7 @@ class BuiltInEngine(
                     live = options.live,
                 ),
                 listener = listener,
+                audio = audio(),
             )
             object : Running {
                 override fun start() = session.start()

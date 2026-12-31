@@ -203,6 +203,9 @@ interface DictationHost {
     /** The language to ask for: an ISO 639-1 code or "auto". */
     fun language(): String
 
+    /** The layout's locale ("zh-TW", "sr-Latn-RS") for a voice pack's script and language; null when unknown. */
+    fun layoutLocale(): String? = null
+
     /** Show running transcripts while speaking (costs a little CPU in the add-on). */
     fun livePartials(): Boolean
 
@@ -443,6 +446,7 @@ class DictationController(
         val options = style.options(
             DictationOptions(
                 language = host.language(),
+                locale = host.layoutLocale(),
                 partials = partials,
                 continuous = false,
                 maxSeconds = MAX_SECONDS,

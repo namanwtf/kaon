@@ -63,6 +63,10 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     // voice typing built in: the speech model's one-time download (nothing happens until a tap) and the microphone permission
     private val speech by lazy { SpeechModelController.get(this) }
     private val accurateVoice by lazy { SpeechModelController.accurate(this) }
+
+    /** "Voice packs" for the languages the user enabled (read by the voice screen; the catalog is read once per process). */
+    private fun voicePacks(): io.github.namanwtf.kaon.ui.state.VoicePacks =
+        io.github.namanwtf.kaon.updates.SpeechPackController.offers(this, prefs.enabledLayouts)
     private var micGranted by mutableStateOf(false)
     private var voiceEngineOff by mutableStateOf(false)
 
@@ -118,6 +122,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                         voiceEngineOff = false
                     },
                     accurate = accurateVoice,
+                    packs = ::voicePacks,
                 ),
                 translation = { TranslationModelsController.get(this) },
                 writingHelp = { io.github.namanwtf.kaon.updates.WritingHelpController.get(this) },

@@ -292,6 +292,33 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # The voice packs' speech engine is a download too (docs/VOICE.md, "Voice packs"): the app accepts only the bytes pinned in
+  # app/src/main/assets/voice/speechpacks.tsv. All three ABIs are rebuilt here from TinyASR's pinned commit and the glue with the
+  # pinned Rust and NDK and must come out byte for byte the pinned files; then the same check of their imports as the APK's.
+  speech-engine:
+    name: Voice pack engine rebuilds to its pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108"
+      - name: Build arm64-v8a, armeabi-v7a and x86_64 and compare with the pins
+        run: tools/voice/build_tinyasr.sh --check
+      - name: Host test of the engine's glue (how TinyASR's words become the text)
+        run: tools/voice/test_tinyasr_glue.sh
+      - name: Privacy check of the engine (no networking imports)
+        run: python3 -I tools/privacy_check.py --native build/tinyasr/libkaontinyasr-arm64-v8a.so --native build/tinyasr/libkaontinyasr-armeabi-v7a.so --native build/tinyasr/libkaontinyasr-x86_64.so
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speech-engine
+          path: build/tinyasr
+          if-no-files-found: ignore
+          retention-days: 7
+
   # Writing help (docs/WRITING_HELP.md): the prompts, the cleanup of the answers and the catalog's pins (:writing), then the
   # engine itself, the JNI library built for the runner from the same sources as the phone's, on a tiny model with random
   # weights made here (tools/writing/make_test_model.py): loading, the context limit, cancel and the kept prefix. The real model
