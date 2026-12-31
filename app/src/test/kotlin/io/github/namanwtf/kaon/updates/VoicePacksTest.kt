@@ -48,10 +48,13 @@ class VoicePacksTest {
     private val pack = ByteArray(20_000) { (it % 251).toByte() }
     private val vadGz = gz(vad)
     private val packGz = gz(pack)
+    /** The session's voice detector, as voice-models-1 serves it (its exact size). */
+    private val detector = ByteArray(SpeechPacks.DETECTOR_BYTES.toInt()) { (it % 7).toByte() }
     private val served = mapOf(
         "libkaontinyasr-arm64-v8a.so" to engine,
         "silero_vad.onnx.gz" to vadGz,
         "hi-mr-ur.tzf.gz" to packGz,
+        VoiceModels.VAD_FILE to detector,
     )
     private val catalogText = """
         # a test catalog
@@ -65,7 +68,7 @@ class VoicePacksTest {
     private val catalog = SpeechPackCatalog.parse(catalogText)
 
     private val root: File = Files.createTempDirectory("voice").toFile()
-    private val packs = SpeechPacks(File(root, SpeechPacks.FOLDER), { catalog }, arrayOf("arm64-v8a"))
+    private val packs = SpeechPacks(File(root, SpeechPacks.FOLDER), { catalog }, arrayOf("arm64-v8a"), detectorPin = sha(detector))
 
     private var status = 200
     private val asked = ArrayList<String>()
@@ -89,7 +92,8 @@ class VoicePacksTest {
         models = VoiceModels(root),
         downloader = {
             val files = SpeechPackController.files(packs, id, catalog)
-            ModelDownloader(Fetcher(http), packs.dir, files, url = { SpeechPackSource.url(catalog.tag, it) }, freeBytes = { Long.MAX_VALUE })
+            packs.adoptDetector(VoiceModels(root, vadPin = sha(detector)))
+            ModelDownloader(Fetcher(http), packs.dir, files, url = { SpeechPackController.url(catalog, it) }, freeBytes = { Long.MAX_VALUE })
         },
         background = Executor { queue += it },
         onMain = { it() },
@@ -136,11 +140,13 @@ class VoicePacksTest {
         runBackground()
         assertIs<SpeechModelState.Ready>(c.state)
         assertEquals(
-            listOf("libkaontinyasr-arm64-v8a.so", "silero_vad.onnx.gz", "hi-mr-ur.tzf.gz").map {
-                "https://github.com/namanwtf/kaon/releases/download/speech-packs-1/$it"
+            listOf("speech-packs-1/libkaontinyasr-arm64-v8a.so", "speech-packs-1/silero_vad.onnx.gz", "voice-models-1/ggml-silero-v6.2.0.bin", "speech-packs-1/hi-mr-ur.tzf.gz").map {
+                "https://github.com/namanwtf/kaon/releases/download/$it"
             },
             asked,
+            "the session's voice detector is the speech model's own file, from its published release",
         )
+        assertTrue(packs.detectorReady())
         assertTrue(packs.ready("hi-mr-ur"))
         assertTrue(File(packs.dir, "hi-mr-ur.tzf").readBytes().contentEquals(pack), "unpacked")
         assertTrue(File(packs.dir, "silero_vad.onnx").readBytes().contentEquals(vad))
@@ -174,23 +180,119 @@ class VoicePacksTest {
         assertFailsWith<IllegalArgumentException> { SpeechPackSource.url("speech-packs-1/../x", "x") }
     }
 
+    /** A pack works without the speech model: removing the speech model leaves it, and its room is its own row's. */
     @Test
-    fun removingTheSpeechModelRemovesThePacksAndTheirRoomIsCounted() {
+    fun removingTheSpeechModelKeepsThePacksAndEachHasItsOwnRoom() {
+        File(root, VoiceModels.SPEECH_FILE).writeBytes(engine)
+        File(root, VoiceModels.SPEECH_FILE + VoiceModels.NOTE_SUFFIX).writeText(sha(engine))
+        val models = VoiceModels(root, speechPin = sha(engine))
         val c = controller()
         c.download()
         runBackground()
-        val models = VoiceModels(root)
-        assertTrue(models.bytesOnDisk() >= pack.size + vad.size + engine.size)
-        models.remove()
+        val base = models.bytesOnDisk()
+        assertTrue(base < pack.size, "the speech model's row does not count the packs")
+        assertEquals(packs.bytesOnDisk("hi-mr-ur"), (c.state as SpeechModelState.Ready).bytes)
+        assertTrue(packs.bytesOnDisk("hi-mr-ur") >= pack.size + vad.size + engine.size + detector.size, "the only pack's row counts the shared files")
+        assertTrue(models.remove())
+        assertFalse(models.speechReady)
+        assertTrue(packs.ready("hi-mr-ur"), "the pack stays")
+        assertEquals(listOf("hi-mr-ur"), packs.onPhone())
+        assertTrue(packs.serves("hi", null, "hi-IN", whisperDetects = false), "and serves its language alone")
+    }
+
+    /** What's downloaded: a row per pack on the phone, its own Delete, beside (not inside) the speech model's row. */
+    @Test
+    fun whatsDownloadedHasARowPerPack() {
+        val c = controller()
+        c.download()
+        runBackground()
+        val speech = object : io.github.namanwtf.kaon.ui.state.SpeechModelHost {
+            override val state: SpeechModelState = SpeechModelState.Ready(60_000_000)
+            override fun download() {}
+            override fun cancel() {}
+            override fun remove() { error("the speech model's row is not the pack's") }
+            override fun dismiss() {}
+            override fun refresh() {}
+        }
+        val list = DownloadsList(
+            io.github.namanwtf.kaon.ui.state.NoLanguagePacks, io.github.namanwtf.kaon.ui.state.NoTranslation, speech,
+            voicePacks = { packs.onPhone().map { Triple(it, listOf("hi", SpeechPackCatalog.HINGLISH), c as io.github.namanwtf.kaon.ui.state.SpeechModelHost) } },
+            voicePacksRelease = catalog.tag,
+        )
+        list.refresh()
+        val rows = list.items
+        assertEquals(2, rows.size)
+        val row = assertIs<io.github.namanwtf.kaon.ui.state.DownloadItem.VoicePack>(rows[1])
+        assertEquals("hi-mr-ur", row.pack)
+        assertEquals("speech-packs-1", row.release)
+        assertEquals(packs.bytesOnDisk("hi-mr-ur"), row.bytes)
+        list.remove(row)
+        runBackground()
+        assertFalse(packs.dir.exists(), "the last pack goes with the engine and the detectors")
+        list.refresh()
+        assertEquals(1, list.items.size, "the speech model's row stays")
+    }
+
+    /** The speech model's verified voice detector is linked, not fetched again; removing either folder leaves the other's. */
+    @Test
+    fun aPhoneWithTheSpeechModelGetsThePacksDetectorWithoutAFetch() {
+        File(root, VoiceModels.VAD_FILE).writeBytes(detector)
+        File(root, VoiceModels.VAD_FILE + VoiceModels.NOTE_SUFFIX).writeText(sha(detector))
+        val c = controller()
+        c.download()
+        runBackground()
+        assertIs<SpeechModelState.Ready>(c.state)
+        assertFalse(asked.any { it.endsWith(VoiceModels.VAD_FILE) }, "linked from the speech model's folder")
+        assertTrue(packs.detectorReady())
+        assertTrue(VoiceModels(root, vadPin = sha(detector)).remove())
+        assertTrue(packs.detectorReady(), "the pack keeps its detector when the speech model goes")
+        c.remove()
+        runBackground()
         assertFalse(packs.dir.exists())
-        assertFalse(packs.ready("hi-mr-ur"))
+    }
+
+    /**
+     * "Detect the language": Whisper's while the speech model is on the phone (nothing changes); with only packs, the pack of the
+     * layout's language, nothing asked. A layout without a pack is not served by a pack (the setup screen then offers the speech
+     * model for it).
+     */
+    @Test
+    fun detectingTheLanguageWithOnlyPacksUsesTheLayoutsPack() {
+        controller().download()
+        runBackground()
+        assertTrue(packs.serves("auto", null, "hi-IN", whisperDetects = false))
+        assertFalse(packs.serves("auto", null, "hi-IN", whisperDetects = true), "with the speech model, detecting stays Whisper's")
+        assertFalse(packs.serves("auto", null, "cy-GB", whisperDetects = false))
+        assertFalse(packs.serves("auto", null, null, whisperDetects = false))
+        assertEquals("hi", packs.routeFor("auto", null, "hi-IN", whisperDetects = false)?.code)
+        assertNull(KeyboardVoiceEngine.packLoader(packs, { true }) { true }.load(DictationOptions(language = "auto", locale = "hi-IN")))
+    }
+
+    /** The tap: a verified pack for the layout's language is enough, read again on the disk when the last read said no. */
+    @Test
+    fun aTapIsReadyWithOnlyThePackOfItsLanguage() {
+        val readiness = io.github.namanwtf.kaon.dictation.PackReadiness(packs) { it.run() }
+        readiness.refresh()
+        assertFalse(readiness.servesForTap(SpokenLanguage("hi", null, "hi-IN")))
+        controller().download()
+        runBackground()
+        assertTrue(readiness.servesForTap(SpokenLanguage("hi", null, "hi-IN")), "seen on the next tap")
+        assertTrue(readiness.servesForTap(SpokenLanguage("hi", SpeechPackCatalog.HINGLISH, "hi-Latn-IN")))
+        assertFalse(readiness.servesForTap(SpokenLanguage("cy", null, "cy-GB")))
+        assertTrue(
+            io.github.namanwtf.kaon.dictation.chooseVoiceRoute(modelReady = true, engineAllowed = true, addonChosen = true) {
+                io.github.namanwtf.kaon.voiceclient.VoiceClient.Availability.AVAILABLE
+            } == io.github.namanwtf.kaon.dictation.VoiceRoute.BUILT_IN,
+            "the built-in engine, not the add-on, once a pack serves the language",
+        )
     }
 
     /** Off: the switch is read and nothing else; the catalog is never opened, no file is looked at, Whisper loads as in 0.1.38. */
     @Test
     fun offIsExactly0138() {
         val untouched = SpeechPacks(File(root, SpeechPacks.FOLDER), { error("the catalog is read") }, arrayOf("arm64-v8a"))
-        val loader = KeyboardVoiceEngine.packLoader(untouched) { false }
+        val loader = KeyboardVoiceEngine.packLoader(untouched, { false }) { error("the speech model is looked at") }
+        assertFalse(loader.detectorReady(), "the packs' voice detector is never used while off")
         for (lang in listOf("hi", "en", "auto")) assertNull(loader.load(DictationOptions(language = lang)))
         assertNull(loader.load(DictationOptions(language = "en", textLanguage = SpeechPackCatalog.HINGLISH)))
         // and the engine then loads exactly what it loaded before: the base model, or the more accurate one
@@ -209,7 +311,7 @@ class VoicePacksTest {
         File(root, VoiceModels.SPEECH_FILE + VoiceModels.NOTE_SUFFIX).writeText(sha(engine))
         val models = VoiceModels(root, speechPin = sha(engine))
         assertTrue(models.speechReady)
-        val loader = KeyboardVoiceEngine.packLoader(packs) { true }
+        val loader = KeyboardVoiceEngine.packLoader(packs, { true }) { models.speechReady }
         for (lang in listOf("hi", "en", "cy", "auto")) assertNull(loader.load(DictationOptions(language = lang)), lang)
         assertEquals(VoiceModels.SPEECH_FILE, BuiltInEngine.loadSpeech(models, models.speech, { false }) { it.name })
         assertTrue(asked.isEmpty(), "nothing fetched")
@@ -227,7 +329,7 @@ class VoicePacksTest {
         val (offers, whisper) = VoicePacks.plan(spoken, catalog)
         assertEquals(mapOf("hi-mr-ur" to listOf("hi", SpeechPackCatalog.HINGLISH)), offers)
         assertEquals(listOf("en", "no", "cy"), whisper, "this test catalog has only Hindi's pack")
-        assertEquals(3, packs.filesFor("hi-mr-ur").size)
+        assertEquals(4, packs.filesFor("hi-mr-ur").size, "the engine, both voice detectors and the pack: it works alone")
         assertTrue(SpeechPacks(packs.dir, { catalog }, arrayOf("mips")).filesFor("hi-mr-ur").isEmpty(), "no engine for this phone: nothing offered")
     }
 

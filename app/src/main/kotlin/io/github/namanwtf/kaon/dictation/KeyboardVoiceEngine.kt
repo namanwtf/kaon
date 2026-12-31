@@ -138,25 +138,42 @@ class KeyboardVoiceEngine(
          * The keyboard's engine: the built-in one over the downloaded files (events posted on [main]), the add-on through
          * [voice]. Nothing is read or loaded here; what the first tap needs is read off the main thread by [warmUp].
          */
-        fun forKeyboard(context: Context, voice: VoiceClient, main: Handler, addonChosen: () -> Boolean): KeyboardVoiceEngine {
+        fun forKeyboard(
+            context: Context,
+            voice: VoiceClient,
+            main: Handler,
+            addonChosen: () -> Boolean,
+            /** The language of the layout being typed on, as a voice pack would hear it ("Voice packs": a pack alone may serve it). */
+            spoken: () -> io.github.namanwtf.kaon.ui.state.SpokenLanguage? = { null },
+        ): KeyboardVoiceEngine {
             val app = context.applicationContext ?: context
             val models = VoiceModels(context)
             val guard = LazyGuard { VoiceEngineGuard.get(app) }
             val readiness = VoiceReadiness({ models.speechReady }, VoiceReadiness.IO)
             val prefs = KaonPrefs.from(app) // already in memory: the keyboard reads the same preferences file all the time
+            val packs = SpeechPacks(app)
+            val packReadiness = PackReadiness(packs, VoiceReadiness.IO)
             return KeyboardVoiceEngine(
                 builtIn = BuiltInEngine(
-                    BuiltInEngine.files(models, roomForAccurate = { roomForAccurate(app) }, packs = packLoader(SpeechPacks(app)) { prefs.voicePacks }),
+                    BuiltInEngine.files(
+                        models, roomForAccurate = { roomForAccurate(app) },
+                        packs = packLoader(packs, { prefs.voicePacks }) { models.speechReady },
+                    ),
                     post = { main.post(it) },
                     guard = guard,
                 ),
                 addon = VoiceClientEngine(voice),
-                modelReady = readiness::modelReadyForTap,
+                // the speech model, or (Voice packs on) a verified pack for the language of this layout: either dictates alone
+                modelReady = {
+                    readiness.modelReadyForTap() ||
+                        (prefs.voicePacks && spoken()?.let { packReadiness.servesForTap(it) } == true)
+                },
                 micGranted = { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
                 addonChosen = addonChosen,
                 // the model's pin note, and the sentinel's preferences (loaded into memory, so the tap reads them from there)
                 warm = {
                     readiness.refresh()
+                    if (prefs.voicePacks) packReadiness.refresh()
                     VoiceReadiness.IO.execute { runCatching { guard.status() } }
                 },
                 quietSpeech = { prefs.voiceQuietSpeech },
@@ -165,12 +182,23 @@ class KeyboardVoiceEngine(
 
         /**
          * The voice packs of [packs] while Settings, Voice typing, "Voice packs" is on ([on], read on the decode thread of each
-         * dictation): off, no pack is looked at or loaded, and every dictation loads Whisper as in 0.1.38.
+         * dictation): off, no pack is looked at or loaded, and every dictation loads Whisper as in 0.1.38. [whisperDetects]: the
+         * speech model is on the phone, so "Detect the language" stays Whisper's; without it the layout's pack is used.
          */
-        internal fun packLoader(packs: SpeechPacks, on: () -> Boolean): BuiltInEngine.PackLoader = BuiltInEngine.PackLoader { options ->
-            if (!on()) null
-            else packs.load(options.language, options.textLanguage, options.locale, ThreadPolicy.resolve(options.threads, Runtime.getRuntime().availableProcessors()))
-        }
+        internal fun packLoader(packs: SpeechPacks, on: () -> Boolean, whisperDetects: () -> Boolean = { true }): BuiltInEngine.PackLoader =
+            object : BuiltInEngine.PackLoader {
+                override fun load(options: DictationOptions): io.github.namanwtf.kaon.voice.engine.Recognizer? =
+                    if (!on()) null
+                    else packs.load(
+                        options.language, options.textLanguage, options.locale,
+                        ThreadPolicy.resolve(options.threads, Runtime.getRuntime().availableProcessors()),
+                        whisperDetects = options.language != "auto" || whisperDetects(),
+                    )
+
+                override fun detector(): java.io.File = packs.detector
+
+                override fun detectorReady(): Boolean = on() && packs.detectorReady()
+            }
 
         /** Has this phone the memory for the more accurate speech model now (read on the session's decode thread)? */
         private fun roomForAccurate(app: Context): Boolean {

@@ -119,8 +119,9 @@ data class DictationOptions(
      */
     val live: Boolean = false,
     /**
-     * The keyboard layout's locale ("zh-TW", "sr-Latn-RS"), null with "Detect the language" (after 0.1.38). Only the engine built
-     * into the keyboard reads it, to pick a voice pack's script (docs/VOICE.md, "Voice packs"); never in [toBundle].
+     * The keyboard layout's locale ("zh-TW", "sr-Latn-RS"; after 0.1.38). Only the engine built into the keyboard reads it, to
+     * pick a voice pack's script, and with "Detect the language" on a phone that has only voice packs, the pack of the layout's
+     * language (docs/VOICE.md, "Voice packs"); never in [toBundle].
      */
     val locale: String? = null,
 ) {

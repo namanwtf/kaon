@@ -203,7 +203,7 @@ interface DictationHost {
     /** The language to ask for: an ISO 639-1 code or "auto". */
     fun language(): String
 
-    /** The layout's locale ("zh-TW", "sr-Latn-RS") for a voice pack's script; null with "Detect the language" or when unknown. */
+    /** The layout's locale ("zh-TW", "sr-Latn-RS") for a voice pack's script and language; null when unknown. */
     fun layoutLocale(): String? = null
 
     /** Show running transcripts while speaking (costs a little CPU in the add-on). */

@@ -280,6 +280,16 @@ runs the voice detector. Meanwhile it samples the native heap every 10 ms and th
 `/data/local/tmp/kaon-voice-mem.txt`; the workflow prints them at the end of the step and keeps them as
 `e2e-reports/voice-memory.txt`. The files are deleted afterwards. Results: docs/VOICE.md, "Memory".
 
+`VoicePackOnDeviceTest` needs the instrumentation argument `kaonVoicePack=true` (the keyboard job gives it) and then fails,
+never skips, without its files. E2E's `voicepack` job builds the x86_64 TinyASR engine from source (compared with its pin) and
+fetches the English and Hindi voice packs and both voice detectors, each checked against the catalog's SHA-256
+(`tools/voice/fetch_device_test_packs.sh`); the build puts them into the androidTest APK's assets (`speech-pack/`, never the
+app's). The test imports them through the offline edition's import path, then dictates `jfk.wav` at a microphone's pace with
+the English pack alone and no speech model (at most 15 % word errors, no error reported), with "Show words as I speak"
+(previews must come), and with "Detect the language" on only packs (the layout's pack), and loads the Hindi pack alone. Its
+lines are under the logcat tag `KaonVoicePack`, printed at the end of the step and kept as `e2e-reports/voice-pack.txt`. The
+packs are removed afterwards. docs/VOICE.md, "Voice packs", "On the emulator".
+
 The same test measures "Hear quieter speech" with the real Silero detector and the real model: whisper.cpp's
 `samples/jfk.wav` (a public domain recording, put into the androidTest APK's assets by the build task
 `speechSampleForDeviceTests`, never into the app) made 0 to -44 dB quieter goes through Silero with the gain stage off and on,

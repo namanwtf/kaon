@@ -1316,12 +1316,40 @@ changes: the same session, cleaner, previews and pins.
 ### Voice packs (TinyASR, after 0.1.38)
 
 **What it is.** Settings, Voice typing, *Voice packs*: one switch, **Use voice packs** (`voice_packs`, on), and under it one card
-per pack that serves one of the user's languages (from the enabled layouts): "Voice pack for Hindi, Hinglish (46 MB): as accurate
+per pack that serves one of the user's languages (from the enabled layouts): "Voice pack for Hindi, Hinglish (47 MB): as accurate
 as the speech model or more, with far less battery." with **Download voice pack**, progress and Cancel, and **Remove
 voice pack** once it is there. One calm line names the user's languages that have no pack ("Welsh: no voice pack, voice typing
 uses the speech model."). A language whose pack is on the phone is dictated with it; every other language, and *Detect the
-language*, with the Whisper model exactly as before (the base model, or the more accurate one). The setup screen's last step
-points to the section when a pack would serve one of the user's languages; nothing is downloaded from there.
+language* while the speech model is on the phone, with the Whisper model exactly as before (the base model, or the more
+accurate one).
+
+**A pack works alone.** A pack brings everything a dictation of its languages needs (the engine, TinyASR's voice detector, and
+the session's own voice detector, below), so a phone needs the Whisper model only for languages without a pack and for
+*Detect the language*. A Hindi user fetches the 47 MB pack and nothing else, not 57 MB of speech model plus the pack. The mic tap
+asks for setup only when neither the speech model nor a verified pack of the layout's language is on the phone
+(`KeyboardVoiceEngine.forKeyboard`, `PackReadiness`, read off the main thread when a field starts, as `VoiceReadiness` reads the
+speech model), and the dictation then runs on the pack with no speech file at all (`FileSessions.create`'s `loadFirst`; an
+empty `loadFirst`, the add-on's and every other caller's, is the session of 0.1.38).
+
+**The setup screen** (the mic's first tap, `VoiceSetupActivity`), with the switch on and a pack for one of the user's languages:
+
+* *Every language has a pack*: titled "Voice typing for your languages", it offers the packs in place of the speech model,
+  with their real sizes: "Voice typing for Hindi, Hinglish needs a voice pack of 47 MB. Kaon adds it once, checks it, and keeps
+  it on this phone." (two packs: "needs these voice packs, 82 MB in all", the shared files counted once), one **Download** for
+  all of them, and the speech model second: "Or the speech model instead, about 57 MB, for every language. It is heavier, and
+  it can also detect the language you speak." with **Speech model instead**. Once the packs are there the step is "ready".
+* *Some languages have a pack*: "Each of your languages needs one of these, added once and kept on this phone: its voice pack
+  where it has one, the speech model for the others.", then one line per download with the languages it serves, each with its
+  own **Download**, progress, error or "on this phone": "Voice pack for Hindi, 47 MB", "Speech model for Welsh, about 57 MB".
+* *Detect the language is on* and the speech model is not on the phone: one calm sentence, "Detect the language needs the
+  speech model. With only voice packs, Kaon listens for the language of the keyboard you are typing on." Nothing more is asked:
+  with only packs a dictation in "auto" is in the layout's language (`SpeechPacks.spokenLanguage`; the layout's locale now
+  reaches the built-in engine with *Detect the language* too, never the add-on). This is the calmer of the two choices: asking
+  for the speech model would put a 57 MB download in front of someone whose languages all have their pack, for a feature they
+  can get by switching layouts. With the speech model on the phone, detecting stays Whisper's exactly as before.
+* Switch off, or no pack for any of the user's languages: the step of 0.1.38. A phone with the base or more accurate model
+  never sees the step and keeps everything, with nothing fetched. When the speech model was set up and no pack is there, the
+  ready step points to Settings, Voice typing, Voice packs.
 
 A pack is [TinyASR](https://github.com/dkaraush/tinyasr) (Telegram's speech recogniser: a 4-bit Zipformer-style transducer of
 about 30-40 MB per family of languages, in Rust without dependencies). Its code and its model files are under the
@@ -1336,9 +1364,10 @@ the switch on the decode thread and returns nothing, and `BuiltInEngine.files` l
 **Updating keeps what is on the phone.** The default is on, but nothing happens until a pack is downloaded on a tap: a phone
 that has the base model (`voice-models-1`) or the more accurate one (`voice-models-2`) keeps dictating with them in every
 language and fetches nothing (`VoicePacksTest.aPhoneWithItsSpeechModelsKeepsUsingThemWithNothingFetched`). The packs are new
-files in a folder of their own and replace nothing, so no `older` line is needed (docs/UPDATES.md). A pack is used next to the
-speech model, never alone: the card offers it once the speech model is on the phone, and removing the speech model removes the
-packs too (one row in *What's downloaded*).
+files in a folder of their own and replace nothing, so no `older` line is needed (docs/UPDATES.md). The packs and the speech
+model are independent downloads: removing the speech model leaves the packs (`VoicePacksTest.removingTheSpeechModelKeepsThePacksAndEachHasItsOwnRoom`),
+each pack has its own row in *What's downloaded* ("Voice pack for Hindi, Marathi, Urdu, Hinglish"), and the engine and the voice
+detectors go with the last pack.
 
 **The files.** `app/src/main/assets/voice/speechpacks.tsv` (kind `speech` of tools/downloads/downloads.py, release
 `speech-packs-1`, manifest `tools/downloads/manifests/speech-packs-1.tsv`) pins every file by SHA-256 and size:
@@ -1350,6 +1379,10 @@ packs too (one row in *What's downloaded*).
   them with the pins, and CI ("Voice pack engine rebuilds to its pins") does so on every run. armeabi-v7a is built with NEON (TinyASR's kernels need it; every armeabi-v7a phone Android supports has it).
   At run time TinyASR picks its kernels by the CPU (arm64: i8mm, dotprod or NEON; x86_64: AVX-512 VNNI, AVX2).
 * `silero_vad.onnx.gz` (1,936,861 bytes, 2,204,103 unpacked): TinyASR's voice detector, which its loader requires.
+* `ggml-silero-v6.2.0.bin` (885,098 bytes): the session's voice detector, the very file of the published `voice-models-1`
+  that the speech model brings, with the same pin (`tools/voice/models.sha256`), fetched from that release. When the speech
+  model's verified copy is on the phone it is hard-linked into the packs' folder instead (no fetch, no room taken twice;
+  `SpeechPacks.adoptDetector`), so either folder can be removed alone.
 * one `<pack>.tzf.gz` per pack, 24 of them (30-37 MB to download, 35-48 MB unpacked; 811 MB for all, of which a phone
   fetches only the packs of its user's languages), unchanged from TinyASR's repository at that commit.
 
@@ -1362,12 +1395,12 @@ the APK gains the Kotlin side, the screen's texts and the catalog (26,774 bytes 
 
 **On the phone.** The download is the speech model's (`SpeechModelController`, `ModelDownloader`, `SpeechPackController`) into
 `no_backup/voice/tinyasr/`, private and out of backups, with the same pin notes; the gzip files are unpacked once verified, and
-a file of another size than the catalog's is not used. A first pack brings the engine and the detector with it; later packs
+a file of another size than the catalog's is not used. A first pack brings the engine and both detectors with it; later packs
 find them in place. Each dictation decides on its decode thread, right before a model loads (`BuiltInEngine.loadWithPack`): the
 pack when the switch is on, the dictation's language has a `lang` line, and every file of its pack is verified; otherwise, or if
 it does not load, the Whisper model in the same dictation. The same session runs either way: the microphone, the gain stage,
 Silero (whisper.cpp's) and the endpointer find the utterances, the same clean-up and Hinglish romaniser tidy the text, the same
-crash sentinel guards the native code. TinyASR is asked for one language (`TinyAsrContext`): the final text is its full-context
+crash sentinel guards the native code. Without the speech model, Silero is the packs' copy (`BuiltInEngine.PackLoader.detector`). TinyASR is asked for one language (`TinyAsrContext`): the final text is its full-context
 pass with its default beam of 4, a live preview its greedy pass; TinyASR's own punctuation and capitals are kept, and the "..."
 it puts on a sentence it thinks was cut off is left out at the end of an utterance. The pack is freed at the end of every
 dictation, as Whisper is.
@@ -1543,15 +1576,29 @@ about Whisper changed; small stays the optional more accurate voice for the lang
 Swahili (and *Detect the language*, in every language). TinyASR has packs for languages Kaon has no layout for: af am as ba be et
 fa kk km ku ky lo mk mn my nn or si sq tg th tk tt yue (not offered: no layout dictates them).
 
+**On the emulator (E2E).** `VoicePackOnDeviceTest` runs the real engine on E2E's x86_64 emulator (API 34), with no speech
+model anywhere. E2E's `voicepack` job builds the x86_64 engine from source and compares it with its pin, and fetches the English
+and Hindi packs, TinyASR's detector and the session's detector, each checked against the catalog's SHA-256
+(`tools/voice/fetch_device_test_packs.sh`: from the packs' release once it is published, until then from TinyASR's repository
+at the release's commit, and the detector from `voice-models-1`); a file that cannot be fetched fails the job, so the test is never
+skipped silently. The build puts them into the test APK's assets (never the app's), and the test imports them into the app's
+folder through the offline edition's import path (`PickedFilesClient`, the same downloader, pins, unpacking and folder as a tap).
+It then dictates the repository's speech recording (whisper.cpp's `samples/jfk.wav`, as "Hear quieter speech" does) at a
+microphone's pace through `BuiltInEngine.files` with an empty speech model folder: the English pack alone must give at most
+15 % word errors with no error reported (none could be Whisper: there is no Whisper file), with *Show words as I speak* its
+previews must stream, and *Detect the language* with only packs must use the layout's pack. The Hindi pack is imported and
+loaded alone (the repository has no Hindi recording to score). The numbers are printed under the tag `KaonVoicePack`.
+
 **Limits.**
 * Measured on a computer with AVX-512, not a phone. TinyASR's arm64 kernels (NEON, dotprod, i8mm) and Whisper's NEON build
   were not timed on a device; the ratio of CPU between them is expected to hold roughly, the absolute numbers are not.
 * Read speech (LibriSpeech, FLEURS), short samples for Whisper; no noisy, accented or conversational speech, no real Hinglish
   recordings (FLEURS Hindi romanised stands in for them).
-* Not run on a phone or an emulator: the download, the verification and the loading are covered by unit tests
-  (`VoicePacksTest`), the glue by its host test (`tools/voice/test_tinyasr_glue.sh`) and a JVM run on the computer, the engine's
-  build by CI (rebuilt to its pins, imports checked).
-* The Kaon Voice add-on stays Whisper only; *Detect the language* stays Whisper (TinyASR hears one language).
+* Run on an emulator (above), not on a phone: the download, the verification and the loading are also covered by unit tests
+  (`VoicePacksTest`), the glue by its host test (`tools/voice/test_tinyasr_glue.sh`), the engine's build by CI (rebuilt to its
+  pins, imports checked).
+* The Kaon Voice add-on stays Whisper only; *Detect the language* stays Whisper while the speech model is on the phone (TinyASR
+  hears one language); with only packs it is the layout's language.
 * TinyASR ends a sentence it thinks was cut off with "...": dropped at the end of an utterance, kept as a full stop inside one.
 
 

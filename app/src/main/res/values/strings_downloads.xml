@@ -57,6 +57,9 @@
     <string name="ui_downloads_translation_waiting">%1$s ↔ English translation (%2$d files, waiting for the translation engine)</string>
     <string name="ui_downloads_engine">Translation engine (%1$s)</string>
     <string name="ui_downloads_speech">Voice typing\'s speech model</string>
+    <!-- one row per voice pack (docs/VOICE.md, "Voice packs"); the last one takes the speech engine and voice detectors with it -->
+    <string name="ui_downloads_voice_pack">Voice pack for %1$s</string>
+    <string name="ui_downloads_from_voice_pack">From github.com/namanwtf/kaon, release %1$s (TinyASR\'s models and engine, Apache 2.0)</string>
     <string name="ui_downloads_writing">Writing help (model and engine)</string>
     <string name="ui_downloads_from_writing">From github.com/namanwtf/kaon, release %1$s (SmolLM2 135M or IBM Granite 4.0 350M; llama.cpp)</string>
     <string name="ui_downloads_emoji">Emoji for %1$s (words and phrases)</string>

@@ -56,7 +56,6 @@
     <string name="ui_voice_packs">Use voice packs</string>
     <string name="ui_voice_packs_summary">A language with its voice pack on this phone is recognised with it: in Kaon\'s tests as accurate as the speech model or more (far more in most languages), with a small fraction of the battery. Other languages use the speech model above. Off: every language uses the speech model, as before.</string>
     <string name="ui_voice_pack_offer">Voice pack for %1$s (%2$d MB): as accurate as the speech model or more, with far less battery. Nothing is added before you tap.</string>
-    <string name="ui_voice_pack_needs_base">The voice pack for %1$s (%2$d MB) can be added once the speech model above is on this phone.</string>
     <string name="ui_voice_pack_download">Download voice pack</string>
     <string name="ui_voice_pack_downloading">Adding the voice pack for %1$s… %2$d%%</string>
     <string name="ui_voice_pack_ready">%1$s: voice typing uses its voice pack (%2$s MB on this phone).</string>
@@ -66,6 +65,20 @@
     <string name="ui_voice_pack_err_space">There is not enough free space. The voice pack needs about %1$d MB.</string>
     <string name="ui_voice_packs_whisper">%1$s: no voice pack, voice typing uses the speech model.</string>
     <string name="ui_voice_packs_hinglish">Hinglish</string>
+    <!-- the setup screen with "Voice packs" on: a pack alone serves its languages, so it is offered in place of the speech
+         model (with the speech model as the second choice) when every language of the user has one, and next to it when only
+         some have; each line says which languages each download serves. Every word true in both editions (nothing says download). -->
+    <string name="ui_vsetup_packs_title">Voice typing for your languages</string>
+    <string name="ui_vsetup_packs_one">Voice typing for %1$s needs a voice pack of %2$d MB. Kaon adds it once, checks it, and keeps it on this phone.</string>
+    <string name="ui_vsetup_packs_many">Voice typing for %1$s needs these voice packs, %2$d MB in all. Kaon adds them once, checks them, and keeps them on this phone.</string>
+    <string name="ui_vsetup_packs_some">Each of your languages needs one of these, added once and kept on this phone: its voice pack where it has one, the speech model for the others.</string>
+    <string name="ui_vsetup_row_pack">Voice pack for %1$s, %2$d MB</string>
+    <string name="ui_vsetup_row_model">Speech model for %1$s, about %2$d MB</string>
+    <string name="ui_vsetup_row_ready">%1$s: on this phone</string>
+    <string name="ui_vsetup_row_adding">%1$s: adding… %2$d%%</string>
+    <string name="ui_vsetup_model_instead">Or the speech model instead, about %1$d MB, for every language. It is heavier, and it can also detect the language you speak.</string>
+    <string name="ui_vsetup_model_instead_button">Speech model instead</string>
+    <string name="ui_vsetup_packs_detect">Detect the language needs the speech model. With only voice packs, Kaon listens for the language of the keyboard you are typing on.</string>
     <string name="ui_vsetup_ready_packs">For fewer misheard words in your languages, add their voice pack in Settings, Voice typing, Voice packs.</string>
     <string name="ui_voice_mic_needed">Kaon is not allowed to use the microphone yet. It is asked for only when you set up voice typing.</string>
     <string name="ui_voice_mic_allow">Allow microphone</string>

@@ -197,8 +197,8 @@ internal fun accurateFiles(): List<io.github.namanwtf.kaon.ui.state.ReleaseFile>
  * "Voice packs" (docs/VOICE.md): the switch ([KaonPrefs.voicePacks]; off, every language is dictated with Whisper as in 0.1.38),
  * then, while it is on, one card per pack that one of the user's languages can use (its languages and size; Download, progress
  * and Cancel, Remove, or "not available yet" while its release is not published), and a calm line naming the user's languages
- * that have no pack and stay on Whisper. A pack is downloadable once the speech model is on the phone, as the more accurate
- * voice: it is used next to it, for its own languages only.
+ * that have no pack and stay on Whisper. A pack works on its own: with it, its languages need no speech model (which is then
+ * only for the other languages and for "Detect the language"), and removing the speech model leaves the packs in place.
  */
 @Composable
 internal fun VoicePacksCard(model: io.github.namanwtf.kaon.ui.components.PrefsModel, builtIn: BuiltInVoice) {
@@ -212,7 +212,7 @@ internal fun VoicePacksCard(model: io.github.namanwtf.kaon.ui.components.PrefsMo
             )
         }
         if (!model.read { voicePacks }) return@AnchoredSection
-        for (offer in packs.offers) VoicePackCard(builtIn, offer)
+        for (offer in packs.offers) VoicePackCard(offer)
         if (packs.whisperOnly.isNotEmpty()) {
             io.github.namanwtf.kaon.ui.components.BodyNote(
                 stringResource(R.string.ui_voice_packs_whisper, voiceLanguageNames(packs.whisperOnly)),
@@ -222,7 +222,7 @@ internal fun VoicePacksCard(model: io.github.namanwtf.kaon.ui.components.PrefsMo
 }
 
 @Composable
-private fun VoicePackCard(builtIn: BuiltInVoice, offer: io.github.namanwtf.kaon.ui.state.VoicePackOffer) {
+private fun VoicePackCard(offer: io.github.namanwtf.kaon.ui.state.VoicePackOffer) {
     val host = offer.host
     val state = host.state
     val colors = MaterialTheme.colorScheme
@@ -236,13 +236,10 @@ private fun VoicePackCard(builtIn: BuiltInVoice, offer: io.github.namanwtf.kaon.
     val fetch = rememberFetch()
     val get = { fetch(host::download) }
     when (state) {
+        // a pack works on its own: offered with or without the speech model
         SpeechModelState.Missing ->
-            if (builtIn.speech.state is SpeechModelState.Ready) {
-                AddonCard(stringResource(R.string.ui_voice_pack_offer, names, offer.megabytes) + whereToGet(offer.files), Glyph.MIC, primary, live) {
-                    KaonTonalButton(fetchLabel(R.string.ui_voice_pack_download), get)
-                }
-            } else {
-                AddonCard(stringResource(R.string.ui_voice_pack_needs_base, names, offer.megabytes), Glyph.INFO, calm, Modifier) {}
+            AddonCard(stringResource(R.string.ui_voice_pack_offer, names, offer.megabytes) + whereToGet(offer.files), Glyph.MIC, primary, live) {
+                KaonTonalButton(fetchLabel(R.string.ui_voice_pack_download), get)
             }
         is SpeechModelState.Downloading -> {
             val fraction = state.fraction

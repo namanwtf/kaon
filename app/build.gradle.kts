@@ -164,6 +164,34 @@ val translateDeviceFiles = tasks.register<TranslateDeviceFilesTask>("translateFi
     outputs.upToDateWhen { false }
 }
 
+/**
+ * The files of "Voice packs" for the emulator test only (VoicePackOnDeviceTest): what tools/voice/fetch_device_test_packs.sh put
+ * into build/tinyasr-device (the x86_64 engine, both voice detectors and the packs, each checked against its pin), copied into
+ * the assets of the androidTest APK under speech-pack/. Never in the app's APK. Without them the folder stays empty and the
+ * test fails when E2E asks for it (kaonVoicePack=true).
+ */
+abstract class SpeechPackDeviceFilesTask : DefaultTask() {
+    @get:Input abstract val source: Property<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        val dir = File(source.get())
+        val files = dir.listFiles()?.filter { it.isFile && !it.name.endsWith(".part") }.orEmpty()
+        if (files.isEmpty()) logger.warn("no $dir (tools/voice/fetch_device_test_packs.sh): no voice pack for the emulator tests")
+        for (f in files) f.copyTo(File(out, "speech-pack/${f.name}"))
+    }
+}
+
+val speechPackDeviceFiles = tasks.register<SpeechPackDeviceFilesTask>("speechPackFilesForDeviceTests") {
+    source.set(rootProject.file("build/tinyasr-device").absolutePath)
+    outputDir.set(layout.buildDirectory.dir("generated/speechPackDeviceFiles"))
+    outputs.upToDateWhen { false }
+}
+
 androidComponents {
     // the offline edition's manifest (it removes the network permissions) and its words (strings that say "import" where the
     // standard edition says "download"), over the main ones in every build type
@@ -178,11 +206,12 @@ androidComponents {
         (variant as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = false
         (variant as? com.android.build.api.variant.HasAndroidTestBuilder)?.androidTest?.enable = false
     }
-    // the speech sample and the translation engine go into the androidTest APK's assets, never into the app's
+    // the speech sample, the translation engine and the voice packs go into the androidTest APK's assets, never into the app's
     onVariants(selector().withBuildType("debug")) { variant ->
         (variant as? com.android.build.api.variant.HasDeviceTests)?.deviceTests?.values?.forEach { test ->
             test.sources.assets?.addGeneratedSourceDirectory(speechSample, SpeechSampleTask::outputDir)
             test.sources.assets?.addGeneratedSourceDirectory(translateDeviceFiles, TranslateDeviceFilesTask::outputDir)
+            test.sources.assets?.addGeneratedSourceDirectory(speechPackDeviceFiles, SpeechPackDeviceFilesTask::outputDir)
         }
     }
 }

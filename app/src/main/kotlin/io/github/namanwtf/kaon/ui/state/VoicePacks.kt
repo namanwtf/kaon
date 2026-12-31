@@ -13,6 +13,8 @@ class VoicePackOffer(
     /** Its files as the offline edition names them (release and name). */
     val files: List<ReleaseFile>,
     val host: SpeechModelHost,
+    /** The pack's own file alone (what a second pack adds: the engine and voice detectors are shared). */
+    val ownMegabytes: Int = megabytes,
 )
 
 /** One of the user's languages as the keyboard dictates it (DictationOptions' language, textLanguage and locale). */
@@ -20,6 +22,15 @@ data class SpokenLanguage(val language: String, val textLanguage: String?, val l
 
 /** What "Voice packs" shows: a pack for each of the user's languages that has one, and the languages that stay on Whisper. */
 class VoicePacks(val offers: List<VoicePackOffer>, val whisperOnly: List<String>) {
+    /** Every one of the user's languages has a pack: voice typing needs no speech model (but for "Detect the language"). */
+    val allCovered: Boolean get() = offers.isNotEmpty() && whisperOnly.isEmpty()
+
+    /** Every offered pack is on the phone, verified. */
+    val allReady: Boolean get() = offers.isNotEmpty() && offers.all { it.host.state is SpeechModelState.Ready }
+
+    /** About the room all offered packs take together (the shared engine and voice detectors once). */
+    val megabytes: Int get() = if (offers.isEmpty()) 0 else offers.first().let { it.megabytes - it.ownMegabytes } + offers.sumOf { it.ownMegabytes }
+
     companion object {
         val NONE = VoicePacks(emptyList(), emptyList())
 

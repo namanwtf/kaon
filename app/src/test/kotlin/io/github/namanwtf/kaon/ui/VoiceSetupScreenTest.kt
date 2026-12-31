@@ -215,6 +215,87 @@ class VoiceSetupScreenTest {
         assertEquals(listOf("download", "close"), taps.list)
     }
 
+    private fun offer(pack: String, languages: List<String>, mb: Int, own: Int, host: FakeSpeech) =
+        io.github.namanwtf.kaon.ui.state.VoicePackOffer(pack, languages, mb, emptyList(), host, own)
+
+    private fun withPacks(speech: FakeSpeech, packs: io.github.namanwtf.kaon.ui.state.VoicePacks, taps: Taps, detect: Boolean = false) {
+        rule.setContent {
+            KaonTheme(theme) {
+                VoiceSetupScreen(
+                    micGranted = true, micBlocked = false, model = speech.state, redownload = false,
+                    onAllowMic = {}, onOpenAppSettings = {}, onDownload = { taps.list += "model" }, onCancelDownload = {},
+                    onDismissError = {}, onClose = { taps.list += "close" }, packs = packs, detectLanguage = detect,
+                )
+            }
+        }
+    }
+
+    /** Every language has a pack: the pack is offered in place of the speech model, with its real size; the model is second. */
+    @Test
+    fun withEveryLanguageCoveredThePackIsOfferedFirstAndTheSpeechModelSecond() {
+        val taps = Taps()
+        val hindi = FakeSpeech()
+        withPacks(FakeSpeech(), io.github.namanwtf.kaon.ui.state.VoicePacks(listOf(offer("hi-mr-ur", listOf("hi", "hinglish"), 47, 41, hindi)), emptyList()), taps)
+        rule.onNodeWithText("Voice typing for your languages").assertExists()
+        rule.onNodeWithText("Voice typing for Hindi, Hinglish needs a voice pack of 47 MB", substring = true).assertExists()
+        rule.onNodeWithText("Or the speech model instead, about 57 MB", substring = true).assertExists()
+        assertTrue(gone("Detect the language needs"), "said only when Detect the language is on")
+        rule.onNodeWithText("Download").performClick()
+        assertEquals(listOf("download"), hindi.calls)
+        rule.onNodeWithText("Speech model instead").performScrollTo().performClick()
+        assertEquals(listOf("model"), taps.list)
+        hindi.state = SpeechModelState.Ready(47_000_000)
+        rule.waitForIdle()
+        rule.onNodeWithText("Voice typing is ready").assertExists()
+    }
+
+    @Test
+    fun twoPacksAreOneDownloadWithTheirSizeCountedOnce() {
+        val a = FakeSpeech()
+        val b = FakeSpeech()
+        withPacks(FakeSpeech(), io.github.namanwtf.kaon.ui.state.VoicePacks(listOf(offer("hi-mr-ur", listOf("hi"), 47, 41, a), offer("en-es-it-pt", listOf("en"), 41, 35, b)), emptyList()), Taps())
+        rule.onNodeWithText("Voice typing for Hindi, English needs these voice packs, 82 MB in all", substring = true).assertExists()
+        rule.onNodeWithText("Download").performClick()
+        assertEquals(listOf("download"), a.calls)
+        assertEquals(listOf("download"), b.calls)
+    }
+
+    /** Some languages have a pack: both are offered, calmly, each saying which languages it serves, each with its own button. */
+    @Test
+    fun withSomeLanguagesCoveredBothAreOfferedWithTheirLanguages() {
+        val taps = Taps()
+        val hindi = FakeSpeech()
+        val model = FakeSpeech()
+        withPacks(model, io.github.namanwtf.kaon.ui.state.VoicePacks(listOf(offer("hi-mr-ur", listOf("hi"), 47, 41, hindi)), listOf("cy")), taps)
+        rule.onNodeWithText("its voice pack where it has one, the speech model for the others", substring = true).assertExists()
+        rule.onNodeWithText("Voice pack for Hindi, 47 MB").assertExists()
+        rule.onNodeWithText("Speech model for Welsh, about 57 MB").assertExists()
+        assertTrue(gone("Speech model instead"))
+        rule.onAllNodesWithText("Download")[0].performClick()
+        assertEquals(listOf("download"), hindi.calls)
+        rule.onAllNodesWithText("Download")[1].performScrollTo().performClick()
+        assertEquals(listOf("model"), taps.list)
+        hindi.state = SpeechModelState.Ready(47_000_000)
+        rule.waitForIdle()
+        rule.onNodeWithText("Voice pack for Hindi, 47 MB: on this phone").assertExists()
+        assertTrue(gone("Voice typing is ready"), "Welsh still needs the speech model")
+    }
+
+    /** Detect the language on, only packs: said once, calmly; nothing more is asked. */
+    @Test
+    fun detectingTheLanguageWithOnlyPacksIsSaidOnce() {
+        withPacks(FakeSpeech(), io.github.namanwtf.kaon.ui.state.VoicePacks(listOf(offer("hi-mr-ur", listOf("hi"), 47, 41, FakeSpeech())), emptyList()), Taps(), detect = true)
+        rule.onNodeWithText("Kaon listens for the language of the keyboard you are typing on", substring = true).assertExists()
+    }
+
+    /** "Voice packs" off (no packs passed): exactly the download step of 0.1.38. */
+    @Test
+    fun withoutPacksTheDownloadStepIsThatOf0138() {
+        withPacks(FakeSpeech(), io.github.namanwtf.kaon.ui.state.VoicePacks.NONE, Taps())
+        rule.onNodeWithText("Download the speech model?").assertExists()
+        assertTrue(gone("voice pack"))
+    }
+
     @Test
     fun progressCancelFailureAndReady() {
         val taps = Taps()

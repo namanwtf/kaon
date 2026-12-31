@@ -63,21 +63,15 @@ class VoiceModels(
         return ok
     }
 
-    /** The voice packs' folder inside [dir] ([SpeechPacks]): used only next to the base model, removed with it. */
-    val packsDir: File get() = File(dir, SpeechPacks.FOLDER)
-
-    /** Bytes the downloaded files take (final and partial ones, and their notes; the more accurate model's and the packs' too). */
-    fun bytesOnDisk(): Long = (dir.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L) + accurateBytesOnDisk() +
-        (packsDir.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L)
+    /** Bytes the downloaded files take (final and partial ones, and their notes; the more accurate model's too, see [remove]). */
+    fun bytesOnDisk(): Long = (dir.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L) + accurateBytesOnDisk()
 
     /**
      * Deletes the models and any partial download: frees the space. Voice typing then asks to download them again. The more
-     * accurate model and the voice packs go with them: they are used only next to the base model, so they would only take room.
+     * accurate model goes with them: it is used only next to the base model, so it would only take room.
      */
     fun remove(): Boolean {
         var ok = removeAccurate()
-        packsDir.listFiles()?.forEach { if (it.isFile && !it.delete()) ok = false }
-        if (packsDir.isDirectory && !packsDir.delete()) ok = false
         dir.listFiles()?.forEach { if (it.isFile && !it.delete()) ok = false }
         return ok
     }

@@ -41,8 +41,11 @@ class VoiceMicKeyTest : KeyboardTestBase() {
         val device = UiDevice.getInstance(instrumentation)
         val micStep = context.getString(io.github.namanwtf.kaon.R.string.ui_vsetup_mic_title)
         val modelStep = context.getString(io.github.namanwtf.kaon.R.string.ui_vsetup_model_title)
+        // "Voice packs" on (the default): the layout's language has a pack, offered in place of the speech model
+        val packsStep = context.getString(io.github.namanwtf.kaon.R.string.ui_vsetup_packs_title)
+        val q = { s: String -> java.util.regex.Pattern.quote(s) }
         val shown = device.wait(
-            Until.findObject(By.text(java.util.regex.Pattern.compile("${java.util.regex.Pattern.quote(micStep)}|${java.util.regex.Pattern.quote(modelStep)}"))),
+            Until.findObject(By.text(java.util.regex.Pattern.compile("${q(micStep)}|${q(modelStep)}|${q(packsStep)}"))),
             Waits.SLOW_TIMEOUT_MS,
         )
         assertNotNull("the setup screen opened on the first tap (title '$micStep' or '$modelStep')", shown)
@@ -50,5 +53,6 @@ class VoiceMicKeyTest : KeyboardTestBase() {
         device.pressBack()
         device.wait(Until.gone(By.text(title)), Waits.DEFAULT_TIMEOUT_MS)
         assertTrue("nothing was downloaded", VoiceModels(context).bytesOnDisk() == 0L)
+        assertTrue("no voice pack was added", io.github.namanwtf.kaon.dictation.SpeechPacks(context).onPhone().isEmpty())
     }
 }

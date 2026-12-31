@@ -143,6 +143,12 @@ class BuiltInEngine(
      */
     fun interface PackLoader {
         fun load(options: DictationOptions): Recognizer?
+
+        /** The packs' own copy of the session's voice detector, for a phone without the speech model (a path, nothing read). */
+        fun detector(): java.io.File? = null
+
+        /** That copy is verified and may be used (read on the capture thread; false while the switch is off). */
+        fun detectorReady(): Boolean = false
     }
 
     companion object {
@@ -172,21 +178,27 @@ class BuiltInEngine(
          * loaded instead, in the same dictation. Without it, this is exactly 0.1.36's loading.
          *
          * A voice pack ([packs]) comes before both: when it serves the dictation's language and loads, the dictation runs on it
-         * (the same microphone, voice detector, gain and clean-up); otherwise the Whisper model loads as above. Without [packs],
-         * or when it gives nothing, this is exactly 0.1.38's loading.
+         * (the same microphone, voice detector, gain and clean-up), also when the speech model is not on the phone at all (the
+         * voice detector is then the packs' own copy); otherwise the Whisper model loads as above. Without [packs], or when it
+         * gives nothing, this is exactly 0.1.38's loading.
          */
         fun files(
             models: VoiceModels,
             roomForAccurate: () -> Boolean = { false },
             packs: PackLoader? = null,
+            /** The microphone (the device's; the emulator tests play a recording). */
+            audio: () -> io.github.namanwtf.kaon.voice.session.AudioSource = { io.github.namanwtf.kaon.voice.audio.MicCapture() },
         ): SessionMaker = SessionMaker { options, listener ->
             val session = FileSessions.create(
                 speech = models.speech,
                 vad = models.vad,
-                loadSpeech = { base ->
-                    loadWithPack(packs, options) ?: loadSpeech(models, base, roomForAccurate) { WhisperContext.load(ModelSource.File(it.path)) }
+                loadSpeech = { base -> loadSpeech(models, base, roomForAccurate) { WhisperContext.load(ModelSource.File(it.path)) } },
+                loadVad = { f ->
+                    val ok = if (f == models.vad) models.vadReady else runCatching { packs?.detectorReady() == true }.getOrDefault(false)
+                    if (ok) SileroVad.load(ModelSource.File(f.path)) else null
                 },
-                loadVad = { if (models.vadReady) SileroVad.load(ModelSource.File(it.path)) else null },
+                loadFirst = { loadWithPack(packs, options) },
+                vadFallback = packs?.let { p -> runCatching { p.detector() }.getOrNull() },
                 config = SessionConfig(
                     language = options.language,
                     partials = options.partials,
@@ -199,6 +211,7 @@ class BuiltInEngine(
                     live = options.live,
                 ),
                 listener = listener,
+                audio = audio(),
             )
             object : Running {
                 override fun start() = session.start()
