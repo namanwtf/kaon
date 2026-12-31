@@ -1358,7 +1358,7 @@ engine is a download"): kept read-only, opened once, its size and full SHA-256 c
 that was hashed is what is loaded (`/proc/self/fd/N`; `SpeechPacks.loadEngine`), once per process, on the decode thread of the
 first dictation that uses a pack. It links only libc, libm and libdl and imports no networking function (`tools/privacy_check.py --native`,
 in CI); it reads the two model files it is given. **The APK does not grow** by any of it: the engine, the detector and the packs are downloads;
-the APK gains the Kotlin side, the screen's texts and the catalog (25 KB on the arm64 release APK, measured by CI's size job).
+the APK gains the Kotlin side, the screen's texts and the catalog (26,774 bytes on the arm64 release APK, 36,848,415 against 36,821,641 on main, CI's size job).
 
 **On the phone.** The download is the speech model's (`SpeechModelController`, `ModelDownloader`, `SpeechPackController`) into
 `no_backup/voice/tinyasr/`, private and out of backups, with the same pin notes; the gzip files are unpacked once verified, and
