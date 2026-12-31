@@ -73,11 +73,11 @@ class VoicePackOnDeviceTest {
         val files = SpeechPackController.files(packs, pack, c)
         assertEquals("the engine, both voice detectors and the pack", 4, files.size)
         val picked = files.map { f ->
-            val path = "$ASSETS/${f.name}"
+            val path = "$ASSETS/${f.name}$SUFFIX"
             val size = try {
                 assets.open(path).use { input -> var n = 0L; val b = ByteArray(1 shl 16); while (true) { val r = input.read(b); if (r < 0) break; n += r }; n }
             } catch (e: java.io.IOException) {
-                throw AssertionError("$path is not in the test APK: E2E fetches it (tools/voice/fetch_device_test_packs.sh)", e)
+                throw AssertionError("$path is not in the test APK (it has ${assets.list(ASSETS)?.toList()}): E2E fetches it (tools/voice/fetch_device_test_packs.sh)", e)
             }
             PickedFile(f.name, size) { assets.open(path) }
         }
@@ -158,7 +158,7 @@ class VoicePackOnDeviceTest {
     @Test
     fun theHindiPackImportsAndLoadsAlone() {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
-        assumeTrue("the Hindi pack was not fetched", assets.list(ASSETS)?.contains("$HINDI.tzf.gz") == true)
+        assumeTrue("the Hindi pack was not fetched", assets.list(ASSETS)?.contains("$HINDI.tzf.gz$SUFFIX") == true)
         val c = SpeechPackCatalog.of(context)
         val packs = SpeechPacks(context)
         importPack(packs, c, HINDI)
@@ -212,6 +212,9 @@ class VoicePackOnDeviceTest {
         const val ARG = "kaonVoicePack"
         private const val TAG = "KaonVoicePack"
         private const val ASSETS = "speech-pack"
+
+        /** Added to each file's name in the test APK (app/build.gradle.kts, SpeechPackDeviceFilesTask). */
+        private const val SUFFIX = ".asset"
         private const val ENGLISH = "en-es-it-pt"
         private const val HINDI = "hi-mr-ur"
 

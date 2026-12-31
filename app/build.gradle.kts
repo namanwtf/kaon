@@ -167,7 +167,7 @@ val translateDeviceFiles = tasks.register<TranslateDeviceFilesTask>("translateFi
 /**
  * The files of "Voice packs" for the emulator test only (VoicePackOnDeviceTest): what tools/voice/fetch_device_test_packs.sh put
  * into build/tinyasr-device (the x86_64 engine, both voice detectors and the packs, each checked against its pin), copied into
- * the assets of the androidTest APK under speech-pack/. Never in the app's APK. Without them the folder stays empty and the
+ * the assets of the androidTest APK under speech-pack/ (each name with ".asset" added). Never in the app's APK. Without them the folder stays empty and the
  * test fails when E2E asks for it (kaonVoicePack=true).
  */
 abstract class SpeechPackDeviceFilesTask : DefaultTask() {
@@ -182,7 +182,8 @@ abstract class SpeechPackDeviceFilesTask : DefaultTask() {
         val dir = File(source.get())
         val files = dir.listFiles()?.filter { it.isFile && !it.name.endsWith(".part") }.orEmpty()
         if (files.isEmpty()) logger.warn("no $dir (tools/voice/fetch_device_test_packs.sh): no voice pack for the emulator tests")
-        for (f in files) f.copyTo(File(out, "speech-pack/${f.name}"))
+        // under a name of their own: the packaging does not keep an asset that ends in .gz under its name
+        for (f in files) f.copyTo(File(out, "speech-pack/${f.name}.asset"))
     }
 }
 
