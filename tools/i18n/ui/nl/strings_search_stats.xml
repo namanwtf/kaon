@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">statistieken, getallen, tellers, getypte woorden, vegen, bespaarde tikken, geleerde woorden, autocorrectie, typen</string>
+    <string name="ui_kw_stats_count">tellen, telling, bijhouden, tracking, statistieken, privacy, uitzetten, stoppen met tellen</string>
+    <string name="ui_kw_stats_reset">wissen, op nul, verwijderen, opnieuw beginnen, statistieken, getallen</string>
+</resources>

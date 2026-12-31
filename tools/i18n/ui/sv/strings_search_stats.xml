@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">statistik, siffror, räknare, skrivna ord, svepning, sparade tryck, inlärda ord, autokorrigering, skrivande</string>
+    <string name="ui_kw_stats_count">räkna, räkning, spåra, spårning, statistik, integritet, stäng av, sluta räkna</string>
+    <string name="ui_kw_stats_reset">rensa, nollställ, radera, börja om, statistik, siffror</string>
+</resources>

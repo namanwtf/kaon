@@ -17,5 +17,14 @@
     <locale android:name="ko" />
     <locale android:name="zh-Hans" />
     <locale android:name="bn" />
+    <locale android:name="ur" />
     <locale android:name="vi" />
+    <locale android:name="pl" />
+    <locale android:name="nl" />
+    <locale android:name="fa" />
+    <locale android:name="he" />
+    <locale android:name="uk" />
+    <locale android:name="th" />
+    <locale android:name="ms" />
+    <locale android:name="sv" />
 </locale-config>

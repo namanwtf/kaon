@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">تقسیم شدہ کی بورڈ</string>
+    <string name="ui_ap_split_summary">بڑی اسکرین پر حروف دونوں طرف، آپ کے انگوٹھوں کے نیچے چلے جاتے ہیں، اور ان کے درمیان پرسکون خالی جگہ رہتی ہے۔ خودکار فولڈ ایبل کی کھلی اندرونی اسکرین اور آڑے پکڑے ٹیبلیٹ کو تقسیم کرتا ہے؛ بڑی اسکرینوں پر ہمیشہ سیدھے پکڑے ٹیبلیٹ کو بھی تقسیم کرتا ہے؛ بند کی بورڈ کو پورا رکھتا ہے، پہلے جیسا۔ فون اور کور اسکرین کبھی تقسیم نہیں ہوتے، اور نمبر پیڈ پورے، درمیان میں رہتے ہیں۔ جہاں کی بورڈ تقسیم ہو وہاں ایک ہاتھ والا موڈ اور بڑی اسکرین کی چوڑائی ایک طرف رکھ دیے جاتے ہیں؛ جہاں یہ پورا ہو، جیسے کور اسکرین پر، وہاں وہ اب بھی لاگو ہوتے ہیں۔</string>
+    <string name="ui_split_auto">خودکار</string>
+    <string name="ui_split_big_screens">بڑی اسکرینوں پر ہمیشہ</string>
+    <string name="ui_split_off">بند</string>
+    <string name="ui_split_sketch">نیچے کی بورڈ والی چوڑی اسکرین کا خاکہ: %1$s۔</string>
+    <string name="ui_split_sketch_split">کناروں پر دو حصوں میں</string>
+    <string name="ui_split_sketch_whole">پورا، درمیان میں</string>
+    <string name="ui_ap_split_repeat">درمیانی کلیدیں دہرائیں</string>
+    <string name="ui_ap_split_gap">حصوں کے درمیان فاصلہ</string>
+    <string name="ui_ap_split_gap_summary">تقسیم شدہ کی بورڈ کا خالی درمیان کتنا چوڑا ہے۔ درمیانہ Gboard کے حصوں جتنا ہے؛ تنگ حصوں اور ان کی کلیدوں کو تھوڑا بڑا کرتا ہے؛ چوڑا تقسیم شدہ کی بورڈ ویسا ہے جیسا اب تک تھا، سب سے چھوٹی کلیدوں کے ساتھ۔ بڑے ٹیبلیٹ پر حصے تقریباً انگوٹھے کی پہنچ تک رکتے ہیں اور باقی جگہ درمیان لے لیتا ہے۔</string>
+    <string name="ui_split_gap_narrow">تنگ</string>
+    <string name="ui_split_gap_medium">درمیانہ</string>
+    <string name="ui_split_gap_wide">چوڑا</string>
+    <string name="ui_ap_split_repeat_summary">جو کلید قطار کے درمیان سے دو حصوں میں کٹتی ہے، جیسے G اور V، وہ دونوں حصوں پر ہوتی ہے، تاکہ کوئی بھی انگوٹھا اس تک پہنچ سکے۔</string>
+    <string name="ui_ap_one_handed_split">اس اسکرین پر استعمال نہیں ہوتا: یہاں کی بورڈ تقسیم ہے، اس لیے حصے پہلے ہی آپ کے انگوٹھوں کے نیچے ہیں۔ جہاں کی بورڈ پورا ہو، جیسے کور اسکرین پر، وہاں یہ اب بھی لاگو ہوتا ہے۔ اسے اس اسکرین پر استعمال کرنے کے لیے تقسیم شدہ کی بورڈ کو بند کریں۔</string>
+    <string name="ui_ap_one_handed_auto_split">جہاں کی بورڈ پورا ہو، جیسے کور اسکرین پر، وہاں کلیدوں کو اسکرین کی ایک طرف سمیٹیں۔ اس اسکرین پر خودکار کی بورڈ کو تقسیم کرتا ہے، اس لیے حصے پہلے ہی آپ کے انگوٹھوں کے نیچے ہیں اور یہاں اس کا کوئی اثر نہیں۔</string>
+    <string name="ui_ap_big_width_split">اس اسکرین پر استعمال نہیں ہوتا: یہاں کی بورڈ تقسیم ہے، اس لیے حصے کناروں پر جاتے ہیں اور نمبر پیڈ درمیان میں رہتے ہیں۔ جہاں کی بورڈ پورا ہو وہاں یہ اب بھی لاگو ہوتا ہے۔ اس اسکرین کے لیے چوڑائی چننے کے لیے تقسیم شدہ کی بورڈ کو بند کریں۔</string>
+    <string name="ui_split_last">کی بورڈ نے آخری بار طے کیا: %1$s (%2$s)۔</string>
+    <string name="ui_split_last_no_size">کی بورڈ نے آخری بار طے کیا: %1$s۔</string>
+    <string name="ui_split_estimate">اس اسکرین کا اندازہ، جب تک کی بورڈ اس ترتیب کے ساتھ نہ دکھایا جائے: %1$s (%2$s)۔</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp، طے شدہ ڈسپلے سائز پر %3$d × %4$d</string>
+    <string name="ui_split_here_size_unknown">سائز نامعلوم</string>
+    <string name="ui_split_here_split">تقسیم شدہ</string>
+    <string name="ui_split_here_off">پورا، کیونکہ تقسیم شدہ کی بورڈ بند ہے</string>
+    <string name="ui_split_here_phone">پورا، کیونکہ اسکرین فون کے سائز کی ہے، جیسے کور اسکرین</string>
+    <string name="ui_split_here_tablet_upright">پورا، کیونکہ خودکار ٹیبلیٹ کو صرف آڑا پکڑنے پر تقسیم کرتا ہے</string>
+    <string name="ui_split_here_narrow">پورا، کیونکہ کی بورڈ دو حصوں کے لیے بہت تنگ ہے</string>
+    <string name="ui_split_here_unknown">پورا، کیونکہ اسکرین کا سائز معلوم نہیں</string>
+    <string name="key_right_half">%1$s، دایاں حصہ</string>
+</resources>

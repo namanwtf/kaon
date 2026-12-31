@@ -142,6 +142,35 @@ class TranslatedScreensTest {
         shot("home-ar")
     }
 
+    /** Hebrew, Persian and Urdu are right to left as well, like Arabic. */
+    @Test
+    fun homeInHebrewIsMirrored() = mirroredHome("he", "הקלדה", "פרטיות")
+
+    @Test
+    fun homeInPersianIsMirrored() = mirroredHome("fa", "تایپ", "حریم خصوصی")
+
+    @Test
+    fun homeInUrduIsMirrored() = mirroredHome("ur", "ٹائپنگ", "رازداری")
+
+    private fun mirroredHome(id: String, typing: String, privacy: String) {
+        home(id)
+        rule.onNodeWithText(typing).assertExists()
+        rule.onNodeWithText(privacy).assertExists()
+        val (start, end) = span(typing)
+        assertTrue(end > 0.6f && start > 0.3f, "right to left in $id: the row's text is at the right ($start, $end)")
+        shot("home-$id")
+    }
+
+    /** Thai is left to right. */
+    @Test
+    fun homeInThai() {
+        home("th")
+        rule.onNodeWithText("การพิมพ์").assertExists()
+        rule.onNodeWithText("ความเป็นส่วนตัว").assertExists()
+        assertTrue(span("การพิมพ์").first < 0.4f, "left to right")
+        shot("home-th")
+    }
+
     @Test
     fun kaonsLanguageIsOnTheLanguagesScreenInTheTranslation() {
         rule.setContent { Translated("es") { KaonTheme(dark) { LanguagesScreen(rememberPrefsModel(prefs)) {} } } }

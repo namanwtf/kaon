@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Мова Kaon</string>
+    <string name="ui_applang_title">Мова додатка</string>
+    <string name="ui_applang_summary">Мова власних екранів, панелей і повідомлень Kaon. Що друкують клавіші, вибирається вище.</string>
+    <string name="ui_applang_phone">Мова телефона (%1$s)</string>
+    <string name="ui_applang_english">English (англійська)</string>
+    <string name="ui_applang_size">%1$s, завантаження %2$s</string>
+    <string name="ui_applang_offer">Kaon мовою: %1$s, завантаження %2$s</string>
+    <string name="ui_applang_offer_note">Екрани й тексти клавіатури Kaon мовою: %1$s. Перший переклад, ще не перевірений носіями мови.</string>
+    <string name="ui_applang_ready">Kaon (%1$s) є на цьому телефоні (%2$s).</string>
+    <string name="ui_applang_failed">Kaon (%1$s): завантаження зупинилося, нічого не збережено. %2$s</string>
+    <string name="ui_applang_not_published">Kaon мовою: %1$s ще недоступний. Нічого не завантажено.</string>
+    <string name="ui_applang_suggest">Пропонувати Kaon мовою телефона</string>
+    <string name="ui_applang_suggest_summary">Головний екран пропонує переклад, коли на телефоні вибрано мову, для якої в Kaon є переклад. Без дотику нічого не завантажується.</string>
+    <string name="ui_downloads_ui">Kaon мовою: %1$s (його екрани й тексти клавіатури)</string>
+    <string name="ui_downloads_from_ui">З github.com/namanwtf/kaon, випуск %1$s (переклади, написані для Kaon, GPL-3.0)</string>
+</resources>

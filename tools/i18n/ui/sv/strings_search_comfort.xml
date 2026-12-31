@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">bokstavsstorlek, etikettstorlek, teckenstorlek, textstorlek, större bokstäver, mindre bokstäver, stora bokstäver, stor text, läsbar, syn, tangentetiketter</string>
+    <string name="ui_kw_light_mode">batteri, batterisparläge, energisparläge, spara batteri, lättare, låg förbrukning, färre effekter, animationer, smidigare, prestanda, ingen vibration, ingen haptisk återkoppling, inget ljud, inget tangentljud</string>
+    <string name="ui_kw_emoji_local_search">emojisökning, emojinamn, emojispråk, svenska emoji, emoji på svenska, hindi emoji, hinglish emoji, lokala emoji, översatta emoji, hitta emoji, annoteringar</string>
+    <string name="ui_kw_kaomoji">kaomoji, emoticons, textansikten, japanska emoticons, axelryckning, ansikten, smileys, ascii-ansikten</string>
+    <string name="ui_kw_app_language">språk per app, appspråk, varje app, kom ihåg språk, automatiskt språk, byt språk, per app</string>
+    <string name="ui_kw_app_language_forget">glöm appspråk, rensa appspråk, radera, återställ, språk per app</string>
+    <string name="ui_kw_backup_save">säkerhetskopia, säkerhetskopiera, backup, spara inställningar, exportera inställningar, inställningsfil, ny telefon, kopiera inställningar, json</string>
+    <string name="ui_kw_backup_restore">återställ, importera inställningar, läs in inställningar, inställningsfil, ny telefon, säkerhetskopia</string>
+</resources>

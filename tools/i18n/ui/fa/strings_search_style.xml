@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">یادگیری شیوهٔ تایپ من, شیوهٔ تایپ, مدل لمس, مرز کلیدها, انگشت درشت, شست, دقت, کلید نادرست, سازگاری, شخصی</string>
+    <string name="ui_kw_learn_names">نام‌ها, مکان‌ها, مخاطبان, افراد, یادگیری نام‌ها, حروف بزرگ, کشیدن واژه‌های یادگرفته, واژه‌های شخصی</string>
+    <string name="ui_kw_learn_corrections">یادگیری تصحیح‌ها, غلط‌های تایپی من, اشتباه‌های من, درست کردن واژه‌ها, teh, becuase, واگرد تصحیح, تصحیح خودکار شخصی, تصحیح خودکار یاد می‌گیرد</string>
+    <string name="ui_kw_chat_shorthand">کوته‌نویسی, گپ, چت, زبان عامیانه, اختصار, gng, rn, idk, ngl, tbh, u, ur, پیامک, هینگلیش, nhi, kr, آپوستروف, cest</string>
+    <string name="ui_kw_learn_touch_reset">بازنشانی شیوهٔ تایپ, فراموش کردن لمس, مرز کلیدها, شروع دوباره, پاک کردن, حذف, حریم خصوصی</string>
+</resources>

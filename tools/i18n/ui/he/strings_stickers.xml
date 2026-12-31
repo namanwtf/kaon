@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">מדבקות</string>
+    <string name="ui_stickers_switch">כרטיסיית מדבקות</string>
+    <string name="ui_stickers_switch_summary">כרטיסיית מדבקות בסוף חלונית האמוג׳י ברגע שיש מדבקות בטלפון, עם מדבקות אחרונות וחיפוש. אף פעם לא בשדות סיסמה או בסתר. כבוי: חלונית האמוג׳י כמו קודם.</string>
+    <string name="ui_stickers_pack">חבילת מדבקות</string>
+    <string name="ui_stickers_download_summary">הורדה או מחיקה של חבילת המדבקות האופציונלית. מורדת רק בהקשה שלך, ונבדקת מול ה-SHA-256 שבאפליקציה.</string>
+    <string name="ui_stickers_own">המדבקות שלך</string>
+    <string name="ui_stickers_own_summary">הפיכת תמונות משלך למדבקות. בוחר התמונות של Android מראה ל-Kaon רק את מה שבוחרים: לא נדרשת שום הרשאה.</string>
+    <string name="sticker_recent">מדבקות אחרונות</string>
+    <string name="sticker_search_hint">חיפוש מדבקות</string>
+    <string name="sticker_description">מדבקה: %1$s</string>
+    <string name="sticker_own_item">המדבקה שלך %1$d מתוך %2$d</string>
+    <string name="sticker_not_accepted">האפליקציה הזו לא מקבלת מדבקות. שום דבר לא נשלח.</string>
+    <string name="sticker_failed">לא ניתן היה לשלוח את המדבקה. שום דבר לא הוכנס.</string>
+    <string name="sticker_remove_recent">הסרה מהמדבקות האחרונות</string>
+    <string name="sticker_removed_recent">הוסרה מהמדבקות האחרונות</string>
+    <string name="ui_stickers_stored">חבילת מדבקות: בטלפון הזה, %1$s</string>
+    <string name="ui_stickers_not_published">חבילת המדבקות עדיין לא זמינה. שום דבר לא הורד, ו-Kaon לא תנסה שוב מעצמה.</string>
+    <string name="ui_stickers_delete_title">למחוק את חבילת המדבקות?</string>
+    <string name="ui_stickers_delete_body">משחרר %1$s. המדבקות שלך נשארות.</string>
+    <string name="ui_stickers_add">הוספת תמונות</string>
+    <string name="ui_stickers_adding">יוצר מדבקות מהתמונות שלך…</string>
+    <string name="ui_stickers_full">יש לך %1$d מדבקות, המספר המרבי: כדי להוסיף אחרות יש להסיר כמה.</string>
+    <string name="ui_stickers_remove_title">להסיר את המדבקה הזו?</string>
+    <string name="ui_stickers_remove_body">היא תימחק מהטלפון הזה. התמונה שממנה יצרת אותה נשארת במקומה.</string>
+    <string name="ui_stickers_note">כל תמונה מועתקת לאחסון הפרטי של Kaon, ברוחב של עד 512 פיקסלים, בלי המיקום או פרטים אחרים שלה. באפליקציה שלא מקבלת תמונות שום דבר לא מוכנס; במקום זאת \"שיתוף\" פותח את חלונית השיתוף של Android. \"ניקוי האמוג׳י האחרונים\" שוכח גם את המדבקות האחרונות.</string>
+    <string name="ui_stickers_notice_title">הרישיון של חבילת המדבקות</string>
+    <string name="ui_nav_stickers_summary">כרטיסיית מדבקות בחלונית האמוג׳י ברגע שיש מדבקות בטלפון</string>
+    <string name="ui_stickers_missing">חבילת מדבקות: %1$d מדבקות, הורדה של %2$s</string>
+    <string name="ui_stickers_failed">חבילת מדבקות: ההורדה נעצרה. %1$s</string>
+    <string name="ui_stickers_confirm_title">להוריד את חבילת המדבקות?</string>
+    <string name="ui_stickers_confirm_body">%1$d מדבקות מ-Fluent Emoji in 3D של Microsoft (רישיון MIT), %2$s, מ-github.com/namanwtf/kaon, נשמרות באחסון הפרטי של Kaon ונבדקות מול ה-SHA-256 שבאפליקציה. רק הבקשה לקובץ נשלחת.</string>
+    <string name="ui_downloads_from_stickers">מ-github.com/namanwtf/kaon, גרסה %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">שליחת מדבקות מחלונית האמוג׳י לאפליקציות שמקבלות תמונות, כמו רוב אפליקציות המסרים: אפשר להוריד את חבילת המדבקות, להוסיף תמונות משלך, או את שניהם. המדבקות נשארות בטלפון הזה; אפליקציה מקבלת מדבקה רק כשמקישים עליה.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">מדבקה אחת משלך (עד %2$d). אפשר להקיש עליה כדי להסיר אותה.</item>
+        <item quantity="two">שתי מדבקות משלך (עד %2$d). אפשר להקיש על אחת כדי להסיר אותה.</item>
+        <item quantity="other">%1$d מדבקות משלך (עד %2$d). אפשר להקיש על אחת כדי להסיר אותה.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">נוספה מדבקה אחת.</item>
+        <item quantity="two">נוספו %1$d מדבקות.</item>
+        <item quantity="other">נוספו %1$d מדבקות.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">לא ניתן היה לקרוא תמונה אחת.</item>
+        <item quantity="two">לא ניתן היה לקרוא %1$d תמונות.</item>
+        <item quantity="other">לא ניתן היה לקרוא %1$d תמונות.</item>
+    </plurals>
+</resources>

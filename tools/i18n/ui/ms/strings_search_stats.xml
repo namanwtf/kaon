@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">statistik, nombor, pembilang, perkataan ditaip, meleret, ketikan dijimatkan, perkataan dipelajari, autobetul, menaip</string>
+    <string name="ui_kw_stats_count">kiraan, mengira, jejak, penjejakan, statistik, privasi, matikan, berhenti mengira</string>
+    <string name="ui_kw_stats_reset">kosongkan, sifar, padam, mula semula, statistik, nombor</string>
+</resources>

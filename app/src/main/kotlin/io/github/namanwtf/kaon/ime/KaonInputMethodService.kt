@@ -280,6 +280,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // the floating keyboard's place, as the keyboard itself just stored it at the end of a drag: nothing to apply
         if (key == KaonPrefs.Keys.FLOATING_PLACE && prefs.floatingPlace == floatPlaceText) return@Listener
         // the settings app (the languages screen, "reset all") changed the current language: the open keyboard follows
+        if (key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) storedLanguageSeen = prefs.currentLayout
         if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
         // Kaon's incognito switch changed (the toolbar, the settings): the spell checker follows at once, in this field too
         if (key == null || key == KaonPrefs.Keys.INCOGNITO_FORCE) updateSpellCheckGate()
@@ -313,7 +314,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         super.onCreate()
         mainHandler = Handler(Looper.getMainLooper())
         build()
+        InputViewEvents.state { "service created, language ${session.languageId}, system subtype ${systemSubtypeForLog()}" }
         io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = true)
+    }
+
+    /** The layout of the system's current subtype for this keyboard, for the debug build's state lines only. */
+    private fun systemSubtypeForLog(): String = orElse("?") {
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) ?: "none"
     }
 
     /**
@@ -341,6 +348,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         repo = LayoutRepository(UserLayouts.source(this))
         customLayoutsSeen = CustomLayoutStore.version
         session = KeyboardSession(repo)
+        storedLanguageSeen = prefs.currentLayout
         session.setLanguage(prefs.currentLayout)
         provider = SafeSuggestionProvider(if (locked) SuggestionProviders.beforeUnlock(this) else SuggestionProviders.factory(this))
         logic = InputLogic(provider, this)
@@ -489,6 +497,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // where the letters of the word being typed were tapped, for spatial auto-correct (memory only, one word at a time)
         WordTaps().also { touch.wordTaps = it; logic.wordTaps = it }
         prefs.addListener(prefListener)
+        // a language stored while the keyboard was being built (above, before the listener) is not missed
+        if (prefs.currentLayout != storedLanguageSeen) {
+            storedLanguageSeen = prefs.currentLayout
+            session.setLanguage(prefs.currentLayout)
+        }
         CustomLayoutStore.listeners.add(customLayoutsListener)
         chipsDeclared = InlineAutofill.declared(this)
         if (chipsDeclared) chipThemeCache = SystemPalette.resolve(this, prefs)
@@ -497,6 +510,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** Lets go of what [build] made (the service ends, or is built again after the unlock). Opens no store that was not open. */
     private fun teardown() {
         mainHandler.removeCallbacks(undoTick)
+        mainHandler.removeCallbacks(subtypeCheck)
         mainHandler.removeCallbacks(releaseEmoji)
         mainHandler.removeCallbacks(cancelHeldKeys)
         emoji.release()
@@ -532,6 +546,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var destroyed = false
 
     override fun onDestroy() {
+        InputViewEvents.state { "service destroyed" }
         destroyed = true
         io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = false)
         teardown() // also lets go of the screen kept on while dictating
@@ -933,7 +948,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        InputViewEvents.state { "input view started, language ${session.languageId}, stored ${prefs.currentLayout}, system subtype ${systemSubtypeForLog()}" }
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
+        followMissedLanguage()
         // "Work before first unlock" off: another keyboard takes the field once this one is on screen, right after this start.
         // Android shows the new keyboard in its place only when the switch is made while a keyboard is shown (as with the
         // keyboard picker); a switch made in onStartInput, before the show, left the field with no keyboard on screen.
@@ -1075,6 +1092,44 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // a restart that changed the field (a password manager's fill, then its password box; a number field): the notice only
         // where it could have come
         else if (packNoticeFor != null && (!packNoticeSameField || profile.isPassword || profile.layer != LayerKind.LETTERS)) hidePackNotice()
+        if (subtypeCheckDue) {
+            subtypeCheckDue = false
+            mainHandler.removeCallbacks(subtypeCheck)
+            mainHandler.postDelayed(subtypeCheck, SUBTYPE_CHECK_DELAY_MS)
+        }
+    }
+
+    // ---- Kaon's language and Android's subtype for it (docs/MULTILANGUAGE.md, "Kaon's language and Android's") ----
+
+    /**
+     * True until the keyboard is shown again after it was made or hidden: the first field it is shown in then checks Android's
+     * subtype once ([subtypeCheck]). Android picks a subtype of its own for a keyboard selected again after another one (the
+     * phone's language, say) and does not tell the keyboard, so it can be out of step with the language on the keyboard.
+     */
+    private var subtypeCheckDue = true
+
+    /** When Android last passed on a subtype change ([onCurrentInputMethodSubtypeChanged]), uptime ms. */
+    private var subtypeChangedAt = Long.MIN_VALUE / 2
+
+    /**
+     * Once the field has settled after the keyboard was shown again: if Android's subtype is not the language on the keyboard,
+     * Android is told the keyboard's ([announceLanguage]), which is the user's choice (the globe key, the settings, or Android's
+     * own picker whose change Android passed on). A change Android passes on meanwhile (a pick in its picker) is taken as it
+     * always was, and then nothing is told. One look at the subtype per showing, no timer kept.
+     */
+    private val subtypeCheck = Runnable {
+        if (destroyed || !inputViewStarted) return@Runnable
+        // telling Android a subtype of this keyboard also selects it: never while Kaon hands the lock screen to another
+        // keyboard, nor once another keyboard has been selected meanwhile
+        if (steppingAside || !selectedNow()) return@Runnable
+        if (SystemClock.uptimeMillis() - subtypeChangedAt < SUBTYPE_CHECK_DELAY_MS) return@Runnable
+        announceLanguage(session.languageId, echoWindow = false)
+    }
+
+    /** Kaon is the keyboard Android has selected now (its secure setting, readable before the first unlock too). */
+    private fun selectedNow(): Boolean = orElse(false) {
+        val current = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD)
+        current?.let { android.content.ComponentName.unflattenFromString(it)?.packageName } == packageName
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -1215,6 +1270,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onWindowHidden() {
         InputViewEvents.note("window hidden", started = false)
+        subtypeCheckDue = true // another keyboard may be used next, and Android may pick a subtype of its own for this one
+        mainHandler.removeCallbacks(subtypeCheck)
         configRestartPending = false
         carriedShift = null
         inputViewStarted = false
@@ -1275,6 +1332,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
         val id = newSubtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY)
+        subtypeChangedAt = SystemClock.uptimeMillis()
+        InputViewEvents.state {
+            "system subtype $id (language ${session.languageId}, ${SystemClock.uptimeMillis() - announcedAt} ms after the last announce, input view started: $inputViewStarted)"
+        }
         if (id.isEmpty() || id == session.languageId) return
         // a custom layout is announced as its base layout's subtype (it has none of its own): that is not a change of language
         if (id == CustomLayoutIds.baseOf(session.languageId)) return
@@ -1730,6 +1791,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun setLanguage(id: String, announce: Boolean = true) {
         session.setLanguage(id)
         prefs.currentLayout = session.languageId
+        storedLanguageSeen = prefs.currentLayout
         if (inputViewStarted) Comfort.languageChosen(prefs, { appLanguages }, lastEditorInfo?.packageName, packageName, profile, session.languageId)
         if (announce) announceLanguage(session.languageId)
         applyLanguageToLogic()
@@ -1767,9 +1829,31 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private val appLanguages: AppLanguages
         get() = appLanguagesMade ?: AppLanguages.from(this).also { if (AppStorage.isUnlocked(this)) appLanguagesMade = it }
 
+    /**
+     * The stored language ([KaonPrefs.currentLayout]) as the keyboard last read it: when it was built, from the settings'
+     * listener, or as it stored it itself. A field start where the stored language is another one ([followMissedLanguage]) means
+     * a change the keyboard did not hear of (stored while the keyboard was being made again: Android makes it anew when it is
+     * selected again, and the settings' listener is added only at the end of [build]). The language an app opens in ("Remember
+     * the language for each app") is never stored, so it is left alone.
+     */
+    private var storedLanguageSeen: String? = null
+
+    /** At each field start (see [storedLanguageSeen]): only the state changes, the field's start does the rest. */
+    private fun followMissedLanguage() {
+        val stored = prefs.currentLayout
+        if (stored == storedLanguageSeen) return
+        InputViewEvents.state { "the stored language $stored was not heard of (last read $storedLanguageSeen, on the keyboard ${session.languageId})" }
+        storedLanguageSeen = stored
+        if (stored == session.languageId) return
+        session.setLanguage(stored)
+        announceLanguage(session.languageId)
+        emoji.languageChanged()
+    }
+
     /** The language the settings app stored is not the one on the keyboard (any more): switch to it. */
     private fun followStoredLanguage() {
         val id = prefs.currentLayout
+        storedLanguageSeen = id
         if (inputViewStarted) {
             setLanguage(id)
             return
@@ -1789,19 +1873,25 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * subtype list; any failure is ignored, the keyboard then simply works as before). The system answers with
      * [onCurrentInputMethodSubtypeChanged]; answers arriving shortly after are not taken for a choice of the user.
      */
-    private fun announceLanguage(layoutId: String) {
+    private fun announceLanguage(layoutId: String, echoWindow: Boolean = true) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
-        announcedAt = SystemClock.uptimeMillis()
+        // [subtypeCheck] tells Android the language the keyboard already shows: its answer is that language, nothing to wait out,
+        // and a pick in Android's picker right after is taken at once
+        if (echoWindow) announcedAt = SystemClock.uptimeMillis()
         swallow {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager ?: return@swallow
-            val own = imm.inputMethodList.firstOrNull { it.packageName == packageName } ?: return@swallow
             // a custom layout has no subtype of its own: its base layout's stands for it
             val subtypeId = CustomLayoutIds.baseOf(layoutId)
-            if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) return@swallow
+            if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) {
+                InputViewEvents.state { "announce $subtypeId: already the system's" }
+                return@swallow
+            }
+            val own = imm.inputMethodList.firstOrNull { it.packageName == packageName } ?: return@swallow
             for (i in 0 until own.subtypeCount) {
                 val subtype = own.getSubtypeAt(i)
                 if (subtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) {
-                    switchInputMethod(own.id, subtype)
+                    switchSubtype(own.id, subtype)
+                    InputViewEvents.state { "announce $subtypeId: asked, the system now says ${systemSubtypeForLog()}" }
                     return@swallow
                 }
             }
@@ -1809,6 +1899,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     private var announcedAt = Long.MIN_VALUE / 2
+
+    /** Tells Android the keyboard's subtype (a test replaces it: Robolectric has no system to tell). */
+    internal var switchSubtype: (String, InputMethodSubtype) -> Unit = { id, subtype ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) switchInputMethod(id, subtype)
+    }
 
     // ---- dictation ----
 
@@ -3301,6 +3396,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         /** Key in a subtype's extra value that names the layout, e.g. `KeyboardLayoutSet=de_qwertz`. */
         const val SUBTYPE_LAYOUT_KEY = "KeyboardLayoutSet"
+
+        /** How long after a field starts Android's subtype is checked: past a change of it still on its way ([subtypeCheck]). */
+        const val SUBTYPE_CHECK_DELAY_MS = 500L
 
         /** How long the emoji data stays in memory after the keyboard hides (as for the swipe model). */
         const val EMOJI_GRACE_MS = 45_000L

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">ธีม, สกิน, แกลเลอรี, หน้าตา, สไตล์, สี, พื้นหลัง</string>
+    <string name="ui_kw_gallery">ธีม, แกลเลอรีธีม, สี, หน้าตา, สกิน, สไตล์, พื้นหลัง, ไล่ระดับสี, วอลเปเปอร์, รูปภาพ, ดำ, คอนทราสต์สูง, การช่วยเหลือพิเศษ, ธรรมชาติ, kaon violet</string>
+    <string name="ui_kw_key_borders">ขอบปุ่ม, เส้นขอบ, กรอบ, ขอบ, เส้นปุ่ม, ปุ่มแยกกัน</string>
+    <string name="ui_kw_key_corners">มุม, มุมมน, ปุ่มกลม, ปุ่มเหลี่ยม, รูปทรงปุ่ม, รัศมี</string>
+    <string name="ui_kw_key_gap">ระยะห่าง, ช่องว่าง, ช่องว่างระหว่างปุ่ม, ระยะขอบ, ช่องว่างปุ่ม, กะทัดรัด, กว้าง</string>
+    <string name="ui_kw_photo_choose">รูปถ่าย, รูปภาพ, ภาพ, รูปของฉัน, พื้นหลังกำหนดเอง, รูปจากแกลเลอรี, วอลเปเปอร์</string>
+    <string name="ui_kw_photo_dim">หรี่, ทำให้มืดลง, ความมืด, ความสว่าง, ความสว่างของรูป</string>
+    <string name="ui_kw_photo_blur">เบลอ, ทำให้นุ่มนวล, นุ่ม, ความคมชัด, เบลอรูป</string>
+</resources>

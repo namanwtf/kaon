@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Leren</string>
+    <string name="ui_learn_touch">Leren hoe je typt</string>
+    <string name="ui_learn_touch_summary">Leert waar je vingers op elke lettertoets terechtkomen en verschuift de randen tussen letters een beetje om dat te volgen, apart voor elke schermgrootte. Alleen uit woorden die je hebt getypt en laten staan, nooit in wachtwoord- of incognitovelden, en alleen op deze telefoon. Uit zijn de toetsen zoals voorheen.</string>
+    <string name="ui_learn_names">Namen en plaatsen leren</string>
+    <string name="ui_learn_names_summary">Biedt de namen aan die je typt na woorden als hi en with, laat je de woorden vegen die Kaon heeft geleerd, en houdt een woord in kleine letters als alleen het begin van een zin het een hoofdletter gaf. Uit, zoals voorheen.</string>
+    <string name="ui_learn_corrections">Leren van je correcties</string>
+    <string name="ui_learn_corrections_summary">Als je dezelfde typfout twee keer met de hand verbetert, verbetert Kaon hem voortaan voor je, en een correctie die je twee keer ongedaan maakt wordt vergeten. Nooit namen, e-mailadressen, telefoonnummers of adressen, nooit in wachtwoord- of incognitovelden, en alleen op deze telefoon. Uit, zoals voorheen.</string>
+    <string name="ui_chat_shorthand">Chatafkortingen laten zoals je ze typt</string>
+    <string name="ui_chat_shorthand_summary">Woorden als gng, rn en idk blijven zoals je ze typt, en de volledige vorm wordt in de balk aangeboden. Uit, zoals voorheen.</string>
+    <string name="ui_learn_touch_reset">Hoe je typt resetten</string>
+    <string name="ui_learn_touch_reset_hint">Vergeet waar je tikken op de toetsen terechtkomen en waar je veegbewegingen liggen, voor elke schermgrootte. Alleen waar ze terechtkomen wordt bewaard, nooit wat je typt.</string>
+    <string name="ui_learn_touch_reset_empty">Nog niets geleerd. Alleen waar tikken terechtkomen wordt bewaard, nooit wat je typt.</string>
+    <string name="ui_learn_touch_reset_summary">Geleerde tikken: %1$d, schermgroottes: %2$d. Alleen waar tikken terechtkomen wordt bewaard, nooit wat je typt.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Hoe je typt resetten?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon vergeet waar je vingers op de toetsen terechtkomen, bij tikken en bij vegen, voor elke schermgrootte, en gaat terug naar de standaard toetsranden. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Resetten</string>
+    <string name="ui_learn_touch_reset_done">Klaar. De toetsen hebben weer hun standaardranden.</string>
+</resources>

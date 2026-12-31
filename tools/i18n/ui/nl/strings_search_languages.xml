@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">taal, indeling, indelingen, toetsenbordtaal, wereldbol, qwerty, azerty, qwertz, nederlands, taal toevoegen, taal wisselen, meertalig, tweetalig, inscript, indiase talen, bengaals, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi, urdu, vietnamees, kroatisch, bosnisch, servisch, cyrillisch, azerbeidzjaans, oezbeeks, swahili, baskisch, galicisch, welsh, georgisch, armeens, koreaans, hangul, 한국어, japans, romaji, kana, kanji, 日本語, 12 toetsen, flick, kanatoetsen, chinees, mandarijn, pinyin, vereenvoudigd, traditioneel, 繁體, taiwan, hongkong, 中文</string>
+    <string name="ui_kw_one_language_globe">wereldboltoets, taaltoets, naam op spatiebalk, taalnaam, één indeling, één taal, maar één taal</string>
+    <string name="ui_kw_mix_languages">meertalig typen, gemengde talen, code mixing, twee talen, tweetalig, hinglish, spanglish, zonder wisselen, meerdere talen, talen tegelijk, suggesties in al mijn talen, al mijn talen, elke taal, autocorrectie in twee talen</string>
+    <string name="ui_kw_translit_space">hindi, devanagari, transliteratie, translitereren, hindi in latijnse letters, romeins hindi, latijn naar devanagari, hindi fonetisch typen, spatie zet om, omzetten naar hindi, bengaals, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi, indiase talen in latijnse letters, eigen schrift</string>
+    <string name="ui_kw_vietnamese_telex">vietnamees, telex, tieng viet, tiếng việt, tonen, diakritische tekens, accenten, dấu, vni, unikey, aa, dd, đ</string>
+    <string name="ui_kw_cjk_learn">japans, chinees, 日本語, 中文, kanji, conversie, omzetten, conversies leren, mijn keuze onthouden, kana kanji, pinyin, kandidaten, volgorde, rangschikking</string>
+    <string name="ui_kw_zh_shortcuts">chinees, 中文, pinyin, initialen, afkortingen, verkorting, eerste letters, jianpin, 简拼, apostrof, lettergreepscheiding, xi\'an</string>
+    <string name="ui_kw_translit_swipe">hindi, devanagari, transliteratie, hindi vegen, hindi glijden, vegen in latijnse letters, latijn naar devanagari, vegen zet om, bengaals, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi</string>
+    <string name="ui_kw_kaon_language">app taal, taal van de app, interfacetaal, menutaal, weergavetaal, vertaling, kaon vertalen, mijn taal, locale, nederlands, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文</string>
+    <string name="ui_kw_kaon_language_suggest">voorstellen, aanbieden, vertaling, telefoontaal, kaart op startscherm, niet nu</string>
+</resources>

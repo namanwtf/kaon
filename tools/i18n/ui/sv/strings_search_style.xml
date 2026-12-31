@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">lär dig hur jag skriver, skrivstil, beröringsmodell, tangentgränser, tjocka fingrar, tumme, precision, fel tangent, anpassa, personligt</string>
+    <string name="ui_kw_learn_names">namn, platser, kontakter, personer, lär in namn, versaler, svep inlärda ord, personliga ord</string>
+    <string name="ui_kw_learn_corrections">lär in rättelser, mina stavfel, mina misstag, rätta ord, teh, becuase, ångra rättelse, personlig autokorrigering, autokorrigeringen lär sig</string>
+    <string name="ui_kw_chat_shorthand">förkortningar, chatt, slang, gng, rn, idk, ngl, tbh, u, ur, sms, hinglish, nhi, kr, apostrof, cest, iaf, typ</string>
+    <string name="ui_kw_learn_touch_reset">återställ skrivstil, glöm beröring, tangentgränser, börja om, rensa, radera, integritet</string>
+</resources>

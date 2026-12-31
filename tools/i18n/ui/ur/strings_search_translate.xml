@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">ترجمہ, ترجمہ کریں, مترجم, آف لائن ترجمہ, دوسری زبان, غیر ملکی زبان, ہندی سے انگریزی, انگریزی سے ہندی, ہنگلش, translate</string>
+    <string name="ui_kw_translate_button">ترجمے کا بٹن, ٹول بار, ترجمے کی کلید, ترجمے کی پٹی, ترجمہ دکھائیں, ترجمہ چھپائیں</string>
+    <string name="ui_kw_translate_languages">زبان ڈاؤن لوڈ کریں, زبان کا پیک, ترجمے کا ماڈل, زبان حذف کریں, اسٹوریج, میگابائٹ, آف لائن, ماڈلز</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Bahasa Kaon</string>
+    <string name="ui_applang_title">Bahasa apl</string>
+    <string name="ui_applang_summary">Bahasa skrin, panel dan mesej Kaon sendiri. Apa yang ditaip oleh kekunci dipilih di atas.</string>
+    <string name="ui_applang_phone">Bahasa telefon (%1$s)</string>
+    <string name="ui_applang_english">English (Inggeris)</string>
+    <string name="ui_applang_size">%1$s, muat turun %2$s</string>
+    <string name="ui_applang_offer">Kaon dalam %1$s, muat turun %2$s</string>
+    <string name="ui_applang_offer_note">Skrin dan teks papan kekunci Kaon dalam %1$s. Terjemahan pertama, belum disemak oleh penutur asli.</string>
+    <string name="ui_applang_ready">Kaon dalam %1$s ada pada telefon ini (%2$s).</string>
+    <string name="ui_applang_failed">Kaon dalam %1$s: muat turun terhenti, tiada apa-apa disimpan. %2$s</string>
+    <string name="ui_applang_not_published">Kaon dalam %1$s belum tersedia. Tiada apa-apa dimuat turun.</string>
+    <string name="ui_applang_suggest">Cadangkan Kaon dalam bahasa telefon</string>
+    <string name="ui_applang_suggest_summary">Laman utama menawarkan terjemahan apabila telefon ditetapkan kepada bahasa yang Kaon ada terjemahannya. Tiada apa-apa dimuat turun tanpa ketikan.</string>
+    <string name="ui_downloads_ui">Kaon dalam %1$s (skrin dan teks papan kekuncinya)</string>
+    <string name="ui_downloads_from_ui">Daripada github.com/namanwtf/kaon, keluaran %1$s (terjemahan yang ditulis untuk Kaon, GPL-3.0)</string>
+</resources>

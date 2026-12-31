@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">สถิติ, ตัวเลข, ตัวนับ, คำที่พิมพ์, การปัด, การแตะที่ประหยัด, คำที่เรียนรู้, แก้คำอัตโนมัติ, การพิมพ์</string>
+    <string name="ui_kw_stats_count">นับ, การนับ, ติดตาม, การติดตาม, สถิติ, ความเป็นส่วนตัว, ปิด, หยุดนับ</string>
+    <string name="ui_kw_stats_reset">ล้าง, รีเซ็ตเป็นศูนย์, ลบ, เริ่มใหม่, สถิติ, ตัวเลข</string>
+</resources>

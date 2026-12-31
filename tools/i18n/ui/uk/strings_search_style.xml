@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">вивчати, як я друкую, стиль введення, модель дотику, межі клавіш, товсті пальці, великий палець, точність, не та клавіша, підлаштовуватися, особисте</string>
+    <string name="ui_kw_learn_names">імена, місця, контакти, люди, вивчати імена, великі літери, свайп вивчених слів, особисті слова</string>
+    <string name="ui_kw_learn_corrections">вивчати виправлення, мої одруківки, мої помилки, виправляти слова, teh, becuase, скасувати виправлення, особисте автовиправлення, автовиправлення вчиться</string>
+    <string name="ui_kw_chat_shorthand">скорочення, чат, сленг, абревіатури, gng, rn, idk, ngl, tbh, u, ur, листування, хінгліш, nhi, kr, апостроф, cest, хз, спс</string>
+    <string name="ui_kw_learn_touch_reset">скинути стиль введення, забути дотики, межі клавіш, почати знову, очистити, видалити, конфіденційність</string>
+</resources>

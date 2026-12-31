@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">статистика, числа, лічильники, набрані слова, свайпи, зекономлені дотики, вивчені слова, автовиправлення, введення</string>
+    <string name="ui_kw_stats_count">підрахунок, рахувати, відстежувати, відстеження, статистика, конфіденційність, вимкнути, припинити підрахунок</string>
+    <string name="ui_kw_stats_reset">очистити, обнулити, видалити, почати знову, статистика, числа</string>
+</resources>

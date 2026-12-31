@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Naklejki</string>
+    <string name="ui_stickers_switch">Karta naklejek</string>
+    <string name="ui_stickers_switch_summary">Karta Naklejki na końcu panelu emoji, gdy na telefonie są naklejki, z ostatnimi naklejkami i wyszukiwaniem. Nigdy w polach haseł ani incognito. Wyłączone: panel emoji jak dotąd.</string>
+    <string name="ui_stickers_pack">Pakiet naklejek</string>
+    <string name="ui_stickers_download_summary">Pobierz lub usuń opcjonalny pakiet naklejek. Pobierany tylko po Twoim dotknięciu, sprawdzany z SHA-256 zapisanym w aplikacji.</string>
+    <string name="ui_stickers_own">Twoje naklejki</string>
+    <string name="ui_stickers_own_summary">Zamień własne obrazy w naklejki. Selektor zdjęć Androida pokazuje Kaon tylko to, co wybierzesz: nie trzeba żadnych uprawnień.</string>
+    <string name="sticker_recent">Ostatnie naklejki</string>
+    <string name="sticker_search_hint">Szukaj naklejek</string>
+    <string name="sticker_description">Naklejka: %1$s</string>
+    <string name="sticker_own_item">Twoja naklejka %1$d z %2$d</string>
+    <string name="sticker_not_accepted">Ta aplikacja nie przyjmuje naklejek. Nic nie wysłano.</string>
+    <string name="sticker_failed">Nie udało się wysłać naklejki. Nic nie wstawiono.</string>
+    <string name="sticker_remove_recent">Usuń z ostatnich naklejek</string>
+    <string name="sticker_removed_recent">Usunięto z ostatnich naklejek</string>
+    <string name="ui_stickers_stored">Pakiet naklejek: na tym telefonie, %1$s</string>
+    <string name="ui_stickers_not_published">Pakiet naklejek nie jest jeszcze dostępny. Nic nie pobrano, a Kaon nie spróbuje ponownie sam.</string>
+    <string name="ui_stickers_delete_title">Usunąć pakiet naklejek?</string>
+    <string name="ui_stickers_delete_body">Zwalnia %1$s. Twoje własne naklejki zostają.</string>
+    <string name="ui_stickers_add">Dodaj obrazy</string>
+    <string name="ui_stickers_adding">Tworzenie naklejek z Twoich obrazów…</string>
+    <string name="ui_stickers_full">Liczba naklejek: %1$d, czyli najwięcej, ile może być: usuń kilka, aby dodać inne.</string>
+    <string name="ui_stickers_remove_title">Usunąć tę naklejkę?</string>
+    <string name="ui_stickers_remove_body">Zostanie usunięta z tego telefonu. Obraz, z którego powstała, zostaje na swoim miejscu.</string>
+    <string name="ui_stickers_note">Każdy obraz jest kopiowany do prywatnej pamięci Kaon, najwyżej 512 pikseli szerokości, bez lokalizacji i innych danych. Gdy aplikacja nie przyjmuje obrazów, nic nie jest wstawiane; zamiast tego Udostępnij otwiera arkusz udostępniania Androida. Wyczyść ostatnie emoji zapomina także ostatnie naklejki.</string>
+    <string name="ui_stickers_notice_title">Licencja pakietu naklejek</string>
+    <string name="ui_nav_stickers_summary">Karta Naklejki w panelu emoji, gdy na telefonie są naklejki</string>
+    <string name="ui_stickers_missing">Pakiet naklejek: %1$d szt., %2$s do pobrania</string>
+    <string name="ui_stickers_failed">Pakiet naklejek: pobieranie zostało przerwane. %1$s</string>
+    <string name="ui_stickers_confirm_title">Pobrać pakiet naklejek?</string>
+    <string name="ui_stickers_confirm_body">Naklejki (%1$d) z Fluent Emoji in 3D firmy Microsoft (licencja MIT), %2$s, z github.com/namanwtf/kaon, przechowywane w prywatnej pamięci Kaon i sprawdzane z SHA-256 zapisanym w aplikacji. Wysyłane jest tylko żądanie pliku.</string>
+    <string name="ui_downloads_from_stickers">Z github.com/namanwtf/kaon, wydanie %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Wysyłaj naklejki z panelu emoji do aplikacji, które przyjmują obrazy, np. większości komunikatorów: pobierz pakiet naklejek, dodaj własne obrazy albo jedno i drugie. Naklejki zostają na tym telefonie; aplikacja dostaje naklejkę tylko wtedy, gdy ją dotkniesz.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d Twoja naklejka (najwyżej %2$d). Dotknij jej, aby ją usunąć.</item>
+        <item quantity="few">%1$d Twoje naklejki (najwyżej %2$d). Dotknij jednej, aby ją usunąć.</item>
+        <item quantity="many">%1$d Twoich naklejek (najwyżej %2$d). Dotknij jednej, aby ją usunąć.</item>
+        <item quantity="other">%1$d Twojej naklejki (najwyżej %2$d). Dotknij jednej, aby ją usunąć.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">Dodano %1$d naklejkę.</item>
+        <item quantity="few">Dodano %1$d naklejki.</item>
+        <item quantity="many">Dodano %1$d naklejek.</item>
+        <item quantity="other">Dodano %1$d naklejki.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">Nie udało się odczytać %1$d obrazu.</item>
+        <item quantity="few">Nie udało się odczytać %1$d obrazów.</item>
+        <item quantity="many">Nie udało się odczytać %1$d obrazów.</item>
+        <item quantity="other">Nie udało się odczytać %1$d obrazu.</item>
+    </plurals>
+</resources>

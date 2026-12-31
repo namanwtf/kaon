@@ -13,33 +13,48 @@ speakers"). Help is welcome: see "Reviewing a translation" below.
 
 | Language | Folder | Texts | Offline edition | Download | On the phone | Review |
 |---|---|---|---|---|---|---|
-| Spanish (Español) | `tools/i18n/ui/es` | 1480 of 1510 | 116 of 116 | 43.6 KB | 156 KB | machine-drafted, awaiting native-speaker review |
-| Portuguese, Brazil (Português do Brasil) | `tools/i18n/ui/pt` | 1480 of 1510 | 116 of 116 | 43.5 KB | 154 KB | machine-drafted, awaiting native-speaker review |
-| French (Français) | `tools/i18n/ui/fr` | 1480 of 1510 | 116 of 116 | 45.9 KB | 164 KB | machine-drafted, awaiting native-speaker review |
-| German (Deutsch) | `tools/i18n/ui/de` | 1480 of 1510 | 116 of 116 | 46.4 KB | 160 KB | machine-drafted, awaiting native-speaker review |
-| Italian (Italiano) | `tools/i18n/ui/it` | 1480 of 1510 | 116 of 116 | 43.9 KB | 157 KB | machine-drafted, awaiting native-speaker review |
-| Hindi (हिन्दी) | `tools/i18n/ui/hi` | 1480 of 1510 | 116 of 116 | 52.6 KB | 293 KB | machine-drafted, awaiting native-speaker review |
-| Indonesian (Bahasa Indonesia) | `tools/i18n/ui/id` | 1480 of 1510 | 116 of 116 | 40.8 KB | 148 KB | machine-drafted, awaiting native-speaker review |
-| Russian (Русский) | `tools/i18n/ui/ru` | 1480 of 1510 | 116 of 116 | 54.3 KB | 239 KB | machine-drafted, awaiting native-speaker review |
-| Turkish (Türkçe) | `tools/i18n/ui/tr` | 1480 of 1510 | 116 of 116 | 43.5 KB | 153 KB | machine-drafted, awaiting native-speaker review |
-| Arabic (العربية), right to left | `tools/i18n/ui/ar` | 1480 of 1510 | 116 of 116 | 47.3 KB | 201 KB | machine-drafted, awaiting native-speaker review |
-| Japanese (日本語) | `tools/i18n/ui/ja` | 1480 of 1510 | 116 of 116 | 44.8 KB | 178 KB | machine-drafted, awaiting native-speaker review |
-| Korean (한국어) | `tools/i18n/ui/ko` | 1480 of 1510 | 116 of 116 | 44.5 KB | 165 KB | machine-drafted, awaiting native-speaker review |
-| Chinese, Simplified (简体中文) | `tools/i18n/ui/zh` | 1480 of 1510 | 116 of 116 | 43.4 KB | 135 KB | machine-drafted, awaiting native-speaker review |
-| Bengali (বাংলা) | `tools/i18n/ui/bn` | 1480 of 1510 | 116 of 116 | 52.7 KB | 285 KB | machine-drafted, awaiting native-speaker review |
-| Vietnamese (Tiếng Việt) | `tools/i18n/ui/vi` | 1480 of 1510 | 116 of 116 | 47.0 KB | 179 KB | machine-drafted, awaiting native-speaker review |
+| Spanish (Español) | `tools/i18n/ui/es` | 1577 of 1607 | 132 of 132 | 46.8 KB | 168 KB | machine-drafted, awaiting native-speaker review |
+| Portuguese, Brazil (Português do Brasil) | `tools/i18n/ui/pt` | 1577 of 1607 | 132 of 132 | 46.8 KB | 166 KB | machine-drafted, awaiting native-speaker review |
+| French (Français) | `tools/i18n/ui/fr` | 1577 of 1607 | 132 of 132 | 49.0 KB | 176 KB | machine-drafted, awaiting native-speaker review |
+| German (Deutsch) | `tools/i18n/ui/de` | 1577 of 1607 | 132 of 132 | 49.6 KB | 172 KB | machine-drafted, awaiting native-speaker review |
+| Italian (Italiano) | `tools/i18n/ui/it` | 1577 of 1607 | 132 of 132 | 47.2 KB | 168 KB | machine-drafted, awaiting native-speaker review |
+| Hindi (हिन्दी) | `tools/i18n/ui/hi` | 1577 of 1607 | 132 of 132 | 56.1 KB | 314 KB | machine-drafted, awaiting native-speaker review |
+| Indonesian (Bahasa Indonesia) | `tools/i18n/ui/id` | 1577 of 1607 | 132 of 132 | 43.8 KB | 158 KB | machine-drafted, awaiting native-speaker review |
+| Russian (Русский) | `tools/i18n/ui/ru` | 1577 of 1607 | 132 of 132 | 58.0 KB | 256 KB | machine-drafted, awaiting native-speaker review |
+| Turkish (Türkçe) | `tools/i18n/ui/tr` | 1577 of 1607 | 132 of 132 | 46.8 KB | 164 KB | machine-drafted, awaiting native-speaker review |
+| Arabic (العربية), right to left | `tools/i18n/ui/ar` | 1577 of 1607 | 132 of 132 | 51.1 KB | 216 KB | machine-drafted, awaiting native-speaker review |
+| Japanese (日本語) | `tools/i18n/ui/ja` | 1577 of 1607 | 132 of 132 | 48.4 KB | 191 KB | machine-drafted, awaiting native-speaker review |
+| Korean (한국어) | `tools/i18n/ui/ko` | 1577 of 1607 | 132 of 132 | 47.6 KB | 177 KB | machine-drafted, awaiting native-speaker review |
+| Chinese, Simplified (简体中文) | `tools/i18n/ui/zh` | 1577 of 1607 | 132 of 132 | 46.6 KB | 145 KB | machine-drafted, awaiting native-speaker review |
+| Bengali (বাংলা) | `tools/i18n/ui/bn` | 1577 of 1607 | 132 of 132 | 56.0 KB | 306 KB | machine-drafted, awaiting native-speaker review |
+| Urdu (اردو), right to left | `tools/i18n/ui/ur` | 1577 of 1607 | 132 of 132 | 52.7 KB | 231 KB | machine-drafted, awaiting native-speaker review |
+| Vietnamese (Tiếng Việt) | `tools/i18n/ui/vi` | 1577 of 1607 | 132 of 132 | 49.9 KB | 191 KB | machine-drafted, awaiting native-speaker review |
+| Polish (Polski) | `tools/i18n/ui/pl` | 1577 of 1607 | 132 of 132 | 49.7 KB | 167 KB | machine-drafted, awaiting native-speaker review |
+| Dutch (Nederlands) | `tools/i18n/ui/nl` | 1577 of 1607 | 132 of 132 | 47.5 KB | 165 KB | machine-drafted, awaiting native-speaker review |
+| Persian (فارسی), right to left | `tools/i18n/ui/fa` | 1577 of 1607 | 132 of 132 | 52.7 KB | 236 KB | machine-drafted, awaiting native-speaker review |
+| Hebrew (עברית), right to left | `tools/i18n/ui/he` | 1577 of 1607 | 132 of 132 | 49.3 KB | 200 KB | machine-drafted, awaiting native-speaker review |
+| Ukrainian (Українська) | `tools/i18n/ui/uk` | 1577 of 1607 | 132 of 132 | 58.1 KB | 257 KB | machine-drafted, awaiting native-speaker review |
+| Thai (ไทย) | `tools/i18n/ui/th` | 1577 of 1607 | 132 of 132 | 53.4 KB | 307 KB | machine-drafted, awaiting native-speaker review |
+| Malay (Bahasa Melayu) | `tools/i18n/ui/ms` | 1577 of 1607 | 132 of 132 | 44.5 KB | 166 KB | machine-drafted, awaiting native-speaker review |
+| Swedish (Svenska) | `tools/i18n/ui/sv` | 1577 of 1607 | 132 of 132 | 46.3 KB | 161 KB | machine-drafted, awaiting native-speaker review |
 
 The 30 texts left in English in every language are Kaon's name and the names of the layouts (`subtype_*`), which Android shows in
 its own keyboard list and which are each written in their own language already.
 
-Not done yet, in the order of how many people use them: Urdu, Polish, Dutch, Persian, Ukrainian, Thai, Malay, Hebrew, Swedish.
-`tools/i18n/translations.py` already knows their language tags and plural forms: a new folder is all a language needs.
+The 24 languages are in two releases. `ui-translations-1` (published) carries the first 15; `ui-translations-2` carries all 24,
+the 15 of the first release byte for byte the same, so a phone that has one of them keeps it and fetches nothing (the catalog
+pins the same SHA-256). The texts of Urdu, Polish, Dutch, Persian, Ukrainian, Thai, Malay, Hebrew and Swedish are new in it,
+with each language's own plural forms (Polish and Ukrainian one, few, many and other; Hebrew one, two and other; Thai and Malay
+a single form). Urdu, Persian and Hebrew are mirrored like Arabic. Thai is written without spaces between words: Search splits
+a Thai query into its words (Android's word breaker knows Thai) and finds a Thai word where the word breaker puts a word in the
+settings' texts too, so typing several words in one run still finds the settings that name only some of them, and a two-letter
+word such as สี (colour) is not found inside เสียง (sound).
 
 ## Why a download and not in the APK
 
 Android keeps string resources in `resources.arsc`, which an APK stores uncompressed. Measured on 0.1.37 (1 510 texts, 182 KB of
 `resources.arsc`): one language written in Latin letters adds about 147 KB to the APK, one in Devanagari about 535 KB, for every
-phone, whatever its language. Twenty languages would be several megabytes. A download costs 41 to 55 KB, once, for the one
+phone, whatever its language. Twenty languages would be several megabytes. A download costs 44 to 60 KB, once, for the one
 language the phone uses, and nothing for everyone else. The APK carries only the catalog of pins (`app/src/main/assets/
 uipacks.tsv`, under 1 KB), the list of languages Android offers (`res/xml/locales_config.xml`) and the small lookup code.
 
@@ -57,7 +72,7 @@ uipacks.tsv`, under 1 KB), the list of languages Android offers (`res/xml/locale
 - **What's downloaded** (Settings, Updates) lists the translation with its size and the release it came from, with Delete.
 - **Search** finds the settings by their translated words as well as by the English ones: the keyword lists (`ui_kw_*`) are
   translated too, and the index joins both.
-- **Right to left**: with Arabic (and later Hebrew, Persian, Urdu) the settings are mirrored (Compose's layout direction follows
+- **Right to left**: with Arabic, Hebrew, Persian and Urdu the settings are mirrored (Compose's layout direction follows
   the translation's language, also before Android 13); the keyboard's panels follow the direction Android gives Kaon, as before.
   The keys themselves never move.
 
@@ -138,7 +153,7 @@ python3 -I tools/i18n/translations.py regenerate
 ```
 
 It lints every language, writes the packs, the catalog and `locales_config.xml`, and writes the manifest of the catalog's release
-again, so that `check` (CI) passes. That is right while `ui-translations-1` is unpublished. Once a release is published, its
+again, so that `check` (CI) passes. That is right only while the catalog's release is unpublished. Once a release is published, its
 manifest must not change: a changed pack then needs a new tag, `translations.py write --release ui-translations-N+1` and
 `python3 -I tools/downloads/downloads.py write-manifest ui`, and `regenerate` keeps that tag from then on.
 
@@ -152,6 +167,8 @@ follow Kaon's new and reworded texts.
 
 ## Publishing (owner)
 
-The release `ui-translations-1` is not published yet: until it is, a tap on Download says calmly that the translation is not
-available yet and downloads nothing. To publish: Actions, **Publish downloads**, kind `ui` (docs/UPDATES.md, "Publishing the
+`ui-translations-1` is published. The catalog of this version names `ui-translations-2`, which is not published yet: until it
+is, a tap on Download says calmly that the translation is not available yet and downloads nothing (a translation already on the
+phone from `ui-translations-1` stays and is used, since its pin is unchanged). Publish all 24 files of the catalog as
+`ui-translations-2`. To publish: Actions, **Publish downloads**, kind `ui` (docs/UPDATES.md, "Publishing the
 downloads"), or `tools/i18n/publish_ui_packs.sh --run` from the owner's computer.

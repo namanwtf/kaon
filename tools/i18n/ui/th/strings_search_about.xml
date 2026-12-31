@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">ซอร์สโค้ด, โค้ด, รหัสต้นฉบับ, โอเพนซอร์ส, github, คลังโค้ด, นักพัฒนา, source code, open source</string>
+    <string name="ui_kw_licence">สัญญาอนุญาต, ใบอนุญาต, ลิขสิทธิ์, gpl, กฎหมาย, ข้อกำหนด, โอเพนซอร์ส, license</string>
+    <string name="ui_kw_reset">รีเซ็ต, ค่าเริ่มต้น, คืนค่า, ค่าจากโรงงาน, ล้างการตั้งค่า, เริ่มใหม่, reset</string>
+</resources>

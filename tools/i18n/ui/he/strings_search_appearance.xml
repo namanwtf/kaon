@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">כהה, מצב כהה, בהיר, מצב בהיר, לילה, יום, מצב, צבע, מערכת, מראה, ערכת נושא, dark mode</string>
+    <string name="ui_kw_dynamic">material you, טפט, תמונת רקע, צבע, צבע הדגשה, monet, דינמי, android 12, תואם</string>
+    <string name="ui_kw_amoled">שחור, oled, amoled, סוללה, כהה, שחור אמיתי, חשמל, חיסכון</string>
+    <string name="ui_kw_key_height">גודל, גבוה, נמוך, גדול, קטן, גדול יותר, גבוה יותר, קנה מידה, גובה, שינוי גודל</string>
+    <string name="ui_kw_one_handed">יד אחת, ביד אחת, אגודל, הקטנה, מקלדת קטנה, צרה, הישג יד</string>
+    <string name="ui_kw_side">שמאל, ימין, שמאלי, ימני, יד, צד, קצה</string>
+    <string name="ui_kw_floating">צף, מקלדת צפה, ניתנת להזזה, הזזת המקלדת, גרירת המקלדת, ניתוק, חלונית, שינוי גודל המקלדת, מקלדת קטנה, מיקום המקלדת, מיני מקלדת, floating</string>
+    <string name="ui_kw_floating_reset">איפוס מיקום, איפוס גודל, החזרה למקום, מיקום המקלדת הצפה, גודל המקלדת הצפה, מקלדת אבודה, מקום ברירת מחדל</string>
+    <string name="ui_kw_haptics">רטט, רטטים, זמזום, משוב מישוש, הפטי, משוב, הקשה, vibration, haptic</string>
+    <string name="ui_kw_strength">רטט, עוצמה, עוצמת רטט, משוב מישוש, חזק, חלש, חזק יותר, עדין יותר</string>
+    <string name="ui_kw_sound">קליק, צליל, שמע, צליל הקשה, רועש, שקט, השתקה, תקתוק</string>
+    <string name="ui_kw_volume">עוצמת הקליק, עוצמת קול, רועש, שקט, חזק יותר, שקט יותר, רמת צליל</string>
+    <string name="ui_kw_big_width">טאבלט, מתקפל, מקופל, פתוח, מסך רחב, מסך גדול, רוחב המקלדת, צר יותר, ממורכז, שמאל, ימין, מתיחה, רוחב מלא</string>
+    <string name="ui_kw_space_full">מקש רווח, רווח, תווית, שם השפה, שם הפריסה, qwerty, dvorak, שם מלא, space bar</string>
+</resources>

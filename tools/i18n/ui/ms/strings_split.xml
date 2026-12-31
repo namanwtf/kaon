@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Papan kekunci terbelah</string>
+    <string name="ui_ap_split_summary">Pada skrin besar, huruf beralih ke dua sisi, di bawah ibu jari anda, dengan ruang kosong yang tenang di antaranya. Automatik membelah skrin dalam telefon boleh lipat yang dibuka dan tablet yang dipegang mengiring; Sentiasa pada skrin besar turut membelah tablet yang dipegang tegak; Mati mengekalkan papan kekunci penuh, seperti dahulu. Telefon dan skrin penutup tidak pernah dibelah, dan pad nombor kekal penuh, di tengah. Di mana papan kekunci terbelah, mod satu tangan dan lebar skrin besar diketepikan; ia masih digunakan di mana papan kekunci penuh, seperti pada skrin penutup.</string>
+    <string name="ui_split_auto">Automatik</string>
+    <string name="ui_split_big_screens">Sentiasa pada skrin besar</string>
+    <string name="ui_split_off">Mati</string>
+    <string name="ui_split_sketch">Lakaran skrin lebar dengan papan kekunci di bawah: %1$s.</string>
+    <string name="ui_split_sketch_split">dua bahagian di tepi</string>
+    <string name="ui_split_sketch_whole">penuh, di tengah</string>
+    <string name="ui_ap_split_repeat">Ulang kekunci tengah</string>
+    <string name="ui_ap_split_gap">Jarak antara dua bahagian</string>
+    <string name="ui_ap_split_gap_summary">Berapa lebar bahagian tengah kosong papan kekunci terbelah. Sederhana ialah saiz separuh Gboard; Sempit menjadikan separuh dan kekuncinya sedikit lebih besar; Lebar ialah papan kekunci terbelah seperti sebelum ini, dengan kekunci terkecil. Pada tablet besar, separuh berhenti kira-kira pada jangkauan ibu jari dan bahagian tengah mengambil selebihnya.</string>
+    <string name="ui_split_gap_narrow">Sempit</string>
+    <string name="ui_split_gap_medium">Sederhana</string>
+    <string name="ui_split_gap_wide">Lebar</string>
+    <string name="ui_ap_split_repeat_summary">Kekunci yang dibelah dua oleh tengah baris, seperti G dan V, ada pada kedua-dua separuh, jadi mana-mana ibu jari boleh mencapainya.</string>
+    <string name="ui_ap_one_handed_split">Tidak digunakan pada skrin ini: papan kekunci terbelah di sini, jadi separuhnya sudah di bawah ibu jari anda. Ia masih digunakan di mana papan kekunci penuh, seperti pada skrin penutup. Untuk menggunakannya pada skrin ini, tetapkan Papan kekunci terbelah kepada Mati.</string>
+    <string name="ui_ap_one_handed_auto_split">Rapatkan kekunci ke satu sisi skrin di mana papan kekunci penuh, seperti pada skrin penutup. Pada skrin ini Automatik membelah papan kekunci, jadi separuhnya sudah di bawah ibu jari anda dan ini tiada kesan di sini.</string>
+    <string name="ui_ap_big_width_split">Tidak digunakan pada skrin ini: papan kekunci terbelah di sini, jadi separuhnya pergi ke tepi dan pad nombor kekal di tengah. Ia masih digunakan di mana papan kekunci penuh. Untuk memilih lebar bagi skrin ini, tetapkan Papan kekunci terbelah kepada Mati.</string>
+    <string name="ui_split_last">Keputusan terakhir papan kekunci: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Keputusan terakhir papan kekunci: %1$s.</string>
+    <string name="ui_split_estimate">Anggaran untuk skrin ini, sehingga papan kekunci dipaparkan dengan tetapan ini: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d pada saiz paparan lalai</string>
+    <string name="ui_split_here_size_unknown">saiz tidak diketahui</string>
+    <string name="ui_split_here_split">terbelah</string>
+    <string name="ui_split_here_off">penuh, kerana Papan kekunci terbelah dimatikan</string>
+    <string name="ui_split_here_phone">penuh, kerana skrin bersaiz telefon, seperti skrin penutup</string>
+    <string name="ui_split_here_tablet_upright">penuh, kerana Automatik membelah tablet hanya apabila dipegang mengiring</string>
+    <string name="ui_split_here_narrow">penuh, kerana papan kekunci terlalu sempit untuk dua separuh</string>
+    <string name="ui_split_here_unknown">penuh, kerana saiz skrin tidak diketahui</string>
+    <string name="key_right_half">%1$s, bahagian kanan</string>
+</resources>

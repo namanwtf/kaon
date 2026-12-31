@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">темна, темна тема, темний режим, світла, світла тема, ніч, день, режим, колір, система, оформлення, тема, dark mode</string>
+    <string name="ui_kw_dynamic">material you, шпалери, колір, кольори, акцент, monet, динамічні, android 12, у тон</string>
+    <string name="ui_kw_amoled">чорний, oled, amoled, батарея, акумулятор, темний, справжній чорний, енергія, економія</string>
+    <string name="ui_kw_key_height">розмір, висока, низька, велика, мала, більша, вища, масштаб, висота, змінити розмір</string>
+    <string name="ui_kw_one_handed">одна рука, однією рукою, великий палець, зменшити, маленька клавіатура, вузька, дотягнутися</string>
+    <string name="ui_kw_side">ліворуч, праворуч, лівша, правша, рука, бік, край</string>
+    <string name="ui_kw_floating">плаваюча, плаваюча клавіатура, рухома, перемістити клавіатуру, перетягнути клавіатуру, відкріпити, панель, розмір клавіатури, маленька клавіатура, положення клавіатури, міні-клавіатура, floating</string>
+    <string name="ui_kw_floating_reset">скинути положення, скинути розмір, повернути на місце, положення плаваючої клавіатури, розмір плаваючої клавіатури, загублена клавіатура, типове місце</string>
+    <string name="ui_kw_haptics">вібрація, вібрувати, віброзворотний зв’язок, тактильний відгук, хаптика, відгук, дотик</string>
+    <string name="ui_kw_strength">вібрація, інтенсивність, сила, тактильний, сильна, слабка, сильніша, м’якша</string>
+    <string name="ui_kw_sound">клацання, звук, аудіо, звук натискання, гучно, тихо, без звуку, вимкнути звук</string>
+    <string name="ui_kw_volume">гучність клацання, гучність, гучно, тихо, гучніше, тихіше, рівень звуку</string>
+    <string name="ui_kw_big_width">планшет, складаний, розкладений, широкий екран, великий екран, ширина клавіатури, вужча, по центру, ліворуч, праворуч, розтягнути, на всю ширину</string>
+    <string name="ui_kw_space_full">пробіл, клавіша пробілу, підпис, назва мови, назва розкладки, qwerty, dvorak, повна назва</string>
+</resources>

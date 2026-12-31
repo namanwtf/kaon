@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">ערכות נושא, ערכת נושא, סקינים, גלריה, מראה, סגנונות, צבעים, רקעים</string>
+    <string name="ui_kw_gallery">ערכות נושא, גלריית ערכות נושא, צבעים, מראה, סקין, סגנון, רקע, מעבר צבע, טפט, תמונה, שחור, ניגודיות גבוהה, נגישות, טבע, kaon violet</string>
+    <string name="ui_kw_key_borders">גבולות מקשים, מתאר, גבול, קצוות, קווי מקשים, מקשים נפרדים</string>
+    <string name="ui_kw_key_corners">פינות, מעוגל, מקשים עגולים, מקשים מרובעים, צורת מקש, רדיוס</string>
+    <string name="ui_kw_key_gap">מרווח, רווח, רווח בין מקשים, ריפוד, מרווח מקשים, צפוף, רחב</string>
+    <string name="ui_kw_photo_choose">תמונה, צילום, תמונה משלי, רקע מותאם, תמונה מהגלריה, טפט</string>
+    <string name="ui_kw_photo_dim">עמעום, החשכה, חושך, בהירות, בהירות התמונה</string>
+    <string name="ui_kw_photo_blur">טשטוש, ריכוך, רך, חדות, טשטוש התמונה</string>
+</resources>

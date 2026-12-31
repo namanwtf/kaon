@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">ייבוא קבצים</string>
+    <string name="ui_offline_version">%1$s, מהדורה לא מקוונת</string>
+    <string name="ui_offline_where">למהדורה הזו של Kaon אין גישה לאינטרנט, ולכן היא אף פעם לא מורידה. את הקבצים האלה אפשר להשיג בכל מכשיר (מחשב, או דפדפן בטלפון הזה) מ-github.com/namanwtf/kaon/releases:</string>
+    <string name="ui_offline_from_release">גרסה %1$s:</string>
+    <string name="ui_offline_also_in">(או אותם קבצים מ-%1$s)</string>
+    <string name="ui_offline_how">יש להעביר אותם לטלפון הזה, להקיש על \"ייבוא קבצים\" ולבחור אותם, כולם בבת אחת או כמה בכל פעם. ‏Kaon קוראת רק את הקבצים שנבחרו, משתמשת בקובץ רק אם ה-SHA-256 שלו הוא זה שמובנה באפליקציה, ושומרת עותק משלה באחסון פרטי, כך שאפשר למחוק אחר כך את מה שנבחר.</string>
+    <string name="ui_offline_err_not_imported">עדיין נדרש: %1$s. יש להקיש על \"ייבוא קבצים\" ולבחור אותו; אם הוא כבר נבחר, ייתכן שהוא הועבר, או שהוא מגרסה אחרת של Kaon.</string>
+    <string name="ui_offline_updates">‏Kaon %1$s. למהדורה הזו אין הרשאת אינטרנט: היא אף פעם לא בודקת עדכונים ואף פעם לא מורידה. גרסאות חדשות נמצאות ב-github.com/namanwtf/kaon/releases בשם kaon-offline-(version)-(phone type).apk; התקנה של אחת מהן מעל האפליקציה הזו שומרת כל מה שהוגדר ונלמד. המהדורה הרגילה (kaon-(version)-(phone type).apk, מאותו דף) מותקנת מעליה באותה דרך, וגם בחזרה.</string>
+    <string name="ui_offline_sent_body">כלום. בלי הרשאת אינטרנט Android דוחה כל חיבור ש-Kaon הייתה יכולה לנסות: שום דבר שמקלידים, אומרים, מייבאים או מגדירים אף פעם לא יוצא מהטלפון, ואף אחד לא יודע שמשתמשים ב-Kaon.</string>
+    <string name="ui_offline_addon">התוסף Kaon Voice לא מותקן, ואין בו צורך: ההקלדה הקולית מובנית. המהדורה הזו לא מורידה אפליקציות; התוסף, אם רוצים אותו, הוא kaon-voice-(version)-(phone type).apk בדף הגרסה.</string>
+    <string name="ui_offline_bg_net">כלום. זו המהדורה הלא מקוונת: אין לה הרשאת אינטרנט, ולכן Android עצמה דוחה כל חיבור. מודל הדיבור והקול המדויק יותר, התרגום, העזרה בכתיבה, חבילת המדבקות וחבילות השפה והחיזוי מיובאים מקבצים שנבחרו, דבר שלא דורש שום הרשאה, וכל אחד נבדק מול ה-SHA-256 שמובנה באפליקציה.</string>
+</resources>

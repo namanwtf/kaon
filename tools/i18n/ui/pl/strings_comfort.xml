@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Rozmiar liter</string>
+    <string name="ui_ap_label_size_summary">Jak duże są litery na klawiszach. Małe podpowiedzi, symbole i emoji rosną i maleją razem z nimi; klawisze zachowują rozmiar. 100% to zwykły rozmiar.</string>
+    <string name="ui_ap_light">Lżejsza klawiatura</string>
+    <string name="ui_ap_light_summary">Aby oszczędzać baterię: bez dźwięku klawiszy, bez wibracji przy naciśnięciu, bez dymków klawiszy i bez animacji. Domyślnie „Gdy włączone jest Oszczędzanie baterii”; „Wyłączone” zachowuje wszystkie efekty, jak dotąd.</string>
+    <string name="ui_light_off">Wyłączone</string>
+    <string name="ui_light_battery_saver">Gdy włączone jest Oszczędzanie baterii</string>
+    <string name="ui_light_always">Zawsze</string>
+    <string name="ui_light_now_on">Oszczędzanie baterii jest teraz włączone, więc klawiatura jest lżejsza.</string>
+    <string name="ui_emoji_local_search">Nazwy emoji w Twoim języku</string>
+    <string name="ui_emoji_local_search_summary">Szukaj emoji i zobacz ich nazwy w języku klawiatury, np. hindi, niemieckim lub hinglish; nazwy angielskie też je znajdują. Wyłączone szuka tylko po angielsku, jak dotąd.</string>
+    <string name="ui_kaomoji_tab">Karta kaomoji</string>
+    <string name="ui_kaomoji_tab_summary">Ostatnia karta w panelu emoji z buźkami z liter, np. (^‿^) i ¯\\_(ツ)_/¯, pogrupowanymi według uczuć.</string>
+    <string name="ui_lang_per_app">Zapamiętuj język dla każdej aplikacji</string>
+    <string name="ui_lang_per_app_summary">Klawiatura otwiera się w języku, na który ostatnio przełączono w danej aplikacji. Przechowywane tylko na tym telefonie: nazwa aplikacji i język, nigdy to, co piszesz. Nie w polach incognito ani haseł.</string>
+    <string name="ui_lang_per_app_forget">Zapomnij języki aplikacji</string>
+    <string name="ui_lang_per_app_count">Zapamiętano dla %1$d aplikacji.</string>
+    <string name="ui_lang_per_app_none">Nie zapamiętano jeszcze żadnej aplikacji.</string>
+    <string name="ui_lang_per_app_forgotten">Gotowe. Każda aplikacja znów otwiera się w ostatnim języku.</string>
+    <string name="ui_backup_section">Twoje ustawienia</string>
+    <string name="ui_backup_save">Zapisz ustawienia w pliku</string>
+    <string name="ui_backup_save_summary">Wszystkie ustawienia klawiatury w małym pliku, który wybierzesz, aby skonfigurować nowy telefon lub wrócić do nich później. Nie ma w nim niczego, co zostało napisane ani czego nauczył się Kaon.</string>
+    <string name="ui_backup_restore">Przywróć ustawienia z pliku</string>
+    <string name="ui_backup_restore_summary">Ustawia klawiaturę według pliku. Ustawienia, których nie ma w pliku, wracają do wartości domyślnych, z wyjątkiem przełączników prywatności; to, czego nauczył się Kaon, pozostaje nietknięte.</string>
+    <string name="ui_backup_restore_confirm_title">Przywrócić ustawienia z tego pliku?</string>
+    <string name="ui_backup_restore_confirm_body">Ustawienia klawiatury staną się takie jak w pliku. Ustawienia, których nie ma w pliku, wrócą do wartości domyślnych. „Nigdy się nie ucz”, to, czego Kaon może się uczyć, i „Pokazuj ostatnio skopiowany tekst” pozostaną bez zmian, chyba że plik je ustawia. To, czego nauczył się Kaon, pozostaje nietknięte.</string>
+    <string name="ui_backup_restore_confirm_yes">Przywróć</string>
+    <string name="ui_backup_saved">Zapisano ustawienia różniące się od domyślnych: %1$d.</string>
+    <string name="ui_backup_restored">Przywrócono ustawienia: %1$d.</string>
+    <string name="ui_backup_restored_skipped">Przywrócono ustawienia: %1$d. Ustawień z pliku, których nie dało się tu użyć i które pominięto: %2$d.</string>
+    <string name="ui_backup_open_language_moved">Język, w którym plik otwiera klawiaturę, nie jest jednym z jej języków, więc klawiatura otwiera się w pierwszym z nich.</string>
+    <string name="ui_backup_not_settings">To nie jest plik ustawień Kaon. Nic się nie zmieniło.</string>
+    <string name="ui_backup_failed">Nie udało się otworzyć pliku. Nic się nie zmieniło.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d z %3$d</string>
+    <string name="kaomoji_joy">Radość</string>
+    <string name="kaomoji_love">Miłość</string>
+    <string name="kaomoji_hello">Powitania i pożegnania</string>
+    <string name="kaomoji_cheer">Doping</string>
+    <string name="kaomoji_shy">Nieśmiałość</string>
+    <string name="kaomoji_unsure">Niepewność</string>
+    <string name="kaomoji_surprise">Zaskoczenie</string>
+    <string name="kaomoji_sad">Smutek</string>
+    <string name="kaomoji_angry">Złość</string>
+    <string name="kaomoji_sleepy">Senność</string>
+    <string name="kaomoji_animals">Zwierzęta</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">แถบเครื่องมือ, ปุ่มอีโมจิ, ปุ่มการตั้งค่า, ทางลัด, แถบ, แถบคำแนะนำ, ปุ่มเหนือแป้น</string>
+    <string name="ui_kw_suggest_emoji">อีโมจิ, อีโมติคอน, คำแนะนำ, หน้ายิ้ม, แนะนำอีโมจิ, หัวใจ, หน้า, emoji</string>
+    <string name="ui_emojipack_search_summary">อีโมจิสำหรับคำและวลีในภาษาสเปน เยอรมัน ฮินดี เกาหลี และภาษาอื่น เป็นการดาวน์โหลดเพิ่มเติมแยกตามภาษา</string>
+    <string name="ui_kw_emoji_languages">อีโมจิภาษาสเปน, อีโมจิภาษาเยอรมัน, อีโมจิภาษาฮินดี, อีโมจิฮิงกลิช, อีโมจิภาษาเกาหลี, อีโมจิวลี, วลีอีโมจิ, ดาวน์โหลดอีโมจิ, แพ็กอีโมจิ, อีโมจิภาษาอื่น, อีโมจิหลายภาษา</string>
+    <string name="ui_kw_fewer_emoji">อีโมจิน้อยลง, อีโมจิไม่บ่อย, อีโมจินานๆ ครั้ง, อีโมจิมากเกินไป, วลีอีโมจิ, คำแนะนำอีโมจิแบบเดิม</string>
+    <string name="ui_kw_emoji_clear">อีโมจิล่าสุด, ประวัติอีโมจิ, ลืมอีโมจิ, สีผิว, ล้าง, ลบ, ความเป็นส่วนตัว</string>
+    <string name="ui_kw_emoji_key">แป้นอีโมจิ, ปุ่มอีโมจิ, ปุ่มหน้ายิ้ม, แถวล่าง, แป้นข้างจุลภาค</string>
+    <string name="ui_kw_comma_settings">แป้นจุลภาค, กดค้าง, กดจุลภาคค้าง, ทางลัดการตั้งค่า, รูปเฟือง</string>
+    <string name="ui_kw_toolbar_classic">แถบเครื่องมือ, แถบเครื่องมือเดิม, แถบเครื่องมือแบบเก่า, เฉพาะอีโมจิและการตั้งค่า, แบบคลาสสิก, แบบเรียบง่าย</string>
+    <string name="ui_kw_toolbar_items">แถบเครื่องมือ, ปุ่ม, แก้ไข, แป้นแก้ไข, เลิกทำ, ทำซ้ำ, วาง, มือเดียว, ไม่ระบุตัวตน, ลำดับ, ปรับแต่ง, การทำงานด่วน</string>
+</resources>

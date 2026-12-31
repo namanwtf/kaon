@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">نجی, کبھی نہ سیکھیں, سیکھنا, ہسٹری, یادداشت, سیکھنا بند کریں, یاد رکھیں, بھول جائیں, رازداری, پوشیدہ</string>
+    <string name="ui_kw_clear">حذف, بھول جائیں, مٹائیں, سیکھے گئے الفاظ, ذاتی لغت, الفاظ ہٹائیں, صاف کریں, رازداری, ڈیٹا</string>
+    <string name="ui_kw_export">بیک اپ, منتقلی, دوسرے فون پر لے جائیں, الفاظ محفوظ کریں, فائل, سیکھے گئے الفاظ, رازداری, ڈیٹا, ایکسپورٹ</string>
+    <string name="ui_kw_import">بحال, منتقلی, اس فون پر لائیں, الفاظ لوڈ کریں, فائل, سیکھے گئے الفاظ, ڈیٹا, امپورٹ</string>
+    <string name="ui_kw_clipboard_suggest">کلپ بورڈ, کاپی کیا گیا متن, پیسٹ, کاپی, حال میں کاپی کیا گیا, کلپ, clipboard</string>
+    <string name="ui_kw_clipboard_history">کلپ بورڈ کی ہسٹری, کلپ بورڈ منیجر, کلپ بورڈ, کاپی کی ہسٹری, کاپی کی گئی چیزیں, پیسٹ کی ہسٹری, پن, پن کیے گئے کلپ, محفوظ کلپ, حالیہ کاپیاں</string>
+    <string name="ui_kw_clipboard_history_keep">کلپ بورڈ کی ہسٹری, میعاد, میعاد ختم, کلپ بھول جائیں, کتنی دیر, کلپ رکھیں, بعد میں حذف, منٹ, گھنٹہ, دن</string>
+    <string name="ui_kw_before_unlock">لاک اسکرین, لاک, ری اسٹارٹ, ری بوٹ, ری اسٹارٹ کے بعد, ان لاک سے پہلے, پہلا ان لاک, direct boot, پن, پاس ورڈ, ان لاک اسکرین, بوٹ, خفیہ, ڈیوائس سے محفوظ اسٹوریج</string>
+    <string name="ui_kw_spell_accept_learned">ہجوں کی جانچ, ہجے, اسپیل چیک, سرخ لکیر, نیچے لکیر, ٹائپو, لغت, سیکھے گئے الفاظ, میرے الفاظ, اپنے الفاظ, ذاتی لغت, قبول کریں, دوسری ایپس</string>
+    <string name="ui_kw_learn_personal">ای میل, email, ای میل پتہ, فون, فون نمبر, موبائل, پتہ, ڈاک کا پتہ, گھر کا پتہ, ذاتی تفصیلات, رابطے کی تفصیلات, آٹو فل, بھریں, میری ای میل یاد رکھیں</string>
+    <string name="ui_kw_personal_delete">ای میل حذف کریں, فون نمبر حذف کریں, پتہ حذف کریں, ای میل بھول جائیں, پتہ بھول جائیں, ذاتی تفصیلات ہٹائیں, مٹائیں, صاف کریں</string>
+</resources>

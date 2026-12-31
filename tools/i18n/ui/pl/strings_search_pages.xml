@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">pisanie, klawisze, tekst, litery, pisownia, wielkie litery</string>
+    <string name="ui_kw_page_gestures">przesuwanie, swipe, glide, ślizganie, flick, dotyk, palec, ruch, gesty</string>
+    <string name="ui_kw_page_appearance">wygląd, motyw, kolor, tryb ciemny, rozmiar, wibracja, dźwięk, reakcja, projekt</string>
+    <string name="ui_kw_page_languages">język, układ, język klawiatury, wielojęzyczny, globus, tłumacz</string>
+    <string name="ui_kw_page_voice">dyktowanie, mowa, mikrofon, mic, mów, mówić, głos na tekst, dodatek</string>
+    <string name="ui_kw_page_privacy">prywatne, dane, nauczone słowa, śledzenie, incognito, bezpieczne, bezpieczeństwo, internet, sieć</string>
+    <string name="ui_kw_page_background">w tle, uprawnienia, internet, sieć, usługi, bateria, śledzenie, co działa, dane, prywatne, prywatność, bezpieczne</string>
+    <string name="ui_kw_page_updates">aktualizacja, uaktualnienie, nowa wersja, pobierz, zainstaluj, wydanie, github, internet, sieć, prywatność</string>
+    <string name="ui_kw_page_about">wersja, licencja, podziękowania, autorzy, kod źródłowy, open source, reset</string>
+    <string name="ui_kw_page_licences">licencja, open source, podziękowania, biblioteki, prawne, gpl, license</string>
+</resources>

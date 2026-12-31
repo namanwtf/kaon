@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">تیره, حالت تیره, دارک, روشن, حالت روشن, شب, روز, حالت, رنگ, سیستم, ظاهر, پوسته, تم, dark mode</string>
+    <string name="ui_kw_dynamic">material you, کاغذ دیواری, والپیپر, رنگ, رنگ تأکیدی, monet, پویا, داینامیک, android 12, هماهنگ</string>
+    <string name="ui_kw_amoled">سیاه, مشکی, oled, amoled, باتری, تیره, سیاه واقعی, مصرف برق, صرفه‌جویی</string>
+    <string name="ui_kw_key_height">اندازه, بلند, کوتاه, بزرگ, کوچک, بزرگ‌تر, بلندتر, مقیاس, ارتفاع, تغییر اندازه</string>
+    <string name="ui_kw_one_handed">یک دست, یک‌دستی, شست, کوچک کردن, صفحه‌کلید کوچک, باریک, دسترسی</string>
+    <string name="ui_kw_side">چپ, راست, چپ‌دست, راست‌دست, دست, سمت, لبه</string>
+    <string name="ui_kw_floating">شناور, صفحه‌کلید شناور, جابه‌جاشدنی, جابه‌جا کردن صفحه‌کلید, کشیدن صفحه‌کلید, جدا کردن, پنل, تغییر اندازهٔ صفحه‌کلید, صفحه‌کلید کوچک, جای صفحه‌کلید, صفحه‌کلید مینی, floating</string>
+    <string name="ui_kw_floating_reset">بازنشانی جا, بازنشانی اندازه, برگرداندن, جای صفحه‌کلید شناور, اندازهٔ صفحه‌کلید شناور, صفحه‌کلید گم‌شده, جای پیش‌فرض</string>
+    <string name="ui_kw_haptics">لرزش, ویبره, لرزاندن, هپتیک, بازخورد لمسی, ضربه, vibration, haptic</string>
+    <string name="ui_kw_strength">لرزش, شدت, هپتیک, قوی, ضعیف, قوی‌تر, ملایم‌تر, ویبره</string>
+    <string name="ui_kw_sound">کلیک, صدا, صوت, صدای ضربه, بلند, بی‌صدا, قطع صدا, تق تق</string>
+    <string name="ui_kw_volume">بلندی صدای کلیک, بلندی صدا, ولوم, بلند, آرام, بلندتر, آرام‌تر, سطح صدا</string>
+    <string name="ui_kw_big_width">تبلت, تاشو, تاشده, باز, صفحهٔ عریض, صفحهٔ بزرگ, پهنای صفحه‌کلید, باریک‌تر, وسط‌چین, چپ, راست, کشیدن, تمام‌عرض</string>
+    <string name="ui_kw_space_full">کلید فاصله, اسپیس, برچسب, نام زبان, نام چیدمان, qwerty, dvorak, نام کامل, space bar</string>
+</resources>

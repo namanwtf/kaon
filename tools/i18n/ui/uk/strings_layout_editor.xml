@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Ваші власні розкладки</string>
+    <string name="ui_cl_intro">Скопіюйте будь-яку розкладку й змініть її клавіші, символи довгого натискання й ряди. Вона друкує мовою розкладки, з якої її скопійовано. Збережену розкладку ввімкніть у розділі «Мови». Розкладки, що постачаються з Kaon, ніколи не змінюються.</string>
+    <string name="ui_cl_new">Нова розкладка</string>
+    <string name="ui_cl_import">Імпортувати файл розкладки</string>
+    <string name="ui_cl_share">Поділитися</string>
+    <string name="ui_cl_save_file">Зберегти у файл</string>
+    <string name="ui_cl_default_name">%1$s (власна)</string>
+    <string name="ui_cl_too_many">У вас %1$d власних розкладок — найбільше, скільки зберігає Kaon.</string>
+    <string name="ui_cl_import_failed">Цей файл не є розкладкою Kaon або завеликий.</string>
+    <string name="ui_cl_import_newer">Ця розкладка потребує новішої версії Kaon.</string>
+    <string name="ui_cl_import_line">Не вдається прочитати рядок %1$d цього файлу розкладки.</string>
+    <string name="ui_cl_tap_hint">Торкніться клавіші, на клавіатурі чи нижче, щоб її змінити.</string>
+    <string name="ui_cl_name">Назва</string>
+    <string name="ui_cl_row">Ряд %1$d</string>
+    <string name="ui_cl_add_row">Додати ряд</string>
+    <string name="ui_cl_key_title">Клавіша %1$d ряду %2$d</string>
+    <string name="ui_cl_character">Символ</string>
+    <string name="ui_cl_shifted">Із Shift (порожньо: велика літера)</string>
+    <string name="ui_cl_popups">Довге натискання (через пробіл)</string>
+    <string name="ui_cl_width">Ширина %1$s</string>
+    <string name="ui_cl_narrower">Вужча</string>
+    <string name="ui_cl_wider">Ширша</string>
+    <string name="ui_cl_move_left">Перемістити ліворуч</string>
+    <string name="ui_cl_move_right">Перемістити праворуч</string>
+    <string name="ui_cl_add_key">Додати клавішу</string>
+    <string name="ui_cl_add_gap">Додати проміжок</string>
+    <string name="ui_cl_key_gap">Проміжок</string>
+    <string name="ui_cl_discard">Вийти без збереження?</string>
+    <string name="ui_cl_leave">Вийти</string>
+    <string name="ui_cl_p_name">Дайте їй назву до %1$d символів, які всі можна показати.</string>
+    <string name="ui_cl_p_layout">Розкладка має від 1 до %1$d рядів, не більше %2$d клавіш і щонайменше одну літеру.</string>
+    <string name="ui_cl_p_row">Ряд %1$d: від 1 до %2$d клавіш, завширшки не більше %3$d (ряд пробілу щонайменше 2).</string>
+    <string name="ui_cl_p_key">%1$s: не можна використати її символ, символи з Shift чи довгого натискання або ширину, або інша клавіша друкує ту саму літеру.</string>
+    <string name="ui_cl_p_special">Потрібна одна клавіша %1$s, і тільки одна.</string>
+</resources>

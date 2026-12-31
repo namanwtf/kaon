@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">język, układ, układy, język klawiatury, globus, qwerty, azerty, qwertz, polski, polska klawiatura, programisty, dodaj język, zmień język, wielojęzyczny, dwujęzyczny, inscript, języki indyjskie, bengalski, marathi, tamilski, telugu, gudżarati, kannada, malajalam, pendżabski, gurmukhi, urdu, wietnamski, chorwacki, bośniacki, serbski, cyrylica, azerski, uzbecki, suahili, baskijski, galicyjski, walijski, gruziński, ormiański, koreański, hangul, 한국어, japoński, romaji, kana, kanji, 日本語, 12 klawiszy, flick, klawisze kana, chiński, mandaryński, pinyin, uproszczony, tradycyjny, 繁體, tajwan, hongkong, 中文</string>
+    <string name="ui_kw_one_language_globe">klawisz globusa, klawisz języka, nazwa na spacji, nazwa języka, jeden układ, jeden język, tylko jeden język</string>
+    <string name="ui_kw_mix_languages">pisanie wielojęzyczne, mieszane języki, mieszanie kodów, dwa języki, dwujęzyczny, hinglish, spanglish, bez przełączania, kilka języków, języki naraz, podpowiedzi we wszystkich moich językach, wszystkie moje języki, każdy język, autokorekta w dwóch językach</string>
+    <string name="ui_kw_translit_space">hindi, dewanagari, transliteracja, transliteruj, hindi łacińskimi literami, romanizowane hindi, łacinka na dewanagari, pisz hindi fonetycznie, spacja zamienia, zamień na hindi, bengalski, bangla, marathi, tamilski, telugu, gudżarati, kannada, malajalam, pendżabski, gurmukhi, języki indyjskie łacińskimi literami, pismo rodzime</string>
+    <string name="ui_kw_vietnamese_telex">wietnamski, telex, tieng viet, tiếng việt, tony, znaki diakrytyczne, akcenty, dấu, vni, unikey, aa, dd, đ</string>
+    <string name="ui_kw_cjk_learn">japoński, chiński, 日本語, 中文, kanji, konwersja, konwertuj, ucz się konwersji, zapamiętaj mój wybór, kana kanji, pinyin, kandydaci, kolejność, ranking</string>
+    <string name="ui_kw_zh_shortcuts">chiński, 中文, pinyin, inicjały, skróty, skrótowiec, pierwsze litery, jianpin, 简拼, apostrof, separator sylab, xi\'an</string>
+    <string name="ui_kw_translit_swipe">hindi, dewanagari, transliteracja, przesuwanie w hindi, swipe hindi, przesuwanie łacińskimi literami, łacinka na dewanagari, przesunięcie zamienia, bengalski, bangla, marathi, tamilski, telugu, gudżarati, kannada, malajalam, pendżabski, gurmukhi</string>
+    <string name="ui_kw_kaon_language">język aplikacji, język interfejsu, język menu, język wyświetlania, tłumaczenie, przetłumacz kaon, mój język, lokalizacja, polski, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文</string>
+    <string name="ui_kw_kaon_language_suggest">podpowiedz, zaproponuj, tłumaczenie, język telefonu, karta na ekranie głównym, nie teraz</string>
+</resources>

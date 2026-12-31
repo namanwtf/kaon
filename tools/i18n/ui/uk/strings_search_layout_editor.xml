@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">редактор розкладки, редагувати розкладку, власна розкладка, моя розкладка, налаштувати клавіші, змінити клавіші, перепризначити клавіші, призначення клавіш, символи довгого натискання, наголоси, ряд цифр, розкладка клавіатури, створити розкладку, копіювати розкладку, імпортувати розкладку, завантажити розкладку, файл розкладки, спільна розкладка, експортувати розкладку, поділитися розкладкою</string>
+</resources>

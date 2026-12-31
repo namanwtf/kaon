@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">skrivhjälp, skrivassistent, korrekturläsning, grammatik, stavning, skriv om, ton, formell, vänlig, kortare, tydligare, offline-ai, språkmodell</string>
+    <string name="ui_kw_writing_button">knapp för skrivhjälp, verktygsfält, korrekturknapp, omskrivningsknapp, visa skrivhjälp, dölj skrivhjälp</string>
+    <string name="ui_kw_writing_show_changes">visa vad som ändrats, visa ändringar, markera ändringar, märk ändringar, skillnader, diff, varna för förlorade siffror, kontrollera namn</string>
+    <string name="ui_kw_writing_try_again">försök igen, en annan version, igen, generera igen, skriv om igen, annat förslag</string>
+    <string name="ui_kw_writing_check_suggestions">kontrollera förslag, filter, skydd, dölj dåliga förslag, översättning, fel språk, kvalitetskontroll, behåll detaljer</string>
+    <string name="ui_kw_writing_selection_first">markerad text, markering, skrivhjälp först, snabb åtkomst, ordning i verktygsfältet, korrekturläs markering</string>
+    <string name="ui_kw_writing_download">ladda ned skrivhjälp, modell, radera skrivhjälp, lagring, megabyte, offline, granite, smollm, liten modell, större modell, mindre nedladdning</string>
+</resources>

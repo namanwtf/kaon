@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">broncode, code, open source, opensource, github, repository, ontwikkelaar</string>
+    <string name="ui_kw_licence">licentie, gpl, juridisch, voorwaarden, open source, auteursrecht, license</string>
+    <string name="ui_kw_reset">reset, resetten, standaard, standaardinstellingen, herstellen, fabrieksinstellingen, instellingen wissen, opnieuw beginnen</string>
+</resources>

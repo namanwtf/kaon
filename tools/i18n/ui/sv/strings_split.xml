@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Delat tangentbord</string>
+    <string name="ui_ap_split_summary">På en stor skärm flyttas bokstäverna till de två sidorna, under tummarna, med ett lugnt tomrum emellan. Automatiskt delar den utvikta inre skärmen på en vikbar telefon och en surfplatta som hålls liggande; Alltid på stora skärmar delar även en surfplatta som hålls stående; Av håller tangentbordet helt, som förut. Telefoner och yttre skärmen delas aldrig, och sifferknappsatser förblir hela, i mitten. Där tangentbordet är delat läggs enhandsläget och bredden på stora skärmar åt sidan; de gäller fortfarande där det är helt, till exempel på yttre skärmen.</string>
+    <string name="ui_split_auto">Automatiskt</string>
+    <string name="ui_split_big_screens">Alltid på stora skärmar</string>
+    <string name="ui_split_off">Av</string>
+    <string name="ui_split_sketch">Skiss av en bred skärm med tangentbordet längst ned: %1$s.</string>
+    <string name="ui_split_sketch_split">i två halvor vid kanterna</string>
+    <string name="ui_split_sketch_whole">helt, i mitten</string>
+    <string name="ui_ap_split_repeat">Upprepa tangenterna i mitten</string>
+    <string name="ui_ap_split_gap">Avstånd mellan halvorna</string>
+    <string name="ui_ap_split_gap_summary">Hur bred den tomma mitten av det delade tangentbordet är. Medel är storleken på Gboards halvor; Smalt gör halvorna och deras tangenter lite större; Brett är det delade tangentbordet som det har varit hittills, med de minsta tangenterna. På en stor surfplatta slutar halvorna ungefär där tummen når och mitten tar resten.</string>
+    <string name="ui_split_gap_narrow">Smalt</string>
+    <string name="ui_split_gap_medium">Medel</string>
+    <string name="ui_split_gap_wide">Brett</string>
+    <string name="ui_ap_split_repeat_summary">En tangent som mitten av en rad delar i två, som G och V, finns på båda halvorna, så att båda tummarna når den.</string>
+    <string name="ui_ap_one_handed_split">Används inte på den här skärmen: tangentbordet är delat här, så halvorna ligger redan under tummarna. Det gäller fortfarande där tangentbordet är helt, till exempel på yttre skärmen. Om du vill använda det på den här skärmen ställer du Delat tangentbord på Av.</string>
+    <string name="ui_ap_one_handed_auto_split">Tryck ihop tangenterna mot ena sidan av skärmen där tangentbordet är helt, till exempel på yttre skärmen. På den här skärmen delar Automatiskt tangentbordet, så halvorna ligger redan under tummarna och detta har ingen effekt här.</string>
+    <string name="ui_ap_big_width_split">Används inte på den här skärmen: tangentbordet är delat här, så halvorna går till kanterna och sifferknappsatser stannar i mitten. Det gäller fortfarande där tangentbordet är helt. Om du vill välja en bredd för den här skärmen ställer du Delat tangentbord på Av.</string>
+    <string name="ui_split_last">Tangentbordet bestämde senast: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Tangentbordet bestämde senast: %1$s.</string>
+    <string name="ui_split_estimate">Uppskattning för den här skärmen, tills tangentbordet visas med den här inställningen: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d vid standardstorleken för visning</string>
+    <string name="ui_split_here_size_unknown">okänd storlek</string>
+    <string name="ui_split_here_split">delat</string>
+    <string name="ui_split_here_off">helt, eftersom Delat tangentbord är av</string>
+    <string name="ui_split_here_phone">helt, eftersom skärmen är telefonstor, till exempel yttre skärmen</string>
+    <string name="ui_split_here_tablet_upright">helt, eftersom Automatiskt bara delar en surfplatta när den hålls liggande</string>
+    <string name="ui_split_here_narrow">helt, eftersom tangentbordet är för smalt för två halvor</string>
+    <string name="ui_split_here_unknown">helt, eftersom skärmens storlek inte är känd</string>
+    <string name="key_right_half">%1$s, höger halva</string>
+</resources>

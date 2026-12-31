@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">מילים משלי, הוספת מילה, המילים שלי, מילון אישי, מילון משתמש, מילון, מילים מותאמות, קיצורים, קיצורי טקסט, הרחבת טקסט, ראשי תיבות, ביטויים, omw</string>
+    <string name="ui_kw_text_shortcuts">קיצורים, קיצורי טקסט, הרחבת טקסט, הרחבה, ראשי תיבות, ביטויים, קטעים, omw, on my way, החלפה</string>
+    <string name="ui_kw_shortcuts_on_space">הרחבה ברווח, מקש רווח, הרחבה אוטומטית, הרחבת טקסט, החלפה אוטומטית, קיצורים</string>
+    <string name="ui_kw_own_delete_all">מחיקת המילים שלי, מחיקת קיצורים, ניקוי המילון, הסרת הכול, פרטיות</string>
+    <string name="ui_kw_inline_autofill">מילוי אוטומטי, סיסמאות, מנהל סיסמאות, כתובות, התחברויות, פרטי התחברות שמורים, כתובות אימייל, כרטיס אשראי, קוד חד־פעמי, otp, צ׳יפים, צ׳יפים של מילוי אוטומטי, הצעות בשורה, autofill</string>
+</resources>

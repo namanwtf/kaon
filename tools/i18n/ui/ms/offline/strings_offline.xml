@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">Import fail</string>
+    <string name="ui_offline_version">%1$s, edisi luar talian</string>
+    <string name="ui_offline_where">Edisi Kaon ini tiada akses internet, jadi ia tidak pernah memuat turun. Dapatkan fail ini pada mana-mana peranti (komputer, atau pelayar pada telefon ini) daripada github.com/namanwtf/kaon/releases:</string>
+    <string name="ui_offline_from_release">Keluaran %1$s:</string>
+    <string name="ui_offline_also_in">(atau fail yang sama daripada %1$s)</string>
+    <string name="ui_offline_how">Letakkan fail itu pada telefon ini, ketik Import fail dan pilihnya, semuanya sekali gus atau beberapa pada satu masa. Kaon membaca hanya fail yang anda pilih, menggunakan fail hanya jika SHA-256nya sama dengan yang terbina dalam apl, dan menyimpan salinannya sendiri dalam storan peribadi, jadi anda boleh memadam apa yang anda pilih selepas itu.</string>
+    <string name="ui_offline_err_not_imported">Masih diperlukan: %1$s. Ketik Import fail dan pilihnya; jika anda sudah memilihnya, ia mungkin telah dialihkan, atau ia daripada versi Kaon yang lain.</string>
+    <string name="ui_offline_updates">Kaon %1$s. Edisi ini tiada kebenaran internet: ia tidak pernah menyemak kemas kini dan tidak pernah memuat turun. Versi baharu ada di github.com/namanwtf/kaon/releases sebagai kaon-offline-(version)-(phone type).apk; memasang satu di atas apl ini mengekalkan semua yang anda tetapkan dan yang dipelajarinya. Edisi standard (kaon-(version)-(phone type).apk, daripada halaman yang sama) dipasang di atasnya dengan cara yang sama, dan sebaliknya.</string>
+    <string name="ui_offline_sent_body">Tiada. Tanpa kebenaran internet, Android menolak sebarang sambungan yang boleh dicuba oleh Kaon: tiada apa-apa yang anda taip, sebut, import atau tetapkan pernah meninggalkan telefon, dan tiada sesiapa tahu bahawa anda menggunakan Kaon.</string>
+    <string name="ui_offline_addon">Alat tambah Kaon Voice tidak dipasang, dan anda tidak memerlukannya: menaip dengan suara sudah terbina dalam. Edisi ini tidak memuat turun apl; alat tambah itu, jika anda mahukannya, ialah kaon-voice-(version)-(phone type).apk pada halaman keluaran.</string>
+    <string name="ui_offline_bg_net">Tiada. Ini edisi luar talian: ia tiada kebenaran internet, jadi Android sendiri menolak setiap sambungan. Model pertuturan dan suara lebih tepat, terjemahan, bantuan menulis, pek pelekat dan pek bahasa serta ramalan diimport daripada fail yang anda pilih, yang tidak memerlukan kebenaran, dan setiap satu disemak berbanding SHA-256 yang terbina dalam apl.</string>
+</resources>

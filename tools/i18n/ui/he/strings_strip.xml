@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">אמוג׳י</string>
+    <string name="strip_mic">הקלדה קולית</string>
+    <string name="popup_keyboards">בחירת מקלדת</string>
+    <string name="clip_chip_dismiss">סגירה</string>
+    <string name="clip_chip_paste">הדבקה</string>
+    <string name="clip_chip_description">הדבקת הטקסט שהועתק: %1$s</string>
+    <string name="clip_chip_description_hidden">הדבקת טקסט שהועתק, מוסתר כי הוא נראה פרטי</string>
+    <string name="ui_voice_strip_mic">מיקרופון בסרגל ההצעות</string>
+    <string name="ui_voice_strip_mic_summary">המיקרופון נמצא בקצה הימני של סרגל ההצעות. כבוי: הוא מקש בשורה התחתונה, כמו קודם.</string>
+    <string name="ui_lang_one_globe">מקש גלובוס ושם השפה עם פריסה אחת</string>
+    <string name="ui_lang_one_globe_summary">כשיש רק פריסה אחת אין מה להחליף, ולכן מקש הגלובוס והשם על מקש הרווח מוסתרים, והחזקת מקש הפסיק מציעה מקלדות אחרות. אפשר להפעיל כדי להציג אותם בכל זאת.</string>
+    <string name="ui_emoji_key">מקש אמוג׳י בשורה התחתונה</string>
+    <string name="ui_emoji_key_summary">מקש ליד הפסיק פותח את חלונית האמוג׳י. כבוי: החזקת מקש הפסיק מציעה אמוג׳י במקום.</string>
+    <string name="ui_clipboard_suggest">הצגת טקסט שהועתק לאחרונה</string>
+    <string name="ui_clipboard_suggest_summary">במשך דקה אחרי העתקת טקסט, סרגל ההצעות מציע להדביק אותו כשהמקלדת נפתחת. אף פעם לא בשדות סיסמה, בשדות בלי הצעות או בסתר. טקסט שנראה פרטי מוצע בלי להציג אותו. הטקסט לא נשמר.</string>
+    <string name="ui_comma_settings">הגדרות במקש הפסיק</string>
+    <string name="ui_comma_settings_summary">מחזיקים את מקש הפסיק ומחליקים לגלגל השיניים כדי לפתוח את ההגדרות של Kaon. החזקה ושחרור עדיין מקלידים פסיק.</string>
+</resources>

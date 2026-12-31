@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">terjemah, terjemahan, penterjemah, terjemahan luar talian, bahasa lain, bahasa asing, melayu ke inggeris, inggeris ke melayu, hindi ke inggeris, hinglish, translate</string>
+    <string name="ui_kw_translate_button">butang terjemah, bar alat, kekunci terjemah, bar terjemahan, tunjukkan terjemah, sembunyikan terjemah</string>
+    <string name="ui_kw_translate_languages">muat turun bahasa, pek bahasa, model terjemahan, padam bahasa, storan, megabait, luar talian, model</string>
+</resources>

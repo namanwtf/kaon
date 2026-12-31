@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">kod sumber, kod, sumber terbuka, open source, github, repositori, pembangun</string>
+    <string name="ui_kw_licence">lesen, gpl, undang-undang, terma, sumber terbuka, hak cipta, license</string>
+    <string name="ui_kw_reset">tetap semula, set semula, lalai, tetapan lalai, pulihkan, kilang, kosongkan tetapan, mula semula, reset</string>
+</resources>

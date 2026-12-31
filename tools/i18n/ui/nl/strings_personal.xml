@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">E-mailadressen, telefoonnummers en adressen leren</string>
+    <string name="ui_personal_learn_summary">Wat je typt in velden die ervoor bedoeld zijn, zodra je het twee keer hebt gebruikt. Alleen aangeboden in passende velden, bewaard op deze telefoon, versleuteld. Uit: er wordt niets geleerd of aangeboden, en wat geleerd is blijft tot je het verwijdert.</string>
+    <string name="ui_personal_delete">E-mailadressen, telefoonnummers en adressen verwijderen</string>
+    <string name="ui_personal_delete_summary">Vergeet de exemplaren die Kaon heeft geleerd. Je woorden blijven bewaard.</string>
+    <string name="ui_personal_delete_title">Geleerde e-mailadressen, telefoonnummers en adressen verwijderen?</string>
+    <string name="ui_personal_delete_body">Kaon vergeet ze allemaal, op deze telefoon. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="ui_personal_delete_yes">Verwijderen</string>
+    <string name="ui_personal_deleted">Verwijderd.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">lettergrootte, labelgrootte, tekengrootte, tekstgrootte, grotere letters, kleinere letters, grote letters, grote tekst, leesbaar, zicht, toetslabels</string>
+    <string name="ui_kw_light_mode">batterij, accu, batterijbesparing, energiebesparing, batterij sparen, lichter, laag verbruik, minder effecten, animaties, soepeler, prestaties, geen trilling, geen haptische feedback, geen geluid, geen toetsgeluid</string>
+    <string name="ui_kw_emoji_local_search">emoji zoeken, emojinamen, emojitaal, nederlandse emoji, hindi emoji, hinglish emoji, lokale emoji, vertaalde emoji, emoji vinden, annotaties</string>
+    <string name="ui_kw_kaomoji">kaomoji, emoticons, tekstgezichtjes, japanse emoticons, schouderophalen, gezichtjes, smileys, ascii gezichtjes</string>
+    <string name="ui_kw_app_language">taal per app, app taal, elke app, taal onthouden, automatische taal, taal wisselen, per app</string>
+    <string name="ui_kw_app_language_forget">app-talen vergeten, app-talen wissen, verwijderen, resetten, taal per app</string>
+    <string name="ui_kw_backup_save">back-up, backup, instellingen opslaan, instellingen exporteren, instellingenbestand, nieuwe telefoon, instellingen kopiëren, json</string>
+    <string name="ui_kw_backup_restore">herstellen, instellingen importeren, instellingen laden, instellingenbestand, nieuwe telefoon, back-up</string>
+</resources>

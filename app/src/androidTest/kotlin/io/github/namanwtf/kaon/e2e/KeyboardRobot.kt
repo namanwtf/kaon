@@ -287,6 +287,11 @@ class KeyboardRobot(
         Waits.frames(2)
     }
 
+    /** Opens Android's own keyboard picker over the field (InputMethodManager.showInputMethodPicker, from the focused app). */
+    fun showInputMethodPicker() {
+        scenario.onActivity { it.getSystemService(android.view.inputmethod.InputMethodManager::class.java).showInputMethodPicker() }
+    }
+
     /** Asks the activity to show the keyboard again. */
     fun showKeyboard() {
         scenario.onActivity { it.showKeyboard() }

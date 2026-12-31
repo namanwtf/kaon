@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stats">اعداد و شمار, نمبر, کاؤنٹر, ٹائپ کیے گئے الفاظ, سوائپنگ, بچائے گئے ٹیپ, سیکھے گئے الفاظ, خود اصلاح, ٹائپنگ</string>
+    <string name="ui_kw_stats_count">گنتی, گننا, ٹریک, ٹریکنگ, اعداد و شمار, رازداری, بند کریں, گنتی بند کریں</string>
+    <string name="ui_kw_stats_reset">صاف کریں, صفر, حذف, دوبارہ شروع, اعداد و شمار, نمبر</string>
+</resources>

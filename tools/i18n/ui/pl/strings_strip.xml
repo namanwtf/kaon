@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">Emoji</string>
+    <string name="strip_mic">Pisanie głosowe</string>
+    <string name="popup_keyboards">Wybierz klawiaturę</string>
+    <string name="clip_chip_dismiss">Odrzuć</string>
+    <string name="clip_chip_paste">Wklej</string>
+    <string name="clip_chip_description">Wklej skopiowany tekst: %1$s</string>
+    <string name="clip_chip_description_hidden">Wklej skopiowany tekst, ukryty, bo wygląda na prywatny</string>
+    <string name="ui_voice_strip_mic">Mikrofon na pasku podpowiedzi</string>
+    <string name="ui_voice_strip_mic_summary">Mikrofon jest na prawym końcu paska podpowiedzi. Wyłączone: jest klawiszem w dolnym rzędzie, jak dotąd.</string>
+    <string name="ui_lang_one_globe">Klawisz globusa i nazwa języka przy jednym układzie</string>
+    <string name="ui_lang_one_globe_summary">Przy tylko jednym układzie nie ma czego przełączać, więc klawisz globusa i nazwa na spacji są ukryte, a przytrzymanie przecinka proponuje inne klawiatury. Włącz, aby mimo to je pokazywać.</string>
+    <string name="ui_emoji_key">Klawisz emoji w dolnym rzędzie</string>
+    <string name="ui_emoji_key_summary">Klawisz obok przecinka otwiera panel emoji. Wyłączone: przytrzymanie przecinka proponuje zamiast tego emoji.</string>
+    <string name="ui_clipboard_suggest">Pokazuj ostatnio skopiowany tekst</string>
+    <string name="ui_clipboard_suggest_summary">Przez minutę po skopiowaniu tekstu pasek podpowiedzi proponuje jego wklejenie, gdy otwiera się klawiatura. Nigdy w polach haseł, bez podpowiedzi ani incognito. Tekst, który wygląda na prywatny, jest proponowany bez pokazywania go. Tekst nie jest zapisywany.</string>
+    <string name="ui_comma_settings">Ustawienia na klawiszu przecinka</string>
+    <string name="ui_comma_settings_summary">Przytrzymaj przecinek i przesuń na zębatkę, aby otworzyć ustawienia Kaon. Przytrzymanie i puszczenie nadal wpisuje przecinek.</string>
+</resources>

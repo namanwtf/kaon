@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">چیدمان‌های خودتان</string>
+    <string name="ui_cl_intro">هر چیدمانی را کپی کنید و کلیدها، نویسه‌های فشار طولانی و ردیف‌هایش را تغییر دهید. به زبان چیدمانی که از آن کپی شده تایپ می‌کند. چیدمان ذخیره‌شده را در زبان‌ها روشن کنید. چیدمان‌هایی که همراه Kaon می‌آیند هرگز تغییر نمی‌کنند.</string>
+    <string name="ui_cl_new">چیدمان جدید</string>
+    <string name="ui_cl_import">وارد کردن فایل چیدمان</string>
+    <string name="ui_cl_share">هم‌رسانی</string>
+    <string name="ui_cl_save_file">ذخیره در فایل</string>
+    <string name="ui_cl_default_name">%1$s (سفارشی)</string>
+    <string name="ui_cl_too_many">%1$d چیدمان از خودتان دارید، بیشترین تعدادی که Kaon نگه می‌دارد.</string>
+    <string name="ui_cl_import_failed">این فایل چیدمان Kaon نیست، یا خیلی بزرگ است.</string>
+    <string name="ui_cl_import_newer">این چیدمان به نسخهٔ تازه‌تری از Kaon نیاز دارد.</string>
+    <string name="ui_cl_import_line">سطر %1$d این فایل چیدمان خوانده نمی‌شود.</string>
+    <string name="ui_cl_tap_hint">برای تغییر یک کلید، روی آن ضربه بزنید، روی صفحه‌کلید یا پایین.</string>
+    <string name="ui_cl_name">نام</string>
+    <string name="ui_cl_row">ردیف %1$d</string>
+    <string name="ui_cl_add_row">افزودن ردیف</string>
+    <string name="ui_cl_key_title">کلید %1$d از ردیف %2$d</string>
+    <string name="ui_cl_character">نویسه</string>
+    <string name="ui_cl_shifted">با Shift (خالی: حرف بزرگ)</string>
+    <string name="ui_cl_popups">فشار طولانی (با فاصله از هم)</string>
+    <string name="ui_cl_width">پهنا %1$s</string>
+    <string name="ui_cl_narrower">باریک‌تر</string>
+    <string name="ui_cl_wider">پهن‌تر</string>
+    <string name="ui_cl_move_left">بردن به چپ</string>
+    <string name="ui_cl_move_right">بردن به راست</string>
+    <string name="ui_cl_add_key">افزودن کلید</string>
+    <string name="ui_cl_add_gap">افزودن فاصله</string>
+    <string name="ui_cl_key_gap">فاصله</string>
+    <string name="ui_cl_discard">بدون ذخیره خارج می‌شوید؟</string>
+    <string name="ui_cl_leave">خروج</string>
+    <string name="ui_cl_p_name">نامی تا %1$d نویسه به آن بدهید که همه‌شان نمایش‌پذیر باشند.</string>
+    <string name="ui_cl_p_layout">یک چیدمان ۱ تا %1$d ردیف، حداکثر %2$d کلید و دست‌کم یک حرف دارد.</string>
+    <string name="ui_cl_p_row">ردیف %1$d: ۱ تا %2$d کلید، حداکثر به پهنای %3$d (ردیف کلید فاصله دست‌کم ۲).</string>
+    <string name="ui_cl_p_key">%1$s: نویسه، نویسه‌های Shift یا فشار طولانی یا پهنای آن قابل استفاده نیست، یا کلید دیگری همان حرف را تایپ می‌کند.</string>
+    <string name="ui_cl_p_special">یک کلید %1$s لازم است، و فقط یکی.</string>
+</resources>

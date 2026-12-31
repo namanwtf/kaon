@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stickers">برچسب‌ها, استیکر, بستهٔ استیکر, تصویرها, عکس‌ها, gif, پنل اموجی, fluent emoji, فرستادن تصویر, بارگیری استیکر, استیکرهای من, استیکرهای خودم, انتخابگر عکس, stickers</string>
+    <string name="ui_kw_stickers_switch">نمایش استیکرها, پنهان کردن استیکرها, برگهٔ استیکر, پنل استیکر, خاموش کردن استیکرها</string>
+</resources>

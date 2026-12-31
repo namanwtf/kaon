@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">microfoon, mic, dicteren, dictee, spraak, spreken, praten, spraakknop</string>
+    <string name="ui_kw_voice_quiet_speech">zacht, stil, ver, afstand, armlengte, niet dichtbij, hard, harder, volume, versterking, boost, microfoongevoeligheid, horen, hoort niet</string>
+    <string name="ui_kw_voice_live">live tekst, gedeeltelijk, woorden tijdens het spreken, transcript, batterij</string>
+    <string name="ui_kw_voice_accurate">nauwkeuriger spraak, betere herkenning, groter model, whisper small, nauwkeurigheid, verkeerd verstane woorden, beter spraaktypen</string>
+    <string name="ui_kw_voice_live_in_text">woorden terwijl ik spreek, typen terwijl ik spreek, live typen, live dicteren, woorden in het tekstvak, realtime, streaming, gboard, woorden zien tijdens het praten, onderstreept</string>
+    <string name="ui_kw_voice_use_addon">kaon voice-app, add-on, aparte app, oude spraakapp, voorlopig</string>
+    <string name="ui_kw_voice_auto_language">taal herkennen, gesproken taal, spraaktaal, automatische taal</string>
+    <string name="ui_kw_voice_strip_mic">microfoon in suggestiebalk, mic rechts, spraakknop, emojitoets, onderste rij</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanagari, latijnse letters, engelse letters, romeins, geromaniseerd, schrift, translitereren</string>
+    <string name="ui_kw_voice_stop_button">stopknop, stoppen met dicteren, opnemen, opname-indicator, animatie, puls, luisteren, microfoonanimatie, annuleren</string>
+    <string name="ui_kw_voice_keep_screen_on">scherm aan, scherm uit, schermtime-out, display, wakker, slaapstand, scherm gaat uit, dicteren stopt</string>
+    <string name="ui_kw_voice_keep_interrupted">onderbroken, verloren woorden, tekst kwijt, alles verdwijnt, aan-uitknop, scherm uit, toetsenbord gesloten, app wisselen, tekst bewaren</string>
+</resources>

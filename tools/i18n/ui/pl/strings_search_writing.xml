@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">pomoc w pisaniu, asystent pisania, korekta, gramatyka, pisownia, przeredaguj, ton, formalny, przyjazny, krócej, jaśniej, ai offline, model językowy</string>
+    <string name="ui_kw_writing_button">przycisk pomocy w pisaniu, pasek narzędzi, przycisk korekty, przycisk przeredagowania, pokaż pomoc w pisaniu, ukryj pomoc w pisaniu</string>
+    <string name="ui_kw_writing_show_changes">pokaż, co się zmieniło, pokaż zmiany, wyróżnij zmiany, oznacz zmiany, różnice, diff, ostrzegaj o utraconych liczbach, sprawdź imiona</string>
+    <string name="ui_kw_writing_try_again">spróbuj ponownie, inna wersja, ponów, wygeneruj ponownie, przeredaguj jeszcze raz, inna propozycja</string>
+    <string name="ui_kw_writing_check_suggestions">sprawdzaj propozycje, filtr, ochrona, ukryj złe propozycje, tłumaczenie, zły język, kontrola jakości, zachowaj szczegóły</string>
+    <string name="ui_kw_writing_selection_first">zaznaczony tekst, zaznaczenie, najpierw pomoc w pisaniu, szybki dostęp, kolejność paska, korekta zaznaczenia</string>
+    <string name="ui_kw_writing_download">pobierz pomoc w pisaniu, model, usuń pomoc w pisaniu, pamięć, megabajty, offline, granite, smollm, mały model, większy model, mniejsze pobieranie</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">محتاط, خود اصلاح, آٹو کریکٹ, اصلاح, غلط اصلاح, چھوٹے الفاظ, نام, زبانیں, ملی جلی زبانیں, کالعدم, autocorrect</string>
+    <string name="ui_kw_fix_apostrophes">اپوسٹروفی, مخفف, contraction, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, خود اصلاح, آٹو کریکٹ, ہنگلش, apostrophe</string>
+    <string name="ui_kw_fix_apostrophes_swipe">سوائپ, سوائپ کیا گیا, سوائپ ٹائپنگ, سوائپ کیے گئے الفاظ, گلائیڈ, گلائیڈ ٹائپنگ, اشارے سے ٹائپنگ, اپوسٹروفی</string>
+    <string name="ui_kw_pairs_word_after">اگلا لفظ, بعد والا لفظ, پچھلا لفظ درست کریں, پچھلا لفظ درست ہوا, سوائپ جوڑا, سوائپ کیا گیا لفظ واپس</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, جوڑے, الجھے الفاظ, پچھلا لفظ, جملے کا سیاق, جملے کے مطابق, اپوسٹروفی</string>
+    <string name="ui_kw_pairs_de_fr">جرمن, فرانسیسی, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, جرمن جوڑے, فرانسیسی جوڑے, جملے کے مطابق</string>
+    <string name="ui_kw_light_grammar">گرامر, قواعد, گرامر کی جانچ, a or an, an apple, آرٹیکل, دہرا لفظ, بار بار لفظ, the the, should of, could of, would of, should have, alot, a lot, بڑا i, چھوٹا i, گرامر کی درستی, grammar</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, ملکیتی, possessive its, it is, گرامر, جملے کے مطابق, پچھلا لفظ, جملے کا سیاق, غلط its, اپوسٹروفی</string>
+    <string name="ui_kw_page_learned">لغت, میرے الفاظ, لفظ ہٹائیں, لفظ بھول جائیں, لفظ حذف کریں, سیکھا ہوا, ذخیرہ الفاظ, ٹائپو, غلط لفظ, Kaon کیا جانتا ہے, نام, جگہیں, ای میل پتے, فون نمبر, پتے, ذاتی تفصیلات, خفیہ, رازداری</string>
+</resources>

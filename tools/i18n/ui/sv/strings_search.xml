@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Sök</string>
+    <string name="ui_search_entry">Sök i inställningarna</string>
+    <string name="ui_search_hint">Skriv ett ord, till exempel vibration</string>
+    <string name="ui_search_clear">Rensa sökningen</string>
+    <string name="ui_search_intro">Hitta en inställning efter namn, efter vad den gör eller efter ett ord du skulle använda för den. Det fungerar utan internet och tittar bara på Kaons egna inställningar.</string>
+    <string name="ui_search_try">Prova</string>
+    <string name="ui_search_try_1">vibration</string>
+    <string name="ui_search_try_2">mörkt</string>
+    <string name="ui_search_try_3">integritet</string>
+    <string name="ui_search_try_4">språk</string>
+    <string name="ui_search_none">Inget hittades för ”%1$s”.</string>
+    <string name="ui_search_none_hint">Prova ett kortare eller enklare ord, eller titta i listorna på startskärmen.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d resultat</item>
+        <item quantity="other">%d resultat</item>
+    </plurals>
+    <string name="ui_search_count_of">Visar %1$d av %2$d resultat</string>
+    <string name="ui_search_show_all">Visa alla %1$d resultat</string>
+    <string name="ui_search_turn_on_to_see">Slå på detta för att se %1$s</string>
+    <string name="ui_search_open_in">Visa i %1$s</string>
+    <string name="ui_search_screen">Skärm</string>
+    <string name="ui_search_showing">Visar %1$s</string>
+    <string name="ui_search_languages_in_use">Språk som används</string>
+    <string name="ui_search_theme_summary">Följ systemet, eller alltid ljust eller mörkt.</string>
+    <string name="ui_group_expanded">Utfälld</string>
+    <string name="ui_group_collapsed">Hopfälld</string>
+    <string name="ui_group_open">Fäll ut</string>
+    <string name="ui_group_close">Fäll ihop</string>
+    <string name="ui_typing_fine_tuning">Finjustering</string>
+    <string name="ui_typing_fine_tuning_summary">Hur länge en tangent hålls nedtryckt innan dess extra tecken visas</string>
+    <string name="ui_g_advanced">Radera och ångra med svep</string>
+    <string name="ui_g_advanced_summary">Svep åt vänster för att radera ett ord, åt höger för att få tillbaka det. %1$d av %2$d på.</string>
+</resources>

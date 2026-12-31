@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">نوار ابزار, دکمهٔ اموجی, دکمهٔ تنظیمات, میان‌بر, نوار, نوار پیشنهاد, دکمه‌های بالای کلیدها</string>
+    <string name="ui_kw_suggest_emoji">اموجی, ایموجی, شکلک, پیشنهادها, صورتک, پیشنهاد اموجی, قلب, چهره</string>
+    <string name="ui_emojipack_search_summary">اموجی برای واژه‌ها و عبارت‌ها به اسپانیایی، آلمانی، هندی، کره‌ای و زبان‌های دیگر، به‌صورت بارگیری اختیاری برای هر زبان</string>
+    <string name="ui_kw_emoji_languages">اموجی به اسپانیایی, اموجی به آلمانی, اموجی به هندی, اموجی هینگلیش, اموجی کره‌ای, اموجی عبارت, عبارت‌های اموجی, بارگیری اموجی, بستهٔ اموجی, اموجی برای زبان‌های دیگر, اموجی چندزبانه</string>
+    <string name="ui_kw_fewer_emoji">اموجی کمتر, اموجی کم‌تکرارتر, اموجی نادر, اموجی خیلی زیاد, عبارت‌های اموجی, پیشنهادهای قدیمی اموجی</string>
+    <string name="ui_kw_emoji_clear">اموجی‌های اخیر, سابقهٔ اموجی, فراموش کردن اموجی, رنگ پوست, پاک کردن, حذف, حریم خصوصی</string>
+    <string name="ui_kw_emoji_key">کلید اموجی, کلید شکلک, ردیف پایین, دکمهٔ اموجی, کلید کنار ویرگول</string>
+    <string name="ui_kw_comma_settings">کلید ویرگول, فشار طولانی, نگه داشتن ویرگول, میان‌بر تنظیمات, چرخ‌دنده</string>
+    <string name="ui_kw_toolbar_classic">نوار ابزار, نوار ابزار قدیمی, نوار ابزار قبلی, فقط اموجی و تنظیمات, کلاسیک, ساده</string>
+    <string name="ui_kw_toolbar_items">نوار ابزار, دکمه‌ها, ویرایش, کلیدهای ویرایش, واگرد, ازنو, چسباندن, یک دست, ناشناس, ترتیب, سفارشی‌سازی, کارهای سریع</string>
+</resources>

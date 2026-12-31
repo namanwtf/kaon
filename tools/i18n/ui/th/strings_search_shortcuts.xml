@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">คำของตัวเอง, เพิ่มคำ, คำของฉัน, พจนานุกรมส่วนตัว, พจนานุกรมผู้ใช้, พจนานุกรม, คำที่กำหนดเอง, ทางลัด, ทางลัดข้อความ, ขยายข้อความ, คำย่อ, วลี, omw</string>
+    <string name="ui_kw_text_shortcuts">ทางลัด, ทางลัดข้อความ, ขยายข้อความ, ขยาย, คำย่อ, วลี, ข้อความสำเร็จรูป, omw, on my way, แทนที่</string>
+    <string name="ui_kw_shortcuts_on_space">ขยายเมื่อเว้นวรรค, แป้นเว้นวรรค, ขยายอัตโนมัติ, ขยายข้อความ, แทนที่อัตโนมัติ, ทางลัด</string>
+    <string name="ui_kw_own_delete_all">ลบคำของฉัน, ลบทางลัด, ล้างพจนานุกรม, ลบทั้งหมด, ความเป็นส่วนตัว</string>
+    <string name="ui_kw_inline_autofill">ป้อนอัตโนมัติ, กรอกอัตโนมัติ, รหัสผ่าน, ตัวจัดการรหัสผ่าน, ที่อยู่, การเข้าสู่ระบบ, การเข้าสู่ระบบที่บันทึก, อีเมล, บัตรเครดิต, รหัสใช้ครั้งเดียว, otp, ชิป, ชิปป้อนอัตโนมัติ, คำแนะนำในบรรทัด, autofill</string>
+</resources>

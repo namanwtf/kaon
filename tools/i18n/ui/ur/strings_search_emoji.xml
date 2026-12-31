@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">ٹول بار, ایموجی بٹن, ترتیبات کا بٹن, شارٹ کٹ, پٹی, تجاویز کی پٹی, کلیدوں کے اوپر بٹن, toolbar</string>
+    <string name="ui_kw_suggest_emoji">ایموجی, ایموٹیکان, تجاویز, اسمائلی, ایموجی تجاویز, دل, چہرے, emoji</string>
+    <string name="ui_emojipack_search_summary">ہسپانوی، جرمن، ہندی، کوریائی اور دوسری زبانوں کے الفاظ اور جملوں کے لیے ایموجی، ہر زبان کے لیے اختیاری ڈاؤن لوڈ کے طور پر</string>
+    <string name="ui_kw_emoji_languages">ہسپانوی میں ایموجی, جرمن میں ایموجی, ہندی میں ایموجی, ہنگلش ایموجی, کوریائی ایموجی, جملوں کے ایموجی, ایموجی ڈاؤن لوڈ, ایموجی پیک, دوسری زبانوں کے لیے ایموجی, کثیر لسانی ایموجی</string>
+    <string name="ui_kw_fewer_emoji">کم ایموجی, ایموجی کم بار, کبھی کبھار ایموجی, بہت زیادہ ایموجی, جملوں کے ایموجی, پرانی ایموجی تجاویز</string>
+    <string name="ui_kw_emoji_clear">حالیہ ایموجی, ایموجی کی ہسٹری, ایموجی بھول جائیں, جلد کا رنگ, مٹائیں, حذف, رازداری</string>
+    <string name="ui_kw_emoji_key">ایموجی کلید, اسمائلی کلید, نیچے کی قطار, ایموجی بٹن, کاما کے ساتھ والی کلید</string>
+    <string name="ui_kw_comma_settings">کاما کلید, دیر تک دبائیں, کاما دبائے رکھیں, ترتیبات کا شارٹ کٹ, گیئر</string>
+    <string name="ui_kw_toolbar_classic">ٹول بار, پرانا ٹول بار, پہلے والا ٹول بار, صرف ایموجی اور ترتیبات, کلاسک, سادہ</string>
+    <string name="ui_kw_toolbar_items">ٹول بار, بٹن, ترمیم, ترمیمی کلیدیں, کالعدم, دوبارہ کریں, پیسٹ, ایک ہاتھ, پوشیدہ, ترتیب, حسب منشا, فوری کارروائیاں</string>
+</resources>
