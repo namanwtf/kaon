@@ -64,6 +64,32 @@ class VoicePackOnDeviceTest {
         importPack(packs, c, ENGLISH)
         assertTrue("the English pack is verified in the app's folder", packs.ready(ENGLISH, c))
         assertTrue("with the session's own voice detector", packs.detectorReady())
+        engineAndPackLoad(packs, c)
+    }
+
+    /** The engine is the pinned file and loads, and the pack opens with it; when not, the failure says which and why. */
+    private fun engineAndPackLoad(packs: SpeechPacks, c: SpeechPackCatalog) {
+        val pin = packs.engine(c)!!
+        val engine = File(packs.dir, pin.localName)
+        val files = (listOfNotNull(pin, c.vad, c.packs[ENGLISH])).joinToString { f ->
+            val file = File(packs.dir, f.localName)
+            val head = if (file.isFile) file.inputStream().use { i -> ByteArray(4).also { i.read(it) } }.joinToString("") { "%02x".format(it) } else "-"
+            "${f.localName} ${if (file.isFile) file.length() else -1} bytes, mode %o, starts $head".format(
+                try { android.system.Os.stat(file.path).st_mode and 0b111_111_111 } catch (_: Exception) { 0 })
+        }
+        log("files: $files; ABIs ${android.os.Build.SUPPORTED_ABIS.toList()}")
+        if (!SpeechPacks.loadEngine(engine, pin)) {
+            // why: the same load without the pin's checks, for its message (the library is then loaded in this process)
+            val why = try { System.load(engine.absolutePath); "it loads from its own path" } catch (t: Throwable) { "$t" }
+            log("the engine does not load: $why")
+            throw AssertionError("the engine does not load ($why; $files)")
+        }
+        val vad = File(packs.dir, c.vad!!.localName).path
+        val pack = File(packs.dir, c.packs.getValue(ENGLISH).localName).path
+        val r = io.github.namanwtf.kaon.voice.engine.TinyAsrContext.load(pack, vad, "en", "en", 2)
+        log("the engine loads; the English pack ${if (r == null) "does not open" else "opens"}")
+        assertTrue("the English pack opens with the engine ($files)", r != null)
+        r?.close()
     }
 
     /** The pack's files from this test APK's assets, through the offline edition's import path; a missing one fails the test. */
