@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">peribadi, jangan sekali-kali belajar, pembelajaran, sejarah, ingatan, berhenti belajar, ingat, lupa, privasi, inkognito</string>
+    <string name="ui_kw_clear">padam, lupakan, hapus, perkataan dipelajari, kamus peribadi, alih keluar perkataan, bersihkan, privasi, data</string>
+    <string name="ui_kw_export">sandaran, pindah, pindah ke telefon lain, simpan perkataan, fail, perkataan dipelajari, privasi, data, eksport</string>
+    <string name="ui_kw_import">pulihkan, pindah, pindah ke telefon ini, muatkan perkataan, fail, perkataan dipelajari, data, import</string>
+    <string name="ui_kw_clipboard_suggest">papan keratan, teks disalin, tampal, salin, baru disalin, keratan, clipboard</string>
+    <string name="ui_kw_clipboard_history">sejarah papan keratan, pengurus papan keratan, papan keratan, sejarah salinan, item disalin, sejarah tampalan, sematkan, keratan disematkan, keratan disimpan, salinan terbaharu</string>
+    <string name="ui_kw_clipboard_history_keep">sejarah papan keratan, luput, tarikh luput, lupakan keratan, berapa lama, simpan keratan, padam selepas, minit, jam, hari</string>
+    <string name="ui_kw_before_unlock">skrin kunci, dikunci, mula semula, but semula, selepas mula semula, sebelum buka kunci, buka kunci pertama, direct boot, pin, kata laluan, skrin buka kunci, but, disulitkan, storan dilindungi peranti</string>
+    <string name="ui_kw_spell_accept_learned">penyemak ejaan, ejaan, semakan ejaan, garis bawah merah, garis bawah, salah taip, kamus, perkataan dipelajari, perkataan saya, perkataan sendiri, kamus peribadi, terima, apl lain</string>
+    <string name="ui_kw_learn_personal">e-mel, email, alamat e-mel, telefon, nombor telefon, mudah alih, alamat, alamat pos, alamat rumah, butiran peribadi, butiran hubungan, autoisi, isi, ingat e-mel saya</string>
+    <string name="ui_kw_personal_delete">padam e-mel, padam nombor telefon, padam alamat, lupakan e-mel, lupakan alamat, alih keluar butiran peribadi, hapus, bersihkan</string>
+</resources>

@@ -2,7 +2,7 @@
 """The releases the app downloads files from on a tap (docs/UPDATES.md, "Publishing the downloads"), and their pins.
 
 Ten catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
-`release` line:
+`release` line; an eleventh pins the files the app's build downloads (onnxruntime):
 
   models   translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv   translate-models-N
   engine   translate/src/main/resources/io/github/namanwtf/kaon/translate/engine.tsv   translate-engine-N
@@ -15,6 +15,9 @@ Ten catalogs compiled into the app pin every file the app downloads, and name th
   writing  writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv     writing-help-N
   stickers app/src/main/assets/stickers.tsv                                           stickers-N
   ui       app/src/main/assets/uipacks.tsv                                            ui-translations-N
+  onnxruntime  tools/onnxruntime/onnxruntime.tsv                                      onnxruntime-N: not a download of the
+           app; ONNX Runtime with the swipe model's operators only, which the build of the APK fetches and checks
+           (tools/onnxruntime/build.sh, docs/DECISIONS.md "The APK's size")
 
 A release is published once and never changed: a phone with this build asks that tag for exactly these files. So a pin that
 changes needs a new tag. tools/downloads/manifests/<tag>.tsv records, once and for good, the files of each tag (name, SHA-256,
@@ -35,7 +38,7 @@ Usage:
                                          same pin; with
                                          --base, no manifest that REF has was changed; with --online, a release that
                                          exists on GitHub has those files
-  downloads.py unpublished               the releases the catalogs name that do not exist yet on GitHub: KIND<TAB>tag
+  downloads.py unpublished               the releases the app's catalogs name that do not exist yet on GitHub: KIND<TAB>tag
                                          (<TAB>earlier tag, for the packs and the models, when their fallback release is
                                          published)
 Only the standard library; the network only for verify-release, check --online and unpublished (api.github.com and
@@ -78,7 +81,12 @@ KINDS = {
     "stickers": ("app/src/main/assets/stickers.tsv", "stickers", (2, 3, 4), {"NOTICE-stickers.txt", "notes.md"}),
     # "Kaon in <language>" (docs/TRANSLATIONS.md): the tables of Kaon's own texts, one per language
     "ui": ("app/src/main/assets/uipacks.tsv", "ui-translations", (3, 4, 5), {"notes.md"}),
+    # ONNX Runtime with the swipe encoder's operators only (tools/onnxruntime/build.sh): a library per ABI that the APK's
+    # build fetches, never the app
+    "onnxruntime": ("tools/onnxruntime/onnxruntime.tsv", "onnxruntime", (1, 2, 3), {"NOTICE-onnxruntime.txt", "notes.md"}),
 }
+# the releases of the build, not of the app: a phone never asks them, so the release notes never call them "not available yet"
+BUILD_KINDS = ("onnxruntime",)
 # the catalogs that may name files an earlier release of theirs carries byte for byte (`fallback` lines, docs/UPDATES.md)
 FALLBACK_KINDS = ("packs", "models")
 # the catalogs that may name the older version of a file an earlier release of theirs carries (`older` lines, docs/UPDATES.md,
@@ -455,6 +463,8 @@ def cmd_unpublished():
     """KIND<TAB>tag for each release not published yet; for the language packs a third column names the earlier release
     their fallback files come from when that one is published (the packs then download without the new files)."""
     for kind in KINDS:
+        if kind in BUILD_KINDS:
+            continue
         tag, _, fallbacks = read_catalog_fallbacks(kind)
         if release_of(tag) is None:
             older = sorted({f[0] for f in fallbacks})

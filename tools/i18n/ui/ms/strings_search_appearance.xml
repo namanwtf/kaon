@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">gelap, mod gelap, cerah, mod cerah, malam, siang, mod, warna, sistem, penampilan, tema, dark mode</string>
+    <string name="ui_kw_dynamic">material you, kertas dinding, wallpaper, warna, aksen, monet, dinamik, android 12, sepadan</string>
+    <string name="ui_kw_amoled">hitam, oled, amoled, bateri, gelap, hitam sebenar, kuasa, jimat</string>
+    <string name="ui_kw_key_height">saiz, tinggi, rendah, besar, kecil, lebih besar, lebih tinggi, skala, ketinggian, ubah saiz</string>
+    <string name="ui_kw_one_handed">satu tangan, ibu jari, kecilkan, papan kekunci kecil, sempit, capai</string>
+    <string name="ui_kw_side">kiri, kanan, kidal, tangan kanan, tangan, sisi, tepi</string>
+    <string name="ui_kw_floating">terapung, papan kekunci terapung, boleh alih, alihkan papan kekunci, seret papan kekunci, tanggalkan, panel, ubah saiz papan kekunci, papan kekunci kecil, kedudukan papan kekunci, papan kekunci mini, floating</string>
+    <string name="ui_kw_floating_reset">tetapkan semula kedudukan, tetapkan semula saiz, alihkan balik, kedudukan papan kekunci terapung, saiz papan kekunci terapung, papan kekunci hilang, tempat lalai</string>
+    <string name="ui_kw_haptics">getar, getaran, dengung, haptik, maklum balas, ketik, vibration, haptic</string>
+    <string name="ui_kw_strength">getaran, keamatan, kekuatan, haptik, kuat, lemah, lebih kuat, lebih lembut</string>
+    <string name="ui_kw_sound">klik, bunyi, audio, bunyi ketikan, kuat, senyap, bisu, mengklik</string>
+    <string name="ui_kw_volume">kelantangan klik, kelantangan, kuat, perlahan, lebih kuat, lebih perlahan, aras bunyi</string>
+    <string name="ui_kw_big_width">tablet, boleh lipat, lipat, dibuka, skrin lebar, skrin besar, lebar papan kekunci, lebih sempit, di tengah, kiri, kanan, regangkan, lebar penuh</string>
+    <string name="ui_kw_space_full">bar ruang, ruang, label, nama bahasa, nama susun atur, qwerty, dvorak, nama penuh, space bar</string>
+</resources>

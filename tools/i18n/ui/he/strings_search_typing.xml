@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">אות גדולה, אותיות גדולות, אותיות רישיות, shift, משפט, אות ראשונה, אות גדולה בהתחלה</string>
+    <string name="ui_kw_auto_correct">תיקון אוטומטי, איות, בדיקת איות, שגיאת הקלדה, שגיאות הקלדה, טעות, טעויות, תיקון מילים, החלפת מילים, תיקון, autocorrect</string>
+    <string name="ui_kw_spatial_correct">איפה מקישים, מיקום המגע, מרחבי, אצבעות עבות, מקש שגוי, כמעט פגיעה, קצה המקש, הקלדה רשלנית, תיקון אוטומטי, תיקון</string>
+    <string name="ui_kw_strong_correct">תיקון חזק יותר, הקלדה מהירה, להקליד מהר, כמה שגיאות, רווח חסר, מילים מחוברות, מילים צמודות, תיקון אוטומטי אגרסיבי, תיקון אוטומטי חזק יותר, תיקון</string>
+    <string name="ui_kw_suggestions">חיזויים, חיזוי, סרגל מילים, סרגל הצעות, השלמה אוטומטית, השלמת מילים, המילה הבאה, פס</string>
+    <string name="ui_kw_next_word_data">המילה הקודמת, המילה הבאה, צמדי מילים, המשך, הקשר, שפות אחרות, נתוני שפה, מילות פליק, דירוג, פס</string>
+    <string name="ui_kw_better_suggestions">חבילת חיזוי, מודל המילה הבאה, מודל שפה, הורדה, חיזוי טוב יותר, הצעות חכמות יותר, חיזוי מילים, השלמות, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">המילה הבאה, צמדי מילים, חבילות שפה, שפות שהורדו, בנגלית, מראטהית, טמילית, טלוגו, גוג׳ראטית, קנאדה, מלאיאלאם, פנג׳אבית, אורדו, וייטנאמית, קרואטית, בוסנית, סרבית, אזרית, אוזבקית, סווהילית, בסקית, גליסית, וולשית, גאורגית, ארמנית</string>
+    <string name="ui_kw_double_space">נקודה, סוף משפט, רווח פעמיים, שני רווחים, סיום משפט</string>
+    <string name="ui_kw_smart_punct">פיסוק, פסיק, פסיקים, ריווח, רווחים, מסודר, ניקוי</string>
+    <string name="ui_kw_number_row">ספרות, מספרים, מספרי, השורה העליונה, שורת מספרים, 1234</string>
+    <string name="ui_kw_top_row_numbers">מספרים קטנים, ספרות קטנות, מספרים על המקשים, ספרות על המקשים, רמזי מספרים, מספרים בפינה, מספרי qwerty, החלקה למטה למספר, הסתרת מספרים</string>
+    <string name="ui_kw_key_preview">חלון קופץ, בועה, הגדלה, אות גדולה יותר, תצוגה מקדימה, לחיצת מקש</string>
+    <string name="ui_kw_long_press">החזקה, מוחזק, השהיה, ניקוד, סימנים, תווים נוספים, חלון קופץ, תזמון, כמה זמן, מהירות, איטי, מהיר</string>
+    <string name="ui_kw_faster_backspace">backspace, מחיקה, החזקה, חזרה, מהירות, מהר יותר, מחיקה מהירה</string>
+</resources>

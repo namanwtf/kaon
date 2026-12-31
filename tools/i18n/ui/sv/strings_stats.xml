@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Skrivstatistik</string>
+    <string name="ui_nav_stats_summary">Ord, svep och sparade tryck, bara på den här telefonen</string>
+    <string name="ui_stats_title">Skrivstatistik</string>
+    <string name="ui_stats_empty">Siffrorna växer medan du skriver.</string>
+    <string name="ui_stats_off">Räkningen är av. Inget räknas förrän du slår på den igen. Siffrorna nedan är från tidigare.</string>
+    <string name="ui_stats_off_empty">Räkningen är av. Inget räknas.</string>
+    <string name="ui_stats_learned">Inlärda ord</string>
+    <string name="ui_stats_learned_note">Växer medan du skriver. Stannar på den här telefonen.</string>
+    <string name="ui_stats_words">Skrivna ord</string>
+    <string name="ui_stats_share">Andel ord som sveptes</string>
+    <string name="ui_stats_swiped">Svepta ord</string>
+    <string name="ui_stats_picked">Från förslag</string>
+    <string name="ui_stats_flicked">Snärtade uppåt</string>
+    <string name="ui_stats_saved">Sparade tryck (uppskattning)</string>
+    <string name="ui_stats_corrected">Autokorrigeringar</string>
+    <string name="ui_stats_undone">Ångrade rättelser</string>
+    <string name="ui_stats_emoji">Valda emoji</string>
+    <string name="ui_stats_unknown">Inte tillgängligt</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Sparade tryck är en uppskattning. För ett svept, föreslaget eller uppåtsnärtat ord räknas bokstäverna du inte tryckte på, minus en för beröringen du gjorde i stället.</string>
+    <string name="ui_stats_section_counting">Räkning</string>
+    <string name="ui_stats_switch">Räkna mitt skrivande</string>
+    <string name="ui_stats_switch_summary">Spara några summor om hur du skriver. Inget räknas i lösenordsfält eller vid privat skrivande.</string>
+    <string name="ui_stats_reset">Återställ statistiken</string>
+    <string name="ui_stats_reset_summary">Nollställ räknarna ovan. Inlärda ord finns kvar.</string>
+    <string name="ui_stats_reset_confirm_title">Återställa skrivstatistiken?</string>
+    <string name="ui_stats_reset_confirm_body">Räknarna på den här sidan går tillbaka till noll. Dina inlärda ord och dina inställningar påverkas inte.</string>
+    <string name="ui_stats_reset_confirm_yes">Återställ</string>
+    <string name="ui_stats_kept_title">Vad som sparas</string>
+    <string name="ui_stats_kept_body">Bara summorna som visas här, som vanliga siffror, i Kaons privata lagring på den här telefonen. Kaon sparar aldrig orden, apparna, typen av fält eller en logg över när du skrev. Inget räknas i lösenordsfält, i e-post- och webbadressfält, i fält som ber om inga förslag eller medan privat skrivande är på. Inget delas, och det finns inget sätt att skicka eller exportera de här siffrorna.</string>
+    <string name="ui_priv_point_stats">Skrivstatistik är några summor på den här telefonen, aldrig dina ord. Du kan stänga av eller nollställa dem under Skrivstatistik.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">письмо, введення, клавіші, текст, літери, правопис, великі літери</string>
+    <string name="ui_kw_page_gestures">свайп, ковзання, провести, флік, дотик, палець, рух, жести</string>
+    <string name="ui_kw_page_appearance">вигляд, тема, колір, темний режим, розмір, вібрація, звук, відгук, дизайн, оформлення</string>
+    <string name="ui_kw_page_languages">мова, розкладка, мова клавіатури, багатомовний, глобус, переклад</string>
+    <string name="ui_kw_page_voice">диктування, мовлення, мікрофон, мік, говорити, сказати, голос у текст, доповнення</string>
+    <string name="ui_kw_page_privacy">приватне, дані, вивчені слова, стеження, анонімно, безпечно, захищено, інтернет, мережа, конфіденційність</string>
+    <string name="ui_kw_page_background">у фоні, фон, дозволи, інтернет, мережа, служби, батарея, стеження, що працює, дані, приватне, конфіденційність, безпечно</string>
+    <string name="ui_kw_page_updates">оновлення, оновити, нова версія, завантажити, установити, випуск, реліз, github, інтернет, мережа, конфіденційність</string>
+    <string name="ui_kw_page_about">версія, ліцензія, подяки, вихідний код, відкритий код, скинути, про програму</string>
+    <string name="ui_kw_page_licences">ліцензія, відкритий код, подяки, бібліотеки, юридичне, gpl, license</string>
+</resources>

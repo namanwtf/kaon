@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">słowo nad palcem, pływające słowo, słowo na żywo, podgląd przesunięcia, podgląd swipe, widzę słowo podczas przesuwania</string>
+    <string name="ui_kw_swipe_context">kontekst przesunięcia, zdanie, poprzednie słowo, pary słów, apostrof, dokładność przesuwania, mądrzejsze przesuwanie, swipe</string>
+    <string name="ui_kw_swipe_model_context">kontekst przesunięcia, dwa słowa wcześniej, poprzednie słowa, model następnego słowa, lepsze podpowiedzi, pobierz, dokładność przesuwania, mądrzejsze przesuwanie, złe słowo z przesunięcia</string>
+    <string name="ui_kw_swipe_sharper">dokładność przesuwania, ostrzejsze przesuwanie, lepsze przesuwanie, podwójne litery, podwojone litery, dopasowanie przesunięcia, złe słowo z przesunięcia</string>
+    <string name="ui_kw_swipe_long_words">długie słowa, długie przesunięcie, dłuższe słowa, duże słowa, dokładność przesuwania, dopasowanie przesunięcia, złe długie słowo</string>
+    <string name="ui_kw_swipe_word_choice">wybór słowa, lepszy wybór słowa, dokładność przesuwania, dopasowanie przesunięcia, złe słowo z przesunięcia, ranking przesunięć, lepsze przesuwanie</string>
+    <string name="ui_kw_swipe_learn_offset">ucz się, gdzie przesuwam, przesunięcie ruchu, przesuwanie się dopasowuje, osobiste przesuwanie, kciuk, przesunięcie trafia nisko, kalibracja przesuwania, dokładność przesuwania</string>
+    <string name="ui_kw_swipe_record">nagrywaj przesunięcia, nagrywanie przesunięć, dane przesunięć, eksportuj przesunięcia, udostępnij przesunięcia, usuń przesunięcia, ulepsz pisanie przesunięciem, ślady przesunięć, dziennik przesunięć</string>
+    <string name="ui_kw_swipe_short_words">krótkie słowa, krótkie przesunięcie, małe słowa, słowa dwuliterowe, słowa trzyliterowe, dokładność przesuwania, dopasowanie przesunięcia</string>
+    <string name="ui_kw_swipe_typing">przesuwanie, pisanie przesunięciem, gesty, pisanie gestami, swipe, glide, ślizganie, rysowanie słów, ślad</string>
+    <string name="ui_kw_flick">flick, szybkie słowo, przewidywane słowo, przesuń w górę, wstaw słowo, skrót, w górę</string>
+    <string name="ui_kw_flick_hints">wskazówka, wskazówki, etykiety, małe słowa, słowa na klawiszach, przewidywane słowa</string>
+    <string name="ui_kw_flick_fill">wypełnij klawisze, każdy klawisz, wszystkie klawisze, więcej słów, mniej słów, losowe słowa, słowa na klawiszach, zdanie, następne słowo</string>
+    <string name="ui_kw_symbols">liczby, cyfry, znaki specjalne, interpunkcja, przesuń w dół, symbol, w dół</string>
+    <string name="ui_kw_trackpad">kursor, karetka, przesuń kursor, spacja, ślizganie, wskaźnik, touchpad, gładzik, trackpad, edycja tekstu</string>
+    <string name="ui_kw_delete">usuń słowo, backspace, kasuj, wymaż, usuń wyraz, przesuń w lewo, przypadkowo</string>
+    <string name="ui_kw_undo">przywróć, odzyskaj, cofnij usunięcie, przesuń w prawo, ponów</string>
+    <string name="ui_kw_trackpad_hold">kursor, karetka, przesuń kursor, przytrzymaj, długie naciśnięcie, przeciągnij, gładzik, trackpad</string>
+    <string name="ui_kw_sensitivity">czułość, lekka, mocna, normalna, gesty, flick, przesunięcie, jak daleko, przypadkowo, za łatwo, za trudno</string>
+    <string name="ui_kw_backspace_slide">przesunięcie backspace, przesunięcie klawisza usuwania, zaznacz słowa, usuń słowa, przesuń w lewo, kasuj, usuń wyrazy</string>
+    <string name="ui_kw_delete_run">usuń słowa, powtarzane przesunięcia, usuwanie przesunięciem, szybciej, kilka słów, seria</string>
+    <string name="ui_kw_trackpad_select">zaznacz, zaznaczenie, podświetl, drugi palec, dwa palce, shift, gładzik, kursor, kopiuj</string>
+</resources>

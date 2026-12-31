@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Kaon کی زبان</string>
+    <string name="ui_applang_title">ایپ کی زبان</string>
+    <string name="ui_applang_summary">Kaon کی اپنی اسکرینوں، پینلز اور پیغامات کی زبان۔ کلیدیں کیا ٹائپ کرتی ہیں یہ اوپر چنا جاتا ہے۔</string>
+    <string name="ui_applang_phone">فون کی زبان (%1$s)</string>
+    <string name="ui_applang_english">English (انگریزی)</string>
+    <string name="ui_applang_size">%1$s، %2$s ڈاؤن لوڈ</string>
+    <string name="ui_applang_offer">Kaon %1$s میں، %2$s ڈاؤن لوڈ</string>
+    <string name="ui_applang_offer_note">%1$s میں Kaon کی اسکرینیں اور کی بورڈ کے متن۔ پہلا ترجمہ، جو ابھی مقامی بولنے والوں نے نہیں جانچا۔</string>
+    <string name="ui_applang_ready">Kaon %1$s میں اس فون پر ہے (%2$s)۔</string>
+    <string name="ui_applang_failed">%1$s میں Kaon: ڈاؤن لوڈ رک گیا، کچھ نہیں رکھا گیا۔ %2$s</string>
+    <string name="ui_applang_not_published">%1$s میں Kaon ابھی دستیاب نہیں۔ کچھ ڈاؤن لوڈ نہیں ہوا۔</string>
+    <string name="ui_applang_suggest">فون کی زبان میں Kaon تجویز کریں</string>
+    <string name="ui_applang_suggest_summary">جب فون کسی ایسی زبان پر ہو جس کا Kaon کے پاس ترجمہ ہے، تو ہوم اسکرین ترجمے کی پیشکش کرتی ہے۔ ٹیپ کے بغیر کچھ ڈاؤن لوڈ نہیں ہوتا۔</string>
+    <string name="ui_downloads_ui">%1$s میں Kaon (اس کی اسکرینیں اور کی بورڈ کے متن)</string>
+    <string name="ui_downloads_from_ui">github.com/namanwtf/kaon سے، ریلیز %1$s (Kaon کے لیے لکھے گئے ترجمے، GPL-3.0)</string>
+</resources>

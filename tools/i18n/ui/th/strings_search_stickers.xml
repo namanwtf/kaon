@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stickers">สติกเกอร์, แพ็กสติกเกอร์, รูปภาพ, ภาพ, gif, แผงอีโมจิ, fluent emoji, ส่งรูป, ดาวน์โหลดสติกเกอร์, สติกเกอร์ของฉัน, สติกเกอร์ของตัวเอง, ตัวเลือกรูปภาพ, stickers</string>
+    <string name="ui_kw_stickers_switch">แสดงสติกเกอร์, ซ่อนสติกเกอร์, แท็บสติกเกอร์, แผงสติกเกอร์, ปิดสติกเกอร์</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">hoofdletter, hoofdletters, kapitalen, bovenkast, shift, zin, eerste letter, met hoofdletter</string>
+    <string name="ui_kw_auto_correct">autocorrectie, autocorrect, spelling, spellingcontrole, typfout, typfouten, fout, fouten, woorden verbeteren, woorden vervangen, correctie</string>
+    <string name="ui_kw_spatial_correct">waar je tikt, aanraakpositie, ruimtelijk, dikke vingers, verkeerde toets, net mis, toetsrand, slordig typen, autocorrectie, autocorrect, correctie</string>
+    <string name="ui_kw_strong_correct">sterkere correctie, snel typen, snel typend, meerdere typfouten, gemiste spatie, woorden aan elkaar, samengevoegde woorden, agressieve autocorrectie, sterkere autocorrectie, correctie</string>
+    <string name="ui_kw_suggestions">voorspellingen, voorspelling, woordbalk, suggestiebalk, automatisch aanvullen, woorden aanvullen, volgend woord, balk</string>
+    <string name="ui_kw_next_word_data">vorig woord, volgend woord, woordparen, volgen, context, andere talen, taalgegevens, flick-woorden, rangschikking, balk</string>
+    <string name="ui_kw_better_suggestions">voorspellingspakket, volgend-woordmodel, taalmodel, downloaden, betere voorspellingen, slimmere suggesties, woordvoorspelling, aanvullingen, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">volgend woord, woordparen, taalpakketten, gedownloade talen, bengaals, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, urdu, vietnamees, kroatisch, bosnisch, servisch, azerbeidzjaans, oezbeeks, swahili, baskisch, galicisch, welsh, georgisch, armeens</string>
+    <string name="ui_kw_double_space">punt, einde zin, twee keer spatie, dubbele spatie, twee spaties, zin afsluiten</string>
+    <string name="ui_kw_smart_punct">leestekens, interpunctie, komma, komma\'s, spatiëring, spaties, netjes, opschonen</string>
+    <string name="ui_kw_number_row">cijfers, getallen, numeriek, bovenste rij, cijferrij, 1234</string>
+    <string name="ui_kw_top_row_numbers">kleine cijfers, kleine getallen, cijfers op toetsen, getallen op toetsen, cijferhints, cijfers in de hoek, qwerty-cijfers, omlaag vegen voor cijfer, cijfers verbergen</string>
+    <string name="ui_kw_key_preview">pop-up, ballon, vergroten, grotere letter, voorbeeld, toetsaanslag</string>
+    <string name="ui_kw_long_press">vasthouden, ingedrukt, vertraging, accenten, extra tekens, pop-up, timing, hoe lang, snelheid, langzaam, snel</string>
+    <string name="ui_kw_faster_backspace">backspace, verwijderen, vasthouden, herhalen, snelheid, sneller, snel wissen</string>
+</resources>

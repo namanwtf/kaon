@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Cari</string>
+    <string name="ui_search_entry">Cari tetapan</string>
+    <string name="ui_search_hint">Taip perkataan, seperti getar</string>
+    <string name="ui_search_clear">Kosongkan carian</string>
+    <string name="ui_search_intro">Cari tetapan mengikut namanya, apa yang dilakukannya, atau perkataan yang anda gunakan untuknya. Ia berfungsi tanpa internet dan hanya melihat tetapan Kaon sendiri.</string>
+    <string name="ui_search_try">Cuba</string>
+    <string name="ui_search_try_1">getar</string>
+    <string name="ui_search_try_2">gelap</string>
+    <string name="ui_search_try_3">privasi</string>
+    <string name="ui_search_try_4">bahasa</string>
+    <string name="ui_search_none">Tiada apa-apa ditemui untuk “%1$s”.</string>
+    <string name="ui_search_none_hint">Cuba perkataan yang lebih pendek atau mudah, atau lihat senarai pada skrin utama.</string>
+    <plurals name="ui_search_count">
+        <item quantity="other">%d hasil</item>
+    </plurals>
+    <string name="ui_search_count_of">Menunjukkan %1$d daripada %2$d hasil</string>
+    <string name="ui_search_show_all">Tunjukkan semua %1$d hasil</string>
+    <string name="ui_search_turn_on_to_see">Hidupkan ini untuk melihat %1$s</string>
+    <string name="ui_search_open_in">Tunjukkan dalam %1$s</string>
+    <string name="ui_search_screen">Skrin</string>
+    <string name="ui_search_showing">Menunjukkan %1$s</string>
+    <string name="ui_search_languages_in_use">Bahasa yang digunakan</string>
+    <string name="ui_search_theme_summary">Ikut sistem, atau sentiasa cerah atau gelap.</string>
+    <string name="ui_group_expanded">Dikembangkan</string>
+    <string name="ui_group_collapsed">Dikuncupkan</string>
+    <string name="ui_group_open">Kembangkan</string>
+    <string name="ui_group_close">Kuncupkan</string>
+    <string name="ui_typing_fine_tuning">Penalaan halus</string>
+    <string name="ui_typing_fine_tuning_summary">Berapa lama kekunci ditahan sebelum aksara tambahannya muncul</string>
+    <string name="ui_g_advanced">Padam dan buat asal dengan leretan</string>
+    <string name="ui_g_advanced_summary">Leret ke kiri untuk memadam perkataan, leret ke kanan untuk mengembalikannya. %1$d daripada %2$d dihidupkan.</string>
+</resources>

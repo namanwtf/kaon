@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">למידת כתובות אימייל, מספרי טלפון וכתובות</string>
+    <string name="ui_personal_learn_summary">מה שמקלידים בשדות שנועדו להם, אחרי שימוש פעמיים. מוצע רק בשדות מתאימים, נשמר בטלפון הזה, מוצפן. כבוי: שום דבר לא נלמד או מוצע, ומה שכבר נלמד נשאר עד שמוחקים אותו.</string>
+    <string name="ui_personal_delete">מחיקת כתובות אימייל, מספרי טלפון וכתובות</string>
+    <string name="ui_personal_delete_summary">שכחת אלה ש-Kaon למדה. המילים שלך נשמרות.</string>
+    <string name="ui_personal_delete_title">למחוק את כתובות האימייל, מספרי הטלפון והכתובות שנלמדו?</string>
+    <string name="ui_personal_delete_body">‏Kaon שוכחת כל אחד שלמדה, בטלפון הזה. אי אפשר לבטל את זה.</string>
+    <string name="ui_personal_delete_yes">מחיקה</string>
+    <string name="ui_personal_deleted">נמחק.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Język Kaon</string>
+    <string name="ui_applang_title">Język aplikacji</string>
+    <string name="ui_applang_summary">Język ekranów, paneli i komunikatów samego Kaon. To, co wpisują klawisze, wybiera się powyżej.</string>
+    <string name="ui_applang_phone">Język telefonu (%1$s)</string>
+    <string name="ui_applang_english">English (angielski)</string>
+    <string name="ui_applang_size">%1$s, pobieranie %2$s</string>
+    <string name="ui_applang_offer">Kaon w języku: %1$s, pobieranie %2$s</string>
+    <string name="ui_applang_offer_note">Ekrany i teksty klawiatury Kaon w języku: %1$s. Pierwsze tłumaczenie, jeszcze niesprawdzone przez rodzimych użytkowników.</string>
+    <string name="ui_applang_ready">Kaon (%1$s) jest na tym telefonie (%2$s).</string>
+    <string name="ui_applang_failed">Kaon w języku: %1$s — pobieranie zatrzymało się, nic nie zachowano. %2$s</string>
+    <string name="ui_applang_not_published">Kaon w języku: %1$s — nie jest jeszcze dostępny. Nic nie pobrano.</string>
+    <string name="ui_applang_suggest">Proponuj Kaon w języku telefonu</string>
+    <string name="ui_applang_suggest_summary">Ekran główny proponuje tłumaczenie, gdy telefon ma ustawiony język, dla którego Kaon ma tłumaczenie. Nic nie jest pobierane bez dotknięcia.</string>
+    <string name="ui_downloads_ui">Kaon w języku: %1$s (ekrany i teksty klawiatury)</string>
+    <string name="ui_downloads_from_ui">Z github.com/namanwtf/kaon, wydanie %1$s (tłumaczenia napisane dla Kaon, GPL-3.0)</string>
+</resources>

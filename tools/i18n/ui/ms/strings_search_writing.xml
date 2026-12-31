@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">bantuan menulis, pembantu menulis, baca pruf, tatabahasa, ejaan, tulis semula, nada, formal, mesra, lebih pendek, lebih jelas, ai luar talian, model bahasa</string>
+    <string name="ui_kw_writing_button">butang bantuan menulis, bar alat, butang baca pruf, butang tulis semula, tunjukkan bantuan menulis, sembunyikan bantuan menulis</string>
+    <string name="ui_kw_writing_show_changes">tunjukkan apa yang berubah, tunjukkan perubahan, serlahkan perubahan, tandakan perubahan, perbezaan, diff, beri amaran nombor hilang, semak nama</string>
+    <string name="ui_kw_writing_try_again">cuba lagi, versi lain, ulang, jana semula, tulis semula lagi, cadangan lain</string>
+    <string name="ui_kw_writing_check_suggestions">semak cadangan, penapis, pengawal, sembunyikan cadangan buruk, terjemahan, bahasa salah, semakan kualiti, kekalkan butiran</string>
+    <string name="ui_kw_writing_selection_first">teks dipilih, pilihan, bantuan menulis dahulu, akses pantas, susunan bar alat, baca pruf pilihan</string>
+    <string name="ui_kw_writing_download">muat turun bantuan menulis, model, padam bantuan menulis, storan, megabait, luar talian, granite, smollm, model kecil, model lebih besar, muat turun lebih kecil</string>
+</resources>

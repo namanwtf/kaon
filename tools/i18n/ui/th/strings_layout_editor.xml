@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">รูปแบบแป้นของคุณเอง</string>
+    <string name="ui_cl_intro">คัดลอกรูปแบบแป้นใดก็ได้แล้วเปลี่ยนปุ่ม อักขระที่กดค้าง และแถว รูปแบบนั้นจะพิมพ์ในภาษาของรูปแบบที่คัดลอกมา เปิดรูปแบบที่บันทึกไว้ได้ในภาษา รูปแบบแป้นที่มากับ Kaon ไม่เคยเปลี่ยน</string>
+    <string name="ui_cl_new">รูปแบบแป้นใหม่</string>
+    <string name="ui_cl_import">นำเข้าไฟล์รูปแบบแป้น</string>
+    <string name="ui_cl_share">แชร์</string>
+    <string name="ui_cl_save_file">บันทึกลงไฟล์</string>
+    <string name="ui_cl_default_name">%1$s (กำหนดเอง)</string>
+    <string name="ui_cl_too_many">คุณมีรูปแบบแป้นของตัวเอง %1$d แบบ ซึ่งเป็นจำนวนสูงสุดที่ Kaon เก็บได้</string>
+    <string name="ui_cl_import_failed">ไฟล์นี้ไม่ใช่รูปแบบแป้นของ Kaon หรือมีขนาดใหญ่เกินไป</string>
+    <string name="ui_cl_import_newer">รูปแบบแป้นนี้ต้องใช้ Kaon เวอร์ชันที่ใหม่กว่า</string>
+    <string name="ui_cl_import_line">อ่านบรรทัดที่ %1$d ของไฟล์รูปแบบแป้นนี้ไม่ได้</string>
+    <string name="ui_cl_tap_hint">แตะปุ่มบนแป้นพิมพ์หรือด้านล่างเพื่อเปลี่ยน</string>
+    <string name="ui_cl_name">ชื่อ</string>
+    <string name="ui_cl_row">แถว %1$d</string>
+    <string name="ui_cl_add_row">เพิ่มแถว</string>
+    <string name="ui_cl_key_title">ปุ่มที่ %1$d ของแถว %2$d</string>
+    <string name="ui_cl_character">อักขระ</string>
+    <string name="ui_cl_shifted">เมื่อกด Shift (ว่าง: ตัวพิมพ์ใหญ่)</string>
+    <string name="ui_cl_popups">กดค้าง (คั่นด้วยเว้นวรรค)</string>
+    <string name="ui_cl_width">ความกว้าง %1$s</string>
+    <string name="ui_cl_narrower">แคบลง</string>
+    <string name="ui_cl_wider">กว้างขึ้น</string>
+    <string name="ui_cl_move_left">ย้ายไปทางซ้าย</string>
+    <string name="ui_cl_move_right">ย้ายไปทางขวา</string>
+    <string name="ui_cl_add_key">เพิ่มปุ่ม</string>
+    <string name="ui_cl_add_gap">เพิ่มช่องว่าง</string>
+    <string name="ui_cl_key_gap">ช่องว่าง</string>
+    <string name="ui_cl_discard">ออกโดยไม่บันทึกไหม</string>
+    <string name="ui_cl_leave">ออก</string>
+    <string name="ui_cl_p_name">ตั้งชื่อยาวไม่เกิน %1$d อักขระที่แสดงได้ทั้งหมด</string>
+    <string name="ui_cl_p_layout">รูปแบบแป้นมี 1 ถึง %1$d แถว ปุ่มไม่เกิน %2$d ปุ่ม และมีตัวอักษรอย่างน้อยหนึ่งตัว</string>
+    <string name="ui_cl_p_row">แถวที่ %1$d: 1 ถึง %2$d ปุ่ม กว้างไม่เกิน %3$d (แถวของแป้นเว้นวรรคอย่างน้อย 2)</string>
+    <string name="ui_cl_p_key">%1$s: ใช้อักขระ อักขระเมื่อกด Shift หรือกดค้าง หรือความกว้างของปุ่มนี้ไม่ได้ หรือมีปุ่มอื่นพิมพ์ตัวอักษรเดียวกัน</string>
+    <string name="ui_cl_p_special">ต้องมีปุ่ม %1$s หนึ่งปุ่ม และเพียงปุ่มเดียว</string>
+</resources>

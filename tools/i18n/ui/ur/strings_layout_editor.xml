@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">آپ کے اپنے لے آؤٹس</string>
+    <string name="ui_cl_intro">کوئی بھی لے آؤٹ کاپی کریں اور اس کی کلیدیں، دیر تک دبانے والے حروف اور قطاریں بدلیں۔ یہ اسی لے آؤٹ کی زبان میں ٹائپ کرتا ہے جس سے کاپی کیا گیا۔ محفوظ شدہ لے آؤٹ کو زبانوں میں آن کریں۔ Kaon کے ساتھ آنے والے لے آؤٹ کبھی نہیں بدلتے۔</string>
+    <string name="ui_cl_new">نیا لے آؤٹ</string>
+    <string name="ui_cl_import">لے آؤٹ فائل درآمد کریں</string>
+    <string name="ui_cl_share">شیئر کریں</string>
+    <string name="ui_cl_save_file">فائل میں محفوظ کریں</string>
+    <string name="ui_cl_default_name">%1$s (اپنی مرضی کا)</string>
+    <string name="ui_cl_too_many">آپ کے اپنے %1$d لے آؤٹ ہیں، جو Kaon کی رکھی جانے والی زیادہ سے زیادہ تعداد ہے۔</string>
+    <string name="ui_cl_import_failed">یہ فائل Kaon کا لے آؤٹ نہیں، یا بہت بڑی ہے۔</string>
+    <string name="ui_cl_import_newer">اس لے آؤٹ کو Kaon کا نیا ورژن درکار ہے۔</string>
+    <string name="ui_cl_import_line">اس لے آؤٹ فائل کی سطر %1$d پڑھی نہیں جا سکتی۔</string>
+    <string name="ui_cl_tap_hint">کسی کلید کو بدلنے کے لیے اس پر ٹیپ کریں، کی بورڈ پر یا نیچے۔</string>
+    <string name="ui_cl_name">نام</string>
+    <string name="ui_cl_row">قطار %1$d</string>
+    <string name="ui_cl_add_row">قطار شامل کریں</string>
+    <string name="ui_cl_key_title">قطار %2$d کی کلید %1$d</string>
+    <string name="ui_cl_character">حرف</string>
+    <string name="ui_cl_shifted">شفٹ کے ساتھ (خالی: بڑا حرف)</string>
+    <string name="ui_cl_popups">دیر تک دبانا (بیچ میں اسپیس)</string>
+    <string name="ui_cl_width">چوڑائی %1$s</string>
+    <string name="ui_cl_narrower">کم چوڑا</string>
+    <string name="ui_cl_wider">زیادہ چوڑا</string>
+    <string name="ui_cl_move_left">بائیں لے جائیں</string>
+    <string name="ui_cl_move_right">دائیں لے جائیں</string>
+    <string name="ui_cl_add_key">کلید شامل کریں</string>
+    <string name="ui_cl_add_gap">خالی جگہ شامل کریں</string>
+    <string name="ui_cl_key_gap">خالی جگہ</string>
+    <string name="ui_cl_discard">محفوظ کیے بغیر چھوڑ دیں؟</string>
+    <string name="ui_cl_leave">چھوڑ دیں</string>
+    <string name="ui_cl_p_name">اسے زیادہ سے زیادہ %1$d حروف کا ایسا نام دیں جو سب دکھائے جا سکیں۔</string>
+    <string name="ui_cl_p_layout">ایک لے آؤٹ میں 1 سے %1$d قطاریں، زیادہ سے زیادہ %2$d کلیدیں اور کم از کم ایک حرف ہوتا ہے۔</string>
+    <string name="ui_cl_p_row">قطار %1$d: 1 سے %2$d کلیدیں، زیادہ سے زیادہ %3$d چوڑائی (اسپیس بار والی قطار کم از کم 2)۔</string>
+    <string name="ui_cl_p_key">%1$s: اس کا حرف، شفٹ یا دیر تک دبانے والے حروف یا چوڑائی استعمال نہیں ہو سکتی، یا کوئی اور کلید یہی حرف ٹائپ کرتی ہے۔</string>
+    <string name="ui_cl_p_special">اسے ایک %1$s کلید چاہیے، اور صرف ایک۔</string>
+</resources>

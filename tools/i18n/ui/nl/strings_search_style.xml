@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">leren hoe ik typ, typstijl, aanraakmodel, toetsranden, dikke vingers, duim, nauwkeurigheid, verkeerde toets, aanpassen, persoonlijk</string>
+    <string name="ui_kw_learn_names">namen, plaatsen, contacten, mensen, namen leren, hoofdletters, geleerde woorden vegen, persoonlijke woorden</string>
+    <string name="ui_kw_learn_corrections">correcties leren, mijn typfouten, mijn fouten, woorden verbeteren, teh, becuase, correctie ongedaan maken, persoonlijke autocorrectie, autocorrectie leert</string>
+    <string name="ui_kw_chat_shorthand">afkortingen, chat, straattaal, slang, gng, rn, idk, ngl, tbh, u, ur, sms, hinglish, nhi, kr, apostrof, cest, idd, ff</string>
+    <string name="ui_kw_learn_touch_reset">typstijl resetten, aanraking vergeten, toetsranden, opnieuw beginnen, wissen, verwijderen, privacy</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">bar alat, butang emoji, butang tetapan, pintasan, jalur, bar cadangan, butang di atas kekunci</string>
+    <string name="ui_kw_suggest_emoji">emoji, emotikon, cadangan, senyuman, cadangan emoji, hati, muka</string>
+    <string name="ui_emojipack_search_summary">Emoji untuk perkataan dan frasa dalam bahasa Sepanyol, Jerman, Hindi, Korea dan lain-lain, sebagai muat turun pilihan bagi setiap bahasa</string>
+    <string name="ui_kw_emoji_languages">emoji bahasa sepanyol, emoji bahasa jerman, emoji bahasa hindi, emoji hinglish, emoji bahasa korea, emoji frasa, frasa emoji, muat turun emoji, pek emoji, emoji untuk bahasa lain, emoji pelbagai bahasa</string>
+    <string name="ui_kw_fewer_emoji">kurang emoji, emoji kurang kerap, emoji jarang, terlalu banyak emoji, frasa emoji, cadangan emoji lama</string>
+    <string name="ui_kw_emoji_clear">emoji terbaharu, sejarah emoji, lupakan emoji, ton kulit, kosongkan, padam, privasi</string>
+    <string name="ui_kw_emoji_key">kekunci emoji, kekunci senyuman, baris bawah, butang emoji, kekunci sebelah koma</string>
+    <string name="ui_kw_comma_settings">kekunci koma, tekan lama, tahan koma, pintasan tetapan, gear</string>
+    <string name="ui_kw_toolbar_classic">bar alat, bar alat lama, bar alat terdahulu, emoji dan tetapan sahaja, klasik, ringkas</string>
+    <string name="ui_kw_toolbar_items">bar alat, butang, sunting, kekunci penyuntingan, buat asal, buat semula, tampal, satu tangan, inkognito, susunan, suaikan, tindakan pantas</string>
+</resources>

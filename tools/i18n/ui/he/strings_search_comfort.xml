@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">גודל אותיות, גודל תוויות, גודל גופן, גודל טקסט, אותיות גדולות יותר, אותיות קטנות יותר, אותיות גדולות, טקסט גדול, קריא, ראייה, תוויות מקשים</string>
+    <string name="ui_kw_light_mode">סוללה, חיסכון בסוללה, חיסכון בחשמל, לחסוך סוללה, קל יותר, צריכה נמוכה, פחות אפקטים, אנימציות, חלק יותר, ביצועים, בלי רטט, בלי משוב מישוש, בלי צליל, בלי צליל מקשים</string>
+    <string name="ui_kw_emoji_local_search">חיפוש אמוג׳י, שמות אמוג׳י, שפת האמוג׳י, אמוג׳י בעברית, אמוג׳י בהינדי, אמוג׳י בהינגליש, אמוג׳י מקומי, אמוג׳י מתורגם, למצוא אמוג׳י, אימוג׳י, emoji</string>
+    <string name="ui_kw_kaomoji">kaomoji, קאומוג׳י, סמיילים, אמוטיקונים, פרצופים מטקסט, אמוטיקונים יפניים, משיכת כתפיים, פרצופים, ascii</string>
+    <string name="ui_kw_app_language">שפה לכל אפליקציה, שפת האפליקציה, כל אפליקציה, לזכור שפה, שפה אוטומטית, החלפת שפה, לפי אפליקציה</string>
+    <string name="ui_kw_app_language_forget">לשכוח את שפות האפליקציות, ניקוי שפות האפליקציות, מחיקה, איפוס, שפה לכל אפליקציה</string>
+    <string name="ui_kw_backup_save">גיבוי, לגבות, שמירת הגדרות, ייצוא הגדרות, קובץ הגדרות, טלפון חדש, העתקת הגדרות, json, backup</string>
+    <string name="ui_kw_backup_restore">שחזור, ייבוא הגדרות, טעינת הגדרות, קובץ הגדרות, טלפון חדש, גיבוי</string>
+</resources>

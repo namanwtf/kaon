@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">การเรียนรู้</string>
+    <string name="ui_learn_touch">เรียนรู้วิธีที่คุณพิมพ์</string>
+    <string name="ui_learn_touch_summary">เรียนรู้ว่านิ้วของคุณแตะตรงไหนบนปุ่มตัวอักษรแต่ละปุ่ม แล้วขยับขอบระหว่างตัวอักษรเล็กน้อยให้ตรงกัน แยกตามขนาดหน้าจอ เรียนรู้เฉพาะจากคำที่คุณพิมพ์และเก็บไว้ ไม่ทำในช่องรหัสผ่านหรือช่องไม่ระบุตัวตน และในโทรศัพท์นี้เท่านั้น เมื่อปิด ปุ่มจะเหมือนเดิม</string>
+    <string name="ui_learn_names">เรียนรู้ชื่อคนและสถานที่</string>
+    <string name="ui_learn_names_summary">เสนอชื่อที่คุณพิมพ์หลังคำอย่าง hi และ with ให้ปัดพิมพ์คำที่ Kaon เรียนรู้ได้ และคงคำเป็นตัวพิมพ์เล็กเมื่อได้ตัวพิมพ์ใหญ่เพียงเพราะอยู่ต้นประโยค เมื่อปิด เหมือนเดิม</string>
+    <string name="ui_learn_corrections">เรียนรู้จากการแก้ไขของคุณ</string>
+    <string name="ui_learn_corrections_summary">เมื่อคุณแก้คำพิมพ์ผิดเดิมด้วยตัวเองสองครั้ง Kaon จะแก้ให้คุณจากนั้นไป และการแก้ที่คุณเลิกทำสองครั้งจะถูกลืม ไม่ใช้กับชื่อ อีเมล หมายเลขโทรศัพท์ หรือที่อยู่ ไม่ทำในช่องรหัสผ่านหรือช่องไม่ระบุตัวตน และในโทรศัพท์นี้เท่านั้น เมื่อปิด เหมือนเดิม</string>
+    <string name="ui_chat_shorthand">คงคำย่อในแชตไว้ตามที่คุณพิมพ์</string>
+    <string name="ui_chat_shorthand_summary">คำอย่าง gng, rn และ idk จะคงไว้ตามที่คุณพิมพ์ และเสนอรูปเต็มบนแถบ เมื่อปิด เหมือนเดิม</string>
+    <string name="ui_learn_touch_reset">รีเซ็ตวิธีที่คุณพิมพ์</string>
+    <string name="ui_learn_touch_reset_hint">ลืมว่าการแตะของคุณตกตรงไหนบนปุ่ม และการปัดของคุณอยู่ตรงไหน สำหรับทุกขนาดหน้าจอ เก็บไว้เพียงตำแหน่งที่แตะ ไม่เคยเก็บสิ่งที่คุณพิมพ์</string>
+    <string name="ui_learn_touch_reset_empty">ยังไม่ได้เรียนรู้อะไร เก็บไว้เพียงตำแหน่งที่แตะ ไม่เคยเก็บสิ่งที่คุณพิมพ์</string>
+    <string name="ui_learn_touch_reset_summary">การแตะที่เรียนรู้: %1$d ขนาดหน้าจอ: %2$d เก็บไว้เพียงตำแหน่งที่แตะ ไม่เคยเก็บสิ่งที่คุณพิมพ์</string>
+    <string name="ui_learn_touch_reset_confirm_title">รีเซ็ตวิธีที่คุณพิมพ์ไหม</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon จะลืมว่านิ้วของคุณตกตรงไหนบนปุ่ม ทั้งตอนแตะและตอนปัด สำหรับทุกขนาดหน้าจอ แล้วกลับไปใช้ขอบปุ่มมาตรฐาน ย้อนกลับไม่ได้</string>
+    <string name="ui_learn_touch_reset_confirm_yes">รีเซ็ต</string>
+    <string name="ui_learn_touch_reset_done">เรียบร้อย ปุ่มกลับมามีขอบมาตรฐานแล้ว</string>
+</resources>

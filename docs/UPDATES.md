@@ -46,7 +46,7 @@ trusts only the system certificate authorities):
 | Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-2` | the same hosts |
 | Download "Emoji in your languages" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's two emoji lists (for Korean also its emoji names; gzip) from the fixed release `emoji-packs-1` | the same hosts |
 | Download the sticker pack (Settings, Stickers), on a tap after a confirmation | the first byte of the archive (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of `kaon-stickers-fluent-3d-1.zip` from the fixed release `stickers-1`; a `Range` header when an interrupted download continues | the same hosts |
-| Download "Kaon in <language>" (Settings, Languages, *App language*, or the offer on Home), on a tap | `GET` of that language's table of Kaon's texts (`<lang>.kui.gz`, one file) from the fixed release `ui-translations-1` (docs/TRANSLATIONS.md) | the same hosts |
+| Download "Kaon in <language>" (Settings, Languages, *App language*, or the offer on Home), on a tap | `GET` of that language's table of Kaon's texts (`<lang>.kui.gz`, one file) from the fixed release `ui-translations-2` (docs/TRANSLATIONS.md) | the same hosts |
 | Download writing help (Settings, Writing help), on a tap after a confirmation | the first byte of the model (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of the engine `libkaonwriting-<abi>.so` and of the model `SmolLM2-135M-Instruct-Q4_K_M.gguf` (or, with *Larger model*, `granite-4.0-350m-Q4_K_M.gguf`) from the fixed release `writing-help-2`; a `Range` header when an interrupted download continues | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
@@ -69,7 +69,7 @@ unpacked (gzip, with a size limit). `translate-models-2` is a pre-release that i
 [MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs"), `prediction-packs-2` (the "Better suggestions" models, against
 `app/src/main/assets/predictionpacks.tsv`, see [PREDICTION_PACKS.md](PREDICTION_PACKS.md)), `emoji-packs-1` (the
 "Emoji in your languages" lists, against `app/src/main/assets/emojipacks.tsv`, see [EMOJI.md](EMOJI.md)), `stickers-1` (the
-sticker pack, against `app/src/main/assets/stickers.tsv`, see [STICKERS.md](STICKERS.md)) and `ui-translations-1` ("Kaon in
+sticker pack, against `app/src/main/assets/stickers.tsv`, see [STICKERS.md](STICKERS.md)) and `ui-translations-2` ("Kaon in
 <language>", against `app/src/main/assets/uipacks.tsv`, see [TRANSLATIONS.md](TRANSLATIONS.md)).
 
 ## What's downloaded
@@ -97,11 +97,12 @@ open two models at once; a phone that has it keeps using it, one model at a time
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
 docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1`, `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
-bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-1`. The last ten are made by the **Publish downloads**
-workflow (`.github/workflows/publish-downloads.yml`):
+bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-2` (after `ui-translations-1`, which 0.1.38 names, published: `ui-translations-2` holds its 15 files, the same bytes, and the 9 languages added after 0.1.38; not published yet). The last ten are made by the **Publish downloads**
+workflow (`.github/workflows/publish-downloads.yml`), and so is one release that no phone asks: `onnxruntime-1`, Kaon's ONNX
+Runtime with the swipe model's operators only, which the APK's *build* fetches (docs/DECISIONS.md, "The APK's size"):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
-2. Pick what to publish (models, packs, engine, prediction, emoji, voice, speech, writing, stickers or ui) and run it. It always uses `main`, and the release tag is the one the
+2. Pick what to publish (models, packs, engine, prediction, emoji, voice, speech, writing, stickers, ui or onnxruntime) and run it. It always uses `main`, and the release tag is the one the
    catalog on `main` names on its `release` line.
 
 The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
@@ -117,9 +118,10 @@ The workflow has two jobs, so that nothing but the repository's own small checke
   rebuilt from source with the pinned Rust and NDK by `tools/voice/build_tinyasr.sh`, which must give the pinned bytes), `tools/writing/publish.sh` (writing
   help: the engine rebuilt with the pinned NDK, and IBM's model fetched from huggingface.co at the pinned revision; see
   [WRITING_HELP.md](WRITING_HELP.md)), `tools/stickers/publish_stickers.sh` (the sticker pack, committed in `tools/stickers/`;
-  see [STICKERS.md](STICKERS.md)) or `tools/i18n/publish_ui_packs.sh` ("Kaon in <language>", the tables committed in
-  `tools/i18n/packs/`). Each checks every file against the pins
-  compiled into the app; `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
+  see [STICKERS.md](STICKERS.md)), `tools/i18n/publish_ui_packs.sh` ("Kaon in <language>", the tables committed in
+  `tools/i18n/packs/`) or `tools/onnxruntime/publish.sh` (ONNX Runtime, built from its pinned sources for the three ABIs, about
+  two hours, and checked against the swipe model's reference outputs). Each checks every file against the pins
+  compiled into the app (ONNX Runtime's: `tools/onnxruntime/onnxruntime.tsv`, which the build reads); `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
   the release's notes and licences, and the folder is handed on as an artifact.
 * **publish** (`contents: write`) runs nothing the build made: it checks out `main` again and downloads the artifact, drops
   its notes and licences and writes them again from the checkout (each script's `--extras-only`; Mozilla's licence text is

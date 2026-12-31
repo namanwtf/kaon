@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">ตัวช่วยเขียน, ผู้ช่วยเขียน, พิสูจน์อักษร, ตรวจทาน, ไวยากรณ์, การสะกด, เขียนใหม่, น้ำเสียง, ทางการ, เป็นกันเอง, สั้นลง, ชัดเจนขึ้น, ai ออฟไลน์, โมเดลภาษา</string>
+    <string name="ui_kw_writing_button">ปุ่มตัวช่วยเขียน, แถบเครื่องมือ, ปุ่มตรวจทาน, ปุ่มเขียนใหม่, แสดงตัวช่วยเขียน, ซ่อนตัวช่วยเขียน</string>
+    <string name="ui_kw_writing_show_changes">แสดงสิ่งที่เปลี่ยน, แสดงการเปลี่ยนแปลง, ไฮไลต์การเปลี่ยนแปลง, ทำเครื่องหมายการเปลี่ยนแปลง, ความแตกต่าง, diff, เตือนตัวเลขหาย, ตรวจชื่อ</string>
+    <string name="ui_kw_writing_try_again">ลองอีกครั้ง, อีกเวอร์ชัน, ลองใหม่, สร้างใหม่, เขียนใหม่อีกครั้ง, คำแนะนำอื่น</string>
+    <string name="ui_kw_writing_check_suggestions">ตรวจคำแนะนำ, ตัวกรอง, ตัวป้องกัน, ซ่อนคำแนะนำที่ไม่ดี, การแปล, ภาษาผิด, ตรวจคุณภาพ, เก็บรายละเอียด</string>
+    <string name="ui_kw_writing_selection_first">ข้อความที่เลือก, การเลือก, ตัวช่วยเขียนก่อน, เข้าถึงด่วน, ลำดับแถบเครื่องมือ, ตรวจทานส่วนที่เลือก</string>
+    <string name="ui_kw_writing_download">ดาวน์โหลดตัวช่วยเขียน, โมเดล, ลบตัวช่วยเขียน, พื้นที่เก็บข้อมูล, เมกะไบต์, ออฟไลน์, granite, smollm, โมเดลเล็ก, โมเดลใหญ่ขึ้น, ดาวน์โหลดน้อยลง</string>
+</resources>

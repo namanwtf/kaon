@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">tłumacz, tłumaczenie, tłumaczenie offline, inny język, obcy język, z hindi na angielski, z angielskiego na hindi, hinglish, z polskiego na angielski, translate</string>
+    <string name="ui_kw_translate_button">przycisk tłumaczenia, pasek narzędzi, klawisz tłumaczenia, pasek tłumaczenia, pokaż tłumaczenie, ukryj tłumaczenie</string>
+    <string name="ui_kw_translate_languages">pobierz język, pakiet językowy, model tłumaczenia, usuń język, pamięć, megabajty, offline, modele</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">mörkt, mörkt läge, ljust, ljust läge, natt, dag, läge, färg, system, utseende, tema, dark mode</string>
+    <string name="ui_kw_dynamic">material you, bakgrundsbild, färg, färger, accent, monet, dynamisk, android 12, matchande</string>
+    <string name="ui_kw_amoled">svart, oled, amoled, batteri, mörkt, helsvart, ström, spara</string>
+    <string name="ui_kw_key_height">storlek, hög, låg, stor, liten, större, högre, skala, höjd, ändra storlek</string>
+    <string name="ui_kw_one_handed">en hand, enhandsläge, tumme, krympa, litet tangentbord, smalt, nå</string>
+    <string name="ui_kw_side">vänster, höger, vänsterhänt, högerhänt, hand, sida, kant</string>
+    <string name="ui_kw_floating">flytande, flytande tangentbord, flyttbart, flytta tangentbordet, dra tangentbordet, lossa, panel, ändra storlek på tangentbordet, litet tangentbord, tangentbordets position, minitangentbord, floating</string>
+    <string name="ui_kw_floating_reset">återställ position, återställ storlek, flytta tillbaka, flytande tangentbordets position, flytande tangentbordets storlek, borttappat tangentbord, standardplats</string>
+    <string name="ui_kw_haptics">vibrera, vibration, surr, haptik, haptisk, återkoppling, tryck, vibrationer</string>
+    <string name="ui_kw_strength">vibration, intensitet, styrka, haptik, stark, svag, starkare, mjukare</string>
+    <string name="ui_kw_sound">klick, ljud, ljudåterkoppling, tangentljud, högt, tyst, stäng av ljud, klickande</string>
+    <string name="ui_kw_volume">klickvolym, volym, högt, tyst, högre, tystare, ljudnivå</string>
+    <string name="ui_kw_big_width">surfplatta, vikbar, hopvikt, utvikt, bred skärm, stor skärm, tangentbordsbredd, smalare, centrerat, vänster, höger, sträcka ut, full bredd</string>
+    <string name="ui_kw_space_full">mellanslag, mellanslagstangent, etikett, språknamn, layoutnamn, qwerty, dvorak, fullständigt namn</string>
+</resources>

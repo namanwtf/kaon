@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">ไมโครโฟน, ไมค์, พิมพ์ด้วยเสียง, การพิมพ์ด้วยเสียง, เสียงพูด, พูด, ปุ่มเสียง</string>
+    <string name="ui_kw_voice_quiet_speech">เบา, เสียงเบา, ไกล, ระยะห่าง, ห่างหนึ่งช่วงแขน, ไม่ใกล้, ดัง, ดังขึ้น, ระดับเสียง, เกน, เพิ่มเสียง, ความไวไมโครโฟน, ได้ยิน, ไม่ได้ยิน</string>
+    <string name="ui_kw_voice_live">ข้อความสด, บางส่วน, คำขณะพูด, ข้อความถอดเสียง, แบตเตอรี่</string>
+    <string name="ui_kw_voice_accurate">เสียงแม่นยำขึ้น, จดจำได้ดีขึ้น, โมเดลใหญ่ขึ้น, whisper small, ความแม่นยำ, ได้ยินคำผิด, พิมพ์ด้วยเสียงดีขึ้น</string>
+    <string name="ui_kw_voice_live_in_text">คำขณะที่ฉันพูด, พิมพ์ขณะพูด, พิมพ์สด, พิมพ์ด้วยเสียงแบบสด, คำในช่องข้อความ, เรียลไทม์, สตรีมมิง, gboard, เห็นคำขณะพูด, ขีดเส้นใต้</string>
+    <string name="ui_kw_voice_use_addon">แอป kaon voice, ส่วนเสริม, แอปแยก, แอปเสียงเดิม, ไปก่อน</string>
+    <string name="ui_kw_voice_auto_language">ตรวจหาภาษา, ภาษาที่พูด, ภาษาเสียงพูด, ภาษาอัตโนมัติ</string>
+    <string name="ui_kw_voice_strip_mic">ไมโครโฟนในแถบคำแนะนำ, ไมค์ด้านขวา, ปุ่มเสียง, แป้นอีโมจิ, แถวล่าง</string>
+    <string name="ui_kw_voice_hindi_script">ฮิงกลิช, ฮินดี, เทวนาครี, อักษรละติน, อักษรอังกฤษ, อักษรโรมัน, ถอดเป็นอักษรโรมัน, ตัวอักษร, ถอดอักษร</string>
+    <string name="ui_kw_voice_stop_button">ปุ่มหยุด, หยุดพิมพ์ด้วยเสียง, การบันทึก, ตัวบอกการบันทึก, ภาพเคลื่อนไหว, จังหวะเต้น, กำลังฟัง, ภาพเคลื่อนไหวไมค์, ยกเลิก</string>
+    <string name="ui_kw_voice_keep_screen_on">หน้าจอเปิด, หน้าจอปิด, ระยะหมดเวลาหน้าจอ, จอแสดงผล, ตื่นอยู่, พักหน้าจอ, หน้าจอดับ, การพิมพ์ด้วยเสียงหยุด</string>
+    <string name="ui_kw_voice_keep_interrupted">ถูกขัดจังหวะ, คำหาย, ข้อความหาย, หายหมด, ปุ่มเปิดปิด, หน้าจอปิด, แป้นพิมพ์ปิด, สลับแอป, เก็บข้อความ</string>
+</resources>

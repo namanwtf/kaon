@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">پوسته‌ها, پوسته, تم, اسکین, گالری, ظاهر, سبک‌ها, رنگ‌ها, پس‌زمینه‌ها</string>
+    <string name="ui_kw_gallery">پوسته‌ها, گالری پوسته, رنگ‌ها, ظاهر, اسکین, سبک, پس‌زمینه, گرادیان, کاغذ دیواری, تصویر, سیاه, کنتراست بالا, دسترس‌پذیری, طبیعت, kaon violet</string>
+    <string name="ui_kw_key_borders">حاشیهٔ کلید, دورخط, حاشیه, لبه‌ها, خطوط کلید, کلیدهای جدا</string>
+    <string name="ui_kw_key_corners">گوشه‌ها, گرد, کلیدهای گرد, کلیدهای چهارگوش, شکل کلید, شعاع</string>
+    <string name="ui_kw_key_gap">فاصله‌گذاری, فاصله, فاصلهٔ میان کلیدها, حاشیهٔ درونی, فاصلهٔ کلید, فشرده, پهن</string>
+    <string name="ui_kw_photo_choose">عکس, تصویر, عکس خودم, پس‌زمینهٔ سفارشی, تصویر گالری, کاغذ دیواری</string>
+    <string name="ui_kw_photo_dim">کم‌نور کردن, تیره کردن, تیرگی, روشنایی, روشنایی عکس</string>
+    <string name="ui_kw_photo_blur">محو کردن, تار کردن, نرم, نرمی, وضوح, تاری عکس</string>
+</resources>

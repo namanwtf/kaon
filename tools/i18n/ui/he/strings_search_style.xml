@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">ללמוד איך אני מקליד, סגנון הקלדה, מודל מגע, גבולות מקשים, אצבעות עבות, אגודל, דיוק, מקש שגוי, התאמה, אישי</string>
+    <string name="ui_kw_learn_names">שמות, מקומות, אנשי קשר, אנשים, למידת שמות, אותיות גדולות, החלקת מילים שנלמדו, מילים אישיות</string>
+    <string name="ui_kw_learn_corrections">למידת תיקונים, שגיאות ההקלדה שלי, הטעויות שלי, תיקון מילים, teh, becuase, ביטול תיקון, תיקון אוטומטי אישי, התיקון האוטומטי לומד</string>
+    <string name="ui_kw_chat_shorthand">קיצורים, צ׳אט, סלנג, ראשי תיבות, gng, rn, idk, ngl, tbh, u, ur, הודעות, הינגליש, nhi, kr, גרש, cest, תודה, בסדר</string>
+    <string name="ui_kw_learn_touch_reset">איפוס סגנון ההקלדה, לשכוח מגע, גבולות מקשים, להתחיל מחדש, ניקוי, מחיקה, פרטיות</string>
+</resources>

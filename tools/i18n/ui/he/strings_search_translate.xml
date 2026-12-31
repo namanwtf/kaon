@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">תרגום, לתרגם, מתרגם, תרגום לא מקוון, שפה אחרת, שפה זרה, עברית לאנגלית, אנגלית לעברית, הינדי לאנגלית, הינגליש, translate</string>
+    <string name="ui_kw_translate_button">כפתור תרגום, סרגל כלים, מקש תרגום, סרגל תרגום, הצגת תרגום, הסתרת תרגום</string>
+    <string name="ui_kw_translate_languages">הורדת שפה, חבילת שפה, מודל תרגום, מחיקת שפה, אחסון, מגה־בייט, לא מקוון, מודלים</string>
+</resources>

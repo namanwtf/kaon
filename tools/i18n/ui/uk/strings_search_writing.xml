@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">допомога з текстом, помічник письма, вичитка, коректура, граматика, правопис, переписати, тон, офіційний, дружній, коротше, зрозуміліше, офлайн ші, штучний інтелект, мовна модель</string>
+    <string name="ui_kw_writing_button">кнопка допомоги з текстом, панель інструментів, кнопка вичитки, кнопка переписування, показати допомогу з текстом, сховати допомогу з текстом</string>
+    <string name="ui_kw_writing_show_changes">показати, що змінилося, показати зміни, підсвітити зміни, позначити зміни, відмінності, diff, попереджати про втрачені числа, перевіряти імена</string>
+    <string name="ui_kw_writing_try_again">спробувати ще раз, інша версія, повторити, згенерувати знову, переписати знову, інша пропозиція</string>
+    <string name="ui_kw_writing_check_suggestions">перевіряти пропозиції, фільтр, захист, ховати погані пропозиції, переклад, не та мова, контроль якості, зберігати деталі</string>
+    <string name="ui_kw_writing_selection_first">виділений текст, виділення, спершу допомога з текстом, швидкий доступ, порядок панелі, вичитка виділеного</string>
+    <string name="ui_kw_writing_download">завантажити допомогу з текстом, модель, видалити допомогу з текстом, сховище, мегабайти, офлайн, granite, smollm, мала модель, більша модель, менше завантаження</string>
+</resources>

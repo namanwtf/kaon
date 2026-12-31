@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">Bestanden importeren</string>
+    <string name="ui_offline_version">%1$s, offline editie</string>
+    <string name="ui_offline_where">Deze editie van Kaon heeft geen internettoegang, dus ze downloadt nooit. Haal deze bestanden op een willekeurig apparaat (een computer, of een browser op deze telefoon) van github.com/namanwtf/kaon/releases:</string>
+    <string name="ui_offline_from_release">Release %1$s:</string>
+    <string name="ui_offline_also_in">(of dezelfde bestanden uit %1$s)</string>
+    <string name="ui_offline_how">Zet ze op deze telefoon, tik op Bestanden importeren en kies ze, allemaal tegelijk of een paar per keer. Kaon leest alleen de bestanden die je kiest, gebruikt een bestand alleen als de SHA-256 ervan die in de app is, en bewaart een eigen kopie in privéopslag, dus je kunt wat je koos daarna verwijderen.</string>
+    <string name="ui_offline_err_not_imported">Nog nodig: %1$s. Tik op Bestanden importeren en kies het; als je het al hebt gekozen, is het misschien verplaatst, of het komt van een andere versie van Kaon.</string>
+    <string name="ui_offline_updates">Kaon %1$s. Deze editie heeft geen internettoestemming: ze controleert nooit op updates en downloadt nooit. Nieuwe versies staan op github.com/namanwtf/kaon/releases als kaon-offline-(version)-(phone type).apk; als je er een over deze app heen installeert, blijft alles wat je instelde en wat ze leerde behouden. De standaardeditie (kaon-(version)-(phone type).apk, van dezelfde pagina) installeert op dezelfde manier over deze heen, en terug.</string>
+    <string name="ui_offline_sent_body">Niets. Zonder internettoestemming weigert Android elke verbinding die Kaon zou kunnen proberen: niets wat je typt, zegt, importeert of instelt verlaat ooit de telefoon, en niemand komt te weten dat je Kaon gebruikt.</string>
+    <string name="ui_offline_addon">De Kaon Voice-add-on is niet geïnstalleerd, en je hebt hem niet nodig: spraakinvoer is ingebouwd. Deze editie downloadt geen apps; de add-on, als je hem wilt, is kaon-voice-(version)-(phone type).apk op de releasepagina.</string>
+    <string name="ui_offline_bg_net">Niets. Dit is de offline editie: ze heeft geen internettoestemming, dus Android zelf weigert elke verbinding. Het spraakmodel en de nauwkeurigere stem, vertaling, schrijfhulp, het stickerpakket en de taal- en voorspellingspakketten worden geïmporteerd uit bestanden die je kiest, waarvoor geen toestemming nodig is, en elk wordt gecontroleerd tegen de SHA-256 in de app.</string>
+</resources>

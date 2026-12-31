@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">פרטי, אף פעם לא ללמוד, למידה, היסטוריה, זיכרון, הפסקת למידה, לזכור, לשכוח, פרטיות, גלישה בסתר</string>
+    <string name="ui_kw_clear">מחיקה, לשכוח, למחוק, מילים שנלמדו, מילון אישי, הסרת מילים, ניקוי, פרטיות, נתונים</string>
+    <string name="ui_kw_export">גיבוי, העברה, העברה לטלפון אחר, שמירת מילים, קובץ, מילים שנלמדו, פרטיות, נתונים, ייצוא</string>
+    <string name="ui_kw_import">שחזור, העברה, העברה לטלפון הזה, טעינת מילים, קובץ, מילים שנלמדו, נתונים, ייבוא</string>
+    <string name="ui_kw_clipboard_suggest">לוח העריכה, לוח, טקסט שהועתק, הדבקה, העתקה, הועתק לאחרונה, קטע, clipboard</string>
+    <string name="ui_kw_clipboard_history">היסטוריית לוח העריכה, מנהל לוח העריכה, לוח העריכה, היסטוריית העתקות, פריטים שהועתקו, היסטוריית הדבקות, הצמדה, קטעים מוצמדים, קטעים שמורים, העתקות אחרונות</string>
+    <string name="ui_kw_clipboard_history_keep">היסטוריית לוח העריכה, תפוגה, תוקף, לשכוח קטעים, כמה זמן, שמירת קטעים, מחיקה אחרי, דקות, שעה, יום</string>
+    <string name="ui_kw_before_unlock">מסך נעילה, נעול, הפעלה מחדש, אתחול, אחרי הפעלה מחדש, לפני ביטול הנעילה, ביטול נעילה ראשון, direct boot, קוד, סיסמה, מסך ביטול נעילה, אתחול מערכת, מוצפן, אחסון מוגן מכשיר</string>
+    <string name="ui_kw_spell_accept_learned">בודק איות, איות, בדיקת איות, קו תחתון אדום, קו תחתון, שגיאת הקלדה, מילון, מילים שנלמדו, המילים שלי, מילים משלי, מילון אישי, קבלה, אפליקציות אחרות</string>
+    <string name="ui_kw_learn_personal">אימייל, email, מייל, כתובת אימייל, טלפון, מספר טלפון, נייד, כתובת, כתובת דואר, כתובת בית, פרטים אישיים, פרטי קשר, מילוי אוטומטי, למלא, לזכור את המייל שלי</string>
+    <string name="ui_kw_personal_delete">מחיקת אימייל, מחיקת מספר טלפון, מחיקת כתובת, לשכוח אימייל, לשכוח כתובת, הסרת פרטים אישיים, למחוק, ניקוי</string>
+</resources>

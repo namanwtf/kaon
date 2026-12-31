@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_updates.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_updates_auto">automatycznie, automatyczne, sprawdzaj, wersja, uruchomienie, otwarcie, internet, sieć, prywatność, nowa wersja</string>
+</resources>

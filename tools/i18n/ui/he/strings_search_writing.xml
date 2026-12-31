@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">עזרה בכתיבה, עוזר כתיבה, הגהה, דקדוק, איות, ניסוח מחדש, טון, רשמי, ידידותי, קצר יותר, ברור יותר, בינה מלאכותית לא מקוונת, מודל שפה</string>
+    <string name="ui_kw_writing_button">כפתור עזרה בכתיבה, סרגל כלים, כפתור הגהה, כפתור ניסוח מחדש, הצגת עזרה בכתיבה, הסתרת עזרה בכתיבה</string>
+    <string name="ui_kw_writing_show_changes">להראות מה השתנה, הצגת שינויים, הדגשת שינויים, סימון שינויים, הבדלים, diff, אזהרה על מספרים שאבדו, בדיקת שמות</string>
+    <string name="ui_kw_writing_try_again">ניסיון נוסף, גרסה אחרת, שוב, יצירה מחדש, ניסוח מחדש שוב, הצעה אחרת</string>
+    <string name="ui_kw_writing_check_suggestions">בדיקת הצעות, מסנן, שמירה, הסתרת הצעות גרועות, תרגום, שפה שגויה, בקרת איכות, שמירת פרטים</string>
+    <string name="ui_kw_writing_selection_first">טקסט שנבחר, בחירה, קודם עזרה בכתיבה, גישה מהירה, סדר סרגל הכלים, הגהת הבחירה</string>
+    <string name="ui_kw_writing_download">הורדת עזרה בכתיבה, מודל, מחיקת עזרה בכתיבה, אחסון, מגה־בייט, לא מקוון, granite, smollm, מודל קטן, מודל גדול יותר, הורדה קטנה יותר</string>
+</resources>

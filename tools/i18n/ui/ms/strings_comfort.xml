@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Saiz huruf</string>
+    <string name="ui_ap_label_size_summary">Betapa besar huruf pada kekunci. Petunjuk kecil, simbol dan emoji membesar dan mengecil bersamanya; kekunci kekal pada saiz yang sama. 100% ialah saiz biasa.</string>
+    <string name="ui_ap_light">Papan kekunci lebih ringan</string>
+    <string name="ui_ap_light_summary">Untuk menjimatkan bateri: tiada bunyi kekunci, tiada getaran apabila kekunci ditekan, tiada gelembung kekunci dan tiada animasi. Semasa Penjimat Bateri hidup ialah lalai; Mati mengekalkan setiap kesan, seperti dahulu.</string>
+    <string name="ui_light_off">Mati</string>
+    <string name="ui_light_battery_saver">Semasa Penjimat Bateri hidup</string>
+    <string name="ui_light_always">Sentiasa</string>
+    <string name="ui_light_now_on">Penjimat Bateri sedang hidup, jadi papan kekunci lebih ringan.</string>
+    <string name="ui_emoji_local_search">Nama emoji dalam bahasa anda</string>
+    <string name="ui_emoji_local_search_summary">Cari emoji dan lihat namanya dalam bahasa papan kekunci, seperti Hindi, Jerman atau Hinglish; nama bahasa Inggeris masih menemuinya. Mati mencari dalam bahasa Inggeris sahaja, seperti dahulu.</string>
+    <string name="ui_kaomoji_tab">Tab kaomoji</string>
+    <string name="ui_kaomoji_tab_summary">Tab terakhir dalam panel emoji dengan wajah yang dibuat daripada huruf, seperti (^‿^) dan ¯\\_(ツ)_/¯, dikumpulkan mengikut perasaan.</string>
+    <string name="ui_lang_per_app">Ingat bahasa bagi setiap apl</string>
+    <string name="ui_lang_per_app_summary">Papan kekunci dibuka dalam bahasa yang terakhir anda tukar dalam apl itu. Disimpan pada telefon ini sahaja: nama apl dan bahasa, tidak pernah apa yang anda taip. Tidak dalam medan inkognito atau kata laluan.</string>
+    <string name="ui_lang_per_app_forget">Lupakan bahasa apl</string>
+    <string name="ui_lang_per_app_count">Diingat untuk %1$d apl.</string>
+    <string name="ui_lang_per_app_none">Belum ada apl yang diingat.</string>
+    <string name="ui_lang_per_app_forgotten">Selesai. Setiap apl dibuka dalam bahasa terakhir sekali lagi.</string>
+    <string name="ui_backup_section">Tetapan anda</string>
+    <string name="ui_backup_save">Simpan tetapan ke fail</string>
+    <string name="ui_backup_save_summary">Setiap tetapan papan kekunci dalam fail kecil yang anda pilih, untuk menyediakan telefon baharu atau kembali kemudian. Tiada apa-apa yang anda taip atau dipelajari Kaon ada di dalamnya.</string>
+    <string name="ui_backup_restore">Pulihkan tetapan daripada fail</string>
+    <string name="ui_backup_restore_summary">Menetapkan papan kekunci seperti yang dinyatakan oleh fail. Tetapan yang tiada dalam fail kembali kepada lalai, kecuali suis privasi; apa yang dipelajari Kaon tidak disentuh.</string>
+    <string name="ui_backup_restore_confirm_title">Pulihkan tetapan daripada fail ini?</string>
+    <string name="ui_backup_restore_confirm_body">Tetapan papan kekunci anda menjadi tetapan dalam fail. Tetapan yang tiada dalam fail kembali kepada lalai. \"Jangan sekali-kali belajar\", apa yang boleh dipelajari Kaon dan \"Tunjukkan teks yang baru disalin\" kekal seperti sedia ada melainkan fail menetapkannya. Tiada apa-apa yang dipelajari Kaon disentuh.</string>
+    <string name="ui_backup_restore_confirm_yes">Pulihkan</string>
+    <string name="ui_backup_saved">%1$d tetapan yang berbeza daripada lalai telah disimpan.</string>
+    <string name="ui_backup_restored">%1$d tetapan dipulihkan.</string>
+    <string name="ui_backup_restored_skipped">%1$d tetapan dipulihkan. %2$d dalam fail tidak dapat digunakan di sini dan ditinggalkan.</string>
+    <string name="ui_backup_open_language_moved">Bahasa yang digunakan fail untuk membuka papan kekunci bukan salah satu bahasanya, jadi papan kekunci dibuka dalam bahasa pertama.</string>
+    <string name="ui_backup_not_settings">Fail ini bukan fail tetapan Kaon. Tiada apa-apa berubah.</string>
+    <string name="ui_backup_failed">Fail tidak dapat dibuka. Tiada apa-apa berubah.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d daripada %3$d</string>
+    <string name="kaomoji_joy">Gembira</string>
+    <string name="kaomoji_love">Cinta</string>
+    <string name="kaomoji_hello">Hai dan selamat tinggal</string>
+    <string name="kaomoji_cheer">Bersorak</string>
+    <string name="kaomoji_shy">Malu</string>
+    <string name="kaomoji_unsure">Tidak pasti</string>
+    <string name="kaomoji_surprise">Terkejut</string>
+    <string name="kaomoji_sad">Sedih</string>
+    <string name="kaomoji_angry">Marah</string>
+    <string name="kaomoji_sleepy">Mengantuk</string>
+    <string name="kaomoji_animals">Haiwan</string>
+</resources>

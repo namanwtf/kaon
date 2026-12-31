@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">källkod, kod, öppen källkod, open source, github, repository, kodförråd, utvecklare</string>
+    <string name="ui_kw_licence">licens, gpl, juridiskt, villkor, öppen källkod, upphovsrätt, license</string>
+    <string name="ui_kw_reset">återställ, återställning, standard, standardinställningar, fabriksinställningar, rensa inställningar, börja om, reset</string>
+</resources>

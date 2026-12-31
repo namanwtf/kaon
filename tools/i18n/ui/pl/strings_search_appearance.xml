@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">ciemny, tryb ciemny, jasny, tryb jasny, noc, dzień, tryb, kolor, system, wygląd, motyw, dark mode</string>
+    <string name="ui_kw_dynamic">material you, tapeta, kolor, kolory, akcent, monet, dynamiczne, android 12, dopasowane</string>
+    <string name="ui_kw_amoled">czarny, czerń, oled, amoled, bateria, ciemny, prawdziwa czerń, energia, oszczędzanie</string>
+    <string name="ui_kw_key_height">rozmiar, wysokie, niskie, duże, małe, większe, wyższe, skala, wysokość, zmień rozmiar</string>
+    <string name="ui_kw_one_handed">jedna ręka, kciuk, zmniejsz, mała klawiatura, wąska, zasięg, jednoręczny, one hand</string>
+    <string name="ui_kw_side">lewo, prawo, lewa, prawa, leworęczny, praworęczny, ręka, strona, krawędź</string>
+    <string name="ui_kw_floating">pływająca, pływająca klawiatura, ruchoma, przesuń klawiaturę, przeciągnij klawiaturę, odepnij, odłącz, panel, zmień rozmiar klawiatury, mała klawiatura, położenie klawiatury, mini klawiatura, floating</string>
+    <string name="ui_kw_floating_reset">resetuj położenie, resetuj rozmiar, przesuń z powrotem, położenie pływającej klawiatury, rozmiar pływającej klawiatury, zgubiona klawiatura, domyślne miejsce</string>
+    <string name="ui_kw_haptics">wibracja, wibracje, wibruj, haptyka, haptyczne, reakcja, dotyk, brzęczenie</string>
+    <string name="ui_kw_strength">wibracja, intensywność, siła, haptyka, mocna, słaba, mocniejsza, słabsza</string>
+    <string name="ui_kw_sound">kliknięcie, klik, dźwięk, audio, dźwięk klawiszy, głośno, cicho, wycisz, klikanie</string>
+    <string name="ui_kw_volume">głośność kliknięcia, głośność, głośno, cicho, głośniej, ciszej, poziom dźwięku</string>
+    <string name="ui_kw_big_width">tablet, składany, złożony, rozłożony, szeroki ekran, duży ekran, szerokość klawiatury, węższa, wyśrodkowana, lewo, prawo, rozciągnij, pełna szerokość</string>
+    <string name="ui_kw_space_full">spacja, klawisz spacji, etykieta, nazwa języka, nazwa układu, qwerty, dvorak, pełna nazwa</string>
+</resources>

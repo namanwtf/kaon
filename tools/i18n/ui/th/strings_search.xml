@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">ค้นหา</string>
+    <string name="ui_search_entry">ค้นหาการตั้งค่า</string>
+    <string name="ui_search_hint">พิมพ์คำ เช่น สั่น</string>
+    <string name="ui_search_clear">ล้างการค้นหา</string>
+    <string name="ui_search_intro">ค้นหาการตั้งค่าจากชื่อ จากสิ่งที่ทำ หรือจากคำที่คุณใช้เรียก ทำงานโดยไม่ต้องใช้อินเทอร์เน็ต และดูเฉพาะการตั้งค่าของ Kaon เท่านั้น</string>
+    <string name="ui_search_try">ลองค้นหา</string>
+    <string name="ui_search_try_1">สั่น</string>
+    <string name="ui_search_try_2">มืด</string>
+    <string name="ui_search_try_3">ความเป็นส่วนตัว</string>
+    <string name="ui_search_try_4">ภาษา</string>
+    <string name="ui_search_none">ไม่พบผลลัพธ์สำหรับ “%1$s”</string>
+    <string name="ui_search_none_hint">ลองคำที่สั้นหรือง่ายกว่านี้ หรือดูรายการในหน้าหลัก</string>
+    <plurals name="ui_search_count">
+        <item quantity="other">%d ผลลัพธ์</item>
+    </plurals>
+    <string name="ui_search_count_of">แสดง %1$d จาก %2$d ผลลัพธ์</string>
+    <string name="ui_search_show_all">แสดงผลลัพธ์ทั้งหมด %1$d รายการ</string>
+    <string name="ui_search_turn_on_to_see">เปิดสิ่งนี้เพื่อดู %1$s</string>
+    <string name="ui_search_open_in">แสดงใน %1$s</string>
+    <string name="ui_search_screen">หน้าจอ</string>
+    <string name="ui_search_showing">กำลังแสดง %1$s</string>
+    <string name="ui_search_languages_in_use">ภาษาที่ใช้อยู่</string>
+    <string name="ui_search_theme_summary">ตามระบบ หรือสว่างหรือมืดตลอด</string>
+    <string name="ui_group_expanded">ขยายอยู่</string>
+    <string name="ui_group_collapsed">ยุบอยู่</string>
+    <string name="ui_group_open">ขยาย</string>
+    <string name="ui_group_close">ยุบ</string>
+    <string name="ui_typing_fine_tuning">ปรับละเอียด</string>
+    <string name="ui_typing_fine_tuning_summary">ต้องกดปุ่มค้างนานเท่าใดก่อนอักขระเพิ่มเติมจะปรากฏ</string>
+    <string name="ui_g_advanced">ลบและเลิกทำด้วยการปัด</string>
+    <string name="ui_g_advanced_summary">ปัดไปทางซ้ายเพื่อลบคำ ปัดไปทางขวาเพื่อนำกลับมา เปิดอยู่ %1$d จาก %2$d</string>
+</resources>

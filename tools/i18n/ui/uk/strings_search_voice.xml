@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">мікрофон, мік, диктувати, диктування, мовлення, говорити, сказати, кнопка голосу</string>
+    <string name="ui_kw_voice_quiet_speech">тихо, тихий, далеко, відстань, на відстані руки, не близько, гучно, гучніше, гучність, підсилення, чутливість мікрофона, чути, не чує</string>
+    <string name="ui_kw_voice_live">текст наживо, частковий, слова під час мовлення, розшифровка, батарея</string>
+    <string name="ui_kw_voice_accurate">точніший голос, краще розпізнавання, більша модель, whisper small, точність, неправильно почуті слова, краще голосове введення</string>
+    <string name="ui_kw_voice_live_in_text">слова, поки я говорю, друкувати, поки говорю, введення наживо, диктування наживо, слова в текстовому полі, у реальному часі, потокове, gboard, бачити слова під час розмови, підкреслені</string>
+    <string name="ui_kw_voice_use_addon">програма kaon voice, доповнення, окрема програма, стара голосова програма, поки що</string>
+    <string name="ui_kw_voice_auto_language">визначати мову, мова мовлення, мова розмови, автоматична мова</string>
+    <string name="ui_kw_voice_strip_mic">мікрофон на панелі підказок, мік праворуч, кнопка голосу, клавіша емодзі, нижній ряд</string>
+    <string name="ui_kw_voice_hindi_script">хінгліш, гінді, деванагарі, латинські літери, англійські літери, латиниця, романізоване, письмо, транслітерація</string>
+    <string name="ui_kw_voice_stop_button">кнопка стоп, зупинити диктування, запис, індикатор запису, анімація, пульсація, слухає, анімація мікрофона, скасувати</string>
+    <string name="ui_kw_voice_keep_screen_on">екран увімкнено, екран вимкнено, тайм-аут екрана, дисплей, не спати, сон, екран вимикається, диктування зупиняється</string>
+    <string name="ui_kw_voice_keep_interrupted">перервано, втрачені слова, текст втрачено, усе зникає, кнопка живлення, екран вимкнено, клавіатуру закрито, перемикання програм, зберегти текст</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">privat, lär dig aldrig, inlärning, historik, minne, sluta lära, kom ihåg, glöm, integritet, inkognito</string>
+    <string name="ui_kw_clear">radera, glöm, sudda, inlärda ord, personlig ordlista, ta bort ord, rensa, integritet, data</string>
+    <string name="ui_kw_export">säkerhetskopia, överföra, flytta till annan telefon, spara ord, fil, inlärda ord, integritet, data, exportera</string>
+    <string name="ui_kw_import">återställ, överföra, flytta till den här telefonen, läs in ord, fil, inlärda ord, data, importera</string>
+    <string name="ui_kw_clipboard_suggest">urklipp, kopierad text, klistra in, kopiera, nyligen kopierat, urklippsobjekt</string>
+    <string name="ui_kw_clipboard_history">urklippshistorik, urklippshanterare, urklipp, kopieringshistorik, kopierade objekt, inklistringshistorik, fäst, fästa urklipp, sparade urklipp, senaste kopior</string>
+    <string name="ui_kw_clipboard_history_keep">urklippshistorik, löper ut, utgång, glöm urklipp, hur länge, behåll urklipp, radera efter, minuter, timme, dag</string>
+    <string name="ui_kw_before_unlock">låsskärm, låst, starta om, omstart, efter omstart, före upplåsning, första upplåsning, direct boot, pinkod, lösenord, upplåsningsskärm, uppstart, krypterat, enhetsskyddad lagring</string>
+    <string name="ui_kw_spell_accept_learned">stavningskontroll, stavning, rättstavning, röd understrykning, understrykning, stavfel, ordlista, inlärda ord, mina ord, egna ord, personlig ordlista, acceptera, andra appar</string>
+    <string name="ui_kw_learn_personal">e-post, email, mejl, e-postadress, telefon, telefonnummer, mobil, adress, postadress, hemadress, personuppgifter, kontaktuppgifter, autofyll, fyll i, kom ihåg min e-post</string>
+    <string name="ui_kw_personal_delete">radera e-post, radera telefonnummer, radera adress, glöm e-post, glöm adress, ta bort personuppgifter, sudda, rensa</string>
+</resources>

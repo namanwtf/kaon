@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">ایموجی</string>
+    <string name="emoji_cat_recents">حالیہ</string>
+    <string name="emoji_cat_smileys">مسکراہٹیں</string>
+    <string name="emoji_cat_people">لوگ</string>
+    <string name="emoji_cat_animals">جانور</string>
+    <string name="emoji_cat_food">کھانا</string>
+    <string name="emoji_cat_activities">سرگرمیاں</string>
+    <string name="emoji_cat_travel">سفر</string>
+    <string name="emoji_cat_objects">اشیاء</string>
+    <string name="emoji_cat_symbols">علامات</string>
+    <string name="emoji_cat_flags">جھنڈے</string>
+    <string name="emoji_tone_0">جلد کا ہلکا رنگ</string>
+    <string name="emoji_tone_1">جلد کا درمیانہ ہلکا رنگ</string>
+    <string name="emoji_tone_2">جلد کا درمیانہ رنگ</string>
+    <string name="emoji_tone_3">جلد کا درمیانہ گہرا رنگ</string>
+    <string name="emoji_tone_4">جلد کا گہرا رنگ</string>
+    <string name="emoji_tone_default">جلد کا ڈیفالٹ رنگ</string>
+    <string name="emoji_tone_action">جلد کا رنگ: %1$s</string>
+    <string name="emoji_with_tone">%1$s، %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">حروف پر واپس</string>
+    <string name="emoji_search_button">ایموجی تلاش کریں</string>
+    <string name="emoji_delete">حذف کریں</string>
+    <string name="emoji_remove_recent">حالیہ ایموجی سے ہٹائیں</string>
+    <string name="emoji_removed_recent">حالیہ ایموجی سے ہٹا دیا</string>
+    <string name="emoji_loading">ایموجی لوڈ ہو رہے ہیں…</string>
+    <string name="emoji_load_failed">ایموجی لوڈ نہیں ہو سکے</string>
+    <string name="emoji_empty_search">کوئی ایموجی نہیں ملا</string>
+    <string name="emoji_search_hint">تلاش کے لیے ٹائپ کریں</string>
+    <string name="emoji_search_back">تلاش بند کریں</string>
+    <string name="toolbar_open">ٹول بار دکھائیں</string>
+    <string name="toolbar_close">ٹول بار چھپائیں</string>
+    <string name="toolbar_emoji">ایموجی</string>
+    <string name="toolbar_settings">ترتیبات</string>
+    <string name="undo_chip">کالعدم کریں</string>
+    <string name="undo_chip_word">کالعدم کریں: حذف شدہ لفظ واپس لائیں</string>
+    <string name="undo_chip_correction">کالعدم کریں: لفظ ویسا ہی رکھیں جیسا آپ نے ٹائپ کیا</string>
+    <string name="ui_toolbar_section">ٹول بار اور ایموجی</string>
+    <string name="ui_toolbar_button">ٹول بار کا بٹن دکھائیں</string>
+    <string name="ui_toolbar_button_summary">تجاویز کی پٹی میں بٹنوں کی ایک قطار: ترمیمی کلیدیں، کالعدم اور دوبارہ، ایموجی اور ترتیبات، یا وہ جو آپ نیچے چنیں۔ یہ خالی پٹی بھرتی ہے، اور تجاویز دکھائی دینے کے دوران ایک چھوٹا بٹن اسے کھولتا ہے۔ اسے بند کرنے پر ایموجی پینل کی بورڈ سے نہیں کھل سکتا، لیکن ایموجی تجاویز پھر بھی کام کرتی ہیں۔</string>
+    <string name="ui_suggest_emoji">ایموجی تجویز کریں</string>
+    <string name="ui_suggest_emoji_summary">جب آپ کا ٹائپ کیا ہوا کسی ایموجی کا تقاضا کرے، جیسے pizza، love یا happy birthday، تو تجاویز کی قطار میں ایک چھوٹا ایموجی بٹن دکھاتا ہے۔ پاس ورڈ، ای میل، ویب پتے یا نجی خانوں میں کچھ تجویز نہیں ہوتا، اور الفاظ صرف اسی فون پر دیکھے جاتے ہیں۔</string>
+    <string name="ui_fewer_emoji">کم ایموجی تجاویز</string>
+    <string name="ui_fewer_emoji_summary">صرف اکیلے الفاظ کے لیے، کبھی لگاتار دو الفاظ کے لیے نہیں، اور ہر بار نظرانداز کرنے پر کم، جیسا Kaon شروع میں کرتا تھا۔ بند ہونے پر good night جیسے جملے بھی گنے جاتے ہیں، اور rain یا coffee جیسا موضوع اپنے جملے کے مزید پانچ الفاظ تک اپنا ایموجی رکھتا ہے۔</string>
+    <string name="emoji_suggestion_description">ایموجی درج کریں: %1$s</string>
+    <string name="ui_emoji_clear">حالیہ ایموجی صاف کریں</string>
+    <string name="ui_emoji_clear_summary">حال میں استعمال کیے گئے ایموجی اور اسٹیکرز اور چنے گئے جلد کے رنگ بھول جاتا ہے۔ یہ صرف اسی فون پر رہتے ہیں۔</string>
+    <string name="ui_emoji_clear_confirm_title">حالیہ ایموجی صاف کریں؟</string>
+    <string name="ui_emoji_clear_confirm_body">یہ حال میں استعمال کیے گئے ایموجی اور اسٹیکرز اور چنے گئے جلد کے رنگ فوراً بھول جاتا ہے۔ اسے واپس نہیں کیا جا سکتا۔</string>
+    <string name="ui_emoji_clear_confirm_yes">صاف کریں</string>
+    <string name="ui_emoji_cleared">ہو گیا۔ حالیہ ایموجی اور جلد کے رنگ بھلا دیے گئے۔</string>
+</resources>

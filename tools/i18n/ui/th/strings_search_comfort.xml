@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">ขนาดตัวอักษร, ขนาดป้ายชื่อ, ขนาดฟอนต์, ขนาดข้อความ, ตัวอักษรใหญ่ขึ้น, ตัวอักษรเล็กลง, ตัวใหญ่, ข้อความใหญ่, อ่านง่าย, สายตา, ป้ายปุ่ม</string>
+    <string name="ui_kw_light_mode">แบตเตอรี่, แบต, ประหยัดแบตเตอรี่, ประหยัดแบต, ประหยัดพลังงาน, เบาลง, ใช้พลังงานต่ำ, เอฟเฟกต์น้อยลง, ภาพเคลื่อนไหว, แอนิเมชัน, ลื่นขึ้น, ประสิทธิภาพ, ไม่สั่น, ไม่มีการสั่น, ไม่มีเสียง, ไม่มีเสียงแป้น</string>
+    <string name="ui_kw_emoji_local_search">ค้นหาอีโมจิ, ชื่ออีโมจิ, ภาษาอีโมจิ, อีโมจิฮินดี, อีโมจิฮิงกลิช, อีโมจิท้องถิ่น, อีโมจิที่แปลแล้ว, หาอีโมจิ, คำอธิบาย, emoji</string>
+    <string name="ui_kw_kaomoji">kaomoji, คาโอโมจิ, อีโมติคอน, หน้าตัวอักษร, อีโมติคอนญี่ปุ่น, ยักไหล่, หน้า, หน้ายิ้ม</string>
+    <string name="ui_kw_app_language">ภาษาตามแอป, ภาษาของแอป, แต่ละแอป, จำภาษา, ภาษาอัตโนมัติ, สลับภาษา, เปลี่ยนภาษา</string>
+    <string name="ui_kw_app_language_forget">ลืมภาษาของแอป, ล้างภาษาของแอป, ลบ, รีเซ็ต, ภาษาตามแอป</string>
+    <string name="ui_kw_backup_save">สำรองข้อมูล, แบ็กอัป, บันทึกการตั้งค่า, ส่งออกการตั้งค่า, ไฟล์การตั้งค่า, โทรศัพท์เครื่องใหม่, คัดลอกการตั้งค่า, json, backup</string>
+    <string name="ui_kw_backup_restore">กู้คืน, คืนค่า, นำเข้าการตั้งค่า, โหลดการตั้งค่า, ไฟล์การตั้งค่า, โทรศัพท์เครื่องใหม่, สำรองข้อมูล</string>
+</resources>

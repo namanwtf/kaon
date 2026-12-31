@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">teman, tema, skal, galleri, utseende, stilar, färger, bakgrunder</string>
+    <string name="ui_kw_gallery">teman, temagalleri, färger, utseende, skal, stil, bakgrund, övertoning, bakgrundsbild, bild, svart, hög kontrast, tillgänglighet, natur, kaon violet</string>
+    <string name="ui_kw_key_borders">tangentkanter, kontur, kant, kanter, tangentlinjer, separata tangenter</string>
+    <string name="ui_kw_key_corners">hörn, rundade, runda tangenter, fyrkantiga tangenter, tangentform, radie</string>
+    <string name="ui_kw_key_gap">avstånd, mellanrum, avstånd mellan tangenter, utfyllnad, tangentavstånd, kompakt, brett</string>
+    <string name="ui_kw_photo_choose">foto, bild, eget foto, egen bakgrund, galleribild, bakgrundsbild</string>
+    <string name="ui_kw_photo_dim">dämpa, mörka ned, mörker, ljusstyrka, fotots ljusstyrka</string>
+    <string name="ui_kw_photo_blur">oskärpa, sudda ut, mjuka upp, mjuk, skärpa, fotooskärpa</string>
+</resources>

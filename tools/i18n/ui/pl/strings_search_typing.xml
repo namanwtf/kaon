@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">wielka litera, wielkie litery, duże litery, wersaliki, shift, zdanie, pierwsza litera, wielką literą</string>
+    <string name="ui_kw_auto_correct">autokorekta, pisownia, sprawdzanie pisowni, literówka, literówki, błąd, błędy, poprawiaj słowa, zamieniaj słowa, korekta</string>
+    <string name="ui_kw_spatial_correct">gdzie dotykasz, miejsce dotyku, przestrzenna, grube palce, zły klawisz, o włos, krawędź klawisza, niedbałe pisanie, autokorekta, korekta</string>
+    <string name="ui_kw_strong_correct">mocniejsza korekta, szybkie pisanie, pisanie szybko, kilka literówek, brak spacji, złączone słowa, sklejone słowa, agresywna autokorekta, mocniejsza autokorekta, korekta</string>
+    <string name="ui_kw_suggestions">przewidywanie, podpowiedzi, pasek słów, pasek podpowiedzi, autouzupełnianie, dokańczanie słów, następne słowo, pasek</string>
+    <string name="ui_kw_next_word_data">poprzednie słowo, następne słowo, pary słów, następstwo, kontekst, inne języki, dane językowe, słowa flick, ranking, pasek</string>
+    <string name="ui_kw_better_suggestions">pakiet przewidywania, model następnego słowa, model językowy, pobierz, lepsze przewidywanie, mądrzejsze podpowiedzi, przewidywanie słów, dokończenia, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">następne słowo, pary słów, pakiety językowe, pobrane języki, bengalski, marathi, tamilski, telugu, gudżarati, kannada, malajalam, pendżabski, urdu, wietnamski, chorwacki, bośniacki, serbski, azerski, uzbecki, suahili, baskijski, galicyjski, walijski, gruziński, ormiański</string>
+    <string name="ui_kw_double_space">kropka, koniec zdania, dwa razy spacja, dwie spacje, zakończ zdanie</string>
+    <string name="ui_kw_smart_punct">interpunkcja, przecinek, przecinki, odstępy, spacje, porządek, wyczyść</string>
+    <string name="ui_kw_number_row">cyfry, liczby, numeryczne, górny rząd, rząd cyfr, 1234</string>
+    <string name="ui_kw_top_row_numbers">małe cyfry, małe liczby, cyfry na klawiszach, liczby na klawiszach, podpowiedzi cyfr, cyfry w rogu, cyfry qwerty, przesuń w dół po cyfrę, ukryj cyfry</string>
+    <string name="ui_kw_key_preview">dymek, wyskakujące okienko, powiększenie, większa litera, podgląd, naciśnięcie klawisza</string>
+    <string name="ui_kw_long_press">przytrzymaj, przytrzymanie, opóźnienie, akcenty, znaki diakrytyczne, polskie znaki, ą ę ś, dodatkowe znaki, dymek, czas, jak długo, szybkość, wolno, szybko</string>
+    <string name="ui_kw_faster_backspace">backspace, usuń, przytrzymaj, powtarzanie, szybkość, szybciej, szybkie usuwanie</string>
+</resources>

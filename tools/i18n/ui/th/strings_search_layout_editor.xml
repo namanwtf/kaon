@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">ตัวแก้ไขรูปแบบแป้น, แก้ไขรูปแบบแป้น, รูปแบบแป้นกำหนดเอง, รูปแบบแป้นของฉัน, ปรับแต่งปุ่ม, เปลี่ยนปุ่ม, กำหนดปุ่มใหม่, การจับคู่ปุ่ม, อักขระเมื่อกดค้าง, เครื่องหมายกำกับเสียง, แถวตัวเลข, รูปแบบแป้นพิมพ์, สร้างรูปแบบแป้น, คัดลอกรูปแบบแป้น, นำเข้ารูปแบบแป้น, โหลดรูปแบบแป้น, ไฟล์รูปแบบแป้น, รูปแบบแป้นที่แชร์, ส่งออกรูปแบบแป้น, แชร์รูปแบบแป้น</string>
+</resources>

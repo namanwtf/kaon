@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">گہرا, ڈارک, ڈارک موڈ, ہلکا, لائٹ, لائٹ موڈ, رات, دن, موڈ, رنگ, سسٹم, تھیم, ظاہری شکل, dark, light, theme</string>
+    <string name="ui_kw_dynamic">material you, وال پیپر, رنگ, ایکسنٹ, monet, ڈائنامک, android 12, ہم رنگ, میچنگ</string>
+    <string name="ui_kw_amoled">سیاہ, کالا, oled, amoled, بیٹری, گہرا, خالص سیاہ, بجلی, بچت</string>
+    <string name="ui_kw_key_height">سائز, اونچا, چھوٹا, بڑا, لمبا, اونچائی, پیمانہ, بڑی کلیدیں, size, height</string>
+    <string name="ui_kw_one_handed">ایک ہاتھ, انگوٹھا, چھوٹا کی بورڈ, تنگ, پہنچ, ایک ہاتھ والا, one hand</string>
+    <string name="ui_kw_side">بائیں, دائیں, بایاں ہاتھ, دایاں ہاتھ, ہاتھ, طرف, کنارہ, left, right</string>
+    <string name="ui_kw_floating">تیرتا, فلوٹنگ, تیرتا کی بورڈ, ہلانے والا, کی بورڈ ہلائیں, کی بورڈ گھسیٹیں, الگ کریں, پینل, کی بورڈ کا سائز, چھوٹا کی بورڈ, کی بورڈ کی جگہ, منی کی بورڈ, floating</string>
+    <string name="ui_kw_floating_reset">جگہ ری سیٹ, سائز ری سیٹ, واپس لائیں, تیرتے کی بورڈ کی جگہ, تیرتے کی بورڈ کا سائز, گم کی بورڈ, طے شدہ جگہ</string>
+    <string name="ui_kw_haptics">وائبریشن, تھرتھراہٹ, ہیپٹک, ردعمل, ٹیپ, لرزش, vibrate, vibration, haptic</string>
+    <string name="ui_kw_strength">وائبریشن, شدت, ہیپٹک, تیز, ہلکی, زیادہ, کم, طاقت</string>
+    <string name="ui_kw_sound">کلک, آواز, آڈیو, ٹیپ کی آواز, اونچی, خاموش, میوٹ, sound, click</string>
+    <string name="ui_kw_volume">کلک کی آواز, والیوم, اونچی, دھیمی, آواز کی سطح, volume</string>
+    <string name="ui_kw_big_width">ٹیبلیٹ, فولڈ ایبل, فولڈ, کھلا, چوڑی اسکرین, بڑی اسکرین, کی بورڈ کی چوڑائی, تنگ, درمیان, بائیں, دائیں, پھیلائیں, پوری چوڑائی, tablet</string>
+    <string name="ui_kw_space_full">اسپیس بار, اسپیس, لیبل, زبان کا نام, لے آؤٹ کا نام, qwerty, dvorak, پورا نام, space bar</string>
+</resources>

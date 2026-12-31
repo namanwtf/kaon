@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Gesplitst toetsenbord</string>
+    <string name="ui_ap_split_summary">Op een groot scherm gaan de letters naar de twee kanten, onder je duimen, met een rustige lege ruimte ertussen. Automatisch splitst het uitgevouwen binnenscherm van een vouwbare telefoon en een liggend gehouden tablet; Altijd op grote schermen splitst ook een rechtop gehouden tablet; Uit houdt het toetsenbord heel, zoals voorheen. Telefoons en het buitenscherm worden nooit gesplitst, en cijferblokken blijven heel, in het midden. Waar het toetsenbord gesplitst is, worden eenhandige modus en de breedte op grote schermen opzijgezet; ze gelden nog waar het heel is, zoals op het buitenscherm.</string>
+    <string name="ui_split_auto">Automatisch</string>
+    <string name="ui_split_big_screens">Altijd op grote schermen</string>
+    <string name="ui_split_off">Uit</string>
+    <string name="ui_split_sketch">Schets van een breed scherm met het toetsenbord onderaan: %1$s.</string>
+    <string name="ui_split_sketch_split">in twee helften aan de randen</string>
+    <string name="ui_split_sketch_whole">heel, in het midden</string>
+    <string name="ui_ap_split_repeat">Middelste toetsen herhalen</string>
+    <string name="ui_ap_split_gap">Ruimte tussen de helften</string>
+    <string name="ui_ap_split_gap_summary">Hoe breed het lege midden van het gesplitste toetsenbord is. Gemiddeld is de grootte van de helften van Gboard; Smal maakt de helften en hun toetsen iets groter; Breed is het gesplitste toetsenbord zoals het tot nu toe was, met de kleinste toetsen. Op een grote tablet houden de helften op bij ongeveer een duimbereik en neemt het midden de rest.</string>
+    <string name="ui_split_gap_narrow">Smal</string>
+    <string name="ui_split_gap_medium">Gemiddeld</string>
+    <string name="ui_split_gap_wide">Breed</string>
+    <string name="ui_ap_split_repeat_summary">Een toets die het midden van een rij in tweeën snijdt, zoals G en V, staat op beide helften, zodat elke duim erbij kan.</string>
+    <string name="ui_ap_one_handed_split">Niet gebruikt op dit scherm: het toetsenbord is hier gesplitst, dus de helften liggen al onder je duimen. Het geldt nog waar het toetsenbord heel is, zoals op het buitenscherm. Zet Gesplitst toetsenbord op Uit om het op dit scherm te gebruiken.</string>
+    <string name="ui_ap_one_handed_auto_split">Schuif de toetsen naar één kant van het scherm waar het toetsenbord heel is, zoals op het buitenscherm. Op dit scherm splitst Automatisch het toetsenbord, dus de helften liggen al onder je duimen en dit heeft hier geen effect.</string>
+    <string name="ui_ap_big_width_split">Niet gebruikt op dit scherm: het toetsenbord is hier gesplitst, dus de helften gaan naar de randen en cijferblokken blijven in het midden. Het geldt nog waar het toetsenbord heel is. Zet Gesplitst toetsenbord op Uit om een breedte voor dit scherm te kiezen.</string>
+    <string name="ui_split_last">Het toetsenbord besliste laatst: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Het toetsenbord besliste laatst: %1$s.</string>
+    <string name="ui_split_estimate">Schatting voor dit scherm, totdat het toetsenbord met deze instelling wordt getoond: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d bij de standaard weergavegrootte</string>
+    <string name="ui_split_here_size_unknown">grootte onbekend</string>
+    <string name="ui_split_here_split">gesplitst</string>
+    <string name="ui_split_here_off">heel, omdat Gesplitst toetsenbord uit staat</string>
+    <string name="ui_split_here_phone">heel, omdat het scherm zo groot is als een telefoon, zoals het buitenscherm</string>
+    <string name="ui_split_here_tablet_upright">heel, omdat Automatisch een tablet alleen splitst als die liggend wordt gehouden</string>
+    <string name="ui_split_here_narrow">heel, omdat het toetsenbord te smal is voor twee helften</string>
+    <string name="ui_split_here_unknown">heel, omdat de grootte van het scherm niet bekend is</string>
+    <string name="key_right_half">%1$s, rechterhelft</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Emoji</string>
+    <string name="emoji_cat_recents">Recent</string>
+    <string name="emoji_cat_smileys">Smileys</string>
+    <string name="emoji_cat_people">Mensen</string>
+    <string name="emoji_cat_animals">Dieren</string>
+    <string name="emoji_cat_food">Eten</string>
+    <string name="emoji_cat_activities">Activiteiten</string>
+    <string name="emoji_cat_travel">Reizen</string>
+    <string name="emoji_cat_objects">Voorwerpen</string>
+    <string name="emoji_cat_symbols">Symbolen</string>
+    <string name="emoji_cat_flags">Vlaggen</string>
+    <string name="emoji_tone_0">lichte huidskleur</string>
+    <string name="emoji_tone_1">lichtgetinte huidskleur</string>
+    <string name="emoji_tone_2">getinte huidskleur</string>
+    <string name="emoji_tone_3">donkergetinte huidskleur</string>
+    <string name="emoji_tone_4">donkere huidskleur</string>
+    <string name="emoji_tone_default">Standaardhuidskleur</string>
+    <string name="emoji_tone_action">Huidskleur: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">Terug naar letters</string>
+    <string name="emoji_search_button">Emoji zoeken</string>
+    <string name="emoji_delete">Verwijderen</string>
+    <string name="emoji_remove_recent">Verwijderen uit recente emoji</string>
+    <string name="emoji_removed_recent">Verwijderd uit recente emoji</string>
+    <string name="emoji_loading">Emoji laden…</string>
+    <string name="emoji_load_failed">Emoji konden niet worden geladen</string>
+    <string name="emoji_empty_search">Geen emoji gevonden</string>
+    <string name="emoji_search_hint">Typ om te zoeken</string>
+    <string name="emoji_search_back">Zoeken sluiten</string>
+    <string name="toolbar_open">Werkbalk tonen</string>
+    <string name="toolbar_close">Werkbalk verbergen</string>
+    <string name="toolbar_emoji">Emoji</string>
+    <string name="toolbar_settings">Instellingen</string>
+    <string name="undo_chip">Ongedaan maken</string>
+    <string name="undo_chip_word">Ongedaan maken: het verwijderde woord terugzetten</string>
+    <string name="undo_chip_correction">Ongedaan maken: het woord terugzetten zoals je het typte</string>
+    <string name="ui_toolbar_section">Werkbalk en emoji</string>
+    <string name="ui_toolbar_button">Werkbalkknop tonen</string>
+    <string name="ui_toolbar_button_summary">Een rij knoppen in de suggestiebalk: de bewerkingstoetsen, ongedaan maken en opnieuw, Emoji en Instellingen, of de knoppen die je hieronder kiest. Hij vult de lege balk, en een kleine knop opent hem terwijl er suggesties staan. Met dit uit kan het emojipaneel niet vanuit het toetsenbord worden geopend, maar emojisuggesties werken nog steeds.</string>
+    <string name="ui_suggest_emoji">Emoji voorstellen</string>
+    <string name="ui_suggest_emoji_summary">Toont een kleine emojiknop in de suggestierij als wat je typt erom vraagt, zoals pizza, love of happy birthday. In wachtwoord-, e-mail-, webadres- of privévelden wordt niets voorgesteld, en de woorden worden alleen op deze telefoon opgezocht.</string>
+    <string name="ui_fewer_emoji">Minder emojisuggesties</string>
+    <string name="ui_fewer_emoji_summary">Alleen bij losse woorden, nooit bij twee woorden achter elkaar, en minder vaak elke keer dat je er een overslaat, zoals Kaon eerst deed. Uit tellen zinnen als good night ook mee, en houdt een onderwerp als rain of coffee zijn emoji nog tot vijf woorden van zijn zin.</string>
+    <string name="emoji_suggestion_description">Emoji invoegen: %1$s</string>
+    <string name="ui_emoji_clear">Recente emoji wissen</string>
+    <string name="ui_emoji_clear_summary">Vergeet de emoji en stickers die je onlangs hebt gebruikt en de huidskleuren die je hebt gekozen. Ze blijven alleen op deze telefoon.</string>
+    <string name="ui_emoji_clear_confirm_title">Recente emoji wissen?</string>
+    <string name="ui_emoji_clear_confirm_body">Hiermee worden de emoji en stickers die je onlangs hebt gebruikt en de huidskleuren die je hebt gekozen meteen vergeten. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="ui_emoji_clear_confirm_yes">Wissen</string>
+    <string name="ui_emoji_cleared">Klaar. Recente emoji en huidskleuren zijn vergeten.</string>
+</resources>

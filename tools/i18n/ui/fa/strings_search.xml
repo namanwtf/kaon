@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">جستجو</string>
+    <string name="ui_search_entry">جستجوی تنظیمات</string>
+    <string name="ui_search_hint">واژه‌ای بنویسید، مثلاً لرزش</string>
+    <string name="ui_search_clear">پاک کردن جستجو</string>
+    <string name="ui_search_intro">تنظیمی را با نامش، با کاری که می‌کند، یا با واژه‌ای که برایش به کار می‌برید پیدا کنید. بدون اینترنت کار می‌کند و جز تنظیمات خود Kaon به چیزی نگاه نمی‌کند.</string>
+    <string name="ui_search_try">امتحان کنید</string>
+    <string name="ui_search_try_1">لرزش</string>
+    <string name="ui_search_try_2">تیره</string>
+    <string name="ui_search_try_3">حریم خصوصی</string>
+    <string name="ui_search_try_4">زبان</string>
+    <string name="ui_search_none">برای «%1$s» چیزی پیدا نشد.</string>
+    <string name="ui_search_none_hint">واژه‌ای کوتاه‌تر یا ساده‌تر را امتحان کنید، یا فهرست‌های صفحهٔ اصلی را ببینید.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d نتیجه</item>
+        <item quantity="other">%d نتیجه</item>
+    </plurals>
+    <string name="ui_search_count_of">نمایش %1$d از %2$d نتیجه</string>
+    <string name="ui_search_show_all">نمایش همهٔ %1$d نتیجه</string>
+    <string name="ui_search_turn_on_to_see">برای دیدن %1$s این را روشن کنید</string>
+    <string name="ui_search_open_in">نمایش در %1$s</string>
+    <string name="ui_search_screen">صفحه</string>
+    <string name="ui_search_showing">در حال نمایش %1$s</string>
+    <string name="ui_search_languages_in_use">زبان‌های در حال استفاده</string>
+    <string name="ui_search_theme_summary">پیروی از سیستم، یا همیشه روشن یا تیره.</string>
+    <string name="ui_group_expanded">باز</string>
+    <string name="ui_group_collapsed">بسته</string>
+    <string name="ui_group_open">باز کردن</string>
+    <string name="ui_group_close">بستن</string>
+    <string name="ui_typing_fine_tuning">تنظیم دقیق</string>
+    <string name="ui_typing_fine_tuning_summary">کلید چه مدت نگه داشته شود تا نویسه‌های اضافی‌اش نمایان شوند</string>
+    <string name="ui_g_advanced">حذف و واگرد با کشیدن</string>
+    <string name="ui_g_advanced_summary">برای حذف یک واژه به چپ بکشید، برای برگرداندنش به راست. %1$d از %2$d روشن.</string>
+</resources>

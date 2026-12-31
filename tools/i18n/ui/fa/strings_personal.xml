@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">یادگیری نشانی‌های ایمیل، شماره‌تلفن‌ها و نشانی‌ها</string>
+    <string name="ui_personal_learn_summary">آنچه در کادرهای مخصوص آن‌ها تایپ می‌کنید، پس از دو بار استفاده. فقط در کادرهای متناظر پیشنهاد می‌شود و در همین تلفن رمزگذاری‌شده نگه داشته می‌شود. خاموش: چیزی یاد گرفته یا پیشنهاد نمی‌شود، و آنچه یاد گرفته شده تا حذفش کنید می‌ماند.</string>
+    <string name="ui_personal_delete">حذف نشانی‌های ایمیل، شماره‌تلفن‌ها و نشانی‌ها</string>
+    <string name="ui_personal_delete_summary">آن‌هایی را که Kaon یاد گرفته فراموش کنید. واژه‌هایتان نگه داشته می‌شوند.</string>
+    <string name="ui_personal_delete_title">نشانی‌های ایمیل، شماره‌تلفن‌ها و نشانی‌های یادگرفته حذف شوند؟</string>
+    <string name="ui_personal_delete_body">Kaon همهٔ آن‌هایی را که در این تلفن یاد گرفته فراموش می‌کند. برگشت‌پذیر نیست.</string>
+    <string name="ui_personal_delete_yes">حذف</string>
+    <string name="ui_personal_deleted">حذف شد.</string>
+</resources>

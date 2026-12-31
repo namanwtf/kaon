@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">אמוג׳י</string>
+    <string name="emoji_cat_recents">אחרונים</string>
+    <string name="emoji_cat_smileys">סמיילים</string>
+    <string name="emoji_cat_people">אנשים</string>
+    <string name="emoji_cat_animals">חיות</string>
+    <string name="emoji_cat_food">אוכל</string>
+    <string name="emoji_cat_activities">פעילויות</string>
+    <string name="emoji_cat_travel">טיולים</string>
+    <string name="emoji_cat_objects">חפצים</string>
+    <string name="emoji_cat_symbols">סמלים</string>
+    <string name="emoji_cat_flags">דגלים</string>
+    <string name="emoji_tone_0">גוון עור בהיר</string>
+    <string name="emoji_tone_1">גוון עור בהיר-בינוני</string>
+    <string name="emoji_tone_2">גוון עור בינוני</string>
+    <string name="emoji_tone_3">גוון עור כהה-בינוני</string>
+    <string name="emoji_tone_4">גוון עור כהה</string>
+    <string name="emoji_tone_default">גוון עור ברירת מחדל</string>
+    <string name="emoji_tone_action">גוון עור: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">חזרה לאותיות</string>
+    <string name="emoji_search_button">חיפוש אמוג׳י</string>
+    <string name="emoji_delete">מחיקה</string>
+    <string name="emoji_remove_recent">הסרה מהאמוג׳י האחרונים</string>
+    <string name="emoji_removed_recent">הוסר מהאמוג׳י האחרונים</string>
+    <string name="emoji_loading">האמוג׳י נטענים…</string>
+    <string name="emoji_load_failed">לא ניתן היה לטעון את האמוג׳י</string>
+    <string name="emoji_empty_search">לא נמצאו אמוג׳י</string>
+    <string name="emoji_search_hint">מקלידים כדי לחפש</string>
+    <string name="emoji_search_back">סגירת החיפוש</string>
+    <string name="toolbar_open">הצגת סרגל הכלים</string>
+    <string name="toolbar_close">הסתרת סרגל הכלים</string>
+    <string name="toolbar_emoji">אמוג׳י</string>
+    <string name="toolbar_settings">הגדרות</string>
+    <string name="undo_chip">ביטול</string>
+    <string name="undo_chip_word">ביטול: החזרת המילה שנמחקה</string>
+    <string name="undo_chip_correction">ביטול: החזרת המילה כפי שהוקלדה</string>
+    <string name="ui_toolbar_section">סרגל כלים ואמוג׳י</string>
+    <string name="ui_toolbar_button">הצגת כפתור סרגל הכלים</string>
+    <string name="ui_toolbar_button_summary">שורת כפתורים בסרגל ההצעות: מקשי העריכה, ביטול וביצוע מחדש, אמוג׳י והגדרות, או אלה שבוחרים למטה. היא ממלאת את הסרגל הריק, וכפתור קטן פותח אותה כשמוצגות הצעות. כשזה כבוי אי אפשר לפתוח את חלונית האמוג׳י מהמקלדת, אבל הצעות האמוג׳י עדיין עובדות.</string>
+    <string name="ui_suggest_emoji">הצעת אמוג׳י</string>
+    <string name="ui_suggest_emoji_summary">מציג כפתור אמוג׳י קטן בשורת ההצעות כשמה שמקלידים מתאים לאחד, כמו pizza,‏ love או happy birthday. שום דבר לא מוצע בשדות סיסמה, אימייל, כתובת אינטרנט או שדות פרטיים, והמילים נבדקות רק בטלפון הזה.</string>
+    <string name="ui_fewer_emoji">פחות הצעות אמוג׳י</string>
+    <string name="ui_fewer_emoji_summary">רק למילים בודדות, אף פעם לא לשתי מילים ברצף, ופחות בכל פעם שמדלגים על אחד, כמו ש-Kaon עשתה בהתחלה. כשכבוי, גם ביטויים כמו good night נספרים, ונושא כמו rain או coffee שומר על האמוג׳י שלו עד חמש מילים נוספות במשפט.</string>
+    <string name="emoji_suggestion_description">הוספת אמוג׳י: %1$s</string>
+    <string name="ui_emoji_clear">ניקוי האמוג׳י האחרונים</string>
+    <string name="ui_emoji_clear_summary">שוכח את האמוג׳י והמדבקות שהשתמשת בהם לאחרונה ואת גווני העור שבחרת. הם נשמרים רק בטלפון הזה.</string>
+    <string name="ui_emoji_clear_confirm_title">לנקות את האמוג׳י האחרונים?</string>
+    <string name="ui_emoji_clear_confirm_body">הפעולה שוכחת מיד את האמוג׳י והמדבקות שהשתמשת בהם לאחרונה ואת גווני העור שבחרת. אי אפשר לבטל אותה.</string>
+    <string name="ui_emoji_clear_confirm_yes">ניקוי</string>
+    <string name="ui_emoji_cleared">בוצע. האמוג׳י האחרונים וגווני העור נשכחו.</string>
+</resources>

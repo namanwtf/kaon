@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">tema, kulit, galeri, rupa, gaya, warna, latar belakang</string>
+    <string name="ui_kw_gallery">tema, galeri tema, warna, rupa, kulit, gaya, latar belakang, gradien, kertas dinding, gambar, hitam, kontras tinggi, kebolehcapaian, alam semula jadi, kaon violet</string>
+    <string name="ui_kw_key_borders">sempadan kekunci, garis luar, sempadan, tepi, garisan kekunci, kekunci berasingan</string>
+    <string name="ui_kw_key_corners">bucu, bulat, kekunci bulat, kekunci segi empat, bentuk kekunci, jejari</string>
+    <string name="ui_kw_key_gap">jarak, jurang, ruang antara kekunci, pelapik, jurang kekunci, padat, lebar</string>
+    <string name="ui_kw_photo_choose">foto, gambar, imej, foto sendiri, latar belakang tersuai, imej galeri, kertas dinding</string>
+    <string name="ui_kw_photo_dim">malapkan, gelapkan, kegelapan, kecerahan, kecerahan foto</string>
+    <string name="ui_kw_photo_blur">kaburkan, kabur, lembutkan, lembut, ketajaman, kabur foto</string>
+</resources>

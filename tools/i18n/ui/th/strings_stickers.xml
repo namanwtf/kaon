@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">สติกเกอร์</string>
+    <string name="ui_stickers_switch">แท็บสติกเกอร์</string>
+    <string name="ui_stickers_switch_summary">แท็บสติกเกอร์ที่ท้ายแผงอีโมจิ เมื่อมีสติกเกอร์ในโทรศัพท์นี้ พร้อมสติกเกอร์ล่าสุดและการค้นหา ไม่แสดงในช่องรหัสผ่านหรือช่องไม่ระบุตัวตน ปิด: แผงอีโมจิเหมือนเดิม</string>
+    <string name="ui_stickers_pack">แพ็กสติกเกอร์</string>
+    <string name="ui_stickers_download_summary">ดาวน์โหลดหรือลบแพ็กสติกเกอร์เพิ่มเติม ดาวน์โหลดเมื่อคุณแตะเท่านั้น และตรวจสอบกับ SHA-256 ในแอป</string>
+    <string name="ui_stickers_own">สติกเกอร์ของคุณ</string>
+    <string name="ui_stickers_own_summary">เปลี่ยนรูปของคุณเองเป็นสติกเกอร์ ตัวเลือกรูปภาพของ Android แสดงให้ Kaon เห็นเฉพาะสิ่งที่คุณเลือก: ไม่ต้องใช้สิทธิ์ใดๆ</string>
+    <string name="sticker_recent">สติกเกอร์ล่าสุด</string>
+    <string name="sticker_search_hint">ค้นหาสติกเกอร์</string>
+    <string name="sticker_description">สติกเกอร์: %1$s</string>
+    <string name="sticker_own_item">สติกเกอร์ของคุณ %1$d จาก %2$d</string>
+    <string name="sticker_not_accepted">แอปนี้ไม่รับสติกเกอร์ ไม่ได้ส่งอะไร</string>
+    <string name="sticker_failed">ส่งสติกเกอร์ไม่ได้ ไม่ได้ใส่อะไร</string>
+    <string name="sticker_remove_recent">นำออกจากสติกเกอร์ล่าสุด</string>
+    <string name="sticker_removed_recent">นำออกจากสติกเกอร์ล่าสุดแล้ว</string>
+    <string name="ui_stickers_stored">แพ็กสติกเกอร์: ในโทรศัพท์นี้ %1$s</string>
+    <string name="ui_stickers_not_published">แพ็กสติกเกอร์ยังไม่พร้อมให้ใช้ ไม่ได้ดาวน์โหลดอะไร และ Kaon จะไม่ลองอีกเอง</string>
+    <string name="ui_stickers_delete_title">ลบแพ็กสติกเกอร์ไหม</string>
+    <string name="ui_stickers_delete_body">คืนพื้นที่ %1$s สติกเกอร์ของคุณเองยังอยู่</string>
+    <string name="ui_stickers_add">เพิ่มรูปภาพ</string>
+    <string name="ui_stickers_adding">กำลังสร้างสติกเกอร์จากรูปภาพของคุณ…</string>
+    <string name="ui_stickers_full">คุณมีสติกเกอร์ %1$d รายการ ซึ่งเป็นจำนวนสูงสุด: ลบบางรายการเพื่อเพิ่มรายการอื่น</string>
+    <string name="ui_stickers_remove_title">นำสติกเกอร์นี้ออกไหม</string>
+    <string name="ui_stickers_remove_body">สติกเกอร์จะถูกลบออกจากโทรศัพท์นี้ รูปที่คุณใช้สร้างจะยังอยู่ที่เดิม</string>
+    <string name="ui_stickers_note">รูปแต่ละรูปจะถูกคัดลอกไปยังพื้นที่เก็บข้อมูลส่วนตัวของ Kaon กว้างไม่เกิน 512 พิกเซล โดยไม่มีตำแหน่งหรือรายละเอียดอื่น ในแอปที่ไม่รับรูปภาพ จะไม่ใส่อะไร แต่ แชร์ จะเปิดแผ่นการแชร์ของ Android แทน ล้างอีโมจิล่าสุด จะลืมสติกเกอร์ล่าสุดด้วย</string>
+    <string name="ui_stickers_notice_title">สัญญาอนุญาตของแพ็กสติกเกอร์</string>
+    <string name="ui_nav_stickers_summary">แท็บสติกเกอร์ในแผงอีโมจิ เมื่อมีสติกเกอร์ในโทรศัพท์นี้</string>
+    <string name="ui_stickers_missing">แพ็กสติกเกอร์: สติกเกอร์ %1$d รายการ ดาวน์โหลด %2$s</string>
+    <string name="ui_stickers_failed">แพ็กสติกเกอร์: การดาวน์โหลดหยุดลง %1$s</string>
+    <string name="ui_stickers_confirm_title">ดาวน์โหลดแพ็กสติกเกอร์ไหม</string>
+    <string name="ui_stickers_confirm_body">สติกเกอร์ %1$d รายการจาก Fluent Emoji in 3D ของ Microsoft (สัญญาอนุญาต MIT) ขนาด %2$s จาก github.com/namanwtf/kaon เก็บในพื้นที่เก็บข้อมูลส่วนตัวของ Kaon และตรวจสอบกับ SHA-256 ในแอป ส่งเพียงคำขอไฟล์เท่านั้น</string>
+    <string name="ui_downloads_from_stickers">จาก github.com/namanwtf/kaon รุ่น %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">ส่งสติกเกอร์จากแผงอีโมจิไปยังแอปที่รับรูปภาพ เช่น แอปแชตส่วนใหญ่: ดาวน์โหลดแพ็กสติกเกอร์ เพิ่มรูปของคุณเอง หรือทั้งสองอย่าง สติกเกอร์อยู่ในโทรศัพท์นี้ แอปจะได้รับสติกเกอร์เมื่อคุณแตะเท่านั้น</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="other">สติกเกอร์ของคุณ %1$d รายการ (สูงสุด %2$d) แตะรายการหนึ่งเพื่อลบ</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="other">เพิ่มสติกเกอร์ %1$d รายการแล้ว</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="other">อ่านรูปภาพไม่ได้ %1$d รูป</item>
+    </plurals>
+</resources>

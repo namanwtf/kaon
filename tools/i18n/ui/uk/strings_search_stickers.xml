@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stickers">стікери, наліпки, набір стікерів, картинки, зображення, gif, панель емодзі, fluent emoji, надіслати картинку, завантажити стікери, мої стікери, власні стікери, вибір фото, stickers</string>
+    <string name="ui_kw_stickers_switch">показати стікери, сховати стікери, вкладка стікерів, панель стікерів, вимкнути стікери</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Dzielona klawiatura</string>
+    <string name="ui_ap_split_summary">Na dużym ekranie litery przesuwają się na dwie strony, pod kciuki, z pustą przestrzenią pośrodku. Automatycznie dzieli rozłożony wewnętrzny ekran składanego telefonu i tablet trzymany poziomo; Zawsze na dużych ekranach dzieli też tablet trzymany pionowo; Wyłączone zostawia klawiaturę w całości, jak dotąd. Telefony i ekran zewnętrzny nigdy nie są dzielone, a klawiatury numeryczne zostają w całości, pośrodku. Tam, gdzie klawiatura jest podzielona, tryb jednej ręki i szerokość na dużych ekranach są pomijane; nadal działają tam, gdzie jest w całości, np. na ekranie zewnętrznym.</string>
+    <string name="ui_split_auto">Automatycznie</string>
+    <string name="ui_split_big_screens">Zawsze na dużych ekranach</string>
+    <string name="ui_split_off">Wyłączone</string>
+    <string name="ui_split_sketch">Szkic szerokiego ekranu z klawiaturą na dole: %1$s.</string>
+    <string name="ui_split_sketch_split">na dwie połowy przy krawędziach</string>
+    <string name="ui_split_sketch_whole">w całości, pośrodku</string>
+    <string name="ui_ap_split_repeat">Powtarzaj środkowe klawisze</string>
+    <string name="ui_ap_split_gap">Odstęp między połowami</string>
+    <string name="ui_ap_split_gap_summary">Jak szeroki jest pusty środek podzielonej klawiatury. Średni to rozmiar połówek Gboard; Wąski nieco powiększa połówki i ich klawisze; Szeroki to podzielona klawiatura taka jak dotąd, z najmniejszymi klawiszami. Na dużym tablecie połówki kończą się mniej więcej na zasięgu kciuka, a resztę zajmuje środek.</string>
+    <string name="ui_split_gap_narrow">Wąski</string>
+    <string name="ui_split_gap_medium">Średni</string>
+    <string name="ui_split_gap_wide">Szeroki</string>
+    <string name="ui_ap_split_repeat_summary">Klawisz, który środek rzędu przecina na pół, np. G i V, jest na obu połówkach, więc sięgnie go każdy kciuk.</string>
+    <string name="ui_ap_one_handed_split">Nieużywane na tym ekranie: klawiatura jest tu podzielona, więc połówki są już pod kciukami. Nadal działa tam, gdzie klawiatura jest w całości, np. na ekranie zewnętrznym. Aby użyć go na tym ekranie, ustaw Dzieloną klawiaturę na Wyłączone.</string>
+    <string name="ui_ap_one_handed_auto_split">Ściska klawisze do jednej strony ekranu tam, gdzie klawiatura jest w całości, np. na ekranie zewnętrznym. Na tym ekranie Automatycznie dzieli klawiaturę, więc połówki są już pod kciukami i tutaj nie ma to efektu.</string>
+    <string name="ui_ap_big_width_split">Nieużywane na tym ekranie: klawiatura jest tu podzielona, więc połówki idą do krawędzi, a klawiatury numeryczne zostają pośrodku. Nadal działa tam, gdzie klawiatura jest w całości. Aby wybrać szerokość dla tego ekranu, ustaw Dzieloną klawiaturę na Wyłączone.</string>
+    <string name="ui_split_last">Ostatnia decyzja klawiatury: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Ostatnia decyzja klawiatury: %1$s.</string>
+    <string name="ui_split_estimate">Szacunek dla tego ekranu, dopóki klawiatura nie zostanie pokazana z tym ustawieniem: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d przy domyślnym rozmiarze wyświetlania</string>
+    <string name="ui_split_here_size_unknown">rozmiar nieznany</string>
+    <string name="ui_split_here_split">dzielona</string>
+    <string name="ui_split_here_off">w całości, bo Dzielona klawiatura jest wyłączona</string>
+    <string name="ui_split_here_phone">w całości, bo ekran ma rozmiar telefonu, np. ekran zewnętrzny</string>
+    <string name="ui_split_here_tablet_upright">w całości, bo Automatycznie dzieli tablet tylko trzymany poziomo</string>
+    <string name="ui_split_here_narrow">w całości, bo klawiatura jest za wąska na dwie połówki</string>
+    <string name="ui_split_here_unknown">w całości, bo rozmiar ekranu jest nieznany</string>
+    <string name="key_right_half">%1$s, prawa połowa</string>
+</resources>

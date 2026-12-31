@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">لکھنے میں مدد, تحریری معاون, پروف ریڈ, گرامر, ہجے, دوبارہ لکھیں, لہجہ, رسمی, دوستانہ, مختصر, واضح, آف لائن ai, زبان کا ماڈل</string>
+    <string name="ui_kw_writing_button">لکھنے میں مدد کا بٹن, ٹول بار, پروف ریڈ بٹن, دوبارہ لکھنے کا بٹن, لکھنے میں مدد دکھائیں, لکھنے میں مدد چھپائیں</string>
+    <string name="ui_kw_writing_show_changes">کیا بدلا دکھائیں, تبدیلیاں دکھائیں, تبدیلیاں نمایاں کریں, تبدیلیوں پر نشان, فرق, diff, گم نمبروں کی وارننگ, نام جانچیں</string>
+    <string name="ui_kw_writing_try_again">دوبارہ کوشش, دوسرا ورژن, پھر سے, دوبارہ بنائیں, پھر سے لکھیں, مختلف تجویز</string>
+    <string name="ui_kw_writing_check_suggestions">تجاویز جانچیں, فلٹر, نگہبان, بری تجاویز چھپائیں, ترجمہ, غلط زبان, معیار کی جانچ, تفصیلات رکھیں</string>
+    <string name="ui_kw_writing_selection_first">منتخب متن, انتخاب, پہلے لکھنے میں مدد, فوری رسائی, ٹول بار کی ترتیب, انتخاب کا پروف ریڈ</string>
+    <string name="ui_kw_writing_download">لکھنے میں مدد ڈاؤن لوڈ, ماڈل, لکھنے میں مدد حذف, اسٹوریج, میگابائٹ, آف لائن, granite, smollm, چھوٹا ماڈل, بڑا ماڈل, چھوٹا ڈاؤن لوڈ</string>
+</resources>

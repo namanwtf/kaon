@@ -36,6 +36,13 @@ class CatalogTest(unittest.TestCase):
             self.assertTrue(tag.startswith(downloads.KINDS[kind][1] + "-"))
             self.assertTrue(pins)
 
+    def test_onnx_runtime_pins_a_library_of_each_abi_the_apk_has(self):
+        tag, pins = downloads.read_catalog("onnxruntime")
+        self.assertEqual("onnxruntime-1", tag)
+        self.assertEqual(["libonnxruntime-%s.so" % a for a in ("arm64-v8a", "armeabi-v7a", "x86_64")], sorted(p[0] for p in pins))
+        # a release of the build, never one the release notes call "not available yet" to users
+        self.assertEqual(("onnxruntime",), downloads.BUILD_KINDS)
+
 
 class ManifestTest(unittest.TestCase):
     def test_same_pins_pass(self):

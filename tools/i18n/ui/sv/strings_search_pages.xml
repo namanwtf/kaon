@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">skriva, skrivande, tangenter, text, bokstäver, stavning, versaler</string>
+    <string name="ui_kw_page_gestures">svep, glid, dra, flick, beröring, finger, rörelse, gester</string>
+    <string name="ui_kw_page_appearance">utseende, tema, färg, mörkt läge, storlek, vibration, ljud, återkoppling, design</string>
+    <string name="ui_kw_page_languages">språk, layout, tangentbordsspråk, flerspråkig, jordglob, översätt</string>
+    <string name="ui_kw_page_voice">diktering, tal, mikrofon, mick, prata, tala, tal till text, tillägg</string>
+    <string name="ui_kw_page_privacy">privat, data, inlärda ord, spårning, inkognito, säkert, säkerhet, internet, nätverk, integritet</string>
+    <string name="ui_kw_page_background">bakgrund, behörigheter, internet, nätverk, tjänster, batteri, spårning, vad som körs, data, privat, integritet, säkert</string>
+    <string name="ui_kw_page_updates">uppdatering, uppdatera, uppgradera, ny version, ladda ned, installera, version, github, internet, nätverk, integritet</string>
+    <string name="ui_kw_page_about">version, licens, tack, medverkande, källkod, öppen källkod, återställ, om</string>
+    <string name="ui_kw_page_licences">licens, licenser, öppen källkod, tack, bibliotek, juridiskt, gpl, license</string>
+</resources>

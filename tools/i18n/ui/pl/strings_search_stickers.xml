@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_stickers">naklejki, pakiet naklejek, obrazki, obrazy, gif, panel emoji, fluent emoji, wyślij obrazek, pobierz naklejki, moje naklejki, własne naklejki, wybór zdjęć, stickers</string>
+    <string name="ui_kw_stickers_switch">pokaż naklejki, ukryj naklejki, karta naklejek, panel naklejek, wyłącz naklejki</string>
+</resources>

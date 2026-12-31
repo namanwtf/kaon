@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">prywatne, nigdy się nie ucz, nauka, historia, pamięć, przestań się uczyć, zapamiętaj, zapomnij, prywatność</string>
+    <string name="ui_kw_clear">usuń, zapomnij, wymaż, nauczone słowa, słownik osobisty, usuń słowa, wyczyść, prywatność, dane</string>
+    <string name="ui_kw_export">kopia zapasowa, przeniesienie, przenieś na inny telefon, zapisz słowa, plik, nauczone słowa, prywatność, dane, eksport</string>
+    <string name="ui_kw_import">przywróć, przeniesienie, przenieś na ten telefon, wczytaj słowa, plik, nauczone słowa, dane, import</string>
+    <string name="ui_kw_clipboard_suggest">schowek, skopiowany tekst, wklej, kopiuj, ostatnio skopiowane, wycinek</string>
+    <string name="ui_kw_clipboard_history">historia schowka, menedżer schowka, schowek, historia kopiowania, skopiowane elementy, historia wklejania, przypnij, przypięte wycinki, zapisane wycinki, ostatnie kopie</string>
+    <string name="ui_kw_clipboard_history_keep">historia schowka, wygaśnięcie, ważność, zapomnij wycinki, jak długo, zachowuj wycinki, usuń po, minuty, godzina, dzień</string>
+    <string name="ui_kw_before_unlock">ekran blokady, zablokowany, restart, ponowne uruchomienie, po restarcie, przed odblokowaniem, pierwsze odblokowanie, direct boot, pin, hasło, ekran odblokowania, rozruch, zaszyfrowane, pamięć chroniona urządzenia</string>
+    <string name="ui_kw_spell_accept_learned">sprawdzanie pisowni, pisownia, korektor, czerwone podkreślenie, podkreślenie, literówka, słownik, nauczone słowa, moje słowa, własne słowa, słownik osobisty, akceptuj, inne aplikacje</string>
+    <string name="ui_kw_learn_personal">e-mail, email, adres e-mail, telefon, numer telefonu, komórka, adres, adres pocztowy, adres domowy, dane osobowe, dane kontaktowe, autouzupełnianie, wypełnij, zapamiętaj mój e-mail</string>
+    <string name="ui_kw_personal_delete">usuń e-mail, usuń numer telefonu, usuń adres, zapomnij e-mail, zapomnij adres, usuń dane osobowe, wymaż, wyczyść</string>
+</resources>
