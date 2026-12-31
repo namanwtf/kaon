@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">ترجمه, ترجمه کردن, مترجم, ترجمهٔ آفلاین, زبان دیگر, زبان خارجی, فارسی به انگلیسی, انگلیسی به فارسی, هندی به انگلیسی, هینگلیش, translate</string>
+    <string name="ui_kw_translate_button">دکمهٔ ترجمه, نوار ابزار, کلید ترجمه, نوار ترجمه, نمایش ترجمه, پنهان کردن ترجمه</string>
+    <string name="ui_kw_translate_languages">بارگیری زبان, بستهٔ زبان, مدل ترجمه, حذف زبان, فضای ذخیره‌سازی, مگابایت, آفلاین, مدل‌ها</string>
+</resources>

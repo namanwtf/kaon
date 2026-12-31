@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_clipboard.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="toolbar_clipboard">คลิปบอร์ด</string>
+    <string name="clip_history_title">คลิปบอร์ด</string>
+    <string name="clip_history_clear">ล้างทั้งหมด</string>
+    <string name="clip_history_clear_description">ล้างคลิปทั้งหมดที่ไม่ได้ปักหมุด</string>
+    <string name="clip_history_abc">ABC</string>
+    <string name="clip_history_empty">ยังไม่มีอะไร ข้อความที่คุณคัดลอกจะแสดงที่นี่</string>
+    <string name="clip_history_paste_action">วาง</string>
+    <string name="clip_history_pin">ปักหมุด: %1$s</string>
+    <string name="clip_history_unpin">เลิกปักหมุด: %1$s</string>
+    <string name="clip_history_delete">ลบ: %1$s</string>
+    <string name="clip_history_pinned_item">ปักหมุดแล้ว %1$s</string>
+    <string name="clip_history_pinned_full">ปักหมุดคลิปได้สูงสุด 10 รายการ</string>
+    <string name="clip_history_cleared">ล้างคลิปแล้ว</string>
+    <string name="ui_clipboard_history">เก็บประวัติคลิปบอร์ด</string>
+    <string name="ui_clipboard_history_summary">ข้อความที่คุณคัดลอกจะเก็บไว้ชั่วระยะหนึ่งแบบเข้ารหัส เพื่อวางอีกครั้งจากปุ่มคลิปบอร์ด ไม่เก็บข้อความที่อ่อนไหวหรือคล้ายรหัสผ่าน ช่องรหัสผ่านหรือช่องไม่ระบุตัวตน หรือหน้าจอล็อก ไม่เคยเรียนรู้ เฉพาะข้อความ ปิดแล้วจะลบทิ้ง</string>
+    <string name="ui_clipboard_history_keep">ลืมคลิปที่ไม่ได้ปักหมุดหลังจาก</string>
+    <string name="ui_clip_keep_15m">15 นาที</string>
+    <string name="ui_clip_keep_1h">1 ชั่วโมง</string>
+    <string name="ui_clip_keep_1d">1 วัน</string>
+</resources>

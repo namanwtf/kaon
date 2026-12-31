@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Dina egna layouter</string>
+    <string name="ui_cl_intro">Kopiera en layout och ändra dess tangenter, tecken för långt tryck och rader. Den skriver på språket i layouten den kopierades från. Slå på en sparad layout under Språk. Layouterna som följer med Kaon ändras aldrig.</string>
+    <string name="ui_cl_new">Ny layout</string>
+    <string name="ui_cl_import">Importera en layoutfil</string>
+    <string name="ui_cl_share">Dela</string>
+    <string name="ui_cl_save_file">Spara i en fil</string>
+    <string name="ui_cl_default_name">%1$s (anpassad)</string>
+    <string name="ui_cl_too_many">Du har %1$d egna layouter, det största antal Kaon sparar.</string>
+    <string name="ui_cl_import_failed">Den här filen är ingen layout för Kaon, eller så är den för stor.</string>
+    <string name="ui_cl_import_newer">Den här layouten kräver en nyare version av Kaon.</string>
+    <string name="ui_cl_import_line">Rad %1$d i den här layoutfilen kan inte läsas.</string>
+    <string name="ui_cl_tap_hint">Tryck på en tangent, på tangentbordet eller nedan, för att ändra den.</string>
+    <string name="ui_cl_name">Namn</string>
+    <string name="ui_cl_row">Rad %1$d</string>
+    <string name="ui_cl_add_row">Lägg till en rad</string>
+    <string name="ui_cl_key_title">Tangent %1$d på rad %2$d</string>
+    <string name="ui_cl_character">Tecken</string>
+    <string name="ui_cl_shifted">Med skift (tomt: versalen)</string>
+    <string name="ui_cl_popups">Långt tryck (mellanslag emellan)</string>
+    <string name="ui_cl_width">Bredd %1$s</string>
+    <string name="ui_cl_narrower">Smalare</string>
+    <string name="ui_cl_wider">Bredare</string>
+    <string name="ui_cl_move_left">Flytta åt vänster</string>
+    <string name="ui_cl_move_right">Flytta åt höger</string>
+    <string name="ui_cl_add_key">Lägg till en tangent</string>
+    <string name="ui_cl_add_gap">Lägg till ett mellanrum</string>
+    <string name="ui_cl_key_gap">Mellanrum</string>
+    <string name="ui_cl_discard">Lämna utan att spara?</string>
+    <string name="ui_cl_leave">Lämna</string>
+    <string name="ui_cl_p_name">Ge den ett namn på upp till %1$d tecken som alla kan visas.</string>
+    <string name="ui_cl_p_layout">En layout har 1 till %1$d rader, högst %2$d tangenter och minst en bokstav.</string>
+    <string name="ui_cl_p_row">Rad %1$d: 1 till %2$d tangenter, högst %3$d bred (mellanslagstangentens rad minst 2).</string>
+    <string name="ui_cl_p_key">%1$s: dess tecken, skift- eller långtryckstecken eller bredd kan inte användas, eller så skriver en annan tangent samma bokstav.</string>
+    <string name="ui_cl_p_special">Den behöver en %1$s-tangent, och bara en.</string>
+</resources>

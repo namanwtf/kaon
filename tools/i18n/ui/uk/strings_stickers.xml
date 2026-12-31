@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Стікери</string>
+    <string name="ui_stickers_switch">Вкладка стікерів</string>
+    <string name="ui_stickers_switch_summary">Вкладка «Стікери» в кінці панелі емодзі, щойно на телефоні з’являться стікери, з нещодавніми стікерами й пошуком. Ніколи в полях паролів чи анонімних полях. Вимкнено: панель емодзі як раніше.</string>
+    <string name="ui_stickers_pack">Набір стікерів</string>
+    <string name="ui_stickers_download_summary">Завантажте або видаліть необов’язковий набір стікерів. Завантажується лише після вашого дотику, перевіряється за SHA-256 у додатку.</string>
+    <string name="ui_stickers_own">Ваші стікери</string>
+    <string name="ui_stickers_own_summary">Перетворюйте власні зображення на стікери. Засіб вибору фото Android показує Kaon лише те, що ви виберете: дозволи не потрібні.</string>
+    <string name="sticker_recent">Нещодавні стікери</string>
+    <string name="sticker_search_hint">Пошук стікерів</string>
+    <string name="sticker_description">Стікер: %1$s</string>
+    <string name="sticker_own_item">Ваш стікер %1$d з %2$d</string>
+    <string name="sticker_not_accepted">Цей додаток не приймає стікери. Нічого не надіслано.</string>
+    <string name="sticker_failed">Не вдалося надіслати стікер. Нічого не вставлено.</string>
+    <string name="sticker_remove_recent">Прибрати з нещодавніх стікерів</string>
+    <string name="sticker_removed_recent">Прибрано з нещодавніх стікерів</string>
+    <string name="ui_stickers_stored">Набір стікерів: на цьому телефоні, %1$s</string>
+    <string name="ui_stickers_not_published">Набір стікерів ще недоступний. Нічого не завантажено, і Kaon не пробуватиме знову сам.</string>
+    <string name="ui_stickers_delete_title">Видалити набір стікерів?</string>
+    <string name="ui_stickers_delete_body">Звільняє %1$s. Ваші власні стікери залишаються.</string>
+    <string name="ui_stickers_add">Додати зображення</string>
+    <string name="ui_stickers_adding">Створення стікерів із ваших зображень…</string>
+    <string name="ui_stickers_full">Стікерів: %1$d — це найбільше, скільки може бути: вилучіть кілька, щоб додати інші.</string>
+    <string name="ui_stickers_remove_title">Прибрати цей стікер?</string>
+    <string name="ui_stickers_remove_body">Його буде видалено з цього телефона. Зображення, з якого ви його зробили, залишиться на місці.</string>
+    <string name="ui_stickers_note">Кожне зображення копіюється в приватне сховище Kaon, завширшки не більше 512 пікселів, без місцезнаходження та інших даних. Якщо додаток не приймає зображень, нічого не вставляється; натомість «Поділитися» відкриває вікно надсилання Android. «Очистити нещодавні емодзі» забуває й нещодавні стікери.</string>
+    <string name="ui_stickers_notice_title">Ліцензія набору стікерів</string>
+    <string name="ui_nav_stickers_summary">Вкладка «Стікери» на панелі емодзі, щойно на телефоні з’являться стікери</string>
+    <string name="ui_stickers_missing">Набір стікерів: %1$d шт., %2$s для завантаження</string>
+    <string name="ui_stickers_failed">Набір стікерів: завантаження зупинилося. %1$s</string>
+    <string name="ui_stickers_confirm_title">Завантажити набір стікерів?</string>
+    <string name="ui_stickers_confirm_body">Стікери (%1$d) з Fluent Emoji in 3D від Microsoft (ліцензія MIT), %2$s, з github.com/namanwtf/kaon, зберігаються в приватному сховищі Kaon і перевіряються за SHA-256 у додатку. Надсилається лише запит на файл.</string>
+    <string name="ui_downloads_from_stickers">З github.com/namanwtf/kaon, випуск %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Надсилайте стікери з панелі емодзі в додатки, які приймають зображення, як-от більшість месенджерів: завантажте набір стікерів, додайте власні зображення або і те, і інше. Стікери залишаються на цьому телефоні; додаток отримує стікер, лише коли ви його торкнетеся.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d ваш стікер (не більше %2$d). Торкніться його, щоб вилучити.</item>
+        <item quantity="few">%1$d ваші стікери (не більше %2$d). Торкніться одного, щоб вилучити.</item>
+        <item quantity="many">%1$d ваших стікерів (не більше %2$d). Торкніться одного, щоб вилучити.</item>
+        <item quantity="other">%1$d вашого стікера (не більше %2$d). Торкніться одного, щоб вилучити.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">Додано %1$d стікер.</item>
+        <item quantity="few">Додано %1$d стікери.</item>
+        <item quantity="many">Додано %1$d стікерів.</item>
+        <item quantity="other">Додано %1$d стікера.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">Не вдалося прочитати %1$d зображення.</item>
+        <item quantity="few">Не вдалося прочитати %1$d зображення.</item>
+        <item quantity="many">Не вдалося прочитати %1$d зображень.</item>
+        <item quantity="other">Не вдалося прочитати %1$d зображення.</item>
+    </plurals>
+</resources>

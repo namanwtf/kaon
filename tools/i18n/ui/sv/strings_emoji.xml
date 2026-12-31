@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Emoji</string>
+    <string name="emoji_cat_recents">Senaste</string>
+    <string name="emoji_cat_smileys">Smileys</string>
+    <string name="emoji_cat_people">Människor</string>
+    <string name="emoji_cat_animals">Djur</string>
+    <string name="emoji_cat_food">Mat</string>
+    <string name="emoji_cat_activities">Aktiviteter</string>
+    <string name="emoji_cat_travel">Resor</string>
+    <string name="emoji_cat_objects">Föremål</string>
+    <string name="emoji_cat_symbols">Symboler</string>
+    <string name="emoji_cat_flags">Flaggor</string>
+    <string name="emoji_tone_0">ljus hudfärg</string>
+    <string name="emoji_tone_1">mellanljus hudfärg</string>
+    <string name="emoji_tone_2">mellanfärgad hud</string>
+    <string name="emoji_tone_3">mellanmörk hudfärg</string>
+    <string name="emoji_tone_4">mörk hudfärg</string>
+    <string name="emoji_tone_default">Standardhudfärg</string>
+    <string name="emoji_tone_action">Hudfärg: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">Tillbaka till bokstäver</string>
+    <string name="emoji_search_button">Sök emoji</string>
+    <string name="emoji_delete">Radera</string>
+    <string name="emoji_remove_recent">Ta bort från senaste emoji</string>
+    <string name="emoji_removed_recent">Togs bort från senaste emoji</string>
+    <string name="emoji_loading">Läser in emoji…</string>
+    <string name="emoji_load_failed">Emoji kunde inte läsas in</string>
+    <string name="emoji_empty_search">Inga emoji hittades</string>
+    <string name="emoji_search_hint">Skriv för att söka</string>
+    <string name="emoji_search_back">Stäng sökningen</string>
+    <string name="toolbar_open">Visa verktygsfältet</string>
+    <string name="toolbar_close">Dölj verktygsfältet</string>
+    <string name="toolbar_emoji">Emoji</string>
+    <string name="toolbar_settings">Inställningar</string>
+    <string name="undo_chip">Ångra</string>
+    <string name="undo_chip_word">Ångra: lägg tillbaka det raderade ordet</string>
+    <string name="undo_chip_correction">Ångra: lägg tillbaka ordet som du skrev det</string>
+    <string name="ui_toolbar_section">Verktygsfält och emoji</string>
+    <string name="ui_toolbar_button">Visa knappen för verktygsfältet</string>
+    <string name="ui_toolbar_button_summary">En rad knappar i förslagsfältet: redigeringstangenterna, ångra och gör om, Emoji och Inställningar, eller de du väljer nedan. Den fyller det tomma fältet, och en liten knapp öppnar den medan förslag visas. När detta är av kan emojipanelen inte öppnas från tangentbordet, men emojiförslag fungerar fortfarande.</string>
+    <string name="ui_suggest_emoji">Föreslå emoji</string>
+    <string name="ui_suggest_emoji_summary">Visar en liten emojiknapp i förslagsraden när det du skriver passar för en, till exempel pizza, love eller happy birthday. Inget föreslås i lösenords-, e-post-, webbadress- eller privata fält, och orden slås bara upp på den här telefonen.</string>
+    <string name="ui_fewer_emoji">Färre emojiförslag</string>
+    <string name="ui_fewer_emoji_summary">Bara för enstaka ord, aldrig för två ord i rad, och mer sällan varje gång du hoppar över en, som Kaon gjorde först. När det är av räknas även fraser som good night, och ett ämne som rain eller coffee behåller sin emoji i upp till fem ord till i meningen.</string>
+    <string name="emoji_suggestion_description">Infoga emoji: %1$s</string>
+    <string name="ui_emoji_clear">Rensa senaste emoji</string>
+    <string name="ui_emoji_clear_summary">Glömmer de emoji och klistermärken du har använt nyligen och de hudtoner du har valt. De finns bara på den här telefonen.</string>
+    <string name="ui_emoji_clear_confirm_title">Rensa senaste emoji?</string>
+    <string name="ui_emoji_clear_confirm_body">Detta glömmer de emoji och klistermärken du har använt nyligen och de hudtoner du har valt, direkt. Det går inte att ångra.</string>
+    <string name="ui_emoji_clear_confirm_yes">Rensa</string>
+    <string name="ui_emoji_cleared">Klart. Senaste emoji och hudtoner är glömda.</string>
+</resources>

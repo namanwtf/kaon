@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">یادگیری</string>
+    <string name="ui_learn_touch">یادگیری شیوهٔ تایپ شما</string>
+    <string name="ui_learn_touch_summary">یاد می‌گیرد انگشتانتان روی هر کلید حرف کجا فرود می‌آیند و مرز میان حروف را کمی مطابق آن جابه‌جا می‌کند، برای هر اندازهٔ صفحه جداگانه. فقط از واژه‌هایی که تایپ کرده و نگه داشته‌اید، هرگز در کادرهای گذرواژه یا ناشناس، و فقط در همین تلفن. وقتی خاموش است، کلیدها مثل قبل‌اند.</string>
+    <string name="ui_learn_names">یادگیری نام‌ها و مکان‌ها</string>
+    <string name="ui_learn_names_summary">نام‌هایی را که پس از واژه‌هایی مثل hi و with تایپ می‌کنید پیشنهاد می‌دهد، اجازه می‌دهد واژه‌هایی را که Kaon یاد گرفته با کشیدن بنویسید، و وقتی فقط آغاز جمله به واژه‌ای حرف بزرگ داده آن را با حروف کوچک نگه می‌دارد. وقتی خاموش است، مثل قبل.</string>
+    <string name="ui_learn_corrections">یادگیری از اصلاح‌های شما</string>
+    <string name="ui_learn_corrections_summary">وقتی یک غلط تایپی را دو بار با دست درست کنید، از آن پس Kaon آن را برایتان درست می‌کند، و تصحیحی که دو بار واگرد کنید فراموش می‌شود. هرگز نام‌ها، نشانی‌های ایمیل، شماره‌تلفن‌ها یا نشانی‌ها، هرگز در کادرهای گذرواژه یا ناشناس، و فقط در همین تلفن. وقتی خاموش است، مثل قبل.</string>
+    <string name="ui_chat_shorthand">اختصارهای گفتگو را همان‌طور که تایپ می‌کنید نگه دار</string>
+    <string name="ui_chat_shorthand_summary">واژه‌هایی مثل gng، rn و idk همان‌طور که تایپ می‌کنید می‌مانند، و شکل کامل در نوار پیشنهاد می‌شود. وقتی خاموش است، مثل قبل.</string>
+    <string name="ui_learn_touch_reset">بازنشانی شیوهٔ تایپ شما</string>
+    <string name="ui_learn_touch_reset_hint">فراموش می‌کند ضربه‌هایتان روی کلیدها کجا فرود می‌آیند و کشیدن‌هایتان کجا قرار می‌گیرند، برای هر اندازهٔ صفحه. فقط جای فرود نگه داشته می‌شود، هرگز آنچه تایپ می‌کنید.</string>
+    <string name="ui_learn_touch_reset_empty">هنوز چیزی یاد گرفته نشده. فقط جای فرود ضربه‌ها نگه داشته می‌شود، هرگز آنچه تایپ می‌کنید.</string>
+    <string name="ui_learn_touch_reset_summary">ضربه‌های یادگرفته: %1$d، اندازه‌های صفحه: %2$d. فقط جای فرود ضربه‌ها نگه داشته می‌شود، هرگز آنچه تایپ می‌کنید.</string>
+    <string name="ui_learn_touch_reset_confirm_title">شیوهٔ تایپ شما بازنشانی شود؟</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon فراموش می‌کند انگشتانتان هنگام ضربه زدن و کشیدن روی کلیدها کجا فرود می‌آیند، برای هر اندازهٔ صفحه، و به مرزهای استاندارد کلیدها برمی‌گردد. برگشت‌پذیر نیست.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">بازنشانی</string>
+    <string name="ui_learn_touch_reset_done">انجام شد. کلیدها دوباره مرزهای استاندارد دارند.</string>
+</resources>

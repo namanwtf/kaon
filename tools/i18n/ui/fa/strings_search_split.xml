@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">دونیمه, صفحه‌کلید دونیمه, دو نیمه, جداشده, شست‌ها, صفحه‌کلید شستی, تاشو, باز, صفحهٔ داخلی, تبلت, افقی, خوابیده, فاصله, split</string>
+    <string name="ui_kw_split_repeat">تکرار کلیدها, کلیدهای تکراری, کلیدهای وسط, هر دو نیمه, هر دو سمت, g و v, کلیدهای پنهان, دونیمه</string>
+    <string name="ui_kw_split_gap">فاصله, فضا, وسط, وسط خالی, فاصلهٔ میان, نیمه‌های نزدیک‌تر, نیمه‌های بزرگ‌تر, کلیدهای بزرگ‌تر, دونیمه</string>
+</resources>

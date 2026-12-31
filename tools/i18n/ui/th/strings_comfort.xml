@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">ขนาดตัวอักษร</string>
+    <string name="ui_ap_label_size_summary">ขนาดตัวอักษรบนปุ่ม ตัวช่วยเล็กๆ สัญลักษณ์ และอีโมจิจะขยายและย่อตาม ปุ่มยังมีขนาดเท่าเดิม 100% คือขนาดปกติ</string>
+    <string name="ui_ap_light">แป้นพิมพ์แบบเบา</string>
+    <string name="ui_ap_light_summary">เพื่อประหยัดแบตเตอรี่: ไม่มีเสียงปุ่ม ไม่สั่นเมื่อกด ไม่มีฟองปุ่ม และไม่มีภาพเคลื่อนไหว \"เมื่อเปิดโหมดประหยัดแบตเตอรี่\" คือค่าเริ่มต้น \"ปิด\" คงทุกเอฟเฟกต์ไว้เหมือนเดิม</string>
+    <string name="ui_light_off">ปิด</string>
+    <string name="ui_light_battery_saver">เมื่อเปิดโหมดประหยัดแบตเตอรี่</string>
+    <string name="ui_light_always">ตลอดเวลา</string>
+    <string name="ui_light_now_on">ตอนนี้โหมดประหยัดแบตเตอรี่เปิดอยู่ แป้นพิมพ์จึงเบาลง</string>
+    <string name="ui_emoji_local_search">ชื่ออีโมจิในภาษาของคุณ</string>
+    <string name="ui_emoji_local_search_summary">ค้นหาอีโมจิและดูชื่อในภาษาของแป้นพิมพ์ เช่น ฮินดี เยอรมัน หรือฮิงกลิช ชื่อภาษาอังกฤษก็ยังค้นเจอ \"ปิด\" ค้นหาเฉพาะภาษาอังกฤษเหมือนเดิม</string>
+    <string name="ui_kaomoji_tab">แท็บคาโอโมจิ</string>
+    <string name="ui_kaomoji_tab_summary">แท็บสุดท้ายในแผงอีโมจิที่มีหน้าตาทำจากตัวอักษร เช่น (^‿^) และ ¯\\_(ツ)_/¯ จัดกลุ่มตามอารมณ์</string>
+    <string name="ui_lang_per_app">จำภาษาของแต่ละแอป</string>
+    <string name="ui_lang_per_app_summary">แป้นพิมพ์จะเปิดในภาษาที่คุณสลับไปล่าสุดในแอปนั้น เก็บไว้ในโทรศัพท์นี้เท่านั้น: ชื่อแอปและภาษา ไม่เคยเก็บสิ่งที่คุณพิมพ์ ไม่ทำในช่องไม่ระบุตัวตนหรือช่องรหัสผ่าน</string>
+    <string name="ui_lang_per_app_forget">ลืมภาษาของแอป</string>
+    <string name="ui_lang_per_app_count">จำไว้สำหรับ %1$d แอป</string>
+    <string name="ui_lang_per_app_none">ยังไม่ได้จำแอปใดเลย</string>
+    <string name="ui_lang_per_app_forgotten">เรียบร้อย ทุกแอปจะเปิดในภาษาล่าสุดอีกครั้ง</string>
+    <string name="ui_backup_section">การตั้งค่าของคุณ</string>
+    <string name="ui_backup_save">บันทึกการตั้งค่าลงไฟล์</string>
+    <string name="ui_backup_save_summary">การตั้งค่าแป้นพิมพ์ทุกอย่างในไฟล์เล็กๆ ที่คุณเลือก เพื่อตั้งค่าโทรศัพท์เครื่องใหม่หรือย้อนกลับในภายหลัง ไม่มีสิ่งที่คุณพิมพ์หรือสิ่งที่ Kaon เรียนรู้อยู่ในไฟล์</string>
+    <string name="ui_backup_restore">กู้คืนการตั้งค่าจากไฟล์</string>
+    <string name="ui_backup_restore_summary">ตั้งค่าแป้นพิมพ์ตามที่ไฟล์ระบุ การตั้งค่าที่ไม่มีในไฟล์จะกลับเป็นค่าเริ่มต้น ยกเว้นสวิตช์ความเป็นส่วนตัว สิ่งที่ Kaon เรียนรู้ไม่ถูกแตะต้อง</string>
+    <string name="ui_backup_restore_confirm_title">กู้คืนการตั้งค่าจากไฟล์นี้ไหม</string>
+    <string name="ui_backup_restore_confirm_body">การตั้งค่าแป้นพิมพ์ของคุณจะเป็นไปตามไฟล์ การตั้งค่าที่ไม่มีในไฟล์จะกลับเป็นค่าเริ่มต้น \"ไม่เรียนรู้เลย\" สิ่งที่ Kaon เรียนรู้ได้ และ \"แสดงข้อความที่เพิ่งคัดลอก\" จะคงเดิมเว้นแต่ไฟล์จะกำหนด ไม่แตะต้องสิ่งที่ Kaon เรียนรู้</string>
+    <string name="ui_backup_restore_confirm_yes">กู้คืน</string>
+    <string name="ui_backup_saved">บันทึกการตั้งค่าที่ต่างจากค่าเริ่มต้นแล้ว %1$d รายการ</string>
+    <string name="ui_backup_restored">กู้คืนการตั้งค่า %1$d รายการแล้ว</string>
+    <string name="ui_backup_restored_skipped">กู้คืนการตั้งค่า %1$d รายการ มี %2$d รายการในไฟล์ที่ใช้ที่นี่ไม่ได้และข้ามไป</string>
+    <string name="ui_backup_open_language_moved">ภาษาที่ไฟล์ใช้เปิดแป้นพิมพ์ไม่ใช่หนึ่งในภาษาของแป้นพิมพ์ แป้นพิมพ์จึงเปิดในภาษาแรก</string>
+    <string name="ui_backup_not_settings">ไฟล์นี้ไม่ใช่ไฟล์การตั้งค่าของ Kaon ไม่มีอะไรเปลี่ยนแปลง</string>
+    <string name="ui_backup_failed">เปิดไฟล์ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง</string>
+    <string name="emoji_kaomoji">คาโอโมจิ</string>
+    <string name="emoji_kaomoji_description">คาโอโมจิ, %1$s, %2$d จาก %3$d</string>
+    <string name="kaomoji_joy">มีความสุข</string>
+    <string name="kaomoji_love">ความรัก</string>
+    <string name="kaomoji_hello">ทักทายและลาก่อน</string>
+    <string name="kaomoji_cheer">เชียร์</string>
+    <string name="kaomoji_shy">เขินอาย</string>
+    <string name="kaomoji_unsure">ไม่แน่ใจ</string>
+    <string name="kaomoji_surprise">ประหลาดใจ</string>
+    <string name="kaomoji_sad">เศร้า</string>
+    <string name="kaomoji_angry">โกรธ</string>
+    <string name="kaomoji_sleepy">ง่วง</string>
+    <string name="kaomoji_animals">สัตว์</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">صفحه‌کلید دوتکه</string>
+    <string name="ui_ap_split_summary">در صفحهٔ بزرگ، حروف به دو طرف و زیر شست‌هایتان می‌روند و فضای خالی آرامی میانشان می‌ماند. «خودکار» صفحهٔ داخلی باز تلفن تاشو و تبلتی را که افقی نگه داشته شده دوتکه می‌کند؛ «همیشه در صفحه‌های بزرگ» تبلت عمودی را هم دوتکه می‌کند؛ «خاموش» صفحه‌کلید را یکپارچه نگه می‌دارد، مثل قبل. تلفن‌ها و صفحهٔ بیرونی هرگز دوتکه نمی‌شوند، و صفحه‌کلیدهای عددی یکپارچه و در وسط می‌مانند. جایی که صفحه‌کلید دوتکه است، حالت یک‌دستی و پهنای صفحه‌های بزرگ کنار گذاشته می‌شوند؛ جایی که یکپارچه است، مثل صفحهٔ بیرونی، همچنان اعمال می‌شوند.</string>
+    <string name="ui_split_auto">خودکار</string>
+    <string name="ui_split_big_screens">همیشه در صفحه‌های بزرگ</string>
+    <string name="ui_split_off">خاموش</string>
+    <string name="ui_split_sketch">طرحی از یک صفحهٔ پهن با صفحه‌کلید در پایین: %1$s.</string>
+    <string name="ui_split_sketch_split">دو نیمه در دو لبه</string>
+    <string name="ui_split_sketch_whole">یکپارچه، در وسط</string>
+    <string name="ui_ap_split_repeat">تکرار کلیدهای وسط</string>
+    <string name="ui_ap_split_gap">فاصلهٔ بین دو نیمه</string>
+    <string name="ui_ap_split_gap_summary">وسط خالی صفحه‌کلید دوتکه چقدر پهن است. «متوسط» به اندازهٔ نیمه‌های Gboard است؛ «کم» نیمه‌ها و کلیدهایشان را کمی بزرگ‌تر می‌کند؛ «زیاد» صفحه‌کلید دوتکه است به همان شکلی که تاکنون بود، با کوچک‌ترین کلیدها. در تبلت بزرگ، نیمه‌ها تقریباً تا دسترس شست می‌رسند و بقیه به وسط می‌رسد.</string>
+    <string name="ui_split_gap_narrow">کم</string>
+    <string name="ui_split_gap_medium">متوسط</string>
+    <string name="ui_split_gap_wide">زیاد</string>
+    <string name="ui_ap_split_repeat_summary">کلیدی که وسط ردیف آن را دو نیم می‌کند، مثل G و V، در هر دو نیمه هست، تا هر دو شست به آن برسند.</string>
+    <string name="ui_ap_one_handed_split">در این صفحه استفاده نمی‌شود: اینجا صفحه‌کلید دوتکه است، پس نیمه‌ها همین حالا زیر شست‌هایتان‌اند. جایی که صفحه‌کلید یکپارچه است، مثل صفحهٔ بیرونی، همچنان اعمال می‌شود. برای استفاده در این صفحه، «صفحه‌کلید دوتکه» را خاموش کنید.</string>
+    <string name="ui_ap_one_handed_auto_split">جایی که صفحه‌کلید یکپارچه است، مثل صفحهٔ بیرونی، کلیدها را به یک سمت صفحه جمع کنید. در این صفحه «خودکار» صفحه‌کلید را دوتکه می‌کند، پس نیمه‌ها همین حالا زیر شست‌هایتان‌اند و این گزینه اینجا اثری ندارد.</string>
+    <string name="ui_ap_big_width_split">در این صفحه استفاده نمی‌شود: اینجا صفحه‌کلید دوتکه است، پس نیمه‌ها به لبه‌ها می‌روند و صفحه‌کلیدهای عددی در وسط می‌مانند. جایی که صفحه‌کلید یکپارچه است همچنان اعمال می‌شود. برای انتخاب پهنا برای این صفحه، «صفحه‌کلید دوتکه» را خاموش کنید.</string>
+    <string name="ui_split_last">آخرین تصمیم صفحه‌کلید: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">آخرین تصمیم صفحه‌کلید: %1$s.</string>
+    <string name="ui_split_estimate">برآورد برای این صفحه، تا وقتی صفحه‌کلید با این تنظیم نمایش داده شود: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp، در اندازهٔ نمایش پیش‌فرض %3$d × %4$d</string>
+    <string name="ui_split_here_size_unknown">اندازهٔ نامعلوم</string>
+    <string name="ui_split_here_split">دوتکه</string>
+    <string name="ui_split_here_off">یکپارچه، چون صفحه‌کلید دوتکه خاموش است</string>
+    <string name="ui_split_here_phone">یکپارچه، چون صفحه به اندازهٔ تلفن است، مثل صفحهٔ بیرونی</string>
+    <string name="ui_split_here_tablet_upright">یکپارچه، چون «خودکار» تبلت را فقط وقتی افقی نگه داشته شود دوتکه می‌کند</string>
+    <string name="ui_split_here_narrow">یکپارچه، چون صفحه‌کلید برای دو نیمه خیلی باریک است</string>
+    <string name="ui_split_here_unknown">یکپارچه، چون اندازهٔ صفحه معلوم نیست</string>
+    <string name="key_right_half">%1$s، نیمهٔ راست</string>
+</resources>

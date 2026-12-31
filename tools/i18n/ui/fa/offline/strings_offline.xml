@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">وارد کردن فایل‌ها</string>
+    <string name="ui_offline_version">%1$s، نسخهٔ آفلاین</string>
+    <string name="ui_offline_where">این نسخهٔ Kaon به اینترنت دسترسی ندارد، پس هرگز بارگیری نمی‌کند. این فایل‌ها را روی هر دستگاهی (رایانه، یا مرورگری در همین تلفن) از github.com/namanwtf/kaon/releases بگیرید:</string>
+    <string name="ui_offline_from_release">انتشار %1$s:</string>
+    <string name="ui_offline_also_in">(یا همین فایل‌ها از %1$s)</string>
+    <string name="ui_offline_how">آن‌ها را در این تلفن بگذارید، روی «وارد کردن فایل‌ها» ضربه بزنید و انتخابشان کنید، همه با هم یا چندتا چندتا. Kaon فقط فایل‌هایی را که انتخاب می‌کنید می‌خواند، فایلی را فقط وقتی به کار می‌برد که SHA-256 آن همان باشد که در برنامه ساخته شده، و نسخهٔ خودش را در فضای خصوصی نگه می‌دارد، پس بعداً می‌توانید فایل‌های انتخاب‌شده را پاک کنید.</string>
+    <string name="ui_offline_err_not_imported">هنوز لازم است: %1$s. روی «وارد کردن فایل‌ها» ضربه بزنید و آن را انتخاب کنید؛ اگر قبلاً انتخابش کرده‌اید، شاید جابه‌جا شده، یا از نسخهٔ دیگری از Kaon است.</string>
+    <string name="ui_offline_updates">Kaon %1$s. این نسخه مجوز اینترنت ندارد: هرگز به‌روزرسانی را بررسی نمی‌کند و هرگز بارگیری نمی‌کند. نسخه‌های جدید در github.com/namanwtf/kaon/releases با نام kaon-offline-(version)-(phone type).apk هستند؛ نصب یکی از آن‌ها روی این برنامه همهٔ تنظیمات و آموخته‌ها را نگه می‌دارد. نسخهٔ استاندارد (kaon-(version)-(phone type).apk، از همان صفحه) هم به همین شکل رویش نصب می‌شود، و برعکس.</string>
+    <string name="ui_offline_sent_body">هیچ. بدون مجوز اینترنت، Android هر اتصالی را که Kaon امتحان کند رد می‌کند: هیچ چیزی که تایپ می‌کنید، می‌گویید، وارد می‌کنید یا تنظیم می‌کنید هرگز از تلفن بیرون نمی‌رود، و کسی نمی‌فهمد که از Kaon استفاده می‌کنید.</string>
+    <string name="ui_offline_addon">افزونهٔ Kaon Voice نصب نیست و به آن نیازی ندارید: تایپ صوتی داخلی است. این نسخه برنامه بارگیری نمی‌کند؛ افزونه، اگر بخواهیدش، kaon-voice-(version)-(phone type).apk در صفحهٔ انتشار است.</string>
+    <string name="ui_offline_bg_net">هیچ. این نسخهٔ آفلاین است: مجوز اینترنت ندارد، پس خود Android هر اتصالی را رد می‌کند. مدل گفتار و صدای دقیق‌تر، ترجمه، کمک نوشتن، بستهٔ استیکر و بسته‌های زبان و پیش‌بینی از فایل‌هایی که انتخاب می‌کنید وارد می‌شوند، که به هیچ مجوزی نیاز ندارد، و هرکدام با SHA-256 درون برنامه بررسی می‌شود.</string>
+</resources>

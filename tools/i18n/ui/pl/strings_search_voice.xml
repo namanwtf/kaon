@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">mikrofon, mic, dyktuj, dyktowanie, mowa, mów, mówić, przycisk głosu</string>
+    <string name="ui_kw_voice_quiet_speech">cicho, cichy, daleko, odległość, na wyciągnięcie ręki, nie blisko, głośno, głośniej, głośność, wzmocnienie, czułość mikrofonu, słyszeć, nie słyszy</string>
+    <string name="ui_kw_voice_live">tekst na żywo, częściowy, słowa podczas mówienia, transkrypcja, bateria</string>
+    <string name="ui_kw_voice_accurate">dokładniejszy głos, lepsze rozpoznawanie, większy model, whisper small, dokładność, źle usłyszane słowa, lepsze pisanie głosem</string>
+    <string name="ui_kw_voice_live_in_text">słowa w trakcie mówienia, pisz, gdy mówię, pisanie na żywo, dyktowanie na żywo, słowa w polu tekstowym, w czasie rzeczywistym, strumieniowanie, gboard, widzę słowa podczas mówienia, podkreślone</string>
+    <string name="ui_kw_voice_use_addon">aplikacja kaon voice, dodatek, osobna aplikacja, stara aplikacja głosowa, na razie</string>
+    <string name="ui_kw_voice_auto_language">wykrywaj język, język mówiony, język mowy, automatyczny język</string>
+    <string name="ui_kw_voice_strip_mic">mikrofon na pasku podpowiedzi, mikrofon po prawej, przycisk głosu, klawisz emoji, dolny rząd</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, dewanagari, litery łacińskie, angielskie litery, łacinka, romanizacja, pismo, transliteracja</string>
+    <string name="ui_kw_voice_stop_button">przycisk stop, zatrzymaj dyktowanie, nagrywanie, wskaźnik nagrywania, animacja, pulsowanie, słuchanie, animacja mikrofonu, anuluj</string>
+    <string name="ui_kw_voice_keep_screen_on">ekran włączony, ekran wyłączony, wygaszanie ekranu, wyświetlacz, aktywny, uśpienie, ekran się wyłącza, dyktowanie się zatrzymuje</string>
+    <string name="ui_kw_voice_keep_interrupted">przerwane, utracone słowa, utracony tekst, wszystko znika, przycisk zasilania, ekran wyłączony, klawiatura zamknięta, zmiana aplikacji, zachowaj tekst</string>
+</resources>

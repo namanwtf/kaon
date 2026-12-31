@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Пошук</string>
+    <string name="ui_search_entry">Пошук у налаштуваннях</string>
+    <string name="ui_search_hint">Введіть слово, наприклад вібрація</string>
+    <string name="ui_search_clear">Очистити пошук</string>
+    <string name="ui_search_intro">Знайдіть налаштування за назвою, за тим, що воно робить, або за словом, яким ви б його назвали. Працює без інтернету й переглядає лише власні налаштування Kaon.</string>
+    <string name="ui_search_try">Спробуйте</string>
+    <string name="ui_search_try_1">вібрація</string>
+    <string name="ui_search_try_2">темна</string>
+    <string name="ui_search_try_3">конфіденційність</string>
+    <string name="ui_search_try_4">мова</string>
+    <string name="ui_search_none">Нічого не знайдено за запитом «%1$s».</string>
+    <string name="ui_search_none_hint">Спробуйте коротше чи простіше слово або перегляньте списки на головному екрані.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d результат</item>
+        <item quantity="few">%d результати</item>
+        <item quantity="many">%d результатів</item>
+        <item quantity="other">%d результату</item>
+    </plurals>
+    <string name="ui_search_count_of">Показано результатів: %1$d з %2$d</string>
+    <string name="ui_search_show_all">Показати всі результати (%1$d)</string>
+    <string name="ui_search_turn_on_to_see">Увімкніть це, щоб побачити: %1$s</string>
+    <string name="ui_search_open_in">Показати в розділі «%1$s»</string>
+    <string name="ui_search_screen">Екран</string>
+    <string name="ui_search_showing">Показано: %1$s</string>
+    <string name="ui_search_languages_in_use">Мови, що використовуються</string>
+    <string name="ui_search_theme_summary">Як у системі, або завжди світла чи темна.</string>
+    <string name="ui_group_expanded">Розгорнуто</string>
+    <string name="ui_group_collapsed">Згорнуто</string>
+    <string name="ui_group_open">Розгорнути</string>
+    <string name="ui_group_close">Згорнути</string>
+    <string name="ui_typing_fine_tuning">Точне налаштування</string>
+    <string name="ui_typing_fine_tuning_summary">Як довго утримувати клавішу, перш ніж з’являться її додаткові символи</string>
+    <string name="ui_g_advanced">Видалення й скасування свайпом</string>
+    <string name="ui_g_advanced_summary">Проведіть ліворуч, щоб видалити слово, праворуч, щоб повернути його. Увімкнено %1$d з %2$d.</string>
+</resources>

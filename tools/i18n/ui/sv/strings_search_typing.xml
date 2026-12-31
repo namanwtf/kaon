@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">versal, versaler, stor bokstav, stora bokstäver, skift, mening, första bokstaven, inled med versal</string>
+    <string name="ui_kw_auto_correct">autokorrigering, autokorrekt, stavning, stavningskontroll, stavfel, misstag, fel, rätta ord, ersätt ord, rättning</string>
+    <string name="ui_kw_spatial_correct">var du trycker, tryckposition, rumslig, tjocka fingrar, fel tangent, nära miss, tangentkant, slarvigt skrivande, autokorrigering, rättning</string>
+    <string name="ui_kw_strong_correct">starkare rättning, snabbt skrivande, skriva snabbt, flera stavfel, missat mellanslag, ihopskrivna ord, sammanslagna ord, aggressiv autokorrigering, starkare autokorrigering, rättning</string>
+    <string name="ui_kw_suggestions">förutsägelser, förutsägelse, ordfält, förslagsfält, autokomplettering, fyll i ord, nästa ord, remsa</string>
+    <string name="ui_kw_next_word_data">föregående ord, nästa ord, ordpar, följa, kontext, andra språk, språkdata, flick-ord, rangordning, remsa</string>
+    <string name="ui_kw_better_suggestions">förutsägelsepaket, nästa ord-modell, språkmodell, ladda ned, bättre förutsägelser, smartare förslag, ordförutsägelse, ifyllningar, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">nästa ord, ordpar, språkpaket, nedladdade språk, bengali, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, urdu, vietnamesiska, kroatiska, bosniska, serbiska, azerbajdzjanska, uzbekiska, swahili, baskiska, galiciska, walesiska, georgiska, armeniska</string>
+    <string name="ui_kw_double_space">punkt, slut på meningen, mellanslag två gånger, två mellanslag, avsluta mening</string>
+    <string name="ui_kw_smart_punct">skiljetecken, interpunktion, komma, kommatecken, mellanrum, mellanslag, prydligt, städa</string>
+    <string name="ui_kw_number_row">siffror, nummer, numerisk, översta raden, sifferrad, 1234</string>
+    <string name="ui_kw_top_row_numbers">små siffror, siffror på tangenter, nummer på tangenter, siffertips, siffror i hörnet, qwerty-siffror, svep nedåt för siffra, dölj siffror</string>
+    <string name="ui_kw_key_preview">popup, bubbla, förstora, större bokstav, förhandsvisning, tangenttryck</string>
+    <string name="ui_kw_long_press">håll in, nedhållen, fördröjning, accenter, å ä ö, extra tecken, popup, timing, hur länge, hastighet, långsam, snabb</string>
+    <string name="ui_kw_faster_backspace">backsteg, radera, håll in, upprepa, hastighet, snabbare, snabb radering</string>
+</resources>

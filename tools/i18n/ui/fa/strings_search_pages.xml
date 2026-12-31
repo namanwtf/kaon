@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">نوشتن, تایپ, کلیدها, متن, حروف, املا, حروف بزرگ</string>
+    <string name="ui_kw_page_gestures">کشیدن, سُر دادن, لغزاندن, فلیک, لمس, انگشت, حرکت, اشاره</string>
+    <string name="ui_kw_page_appearance">ظاهر, پوسته, تم, رنگ, حالت تیره, اندازه, لرزش, صدا, بازخورد, طراحی</string>
+    <string name="ui_kw_page_languages">زبان, چیدمان, زبان صفحه‌کلید, چندزبانه, کره زمین, ترجمه</string>
+    <string name="ui_kw_page_voice">دیکته, تبدیل گفتار, گفتار, میکروفون, میک, صحبت, حرف زدن, گفتار به متن, افزونه, voice</string>
+    <string name="ui_kw_page_privacy">خصوصی, داده, واژه‌های یادگرفته, ردیابی, ناشناس, امن, امنیت, اینترنت, شبکه, حریم خصوصی</string>
+    <string name="ui_kw_page_background">پس‌زمینه, مجوزها, اینترنت, شبکه, سرویس‌ها, باتری, ردیابی, چه چیزی اجرا می‌شود, داده, خصوصی, حریم خصوصی, امن</string>
+    <string name="ui_kw_page_updates">به‌روزرسانی, ارتقا, نسخهٔ جدید, بارگیری, دانلود, نصب, انتشار, github, اینترنت, شبکه, حریم خصوصی</string>
+    <string name="ui_kw_page_about">نسخه, مجوز, سپاس‌گزاری, کد منبع, متن‌باز, بازنشانی, درباره</string>
+    <string name="ui_kw_page_licences">مجوز, پروانه, متن‌باز, سپاس‌گزاری, کتابخانه‌ها, حقوقی, gpl, license</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">تھیمز, تھیم, اسکنز, گیلری, شکلیں, انداز, رنگ, پس منظر</string>
+    <string name="ui_kw_gallery">تھیمز, تھیم گیلری, رنگ, شکل, اسکن, انداز, پس منظر, گریڈینٹ, وال پیپر, تصویر, سیاہ, زیادہ کنٹراسٹ, رسائی, فطرت, kaon violet</string>
+    <string name="ui_kw_key_borders">کلید کی سرحدیں, خاکہ, سرحد, کنارے, کلید کی لکیریں, الگ کلیدیں</string>
+    <string name="ui_kw_key_corners">کونے, گول, گول کلیدیں, چوکور کلیدیں, کلید کی شکل, رداس</string>
+    <string name="ui_kw_key_gap">فاصلہ, خلا, کلیدوں کے درمیان جگہ, پیڈنگ, کلید کا فاصلہ, کمپیکٹ, چوڑا</string>
+    <string name="ui_kw_photo_choose">فوٹو, تصویر, اپنی تصویر, حسب منشا پس منظر, گیلری کی تصویر, وال پیپر</string>
+    <string name="ui_kw_photo_dim">مدھم, گہرا کریں, اندھیرا, چمک, تصویر کی چمک</string>
+    <string name="ui_kw_photo_blur">دھندلا, نرم, ملائم, وضاحت, تصویر دھندلی</string>
+</resources>

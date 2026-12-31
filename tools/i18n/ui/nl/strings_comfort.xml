@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Lettergrootte</string>
+    <string name="ui_ap_label_size_summary">Hoe groot de letters op de toetsen zijn. De kleine hints, de symbolen en de emoji groeien en krimpen mee; de toetsen blijven even groot. 100% is de gewone grootte.</string>
+    <string name="ui_ap_light">Lichter toetsenbord</string>
+    <string name="ui_ap_light_summary">Om batterij te sparen: geen toetsgeluid, geen trilling bij een toetsaanslag, geen toetsballonnen en geen animaties. ‘Als Batterijbesparing aan staat’ is de standaard; ‘Uit’ houdt elk effect, zoals voorheen.</string>
+    <string name="ui_light_off">Uit</string>
+    <string name="ui_light_battery_saver">Als Batterijbesparing aan staat</string>
+    <string name="ui_light_always">Altijd</string>
+    <string name="ui_light_now_on">Batterijbesparing staat nu aan, dus het toetsenbord is lichter.</string>
+    <string name="ui_emoji_local_search">Emojinamen in je taal</string>
+    <string name="ui_emoji_local_search_summary">Zoek de emoji en zie hun namen in de taal van het toetsenbord, zoals Hindi, Duits of Hinglish; de Engelse namen vinden ze ook. Uit zoekt alleen in het Engels, zoals voorheen.</string>
+    <string name="ui_kaomoji_tab">Tabblad Kaomoji</string>
+    <string name="ui_kaomoji_tab_summary">Een laatste tabblad in het emojipaneel met gezichtjes van letters, zoals (^‿^) en ¯\\_(ツ)_/¯, gegroepeerd per gevoel.</string>
+    <string name="ui_lang_per_app">Taal per app onthouden</string>
+    <string name="ui_lang_per_app_summary">Het toetsenbord opent in de taal waarnaar je in die app het laatst bent overgeschakeld. Alleen op deze telefoon bewaard: de naam van de app en de taal, nooit wat je typt. Niet in incognito- of wachtwoordvelden.</string>
+    <string name="ui_lang_per_app_forget">Talen van de apps vergeten</string>
+    <string name="ui_lang_per_app_count">Onthouden voor %1$d apps.</string>
+    <string name="ui_lang_per_app_none">Nog geen app onthouden.</string>
+    <string name="ui_lang_per_app_forgotten">Klaar. Elke app opent weer in de laatste taal.</string>
+    <string name="ui_backup_section">Je instellingen</string>
+    <string name="ui_backup_save">Instellingen in een bestand opslaan</string>
+    <string name="ui_backup_save_summary">Elke toetsenbordinstelling in een klein bestand dat je kiest, om een nieuwe telefoon in te stellen of later terug te gaan. Niets wat je hebt getypt of Kaon heeft geleerd staat erin.</string>
+    <string name="ui_backup_restore">Instellingen uit een bestand herstellen</string>
+    <string name="ui_backup_restore_summary">Stelt het toetsenbord in zoals het bestand zegt. Instellingen die niet in het bestand staan gaan terug naar hun standaardwaarde, behalve de privacyschakelaars; wat Kaon heeft geleerd blijft onaangeroerd.</string>
+    <string name="ui_backup_restore_confirm_title">Instellingen uit dit bestand herstellen?</string>
+    <string name="ui_backup_restore_confirm_body">Je toetsenbordinstellingen worden die uit het bestand. Instellingen die niet in het bestand staan gaan terug naar hun standaardwaarde. ‘Nooit leren’, wat Kaon mag leren en ‘Onlangs gekopieerde tekst tonen’ blijven zoals ze zijn, tenzij het bestand ze instelt. Niets wat Kaon heeft geleerd wordt aangeraakt.</string>
+    <string name="ui_backup_restore_confirm_yes">Herstellen</string>
+    <string name="ui_backup_saved">%1$d instellingen opgeslagen die afwijken van de standaard.</string>
+    <string name="ui_backup_restored">%1$d instellingen hersteld.</string>
+    <string name="ui_backup_restored_skipped">%1$d instellingen hersteld. %2$d uit het bestand konden hier niet worden gebruikt en zijn weggelaten.</string>
+    <string name="ui_backup_open_language_moved">De taal waarin het bestand het toetsenbord opent, is niet een van zijn talen, dus het toetsenbord opent in de eerste daarvan.</string>
+    <string name="ui_backup_not_settings">Dit is geen instellingenbestand van Kaon. Er is niets veranderd.</string>
+    <string name="ui_backup_failed">Het bestand kon niet worden geopend. Er is niets veranderd.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d van %3$d</string>
+    <string name="kaomoji_joy">Blij</string>
+    <string name="kaomoji_love">Liefde</string>
+    <string name="kaomoji_hello">Hallo en tot ziens</string>
+    <string name="kaomoji_cheer">Juichen</string>
+    <string name="kaomoji_shy">Verlegen</string>
+    <string name="kaomoji_unsure">Twijfel</string>
+    <string name="kaomoji_surprise">Verrast</string>
+    <string name="kaomoji_sad">Verdrietig</string>
+    <string name="kaomoji_angry">Boos</string>
+    <string name="kaomoji_sleepy">Slaperig</string>
+    <string name="kaomoji_animals">Dieren</string>
+</resources>

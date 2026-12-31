@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">สถิติการพิมพ์</string>
+    <string name="ui_nav_stats_summary">คำ การปัด และการแตะที่ประหยัดได้ ในโทรศัพท์นี้เท่านั้น</string>
+    <string name="ui_stats_title">สถิติการพิมพ์</string>
+    <string name="ui_stats_empty">ตัวเลขจะเพิ่มขึ้นเมื่อคุณพิมพ์</string>
+    <string name="ui_stats_off">การนับปิดอยู่ จะไม่นับอะไรจนกว่าคุณจะเปิดอีกครั้ง ตัวเลขด้านล่างเป็นของก่อนหน้านี้</string>
+    <string name="ui_stats_off_empty">การนับปิดอยู่ ไม่มีการนับใดๆ</string>
+    <string name="ui_stats_learned">คำที่เรียนรู้</string>
+    <string name="ui_stats_learned_note">เพิ่มขึ้นเมื่อคุณพิมพ์ อยู่ในโทรศัพท์นี้</string>
+    <string name="ui_stats_words">คำที่พิมพ์</string>
+    <string name="ui_stats_share">สัดส่วนคำที่ปัด</string>
+    <string name="ui_stats_swiped">คำที่ปัด</string>
+    <string name="ui_stats_picked">จากคำแนะนำ</string>
+    <string name="ui_stats_flicked">ปัดขึ้น</string>
+    <string name="ui_stats_saved">การแตะที่ประหยัดได้ (โดยประมาณ)</string>
+    <string name="ui_stats_corrected">การแก้คำอัตโนมัติ</string>
+    <string name="ui_stats_undone">การแก้คำที่ย้อนกลับ</string>
+    <string name="ui_stats_emoji">อีโมจิที่เลือก</string>
+    <string name="ui_stats_unknown">ไม่มีข้อมูล</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">การแตะที่ประหยัดได้เป็นค่าประมาณ สำหรับคำที่ปัด คำที่แนะนำ หรือคำที่ปัดขึ้น จะนับตัวอักษรที่คุณไม่ได้แตะ ลบด้วยการสัมผัสหนึ่งครั้งที่คุณทำแทน</string>
+    <string name="ui_stats_section_counting">การนับ</string>
+    <string name="ui_stats_switch">นับการพิมพ์ของฉัน</string>
+    <string name="ui_stats_switch_summary">เก็บผลรวมบางอย่างเกี่ยวกับวิธีพิมพ์ของคุณ ไม่นับอะไรในช่องรหัสผ่านหรือการพิมพ์แบบส่วนตัว</string>
+    <string name="ui_stats_reset">รีเซ็ตสถิติ</string>
+    <string name="ui_stats_reset_summary">ตั้งตัวนับด้านบนกลับเป็นศูนย์ คำที่เรียนรู้จะยังอยู่</string>
+    <string name="ui_stats_reset_confirm_title">รีเซ็ตสถิติการพิมพ์ไหม</string>
+    <string name="ui_stats_reset_confirm_body">ตัวนับในหน้านี้จะกลับเป็นศูนย์ คำที่เรียนรู้และการตั้งค่าของคุณจะไม่ถูกแตะต้อง</string>
+    <string name="ui_stats_reset_confirm_yes">รีเซ็ต</string>
+    <string name="ui_stats_kept_title">สิ่งที่เก็บไว้</string>
+    <string name="ui_stats_kept_body">มีเพียงผลรวมที่แสดงที่นี่ เป็นตัวเลขธรรมดา ในพื้นที่เก็บข้อมูลส่วนตัวของ Kaon ในโทรศัพท์นี้ Kaon ไม่เคยเก็บคำ แอป ประเภทช่อง หรือบันทึกว่าคุณพิมพ์เมื่อใด ไม่นับอะไรในช่องรหัสผ่าน ช่องอีเมลและที่อยู่เว็บ ช่องที่ไม่ต้องการคำแนะนำ หรือขณะเปิดการพิมพ์แบบส่วนตัว ไม่มีการแชร์ใดๆ และไม่มีทางส่งหรือส่งออกตัวเลขเหล่านี้</string>
+    <string name="ui_priv_point_stats">สถิติการพิมพ์เป็นผลรวมบางอย่างในโทรศัพท์นี้ ไม่ใช่คำของคุณ คุณปิดหรือรีเซ็ตได้ใน สถิติการพิมพ์</string>
+</resources>

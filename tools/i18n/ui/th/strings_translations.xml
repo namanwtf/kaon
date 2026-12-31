@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">ภาษาของ Kaon</string>
+    <string name="ui_applang_title">ภาษาของแอป</string>
+    <string name="ui_applang_summary">ภาษาของหน้าจอ แผง และข้อความของ Kaon เอง ส่วนสิ่งที่ปุ่มพิมพ์ออกมาเลือกได้ด้านบน</string>
+    <string name="ui_applang_phone">ภาษาของโทรศัพท์ (%1$s)</string>
+    <string name="ui_applang_english">English (อังกฤษ)</string>
+    <string name="ui_applang_size">%1$s, ดาวน์โหลด %2$s</string>
+    <string name="ui_applang_offer">Kaon ภาษา%1$s, ดาวน์โหลด %2$s</string>
+    <string name="ui_applang_offer_note">หน้าจอและข้อความแป้นพิมพ์ของ Kaon ภาษา%1$s เป็นคำแปลแรกที่เจ้าของภาษายังไม่ได้ตรวจ</string>
+    <string name="ui_applang_ready">Kaon ภาษา%1$s อยู่ในโทรศัพท์นี้แล้ว (%2$s)</string>
+    <string name="ui_applang_failed">Kaon ภาษา%1$s: การดาวน์โหลดหยุดลง ไม่ได้เก็บอะไรไว้ %2$s</string>
+    <string name="ui_applang_not_published">Kaon ภาษา%1$s ยังไม่พร้อมให้ใช้ ไม่ได้ดาวน์โหลดอะไร</string>
+    <string name="ui_applang_suggest">แนะนำ Kaon ในภาษาของโทรศัพท์</string>
+    <string name="ui_applang_suggest_summary">หน้าหลักจะเสนอคำแปลเมื่อโทรศัพท์ตั้งค่าเป็นภาษาที่ Kaon มีคำแปล ไม่มีการดาวน์โหลดหากไม่แตะ</string>
+    <string name="ui_downloads_ui">Kaon ภาษา%1$s (หน้าจอและข้อความแป้นพิมพ์)</string>
+    <string name="ui_downloads_from_ui">จาก github.com/namanwtf/kaon รุ่น %1$s (คำแปลที่เขียนขึ้นสำหรับ Kaon, GPL-3.0)</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Statistik menaip</string>
+    <string name="ui_nav_stats_summary">Perkataan, leretan dan ketikan yang dijimatkan, pada telefon ini sahaja</string>
+    <string name="ui_stats_title">Statistik menaip</string>
+    <string name="ui_stats_empty">Nombor bertambah semasa anda menaip.</string>
+    <string name="ui_stats_off">Pengiraan dimatikan. Tiada apa-apa dikira sehingga anda menghidupkannya semula. Nombor di bawah adalah dari sebelumnya.</string>
+    <string name="ui_stats_off_empty">Pengiraan dimatikan. Tiada apa-apa dikira.</string>
+    <string name="ui_stats_learned">Perkataan dipelajari</string>
+    <string name="ui_stats_learned_note">Bertambah semasa anda menaip. Kekal pada telefon ini.</string>
+    <string name="ui_stats_words">Perkataan ditaip</string>
+    <string name="ui_stats_share">Bahagian perkataan melalui leretan</string>
+    <string name="ui_stats_swiped">Perkataan dileret</string>
+    <string name="ui_stats_picked">Daripada cadangan</string>
+    <string name="ui_stats_flicked">Dijentik ke atas</string>
+    <string name="ui_stats_saved">Ketikan dijimatkan (anggaran)</string>
+    <string name="ui_stats_corrected">Autobetul</string>
+    <string name="ui_stats_undone">Pembetulan dibuat asal</string>
+    <string name="ui_stats_emoji">Emoji dipilih</string>
+    <string name="ui_stats_unknown">Tidak tersedia</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Ketikan dijimatkan ialah anggaran. Untuk perkataan yang dileret, dicadangkan atau dijentik, ia mengira huruf yang tidak anda ketik, tolak satu untuk sentuhan yang anda buat sebagai ganti.</string>
+    <string name="ui_stats_section_counting">Pengiraan</string>
+    <string name="ui_stats_switch">Kira taipan saya</string>
+    <string name="ui_stats_switch_summary">Simpan beberapa jumlah tentang cara anda menaip. Tiada apa-apa dikira dalam medan kata laluan atau menaip peribadi.</string>
+    <string name="ui_stats_reset">Tetapkan semula statistik</string>
+    <string name="ui_stats_reset_summary">Tetapkan kiraan di atas kembali kepada sifar. Perkataan yang dipelajari kekal.</string>
+    <string name="ui_stats_reset_confirm_title">Tetapkan semula statistik menaip?</string>
+    <string name="ui_stats_reset_confirm_body">Kiraan pada halaman ini kembali kepada sifar. Perkataan yang dipelajari dan tetapan anda tidak disentuh.</string>
+    <string name="ui_stats_reset_confirm_yes">Tetapkan semula</string>
+    <string name="ui_stats_kept_title">Apa yang disimpan</string>
+    <string name="ui_stats_kept_body">Hanya jumlah yang ditunjukkan di sini, sebagai nombor biasa, dalam storan peribadi Kaon pada telefon ini. Kaon tidak pernah menyimpan perkataan, apl, jenis medan atau log bila anda menaip. Tiada apa-apa dikira dalam medan kata laluan, dalam medan e-mel dan alamat web, dalam medan yang tidak meminta cadangan, atau semasa menaip peribadi dihidupkan. Tiada apa-apa dikongsi, dan tiada cara untuk menghantar atau mengeksport nombor ini.</string>
+    <string name="ui_priv_point_stats">Statistik menaip ialah beberapa jumlah pada telefon ini, tidak pernah perkataan anda. Anda boleh mematikan atau menetapkannya semula di bawah Statistik menaip.</string>
+</resources>

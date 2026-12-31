@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">översätt, översättning, översättare, offlineöversättning, annat språk, främmande språk, svenska till engelska, engelska till svenska, hindi till engelska, hinglish, translate</string>
+    <string name="ui_kw_translate_button">översättningsknapp, verktygsfält, översättningstangent, översättningsfält, visa översätt, dölj översätt</string>
+    <string name="ui_kw_translate_languages">ladda ned språk, språkpaket, översättningsmodell, radera språk, lagring, megabyte, offline, modeller</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Szukaj</string>
+    <string name="ui_search_entry">Szukaj w ustawieniach</string>
+    <string name="ui_search_hint">Wpisz słowo, na przykład wibracje</string>
+    <string name="ui_search_clear">Wyczyść wyszukiwanie</string>
+    <string name="ui_search_intro">Znajdź ustawienie po nazwie, po tym, co robi, albo po słowie, które się z nim kojarzy. Działa bez internetu i przegląda tylko ustawienia samego Kaon.</string>
+    <string name="ui_search_try">Spróbuj</string>
+    <string name="ui_search_try_1">wibracje</string>
+    <string name="ui_search_try_2">ciemny</string>
+    <string name="ui_search_try_3">prywatność</string>
+    <string name="ui_search_try_4">język</string>
+    <string name="ui_search_none">Nic nie znaleziono dla „%1$s”.</string>
+    <string name="ui_search_none_hint">Spróbuj krótszego lub prostszego słowa albo przejrzyj listy na ekranie głównym.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d wynik</item>
+        <item quantity="few">%d wyniki</item>
+        <item quantity="many">%d wyników</item>
+        <item quantity="other">%d wyniku</item>
+    </plurals>
+    <string name="ui_search_count_of">Wyświetlane wyniki: %1$d z %2$d</string>
+    <string name="ui_search_show_all">Pokaż wszystkie wyniki (%1$d)</string>
+    <string name="ui_search_turn_on_to_see">Włącz to, aby zobaczyć: %1$s</string>
+    <string name="ui_search_open_in">Pokaż w: %1$s</string>
+    <string name="ui_search_screen">Ekran</string>
+    <string name="ui_search_showing">Wyświetlane: %1$s</string>
+    <string name="ui_search_languages_in_use">Używane języki</string>
+    <string name="ui_search_theme_summary">Według systemu albo zawsze jasny lub ciemny.</string>
+    <string name="ui_group_expanded">Rozwinięte</string>
+    <string name="ui_group_collapsed">Zwinięte</string>
+    <string name="ui_group_open">Rozwiń</string>
+    <string name="ui_group_close">Zwiń</string>
+    <string name="ui_typing_fine_tuning">Dostrajanie</string>
+    <string name="ui_typing_fine_tuning_summary">Jak długo trzeba przytrzymać klawisz, zanim pojawią się dodatkowe znaki</string>
+    <string name="ui_g_advanced">Usuwanie i cofanie przesunięciem</string>
+    <string name="ui_g_advanced_summary">Przesuń w lewo, aby usunąć słowo, w prawo, aby je przywrócić. Włączone: %1$d z %2$d.</string>
+</resources>

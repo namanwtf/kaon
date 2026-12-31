@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">واژه‌های خودم, افزودن واژه, واژه‌های من, واژه‌نامهٔ شخصی, واژه‌نامهٔ کاربر, واژه‌نامه, واژه‌های سفارشی, میان‌برها, میان‌برهای متنی, گسترش متن, کوته‌نوشت‌ها, عبارت‌ها, omw</string>
+    <string name="ui_kw_text_shortcuts">میان‌برها, میان‌برهای متنی, گسترش متن, گسترش, کوته‌نوشت‌ها, عبارت‌ها, تکه‌ها, omw, on my way, جایگزینی</string>
+    <string name="ui_kw_shortcuts_on_space">گسترش با فاصله, کلید فاصله, گسترش خودکار, گسترش متن, جایگزینی خودکار, میان‌برها</string>
+    <string name="ui_kw_own_delete_all">حذف واژه‌هایم, حذف میان‌برها, پاک کردن واژه‌نامه, حذف همه, حریم خصوصی</string>
+    <string name="ui_kw_inline_autofill">تکمیل خودکار, پر کردن خودکار, گذرواژه‌ها, مدیر گذرواژه, نشانی‌ها, ورود, ورودهای ذخیره‌شده, نشانی‌های ایمیل, کارت اعتباری, کد یک‌بارمصرف, otp, تراشه‌ها, تراشه‌های تکمیل خودکار, پیشنهادهای درون‌خطی, autofill</string>
+</resources>

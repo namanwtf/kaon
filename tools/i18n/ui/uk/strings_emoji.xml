@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Емодзі</string>
+    <string name="emoji_cat_recents">Нещодавні</string>
+    <string name="emoji_cat_smileys">Смайлики</string>
+    <string name="emoji_cat_people">Люди</string>
+    <string name="emoji_cat_animals">Тварини</string>
+    <string name="emoji_cat_food">Їжа</string>
+    <string name="emoji_cat_activities">Заняття</string>
+    <string name="emoji_cat_travel">Подорожі</string>
+    <string name="emoji_cat_objects">Предмети</string>
+    <string name="emoji_cat_symbols">Символи</string>
+    <string name="emoji_cat_flags">Прапори</string>
+    <string name="emoji_tone_0">світлий тон шкіри</string>
+    <string name="emoji_tone_1">помірно світлий тон шкіри</string>
+    <string name="emoji_tone_2">середній тон шкіри</string>
+    <string name="emoji_tone_3">помірно темний тон шкіри</string>
+    <string name="emoji_tone_4">темний тон шкіри</string>
+    <string name="emoji_tone_default">Тон шкіри за замовчуванням</string>
+    <string name="emoji_tone_action">Тон шкіри: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">Назад до літер</string>
+    <string name="emoji_search_button">Пошук емодзі</string>
+    <string name="emoji_delete">Видалити</string>
+    <string name="emoji_remove_recent">Прибрати з нещодавніх емодзі</string>
+    <string name="emoji_removed_recent">Прибрано з нещодавніх емодзі</string>
+    <string name="emoji_loading">Завантаження емодзі…</string>
+    <string name="emoji_load_failed">Не вдалося завантажити емодзі</string>
+    <string name="emoji_empty_search">Емодзі не знайдено</string>
+    <string name="emoji_search_hint">Почніть вводити для пошуку</string>
+    <string name="emoji_search_back">Закрити пошук</string>
+    <string name="toolbar_open">Показати панель інструментів</string>
+    <string name="toolbar_close">Сховати панель інструментів</string>
+    <string name="toolbar_emoji">Емодзі</string>
+    <string name="toolbar_settings">Налаштування</string>
+    <string name="undo_chip">Скасувати</string>
+    <string name="undo_chip_word">Скасувати: повернути видалене слово</string>
+    <string name="undo_chip_correction">Скасувати: повернути слово, як ви його ввели</string>
+    <string name="ui_toolbar_section">Панель інструментів і емодзі</string>
+    <string name="ui_toolbar_button">Показувати кнопку панелі інструментів</string>
+    <string name="ui_toolbar_button_summary">Ряд кнопок на панелі підказок: клавіші редагування, скасування й повторення, «Емодзі» й «Налаштування» або ті, які ви виберете нижче. Він заповнює порожню панель, а коли видно підказки, його відкриває маленька кнопка. Якщо це вимкнено, панель емодзі не відкривається з клавіатури, але підказки емодзі працюють.</string>
+    <string name="ui_suggest_emoji">Пропонувати емодзі</string>
+    <string name="ui_suggest_emoji_summary">Показує маленьку кнопку емодзі в ряду підказок, коли написане проситься на емодзі, як-от pizza, love чи happy birthday. У полях паролів, електронної пошти, вебадрес і приватних полях нічого не пропонується, а слова шукаються лише на цьому телефоні.</string>
+    <string name="ui_fewer_emoji">Менше пропозицій емодзі</string>
+    <string name="ui_fewer_emoji_summary">Лише для окремих слів, ніколи для двох слів поспіль, і рідше щоразу, як ви його пропускаєте, як спочатку робив Kaon. Якщо вимкнено, враховуються й фрази на кшталт good night, а тема на зразок rain чи coffee зберігає своє емодзі ще до п’яти слів речення.</string>
+    <string name="emoji_suggestion_description">Вставити емодзі: %1$s</string>
+    <string name="ui_emoji_clear">Очистити нещодавні емодзі</string>
+    <string name="ui_emoji_clear_summary">Забуває нещодавно використані емодзі й стікери та вибрані відтінки шкіри. Вони зберігаються лише на цьому телефоні.</string>
+    <string name="ui_emoji_clear_confirm_title">Очистити нещодавні емодзі?</string>
+    <string name="ui_emoji_clear_confirm_body">Це відразу забуде нещодавно використані емодзі й стікери та вибрані відтінки шкіри. Скасувати це неможливо.</string>
+    <string name="ui_emoji_clear_confirm_yes">Очистити</string>
+    <string name="ui_emoji_cleared">Готово. Нещодавні емодзі й відтінки шкіри забуто.</string>
+</resources>

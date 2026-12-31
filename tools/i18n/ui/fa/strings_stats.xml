@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">آمار تایپ</string>
+    <string name="ui_nav_stats_summary">واژه‌ها، کشیدن‌ها و ضربه‌های صرفه‌جویی‌شده، فقط در همین تلفن</string>
+    <string name="ui_stats_title">آمار تایپ</string>
+    <string name="ui_stats_empty">اعداد با تایپ کردن شما بالا می‌روند.</string>
+    <string name="ui_stats_off">شمارش خاموش است. تا دوباره روشنش نکنید چیزی شمرده نمی‌شود. عددهای زیر مال پیش از این‌اند.</string>
+    <string name="ui_stats_off_empty">شمارش خاموش است. چیزی شمرده نمی‌شود.</string>
+    <string name="ui_stats_learned">واژه‌های یادگرفته</string>
+    <string name="ui_stats_learned_note">با تایپ کردن بیشتر می‌شود. در همین تلفن می‌ماند.</string>
+    <string name="ui_stats_words">واژه‌های تایپ‌شده</string>
+    <string name="ui_stats_share">سهم واژه‌های کشیده‌شده</string>
+    <string name="ui_stats_swiped">واژه‌های کشیده‌شده</string>
+    <string name="ui_stats_picked">از پیشنهادها</string>
+    <string name="ui_stats_flicked">با کشیدن به بالا</string>
+    <string name="ui_stats_saved">ضربه‌های صرفه‌جویی‌شده (تخمینی)</string>
+    <string name="ui_stats_corrected">تصحیح‌های خودکار</string>
+    <string name="ui_stats_undone">تصحیح‌های برگردانده</string>
+    <string name="ui_stats_emoji">اموجی‌های انتخاب‌شده</string>
+    <string name="ui_stats_unknown">در دسترس نیست</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">ضربه‌های صرفه‌جویی‌شده یک برآورد است. برای واژه‌ای که کشیده، پیشنهادشده یا با کشیدن به بالا آمده است، حروفی را می‌شمرد که رویشان ضربه نزدید، منهای یک لمسی که به‌جایش انجام دادید.</string>
+    <string name="ui_stats_section_counting">شمارش</string>
+    <string name="ui_stats_switch">شمارش تایپ من</string>
+    <string name="ui_stats_switch_summary">چند جمع کل دربارهٔ شیوهٔ تایپتان نگه دارید. در کادرهای گذرواژه یا تایپ خصوصی چیزی شمرده نمی‌شود.</string>
+    <string name="ui_stats_reset">بازنشانی آمار</string>
+    <string name="ui_stats_reset_summary">شمارش‌های بالا را به صفر برگردانید. واژه‌های یادگرفته می‌مانند.</string>
+    <string name="ui_stats_reset_confirm_title">آمار تایپ بازنشانی شود؟</string>
+    <string name="ui_stats_reset_confirm_body">شمارش‌های این صفحه به صفر برمی‌گردند. واژه‌های یادگرفته و تنظیماتتان دست‌نخورده می‌مانند.</string>
+    <string name="ui_stats_reset_confirm_yes">بازنشانی</string>
+    <string name="ui_stats_kept_title">چه چیزی نگه داشته می‌شود</string>
+    <string name="ui_stats_kept_body">فقط جمع‌هایی که اینجا نمایش داده می‌شوند، به‌صورت عدد ساده، در حافظهٔ خصوصی Kaon در همین تلفن. Kaon هرگز واژه‌ها، برنامه‌ها، نوع کادر یا گزارشی از زمان تایپتان را نگه نمی‌دارد. در کادرهای گذرواژه، کادرهای ایمیل و نشانی وب، کادرهایی که پیشنهاد نمی‌خواهند، یا وقتی تایپ خصوصی روشن است، چیزی شمرده نمی‌شود. چیزی هم‌رسانی نمی‌شود و هیچ راهی برای فرستادن یا برون‌برد این عددها نیست.</string>
+    <string name="ui_priv_point_stats">آمار تایپ چند جمع کل در همین تلفن است، هرگز واژه‌هایتان. می‌توانید آن را در «آمار تایپ» خاموش یا بازنشانی کنید.</string>
+</resources>

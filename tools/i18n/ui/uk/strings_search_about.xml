@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">вихідний код, код, відкритий код, open source, github, репозиторій, розробник</string>
+    <string name="ui_kw_licence">ліцензія, gpl, юридичне, умови, відкритий код, авторське право, license</string>
+    <string name="ui_kw_reset">скинути, скидання, типові, налаштування за замовчуванням, відновити, заводські, очистити налаштування, почати знову, reset</string>
+</resources>

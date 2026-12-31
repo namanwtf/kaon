@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">ویرایشگر چیدمان, ویرایش چیدمان, چیدمان سفارشی, چیدمان من, چیدمان خودم, سفارشی‌سازی کلیدها, تغییر کلیدها, نگاشت دوبارهٔ کلیدها, نگاشت کلید, نویسه‌های فشار طولانی, اعراب, ردیف عدد, چیدمان صفحه‌کلید, ساخت چیدمان, کپی چیدمان, وارد کردن چیدمان, بارگذاری چیدمان, فایل چیدمان, چیدمان هم‌رسانی‌شده, برون‌برد چیدمان, هم‌رسانی چیدمان</string>
+</resources>

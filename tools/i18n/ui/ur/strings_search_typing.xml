@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_typing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_auto_cap">بڑا حرف, بڑے حروف, کیپیٹل, اپر کیس, شفٹ, جملہ, پہلا حرف, بڑے حرف سے شروع</string>
+    <string name="ui_kw_auto_correct">خود اصلاح, آٹو کریکٹ, ہجے, ہجوں کی جانچ, ٹائپو, غلطی, غلطیاں, الفاظ درست کریں, الفاظ بدلیں, اصلاح, autocorrect</string>
+    <string name="ui_kw_spatial_correct">جہاں آپ ٹیپ کریں, ٹچ کی جگہ, مکانی, موٹی انگلیاں, غلط کلید, ذرا سا چوکنا, کلید کا کنارہ, بے احتیاط ٹائپنگ, خود اصلاح, آٹو کریکٹ, اصلاح</string>
+    <string name="ui_kw_strong_correct">مضبوط اصلاح, تیز ٹائپنگ, تیزی سے ٹائپ, کئی غلطیاں, اسپیس رہ گئی, جڑے ہوئے الفاظ, ملے ہوئے الفاظ, سخت خود اصلاح, مضبوط خود اصلاح, اصلاح</string>
+    <string name="ui_kw_suggestions">پیش گوئیاں, پیش گوئی, الفاظ کی پٹی, تجاویز کی پٹی, خودکار تکمیل, الفاظ مکمل کریں, اگلا لفظ, پٹی</string>
+    <string name="ui_kw_next_word_data">پچھلا لفظ, اگلا لفظ, الفاظ کے جوڑے, پیروی, سیاق, دوسری زبانیں, زبان کا ڈیٹا, فلک الفاظ, درجہ بندی, پٹی</string>
+    <string name="ui_kw_better_suggestions">پیش گوئی پیک, اگلے لفظ کا ماڈل, زبان کا ماڈل, ڈاؤن لوڈ, بہتر پیش گوئیاں, بہتر تجاویز, لفظ کی پیش گوئی, تکمیل, trigram</string>
+    <string name="ui_kw_next_word_pack_languages">اگلا لفظ, الفاظ کے جوڑے, زبان کے پیک, ڈاؤن لوڈ شدہ زبانیں, بنگالی, مراٹھی, تمل, تیلگو, گجراتی, کنڑ, ملیالم, پنجابی, اردو, ویتنامی, کروشیائی, بوسنیائی, سربیائی, آذربائیجانی, ازبک, سواحلی, باسک, گالیشیائی, ویلش, جارجیائی, آرمینیائی</string>
+    <string name="ui_kw_double_space">فل اسٹاپ, ختمہ, نقطہ, دو بار اسپیس, دو اسپیس, جملہ ختم کریں, period</string>
+    <string name="ui_kw_smart_punct">رموز اوقاف, کاما, وقفہ, اسپیس, ترتیب, صفائی</string>
+    <string name="ui_kw_number_row">ہندسے, نمبر, عددی, اوپر کی قطار, اعداد, 1234</string>
+    <string name="ui_kw_top_row_numbers">چھوٹے نمبر, چھوٹے ہندسے, کلیدوں پر نمبر, کلیدوں پر ہندسے, نمبر کے اشارے, کونے کے نمبر, qwerty نمبر, نیچے سوائپ نمبر, نمبر چھپائیں</string>
+    <string name="ui_kw_key_preview">پاپ اپ, بلبلہ, بڑا کریں, بڑا حرف, پیش نظارہ, کلید دبانا</string>
+    <string name="ui_kw_long_press">دبائے رکھیں, دبایا ہوا, تاخیر, اعراب, اضافی حروف, پاپ اپ, وقت, کتنی دیر, رفتار, آہستہ, تیز</string>
+    <string name="ui_kw_faster_backspace">بیک اسپیس, حذف, دبائے رکھیں, دہرائیں, رفتار, تیز, جلدی حذف</string>
+</resources>

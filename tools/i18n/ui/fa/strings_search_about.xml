@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">کد منبع, سورس, کد, متن‌باز, منبع باز, github, مخزن, توسعه‌دهنده, source code, open source</string>
+    <string name="ui_kw_licence">مجوز, پروانه, لایسنس, gpl, حقوقی, شرایط, متن‌باز, license</string>
+    <string name="ui_kw_reset">بازنشانی, پیش‌فرض, تنظیمات پیش‌فرض, بازگردانی, کارخانه, پاک کردن تنظیمات, از نو, ریست, reset</string>
+</resources>

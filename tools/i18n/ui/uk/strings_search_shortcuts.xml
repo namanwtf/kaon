@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">власні слова, додати слово, мої слова, особистий словник, словник користувача, словник, власні слова, скорочення, текстові скорочення, розгортання тексту, абревіатури, фрази, omw</string>
+    <string name="ui_kw_text_shortcuts">скорочення, текстові скорочення, розгортання тексту, розгорнути, абревіатури, фрази, фрагменти, omw, on my way, замінити</string>
+    <string name="ui_kw_shortcuts_on_space">розгортати пробілом, пробіл, автоматичне розгортання, розгортання тексту, замінювати автоматично, скорочення</string>
+    <string name="ui_kw_own_delete_all">видалити мої слова, видалити скорочення, очистити словник, вилучити все, конфіденційність</string>
+    <string name="ui_kw_inline_autofill">автозаповнення, autofill, паролі, менеджер паролів, адреси, входи, збережені входи, адреси електронної пошти, кредитна картка, одноразовий код, otp, чипи, чипи автозаповнення, вбудовані підказки</string>
+</resources>

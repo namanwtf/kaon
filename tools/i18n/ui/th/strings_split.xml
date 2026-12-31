@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">แป้นพิมพ์แบบแยก</string>
+    <string name="ui_ap_split_summary">บนหน้าจอใหญ่ ตัวอักษรจะแยกไปสองข้าง ใต้นิ้วโป้งของคุณ โดยมีพื้นที่ว่างสบายตาตรงกลาง อัตโนมัติ จะแยกหน้าจอด้านในของโทรศัพท์พับได้ที่กางออก และแท็บเล็ตที่ถือแนวนอน ตลอดเวลาบนหน้าจอใหญ่ จะแยกแท็บเล็ตที่ถือแนวตั้งด้วย ปิด จะคงแป้นพิมพ์ไว้ทั้งแผ่น เหมือนเดิม โทรศัพท์และหน้าจอด้านนอกจะไม่ถูกแยก และแป้นตัวเลขจะอยู่ทั้งแผ่นตรงกลาง ในที่ที่แป้นพิมพ์แยก โหมดมือเดียวและความกว้างบนหน้าจอใหญ่จะไม่ถูกใช้ แต่ยังใช้ในที่ที่แป้นพิมพ์ทั้งแผ่น เช่น บนหน้าจอด้านนอก</string>
+    <string name="ui_split_auto">อัตโนมัติ</string>
+    <string name="ui_split_big_screens">ตลอดเวลาบนหน้าจอใหญ่</string>
+    <string name="ui_split_off">ปิด</string>
+    <string name="ui_split_sketch">ภาพร่างหน้าจอกว้างที่มีแป้นพิมพ์อยู่ด้านล่าง: %1$s</string>
+    <string name="ui_split_sketch_split">แยกเป็นสองซีกที่ขอบ</string>
+    <string name="ui_split_sketch_whole">ทั้งแผ่น ตรงกลาง</string>
+    <string name="ui_ap_split_repeat">ทำซ้ำปุ่มตรงกลาง</string>
+    <string name="ui_ap_split_gap">ระยะห่างระหว่างสองซีก</string>
+    <string name="ui_ap_split_gap_summary">ความกว้างของพื้นที่ว่างตรงกลางแป้นพิมพ์แบบแยก ปานกลาง มีขนาดเท่าครึ่งแป้นของ Gboard แคบ ทำให้ครึ่งแป้นและปุ่มใหญ่ขึ้นเล็กน้อย กว้าง คือแป้นพิมพ์แบบแยกอย่างที่เคยเป็นมา ซึ่งมีปุ่มเล็กที่สุด บนแท็บเล็ตขนาดใหญ่ ครึ่งแป้นจะหยุดที่ระยะเอื้อมของนิ้วโป้งโดยประมาณ และตรงกลางจะกินพื้นที่ที่เหลือ</string>
+    <string name="ui_split_gap_narrow">แคบ</string>
+    <string name="ui_split_gap_medium">ปานกลาง</string>
+    <string name="ui_split_gap_wide">กว้าง</string>
+    <string name="ui_ap_split_repeat_summary">ปุ่มที่ถูกกึ่งกลางแถวแบ่งครึ่ง เช่น G และ V จะอยู่ทั้งสองซีก นิ้วโป้งข้างไหนก็เอื้อมถึง</string>
+    <string name="ui_ap_one_handed_split">ไม่ใช้บนหน้าจอนี้: แป้นพิมพ์แยกอยู่ที่นี่ ครึ่งแป้นจึงอยู่ใต้นิ้วโป้งแล้ว ยังใช้ในที่ที่แป้นพิมพ์ทั้งแผ่น เช่น บนหน้าจอด้านนอก หากต้องการใช้บนหน้าจอนี้ ให้ตั้งแป้นพิมพ์แบบแยกเป็นปิด</string>
+    <string name="ui_ap_one_handed_auto_split">บีบปุ่มไปทางด้านหนึ่งของหน้าจอในที่ที่แป้นพิมพ์ทั้งแผ่น เช่น บนหน้าจอด้านนอก บนหน้าจอนี้ อัตโนมัติ จะแยกแป้นพิมพ์ ครึ่งแป้นจึงอยู่ใต้นิ้วโป้งแล้ว และตัวเลือกนี้ไม่มีผลที่นี่</string>
+    <string name="ui_ap_big_width_split">ไม่ใช้บนหน้าจอนี้: แป้นพิมพ์แยกอยู่ที่นี่ ครึ่งแป้นจึงไปอยู่ที่ขอบ และแป้นตัวเลขอยู่ตรงกลาง ยังใช้ในที่ที่แป้นพิมพ์ทั้งแผ่น หากต้องการเลือกความกว้างสำหรับหน้าจอนี้ ให้ตั้งแป้นพิมพ์แบบแยกเป็นปิด</string>
+    <string name="ui_split_last">แป้นพิมพ์ตัดสินใจครั้งล่าสุด: %1$s (%2$s)</string>
+    <string name="ui_split_last_no_size">แป้นพิมพ์ตัดสินใจครั้งล่าสุด: %1$s</string>
+    <string name="ui_split_estimate">ค่าประมาณสำหรับหน้าจอนี้ จนกว่าแป้นพิมพ์จะแสดงด้วยการตั้งค่านี้: %1$s (%2$s)</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d ที่ขนาดการแสดงผลเริ่มต้น</string>
+    <string name="ui_split_here_size_unknown">ไม่ทราบขนาด</string>
+    <string name="ui_split_here_split">แยก</string>
+    <string name="ui_split_here_off">ทั้งแผ่น เพราะแป้นพิมพ์แบบแยกปิดอยู่</string>
+    <string name="ui_split_here_phone">ทั้งแผ่น เพราะหน้าจอมีขนาดเท่าโทรศัพท์ เช่น หน้าจอด้านนอก</string>
+    <string name="ui_split_here_tablet_upright">ทั้งแผ่น เพราะอัตโนมัติจะแยกแท็บเล็ตเฉพาะเมื่อถือแนวนอน</string>
+    <string name="ui_split_here_narrow">ทั้งแผ่น เพราะแป้นพิมพ์แคบเกินไปสำหรับสองซีก</string>
+    <string name="ui_split_here_unknown">ทั้งแผ่น เพราะไม่ทราบขนาดหน้าจอ</string>
+    <string name="key_right_half">%1$s, ซีกขวา</string>
+</resources>

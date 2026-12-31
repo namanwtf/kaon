@@ -1,7 +1,9 @@
 package io.github.namanwtf.kaon.ui.state
 
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import java.text.BreakIterator
 import java.text.Normalizer
+import java.util.Locale
 import kotlin.reflect.KProperty1
 
 /**
@@ -172,6 +174,18 @@ class SettingsIndex(items: List<SearchItem>) {
             }
             from = i + 1
         }
+        if (isThai(term)) {
+            // Thai has no spaces: a word starts where the word breaker says, so that สี (colour) is found in ธีมและสี, not in เสียง
+            var breaker: BreakIterator? = null
+            from = 0
+            while (true) {
+                val i = text.indexOf(term, from)
+                if (i < 0) break
+                val b = breaker ?: BreakIterator.getWordInstance(THAI).also { it.setText(text); breaker = it }
+                if (b.isBoundary(i) && b.isBoundary(i + term.length)) return Match(i until i + term.length, Q_WHOLE_WORD)
+                from = i + 1
+            }
+        }
         if (allowSubstring && term.length >= SUBSTRING_MIN) {
             val i = text.indexOf(term)
             if (i >= 0) return Match(i until i + term.length, Q_INSIDE)
@@ -235,7 +249,12 @@ class SettingsIndex(items: List<SearchItem>) {
             else -> false
         }
 
-        /** The words of a query: the first [MAX_QUERY] characters, folded, split at anything that is not part of a word, without repeats. */
+        /**
+         * The words of a query: the first [MAX_QUERY] characters, folded, split at anything that is not part of a word, without
+         * repeats. Thai has no spaces between words, so a run of Thai letters is kept whole and also split into its words
+         * (Android's word breaker, which knows Thai), so that "เปลี่ยนแป้นพิมพ์" finds the rows that name only "แป้นพิมพ์".
+         * Every other script is split as before.
+         */
         fun terms(query: String): List<String> {
             val text = fold(query.take(MAX_QUERY))
             val out = LinkedHashSet<String>()
@@ -244,12 +263,34 @@ class SettingsIndex(items: List<SearchItem>) {
                 if (isWordChar(text[i])) {
                     var j = i
                     while (j < text.length && isWordChar(text[j])) j++
-                    out += text.substring(i, j)
+                    val run = text.substring(i, j)
+                    out += run
+                    if (isThai(run)) out += thaiWords(run)
                     i = j
                 } else i++
             }
             return out.take(MAX_TERMS)
         }
+
+        /** Whether [s] has a Thai letter (the Thai block, U+0E00 to U+0E7F). */
+        fun isThai(s: String): Boolean = s.any { it in '\u0E00'..'\u0E7F' }
+
+        private fun thaiWords(run: String): List<String> {
+            val out = ArrayList<String>()
+            val breaker = BreakIterator.getWordInstance(THAI)
+            breaker.setText(run)
+            var start = breaker.first()
+            var end = breaker.next()
+            while (end != BreakIterator.DONE) {
+                val w = run.substring(start, end)
+                if (w.length < run.length && w.any { isWordChar(it) }) out += w
+                start = end
+                end = breaker.next()
+            }
+            return out
+        }
+
+        private val THAI: Locale = Locale.forLanguageTag("th")
 
         /** [terms] without the filler words ("how to change the ..."), unless nothing else was typed. */
         fun searchTerms(query: String): List<String> {

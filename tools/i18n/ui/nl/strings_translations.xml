@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">De taal van Kaon</string>
+    <string name="ui_applang_title">App-taal</string>
+    <string name="ui_applang_summary">De taal van de eigen schermen, panelen en berichten van Kaon. Wat de toetsen typen, kies je hierboven.</string>
+    <string name="ui_applang_phone">Taal van de telefoon (%1$s)</string>
+    <string name="ui_applang_english">English (Engels)</string>
+    <string name="ui_applang_size">%1$s, download van %2$s</string>
+    <string name="ui_applang_offer">Kaon in %1$s, download van %2$s</string>
+    <string name="ui_applang_offer_note">De schermen en toetsenbordteksten van Kaon in %1$s. Een eerste vertaling, nog niet gecontroleerd door moedertaalsprekers.</string>
+    <string name="ui_applang_ready">Kaon in %1$s staat op deze telefoon (%2$s).</string>
+    <string name="ui_applang_failed">Kaon in %1$s: de download is gestopt, er is niets bewaard. %2$s</string>
+    <string name="ui_applang_not_published">Kaon in %1$s is nog niet beschikbaar. Er is niets gedownload.</string>
+    <string name="ui_applang_suggest">Kaon in de taal van de telefoon voorstellen</string>
+    <string name="ui_applang_suggest_summary">Het beginscherm biedt de vertaling aan als de telefoon is ingesteld op een taal waarvoor Kaon er een heeft. Er wordt niets gedownload zonder dat je tikt.</string>
+    <string name="ui_downloads_ui">Kaon in %1$s (schermen en toetsenbordteksten)</string>
+    <string name="ui_downloads_from_ui">Van github.com/namanwtf/kaon, release %1$s (vertalingen geschreven voor Kaon, GPL-3.0)</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">סרגל כלים, כפתור אמוג׳י, כפתור הגדרות, קיצור דרך, פס, סרגל הצעות, כפתורים מעל המקשים</string>
+    <string name="ui_kw_suggest_emoji">אמוג׳י, אימוג׳י, אמוטיקונים, הצעות, סמיילים, הצעות אמוג׳י, לבבות, פרצופים, emoji</string>
+    <string name="ui_emojipack_search_summary">אמוג׳י למילים ולביטויים בספרדית, בגרמנית, בהינדי, בקוריאנית ועוד, כהורדה אופציונלית לכל שפה</string>
+    <string name="ui_kw_emoji_languages">אמוג׳י בספרדית, אמוג׳י בגרמנית, אמוג׳י בהינדי, אמוג׳י בהינגליש, אמוג׳י בקוריאנית, אמוג׳י לביטויים, ביטויי אמוג׳י, הורדת אמוג׳י, חבילת אמוג׳י, אמוג׳י לשפות אחרות, אמוג׳י רב־לשוני</string>
+    <string name="ui_kw_fewer_emoji">פחות אמוג׳י, אמוג׳י לעיתים רחוקות, אמוג׳י נדיר, יותר מדי אמוג׳י, ביטויי אמוג׳י, הצעות אמוג׳י ישנות</string>
+    <string name="ui_kw_emoji_clear">אמוג׳י אחרונים, היסטוריית אמוג׳י, לשכוח אמוג׳י, גוון עור, ניקוי, מחיקה, פרטיות</string>
+    <string name="ui_kw_emoji_key">מקש אמוג׳י, מקש סמיילי, השורה התחתונה, כפתור אמוג׳י, המקש ליד הפסיק</string>
+    <string name="ui_kw_comma_settings">מקש פסיק, לחיצה ארוכה, להחזיק פסיק, קיצור להגדרות, גלגל שיניים</string>
+    <string name="ui_kw_toolbar_classic">סרגל כלים, סרגל כלים ישן, סרגל הכלים הקודם, רק אמוג׳י והגדרות, קלאסי, פשוט</string>
+    <string name="ui_kw_toolbar_items">סרגל כלים, כפתורים, עריכה, מקשי עריכה, ביטול, ביצוע מחדש, הדבקה, יד אחת, גלישה בסתר, סדר, התאמה אישית, פעולות מהירות</string>
+</resources>

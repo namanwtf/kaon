@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Stickers</string>
+    <string name="ui_stickers_switch">Tabblad Stickers</string>
+    <string name="ui_stickers_switch_summary">Een tabblad Stickers aan het einde van het emojipaneel zodra er stickers op deze telefoon staan, met recente stickers en zoeken. Nooit in wachtwoord- of incognitovelden. Uit: het emojipaneel zoals voorheen.</string>
+    <string name="ui_stickers_pack">Stickerpakket</string>
+    <string name="ui_stickers_download_summary">Download of verwijder het optionele stickerpakket. Alleen gedownload als je tikt, gecontroleerd tegen de SHA-256 in de app.</string>
+    <string name="ui_stickers_own">Je stickers</string>
+    <string name="ui_stickers_own_summary">Maak stickers van je eigen afbeeldingen. De fotokiezer van Android laat Kaon alleen zien wat je kiest: er is geen toestemming nodig.</string>
+    <string name="sticker_recent">Recente stickers</string>
+    <string name="sticker_search_hint">Stickers zoeken</string>
+    <string name="sticker_description">Sticker: %1$s</string>
+    <string name="sticker_own_item">Je sticker %1$d van %2$d</string>
+    <string name="sticker_not_accepted">Deze app accepteert geen stickers. Er is niets verstuurd.</string>
+    <string name="sticker_failed">De sticker kon niet worden verstuurd. Er is niets ingevoegd.</string>
+    <string name="sticker_remove_recent">Verwijderen uit recente stickers</string>
+    <string name="sticker_removed_recent">Verwijderd uit recente stickers</string>
+    <string name="ui_stickers_stored">Stickerpakket: op deze telefoon, %1$s</string>
+    <string name="ui_stickers_not_published">Het stickerpakket is nog niet beschikbaar. Er is niets gedownload, en Kaon probeert het niet zelf opnieuw.</string>
+    <string name="ui_stickers_delete_title">Het stickerpakket verwijderen?</string>
+    <string name="ui_stickers_delete_body">Maakt %1$s vrij. Je eigen stickers blijven.</string>
+    <string name="ui_stickers_add">Afbeeldingen toevoegen</string>
+    <string name="ui_stickers_adding">Stickers maken van je afbeeldingen…</string>
+    <string name="ui_stickers_full">Je hebt %1$d stickers, het maximum: verwijder er een paar om andere toe te voegen.</string>
+    <string name="ui_stickers_remove_title">Deze sticker verwijderen?</string>
+    <string name="ui_stickers_remove_body">Hij wordt van deze telefoon verwijderd. De afbeelding waarvan je hem maakte, blijft waar ze is.</string>
+    <string name="ui_stickers_note">Elke afbeelding wordt gekopieerd naar de privéopslag van Kaon, maximaal 512 pixels breed, zonder locatie of andere gegevens. Waar een app geen afbeeldingen accepteert, wordt niets ingevoegd; Delen opent dan het deelvenster van Android. Recente emoji wissen vergeet ook recente stickers.</string>
+    <string name="ui_stickers_notice_title">Licentie van het stickerpakket</string>
+    <string name="ui_nav_stickers_summary">Een tabblad Stickers in het emojipaneel zodra er stickers op deze telefoon staan</string>
+    <string name="ui_stickers_missing">Stickerpakket: %1$d stickers, %2$s om te downloaden</string>
+    <string name="ui_stickers_failed">Stickerpakket: het downloaden is gestopt. %1$s</string>
+    <string name="ui_stickers_confirm_title">Het stickerpakket downloaden?</string>
+    <string name="ui_stickers_confirm_body">%1$d stickers uit Fluent Emoji in 3D van Microsoft (MIT-licentie), %2$s, van github.com/namanwtf/kaon, bewaard in de privéopslag van Kaon en gecontroleerd tegen de SHA-256 in de app. Alleen het verzoek om het bestand wordt verstuurd.</string>
+    <string name="ui_downloads_from_stickers">Van github.com/namanwtf/kaon, release %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Stuur stickers vanuit het emojipaneel naar apps die afbeeldingen accepteren, zoals de meeste chatapps: download het stickerpakket, voeg je eigen afbeeldingen toe, of allebei. Stickers blijven op deze telefoon; een app krijgt er pas een als je erop tikt.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d eigen sticker (maximaal %2$d). Tik erop om hem te verwijderen.</item>
+        <item quantity="other">%1$d eigen stickers (maximaal %2$d). Tik op een sticker om hem te verwijderen.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d sticker toegevoegd.</item>
+        <item quantity="other">%1$d stickers toegevoegd.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$d afbeelding kon niet worden gelezen.</item>
+        <item quantity="other">%1$d afbeeldingen konden niet worden gelezen.</item>
+    </plurals>
+</resources>

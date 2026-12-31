@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">השפה של Kaon</string>
+    <string name="ui_applang_title">שפת האפליקציה</string>
+    <string name="ui_applang_summary">השפה של המסכים, החלוניות וההודעות של Kaon עצמה. מה שהמקשים מקלידים נבחר למעלה.</string>
+    <string name="ui_applang_phone">שפת הטלפון (%1$s)</string>
+    <string name="ui_applang_english">English (אנגלית)</string>
+    <string name="ui_applang_size">%1$s, הורדה של %2$s</string>
+    <string name="ui_applang_offer">Kaon ב%1$s, הורדה של %2$s</string>
+    <string name="ui_applang_offer_note">המסכים וטקסטי המקלדת של Kaon ב%1$s. תרגום ראשון, שעדיין לא נבדק על ידי דוברי השפה.</string>
+    <string name="ui_applang_ready">Kaon ב%1$s נמצאת בטלפון הזה (%2$s).</string>
+    <string name="ui_applang_failed">Kaon ב%1$s: ההורדה נעצרה, שום דבר לא נשמר. %2$s</string>
+    <string name="ui_applang_not_published">Kaon ב%1$s עדיין לא זמינה. שום דבר לא הורד.</string>
+    <string name="ui_applang_suggest">הצעת Kaon בשפת הטלפון</string>
+    <string name="ui_applang_suggest_summary">מסך הבית מציע את התרגום כשהטלפון מוגדר לשפה ש-Kaon יש לה תרגום אליה. שום דבר לא מורד בלי הקשה.</string>
+    <string name="ui_downloads_ui">Kaon ב%1$s (המסכים וטקסטי המקלדת שלה)</string>
+    <string name="ui_downloads_from_ui">מ-github.com/namanwtf/kaon, גרסה %1$s (תרגומים שנכתבו עבור Kaon, ‏GPL-3.0)</string>
+</resources>

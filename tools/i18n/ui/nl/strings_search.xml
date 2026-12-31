@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">Zoeken</string>
+    <string name="ui_search_entry">Instellingen zoeken</string>
+    <string name="ui_search_hint">Typ een woord, zoals trillen</string>
+    <string name="ui_search_clear">Zoekopdracht wissen</string>
+    <string name="ui_search_intro">Zoek een instelling op naam, op wat ze doet, of op een woord dat je ervoor zou gebruiken. Het werkt zonder internet en kijkt alleen naar de eigen instellingen van Kaon.</string>
+    <string name="ui_search_try">Probeer</string>
+    <string name="ui_search_try_1">trillen</string>
+    <string name="ui_search_try_2">donker</string>
+    <string name="ui_search_try_3">privacy</string>
+    <string name="ui_search_try_4">taal</string>
+    <string name="ui_search_none">Niets gevonden voor ‘%1$s’.</string>
+    <string name="ui_search_none_hint">Probeer een korter of eenvoudiger woord, of bekijk de lijsten op het startscherm.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d resultaat</item>
+        <item quantity="other">%d resultaten</item>
+    </plurals>
+    <string name="ui_search_count_of">%1$d van %2$d resultaten getoond</string>
+    <string name="ui_search_show_all">Alle %1$d resultaten tonen</string>
+    <string name="ui_search_turn_on_to_see">Zet dit aan om %1$s te zien</string>
+    <string name="ui_search_open_in">Tonen in %1$s</string>
+    <string name="ui_search_screen">Scherm</string>
+    <string name="ui_search_showing">%1$s wordt getoond</string>
+    <string name="ui_search_languages_in_use">Gebruikte talen</string>
+    <string name="ui_search_theme_summary">Het systeem volgen, of altijd licht of donker.</string>
+    <string name="ui_group_expanded">Uitgevouwen</string>
+    <string name="ui_group_collapsed">Samengevouwen</string>
+    <string name="ui_group_open">Uitvouwen</string>
+    <string name="ui_group_close">Samenvouwen</string>
+    <string name="ui_typing_fine_tuning">Fijnafstelling</string>
+    <string name="ui_typing_fine_tuning_summary">Hoe lang een toets wordt vastgehouden voordat de extra tekens verschijnen</string>
+    <string name="ui_g_advanced">Verwijderen en ongedaan maken met vegen</string>
+    <string name="ui_g_advanced_summary">Veeg naar links om een woord te verwijderen, naar rechts om het terug te halen. %1$d van %2$d aan.</string>
+</resources>

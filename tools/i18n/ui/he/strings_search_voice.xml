@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">מיקרופון, מיק, להכתיב, הכתבה, דיבור, לדבר, כפתור קול</string>
+    <string name="ui_kw_voice_quiet_speech">שקט, חלש, רחוק, מרחק, במרחק זרוע, לא קרוב, חזק, חזק יותר, עוצמה, הגבר, חיזוק, רגישות המיקרופון, לשמוע, לא שומע</string>
+    <string name="ui_kw_voice_live">טקסט חי, חלקי, מילים בזמן הדיבור, תמלול, סוללה</string>
+    <string name="ui_kw_voice_accurate">קול מדויק יותר, זיהוי טוב יותר, מודל גדול יותר, whisper small, דיוק, מילים שנשמעו לא נכון, הקלדה קולית טובה יותר</string>
+    <string name="ui_kw_voice_live_in_text">מילים תוך כדי דיבור, הקלדה תוך כדי דיבור, הקלדה חיה, הכתבה חיה, מילים בתיבת הטקסט, בזמן אמת, סטרימינג, gboard, לראות מילים בזמן הדיבור, מסומן בקו</string>
+    <string name="ui_kw_voice_use_addon">אפליקציית kaon voice, תוסף, אפליקציה נפרדת, אפליקציית הקול הישנה, בינתיים</string>
+    <string name="ui_kw_voice_auto_language">זיהוי שפה, שפה מדוברת, שפת הדיבור, שפה אוטומטית</string>
+    <string name="ui_kw_voice_strip_mic">מיקרופון בסרגל ההצעות, מיק מימין, כפתור קול, מקש אמוג׳י, השורה התחתונה</string>
+    <string name="ui_kw_voice_hindi_script">הינגליש, הינדי, דוונאגרי, אותיות לטיניות, אותיות אנגליות, רומני, בתעתיק לטיני, כתב, תעתיק</string>
+    <string name="ui_kw_voice_stop_button">כפתור עצירה, עצירת הכתבה, הקלטה, מחוון הקלטה, אנימציה, פעימה, מאזין, אנימציית מיקרופון, ביטול</string>
+    <string name="ui_kw_voice_keep_screen_on">מסך דולק, מסך כבוי, זמן כיבוי מסך, תצוגה, ער, שינה, המסך נכבה, ההכתבה נעצרת</string>
+    <string name="ui_kw_voice_keep_interrupted">הופסק, מילים שאבדו, הטקסט אבד, הכול נעלם, כפתור הפעלה, מסך כבוי, המקלדת נסגרה, החלפת אפליקציה, שמירת טקסט</string>
+</resources>

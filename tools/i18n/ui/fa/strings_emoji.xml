@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">اموجی</string>
+    <string name="emoji_cat_recents">اخیر</string>
+    <string name="emoji_cat_smileys">شکلک‌ها</string>
+    <string name="emoji_cat_people">افراد</string>
+    <string name="emoji_cat_animals">حیوانات</string>
+    <string name="emoji_cat_food">غذا</string>
+    <string name="emoji_cat_activities">فعالیت‌ها</string>
+    <string name="emoji_cat_travel">سفر</string>
+    <string name="emoji_cat_objects">اشیا</string>
+    <string name="emoji_cat_symbols">نمادها</string>
+    <string name="emoji_cat_flags">پرچم‌ها</string>
+    <string name="emoji_tone_0">رنگ پوست روشن</string>
+    <string name="emoji_tone_1">رنگ پوست نیمه‌روشن</string>
+    <string name="emoji_tone_2">رنگ پوست متوسط</string>
+    <string name="emoji_tone_3">رنگ پوست نیمه‌تیره</string>
+    <string name="emoji_tone_4">رنگ پوست تیره</string>
+    <string name="emoji_tone_default">رنگ پوست پیش‌فرض</string>
+    <string name="emoji_tone_action">رنگ پوست: %1$s</string>
+    <string name="emoji_with_tone">%1$s، %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">بازگشت به حروف</string>
+    <string name="emoji_search_button">جستجوی اموجی</string>
+    <string name="emoji_delete">حذف</string>
+    <string name="emoji_remove_recent">برداشتن از اموجی‌های اخیر</string>
+    <string name="emoji_removed_recent">از اموجی‌های اخیر برداشته شد</string>
+    <string name="emoji_loading">در حال بارگذاری اموجی‌ها…</string>
+    <string name="emoji_load_failed">اموجی‌ها بارگذاری نشدند</string>
+    <string name="emoji_empty_search">هیچ اموجی پیدا نشد</string>
+    <string name="emoji_search_hint">برای جستجو تایپ کنید</string>
+    <string name="emoji_search_back">بستن جستجو</string>
+    <string name="toolbar_open">نمایش نوار ابزار</string>
+    <string name="toolbar_close">پنهان کردن نوار ابزار</string>
+    <string name="toolbar_emoji">اموجی</string>
+    <string name="toolbar_settings">تنظیمات</string>
+    <string name="undo_chip">واگرد</string>
+    <string name="undo_chip_word">واگرد: بازگرداندن واژهٔ حذف‌شده</string>
+    <string name="undo_chip_correction">واگرد: بازگرداندن واژه همان‌طور که تایپ کردید</string>
+    <string name="ui_toolbar_section">نوار ابزار و اموجی</string>
+    <string name="ui_toolbar_button">نمایش دکمهٔ نوار ابزار</string>
+    <string name="ui_toolbar_button_summary">ردیفی از دکمه‌ها در نوار پیشنهادها: کلیدهای ویرایش، واگرد و ازنو، اموجی و تنظیمات، یا آن‌هایی که در پایین انتخاب می‌کنید. نوار خالی را پر می‌کند، و وقتی پیشنهادها نمایش داده می‌شوند یک دکمهٔ کوچک بازش می‌کند. وقتی این خاموش باشد، پنل اموجی از صفحه‌کلید باز نمی‌شود، اما پیشنهاد اموجی همچنان کار می‌کند.</string>
+    <string name="ui_suggest_emoji">پیشنهاد اموجی</string>
+    <string name="ui_suggest_emoji_summary">وقتی آنچه تایپ می‌کنید اموجی‌ای بطلبد، مثل pizza، love یا happy birthday، دکمهٔ کوچک اموجی را در ردیف پیشنهادها نشان می‌دهد. در کادرهای گذرواژه، ایمیل، نشانی وب یا خصوصی چیزی پیشنهاد نمی‌شود، و واژه‌ها فقط در همین تلفن جست‌وجو می‌شوند.</string>
+    <string name="ui_fewer_emoji">پیشنهاد اموجی کمتر</string>
+    <string name="ui_fewer_emoji_summary">فقط برای واژه‌های تکی، هرگز برای دو واژهٔ پشت‌سرهم، و هر بار که از کنارش رد شوید کمتر، همان‌طور که Kaon در آغاز می‌کرد. وقتی خاموش است، عبارت‌هایی مثل good night هم حساب می‌شوند، و موضوعی مثل rain یا coffee اموجی‌اش را تا پنج واژهٔ دیگر از جمله‌اش نگه می‌دارد.</string>
+    <string name="emoji_suggestion_description">درج اموجی: %1$s</string>
+    <string name="ui_emoji_clear">پاک کردن اموجی‌های اخیر</string>
+    <string name="ui_emoji_clear_summary">اموجی‌ها و استیکرهایی که اخیراً استفاده کرده‌اید و رنگ‌های پوستی که انتخاب کرده‌اید را فراموش می‌کند. این‌ها فقط در همین تلفن می‌مانند.</string>
+    <string name="ui_emoji_clear_confirm_title">اموجی‌های اخیر پاک شوند؟</string>
+    <string name="ui_emoji_clear_confirm_body">این کار اموجی‌ها و استیکرهایی که اخیراً استفاده کرده‌اید و رنگ‌های پوستی که انتخاب کرده‌اید را فوراً فراموش می‌کند. برگشت‌پذیر نیست.</string>
+    <string name="ui_emoji_clear_confirm_yes">پاک کردن</string>
+    <string name="ui_emoji_cleared">انجام شد. اموجی‌های اخیر و رنگ‌های پوست فراموش شدند.</string>
+</resources>

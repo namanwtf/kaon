@@ -106,6 +106,32 @@ class SettingsIndexRankingTest {
         assertEquals(SettingsIndex.MAX_RESULTS, index.search("sound").size)
     }
 
+    /** Thai has no spaces: a query of several words in one run finds the rows that name only some of them. */
+    @Test
+    fun thaiWordsTypedTogetherAreFoundApart() {
+        val index = SettingsIndex(
+            listOf(
+                item("kb", "แป้นพิมพ์", null, "ความสูงของแป้นพิมพ์"),
+                item("color", "ธีมและสี"),
+                item("sound", "เสียงเมื่อกดแป้น"),
+            ),
+        )
+        // "change the keyboard": one run, two words
+        assertEquals("kb", index.search("เปลี่ยนแป้นพิมพ์").first().item.id)
+        // "colour" is two letters: found as a word of a run, not inside เสียง (sound), which begins with the same two letters
+        assertEquals(listOf("color"), index.search("สี").map { it.item.id })
+        assertTrue("sound" in index.search("เสียง").map { it.item.id })
+        assertEquals(listOf("เปลี่ยนแป้นพิมพ์", "เปลี่ยน", "แป้น", "พิมพ์"), SettingsIndex.terms("เปลี่ยนแป้นพิมพ์"))
+    }
+
+    /** Other scripts are matched exactly as before: two-letter Latin words still find nothing inside a word. */
+    @Test
+    fun onlyThaiGetsTheShortInsideMatch() {
+        val index = SettingsIndex(listOf(item("a", "Vibrate")))
+        assertTrue(index.search("ib").isEmpty())
+        assertEquals(listOf("key", "sound"), SettingsIndex.terms("Key sound"))
+    }
+
     @Test
     fun withinOneLetter() {
         assertTrue(SettingsIndex.within("vibrate", "vibrte"))
@@ -127,6 +153,22 @@ class SettingsSearchScenarioTest {
         SearchIndexSource.buildIndex(SettingsRegistry.entries, { context.getString(it) }, io.github.namanwtf.kaon.ui.state.SearchEnv(sdk, voice, context), layouts)
 
     private fun titles(query: String, idx: SettingsIndex = index()) = idx.search(query).map { it.item.title }
+
+    /** With the Thai translation on the phone, Thai queries find Kaon's settings by their Thai titles and synonyms. */
+    @Test
+    fun thaiQueriesFindTheThaiSettings() {
+        var dir: java.io.File? = java.io.File("").absoluteFile
+        while (dir != null && !java.io.File(dir, "tools/i18n").isDirectory) dir = dir.parentFile
+        val file = java.io.File(kotlin.test.assertNotNull(dir), "tools/i18n/packs/th.kui.gz")
+        val text = java.util.zip.GZIPInputStream(file.inputStream()).use { it.readBytes() }.toString(Charsets.UTF_8)
+        val th = io.github.namanwtf.kaon.langpacks.UiResources(context.resources, io.github.namanwtf.kaon.langpacks.UiTable.read(text, "th", "th"))
+        val idx = SearchIndexSource.buildIndex(SettingsRegistry.entries, { th.getString(it) }, io.github.namanwtf.kaon.ui.state.SearchEnv(35, true, context), emptyList())
+        val vibrate = th.getString(R.string.ui_ap_haptics)
+        // "vibrate" (สั่น) is written inside longer words; "change the vibration" is typed as one run
+        assertTrue(vibrate in titles("สั่น", idx), titles("สั่น", idx).toString())
+        assertTrue(vibrate in titles("เปลี่ยนการสั่น", idx), titles("เปลี่ยนการสั่น", idx).toString())
+        assertTrue(idx.search("ธีม").isNotEmpty())
+    }
 
     @Test
     fun vibrateFindsHaptics() {

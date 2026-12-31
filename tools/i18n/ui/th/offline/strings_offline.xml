@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">นำเข้าไฟล์</string>
+    <string name="ui_offline_version">%1$s รุ่นออฟไลน์</string>
+    <string name="ui_offline_where">Kaon รุ่นนี้ไม่มีการเข้าถึงอินเทอร์เน็ต จึงไม่เคยดาวน์โหลด รับไฟล์เหล่านี้ในอุปกรณ์ใดก็ได้ (คอมพิวเตอร์ หรือเบราว์เซอร์ในโทรศัพท์นี้) จาก github.com/namanwtf/kaon/releases:</string>
+    <string name="ui_offline_from_release">รุ่นที่เผยแพร่ %1$s:</string>
+    <string name="ui_offline_also_in">(หรือไฟล์เดียวกันจาก %1$s)</string>
+    <string name="ui_offline_how">นำไฟล์มาไว้ในโทรศัพท์นี้ แตะ นำเข้าไฟล์ แล้วเลือก ทั้งหมดในครั้งเดียวหรือทีละไม่กี่ไฟล์ Kaon อ่านเฉพาะไฟล์ที่คุณเลือก ใช้ไฟล์เฉพาะเมื่อ SHA-256 ตรงกับที่ฝังไว้ในแอป และเก็บสำเนาของตัวเองไว้ในพื้นที่ส่วนตัว คุณจึงลบไฟล์ที่เลือกไว้ได้ในภายหลัง</string>
+    <string name="ui_offline_err_not_imported">ยังต้องการ: %1$s แตะ นำเข้าไฟล์ แล้วเลือก หากเลือกไปแล้ว ไฟล์อาจถูกย้าย หรือมาจาก Kaon รุ่นอื่น</string>
+    <string name="ui_offline_updates">Kaon %1$s รุ่นนี้ไม่มีสิทธิ์ใช้อินเทอร์เน็ต: ไม่เคยตรวจหาอัปเดตและไม่เคยดาวน์โหลด รุ่นใหม่อยู่ที่ github.com/namanwtf/kaon/releases ในชื่อ kaon-offline-(version)-(phone type).apk การติดตั้งทับแอปนี้จะเก็บทุกอย่างที่คุณตั้งค่าและที่เรียนรู้ไว้ รุ่นมาตรฐาน (kaon-(version)-(phone type).apk จากหน้าเดียวกัน) ติดตั้งทับได้แบบเดียวกัน และกลับกันได้</string>
+    <string name="ui_offline_sent_body">ไม่มีเลย หากไม่มีสิทธิ์ใช้อินเทอร์เน็ต Android จะปฏิเสธทุกการเชื่อมต่อที่ Kaon อาจพยายามทำ: สิ่งที่คุณพิมพ์ พูด นำเข้า หรือตั้งค่าจะไม่ออกไปจากโทรศัพท์ และไม่มีใครรู้ว่าคุณใช้ Kaon</string>
+    <string name="ui_offline_addon">ไม่ได้ติดตั้งส่วนเสริม Kaon Voice และคุณไม่จำเป็นต้องใช้: การพิมพ์ด้วยเสียงมีอยู่ในตัว รุ่นนี้ไม่ดาวน์โหลดแอป ส่วนเสริม หากคุณต้องการ คือ kaon-voice-(version)-(phone type).apk ในหน้ารุ่น</string>
+    <string name="ui_offline_bg_net">ไม่มีเลย นี่คือรุ่นออฟไลน์: ไม่มีสิทธิ์ใช้อินเทอร์เน็ต Android จึงปฏิเสธทุกการเชื่อมต่อเอง โมเดลเสียงพูดและเสียงที่แม่นยำขึ้น การแปล ตัวช่วยเขียน ชุดสติกเกอร์ และแพ็กภาษาและแพ็กการคาดเดาคำ นำเข้าจากไฟล์ที่คุณเลือก ซึ่งไม่ต้องใช้สิทธิ์ใดๆ และแต่ละไฟล์ตรวจสอบกับ SHA-256 ที่ฝังไว้ในแอป</string>
+</resources>

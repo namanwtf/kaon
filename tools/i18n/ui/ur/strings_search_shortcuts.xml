@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">اپنے الفاظ, لفظ شامل کریں, میرے الفاظ, ذاتی لغت, صارف کی لغت, لغت, حسب منشا الفاظ, شارٹ کٹ, متن کے شارٹ کٹ, متن کی توسیع, مخففات, جملے, omw</string>
+    <string name="ui_kw_text_shortcuts">شارٹ کٹ, متن کے شارٹ کٹ, متن کی توسیع, پھیلائیں, مخففات, جملے, ٹکڑے, omw, on my way, بدلیں</string>
+    <string name="ui_kw_shortcuts_on_space">اسپیس پر پھیلائیں, اسپیس بار, خودکار توسیع, متن کی توسیع, خود بخود بدلیں, شارٹ کٹ</string>
+    <string name="ui_kw_own_delete_all">میرے الفاظ حذف کریں, شارٹ کٹ حذف کریں, لغت صاف کریں, سب ہٹائیں, رازداری</string>
+    <string name="ui_kw_inline_autofill">آٹو فل, خودکار بھرائی, پاس ورڈ, پاس ورڈ منیجر, پتے, لاگ ان, محفوظ لاگ ان, ای میل پتے, کریڈٹ کارڈ, ایک بار کا کوڈ, otp, چپس, آٹو فل چپس, ان لائن تجاویز, autofill</string>
+</resources>

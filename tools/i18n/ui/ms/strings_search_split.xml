@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">pisah, papan kekunci terpisah, dua bahagian, dibahagi, ibu jari, papan kekunci ibu jari, boleh lipat, dibuka, skrin dalam, tablet, landskap, mengiring, jurang, split</string>
+    <string name="ui_kw_split_repeat">ulang kekunci, kekunci pendua, kekunci tengah, kedua-dua bahagian, kedua-dua sisi, g dan v, kekunci tersembunyi, pisah</string>
+    <string name="ui_kw_split_gap">jurang, ruang, tengah, tengah kosong, jarak, bahagian lebih dekat, bahagian lebih besar, kekunci lebih besar, pisah</string>
+</resources>

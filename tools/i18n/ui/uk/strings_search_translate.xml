@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">перекласти, переклад, перекладач, офлайн-переклад, інша мова, іноземна мова, з гінді на англійську, з англійської на гінді, з української на англійську, хінгліш, translate</string>
+    <string name="ui_kw_translate_button">кнопка перекладу, панель інструментів, клавіша перекладу, панель перекладу, показати переклад, сховати переклад</string>
+    <string name="ui_kw_translate_languages">завантажити мову, мовний пакет, модель перекладу, видалити мову, сховище, мегабайти, офлайн, моделі</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Klistermärken</string>
+    <string name="ui_stickers_switch">Fliken Klistermärken</string>
+    <string name="ui_stickers_switch_summary">En flik för klistermärken i slutet av emojipanelen när det finns klistermärken på telefonen, med senaste klistermärken och sökning. Aldrig i lösenords- eller inkognitofält. Av: emojipanelen som förut.</string>
+    <string name="ui_stickers_pack">Klistermärkespaket</string>
+    <string name="ui_stickers_download_summary">Ladda ned eller radera det valfria klistermärkespaketet. Laddas bara ned när du trycker, kontrolleras mot SHA-256 i appen.</string>
+    <string name="ui_stickers_own">Dina klistermärken</string>
+    <string name="ui_stickers_own_summary">Gör om dina egna bilder till klistermärken. Androids bildväljare visar Kaon bara det du väljer: ingen behörighet behövs.</string>
+    <string name="sticker_recent">Senaste klistermärken</string>
+    <string name="sticker_search_hint">Sök klistermärken</string>
+    <string name="sticker_description">Klistermärke: %1$s</string>
+    <string name="sticker_own_item">Ditt klistermärke %1$d av %2$d</string>
+    <string name="sticker_not_accepted">Den här appen tar inte emot klistermärken. Inget skickades.</string>
+    <string name="sticker_failed">Klistermärket kunde inte skickas. Inget infogades.</string>
+    <string name="sticker_remove_recent">Ta bort från senaste klistermärken</string>
+    <string name="sticker_removed_recent">Togs bort från senaste klistermärken</string>
+    <string name="ui_stickers_stored">Klistermärkespaket: på den här telefonen, %1$s</string>
+    <string name="ui_stickers_not_published">Klistermärkespaketet finns inte än. Inget har laddats ned, och Kaon försöker inte igen på egen hand.</string>
+    <string name="ui_stickers_delete_title">Radera klistermärkespaketet?</string>
+    <string name="ui_stickers_delete_body">Frigör %1$s. Dina egna klistermärken finns kvar.</string>
+    <string name="ui_stickers_add">Lägg till bilder</string>
+    <string name="ui_stickers_adding">Gör klistermärken av dina bilder…</string>
+    <string name="ui_stickers_full">Du har %1$d klistermärken, så många som får finnas: ta bort några för att lägga till andra.</string>
+    <string name="ui_stickers_remove_title">Ta bort det här klistermärket?</string>
+    <string name="ui_stickers_remove_body">Det raderas från den här telefonen. Bilden du gjorde det av finns kvar där den är.</string>
+    <string name="ui_stickers_note">Varje bild kopieras till Kaons privata lagring, högst 512 pixlar bred, utan plats eller andra uppgifter. Där en app inte tar emot bilder infogas inget; Dela öppnar då Androids delningsvy. Rensa senaste emoji glömmer även senaste klistermärken.</string>
+    <string name="ui_stickers_notice_title">Licens för klistermärkespaketet</string>
+    <string name="ui_nav_stickers_summary">En flik för klistermärken i emojipanelen när det finns klistermärken på telefonen</string>
+    <string name="ui_stickers_missing">Klistermärkespaket: %1$d klistermärken, %2$s att ladda ned</string>
+    <string name="ui_stickers_failed">Klistermärkespaket: nedladdningen avbröts. %1$s</string>
+    <string name="ui_stickers_confirm_title">Ladda ned klistermärkespaketet?</string>
+    <string name="ui_stickers_confirm_body">%1$d klistermärken från Microsofts Fluent Emoji in 3D (MIT-licens), %2$s, från github.com/namanwtf/kaon, sparas i Kaons privata lagring och kontrolleras mot SHA-256 i appen. Bara begäran om filen skickas.</string>
+    <string name="ui_downloads_from_stickers">Från github.com/namanwtf/kaon, version %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Skicka klistermärken från emojipanelen till appar som tar emot bilder, som de flesta chattappar: ladda ned klistermärkespaketet, lägg till egna bilder, eller både och. Klistermärkena stannar på den här telefonen; en app får ett bara när du trycker på det.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">Ett eget klistermärke (högst %2$d). Tryck på det för att ta bort det.</item>
+        <item quantity="other">%1$d egna klistermärken (högst %2$d). Tryck på ett för att ta bort det.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d klistermärke lades till.</item>
+        <item quantity="other">%1$d klistermärken lades till.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$d bild kunde inte läsas.</item>
+        <item quantity="other">%1$d bilder kunde inte läsas.</item>
+    </plurals>
+</resources>

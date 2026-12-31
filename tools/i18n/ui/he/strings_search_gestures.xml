@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">מילה מעל האצבע, מילה צפה, מילה חיה, תצוגה מקדימה של החלקה, לראות את המילה בזמן החלקה</string>
+    <string name="ui_kw_swipe_context">הקשר החלקה, משפט, מילה קודמת, צמדי מילים, גרש, דיוק החלקה, החלקה חכמה יותר, swipe</string>
+    <string name="ui_kw_swipe_model_context">הקשר החלקה, שתי מילים לפני, מילים קודמות, מודל המילה הבאה, הצעות טובות יותר, הורדה, דיוק החלקה, החלקה חכמה יותר, מילה שגויה בהחלקה</string>
+    <string name="ui_kw_swipe_sharper">דיוק החלקה, החלקה חדה יותר, החלקה טובה יותר, אותיות כפולות, אותיות מוכפלות, התאמת החלקה, מילה שגויה בהחלקה</string>
+    <string name="ui_kw_swipe_long_words">מילים ארוכות, החלקה ארוכה, מילים ארוכות יותר, מילים גדולות, דיוק החלקה, התאמת החלקה, מילה ארוכה שגויה</string>
+    <string name="ui_kw_swipe_word_choice">בחירת מילה, בחירת מילה חדה יותר, דיוק החלקה, התאמת החלקה, מילה שגויה בהחלקה, דירוג החלקה, החלקה טובה יותר</string>
+    <string name="ui_kw_swipe_learn_offset">ללמוד איפה מחליקים, היסט החלקה, ההחלקה מתאימה את עצמה, החלקה אישית, אגודל, ההחלקה נוחתת נמוך, כיול החלקה, דיוק החלקה</string>
+    <string name="ui_kw_swipe_record">הקלטת החלקות, תיעוד החלקות, נתוני החלקה, ייצוא החלקות, שיתוף החלקות, מחיקת החלקות, שיפור הקלדה בהחלקה, מסלולי החלקה, יומן החלקות</string>
+    <string name="ui_kw_swipe_short_words">מילים קצרות, החלקה קצרה, מילים קטנות, מילים בשתי אותיות, מילים בשלוש אותיות, דיוק החלקה, התאמת החלקה</string>
+    <string name="ui_kw_swipe_typing">החלקה, הקלדה בהחלקה, גלישה, הקלדה במחוות, מחוות מילה, מסלול, ציור מילים, swipe, glide</string>
+    <string name="ui_kw_flick">פליק, מילה מהירה, מילה חזויה, החלקה למעלה, הוספת מילה, קיצור דרך, למעלה, flick</string>
+    <string name="ui_kw_flick_hints">רמז, רמזים, תוויות, מילים קטנות, מילים על המקשים, מילים חזויות</string>
+    <string name="ui_kw_flick_fill">מילוי מקשים, כל מקש, כל המקשים, יותר מילים, פחות מילים, מילים אקראיות, מילים על המקשים, משפט, המילה הבאה</string>
+    <string name="ui_kw_symbols">מספרים, ספרות, תווים מיוחדים, פיסוק, החלקה למטה, סמל, למטה</string>
+    <string name="ui_kw_trackpad">סמן, הזזת הסמן, מקש רווח, גלישה, מצביע, משטח מגע, טאצ׳פד, טרקפד, עריכת טקסט, cursor, trackpad</string>
+    <string name="ui_kw_delete">מחיקת מילה, backspace, מחיקה, הסרת מילה, החלקה שמאלה, גלישה שמאלה, בטעות</string>
+    <string name="ui_kw_undo">שחזור, להחזיר, להחזיר למקום, ביטול מחיקה, החלקה ימינה, ביצוע מחדש</string>
+    <string name="ui_kw_trackpad_hold">סמן, הזזת הסמן, החזקה, לחיצה ארוכה, גרירה, משטח מגע</string>
+    <string name="ui_kw_sensitivity">רגישות, קלה, חזקה, רגילה, מחוות, פליק, החלקה, כמה רחוק, בטעות, קל מדי, קשה מדי</string>
+    <string name="ui_kw_backspace_slide">החלקת backspace, החלקת מקש המחיקה, בחירת מילים, מחיקת מילים, החלקה שמאלה, מחיקה, הסרת מילים</string>
+    <string name="ui_kw_delete_run">מחיקת מילים, החלקות חוזרות, מחיקה בהחלקה, מהר יותר, כמה מילים, רצף</string>
+    <string name="ui_kw_trackpad_select">בחירה, סימון, הדגשה, אצבע שנייה, שתי אצבעות, shift, משטח מגע, סמן, העתקה</string>
+</resources>

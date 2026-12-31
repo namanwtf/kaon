@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">ระมัดระวัง, แก้คำอัตโนมัติ, ตรวจแก้อัตโนมัติ, การแก้คำ, แก้ผิด, คำสั้น, ชื่อ, ภาษา, ภาษาผสม, เลิกทำ, autocorrect</string>
+    <string name="ui_kw_fix_apostrophes">อะพอสทรอฟี, คำย่อ, contraction, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, แก้คำอัตโนมัติ, ฮิงกลิช, apostrophe</string>
+    <string name="ui_kw_fix_apostrophes_swipe">ปัด, คำที่ปัด, พิมพ์แบบปัด, ลากนิ้ว, พิมพ์ด้วยท่าทาง, อะพอสทรอฟี, swipe, glide</string>
+    <string name="ui_kw_pairs_word_after">คำถัดไป, คำที่ตามมา, แก้คำก่อนหน้า, คำก่อนหน้าถูกแก้, คู่คำที่ปัด, คืนคำที่ปัด</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, คู่คำ, คำที่สับสน, คำก่อนหน้า, บริบทประโยค, ตามประโยค, อะพอสทรอฟี</string>
+    <string name="ui_kw_pairs_de_fr">เยอรมัน, ฝรั่งเศส, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, คู่คำเยอรมัน, คู่คำฝรั่งเศส, ตามประโยค</string>
+    <string name="ui_kw_light_grammar">ไวยากรณ์, ตรวจไวยากรณ์, a or an, an apple, คำนำหน้านาม, คำซ้ำ, the the, should of, could of, would of, should have, alot, a lot, ตัว i ใหญ่, ตัว i เล็ก, แก้ไวยากรณ์, grammar</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, แสดงความเป็นเจ้าของ, possessive its, it is, ไวยากรณ์, ตามประโยค, คำก่อนหน้า, บริบทประโยค, its ผิด, อะพอสทรอฟี</string>
+    <string name="ui_kw_page_learned">พจนานุกรม, คำของฉัน, ลบคำ, ลืมคำ, ที่เรียนรู้, คำศัพท์, พิมพ์ผิด, คำผิด, สิ่งที่ kaon รู้, ชื่อ, สถานที่, อีเมล, หมายเลขโทรศัพท์, ที่อยู่, ข้อมูลส่วนตัว, เข้ารหัส, ความเป็นส่วนตัว</string>
+</resources>

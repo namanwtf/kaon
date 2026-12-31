@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Uczenie się</string>
+    <string name="ui_learn_touch">Ucz się, jak piszesz</string>
+    <string name="ui_learn_touch_summary">Uczy się, gdzie Twoje palce trafiają na każdym klawiszu litery, i lekko przesuwa granice między literami, osobno dla każdego rozmiaru ekranu. Tylko ze słów wpisanych i zostawionych, nigdy w polach haseł ani incognito i tylko na tym telefonie. Gdy wyłączone, klawisze są jak dotąd.</string>
+    <string name="ui_learn_names">Ucz się imion i miejsc</string>
+    <string name="ui_learn_names_summary">Proponuje imiona wpisywane po słowach takich jak hi i with, pozwala pisać przesunięciem słowa, których nauczył się Kaon, i zostawia słowo małymi literami, gdy wielką literę nadał mu tylko początek zdania. Gdy wyłączone, jak dotąd.</string>
+    <string name="ui_learn_corrections">Ucz się z Twoich poprawek</string>
+    <string name="ui_learn_corrections_summary">Gdy dwa razy ręcznie poprawisz tę samą literówkę, od tej pory Kaon poprawia ją za Ciebie, a poprawka cofnięta dwa razy zostaje zapomniana. Nigdy imiona, adresy e-mail, numery telefonów ani adresy, nigdy w polach haseł ani incognito i tylko na tym telefonie. Gdy wyłączone, jak dotąd.</string>
+    <string name="ui_chat_shorthand">Zostawiaj skróty czatowe tak, jak je wpisujesz</string>
+    <string name="ui_chat_shorthand_summary">Słowa takie jak gng, rn i idk zostają tak, jak je wpisujesz, a pełna forma jest proponowana na pasku. Gdy wyłączone, jak dotąd.</string>
+    <string name="ui_learn_touch_reset">Resetuj naukę pisania</string>
+    <string name="ui_learn_touch_reset_hint">Zapomina, gdzie trafiają Twoje dotknięcia na klawiszach i gdzie przebiegają Twoje przesunięcia, dla każdego rozmiaru ekranu. Przechowywane jest tylko to, gdzie trafiają, nigdy to, co piszesz.</string>
+    <string name="ui_learn_touch_reset_empty">Jeszcze nic się nie nauczono. Przechowywane jest tylko to, gdzie trafiają dotknięcia, nigdy to, co piszesz.</string>
+    <string name="ui_learn_touch_reset_summary">Nauczone dotknięcia: %1$d, rozmiary ekranu: %2$d. Przechowywane jest tylko to, gdzie trafiają dotknięcia, nigdy to, co piszesz.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Zresetować naukę pisania?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon zapomni, gdzie Twoje palce trafiają na klawisze przy dotykaniu i przesuwaniu, dla każdego rozmiaru ekranu, i wróci do standardowych granic klawiszy. Nie można tego cofnąć.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Resetuj</string>
+    <string name="ui_learn_touch_reset_done">Gotowe. Klawisze znów mają standardowe granice.</string>
+</resources>

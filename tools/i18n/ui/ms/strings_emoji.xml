@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Emoji</string>
+    <string name="emoji_cat_recents">Terbaharu</string>
+    <string name="emoji_cat_smileys">Senyuman</string>
+    <string name="emoji_cat_people">Orang</string>
+    <string name="emoji_cat_animals">Haiwan</string>
+    <string name="emoji_cat_food">Makanan</string>
+    <string name="emoji_cat_activities">Aktiviti</string>
+    <string name="emoji_cat_travel">Perjalanan</string>
+    <string name="emoji_cat_objects">Objek</string>
+    <string name="emoji_cat_symbols">Simbol</string>
+    <string name="emoji_cat_flags">Bendera</string>
+    <string name="emoji_tone_0">ton kulit cerah</string>
+    <string name="emoji_tone_1">ton kulit sederhana cerah</string>
+    <string name="emoji_tone_2">ton kulit sederhana</string>
+    <string name="emoji_tone_3">ton kulit sederhana gelap</string>
+    <string name="emoji_tone_4">ton kulit gelap</string>
+    <string name="emoji_tone_default">Ton kulit lalai</string>
+    <string name="emoji_tone_action">Ton kulit: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">Kembali ke huruf</string>
+    <string name="emoji_search_button">Cari emoji</string>
+    <string name="emoji_delete">Padam</string>
+    <string name="emoji_remove_recent">Alih keluar daripada emoji terbaharu</string>
+    <string name="emoji_removed_recent">Dialih keluar daripada emoji terbaharu</string>
+    <string name="emoji_loading">Memuatkan emoji…</string>
+    <string name="emoji_load_failed">Emoji tidak dapat dimuatkan</string>
+    <string name="emoji_empty_search">Tiada emoji ditemui</string>
+    <string name="emoji_search_hint">Taip untuk mencari</string>
+    <string name="emoji_search_back">Tutup carian</string>
+    <string name="toolbar_open">Tunjukkan bar alat</string>
+    <string name="toolbar_close">Sembunyikan bar alat</string>
+    <string name="toolbar_emoji">Emoji</string>
+    <string name="toolbar_settings">Tetapan</string>
+    <string name="undo_chip">Buat asal</string>
+    <string name="undo_chip_word">Buat asal: kembalikan perkataan yang dipadam</string>
+    <string name="undo_chip_correction">Buat asal: kembalikan perkataan seperti yang anda taip</string>
+    <string name="ui_toolbar_section">Bar alat dan emoji</string>
+    <string name="ui_toolbar_button">Tunjukkan butang bar alat</string>
+    <string name="ui_toolbar_button_summary">Sebaris butang dalam jalur cadangan: kekunci penyuntingan, buat asal dan buat semula, Emoji dan Tetapan, atau yang anda pilih di bawah. Ia mengisi jalur yang kosong, dan butang kecil membukanya semasa cadangan dipaparkan. Dengan ini dimatikan, panel emoji tidak boleh dibuka daripada papan kekunci, tetapi cadangan emoji masih berfungsi.</string>
+    <string name="ui_suggest_emoji">Cadangkan emoji</string>
+    <string name="ui_suggest_emoji_summary">Menunjukkan butang emoji kecil dalam baris cadangan apabila apa yang anda taip memerlukannya, seperti pizza, love atau happy birthday. Tiada apa-apa dicadangkan dalam medan kata laluan, e-mel, alamat web atau peribadi, dan perkataan dicari pada telefon ini sahaja.</string>
+    <string name="ui_fewer_emoji">Kurangkan cadangan emoji</string>
+    <string name="ui_fewer_emoji_summary">Hanya untuk perkataan tunggal, tidak pernah untuk dua perkataan berturut-turut, dan kurang kerap setiap kali anda melepasinya, seperti yang mula-mula dilakukan Kaon. Apabila mati, frasa seperti good night juga dikira, dan topik seperti rain atau coffee mengekalkan emojinya sehingga lima lagi perkataan dalam ayatnya.</string>
+    <string name="emoji_suggestion_description">Masukkan emoji: %1$s</string>
+    <string name="ui_emoji_clear">Kosongkan emoji terbaharu</string>
+    <string name="ui_emoji_clear_summary">Melupakan emoji dan pelekat yang anda gunakan baru-baru ini dan ton kulit yang anda pilih. Ia kekal pada telefon ini sahaja.</string>
+    <string name="ui_emoji_clear_confirm_title">Kosongkan emoji terbaharu?</string>
+    <string name="ui_emoji_clear_confirm_body">Ini melupakan emoji dan pelekat yang anda gunakan baru-baru ini dan ton kulit yang anda pilih, serta-merta. Ia tidak boleh dibuat asal.</string>
+    <string name="ui_emoji_clear_confirm_yes">Kosongkan</string>
+    <string name="ui_emoji_cleared">Selesai. Emoji terbaharu dan ton kulit telah dilupakan.</string>
+</resources>

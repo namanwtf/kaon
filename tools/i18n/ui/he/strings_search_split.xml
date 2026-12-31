@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">מפוצלת, מקלדת מפוצלת, שני חצאים, מחולקת, אגודלים, מקלדת אגודלים, מתקפל, פתוח, מסך פנימי, טאבלט, לרוחב, מוטה, רווח, split</string>
+    <string name="ui_kw_split_repeat">חזרת מקשים, מקשים כפולים, מקשים אמצעיים, שני החצאים, שני הצדדים, g ו-v, מקשים מוסתרים, פיצול</string>
+    <string name="ui_kw_split_gap">רווח, מרווח, אמצע, אמצע ריק, מרחק, חצאים קרובים יותר, חצאים גדולים יותר, מקשים גדולים יותר, פיצול</string>
+</resources>

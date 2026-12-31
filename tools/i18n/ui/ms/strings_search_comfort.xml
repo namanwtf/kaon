@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">saiz huruf, saiz label, saiz fon, saiz teks, huruf lebih besar, huruf lebih kecil, huruf besar, teks besar, mudah dibaca, penglihatan, label kekunci</string>
+    <string name="ui_kw_light_mode">bateri, penjimat bateri, jimat kuasa, jimat bateri, lebih ringan, kuasa rendah, kurang kesan, animasi, lebih lancar, prestasi, tiada getaran, tiada maklum balas haptik, tiada bunyi, tiada bunyi kekunci</string>
+    <string name="ui_kw_emoji_local_search">carian emoji, nama emoji, bahasa emoji, emoji bahasa melayu, emoji hindi, emoji hinglish, emoji setempat, emoji terjemahan, cari emoji, anotasi</string>
+    <string name="ui_kw_kaomoji">kaomoji, emotikon, muka teks, emotikon jepun, angkat bahu, muka, senyuman, muka ascii</string>
+    <string name="ui_kw_app_language">bahasa setiap apl, bahasa apl, setiap apl, ingat bahasa, bahasa automatik, tukar bahasa, ikut apl</string>
+    <string name="ui_kw_app_language_forget">lupakan bahasa apl, kosongkan bahasa apl, padam, tetapkan semula, bahasa setiap apl</string>
+    <string name="ui_kw_backup_save">sandaran, sandarkan, simpan tetapan, eksport tetapan, fail tetapan, telefon baharu, salin tetapan, json, backup</string>
+    <string name="ui_kw_backup_restore">pulihkan, import tetapan, muatkan tetapan, fail tetapan, telefon baharu, sandaran</string>
+</resources>

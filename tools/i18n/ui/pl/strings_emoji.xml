@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="emoji_panel_description">Emoji</string>
+    <string name="emoji_cat_recents">Ostatnie</string>
+    <string name="emoji_cat_smileys">Buźki</string>
+    <string name="emoji_cat_people">Ludzie</string>
+    <string name="emoji_cat_animals">Zwierzęta</string>
+    <string name="emoji_cat_food">Jedzenie</string>
+    <string name="emoji_cat_activities">Aktywności</string>
+    <string name="emoji_cat_travel">Podróże</string>
+    <string name="emoji_cat_objects">Przedmioty</string>
+    <string name="emoji_cat_symbols">Symbole</string>
+    <string name="emoji_cat_flags">Flagi</string>
+    <string name="emoji_tone_0">jasny odcień skóry</string>
+    <string name="emoji_tone_1">średnio jasny odcień skóry</string>
+    <string name="emoji_tone_2">średni odcień skóry</string>
+    <string name="emoji_tone_3">średnio ciemny odcień skóry</string>
+    <string name="emoji_tone_4">ciemny odcień skóry</string>
+    <string name="emoji_tone_default">Domyślny odcień skóry</string>
+    <string name="emoji_tone_action">Odcień skóry: %1$s</string>
+    <string name="emoji_with_tone">%1$s, %2$s</string>
+    <string name="emoji_key_abc">ABC</string>
+    <string name="emoji_back_to_letters">Wróć do liter</string>
+    <string name="emoji_search_button">Szukaj emoji</string>
+    <string name="emoji_delete">Usuń</string>
+    <string name="emoji_remove_recent">Usuń z ostatnich emoji</string>
+    <string name="emoji_removed_recent">Usunięto z ostatnich emoji</string>
+    <string name="emoji_loading">Wczytywanie emoji…</string>
+    <string name="emoji_load_failed">Nie udało się wczytać emoji</string>
+    <string name="emoji_empty_search">Nie znaleziono emoji</string>
+    <string name="emoji_search_hint">Pisz, aby szukać</string>
+    <string name="emoji_search_back">Zamknij wyszukiwanie</string>
+    <string name="toolbar_open">Pokaż pasek narzędzi</string>
+    <string name="toolbar_close">Ukryj pasek narzędzi</string>
+    <string name="toolbar_emoji">Emoji</string>
+    <string name="toolbar_settings">Ustawienia</string>
+    <string name="undo_chip">Cofnij</string>
+    <string name="undo_chip_word">Cofnij: przywróć usunięte słowo</string>
+    <string name="undo_chip_correction">Cofnij: przywróć słowo tak, jak je wpisano</string>
+    <string name="ui_toolbar_section">Pasek narzędzi i emoji</string>
+    <string name="ui_toolbar_button">Pokazuj przycisk paska narzędzi</string>
+    <string name="ui_toolbar_button_summary">Rząd przycisków na pasku podpowiedzi: klawisze edycji, cofanie i ponawianie, Emoji i Ustawienia albo te, które wybierzesz poniżej. Wypełnia pusty pasek, a gdy widać podpowiedzi, otwiera go mały przycisk. Gdy to wyłączone, panelu emoji nie da się otworzyć z klawiatury, ale podpowiedzi emoji nadal działają.</string>
+    <string name="ui_suggest_emoji">Podpowiadaj emoji</string>
+    <string name="ui_suggest_emoji_summary">Pokazuje mały przycisk emoji w rzędzie podpowiedzi, gdy to, co piszesz, się o nie prosi, np. pizza, love lub happy birthday. W polach haseł, e-maili, adresów internetowych i polach prywatnych nic nie jest podpowiadane, a słowa są sprawdzane tylko na tym telefonie.</string>
+    <string name="ui_fewer_emoji">Mniej podpowiedzi emoji</string>
+    <string name="ui_fewer_emoji_summary">Tylko dla pojedynczych słów, nigdy dla dwóch słów z rzędu, i coraz rzadziej, gdy je pomijasz, tak jak na początku działał Kaon. Gdy wyłączone, liczą się też wyrażenia jak good night, a temat taki jak rain lub coffee zachowuje swoje emoji przez maksymalnie pięć kolejnych słów zdania.</string>
+    <string name="emoji_suggestion_description">Wstaw emoji: %1$s</string>
+    <string name="ui_emoji_clear">Wyczyść ostatnie emoji</string>
+    <string name="ui_emoji_clear_summary">Zapomina ostatnio używane emoji i naklejki oraz wybrane odcienie skóry. Są przechowywane tylko na tym telefonie.</string>
+    <string name="ui_emoji_clear_confirm_title">Wyczyścić ostatnie emoji?</string>
+    <string name="ui_emoji_clear_confirm_body">To od razu zapomina ostatnio używane emoji i naklejki oraz wybrane odcienie skóry. Nie można tego cofnąć.</string>
+    <string name="ui_emoji_clear_confirm_yes">Wyczyść</string>
+    <string name="ui_emoji_cleared">Gotowe. Ostatnie emoji i odcienie skóry zostały zapomniane.</string>
+</resources>

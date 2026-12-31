@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Je eigen indelingen</string>
+    <string name="ui_cl_intro">Kopieer een indeling en verander de toetsen, de tekens bij lang indrukken en de rijen. Hij typt in de taal van de indeling waarvan hij is gekopieerd. Zet een opgeslagen indeling aan onder Talen. De indelingen die bij Kaon horen veranderen nooit.</string>
+    <string name="ui_cl_new">Nieuwe indeling</string>
+    <string name="ui_cl_import">Een indelingsbestand importeren</string>
+    <string name="ui_cl_share">Delen</string>
+    <string name="ui_cl_save_file">Opslaan in een bestand</string>
+    <string name="ui_cl_default_name">%1$s (aangepast)</string>
+    <string name="ui_cl_too_many">Je hebt %1$d eigen indelingen, het maximum dat Kaon bewaart.</string>
+    <string name="ui_cl_import_failed">Dit bestand is geen indeling van Kaon, of het is te groot.</string>
+    <string name="ui_cl_import_newer">Deze indeling heeft een nieuwere versie van Kaon nodig.</string>
+    <string name="ui_cl_import_line">Regel %1$d van dit indelingsbestand kan niet worden gelezen.</string>
+    <string name="ui_cl_tap_hint">Tik op een toets, op het toetsenbord of hieronder, om hem te wijzigen.</string>
+    <string name="ui_cl_name">Naam</string>
+    <string name="ui_cl_row">Rij %1$d</string>
+    <string name="ui_cl_add_row">Een rij toevoegen</string>
+    <string name="ui_cl_key_title">Toets %1$d van rij %2$d</string>
+    <string name="ui_cl_character">Teken</string>
+    <string name="ui_cl_shifted">Met Shift (leeg: de hoofdletter)</string>
+    <string name="ui_cl_popups">Lang indrukken (spaties ertussen)</string>
+    <string name="ui_cl_width">Breedte %1$s</string>
+    <string name="ui_cl_narrower">Smaller</string>
+    <string name="ui_cl_wider">Breder</string>
+    <string name="ui_cl_move_left">Naar links</string>
+    <string name="ui_cl_move_right">Naar rechts</string>
+    <string name="ui_cl_add_key">Een toets toevoegen</string>
+    <string name="ui_cl_add_gap">Een tussenruimte toevoegen</string>
+    <string name="ui_cl_key_gap">Tussenruimte</string>
+    <string name="ui_cl_discard">Verlaten zonder op te slaan?</string>
+    <string name="ui_cl_leave">Verlaten</string>
+    <string name="ui_cl_p_name">Geef het een naam van maximaal %1$d tekens die allemaal kunnen worden weergegeven.</string>
+    <string name="ui_cl_p_layout">Een indeling heeft 1 tot %1$d rijen, maximaal %2$d toetsen en minstens één letter.</string>
+    <string name="ui_cl_p_row">Rij %1$d: 1 tot %2$d toetsen, maximaal %3$d breed (de rij van de spatiebalk minstens 2).</string>
+    <string name="ui_cl_p_key">%1$s: het teken, de shift- of langdruktekens of de breedte kunnen niet worden gebruikt, of een andere toets typt dezelfde letter.</string>
+    <string name="ui_cl_p_special">Er is één %1$s-toets nodig, en maar één.</string>
+</resources>

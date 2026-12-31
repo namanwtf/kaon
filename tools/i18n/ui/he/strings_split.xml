@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">מקלדת מפוצלת</string>
+    <string name="ui_ap_split_summary">במסך גדול האותיות עוברות לשני הצדדים, מתחת לאגודלים, עם מרווח ריק ורגוע ביניהן. \"אוטומטי\" מפצל את המסך הפנימי הפתוח של מכשיר מתקפל וטאבלט שמוחזק לרוחב; \"תמיד במסכים גדולים\" מפצל גם טאבלט שמוחזק לאורך; \"כבוי\" משאיר את המקלדת שלמה, כמו קודם. טלפונים והמסך החיצוני אף פעם לא מפוצלים, ומקלדות מספרים נשארות שלמות, באמצע. איפה שהמקלדת מפוצלת, מצב יד אחת והרוחב במסכים גדולים לא חלים; הם עדיין חלים איפה שהיא שלמה, למשל במסך החיצוני.</string>
+    <string name="ui_split_auto">אוטומטי</string>
+    <string name="ui_split_big_screens">תמיד במסכים גדולים</string>
+    <string name="ui_split_off">כבוי</string>
+    <string name="ui_split_sketch">סקיצה של מסך רחב עם המקלדת למטה: %1$s.</string>
+    <string name="ui_split_sketch_split">בשני חצאים בקצוות</string>
+    <string name="ui_split_sketch_whole">שלמה, באמצע</string>
+    <string name="ui_ap_split_repeat">חזרה על המקשים האמצעיים</string>
+    <string name="ui_ap_split_gap">מרווח בין החצאים</string>
+    <string name="ui_ap_split_gap_summary">כמה רחב האמצע הריק של המקלדת המפוצלת. \"בינוני\" הוא בגודל החצאים של Gboard; \"צר\" מגדיל מעט את החצאים ואת המקשים שלהם; \"רחב\" הוא המקלדת המפוצלת כפי שהייתה עד עכשיו, עם המקשים הקטנים ביותר. בטאבלט גדול החצאים נעצרים בערך בטווח האגודל והאמצע תופס את השאר.</string>
+    <string name="ui_split_gap_narrow">צר</string>
+    <string name="ui_split_gap_medium">בינוני</string>
+    <string name="ui_split_gap_wide">רחב</string>
+    <string name="ui_ap_split_repeat_summary">מקש שאמצע השורה חוצה לשניים, כמו G ו-V, נמצא בשני החצאים, כך שכל אגודל מגיע אליו.</string>
+    <string name="ui_ap_one_handed_split">לא בשימוש במסך הזה: המקלדת מפוצלת כאן, ולכן החצאים כבר מתחת לאגודלים. זה עדיין חל איפה שהמקלדת שלמה, למשל במסך החיצוני. כדי להשתמש בזה במסך הזה, יש לכבות את \"מקלדת מפוצלת\".</string>
+    <string name="ui_ap_one_handed_auto_split">צמצום המקשים לצד אחד של המסך איפה שהמקלדת שלמה, למשל במסך החיצוני. במסך הזה \"אוטומטי\" מפצל את המקלדת, ולכן החצאים כבר מתחת לאגודלים ולזה אין השפעה כאן.</string>
+    <string name="ui_ap_big_width_split">לא בשימוש במסך הזה: המקלדת מפוצלת כאן, ולכן החצאים עוברים לקצוות ומקלדות המספרים נשארות באמצע. זה עדיין חל איפה שהמקלדת שלמה. כדי לבחור רוחב למסך הזה, יש לכבות את \"מקלדת מפוצלת\".</string>
+    <string name="ui_split_last">ההחלטה האחרונה של המקלדת: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">ההחלטה האחרונה של המקלדת: %1$s.</string>
+    <string name="ui_split_estimate">הערכה למסך הזה, עד שהמקלדת תוצג עם ההגדרה הזו: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, ‏%3$d × %4$d בגודל התצוגה המוגדר כברירת מחדל</string>
+    <string name="ui_split_here_size_unknown">גודל לא ידוע</string>
+    <string name="ui_split_here_split">מפוצלת</string>
+    <string name="ui_split_here_off">שלמה, כי מקלדת מפוצלת כבויה</string>
+    <string name="ui_split_here_phone">שלמה, כי המסך בגודל של טלפון, למשל המסך החיצוני</string>
+    <string name="ui_split_here_tablet_upright">שלמה, כי \"אוטומטי\" מפצל טאבלט רק כשהוא מוחזק לרוחב</string>
+    <string name="ui_split_here_narrow">שלמה, כי המקלדת צרה מדי לשני חצאים</string>
+    <string name="ui_split_here_unknown">שלמה, כי גודל המסך לא ידוע</string>
+    <string name="key_right_half">%1$s, החצי הימני</string>
+</resources>

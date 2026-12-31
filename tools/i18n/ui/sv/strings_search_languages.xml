@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">språk, layout, layouter, tangentbordsspråk, jordglob, qwerty, azerty, qwertz, svenska, svenskt tangentbord, lägg till språk, byt språk, flerspråkig, tvåspråkig, inscript, indiska språk, bengali, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi, urdu, vietnamesiska, kroatiska, bosniska, serbiska, kyrilliska, azerbajdzjanska, uzbekiska, swahili, baskiska, galiciska, walesiska, georgiska, armeniska, koreanska, hangul, 한국어, japanska, romaji, kana, kanji, 日本語, 12 tangenter, flick, kanatangenter, kinesiska, mandarin, pinyin, förenklad, traditionell, 繁體, taiwan, hongkong, 中文</string>
+    <string name="ui_kw_one_language_globe">jordglobstangent, språktangent, namn på mellanslag, språknamn, en layout, ett språk, bara ett språk</string>
+    <string name="ui_kw_mix_languages">flerspråkigt skrivande, blandade språk, kodväxling, två språk, tvåspråkig, hinglish, spanglish, svengelska, utan att byta, flera språk, språk samtidigt, förslag på alla mina språk, alla mina språk, varje språk, autokorrigering på två språk</string>
+    <string name="ui_kw_translit_space">hindi, devanagari, translitterering, translitterera, hindi med latinska bokstäver, romaniserad hindi, latin till devanagari, skriv hindi fonetiskt, mellanslag omvandlar, omvandla till hindi, bengali, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi, indiska språk med latinska bokstäver, egen skrift</string>
+    <string name="ui_kw_vietnamese_telex">vietnamesiska, telex, tieng viet, tiếng việt, toner, diakritiska tecken, accenter, dấu, vni, unikey, aa, dd, đ</string>
+    <string name="ui_kw_cjk_learn">japanska, kinesiska, 日本語, 中文, kanji, konvertering, konvertera, lär in konverteringar, kom ihåg mitt val, kana kanji, pinyin, kandidater, ordning, rangordning</string>
+    <string name="ui_kw_zh_shortcuts">kinesiska, 中文, pinyin, initialer, förkortningar, kortform, första bokstäver, jianpin, 简拼, apostrof, stavelseavgränsare, xi\'an</string>
+    <string name="ui_kw_translit_swipe">hindi, devanagari, translitterering, svep hindi, glid hindi, svep med latinska bokstäver, latin till devanagari, svep omvandlar, bengali, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi</string>
+    <string name="ui_kw_kaon_language">appspråk, appens språk, gränssnittsspråk, menyspråk, visningsspråk, översättning, översätt kaon, mitt språk, språkinställning, svenska, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文</string>
+    <string name="ui_kw_kaon_language_suggest">föreslå, erbjuda, översättning, telefonens språk, kort på startsidan, inte nu</string>
+</resources>

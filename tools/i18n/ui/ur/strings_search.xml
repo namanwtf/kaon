@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">تلاش</string>
+    <string name="ui_search_entry">ترتیبات تلاش کریں</string>
+    <string name="ui_search_hint">کوئی لفظ ٹائپ کریں، جیسے وائبریٹ</string>
+    <string name="ui_search_clear">تلاش صاف کریں</string>
+    <string name="ui_search_intro">کوئی ترتیب اس کے نام سے، اس کے کام سے، یا اس کے لیے آپ کے استعمال کیے جانے والے کسی لفظ سے ڈھونڈیں۔ یہ بغیر انٹرنیٹ کام کرتی ہے اور Kaon کی اپنی ترتیبات کے سوا کچھ نہیں دیکھتی۔</string>
+    <string name="ui_search_try">آزمائیں</string>
+    <string name="ui_search_try_1">وائبریٹ</string>
+    <string name="ui_search_try_2">ڈارک</string>
+    <string name="ui_search_try_3">رازداری</string>
+    <string name="ui_search_try_4">زبان</string>
+    <string name="ui_search_none">“%1$s” کے لیے کچھ نہیں ملا۔</string>
+    <string name="ui_search_none_hint">کوئی چھوٹا یا آسان لفظ آزمائیں، یا ہوم اسکرین کی فہرستیں دیکھیں۔</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d نتیجہ</item>
+        <item quantity="other">%d نتائج</item>
+    </plurals>
+    <string name="ui_search_count_of">%2$d میں سے %1$d نتائج دکھائے جا رہے ہیں</string>
+    <string name="ui_search_show_all">تمام %1$d نتائج دکھائیں</string>
+    <string name="ui_search_turn_on_to_see">%1$s دیکھنے کے لیے اسے آن کریں</string>
+    <string name="ui_search_open_in">%1$s میں دکھائیں</string>
+    <string name="ui_search_screen">اسکرین</string>
+    <string name="ui_search_showing">%1$s دکھایا جا رہا ہے</string>
+    <string name="ui_search_languages_in_use">استعمال میں زبانیں</string>
+    <string name="ui_search_theme_summary">سسٹم کے مطابق، یا ہمیشہ ہلکا یا گہرا۔</string>
+    <string name="ui_group_expanded">پھیلا ہوا</string>
+    <string name="ui_group_collapsed">سمٹا ہوا</string>
+    <string name="ui_group_open">پھیلائیں</string>
+    <string name="ui_group_close">سمیٹیں</string>
+    <string name="ui_typing_fine_tuning">باریک ترتیب</string>
+    <string name="ui_typing_fine_tuning_summary">اضافی حروف ظاہر ہونے سے پہلے کلید کتنی دیر دبائی جائے</string>
+    <string name="ui_g_advanced">سوائپ سے حذف اور کالعدم کریں</string>
+    <string name="ui_g_advanced_summary">لفظ حذف کرنے کے لیے بائیں سوائپ کریں، واپس لانے کے لیے دائیں سوائپ کریں۔ %2$d میں سے %1$d آن۔</string>
+</resources>

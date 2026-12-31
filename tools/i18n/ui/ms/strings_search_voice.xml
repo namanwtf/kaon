@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">mikrofon, mik, imlak, pengimlakan, pertuturan, bercakap, cakap, butang suara</string>
+    <string name="ui_kw_voice_quiet_speech">perlahan, lembut, jauh, jarak, sepanjang lengan, tidak dekat, kuat, lebih kuat, kelantangan, gandaan, rangsang, kepekaan mikrofon, dengar, tidak dengar</string>
+    <string name="ui_kw_voice_live">teks langsung, separa, perkataan semasa bercakap, transkrip, bateri</string>
+    <string name="ui_kw_voice_accurate">suara lebih tepat, pengecaman lebih baik, model lebih besar, whisper small, ketepatan, perkataan salah dengar, menaip suara lebih baik</string>
+    <string name="ui_kw_voice_live_in_text">perkataan semasa saya bercakap, taip semasa bercakap, menaip langsung, imlak langsung, perkataan dalam kotak teks, masa nyata, penstriman, gboard, lihat perkataan semasa bercakap, bergaris bawah</string>
+    <string name="ui_kw_voice_use_addon">apl kaon voice, alat tambah, apl berasingan, apl suara lama, buat masa ini</string>
+    <string name="ui_kw_voice_auto_language">kesan bahasa, bahasa dituturkan, bahasa pertuturan, bahasa automatik</string>
+    <string name="ui_kw_voice_strip_mic">mikrofon dalam bar cadangan, mik di kanan, butang suara, kekunci emoji, baris bawah</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanagari, huruf latin, huruf inggeris, rumi, dirumikan, tulisan, transliterasi</string>
+    <string name="ui_kw_voice_stop_button">butang berhenti, berhenti mengimlak, rakaman, penunjuk rakaman, animasi, denyutan, sedang mendengar, animasi mik, batal</string>
+    <string name="ui_kw_voice_keep_screen_on">skrin hidup, skrin mati, tamat masa skrin, paparan, berjaga, tidur, skrin padam, imlak berhenti</string>
+    <string name="ui_kw_voice_keep_interrupted">terganggu, perkataan hilang, teks hilang, semuanya hilang, butang kuasa, skrin mati, papan kekunci ditutup, tukar apl, simpan teks</string>
+</resources>

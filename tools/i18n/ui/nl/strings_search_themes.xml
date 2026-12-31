@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">thema\'s, thema, skins, galerij, uiterlijk, stijlen, kleuren, achtergronden</string>
+    <string name="ui_kw_gallery">thema\'s, themagalerij, kleuren, uiterlijk, skin, stijl, achtergrond, verloop, wallpaper, afbeelding, zwart, hoog contrast, toegankelijkheid, natuur, kaon violet</string>
+    <string name="ui_kw_key_borders">toetsranden, omtrek, rand, randen, toetslijnen, losse toetsen</string>
+    <string name="ui_kw_key_corners">hoeken, afgerond, ronde toetsen, vierkante toetsen, toetsvorm, straal</string>
+    <string name="ui_kw_key_gap">afstand, tussenruimte, ruimte tussen toetsen, opvulling, toetsafstand, compact, breed</string>
+    <string name="ui_kw_photo_choose">foto, afbeelding, plaatje, eigen foto, eigen achtergrond, galerijafbeelding, wallpaper</string>
+    <string name="ui_kw_photo_dim">dimmen, donkerder, donkerte, helderheid, fotohelderheid</string>
+    <string name="ui_kw_photo_blur">vervagen, vervaging, zachter, zacht, scherpte, fotovervaging</string>
+</resources>

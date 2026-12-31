@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">مائیکروفون, مائیک, بول کر لکھیں, ڈکٹیشن, تقریر, بولیں, بات کریں, آواز کا بٹن</string>
+    <string name="ui_kw_voice_quiet_speech">آہستہ, دھیمی, دور, فاصلہ, بازو کی دوری, قریب نہیں, اونچی, زیادہ اونچی, والیوم, گین, بوسٹ, مائیکروفون کی حساسیت, سننا, نہیں سنتا</string>
+    <string name="ui_kw_voice_live">لائیو متن, جزوی, بولتے وقت الفاظ, ٹرانسکرپٹ, بیٹری</string>
+    <string name="ui_kw_voice_accurate">زیادہ درست آواز, بہتر شناخت, بڑا ماڈل, whisper small, درستی, غلط سنے الفاظ, بہتر وائس ٹائپنگ</string>
+    <string name="ui_kw_voice_live_in_text">بولتے ہی الفاظ, بولتے ہی ٹائپ, لائیو ٹائپنگ, لائیو ڈکٹیشن, متن کے خانے میں الفاظ, حقیقی وقت, اسٹریمنگ, gboard, بات کرتے ہوئے الفاظ دیکھیں, خط کشیدہ</string>
+    <string name="ui_kw_voice_use_addon">kaon voice ایپ, ایڈ آن, الگ ایپ, پرانی وائس ایپ, فی الحال</string>
+    <string name="ui_kw_voice_auto_language">زبان پہچانیں, بولی جانے والی زبان, تقریر کی زبان, خودکار زبان</string>
+    <string name="ui_kw_voice_strip_mic">تجاویز کی پٹی میں مائیکروفون, دائیں طرف مائیک, آواز کا بٹن, ایموجی کلید, نیچے کی قطار</string>
+    <string name="ui_kw_voice_hindi_script">ہنگلش, ہندی, دیوناگری, لاطینی حروف, انگریزی حروف, رومن, رومن شدہ, رسم الخط, حرف بدلنا</string>
+    <string name="ui_kw_voice_stop_button">روکنے کا بٹن, ڈکٹیشن روکیں, ریکارڈنگ, ریکارڈنگ کا نشان, اینیمیشن, دھڑکن, سن رہا ہے, مائیک اینیمیشن, منسوخ</string>
+    <string name="ui_kw_voice_keep_screen_on">اسکرین آن, اسکرین بند, اسکرین ٹائم آؤٹ, ڈسپلے, جاگتا, سلیپ, اسکرین بند ہو جاتی ہے, ڈکٹیشن رک جاتی ہے</string>
+    <string name="ui_kw_voice_keep_interrupted">رکاوٹ, کھوئے الفاظ, متن کھو گیا, سب کچھ غائب, پاور بٹن, اسکرین بند, کی بورڈ بند, ایپ بدلنا, متن رکھیں</string>
+</resources>

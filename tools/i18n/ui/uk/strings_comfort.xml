@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Розмір літер</string>
+    <string name="ui_ap_label_size_summary">Наскільки великі літери на клавішах. Малі підказки, символи й емодзі збільшуються та зменшуються разом із ними; клавіші лишаються того самого розміру. 100% — звичайний розмір.</string>
+    <string name="ui_ap_light">Легша клавіатура</string>
+    <string name="ui_ap_light_summary">Щоб заощадити заряд: без звуку клавіш, без вібрації під час натискання, без бульбашок клавіш і без анімацій. За замовчуванням — «Коли ввімкнено економію заряду»; «Вимкнено» зберігає всі ефекти, як раніше.</string>
+    <string name="ui_light_off">Вимкнено</string>
+    <string name="ui_light_battery_saver">Коли ввімкнено економію заряду</string>
+    <string name="ui_light_always">Завжди</string>
+    <string name="ui_light_now_on">Зараз увімкнено економію заряду, тож клавіатура легша.</string>
+    <string name="ui_emoji_local_search">Назви емодзі вашою мовою</string>
+    <string name="ui_emoji_local_search_summary">Шукайте емодзі й бачте їхні назви мовою клавіатури, наприклад гінді, німецькою чи хінгліш; англійські назви теж їх знаходять. «Вимкнено» шукає лише англійською, як раніше.</string>
+    <string name="ui_kaomoji_tab">Вкладка каомодзі</string>
+    <string name="ui_kaomoji_tab_summary">Остання вкладка в панелі емодзі з обличчями з літер, наприклад (^‿^) і ¯\\_(ツ)_/¯, згрупованими за почуттями.</string>
+    <string name="ui_lang_per_app">Запам’ятовувати мову для кожного додатка</string>
+    <string name="ui_lang_per_app_summary">Клавіатура відкривається тією мовою, на яку ви востаннє перемкнулися в цьому додатку. Зберігається лише на цьому телефоні: назва додатка й мова, ніколи не те, що ви пишете. Не в анонімних полях і полях паролів.</string>
+    <string name="ui_lang_per_app_forget">Забути мови додатків</string>
+    <string name="ui_lang_per_app_count">Запам’ятовано для додатків: %1$d.</string>
+    <string name="ui_lang_per_app_none">Ще жодного додатка не запам’ятовано.</string>
+    <string name="ui_lang_per_app_forgotten">Готово. Кожен додаток знову відкривається останньою мовою.</string>
+    <string name="ui_backup_section">Ваші налаштування</string>
+    <string name="ui_backup_save">Зберегти налаштування у файл</string>
+    <string name="ui_backup_save_summary">Усі налаштування клавіатури в невеликому файлі, який ви вибираєте, щоб налаштувати новий телефон або повернутися до них пізніше. У ньому немає нічого з того, що ви написали чи що вивчив Kaon.</string>
+    <string name="ui_backup_restore">Відновити налаштування з файлу</string>
+    <string name="ui_backup_restore_summary">Налаштовує клавіатуру так, як сказано у файлі. Налаштування, яких немає у файлі, повертаються до типових, крім перемикачів конфіденційності; вивчене Kaon не зачіпається.</string>
+    <string name="ui_backup_restore_confirm_title">Відновити налаштування з цього файлу?</string>
+    <string name="ui_backup_restore_confirm_body">Ваші налаштування клавіатури стануть такими, як у файлі. Налаштування, яких немає у файлі, повернуться до типових. «Ніколи не навчатися», те, що Kaon може вивчати, і «Показувати щойно скопійований текст» лишаться як є, якщо файл їх не задає. Нічого з вивченого Kaon не зачіпається.</string>
+    <string name="ui_backup_restore_confirm_yes">Відновити</string>
+    <string name="ui_backup_saved">Збережено налаштувань, що відрізняються від типових: %1$d.</string>
+    <string name="ui_backup_restored">Відновлено налаштувань: %1$d.</string>
+    <string name="ui_backup_restored_skipped">Відновлено налаштувань: %1$d. Не вдалося використати тут і пропущено з файлу: %2$d.</string>
+    <string name="ui_backup_open_language_moved">Мова, якою файл відкриває клавіатуру, не належить до її мов, тому клавіатура відкривається першою з них.</string>
+    <string name="ui_backup_not_settings">Це не файл налаштувань Kaon. Нічого не змінилося.</string>
+    <string name="ui_backup_failed">Не вдалося відкрити файл. Нічого не змінилося.</string>
+    <string name="emoji_kaomoji">Каомодзі</string>
+    <string name="emoji_kaomoji_description">Каомодзі, %1$s, %2$d з %3$d</string>
+    <string name="kaomoji_joy">Радість</string>
+    <string name="kaomoji_love">Любов</string>
+    <string name="kaomoji_hello">Привіт і бувай</string>
+    <string name="kaomoji_cheer">Підтримка</string>
+    <string name="kaomoji_shy">Сором’язливість</string>
+    <string name="kaomoji_unsure">Сумнів</string>
+    <string name="kaomoji_surprise">Здивування</string>
+    <string name="kaomoji_sad">Сум</string>
+    <string name="kaomoji_angry">Злість</string>
+    <string name="kaomoji_sleepy">Сонливість</string>
+    <string name="kaomoji_animals">Тварини</string>
+</resources>

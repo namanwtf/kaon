@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">vertalen, vertaling, vertaler, offline vertalen, andere taal, vreemde taal, hindi naar engels, engels naar hindi, nederlands naar engels, hinglish, translate</string>
+    <string name="ui_kw_translate_button">vertaalknop, werkbalk, vertaaltoets, vertaalbalk, vertalen tonen, vertalen verbergen</string>
+    <string name="ui_kw_translate_languages">taal downloaden, taalpakket, vertaalmodel, taal verwijderen, opslag, megabytes, offline, modellen</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">ord ovanför fingret, flytande ord, liveord, svepförhandsvisning, se ordet medan du sveper</string>
+    <string name="ui_kw_swipe_context">svepkontext, mening, föregående ord, ordpar, apostrof, svepprecision, smartare svep, swipe</string>
+    <string name="ui_kw_swipe_model_context">svepkontext, två ord före, föregående ord, nästa ord-modell, bättre förslag, ladda ned, svepprecision, smartare svep, fel svept ord</string>
+    <string name="ui_kw_swipe_sharper">svepprecision, skarpare svep, bättre svep, dubbla bokstäver, dubbelbokstäver, svepmatchning, fel svept ord</string>
+    <string name="ui_kw_swipe_long_words">långa ord, långt svep, längre ord, stora ord, svepprecision, svepmatchning, fel långt ord</string>
+    <string name="ui_kw_swipe_word_choice">ordval, skarpare ordval, svepprecision, svepmatchning, fel svept ord, svepranking, bättre svep</string>
+    <string name="ui_kw_swipe_learn_offset">lär dig var du sveper, svepförskjutning, svep anpassas, personligt svep, tumme, svepet hamnar lågt, svepkalibrering, svepprecision</string>
+    <string name="ui_kw_swipe_record">spela in svep, svepinspelning, svepdata, exportera svep, dela svep, radera svep, förbättra svepskrivning, svepspår, sveplogg</string>
+    <string name="ui_kw_swipe_short_words">korta ord, kort svep, små ord, ord med två bokstäver, ord med tre bokstäver, svepprecision, svepmatchning</string>
+    <string name="ui_kw_swipe_typing">svep, svepskrivning, glid, gestskrivning, swipe, glide, ordgest, spår, rita ord</string>
+    <string name="ui_kw_flick">flick, snabbt ord, förutsagt ord, svep uppåt, infoga ord, genväg, upp</string>
+    <string name="ui_kw_flick_hints">tips, ledtrådar, etiketter, små ord, ord på tangenter, förutsagda ord</string>
+    <string name="ui_kw_flick_fill">fyll tangenter, varje tangent, alla tangenter, fler ord, färre ord, slumpmässiga ord, ord på tangenter, mening, nästa ord</string>
+    <string name="ui_kw_symbols">siffror, nummer, specialtecken, skiljetecken, svep nedåt, symbol, ned</string>
+    <string name="ui_kw_trackpad">markör, insättningspunkt, flytta markören, mellanslag, mellanslagstangent, glid, pekare, pekplatta, styrplatta, trackpad, redigera text</string>
+    <string name="ui_kw_delete">radera ord, backsteg, sudda, ta bort ord, svep åt vänster, glid åt vänster, av misstag</string>
+    <string name="ui_kw_undo">återställ, få tillbaka, lägg tillbaka, ångra radering, svep åt höger, gör om</string>
+    <string name="ui_kw_trackpad_hold">markör, insättningspunkt, flytta markören, håll in, långt tryck, dra, styrplatta</string>
+    <string name="ui_kw_sensitivity">känslighet, lätt, fast, normal, gester, flick, svep, hur långt, av misstag, för lätt, för svårt</string>
+    <string name="ui_kw_backspace_slide">backstegsglidning, glid på raderingstangenten, markera ord, radera ord, glid åt vänster, sudda, ta bort ord</string>
+    <string name="ui_kw_delete_run">radera ord, upprepade svep, svepradering, snabbare, flera ord, serie</string>
+    <string name="ui_kw_trackpad_select">markera, markering, framhäv, andra fingret, två fingrar, skift, styrplatta, markör, kopiera</string>
+</resources>
