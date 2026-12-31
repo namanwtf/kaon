@@ -169,7 +169,7 @@ class KeyboardVoiceEngine(
          */
         internal fun packLoader(packs: SpeechPacks, on: () -> Boolean): BuiltInEngine.PackLoader = BuiltInEngine.PackLoader { options ->
             if (!on()) null
-            else packs.load(options.language, options.textLanguage, ThreadPolicy.resolve(options.threads, Runtime.getRuntime().availableProcessors()))
+            else packs.load(options.language, options.textLanguage, options.locale, ThreadPolicy.resolve(options.threads, Runtime.getRuntime().availableProcessors()))
         }
 
         /** Has this phone the memory for the more accurate speech model now (read on the session's decode thread)? */

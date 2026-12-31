@@ -54,8 +54,8 @@
     <!-- Settings, Voice typing: voice packs (TinyASR), per language -->
     <string name="ui_voice_packs_title">Voice packs</string>
     <string name="ui_voice_packs">Use voice packs</string>
-    <string name="ui_voice_packs_summary">A language with its voice pack on this phone is recognised with it: fewer misheard words, and each dictation finishes in a fraction of the time and battery. Other languages use the speech model above. Off: every language uses the speech model, as before.</string>
-    <string name="ui_voice_pack_offer">Voice pack for %1$s (%2$d MB): fewer misheard words than the speech model, and far less battery. Nothing is added before you tap.</string>
+    <string name="ui_voice_packs_summary">A language with its voice pack on this phone is recognised with it: in Kaon\'s tests as accurate as the speech model or more (far more in most languages), with a small fraction of the battery. Other languages use the speech model above. Off: every language uses the speech model, as before.</string>
+    <string name="ui_voice_pack_offer">Voice pack for %1$s (%2$d MB): as accurate as the speech model or more, with far less battery. Nothing is added before you tap.</string>
     <string name="ui_voice_pack_needs_base">The voice pack for %1$s (%2$d MB) can be added once the speech model above is on this phone.</string>
     <string name="ui_voice_pack_download">Download voice pack</string>
     <string name="ui_voice_pack_downloading">Adding the voice pack for %1$s… %2$d%%</string>

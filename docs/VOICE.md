@@ -1094,7 +1094,8 @@ phrases, so the keyboard should pass the active layout's language when it knows 
 Honest limits: the **base** model is the smallest practical size. Accuracy is clearly lower than the `small` and
 `medium` models, particularly for Hindi, accented speech, noise and code-switching (asked for `hi`, base mostly writes Urdu
 script; see "Hinglish in Latin letters" for how the Hinglish layout asks for Latin letters instead). The import path exists so
-a larger model can be used on phones that can afford it. Measured accuracy per language: not measured.
+a larger model can be used on phones that can afford it. Measured accuracy per language, Whisper base and small next to
+TinyASR: "Voice packs" below, where a language whose voice pack is on the phone is dictated with TinyASR.
 
 ### Hinglish in Latin letters
 
@@ -1315,8 +1316,8 @@ changes: the same session, cleaner, previews and pins.
 ### Voice packs (TinyASR, after 0.1.38)
 
 **What it is.** Settings, Voice typing, *Voice packs*: one switch, **Use voice packs** (`voice_packs`, on), and under it one card
-per pack that serves one of the user's languages (from the enabled layouts): "Voice pack for Hindi, Hinglish (43 MB): fewer
-misheard words than the speech model, and far less battery." with **Download voice pack**, progress and Cancel, and **Remove
+per pack that serves one of the user's languages (from the enabled layouts): "Voice pack for Hindi, Hinglish (46 MB): as accurate
+as the speech model or more, with far less battery." with **Download voice pack**, progress and Cancel, and **Remove
 voice pack** once it is there. One calm line names the user's languages that have no pack ("Welsh: no voice pack, voice typing
 uses the speech model."). A language whose pack is on the phone is dictated with it; every other language, and *Detect the
 language*, with the Whisper model exactly as before (the base model, or the more accurate one). The setup screen's last step
@@ -1342,21 +1343,22 @@ packs too (one row in *What's downloaded*).
 **The files.** `app/src/main/assets/voice/speechpacks.tsv` (kind `speech` of tools/downloads/downloads.py, release
 `speech-packs-1`, manifest `tools/downloads/manifests/speech-packs-1.tsv`) pins every file by SHA-256 and size:
 
-* `libkaontinyasr-<abi>.so` for arm64-v8a (866,176 bytes), armeabi-v7a (620,348) and x86_64 (1,229,576): TinyASR's library at
+* `libkaontinyasr-<abi>.so` for arm64-v8a (866,440 bytes), armeabi-v7a (620,540) and x86_64 (1,229,824): TinyASR's library at
   commit `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` with Kaon's JNI glue (`voiceengine/src/tinyasr/kaon_tinyasr_jni.c`), built
   by `tools/voice/build_tinyasr.sh` with Rust 1.97.0 and NDK 28.0.13004108, 16 KB aligned (every LOAD segment 0x4000), stripped,
-  without build id. The build is reproducible: two checkouts in different folders gave the same bytes, and `--check` compares
-  them with the pins. armeabi-v7a is built with NEON (TinyASR's kernels need it; every armeabi-v7a phone Android supports has it).
+  without build id. The build is reproducible: two checkouts in different folders gave the same bytes, `--check` compares
+  them with the pins, and CI ("Voice pack engine rebuilds to its pins") does so on every run. armeabi-v7a is built with NEON (TinyASR's kernels need it; every armeabi-v7a phone Android supports has it).
   At run time TinyASR picks its kernels by the CPU (arm64: i8mm, dotprod or NEON; x86_64: AVX-512 VNNI, AVX2).
 * `silero_vad.onnx.gz` (1,936,861 bytes, 2,204,103 unpacked): TinyASR's voice detector, which its loader requires.
-* one `<pack>.tzf.gz` per pack (31-39 MB, 37-43 MB unpacked), unchanged from TinyASR's repository at that commit.
+* one `<pack>.tzf.gz` per pack, 24 of them (30-37 MB to download, 35-48 MB unpacked; 811 MB for all, of which a phone
+  fetches only the packs of its user's languages), unchanged from TinyASR's repository at that commit.
 
 The engine is native code that came as a download, so it is handled exactly as the translation engine (docs/TRANSLATE.md, "The
 engine is a download"): kept read-only, opened once, its size and full SHA-256 checked through that open file, and the very file
 that was hashed is what is loaded (`/proc/self/fd/N`; `SpeechPacks.loadEngine`), once per process, on the decode thread of the
-first dictation that uses a pack. It links only libc, libm and libdl: no socket, no network code, no file writes; it reads the
-two model files it is given. **The APK does not grow** by any of it: the engine, the detector and the packs are downloads;
-the APK gains the glue's Kotlin side and the catalog (a few kilobytes).
+first dictation that uses a pack. It links only libc, libm and libdl and imports no networking function (`tools/privacy_check.py --native`,
+in CI); it reads the two model files it is given. **The APK does not grow** by any of it: the engine, the detector and the packs are downloads;
+the APK gains the Kotlin side, the screen's texts and the catalog (25 KB on the arm64 release APK, measured by CI's size job).
 
 **On the phone.** The download is the speech model's (`SpeechModelController`, `ModelDownloader`, `SpeechPackController`) into
 `no_backup/voice/tinyasr/`, private and out of backups, with the same pin notes; the gzip files are unpacked once verified, and
@@ -1376,7 +1378,182 @@ Hinglish prompt) asks the Hindi pack for `hi`: TinyASR writes Hindi in Devanagar
 of Engineers ने अंदाज़ा ..."), and Kaon's romaniser writes the Devanagari in Latin letters as it does for Whisper. Each pack is
 multilingual by family (`hi-mr-ur` hears Hindi, Marathi and Urdu; `en-es-it-pt` English, Spanish, Italian and Portuguese).
 
-<!-- VOICE-PACKS-TABLES -->
+**Scripts.** TinyASR writes one script per code, so the `lang` line can depend on the layout (DictationOptions' `locale`, the
+layout's `locale:`, read only by the keyboard's own engine and never sent to the add-on; the most specific line decides):
+Serbian on the Latin layout (`sr-Latn-RS`) is asked for TinyASR's `sr_latn` (WER 6.7 on the 40 FLEURS utterances, scored in
+Latin letters; `sr`, Cyrillic, 6.9), on the Cyrillic one for `sr`; Norwegian (Kaon
+dictates `nb` as `no`) for `no-Bokmål`; Uzbek for `uz-Latn` (Kaon's layout is Latin); Chinese for `zh-Hans` on the
+Simplified layout, while the Traditional layout (`zh-TW`) has a line of `-` and stays on Whisper: TinyASR's `zh-Hant` was
+not measured (FLEURS has no Traditional Mandarin). The screen names a language with its script when the line has one
+("Serbian (Latin)").
+
+**How it was measured.** On a computer, not a phone: an x86_64 machine of 4 shared cores (load 10-20 from other work while
+these ran, so a run's CPU time is what it used, and wall time is not comparable between runs). Whisper is the app's own
+whisper.cpp (v1.9.6) and parameters (greedy final pass, temperature fallback 0.2, no context, Silero's detector off as in the
+final pass); TinyASR is the pinned commit in file mode as `TinyAsrContext` calls it (beam 4 for the final text, greedy for
+previews), one utterance at a time. Test sets: LibriSpeech test-clean (English), FLEURS test (every other language; 40
+utterances each, read speech of about 10 s). WER after Whisper's English normaliser for English, otherwise after NFKC, case
+folding and removing punctuation; **CER for Japanese and Chinese** (no spaces between words), and for Hinglish (see below).
+Serbian is scored in Latin letters (both scripts are correct Serbian; Whisper writes Latin). "CPU s per s" is user plus system
+CPU time over the audio's length. Whisper is slow on this machine, so it ran on the first 3 to 15 utterances of each set
+(column "utterances"); TinyASR ran on all of them, and its number on the same utterances is next to Whisper's. The samples
+are small: a difference of a few points on 5 utterances is noise; the differences that decide below are not.
+
+**English, LibriSpeech test-clean (WER %)**
+
+| engine / setting | utterances | WER | TinyASR WER, same utterances | Whisper base WER, same utterances | CPU s per s of audio |
+| --- | --- | --- | --- | --- | --- |
+| TinyASR en-es-it-pt, beam 4 (final text) | 100 | 5.8 | 5.8 | - | 0.036 |
+| TinyASR greedy (previews) | 100 | 5.8 | 5.8 | - | 0.037 |
+| TinyASR streaming session (128 ms chunks) | 100 | 4.8 | 5.8 | - | 0.307 |
+| Whisper base q5_1 (today's default) | 50 | 5.5 | 5.1 | 5.5 | 1.199 |
+| Whisper small q5_1 (More accurate voice) | 20 | 6.3 | 3.6 | 5.1 | 3.412 |
+| base, beam 5 | 5 | 3.1 | 2.1 | 3.1 | 1.821 |
+| base, no temperature fallback | 5 | 3.1 | 2.1 | 3.1 | 1.349 |
+| base, whisper.cpp VAD in the final pass | 3 | 6.5 | 4.3 | 4.3 | 25.544 |
+| base q8_0 | 5 | 3.1 | 2.1 | 3.1 | 0.977 |
+| base, initial prompt (fixed) | 5 | 3.1 | 2.1 | 3.1 | 2.991 |
+| base, prompt of the utterance's rare words | 5 | 2.1 | 2.1 | 3.1 | 1.850 |
+| distil-small.en q5_1 | 5 | 1.0 | 2.1 | 3.1 | 2.224 |
+| large-v3-turbo q5_0 | 3 | 41.3 | 4.3 | 4.3 | 14.698 |
+| distil-large-v3 q5_0 | 3 | 2.2 | 4.3 | 4.3 | 16.005 |
+
+**English, FLEURS test (WER %)**
+
+| engine / setting | utterances | WER | TinyASR WER, same utterances | Whisper base WER, same utterances | CPU s per s of audio |
+| --- | --- | --- | --- | --- | --- |
+| TinyASR en-es-it-pt | 60 | 7.9 | 7.9 | - | 0.028 |
+| Whisper base q5_1 | 10 | 13.7 | 13.7 | 13.7 | 1.979 |
+| Whisper small q5_1 | 5 | 5.0 | 6.4 | 6.4 | 1.998 |
+
+**Hindi, FLEURS test (WER %)**
+
+| engine / setting | utterances | WER | TinyASR WER, same utterances | Whisper base WER, same utterances | CPU s per s of audio |
+| --- | --- | --- | --- | --- | --- |
+| TinyASR hi-mr-ur, `hi` | 100 | 11.9 | 11.9 | - | 0.055 |
+| TinyASR `hi-Deva` | 100 | 10.2 | 11.9 | - | 0.057 |
+| TinyASR greedy (previews) | 100 | 12.5 | 11.9 | - | 0.045 |
+| TinyASR streaming session | 100 | 11.9 | 11.9 | - | 0.300 |
+| Whisper base q5_1 | 15 | 103.4 | 9.8 | 103.4 | 3.551 |
+| Whisper small q5_1 | 10 | 57.4 | 7.9 | 103.4 | 10.609 |
+| large-v3-turbo q5_0 | 3 | 24.4 | 10.3 | 101.3 | 8.916 |
+
+**Hinglish in Latin letters: Hindi FLEURS, reference and text romanised with Kaon's Hinglish table (CER %)**
+
+| engine / setting | utterances | CER | TinyASR CER, same utterances | Whisper base CER, same utterances | CPU s per s of audio |
+| --- | --- | --- | --- | --- | --- |
+| TinyASR `hi`, Devanagari romanised by Kaon | 100 | 3.9 | 3.9 | - | 0.055 |
+| Whisper base `hi`, romanised | 15 | 24.3 | 1.8 | 24.3 | 3.551 |
+| Whisper base, Kaon's Hinglish way (`en` + Hinglish prompt), romanised | 5 | 46.2 | 1.4 | 27.7 | 5.921 |
+| Whisper small, Hinglish way | 5 | 12.3 | 1.4 | 27.7 | 5.302 |
+| large-v3-turbo, Hinglish way | 3 | 13.2 | 1.9 | 32.0 | 9.036 |
+
+**CPU per second of audio, the same 5 utterances, one and two threads.** Whisper's threads wait by spinning, which costs
+CPU time when the cores are shared, so the one-thread row is the cleaner comparison; the app uses half the cores, 2 to 4.
+
+| set | threads | TinyASR | Whisper base q5_1 | Whisper small q5_1 |
+| --- | --- | --- | --- | --- |
+| en-ls | 1 | 0.029 (wall 0.059) | 0.411 (wall 1.649) | 1.486 (wall 2.989) |
+| en-ls | 2 | 0.036 (wall 0.122) | 2.684 (wall 5.397) | - |
+| hi-fleurs | 1 | 0.036 (wall 0.071) | 0.621 (wall 3.984) | 1.485 (wall 3.002) |
+
+Memory (peak resident size of one whole pass on the computer, the model loaded): TinyASR 69 MB (English pack) and 87 MB (Hindi
+pack); Whisper base 151 MB; small 345 MB.
+
+**Every Kaon language TinyASR has a pack for.** FLEURS test, the first utterances (3 or 5; 15 for Malay and 12 for Japanese,
+where the first ones were too close to call), the same ones for the three; "TinyASR, all 40" is TinyASR on the whole set. CPU: TinyASR at 2 threads; Whisper
+at 1 thread, except the first runs (base: Arabic; small: Arabic, Azerbaijani, Bulgarian, Lithuanian), at 2 threads. Pack: the
+download, without the engine and detector (2.8 MB, once).
+
+| language | metric | utterances | TinyASR | Whisper base | Whisper small | TinyASR, all 40 | TinyASR CPU s/s | base CPU s/s | small CPU s/s | pack (download MB) | choice |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ar | WER | 5 | 23.5 | 61.8 | 50.0 | 13.8 | 0.05 | 1.95 | 3.55 | ar (30) | TinyASR |
+| az | WER | 5 | 10.7 | 83.5 | 47.6 | 12.6 | 0.04 | 0.35 | 3.14 | tr-az (30) | TinyASR |
+| bg | WER | 5 | 15.0 | 62.8 | 41.6 | 8.7 | 0.07 | 0.35 | 5.55 | bg-sr-hr-bs-sl-mk (35) | TinyASR |
+| bn | WER | 5 | 14.3 | 112.1 | 114.3 | 12.9 | 0.07 | 0.34 | 2.56 | bn (34) | TinyASR |
+| bs | WER | 5 | 9.7 | 67.7 | 51.6 | 8.3 | 0.07 | 0.34 | 1.07 | bg-sr-hr-bs-sl-mk (35) | TinyASR |
+| cs | WER | 5 | 11.6 | 68.6 | 44.6 | 8.6 | 0.05 | 0.28 | 1.12 | pl-cs-sk (30) | TinyASR |
+| da | WER | 5 | 14.6 | 76.8 | 51.2 | 19.3 | 0.07 | 0.37 | 1.49 | nl-sv-no-da-is-af (37) | TinyASR |
+| de | WER | 5 | 1.8 | 17.3 | 7.3 | 8.5 | 0.04 | 0.30 | 1.13 | fr-de (31) | TinyASR |
+| el | WER | 5 | 5.2 | 57.7 | 27.8 | 12.0 | 0.07 | 0.40 | 1.47 | el (34) | TinyASR |
+| es | WER | 5 | 10.8 | 18.0 | 12.9 | 8.0 | 0.02 | 0.26 | 0.91 | en-es-it-pt (31) | TinyASR |
+| fi | WER | 5 | 15.0 | 56.7 | 35.0 | 9.1 | 0.06 | 0.31 | 1.07 | hu-fi-et (36) | TinyASR |
+| fr | WER | 5 | 9.1 | 34.4 | 13.4 | 10.2 | 0.06 | 0.31 | 0.88 | fr-de (31) | TinyASR |
+| gu | WER | 5 | 16.1 | 100.0 | 103.4 | 12.9 | 0.07 | 0.38 | 2.00 | gu-bn-pa-si-or-as (37) | TinyASR |
+| he | WER | 5 | 27.4 | 71.0 | 59.7 | 24.0 | 0.07 | 0.50 | 1.49 | he (36) | TinyASR |
+| hr | WER | 5 | 7.4 | 63.8 | 42.6 | 10.8 | 0.07 | 0.40 | 1.17 | bg-sr-hr-bs-sl-mk (35) | TinyASR |
+| hu | WER | 5 | 19.1 | 80.0 | 55.5 | 15.1 | 0.07 | 0.27 | 1.16 | hu-fi-et (36) | TinyASR |
+| hy | WER | 3 | 0.0 | 105.4 | 100.0 | 9.6 | 0.07 | 0.34 | 2.62 | ka-hy (35) | TinyASR |
+| id | WER | 3 | 1.9 | 25.9 | 5.6 | 6.9 | 0.04 | 0.30 | 1.49 | id-ms (30) | TinyASR |
+| is | WER | 3 | 9.1 | 101.5 | 56.1 | 10.6 | 0.08 | 0.37 | 1.53 | nl-sv-no-da-is-af (37) | TinyASR |
+| it | WER | 3 | 8.6 | 28.6 | 20.0 | 4.8 | 0.02 | 0.25 | 1.38 | en-es-it-pt (31) | TinyASR |
+| ja | CER | 12 | 7.9 | 25.2 | 13.1 | 8.9 | 0.06 | 0.31 | 1.38 | ja (37) | TinyASR |
+| ka | WER | 3 | 20.6 | 109.5 | 98.4 | 17.0 | 0.07 | 0.30 | 2.76 | ka-hy (35) | TinyASR |
+| kn | WER | 3 | 16.3 | 155.8 | 100.0 | 16.2 | 0.07 | 0.26 | 3.32 | ta-te-kn-ml (37) | TinyASR |
+| ko | WER | 3 | 16.3 | 32.6 | 25.6 | 13.7 | 0.07 | 0.25 | 1.20 | ko (36) | TinyASR |
+| lt | WER | 5 | 13.2 | 93.4 | 67.9 | 13.5 | 0.07 | 0.39 | 5.24 | lt-lv (35) | TinyASR |
+| lv | WER | 5 | 7.8 | 91.3 | 59.2 | 5.4 | 0.07 | 0.31 | 1.13 | lt-lv (35) | TinyASR |
+| ml | WER | 5 | 22.4 | 121.1 | 102.6 | 23.0 | 0.06 | 0.39 | 2.92 | ta-te-kn-ml (37) | TinyASR |
+| mr | WER | 5 | 17.4 | 129.1 | 103.5 | 19.7 | 0.05 | 0.30 | 1.05 | hi-mr-ur (30) | TinyASR |
+| ms | WER | 15 | 8.0 | 43.7 | 18.9 | 9.9 | 0.06 | 0.35 | 1.27 | id-ms (30) | TinyASR |
+| nb | WER | 5 | 18.1 | 45.7 | 31.4 | 13.4 | 0.09 | 0.27 | 0.87 | nl-sv-no-da-is-af (37) | TinyASR |
+| nl | WER | 5 | 15.7 | 44.4 | 21.3 | 11.4 | 0.07 | 0.37 | 1.12 | nl-sv-no-da-is-af (37) | TinyASR |
+| pa | WER | 5 | 11.9 | 100.0 | 100.0 | 15.2 | 0.07 | 0.38 | 1.61 | gu-bn-pa-si-or-as (37) | TinyASR |
+| pl | WER | 5 | 7.1 | 50.0 | 20.2 | 7.0 | 0.05 | 0.39 | 1.85 | pl-cs-sk (30) | TinyASR |
+| pt | WER | 3 | 0.0 | 9.1 | 5.5 | 6.4 | 0.03 | 0.33 | 1.76 | en-es-it-pt (31) | TinyASR |
+| ro | WER | 3 | 14.5 | 58.0 | 40.6 | 9.1 | 0.09 | 0.40 | 1.91 | ro-sq (35) | TinyASR |
+| ru | WER | 3 | 6.0 | 18.0 | 18.0 | 7.8 | 0.03 | 0.33 | 1.53 | en-ru-uk (32) | TinyASR |
+| sk | WER | 3 | 2.4 | 70.7 | 41.5 | 5.7 | 0.05 | 0.39 | 1.95 | pl-cs-sk (30) | TinyASR |
+| sl | WER | 3 | 9.0 | 100.0 | 61.5 | 12.9 | 0.07 | 0.34 | 1.43 | bg-sr-hr-bs-sl-mk (35) | TinyASR |
+| sr | WER | 3 | 11.4 | 64.6 | 49.4 | 6.9 | 0.07 | 0.28 | 1.18 | bg-sr-hr-bs-sl-mk (35) | TinyASR |
+| sv | WER | 3 | 12.9 | 45.2 | 27.4 | 18.3 | 0.07 | 0.40 | 1.63 | nl-sv-no-da-is-af (37) | TinyASR |
+| ta | WER | 3 | 54.0 | 116.0 | 66.0 | 21.8 | 0.07 | 0.26 | 1.34 | ta-te-kn-ml (37) | TinyASR |
+| te | WER | 3 | 29.6 | 100.0 | 122.2 | 23.7 | 0.06 | 1.02 | 3.42 | ta-te-kn-ml (37) | TinyASR |
+| tr | WER | 3 | 10.0 | 32.5 | 22.5 | 8.6 | 0.05 | 0.42 | 1.52 | tr-az (30) | TinyASR |
+| uk | WER | 3 | 7.5 | 56.6 | 9.4 | 5.8 | 0.03 | 0.36 | 1.40 | en-ru-uk (32) | TinyASR |
+| ur | WER | 3 | 14.3 | 58.1 | 41.0 | 14.6 | 0.05 | 0.29 | 1.18 | hi-mr-ur (30) | TinyASR |
+| uz | WER | 3 | 45.5 | 100.0 | 107.6 | 45.8 | 0.05 | 0.73 | 1.56 | uz (33) | TinyASR |
+| vi | WER | 3 | 16.1 | 51.6 | 33.9 | 7.7 | 0.07 | 0.37 | 1.40 | vi (35) | TinyASR |
+| zh | CER | 3 | 1.2 | 23.5 | 18.8 | 12.1 | 0.04 | 0.35 | 1.54 | zh (36) | TinyASR |
+
+**The choice, per language.** A `lang` line only where TinyASR made fewer mistakes than both Whisper models on the same
+utterances, or, for English, as few: English is the one language where it is close (LibriSpeech: TinyASR 5.1, base 5.5 on 50
+utterances, small 6.3 against TinyASR's 3.6 on 20; FLEURS: a tie with base on 10, small one word better on 5), and there the
+choice rests on the CPU, about a thirtieth of base's. That is every language in the table, plus English and Hindi above and
+Hinglish below; everywhere else Whisper stays. Most are not close: for Indic, Caucasian, Baltic and South Slavic languages
+Whisper base is mostly unusable (WER near or above 100: another script, or invented words), small halves that, and TinyASR is
+at 5 to 25. The weakest TinyASR languages are Uzbek (46) and Tamil, Telugu and Hebrew (22-30), still far ahead of Whisper.
+
+**Hinglish.** TinyASR's Hindi pack writes Devanagari with English words in Latin letters; Kaon's romaniser makes it Hinglish,
+as it does Whisper's Devanagari. Scored by CER after romanising reference and text with the same table and folding spelling
+variants (Hinglish has no one spelling, so WER would mostly count spellings): TinyASR 1.4 to 3.9 against Kaon's Hinglish way
+today (Whisper base asked for English with a Hinglish prompt) at 46, small at 12 and large-v3-turbo at 13. TinyASR's `hi-Deva`
+(English words in Devanagari too) scores better on FLEURS' all-Devanagari references, but `hi` is how people write Hindi, so
+`hi` is used.
+
+**The Whisper options (English, the same 5 LibriSpeech utterances, base 3.1).** Beam search 5, no temperature fallback, q8_0
+and a fixed prompt: 3.1, no change. A prompt of the utterance's own rare words, taken from the reference (an upper bound for
+"learned words in the prompt"): 2.1, one word fewer of 96. whisper.cpp's own detector in the final pass: worse (6.5 against 4.3
+on 3) and far more CPU. distil-small.en: 1.0 (one word against three), English only and a 133 MB download; distil-large-v3 (538
+MB) 2.2 against 4.3 on 3 at about 16 CPU s per s; large-v3-turbo (574 MB) cut one utterance short (41.3), 24 on Hindi against
+TinyASR's 10, at 9-15 CPU s per s. None is a default within twice today's CPU and 100 MB that comes near TinyASR, so nothing
+about Whisper changed; small stays the optional more accurate voice for the languages without a pack.
+
+**Languages and packs.** Kaon's languages with no TinyASR pack stay on Whisper: Catalan, Welsh, Basque, Filipino, Galician,
+Swahili (and *Detect the language*, in every language). TinyASR has packs for languages Kaon has no layout for: af am as ba be et
+fa kk km ku ky lo mk mn my nn or si sq tg th tk tt yue (not offered: no layout dictates them).
+
+**Limits.**
+* Measured on a computer with AVX-512, not a phone. TinyASR's arm64 kernels (NEON, dotprod, i8mm) and Whisper's NEON build
+  were not timed on a device; the ratio of CPU between them is expected to hold roughly, the absolute numbers are not.
+* Read speech (LibriSpeech, FLEURS), short samples for Whisper; no noisy, accented or conversational speech, no real Hinglish
+  recordings (FLEURS Hindi romanised stands in for them).
+* Not run on a phone or an emulator: the download, the verification and the loading are covered by unit tests
+  (`VoicePacksTest`), the glue by its host test (`tools/voice/test_tinyasr_glue.sh`) and a JVM run on the computer, the engine's
+  build by CI (rebuilt to its pins, imports checked).
+* The Kaon Voice add-on stays Whisper only; *Detect the language* stays Whisper (TinyASR hears one language).
+* TinyASR ends a sentence it thinks was cut off with "...": dropped at the end of an utterance, kept as a full stop inside one.
+
 
 ## Latency and battery (estimates, not measured)
 

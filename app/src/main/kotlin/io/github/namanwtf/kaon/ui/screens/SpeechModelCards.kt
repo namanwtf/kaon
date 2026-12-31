@@ -293,6 +293,10 @@ internal fun voiceLanguageNames(codes: List<String>): String {
     val hinglish = stringResource(R.string.ui_voice_packs_hinglish)
     return codes.joinToString { code ->
         if (code == io.github.namanwtf.kaon.dictation.SpeechPackCatalog.HINGLISH) hinglish
-        else java.util.Locale.forLanguageTag(if (code == "no") "nb" else if (code == "tl") "fil" else code).getDisplayLanguage().ifEmpty { code }
+        else {
+            // a `lang` key with a script or region ("sr-Latn", "zh-TW") is named with it: "Serbian (Latin)", "Chinese (Taiwan)"
+            val locale = java.util.Locale.forLanguageTag(when (code) { "no" -> "nb"; "tl" -> "fil"; else -> code })
+            (if ('-' in code) locale.displayName else locale.displayLanguage).ifEmpty { code }
+        }
     }
 }

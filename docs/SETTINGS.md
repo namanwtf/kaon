@@ -604,11 +604,15 @@ The message says how many settings were restored and how many entries of the fil
   available yet" while its release `speech-packs-1` is not published, and one calm line naming the languages without a pack
   ("Welsh: no voice pack, voice typing uses the speech model."). A pack is offered once the speech model is on the phone; it is
   never fetched by itself, and removing the speech model removes the packs too.
+- Which pack and code a dictation uses follows the layout: Serbian's Latin layout gets TinyASR's Latin Serbian, its Cyrillic
+  layout Cyrillic; the Traditional Chinese layout stays on the speech model (Traditional characters were not measured); the
+  card names such a language with its script ("Serbian (Latin)"). The setup screen's last step says where the packs are when one
+  would serve a language of the user's; nothing is downloaded from there.
 - The default is on, yet nothing changes on a phone until a pack is downloaded on a tap: a phone updated from 0.1.38 keeps
   dictating with its base or more accurate model and fetches nothing (`VoicePacksTest.aPhoneWithItsSpeechModelsKeepsUsingThemWithNothingFetched`);
   off is exactly 0.1.38 (`VoicePacksTest.offIsExactly0138`: the switch is read and nothing else, Whisper loads as before).
 - The packs are files, not settings: a settings file neither carries nor removes them. The offline edition imports them from
-  picked files (**Import voice pack**). A new key with nothing to migrate (`PreferenceCompatibilityTest`, map
+  picked files (the card's button is the edition's **Import files**, and the card names the release and files to pick). A new key with nothing to migrate (`PreferenceCompatibilityTest`, map
   `voicePacks0138`). Tested by `VoicePacksTest`, `TinyAsrContextTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and
   `SettingsIndexTest`. Which language uses which engine, and the measurements behind it: [VOICE.md](VOICE.md), "Voice packs".
 

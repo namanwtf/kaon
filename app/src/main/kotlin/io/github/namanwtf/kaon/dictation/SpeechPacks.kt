@@ -27,7 +27,10 @@ data class SpeechPackCatalog(
     val vad: PackFile?,
     /** The packs by id ("hi-mr-ur"). */
     val packs: Map<String, PackFile>,
-    /** Kaon's dictation language ("hi", or [HINGLISH]) to its pack id and TinyASR code. */
+    /**
+     * Kaon's dictation language ("hi", "no", or [HINGLISH]), or a language with the layout's script or region ("sr-Latn",
+     * "zh-TW"), to its pack id and TinyASR code.
+     */
     val languages: Map<String, PackLanguage>,
 ) {
     /** One pinned file: its name in the release, the SHA-256 and size of those bytes, and the size it unpacks to (0: kept as is). */
@@ -46,16 +49,50 @@ data class SpeechPackCatalog(
     /**
      * The pack and TinyASR code for a dictation in [language] ("hi"; "auto" has none: TinyASR hears one language at a time) with
      * the clean-up language [textLanguage] ("hinglish" on the Hinglish layout, where Whisper is asked for "en": TinyASR is asked
-     * for Hindi, and the keyboard writes its Devanagari words in Latin letters as for Whisper's). Null: Whisper.
+     * for Hindi, and the keyboard writes its Devanagari words in Latin letters as for Whisper's) on a layout of [locale]: the
+     * most specific `lang` line of [keysFor] (a Serbian Latin layout's "sr-Latn" before "sr"). Null: Whisper.
      */
-    fun route(language: String, textLanguage: String?): PackLanguage? {
-        val key = if (textLanguage == HINGLISH) HINGLISH else language
-        return languages[key]?.takeIf { it.pack in packs }
+    fun route(language: String, textLanguage: String?, locale: String? = null): PackLanguage? = key(language, textLanguage, locale)
+        ?.let { languages.getValue(it) }
+
+    /**
+     * The `lang` key [route] uses, null when no pack serves the dictation. The most specific line there is decides: a line whose
+     * pack is "-" keeps that script on Whisper ("zh-TW": Traditional characters were not measured) before the language's line.
+     */
+    fun key(language: String, textLanguage: String?, locale: String? = null): String? {
+        val keys = if (textLanguage == HINGLISH) listOf(HINGLISH) else keysFor(language, locale)
+        val k = keys.firstOrNull { it in languages } ?: return null
+        return k.takeIf { languages.getValue(it).pack in packs }
     }
 
     companion object {
+        /**
+         * The `lang` keys a dictation in [language] on a layout of [locale] may use, the most specific first: "sr-Latn-RS" gives
+         * sr-Latn-RS, sr-Latn, sr; "nb-NO" (dictated as "no") gives no-NO, no. A locale of another language adds nothing.
+         */
+        fun keysFor(language: String, locale: String?): List<String> {
+            if (language == "auto" || language.isEmpty()) return emptyList()
+            val tags = locale.orEmpty().replace('_', '-').split('-').filter { it.isNotEmpty() }
+            val out = ArrayList<String>()
+            if (tags.size >= 2 && dictationLanguage(tags[0], auto = false) == language) {
+                val rest = tags.drop(1).map { t ->
+                    when (t.length) {
+                        4 -> t.lowercase().replaceFirstChar { it.uppercaseChar() }
+                        2 -> t.uppercase()
+                        else -> t.lowercase()
+                    }
+                }
+                for (n in rest.size downTo 1) out += (listOf(language) + rest.take(n)).joinToString("-")
+            }
+            out += language
+            return out
+        }
+
         const val ASSET = "voice/speechpacks.tsv"
         const val HINGLISH = "hinglish"
+
+        /** The pack of a `lang` line that keeps its key on Whisper. */
+        const val WHISPER = "-"
         private val PIN = Regex("[0-9a-f]{64}")
         private val NAME = Regex("[A-Za-z0-9._-]{1,80}")
         private val TAG = Regex("speech-packs-[1-9][0-9]{0,3}")
@@ -78,7 +115,9 @@ data class SpeechPackCatalog(
                         tag = f[1]
                     }
                     "lang" -> {
+                        // a pack of "-": Whisper for this key (its code is "-" too)
                         if (f.size != 4 || f[1].isEmpty() || f[2].isEmpty() || f[3].isEmpty()) return EMPTY
+                        if (f[2] != WHISPER && f[3] == WHISPER) return EMPTY
                         languages[f[1]] = PackLanguage(f[2], f[3])
                     }
                     "engine", "vad", "pack" -> {
@@ -200,13 +239,13 @@ class SpeechPacks(
     }
 
     /**
-     * The recogniser for a dictation in [language] / [textLanguage] when a verified pack serves it, loaded now (the session's
+     * The recogniser for a dictation in [language] / [textLanguage] on a layout of [locale] when a verified pack serves it, loaded now (the session's
      * decode thread); null when no pack serves it, a file is missing, or the engine or the pack does not load: the dictation
      * then loads Whisper as before.
      */
-    fun load(language: String, textLanguage: String?, threads: Int): Recognizer? {
+    fun load(language: String, textLanguage: String?, locale: String?, threads: Int): Recognizer? {
         val c = catalog()
-        val route = c.route(language, textLanguage) ?: return null
+        val route = c.route(language, textLanguage, locale) ?: return null
         if (!ready(route.pack, c)) return null
         val engine = engine(c) ?: return null
         if (!loadEngine(File(dir, engine.localName), engine)) return null

@@ -57,7 +57,10 @@ class VoiceSetupActivity : ComponentActivity() {
             val catalog = io.github.namanwtf.kaon.dictation.SpeechPackCatalog.of(this)
             val packs = io.github.namanwtf.kaon.dictation.SpeechPacks(this)
             val served = io.github.namanwtf.kaon.ui.state.VoicePacks.plan(
-                io.github.namanwtf.kaon.ui.state.VoicePacks.languagesOf(prefs.enabledLayouts), catalog,
+                io.github.namanwtf.kaon.ui.state.VoicePacks.languagesOf(prefs.enabledLayouts) {
+                    io.github.namanwtf.kaon.ui.state.layoutLocaleOf(this, it)
+                },
+                catalog,
             ).first.keys
             served.any { packs.filesFor(it, catalog).isNotEmpty() } && packs.readyPacks(catalog).isEmpty()
         }.getOrDefault(false)

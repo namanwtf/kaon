@@ -1921,6 +1921,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private inner class ServiceDictationHost : DictationHost {
         override fun canDictate(): Boolean = logic.dictationAllowed
         override fun language(): String = dictationLanguage(session.language().locale, prefs.voiceAutoLanguage)
+        override fun layoutLocale(): String? = if (prefs.voiceAutoLanguage) null else session.language().locale.ifEmpty { null }
         override fun livePartials(): Boolean = prefs.voiceLiveText
         // "Show words as I speak": in the field, except in a private one (incognito, no suggestions), where they stay on the strip
         override fun previewInField(): Boolean = prefs.voiceLiveInText && !fieldPrivateForDictation()

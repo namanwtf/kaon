@@ -24,7 +24,8 @@ static int should_stop(Engine *e, int ticket) {
     return atomic_load(&e->cancel_all) || (ticket != 0 && atomic_load(&e->aborted) == ticket);
 }
 
-// Appends the "text" values of a TinyASR JSON array of pieces or words to out, separated by single spaces.
+// Appends the "text" values of a TinyASR JSON array of words to out, separated by single spaces, except before a word marked
+// "join": true (written without a space before it: Chinese characters, Korean syllables of one word, Khmer).
 typedef struct { char *p; size_t n, cap; } Buf;
 static int buf_put(Buf *b, const char *s, size_t n) {
     if (b->n + n + 1 > b->cap) {
@@ -56,22 +57,33 @@ static int hex4(const char *s, uint32_t *v) {
     }
     return 1;
 }
+// The end of the JSON string that starts at s (just after its opening quote): its closing quote, or the end of the text.
+static const char *string_end(const char *s) {
+    while (*s && *s != '"') s += (*s == '\\' && s[1]) ? 2 : 1;
+    return s;
+}
 static void collect_text(Buf *out, const char *json) {
     static const char key[] = "\"text\":\"";
+    static const char join[] = "\"join\":true";
     const char *s = json;
     while (s && (s = strstr(s, key)) != NULL) {
         s += sizeof key - 1;
-        if (out->n > 0 && out->p[out->n - 1] != ' ') buf_put(out, " ", 1);
-        while (*s && *s != '"') {
-            if (*s == '\\' && s[1]) {
+        // the word's own fields follow its text up to the closing brace of its object
+        const char *end = string_end(s);
+        const char *brace = *end ? strchr(end + 1, '}') : NULL;
+        const char *flag = *end ? strstr(end + 1, join) : NULL;
+        int joined = flag != NULL && (brace == NULL || flag < brace);
+        if (!joined && out->n > 0 && out->p[out->n - 1] != ' ') buf_put(out, " ", 1);
+        while (s < end) {
+            if (*s == '\\' && s + 1 < end) {
                 s++;
                 switch (*s) {
                     case 'n': case 't': case 'r': buf_put(out, " ", 1); s++; break;
                     case 'u': {
                         uint32_t c;
-                        if (!hex4(s + 1, &c)) { s++; break; }
+                        if (end - s < 5 || !hex4(s + 1, &c)) { s++; break; }
                         s += 5;
-                        if (c >= 0xD800 && c <= 0xDBFF && s[0] == '\\' && s[1] == 'u') {
+                        if (c >= 0xD800 && c <= 0xDBFF && end - s >= 6 && s[0] == '\\' && s[1] == 'u') {
                             uint32_t lo;
                             if (hex4(s + 2, &lo) && lo >= 0xDC00 && lo <= 0xDFFF) { c = 0x10000 + ((c - 0xD800) << 10) + (lo - 0xDC00); s += 6; }
                         }
@@ -85,6 +97,7 @@ static void collect_text(Buf *out, const char *json) {
                 s++;
             }
         }
+        s = end;
     }
 }
 

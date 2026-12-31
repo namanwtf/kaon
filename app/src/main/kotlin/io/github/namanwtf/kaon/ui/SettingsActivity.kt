@@ -69,7 +69,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         val catalog = io.github.namanwtf.kaon.dictation.SpeechPackCatalog.of(this)
         if (!catalog.offered) return io.github.namanwtf.kaon.ui.state.VoicePacks.NONE
         val packs = io.github.namanwtf.kaon.dictation.SpeechPacks(this)
-        val languages = io.github.namanwtf.kaon.ui.state.VoicePacks.languagesOf(prefs.enabledLayouts)
+        val languages = io.github.namanwtf.kaon.ui.state.VoicePacks.languagesOf(prefs.enabledLayouts, ::layoutLocale)
         val (served, whisper) = io.github.namanwtf.kaon.ui.state.VoicePacks.plan(languages, catalog)
         val offers = served.mapNotNull { (pack, langs) ->
             val files = packs.filesFor(pack, catalog).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
@@ -83,6 +83,9 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         }
         return io.github.namanwtf.kaon.ui.state.VoicePacks(offers, whisper)
     }
+
+    /** The `locale:` of a layout's file ("sr-Latn-RS"), null when it is not one of the app's layouts. */
+    private fun layoutLocale(id: String): String? = io.github.namanwtf.kaon.ui.state.layoutLocaleOf(this, id)
     private var micGranted by mutableStateOf(false)
     private var voiceEngineOff by mutableStateOf(false)
 

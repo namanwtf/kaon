@@ -7,6 +7,7 @@ import io.github.namanwtf.kaon.dictation.SpeechPacks
 import io.github.namanwtf.kaon.dictation.VOICE_ABIS
 import io.github.namanwtf.kaon.dictation.VoiceModels
 import io.github.namanwtf.kaon.ui.state.SpeechModelState
+import io.github.namanwtf.kaon.ui.state.SpokenLanguage
 import io.github.namanwtf.kaon.ui.state.VoicePacks
 import io.github.namanwtf.kaon.updater.ErrorKind
 import io.github.namanwtf.kaon.updater.Fetcher
@@ -104,7 +105,7 @@ class VoicePacksTest {
         assertTrue(SpeechPackSource.TAG.matches(c.tag))
         assertEquals(VOICE_ABIS, c.engines.keys, "an engine for every ABI voice typing runs on")
         assertTrue(c.languages.isNotEmpty())
-        for ((lang, route) in c.languages) assertTrue(route.pack in c.packs, "$lang's pack ${route.pack} is pinned")
+        for ((lang, route) in c.languages) assertTrue(route.pack == SpeechPackCatalog.WHISPER || route.pack in c.packs, "$lang's pack ${route.pack} is pinned")
         assertNotNull(c.route("en", null), "English")
         assertNotNull(c.route("hi", null), "Hindi")
         assertEquals(c.route("hi", null), c.route("en", SpeechPackCatalog.HINGLISH), "Hinglish is Hindi's pack, asked for Hindi")
@@ -218,13 +219,45 @@ class VoicePacksTest {
 
     @Test
     fun theScreenOffersAPackForEachOfTheUsersLanguagesThatHasOne() {
-        assertEquals(listOf("hi", SpeechPackCatalog.HINGLISH, "en", "no", "cy"),
-            VoicePacks.languagesOf(listOf("hi_inscript", "hi_latn_qwerty", "en_qwerty", "en_dvorak", "nb_qwerty", "cy_qwerty", "numeric")))
-        val (offers, whisper) = VoicePacks.plan(listOf("hi", SpeechPackCatalog.HINGLISH, "cy"), catalog)
+        val locales = mapOf("hi_inscript" to "hi-IN", "hi_latn_qwerty" to "hi-Latn-IN", "nb_qwerty" to "nb-NO")
+        val spoken = VoicePacks.languagesOf(listOf("hi_inscript", "hi_latn_qwerty", "en_qwerty", "en_dvorak", "nb_qwerty", "cy_qwerty", "numeric")) { locales[it] }
+        assertEquals(listOf("hi", "hi", "en", "no", "cy"), spoken.map { it.language })
+        assertEquals(listOf(null, SpeechPackCatalog.HINGLISH, null, null, null), spoken.map { it.textLanguage })
+        assertEquals(listOf("hi-IN", "hi-Latn-IN", null, "nb-NO", null), spoken.map { it.locale })
+        val (offers, whisper) = VoicePacks.plan(spoken, catalog)
         assertEquals(mapOf("hi-mr-ur" to listOf("hi", SpeechPackCatalog.HINGLISH)), offers)
-        assertEquals(listOf("cy"), whisper)
+        assertEquals(listOf("en", "no", "cy"), whisper, "this test catalog has only Hindi's pack")
         assertEquals(3, packs.filesFor("hi-mr-ur").size)
         assertTrue(SpeechPacks(packs.dir, { catalog }, arrayOf("mips")).filesFor("hi-mr-ur").isEmpty(), "no engine for this phone: nothing offered")
+    }
+
+    @Test
+    fun aLayoutsScriptPicksThePacksScript() {
+        val c = SpeechPackCatalog.parse(catalogText.replace("lang\thi\thi-mr-ur\thi", listOf(
+            "lang\thi\thi-mr-ur\thi", "lang\tzh\thi-mr-ur\tzh-Hans", "lang\tzh-TW\thi-mr-ur\tzh-Hant",
+            "lang\tsr\thi-mr-ur\tsr", "lang\tsr-Latn\thi-mr-ur\tsr_latn", "lang\tno\thi-mr-ur\tno-Bokmål",
+            "lang\tzh-HK\t-\t-",
+        ).joinToString("\n")))
+        assertTrue(c.offered)
+        assertEquals(listOf("sr-Latn-RS", "sr-Latn", "sr"), SpeechPackCatalog.keysFor("sr", "sr-Latn-RS"))
+        assertEquals(listOf("no-NO", "no"), SpeechPackCatalog.keysFor("no", "nb_no"))
+        assertEquals(listOf("en"), SpeechPackCatalog.keysFor("en", "de-DE"), "a locale of another language adds nothing")
+        assertEquals(emptyList(), SpeechPackCatalog.keysFor("auto", "sr-Latn-RS"))
+        assertEquals("sr_latn", c.route("sr", null, "sr-Latn-RS")?.code, "Serbian on the Latin layout: TinyASR's Latin Serbian")
+        assertEquals("sr", c.route("sr", null, "sr-RS")?.code, "on the Cyrillic layout: Cyrillic")
+        assertEquals("sr", c.route("sr", null)?.code)
+        assertEquals("zh-Hant", c.route("zh", null, "zh-TW")?.code, "Traditional characters on the Traditional layout")
+        assertEquals("zh-Hans", c.route("zh", null, "zh-CN")?.code)
+        assertNull(c.route("zh", null, "zh-HK"), "a line of \"-\" keeps its script on Whisper, before the language's line")
+        assertEquals(null to listOf("zh"), VoicePacks.plan(listOf(SpokenLanguage("zh", null, "zh-HK")), c).let { it.first["hi-mr-ur"] to it.second })
+        assertEquals("no-Bokmål", c.route("no", null, "nb-NO")?.code)
+        assertEquals("hi", c.route("hi", SpeechPackCatalog.HINGLISH, "hi-Latn-IN")?.code, "Hinglish: Hindi's pack, whatever the locale")
+        assertNull(c.route("auto", null, "zh-TW"))
+        val (offers, _) = VoicePacks.plan(listOf(
+            SpokenLanguage("zh", null, "zh-TW"), SpokenLanguage("zh", null, "zh-CN"), SpokenLanguage("sr", null, "sr-Latn-RS"),
+            SpokenLanguage("sr", null, "sr-RS"),
+        ), c)
+        assertEquals(mapOf("hi-mr-ur" to listOf("zh-TW", "zh", "sr-Latn", "sr")), offers, "the screen names each script once")
     }
 
     private fun repoRoot(): File {
