@@ -27,6 +27,7 @@ internal object TinyAsrNative {
 
     @JvmStatic external fun nativeVersion(): Int
     @JvmStatic external fun nativeLoad(asr: String, vad: String, threads: Int): Long
+    @JvmStatic external fun nativeLoadError(): String?
     @JvmStatic external fun nativeLanguages(handle: Long): Array<String>?
     @JvmStatic external fun nativeTranscribe(handle: Long, pcm: FloatArray, n: Int, lang: String, beam: Int, ticket: Int): String?
     @JvmStatic external fun nativeAbort(handle: Long, ticket: Int)
@@ -37,6 +38,9 @@ internal object TinyAsrNative {
 /** What [TinyAsrContext] needs from the native library: the real one ([TinyAsrNative]) or a fake in the tests. */
 interface TinyAsrBackend {
     fun load(asr: String, vad: String, threads: Int): Long
+
+    /** Why the last [load] gave 0 (TinyASR's reason, "model file: cannot open"), null when it did not. */
+    fun loadError(): String? = null
     fun transcribe(handle: Long, pcm: FloatArray, n: Int, lang: String, beam: Int, ticket: Int): String?
     fun abort(handle: Long, ticket: Int)
     fun cancel(handle: Long)
@@ -45,6 +49,7 @@ interface TinyAsrBackend {
     /** The real library, once loaded with [TinyAsrNative.loadLibrary]. */
     object Native : TinyAsrBackend {
         override fun load(asr: String, vad: String, threads: Int) = TinyAsrNative.nativeLoad(asr, vad, threads)
+        override fun loadError() = TinyAsrNative.nativeLoadError()
         override fun transcribe(handle: Long, pcm: FloatArray, n: Int, lang: String, beam: Int, ticket: Int) =
             TinyAsrNative.nativeTranscribe(handle, pcm, n, lang, beam, ticket)
         override fun abort(handle: Long, ticket: Int) = TinyAsrNative.nativeAbort(handle, ticket)
@@ -152,11 +157,20 @@ class TinyAsrContext internal constructor(
         ): TinyAsrContext? {
             val h = try {
                 backend.load(asr, vad, threads)
-            } catch (_: UnsatisfiedLinkError) {
-                0L
+            } catch (e: UnsatisfiedLinkError) {
+                lastLoadError = "$e"
+                return null
             }
+            lastLoadError = if (h != 0L) null else try { backend.loadError() } catch (e: UnsatisfiedLinkError) { "$e" } ?: "not loaded"
             return if (h == 0L) null else TinyAsrContext(h, language, reportAs, backend)
         }
+
+        /**
+         * Why the last [load] gave null (TinyASR's reason, or the link error), null after one that worked: the voice pack E2E
+         * test reports it. Nothing else reads it; it never holds anything of what was said.
+         */
+        @Volatile var lastLoadError: String? = null
+            private set
 
         /** Loads the downloaded library at [path] (already checked against its pin by the app); false when it cannot be loaded. */
         fun loadLibrary(path: String): Boolean = TinyAsrNative.loadLibrary(path)

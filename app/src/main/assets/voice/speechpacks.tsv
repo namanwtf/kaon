@@ -5,9 +5,9 @@
 # file needs a new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).
 release	speech-packs-1
 # kind	key	name	sha256	bytes	unpacked bytes (0: kept as downloaded)
-engine	arm64-v8a	libkaontinyasr-arm64-v8a.so	3c7e0880513cfca4775890c8fadcdb0f84870733e6abffd3f72bec8b9f78cda2	866440	0
-engine	armeabi-v7a	libkaontinyasr-armeabi-v7a.so	c9c148f72fa30c3dd58d39ffe2839a4177d65a8807d8f7319edb773d0d28a9de	620540	0
-engine	x86_64	libkaontinyasr-x86_64.so	68785b59409ee2d4b4091507c104ecade0b1c5815ec18f6deae0976db3180e03	1229824	0
+engine	arm64-v8a	libkaontinyasr-arm64-v8a.so	0d97bc263d57e6dc9af0a3242eee2c641e8d375783d8be56087f13c171bff284	866824	0
+engine	armeabi-v7a	libkaontinyasr-armeabi-v7a.so	688f87adf2dbdcd1713c43f35fb21a53b03880dbe5bdeecd6c8fb74f28d08059	621004	0
+engine	x86_64	libkaontinyasr-x86_64.so	3b3d8a72aa3448f61276e7e1aea1b8f89091bf56543ce8acf45c0d4ad0dfd28f	1230144	0
 vad	-	silero_vad.onnx.gz	4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13	1936861	2204103
 pack	en-es-it-pt	en-es-it-pt.tzf.gz	7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20	32201841	36923569
 pack	hi-mr-ur	hi-mr-ur.tzf.gz	5f537351717b1770462a9d5b5c073e02a8f861b7610afcf517f7b7127cff3840	31845599	42916681

@@ -1372,7 +1372,7 @@ detectors go with the last pack.
 **The files.** `app/src/main/assets/voice/speechpacks.tsv` (kind `speech` of tools/downloads/downloads.py, release
 `speech-packs-1`, manifest `tools/downloads/manifests/speech-packs-1.tsv`) pins every file by SHA-256 and size:
 
-* `libkaontinyasr-<abi>.so` for arm64-v8a (866,440 bytes), armeabi-v7a (620,540) and x86_64 (1,229,824): TinyASR's library at
+* `libkaontinyasr-<abi>.so` for arm64-v8a (866,824 bytes), armeabi-v7a (621,004) and x86_64 (1,230,144): TinyASR's library at
   commit `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` with Kaon's JNI glue (`voiceengine/src/tinyasr/kaon_tinyasr_jni.c`), built
   by `tools/voice/build_tinyasr.sh` with Rust 1.97.0 and NDK 28.0.13004108, 16 KB aligned (every LOAD segment 0x4000), stripped,
   without build id. The build is reproducible: two checkouts in different folders gave the same bytes, `--check` compares

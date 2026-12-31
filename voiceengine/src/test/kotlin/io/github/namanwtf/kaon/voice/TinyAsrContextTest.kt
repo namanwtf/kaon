@@ -48,7 +48,15 @@ class TinyAsrContextTest {
         assertEquals("", r.transcribe(FloatArray(0), 0, "en", 2, false, null)!!.text)
         assertNull(TinyAsrContext.load("a", "b", "en", "en", 2, object : TinyAsrBackend by fake {
             override fun load(asr: String, vad: String, threads: Int) = 0L
+            override fun loadError() = "model file: cannot open"
         }), "a pack that does not load")
+        assertEquals("model file: cannot open", TinyAsrContext.lastLoadError, "and why")
+        assertNull(TinyAsrContext.load("a", "b", "en", "en", 2, object : TinyAsrBackend by fake {
+            override fun load(asr: String, vad: String, threads: Int): Long = throw UnsatisfiedLinkError("no nativeLoad")
+        }))
+        assertEquals("java.lang.UnsatisfiedLinkError: no nativeLoad", TinyAsrContext.lastLoadError)
+        TinyAsrContext.load("a", "b", "en", "en", 2, fake)!!.close()
+        assertNull(TinyAsrContext.lastLoadError, "a load that works clears it")
     }
 
     @Test

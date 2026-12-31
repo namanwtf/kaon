@@ -16,6 +16,7 @@ import io.github.namanwtf.kaon.updater.ModelDownloader
 import io.github.namanwtf.kaon.updater.PickedFile
 import io.github.namanwtf.kaon.updater.PickedFilesClient
 import io.github.namanwtf.kaon.updates.SpeechPackController
+import io.github.namanwtf.kaon.voice.engine.TinyAsrContext
 import io.github.namanwtf.kaon.voice.session.AudioSource
 import io.github.namanwtf.kaon.voice.session.SessionListener
 import io.github.namanwtf.kaon.voiceclient.DictationOptions
@@ -86,9 +87,10 @@ class VoicePackOnDeviceTest {
         }
         val vad = File(packs.dir, c.vad!!.localName).path
         val pack = File(packs.dir, c.packs.getValue(ENGLISH).localName).path
-        val r = io.github.namanwtf.kaon.voice.engine.TinyAsrContext.load(pack, vad, "en", "en", 2)
-        log("the engine loads; the English pack ${if (r == null) "does not open" else "opens"}")
-        assertTrue("the English pack opens with the engine ($files)", r != null)
+        val r = TinyAsrContext.load(pack, vad, "en", "en", 2)
+        val why = TinyAsrContext.lastLoadError
+        log("the engine loads; the English pack ${if (r == null) "does not open: $why" else "opens"}")
+        assertTrue("the English pack opens with the engine ($why; $files)", r != null)
         r?.close()
     }
 
@@ -190,7 +192,7 @@ class VoicePackOnDeviceTest {
         importPack(packs, c, HINDI)
         assertTrue(packs.ready(HINDI, c))
         val r = packs.load("hi", null, "hi-IN", threads = 4, whisperDetects = false)
-        assertTrue("the Hindi pack loads", r != null)
+        assertTrue("the Hindi pack loads (${TinyAsrContext.lastLoadError})", r != null)
         r!!.use {
             val silence = FloatArray(16_000)
             val t = it.transcribe(silence, silence.size, "hi", 4, fast = false, prompt = null)

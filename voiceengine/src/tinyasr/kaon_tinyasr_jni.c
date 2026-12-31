@@ -107,24 +107,42 @@ Java_io_github_namanwtf_kaon_voice_engine_TinyAsrNative_nativeVersion(JNIEnv *en
     return (jint) tinyasr_version();
 }
 
+// Why the last nativeLoad failed (TinyASR's own reason), empty after one that worked: for nativeLoadError. Loads are rare and
+// one at a time (the session's decode thread); a load racing a read of it at worst gives a reason cut short.
+static char load_error[256];
+
+static void set_load_error(const char *e) {
+    size_t i = 0;
+    for (; e[i] && i < sizeof load_error - 1; i++) load_error[i] = e[i];
+    load_error[i] = 0;
+}
+
 JNIEXPORT jlong JNICALL
 Java_io_github_namanwtf_kaon_voice_engine_TinyAsrNative_nativeLoad(JNIEnv *env, jclass c, jstring asr, jstring vad, jint threads) {
     (void) c;
-    if (asr == NULL || vad == NULL) return 0;
+    if (asr == NULL || vad == NULL) { set_load_error("no path"); return 0; }
     const char *a = (*env)->GetStringUTFChars(env, asr, NULL);
-    if (a == NULL) return 0;
+    if (a == NULL) { set_load_error("out of memory"); return 0; }
     const char *v = (*env)->GetStringUTFChars(env, vad, NULL);
-    if (v == NULL) { (*env)->ReleaseStringUTFChars(env, asr, a); return 0; }
+    if (v == NULL) { (*env)->ReleaseStringUTFChars(env, asr, a); set_load_error("out of memory"); return 0; }
     char err[256] = {0};
     tinyasr_models *m = tinyasr_load_file(a, v, err, sizeof err);
     (*env)->ReleaseStringUTFChars(env, asr, a);
     (*env)->ReleaseStringUTFChars(env, vad, v);
-    if (m == NULL) return 0;
+    if (m == NULL) { set_load_error(err[0] ? err : "the pack was not loaded"); return 0; }
     Engine *e = calloc(1, sizeof *e);
-    if (e == NULL) { tinyasr_free(m); return 0; }
+    if (e == NULL) { tinyasr_free(m); set_load_error("out of memory"); return 0; }
+    load_error[0] = 0;
     e->m = m;
     tinyasr_set_threads(m, threads > 0 ? (uint32_t) threads : 1);
     return (jlong) (intptr_t) e;
+}
+
+// The reason of the last failed nativeLoad (plain ASCII from TinyASR or this file), or null after one that worked.
+JNIEXPORT jstring JNICALL
+Java_io_github_namanwtf_kaon_voice_engine_TinyAsrNative_nativeLoadError(JNIEnv *env, jclass c) {
+    (void) c;
+    return load_error[0] ? (*env)->NewStringUTF(env, load_error) : NULL;
 }
 
 JNIEXPORT jobjectArray JNICALL
