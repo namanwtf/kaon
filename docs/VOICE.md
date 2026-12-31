@@ -1587,7 +1587,18 @@ It then dictates the repository's speech recording (whisper.cpp's `samples/jfk.w
 microphone's pace through `BuiltInEngine.files` with an empty speech model folder: the English pack alone must give at most
 15 % word errors with no error reported (none could be Whisper: there is no Whisper file), with *Show words as I speak* its
 previews must stream, and *Detect the language* with only packs must use the layout's pack. The Hindi pack is imported and
-loaded alone (the repository has no Hindi recording to score). The numbers are printed under the tag `KaonVoicePack`.
+loaded alone (the repository has no Hindi recording to score). The numbers are printed under the tag `KaonVoicePack`. Before
+dictating, the test loads the engine and opens the English pack on their own; when one does not, it says which, and why: the
+glue keeps TinyASR's reason of the last failed load (`nativeLoadError`, `TinyAsrContext.lastLoadError`).
+
+Measured there (E2E run 52976217518, x86_64 emulator, API 34, 2 cores, 4 threads asked): the English pack opens in about
+170 ms; the 11 seconds of speech (22 s with the quiet around it) come out word for word, 0 % word errors, *"And so my fellow
+Americans. Ask not What your country can do for you, ask what you can do for your country."*, in 3 utterances, for 1.2 s of
+the process's CPU time over the 22 s (0.055 s per second of audio); with *Show words as I speak*, 6 previews and the same
+words, for 3.1 s of CPU (0.14 s per second: each preview is a greedy pass); *Detect the language* with only packs, on an
+English layout, 0 %. The Hindi pack imports (42.9 MB on the phone with the shared files) and loads alone in 180 ms. An
+emulator on a computer is not a phone: these say that the engine, the import and the session work together, not how fast a
+phone is.
 
 **Limits.**
 * Measured on a computer with AVX-512, not a phone. TinyASR's arm64 kernels (NEON, dotprod, i8mm) and Whisper's NEON build
