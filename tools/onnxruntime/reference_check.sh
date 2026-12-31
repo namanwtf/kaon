@@ -16,9 +16,10 @@
 #
 # Usage: tools/onnxruntime/reference_check.sh [--full] [ABI...]     (ABIs default to arm64-v8a x86_64)
 #   Checks build/onnxruntime/<abi>/libonnxruntime.so (tools/onnxruntime/build.sh) with each ABI given.
-# Needs: qemu-user-static, debugfs (e2fsprogs), curl, unzip, python3, the NDK, the ONNX Runtime sources (its C API header,
-# tools/onnxruntime/checkout.sh) or the headers of the AAR (with --full). Downloads into build/onnxruntime-check (pinned by
-# SHA-256 below): the emulator system images of Android 9 (arm64-v8a, x86_64), about 1 GB, and with --full the AAR, 40 MB.
+# Needs: qemu's user mode (qemu-user, or qemu-user-static on older distributions), debugfs (e2fsprogs), curl, unzip,
+# python3, the NDK, the ONNX Runtime sources (its C API header, tools/onnxruntime/checkout.sh) or the headers of the AAR
+# (with --full). Downloads into build/onnxruntime-check (pinned by SHA-256 below): the emulator system images of Android 9
+# (arm64-v8a, x86_64), about 1 GB, and with --full the AAR, 40 MB.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -41,8 +42,12 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ ${#abis[@]} -gt 0 ] || abis=(arm64-v8a x86_64)
-for t in qemu-aarch64-static qemu-x86_64-static debugfs curl unzip; do
-  command -v "$t" > /dev/null || { echo "error: $t is missing (apt-get install qemu-user-static e2fsprogs curl unzip)" >&2; exit 2; }
+# qemu-user's binaries are static since qemu 10 (and qemu-user-static is gone); older distributions have both
+qemu_of() { command -v "qemu-$1-static" || command -v "qemu-$1" || { echo "error: qemu-$1 is missing (apt-get install qemu-user)" >&2; exit 2; }; }
+qemu_aarch64="$(qemu_of aarch64)" || exit 2
+qemu_x86_64="$(qemu_of x86_64)" || exit 2
+for t in debugfs curl unzip; do
+  command -v "$t" > /dev/null || { echo "error: $t is missing (apt-get install e2fsprogs curl unzip)" >&2; exit 2; }
 done
 [ -x "$ndk/clang" ] || { echo "error: no NDK 28.0.13004108 in the Android SDK" >&2; exit 2; }
 mkdir -p "$work"
@@ -117,8 +122,8 @@ fi
 status=0
 for abi in "${abis[@]}"; do
   case "$abi" in
-    arm64-v8a) target=aarch64-linux-android26; qemu=(qemu-aarch64-static); cpus=(cortex-a53 cortex-a76) ;;
-    x86_64) target=x86_64-linux-android26; qemu=(qemu-x86_64-static); cpus=(Nehalem Haswell) ;;
+    arm64-v8a) target=aarch64-linux-android26; qemu=("$qemu_aarch64"); cpus=(cortex-a53 cortex-a76) ;;
+    x86_64) target=x86_64-linux-android26; qemu=("$qemu_x86_64"); cpus=(Nehalem Haswell) ;;
   esac
   runtime "$abi"
   exe="$work/reference_check-$abi"

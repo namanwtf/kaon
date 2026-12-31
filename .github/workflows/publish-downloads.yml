@@ -139,7 +139,7 @@ jobs:
         if: inputs.kind == 'onnxruntime'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q qemu-user-static
+          sudo apt-get install -y -q qemu-user
           tools/onnxruntime/publish.sh --dest "$RUNNER_TEMP/out" -j 4
 
       - name: Check the files against the pins

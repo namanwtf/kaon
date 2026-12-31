@@ -8,7 +8,7 @@
 # (tools/onnxruntime/reference_check.sh, arm64-v8a and x86_64), copies each into DIR under its release name with the licence
 # notice (tools/onnxruntime/NOTICE.txt) and the release notes (how it was built), and prints the command that would create the
 # release. Nothing is uploaded and nothing on GitHub changes. Needs the sources (tools/onnxruntime/checkout.sh), NDK
-# 28.0.13004108 and what reference_check.sh needs (qemu-user-static).
+# 28.0.13004108 and what reference_check.sh needs (qemu-user).
 #
 # With --run (the repository owner, signed in with gh, on their own computer) it creates the release: a pre-release that is
 # never "latest", so the update check (GitHub's /releases/latest) never sees it. It refuses when the release exists already.

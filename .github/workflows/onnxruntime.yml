@@ -37,6 +37,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # onnxruntime 1.23.0 has wheels up to Python 3.13
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
       - name: Every operator the model runs, at each optimisation level, is in tools/onnxruntime/ops.config
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
@@ -69,7 +73,7 @@ jobs:
         if: matrix.abi != 'armeabi-v7a'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q qemu-user-static
+          sudo apt-get install -y -q qemu-user
           tools/onnxruntime/reference_check.sh --full ${{ matrix.abi }}
       - uses: actions/upload-artifact@v4
         if: always()
