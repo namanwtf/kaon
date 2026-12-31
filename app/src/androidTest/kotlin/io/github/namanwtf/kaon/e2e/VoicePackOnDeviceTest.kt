@@ -89,7 +89,7 @@ class VoicePackOnDeviceTest {
         val pack = File(packs.dir, c.packs.getValue(ENGLISH).localName).path
         val r = TinyAsrContext.load(pack, vad, "en", "en", 2)
         val why = TinyAsrContext.lastLoadError
-        log("the engine loads; the English pack ${if (r == null) "does not open: $why" else "opens"}")
+        log("the engine loads (from ${TinyAsrContext.libraryPath}); the English pack ${if (r == null) "does not open: $why" else "opens"}")
         assertTrue("the English pack opens with the engine ($why; $files)", r != null)
         r?.close()
     }

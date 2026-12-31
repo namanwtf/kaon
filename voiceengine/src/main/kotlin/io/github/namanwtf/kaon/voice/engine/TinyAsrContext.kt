@@ -12,12 +12,21 @@ import kotlin.concurrent.write
 internal object TinyAsrNative {
     @Volatile private var loaded: String? = null
 
-    /** Loads the library at [path] once per process (later calls do nothing); false when it cannot be loaded. */
+    /** The path the library was loaded from, null until it is. */
+    val loadedFrom: String? get() = loaded
+
+    /**
+     * Loads the library at [path] once per process (later calls do nothing); false when it cannot be loaded, or when its code
+     * does not answer: Android's runtime knows a loaded library by its path name, so a `/proc/self/fd/N` that another engine
+     * was loaded under (from a descriptor since closed, the number now this file's) counts as loaded without this file being
+     * opened at all. [nativeVersion] tells.
+     */
     @Synchronized
     fun loadLibrary(path: String): Boolean {
         if (loaded != null) return true
         return try {
             System.load(path)
+            nativeVersion()
             loaded = path
             true
         } catch (_: Throwable) { // UnsatisfiedLinkError, SecurityException
@@ -174,5 +183,8 @@ class TinyAsrContext internal constructor(
 
         /** Loads the downloaded library at [path] (already checked against its pin by the app); false when it cannot be loaded. */
         fun loadLibrary(path: String): Boolean = TinyAsrNative.loadLibrary(path)
+
+        /** Where the library was loaded from (`/proc/self/fd/N`, or the file's own path), null until it is: the E2E test logs it. */
+        val libraryPath: String? get() = TinyAsrNative.loadedFrom
     }
 }

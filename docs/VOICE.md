@@ -1589,7 +1589,14 @@ microphone's pace through `BuiltInEngine.files` with an empty speech model folde
 previews must stream, and *Detect the language* with only packs must use the layout's pack. The Hindi pack is imported and
 loaded alone (the repository has no Hindi recording to score). The numbers are printed under the tag `KaonVoicePack`. Before
 dictating, the test loads the engine and opens the English pack on their own; when one does not, it says which, and why: the
-glue keeps TinyASR's reason of the last failed load (`nativeLoadError`, `TinyAsrContext.lastLoadError`).
+glue keeps TinyASR's reason of the last failed load (`nativeLoadError`, `TinyAsrContext.lastLoadError`). That is how the
+emulator found a real fault: Android's runtime knows a loaded library by the name it was loaded under, and the translation
+engine, loaded earlier in the same process from `/proc/self/fd/N` and its descriptor then closed, had left the name that the
+voice engine's descriptor got next. `System.load` took the voice engine for loaded without opening it, and the pack failed
+with "No implementation found for nativeLoad" (in most runs: it depends on which descriptor numbers are free). The voice engine
+now checks that its own code answers after loading (`nativeVersion`), loads the file's own path (checked to be the same file)
+when it does not, and keeps its descriptor open for the life of the process, so that its name is never handed on to an
+engine loaded after it.
 
 Measured there (E2E run 52976217518, x86_64 emulator, API 34, 2 cores, 4 threads asked): the English pack opens in about
 170 ms; the 11 seconds of speech (22 s with the quiet around it) come out word for word, 0 % word errors, *"And so my fellow
