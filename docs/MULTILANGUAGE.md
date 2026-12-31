@@ -881,6 +881,35 @@ back against the pins. The tag is the catalog's `release` line; a pin that chang
 `downloads.py check`, docs/UPDATES.md). Until the release exists (and `language-packs-1` neither, for a file it carries), Download
 says language downloads are not available yet and the language is not added.
 
+## Kaon's language and Android's
+
+Android keeps a *subtype* for the keyboard: the language its keyboard picker shows ticked, and the one it passes on when the
+user picks another there (`onCurrentInputMethodSubtypeChanged`). Kaon has its own choice too (the globe key, Settings >
+Languages and layouts, `currentLayout`). The two are kept in step, and Kaon's choice is the one drawn:
+
+* **Kaon tells Android.** A language chosen with the globe key or in the settings is told to Android
+  (`switchInputMethod` with that layout's subtype, `announceLanguage`); Android's answer to that is not taken as a new choice
+  for 1.5 s, so a late answer cannot switch the keyboard back.
+* **Android tells Kaon.** A pick in Android's own keyboard picker reaches Kaon as a
+  subtype change, and Kaon takes it and stores it as its own choice. A layout added after 0.1.30 is taken only when it is
+  switched on in Kaon (above, "More languages").
+* **After another keyboard.** Android does not keep a keyboard's subtype while another keyboard is used: when Kaon is
+  selected again, Android picks a subtype of its own (on the emulator: English (US), the phone's language) and does not say
+  so. Kaon starts on its own choice all the same (`currentLayout`, also after a reboot and before the first unlock, where
+  the settings copy of direct boot holds it), so up to 0.1.38 the keyboard showed, say, Japanese 12 keys while Android's
+  picker had English (US) ticked; picking English there then did nothing, because to Android it was no change. Now, once the
+  first field after the keyboard is shown again has settled (0.5 s), Kaon looks at Android's subtype once and, where it is
+  not the language on the keyboard, tells Android. A subtype change Android passes on in that half second is taken as
+  always, and then nothing is told. One look per showing of the keyboard, one delayed message and no timer kept; nothing is
+  stored, so it is the same before the first unlock and in the offline edition. No setting: the keyboard draws the same
+  language as 0.1.38 in every case, only Android's tick follows it.
+
+Measured on the emulator (API 34, `SubtypeFollowTest`, robot report in the job log): back from another keyboard Android's
+subtype was English (US) with Japanese 12 keys on the keyboard, in every case (after the globe key, after the settings,
+after Android's own picker) and with the keyboard's service made anew each time; no subtype change reached Kaon then. The
+keyboard kept drawing Kaon's choice in all three. Android never handed Kaon a stale subtype through
+`onCurrentInputMethodSubtypeChanged` in these runs.
+
 ## Your own layouts
 
 Status: built. Settings > Languages and layouts > **Your own layouts** (`ui/screens/CustomLayoutsScreen.kt`, the model in

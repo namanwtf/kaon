@@ -503,6 +503,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** Lets go of what [build] made (the service ends, or is built again after the unlock). Opens no store that was not open. */
     private fun teardown() {
         mainHandler.removeCallbacks(undoTick)
+        mainHandler.removeCallbacks(subtypeCheck)
         mainHandler.removeCallbacks(releaseEmoji)
         mainHandler.removeCallbacks(cancelHeldKeys)
         emoji.release()
@@ -1083,6 +1084,35 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // a restart that changed the field (a password manager's fill, then its password box; a number field): the notice only
         // where it could have come
         else if (packNoticeFor != null && (!packNoticeSameField || profile.isPassword || profile.layer != LayerKind.LETTERS)) hidePackNotice()
+        if (subtypeCheckDue) {
+            subtypeCheckDue = false
+            mainHandler.removeCallbacks(subtypeCheck)
+            mainHandler.postDelayed(subtypeCheck, SUBTYPE_CHECK_DELAY_MS)
+        }
+    }
+
+    // ---- Kaon's language and Android's subtype for it (docs/MULTILANGUAGE.md, "Kaon's language and Android's") ----
+
+    /**
+     * True until the keyboard is shown again after it was made or hidden: the first field it is shown in then checks Android's
+     * subtype once ([subtypeCheck]). Android picks a subtype of its own for a keyboard selected again after another one (the
+     * phone's language, say) and does not tell the keyboard, so it can be out of step with the language on the keyboard.
+     */
+    private var subtypeCheckDue = true
+
+    /** When Android last passed on a subtype change ([onCurrentInputMethodSubtypeChanged]), uptime ms. */
+    private var subtypeChangedAt = Long.MIN_VALUE / 2
+
+    /**
+     * Once the field has settled after the keyboard was shown again: if Android's subtype is not the language on the keyboard,
+     * Android is told the keyboard's ([announceLanguage]), which is the user's choice (the globe key, the settings, or Android's
+     * own picker whose change Android passed on). A change Android passes on meanwhile (a pick in its picker) is taken as it
+     * always was, and then nothing is told. One look at the subtype per showing, no timer kept.
+     */
+    private val subtypeCheck = Runnable {
+        if (destroyed || !inputViewStarted) return@Runnable
+        if (SystemClock.uptimeMillis() - subtypeChangedAt < SUBTYPE_CHECK_DELAY_MS) return@Runnable
+        announceLanguage(session.languageId, echoWindow = false)
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -1223,6 +1253,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onWindowHidden() {
         InputViewEvents.note("window hidden", started = false)
+        subtypeCheckDue = true // another keyboard may be used next, and Android may pick a subtype of its own for this one
+        mainHandler.removeCallbacks(subtypeCheck)
         configRestartPending = false
         carriedShift = null
         inputViewStarted = false
@@ -1283,6 +1315,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
         val id = newSubtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY)
+        subtypeChangedAt = SystemClock.uptimeMillis()
         InputViewEvents.state {
             "system subtype $id (language ${session.languageId}, ${SystemClock.uptimeMillis() - announcedAt} ms after the last announce, input view started: $inputViewStarted)"
         }
@@ -1800,22 +1833,24 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * subtype list; any failure is ignored, the keyboard then simply works as before). The system answers with
      * [onCurrentInputMethodSubtypeChanged]; answers arriving shortly after are not taken for a choice of the user.
      */
-    private fun announceLanguage(layoutId: String) {
+    private fun announceLanguage(layoutId: String, echoWindow: Boolean = true) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
-        announcedAt = SystemClock.uptimeMillis()
+        // [subtypeCheck] tells Android the language the keyboard already shows: its answer is that language, nothing to wait out,
+        // and a pick in Android's picker right after is taken at once
+        if (echoWindow) announcedAt = SystemClock.uptimeMillis()
         swallow {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager ?: return@swallow
-            val own = imm.inputMethodList.firstOrNull { it.packageName == packageName } ?: return@swallow
             // a custom layout has no subtype of its own: its base layout's stands for it
             val subtypeId = CustomLayoutIds.baseOf(layoutId)
             if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) {
                 InputViewEvents.state { "announce $subtypeId: already the system's" }
                 return@swallow
             }
+            val own = imm.inputMethodList.firstOrNull { it.packageName == packageName } ?: return@swallow
             for (i in 0 until own.subtypeCount) {
                 val subtype = own.getSubtypeAt(i)
                 if (subtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) {
-                    switchInputMethod(own.id, subtype)
+                    switchSubtype(own.id, subtype)
                     InputViewEvents.state { "announce $subtypeId: asked, the system now says ${systemSubtypeForLog()}" }
                     return@swallow
                 }
@@ -1824,6 +1859,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     private var announcedAt = Long.MIN_VALUE / 2
+
+    /** Tells Android the keyboard's subtype (a test replaces it: Robolectric has no system to tell). */
+    internal var switchSubtype: (String, InputMethodSubtype) -> Unit = { id, subtype -> switchInputMethod(id, subtype) }
 
     // ---- dictation ----
 
@@ -3316,6 +3354,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         /** Key in a subtype's extra value that names the layout, e.g. `KeyboardLayoutSet=de_qwertz`. */
         const val SUBTYPE_LAYOUT_KEY = "KeyboardLayoutSet"
+
+        /** How long after a field starts Android's subtype is checked: past a change of it still on its way ([subtypeCheck]). */
+        const val SUBTYPE_CHECK_DELAY_MS = 500L
 
         /** How long the emoji data stays in memory after the keyboard hides (as for the swipe model). */
         const val EMOJI_GRACE_MS = 45_000L

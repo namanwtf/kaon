@@ -9,6 +9,10 @@ import android.view.ViewGroup
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.content.pm.ResolveInfo
+import android.content.pm.ServiceInfo
+import android.view.inputmethod.InputMethodInfo
+import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
 import android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder
 import androidx.test.core.app.ApplicationProvider
@@ -47,6 +51,8 @@ class LanguageStateTest {
         prefs = KaonPrefs.from(app)
         prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz", "fr_azerty")
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        service.switchSubtype = { _, subtype -> told += subtype.getExtraValueOf("KeyboardLayoutSet"); systemHas(subtype) }
+        shadowOf(imm).setInputMethodInfoList(listOf(ownInfo()))
         root = service.onCreateInputView() as ViewGroup
         keyboard = root.getChildAt(1) as KeyboardView
         strip = root.getChildAt(0) as SuggestionStripView
@@ -84,6 +90,40 @@ class LanguageStateTest {
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    // ---- Android's side: the keyboard's subtypes, the one Android has now, and what the keyboard told it ----
+
+    private val imm get() = app.getSystemService(InputMethodManager::class.java)
+    private val layouts = listOf("en_qwerty", "de_qwertz", "fr_azerty")
+
+    /** What the keyboard told Android, in order (the layout of each subtype it switched to). */
+    private val told = ArrayList<String>()
+
+    private fun systemHas(subtype: InputMethodSubtype?) = shadowOf(imm).setCurrentInputMethodSubtype(subtype)
+
+    /** This keyboard as Android lists it, with a subtype per layout (InputMethodInfo's constructor for that is hidden). */
+    private fun ownInfo(): InputMethodInfo {
+        val ri = ResolveInfo().apply {
+            serviceInfo = ServiceInfo().apply {
+                packageName = app.packageName
+                name = KaonInputMethodService::class.java.name
+                applicationInfo = app.applicationInfo
+            }
+        }
+        val c = InputMethodInfo::class.java.getConstructor(
+            ResolveInfo::class.java, Boolean::class.javaPrimitiveType, String::class.java, List::class.java, Int::class.javaPrimitiveType, Boolean::class.javaPrimitiveType,
+        )
+        return c.newInstance(ri, false, null, layouts.map(::subtype), 0, false)
+    }
+
+    /** The keyboard hidden (another keyboard used meanwhile, say) and shown again in a new field. */
+    private fun shownAgain() {
+        service.onWindowHidden()
+        startField(InputType.TYPE_CLASS_TEXT)
+    }
+
+    /** The field has settled: past the moment the keyboard looks at Android's subtype. */
+    private fun settled() = shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(KaonInputMethodService.SUBTYPE_CHECK_DELAY_MS + 50))
     private val shown get() = keyboard.currentLayout!!.id
 
     @Test
@@ -170,6 +210,57 @@ class LanguageStateTest {
         startField(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         assertEquals(View.INVISIBLE, strip.visibility)
         assertEquals(stripHeight to total, measured())
+    }
+
+    @Test
+    fun shownAgainWithAStaleSubtypeTheKeyboardKeepsItsLanguageAndTellsAndroid() {
+        keyboard.listener!!.onLanguageSwitch() // en -> de, told to Android
+        assertEquals(listOf("de_qwertz"), told)
+        settled()
+        told.clear()
+        // another keyboard was used; back on this one, Android has a subtype of its own choosing (the phone's language) and
+        // does not say so: the keyboard keeps the user's language and tells Android once the field has settled
+        systemHas(subtype("en_qwerty"))
+        shownAgain()
+        assertEquals("de_qwertz", shown)
+        assertEquals(emptyList(), told, "not before the field has settled")
+        settled()
+        assertEquals(listOf("de_qwertz"), told)
+        assertEquals("de_qwertz", shown)
+        assertEquals("de_qwertz", prefs.currentLayout)
+        // later, Android passes on a pick in its own picker: a change like any other, taken as before (telling Android the
+        // keyboard's language just now opened no window in which Android's answers are ignored)
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600))
+        systemAnnounces(subtype("en_qwerty").also(::systemHas))
+        assertEquals("en_qwerty", shown)
+        assertEquals("en_qwerty", prefs.currentLayout)
+    }
+
+    @Test
+    fun aSubtypeChangeAndroidPassesOnAsTheKeyboardIsShownIsTakenAndNotToldBack() {
+        systemHas(subtype("en_qwerty"))
+        shownAgain()
+        // the user picked French in Android's picker, and Android says so just after the field started
+        systemAnnounces(subtype("fr_azerty").also(::systemHas))
+        settled()
+        assertEquals("fr_azerty", shown)
+        assertEquals("fr_azerty", prefs.currentLayout)
+        assertEquals(emptyList(), told)
+    }
+
+    @Test
+    fun androidsSubtypeIsLookedAtOncePerShowingAndOnlyToldWhenItDiffers() {
+        systemHas(subtype("en_qwerty"))
+        shownAgain()
+        settled()
+        assertEquals(emptyList(), told, "Android already has the keyboard's language")
+        // more fields while the keyboard stays on screen: no look at all, even with Android out of step
+        systemHas(subtype("fr_azerty"))
+        startField(InputType.TYPE_CLASS_TEXT)
+        startField(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        settled()
+        assertEquals(emptyList(), told)
+        assertEquals("en_qwerty", shown)
     }
 
     @Test

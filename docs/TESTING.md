@@ -136,6 +136,15 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   a held file never written over while the keys learn in memory, a reset writes it again), `HeldForgetSwipeTest` (a word
   forgotten by a long press while its file is held: the swipe words hear of it, and the merge keeps it gone) and
   `LearnedHowYouTypeLinkTest` (See what Kaon has learned shows How you type, which opens Typing).
+* `SubtypeFollowTest`: Kaon's language against Android's subtype for the keyboard ([MULTILANGUAGE.md](MULTILANGUAGE.md),
+  "Kaon's language and Android's"). Japanese 12 keys chosen with the globe key, chosen in the settings while another keyboard
+  is used, and picked in Android's own keyboard picker (`showInputMethodPicker`, the row of that subtype that names Kaon)
+  is still drawn and stored after switching to another keyboard of the emulator and back (`ime set`), and Android's subtype is
+  then that language too; English picked in Android's picker after that is taken. The picker test switches both subtypes on
+  in `enabled_input_methods` and puts the setting back. Each step notes what the keyboard drew, what it stored and what
+  Android said, with the keyboard's last subtype events (`InputViewEvents.state`, debug builds only), in the robot report.
+  JVM tests: `LanguageStateTest` (a stale subtype after the keyboard is shown again is replaced by the keyboard's language
+  once the field has settled; a change Android passes on meanwhile is taken and not told back; one look per showing).
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one

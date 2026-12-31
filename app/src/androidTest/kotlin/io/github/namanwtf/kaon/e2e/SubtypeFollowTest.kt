@@ -99,10 +99,15 @@ class SubtypeFollowTest : KeyboardTestBase() {
         val subtype = (0 until info.subtypeCount).map { info.getSubtypeAt(it) }
             .first { it.getExtraValueOf(KaonInputMethodService.SUBTYPE_LAYOUT_KEY) == layout }
         val name = subtype.getDisplayName(context, info.packageName, info.serviceInfo.applicationInfo).toString()
+        val label = info.loadLabel(context.packageManager).toString()
         keyboard.showInputMethodPicker()
-        val item = device.wait(Until.findObject(By.textContains(name)), Waits.DEFAULT_TIMEOUT_MS)
+        device.wait(Until.hasObject(By.textContains(name)), Waits.DEFAULT_TIMEOUT_MS)
+        // the picker's rows are a subtype's name over its keyboard's name: another keyboard may have a subtype of that name too
+        // (English (US)), so the row taken is the one that also names this keyboard
+        val item = device.findObjects(By.text(name)).firstOrNull { row -> row.parent?.findObject(By.text(label)) != null }
         if (item == null) {
-            note("Android's picker lists no '$name': ${device.findObjects(By.textContains("")).mapNotNull { it.text }.take(20)}")
+            note("Android's picker lists no '$name' of $label: ${device.findObjects(By.textContains("")).mapNotNull { it.text }.take(30)}")
+            device.pressBack()
             return false
         }
         item.click()
