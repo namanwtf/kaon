@@ -6,7 +6,8 @@ name: ONNX Runtime
 # own C library (under qemu) against the swipe model's reference outputs, which the full runtime computes
 # (tools/onnxruntime/reference_check.sh). A build takes about 40 minutes, so this runs only when something it is built from
 # or checked with changes, and on request (Actions, ONNX Runtime, Run workflow). The model's operators against the list are
-# checked here too (quick).
+# checked here too (quick). On a push to any branch, so that a branch that changes a pin is checked before it is merged (a
+# workflow only on a branch cannot be run on request).
 on:
   pull_request:
     paths:
@@ -15,7 +16,6 @@ on:
       - swipe/src/test/resources/swipe/ort/**
       - .github/workflows/onnxruntime.yml
   push:
-    branches: [main]
     paths:
       - tools/onnxruntime/**
       - swipe/src/main/resources/swipe/kaon_swipe_encoder.onnx
