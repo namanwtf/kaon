@@ -1,0 +1,82 @@
+name: ONNX Runtime
+
+# Kaon's ONNX Runtime, the swipe model's operators only (tools/onnxruntime/build.sh; docs/DECISIONS.md, "The APK's size"):
+# the libraries the APK's build fetches from the release tools/onnxruntime/onnxruntime.tsv names. Here, on every ABI: built
+# again from the pinned sources and compared with the pins byte for byte, checked for networking imports, and run on Android's
+# own C library (under qemu) against the swipe model's reference outputs, which the full runtime computes
+# (tools/onnxruntime/reference_check.sh). A build takes about 40 minutes, so this runs only when something it is built from
+# or checked with changes, and on request (Actions, ONNX Runtime, Run workflow). The model's operators against the list are
+# checked here too (quick).
+on:
+  pull_request:
+    paths:
+      - tools/onnxruntime/**
+      - swipe/src/main/resources/swipe/kaon_swipe_encoder.onnx
+      - swipe/src/test/resources/swipe/ort/**
+      - .github/workflows/onnxruntime.yml
+  push:
+    branches: [main]
+    paths:
+      - tools/onnxruntime/**
+      - swipe/src/main/resources/swipe/kaon_swipe_encoder.onnx
+      - swipe/src/test/resources/swipe/ort/**
+      - .github/workflows/onnxruntime.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onnxruntime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  operators:
+    name: The swipe model's operators are in ONNX Runtime's list
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every operator the model runs, at each optimisation level, is in tools/onnxruntime/ops.config
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check onnxruntime==1.23.0 onnx==1.18.0
+          "$RUNNER_TEMP/venv/bin/python" -I tools/onnxruntime/check_ops.py
+
+  rebuild:
+    name: ONNX Runtime rebuilds to its pins (${{ matrix.abi }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out ONNX Runtime's sources
+        run: tools/onnxruntime/checkout.sh
+      - name: Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108"
+      - name: Build ${{ matrix.abi }} and compare with the pin
+        run: tools/onnxruntime/build.sh --check -j 4 ${{ matrix.abi }}
+      # in the APK, whose privacy check sees it too; here before it is published
+      - name: Privacy check of the library (no networking imports)
+        run: python3 -I tools/privacy_check.py --native build/onnxruntime/${{ matrix.abi }}/libonnxruntime.so
+      # not armeabi-v7a, which qemu cannot run (see the script)
+      - name: The swipe model's reference outputs, on Android's C library under qemu (also the full runtime's, to compare)
+        if: matrix.abi != 'armeabi-v7a'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-user-static
+          tools/onnxruntime/reference_check.sh --full ${{ matrix.abi }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onnxruntime-${{ matrix.abi }}
+          path: |
+            build/onnxruntime/${{ matrix.abi }}
+            build/onnxruntime-build/${{ matrix.abi }}.log
+          if-no-files-found: ignore
+          retention-days: 7

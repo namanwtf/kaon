@@ -1,0 +1,7 @@
+# Kaon's ONNX Runtime (tools/onnxruntime/build.sh): libonnxruntime.so per ABI with the swipe model's operators only, as the
+# APK's build fetches it from the release named below and checks it: ABI, file name in the release, SHA-256, bytes. A changed
+# library needs a new release tag (onnxruntime-2) and its manifest (tools/downloads/downloads.py write-manifest onnxruntime).
+release	onnxruntime-1
+arm64-v8a	libonnxruntime-arm64-v8a.so	a350fd017f7f4aa5f4cf47d674137f836a871160a0f134a091d6228cf2a737a8	9510624
+armeabi-v7a	libonnxruntime-armeabi-v7a.so	17dbd3462a6ed50093499c3618ef5d97ec56b746be793e60c930fe67eb11679f	6301108
+x86_64	libonnxruntime-x86_64.so	c0742593393d4eeff139ad541b98cf22c3462f79fdf42abd1a6c396ea4c474e3	11739856

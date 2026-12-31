@@ -338,32 +338,20 @@ Looked at and left as they are:
 
 Options with a cost, left for a decision:
 
-* **ONNX Runtime built with the swipe model's operators only** (the largest by far). The Maven AAR carries every operator
-  and the XNNPACK and NNAPI providers for a model that uses 27 operator types. ONNX Runtime's own, documented way to drop
-  the rest is a *reduced operator build*: `tools/ci_build/build.py` of the same tag (v1.23.0) with `--include_ops_by_config`.
-  Built here for arm64-v8a with the official AAR's options (`--android --build_shared_lib --enable_lto --use_nnapi
-  --config Release`, NDK 28.0.13004108, without `--use_xnnpack`, plus `--disable_ml_ops`) and this operator list (the
-  model's operators before and after the runtime's graph optimisations, basic to all, so the optimiser finds every fused
-  kernel it would use):
-
-  ```
-  ai.onnx;17;Add,Atan,Cast,Concat,Constant,ConstantOfShape,Conv,Cos,CumSum,Div,Erf,Gather,Gemm,Greater,Less,LogSoftmax,MatMul,Mul,Pad,Reshape,Sin,Slice,Softplus,Split,Sqrt,Squeeze,Sub,Transpose,Unsqueeze,Where
-  com.microsoft;1;FusedMatMul,Gelu
-  ```
-
-  `libonnxruntime.so` is 10,033,088 bytes instead of 19,242,472, about 9.2 MB less in every arm64 APK (packing its 0.6 MB
-  of relocations as above would take roughly 0.5 MB more), with the same exported API (`OrtGetApiBase`, the CPU and NNAPI
-  provider entry points, `VERS_1.23.0`), so the Maven AAR's Java classes and JNI library would still be used. The model
-  stays the `.onnx` file and the session the same (`ALL_OPT`, CPU provider, one thread). A *minimal* build would be smaller
-  still but needs the model converted to the ORT format. Not done, because it needs decisions that are the owner's:
-  1. where the three built libraries come from at build time: a release asset pinned by SHA-256 (a new tag, published by
-     the owner) that Gradle fetches and checks, or the libraries committed to the repository (about 30 MB of binaries);
-     building ONNX Runtime inside every Gradle build (about 1,200 compile steps per ABI) would add tens of minutes per ABI
-     to each CI job that assembles a release;
-  2. a CI job that rebuilds them to their pins, as for the translation and writing help engines (the build fetches about
-     20 source archives from GitHub, pinned in ONNX Runtime's `cmake/deps.txt`);
-  3. a check on the emulators that the swipe model's output is the same with both libraries (the operators' code is the
-     same source; the risk is in flags and dependency versions, which the official build takes from vcpkg).
+* **ONNX Runtime built with the swipe model's operators only** (the largest by far): decided for 0.1.39, in two steps. The
+  Maven AAR carries every operator and the XNNPACK and NNAPI providers for a model that uses 27 operator types. ONNX
+  Runtime's own, documented way to drop the rest is a *reduced operator build*: `tools/ci_build/build.py` of the same tag
+  (v1.23.0) with `--include_ops_by_config`, here with the operators of `tools/onnxruntime/ops.config` (the model's operators
+  before and after the runtime's graph optimisations, basic to all, so the optimiser finds every fused kernel it uses). The
+  first step, done: the build (`tools/onnxruntime/build.sh`, reproducible, 7.6 to 11.3 MB smaller per ABI, the same
+  exported C API, so the Maven AAR's Java classes and JNI library still work), its pins and release
+  (`tools/onnxruntime/onnxruntime.tsv`, `onnxruntime-1`, made by the Publish downloads workflow, kind `onnxruntime`), and its
+  checks (the workflow "ONNX Runtime": the rebuild compared with the pins, and the swipe model's outputs compared with the
+  full runtime's on Android's C library under qemu, `tools/onnxruntime/reference_check.sh`; the model's operators against the
+  list, `tools/onnxruntime/check_ops.py`; the stored reference outputs, the :swipe module's `OnnxRuntimeReferenceTest`). The
+  APK still carries Maven's library. The second step, once `onnxruntime-1` is published: the APK's build fetches the pinned
+  libraries and packages them in place of Maven's. A *minimal* build would be smaller still but needs the model converted to
+  the ORT format.
 
 * **The native libraries compressed in the APK** (`jniLibs.useLegacyPackaging = true`): about 13 MB less to download on
   arm64, but Android then extracts the 21 MB of libraries on install, so the app takes about 8 MB *more* space on the phone,
