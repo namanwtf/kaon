@@ -19,6 +19,9 @@ name: Publish downloads
 #                                 the engine, built from the pinned llama.cpp submodule (tools/writing/publish.sh)
 #   ui       ui-translations-N    "Kaon in <language>": the tables of Kaon's own texts, the files committed in this repository
 #                                 (tools/i18n/publish_ui_packs.sh)
+#   onnxruntime  onnxruntime-N    not a download of the app: ONNX Runtime with the swipe model's operators only, which the
+#                                 APK's build fetches; built from ONNX Runtime's pinned sources and checked against the
+#                                 swipe model's reference outputs (tools/onnxruntime/publish.sh)
 #
 # Two jobs, so that no code but this repository's own small checker ever runs with a token that can write:
 #   build    read-only token, not even kept in git's config: prepares the files (downloads, compilers, the NDK), checks them
@@ -45,6 +48,7 @@ on:
           - writing
           - stickers
           - ui
+          - onnxruntime
 
 permissions:
   contents: read
@@ -57,7 +61,8 @@ jobs:
   build:
     name: Prepare the ${{ inputs.kind }} files
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # ONNX Runtime: three builds of about 40 minutes each on the runner's 4 cores
+    timeout-minutes: ${{ inputs.kind == 'onnxruntime' && 240 || 90 }}
     permissions:
       contents: read
     outputs:
@@ -83,8 +88,12 @@ jobs:
         if: inputs.kind == 'writing'
         run: tools/writing/checkout_engine.sh
 
+      - name: Check out ONNX Runtime's sources
+        if: inputs.kind == 'onnxruntime'
+        run: tools/onnxruntime/checkout.sh
+
       - name: NDK and CMake
-        if: inputs.kind == 'engine' || inputs.kind == 'writing'
+        if: inputs.kind == 'engine' || inputs.kind == 'writing' || inputs.kind == 'onnxruntime'
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.0.13004108" "cmake;3.22.1"
@@ -124,6 +133,14 @@ jobs:
       - name: Kaon in your language
         if: inputs.kind == 'ui'
         run: tools/i18n/publish_ui_packs.sh --dest "$RUNNER_TEMP/out"
+
+      # the libraries are checked on Android's C library under qemu (tools/onnxruntime/reference_check.sh)
+      - name: ONNX Runtime for swipe typing
+        if: inputs.kind == 'onnxruntime'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-user
+          tools/onnxruntime/publish.sh --dest "$RUNNER_TEMP/out" -j 4
 
       - name: Check the files against the pins
         run: python3 -I tools/downloads/downloads.py verify "$KIND" "$RUNNER_TEMP/out"
@@ -176,6 +193,7 @@ jobs:
             writing) tools/writing/publish.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             stickers) tools/stickers/publish_stickers.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             ui) tools/i18n/publish_ui_packs.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
+            onnxruntime) tools/onnxruntime/publish.sh --extras-only --dest "$RUNNER_TEMP/out" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
 
@@ -209,6 +227,7 @@ jobs:
             writing) title="Writing help" ;;
             stickers) title="Stickers" ;;
             ui) title="Kaon in your language (translations)" ;;
+            onnxruntime) title="ONNX Runtime for swipe typing" ;;
             *) echo "::error::unknown kind"; exit 1 ;;
           esac
           cd "$RUNNER_TEMP/out"

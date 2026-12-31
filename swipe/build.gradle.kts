@@ -32,6 +32,12 @@ dependencies {
 tasks.test {
     useJUnit()
     maxHeapSize = "1g"
+    // OnnxRuntimeReferenceTest: -Pkaon.writeOrtReference=true writes the encoder's reference outputs again (after a change of
+    // the model), with the full ONNX Runtime of the desktop artifact
+    if (providers.gradleProperty("kaon.writeOrtReference").orNull == "true") {
+        systemProperty("kaon.writeOrtReference", file("src/test/resources/swipe/ort/encoder_reference.bin").absolutePath)
+        outputs.upToDateWhen { false }
+    }
     testLogging {
         events("failed")
         showStandardStreams = false

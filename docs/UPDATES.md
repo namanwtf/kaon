@@ -97,10 +97,11 @@ open two models at once; a phone that has it keeps using it, one model at a time
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
 docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1`, `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
 bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-1`. The last nine are made by the **Publish downloads**
-workflow (`.github/workflows/publish-downloads.yml`):
+workflow (`.github/workflows/publish-downloads.yml`), and so is one release that no phone asks: `onnxruntime-1`, Kaon's ONNX
+Runtime with the swipe model's operators only, which the APK's *build* fetches (docs/DECISIONS.md, "The APK's size"):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
-2. Pick what to publish (models, packs, engine, prediction, emoji, voice, writing, stickers or ui) and run it. It always uses `main`, and the release tag is the one the
+2. Pick what to publish (models, packs, engine, prediction, emoji, voice, writing, stickers, ui or onnxruntime) and run it. It always uses `main`, and the release tag is the one the
    catalog on `main` names on its `release` line.
 
 The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
@@ -114,9 +115,10 @@ The workflow has two jobs, so that nothing but the repository's own small checke
   (the "Emoji in your languages" lists, compressed from `app/src/main/assets/emoji/`), `tools/writing/publish.sh` (writing
   help: the engine rebuilt with the pinned NDK, and IBM's model fetched from huggingface.co at the pinned revision; see
   [WRITING_HELP.md](WRITING_HELP.md)), `tools/stickers/publish_stickers.sh` (the sticker pack, committed in `tools/stickers/`;
-  see [STICKERS.md](STICKERS.md)) or `tools/i18n/publish_ui_packs.sh` ("Kaon in <language>", the tables committed in
-  `tools/i18n/packs/`). Each checks every file against the pins
-  compiled into the app; `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
+  see [STICKERS.md](STICKERS.md)), `tools/i18n/publish_ui_packs.sh` ("Kaon in <language>", the tables committed in
+  `tools/i18n/packs/`) or `tools/onnxruntime/publish.sh` (ONNX Runtime, built from its pinned sources for the three ABIs, about
+  two hours, and checked against the swipe model's reference outputs). Each checks every file against the pins
+  compiled into the app (ONNX Runtime's: `tools/onnxruntime/onnxruntime.tsv`, which the build reads); `tools/downloads/downloads.py verify` then checks that the folder holds exactly the pinned files and
   the release's notes and licences, and the folder is handed on as an artifact.
 * **publish** (`contents: write`) runs nothing the build made: it checks out `main` again and downloads the artifact, drops
   its notes and licences and writes them again from the checkout (each script's `--extras-only`; Mozilla's licence text is

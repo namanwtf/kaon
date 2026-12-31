@@ -1,0 +1,5 @@
+# The files of Kaon's release onnxruntime-1, as the app pins them: name, SHA-256, bytes. Written once by
+# tools/downloads/downloads.py write-manifest and never changed: a pin that changes needs a new release tag.
+libonnxruntime-arm64-v8a.so	a350fd017f7f4aa5f4cf47d674137f836a871160a0f134a091d6228cf2a737a8	9510624
+libonnxruntime-armeabi-v7a.so	17dbd3462a6ed50093499c3618ef5d97ec56b746be793e60c930fe67eb11679f	6301108
+libonnxruntime-x86_64.so	c0742593393d4eeff139ad541b98cf22c3462f79fdf42abd1a6c396ea4c474e3	11739856
