@@ -2743,6 +2743,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun writingAllowed(): Boolean = WritingPanel.allowedIn(
         profile, prefs.incognitoForce, beforeUnlock, prefs.writingHelpButton,
         installed = { io.github.namanwtf.kaon.writing.WritingFiles.installed(this) },
+        beforeDownload = prefs.writingButtonBeforeDownload,
+        supported = { io.github.namanwtf.kaon.writing.WritingFiles.supported(this) },
     )
 
     /** The writing panel's view, put above the strip the first time it is needed in this input view. */
@@ -2770,6 +2772,14 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override fun showChanges(): Boolean = prefs.writingShowChanges
         override fun tryAgain(): Boolean = prefs.writingTryAgain
         override fun checkSuggestions(): Boolean = prefs.writingCheckSuggestions
+        override fun downloadOffer(): String? {
+            val c = this@KaonInputMethodService
+            if (io.github.namanwtf.kaon.writing.WritingFiles.installed(c)) return null
+            val bytes = io.github.namanwtf.kaon.writing.WritingFiles.downloadBytes(c)
+            val tenths = (bytes * 10 + 1_048_575) / 1_048_576
+            return getString(R.string.writing_panel_offer, "${tenths / 10}.${tenths % 10} MB")
+        }
+        override fun openDownload() = openWritingDownload()
         override fun styles(): Set<io.github.namanwtf.kaon.writing.WritingStyle> = io.github.namanwtf.kaon.writing.WritingFiles.styles(this@KaonInputMethodService)
     }
 
@@ -2837,6 +2847,20 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             if (!writingPanel.open && translateBar.open) translateBar.close()
             if (!writingPanel.open) writingPanelView()
             writingPanel.toggle()
+        }
+    }
+
+    /** The writing panel's Download: Settings, Writing help, with its download's confirmation (the download is the settings'). */
+    private fun openWritingDownload() {
+        if (beforeUnlock) return
+        val component = packageManager.getLaunchIntentForPackage(packageName)?.component ?: return
+        val intent = Intent().setComponent(component)
+            .putExtra(WritingPanel.EXTRA_DOWNLOAD, true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+        } catch (_: SecurityException) {
         }
     }
 

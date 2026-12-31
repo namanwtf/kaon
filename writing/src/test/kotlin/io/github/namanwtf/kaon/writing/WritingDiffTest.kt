@@ -58,4 +58,13 @@ class WritingDiffTest {
         // the start of a sentence is not a name
         assertTrue(WritingDiff.lost("Thanks. Please send it", "Please send it.").isEmpty())
     }
+
+    /** A way of address or a Hinglish word with a capital letter is no name: rephrased, it is not reported as lost. */
+    @Test
+    fun hinglishWordsAndWaysOfAddressAreNoNames() {
+        assertEquals(emptyList(), WritingDiff.lost("Theek hai, Kal milte hai Bhai", "theek hai kal milenge"))
+        assertEquals(emptyList(), WritingDiff.lost("Yaar Didi ko bol dena", "didi ko bata dena"))
+        // a real name still is
+        assertEquals(listOf("Rahul"), WritingDiff.lost("bhai Rahul ko bol dena", "bhai bol dena"))
+    }
 }

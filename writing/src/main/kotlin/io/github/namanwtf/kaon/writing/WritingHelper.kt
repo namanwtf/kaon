@@ -51,7 +51,9 @@ class WritingHelper(
                 val s = WritingResult.clean(g.text, t, checked)
                 when {
                     s == null -> Result.Nothing
-                    WritingResult.same(s, t) -> Result.NoChange
+                    // the text given back unchanged: for Proofread it is right; for a rewrite (a rude text "made formal", a
+                    // text in a language the model hardly knows) it is no rewrite, not a sign that nothing needs one
+                    WritingResult.same(s, t) -> if (checked && style != WritingStyle.PROOFREAD) Result.Nothing else Result.NoChange
                     checked && style == WritingStyle.PROOFREAD && WritingResult.saysUnchanged(s, t) -> Result.NoChange
                     checked && !WritingResult.plausible(style, t, s) -> Result.Nothing
                     else -> Result.Done(s, clock() - started)

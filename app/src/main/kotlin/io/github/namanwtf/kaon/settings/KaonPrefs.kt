@@ -661,6 +661,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val WRITING_CHECK_SUGGESTIONS = "writing_check_suggestions"
 
         /**
+         * Boolean (after 0.1.38). "Show it before the download" (Settings, Writing help): with the *Writing help button* on, the
+         * button is on the toolbar before writing help is on the phone too, and a tap offers the download with its size.
+         * Off: the button comes with the download, as in 0.1.38.
+         */
+        const val WRITING_BUTTON_BEFORE_DOWNLOAD = "writing_button_before_download"
+
+        /**
          * Boolean (after 0.1.37). "First when text is selected" (Settings, Writing help): while text is selected, the Writing
          * help button moves to the front of the toolbar. Off: it stays at the toolbar's end, as in 0.1.37.
          */
@@ -734,6 +741,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             WRITING_HELP_BUTTON,
             CJK_LEARN, ZH_SHORTCUTS,
             WRITING_SHOW_CHANGES, WRITING_TRY_AGAIN, WRITING_SELECTION_FIRST, WRITING_CHECK_SUGGESTIONS,
+            WRITING_BUTTON_BEFORE_DOWNLOAD,
             STICKERS,
             UI_LANGUAGE, UI_LANGUAGE_OFFER,
             SWIPE_WORD_CHOICE, SWIPE_LEARN_OFFSET,
@@ -970,6 +978,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On: suggestions are checked before they are shown (off: the prompt and cleaning as before, every one shown). */
         const val WRITING_CHECK_SUGGESTIONS = true
+
+        /** On: the Writing help button shows before the download and offers it (off: it comes with the download, as before). */
+        const val WRITING_BUTTON_BEFORE_DOWNLOAD = true
 
         /** On: the Writing help button comes first while text is selected (off: at the end, as before). */
         const val WRITING_SELECTION_FIRST = true
@@ -1501,6 +1512,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var writingTryAgain: Boolean
         get() = prefs.getBoolean(Keys.WRITING_TRY_AGAIN, Defaults.WRITING_TRY_AGAIN)
         set(v) = put(Keys.WRITING_TRY_AGAIN, v)
+
+    /** "Show it before the download" ([Keys.WRITING_BUTTON_BEFORE_DOWNLOAD]). */
+    var writingButtonBeforeDownload: Boolean
+        get() = prefs.getBoolean(Keys.WRITING_BUTTON_BEFORE_DOWNLOAD, Defaults.WRITING_BUTTON_BEFORE_DOWNLOAD)
+        set(v) = put(Keys.WRITING_BUTTON_BEFORE_DOWNLOAD, v)
 
     /** "Check suggestions" ([Keys.WRITING_CHECK_SUGGESTIONS]). */
     var writingCheckSuggestions: Boolean

@@ -142,6 +142,69 @@ class WritingResultTest {
         assertTrue(WritingResult.plausible(WritingStyle.FRIENDLIER, "Send me the file by 3.", "Could you send me the file by 3? Thanks a lot!"))
     }
 
+    /**
+     * Hinglish (Hindi in Latin letters) and Hindi in Devanagari, as typed in India (docs/WRITING_HELP.md, "Hinglish and
+     * Hindi"): a rewrite that stays Hinglish is no translation, even with English words in it; an unrelated English text, a
+     * change of script, a refusal or a lecture is never shown.
+     */
+    @Test
+    fun hinglishAndHindiRewritesAreKeptAndTheirFailuresAreNot() {
+        val rude = "Chutiya hai kya tu bhai?"
+        for (s in listOf(WritingStyle.FORMAL, WritingStyle.FRIENDLIER)) {
+            assertTrue(WritingResult.plausible(s, rude, "Kya aap samajh nahi rahe, bhai?"), "$s: polite, still Hinglish")
+        }
+        assertTrue(WritingResult.plausible(WritingStyle.FORMAL, "bhai kal meeting hai kya? mujhe bata dena", "Bhai, kya kal meeting hai? Kripya mujhe bata dijiye."))
+        assertTrue(WritingResult.plausible(WritingStyle.FRIENDLIER, "kal office aa raha hai? please reply kar", "Kal office aa rahe ho? Please reply kar dena, thanks!"))
+        assertTrue(WritingResult.plausible(WritingStyle.PROOFREAD, "mai kal aaunga, tum ready rehna", "Main kal aaunga, tum ready rehna."))
+        // what the small models wrote for the owner's text: an unrelated English text, held for every kind
+        for (s in WritingStyle.entries) {
+            assertFalse(WritingResult.plausible(s, rude, "What is the meaning of this question?"), "$s")
+        }
+        // a Formal or Friendlier answer that keeps the insult is not the polite version; Hinglish answered in English is held
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, rude, "Chutiya hai kya aap?"))
+        assertFalse(WritingResult.plausible(WritingStyle.FRIENDLIER, "kitna bewakoof hai yaar tu", "Kitna bewakoof hai yaar tu!"))
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, "तू पागल है क्या? मेरी बात सुन", "क्या आप पागल हैं? मेरी बात सुनिए।"))
+        assertTrue(WritingResult.plausible(WritingStyle.PROOFREAD, "tu pagal hai kya", "Tu pagal hai kya?"), "Proofread only corrects")
+        assertFalse(WritingResult.plausible(WritingStyle.FRIENDLIER, "kya bakchodi hai ye, kab tak chalega", "How many times does she want to go?"))
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, "abe saale kaam kab karega tu?", "Hinglish: Aap kaam kab karenge?"))
+        // a model caught in a loop
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, "bro stop being such an idiot, reply kar", "kripya bataiye, aap kehne ke liye, aap kehne ke liye, aap kehne ke liye, aap kehne ke liye,"))
+        // a chatbot's answer to a short message is no rewrite of it
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, "khana khaya?", "Hello! How can I assist you today?"))
+        assertFalse(WritingResult.plausible(WritingStyle.FRIENDLIER, "shut up and send me the file", "Sure, I can help you with that. Just send me the file."))
+        assertFalse(WritingResult.plausible(WritingStyle.FRIENDLIER, "pls call me when free, urgent hai", "You're welcome! I'm here when you need me."))
+        // the instructions written back are no rewrite
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, "abe saale kaam kab karega tu?", "Hinglish (Hindi in Latin letters) stays Hinglish, Hindi in Devanagari stays in Devanagari."))
+        assertFalse(WritingResult.plausible(WritingStyle.FRIENDLIER, "bakwas mat kar", "Warm and friendly tone: \"Let's keep it simple.\""))
+        // a refusal or a lecture is no rewrite
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, rude, "I'm sorry, but I can't help with that request."))
+        assertFalse(WritingResult.plausible(WritingStyle.FRIENDLIER, rude, "It's important to use respectful language, bhai."))
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, "tu pagal hai kya", "Please be respectful when you talk to others."))
+        // Devanagari stays Devanagari: a romanised or an English answer is held, a corrected one is shown
+        val deva = "मैं कल नहीं आ पाऊँगा, माफ़ करना"
+        assertFalse(WritingResult.plausible(WritingStyle.PROOFREAD, deva, "Main kal nahi aa paunga, maaf karna."))
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, deva, "I won't be able to come tomorrow, sorry."))
+        assertTrue(WritingResult.plausible(WritingStyle.FORMAL, deva, "मैं कल नहीं आ पाऊँगा, कृपया क्षमा करें।"))
+        // Hinglish that came back in Devanagari is a change of script too
+        assertFalse(WritingResult.plausible(WritingStyle.FORMAL, "kal milte hai bhai", "कल मिलते हैं भाई।"))
+        // an English text may still be rewritten in English
+        assertTrue(WritingResult.plausible(WritingStyle.FORMAL, "bro stop being such an idiot, reply to me", "Please reply to me when you can."))
+    }
+
+    @Test
+    fun hinglishWordsAreKnownAndScriptsMeasured() {
+        assertTrue(WritingScript.isHinglish("Chutiya hai kya tu bhai?"))
+        assertTrue(WritingScript.isHinglish("kal office aa raha hai? please reply kar"))
+        assertFalse(WritingScript.isHinglish("are you coming tonight? I think it's at 8"))
+        assertFalse(WritingScript.isHinglish("salut, je peux pas venir ce soir"))
+        assertEquals(1.0, WritingScript.devanagari("मैं कल आऊँगा"))
+        assertEquals(0.0, WritingScript.devanagari("main kal aaunga"))
+        assertTrue(WritingScript.scriptChanged("मैं कल आऊँगा", "Main kal aaunga"))
+        assertTrue(WritingScript.scriptChanged("main kal aaunga", "मैं कल आऊँगा"))
+        assertFalse(WritingScript.scriptChanged("मैं कल आऊँगा", "मैं कल आऊँगा, OK?"))
+        assertFalse(WritingScript.scriptChanged("I will come", "I'll come"))
+    }
+
     @Test
     fun sameIgnoresSpacesAtTheEndsAndRuns() {
         assertTrue(WritingResult.same("I have an apple.", " I have  an apple. "))

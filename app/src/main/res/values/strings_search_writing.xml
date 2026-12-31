@@ -3,6 +3,7 @@
 <resources>
     <string name="ui_kw_page_writing">writing help, writing assistant, proofread, grammar, spelling, rewrite, tone, formal, friendly, shorter, clearer, offline ai, language model</string>
     <string name="ui_kw_writing_button">writing help button, toolbar, proofread button, rewrite button, show writing help, hide writing help</string>
+    <string name="ui_kw_writing_before_download">before download, show button, toolbar button, always show writing help, offer download</string>
     <string name="ui_kw_writing_show_changes">show what changed, show changes, highlight changes, mark changes, differences, diff, warn lost numbers, check names</string>
     <string name="ui_kw_writing_try_again">try again, another version, retry, regenerate, rewrite again, different suggestion</string>
     <string name="ui_kw_writing_check_suggestions">check suggestions, filter, guard, hide bad suggestions, translation, wrong language, quality check, keep details</string>

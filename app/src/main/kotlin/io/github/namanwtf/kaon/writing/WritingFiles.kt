@@ -85,6 +85,10 @@ object WritingFiles {
         return kinds ?: WritingStyle.entries.toSet()
     }
 
+    /** What Download fetches on this phone (the small model and the engine), in bytes; 0 where the phone cannot run it. */
+    fun downloadBytes(context: Context): Long =
+        engineAbi(context)?.let { abi -> runCatching { WritingCatalog.BUILT_IN.downloadBytes(abi) }.getOrNull() } ?: 0L
+
     /** The download arrived or was deleted in this process: the next question reads the folder again. */
     fun changed() {
         cached = null

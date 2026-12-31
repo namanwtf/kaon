@@ -43,6 +43,15 @@ class WritingPanel(
         /** *Check suggestions* (Settings, Writing help): false asks for the prompt and the cleaning as they first came. */
         fun checkSuggestions(): Boolean = true
 
+        /**
+         * Writing help is not on the phone yet (*Show it before the download*): what the panel says instead of the kinds of
+         * help, with its size; null once it is there.
+         */
+        fun downloadOffer(): String? = null
+
+        /** The offer's button: Settings, Writing help, with the download's confirmation (the download is the settings'). */
+        fun openDownload() {}
+
         /** The kinds of help offered: those of the model on the phone (Proofread alone with the small one). */
         fun styles(): Set<WritingStyle> = WritingStyle.entries.toSet()
     }
@@ -168,7 +177,7 @@ class WritingPanel(
     }
 
     private fun run(s: WritingStyle, again: Boolean = false) {
-        if (working) return
+        if (working || host.downloadOffer() != null) return
         val f = logic.fieldText(WritingHelper.MAX_CHARS) ?: return
         // Try again: the next version, for the same text and kind; anything else starts at the first
         val same = s == style && ((result != null && source?.text == f.text) || (result == null && nothingFor == f.text))
@@ -198,6 +207,16 @@ class WritingPanel(
         render()
     }
 
+    /**
+     * The text held back is Hinglish or Hindi (*Check suggestions* on): the panel says why there is no suggestion, as the small
+     * models know these only a little (docs/WRITING_HELP.md, "Hinglish and Hindi"), instead of only "Try another one".
+     */
+    private fun hindi(): Boolean {
+        if (!host.checkSuggestions()) return false
+        val t = source?.text ?: return false
+        return io.github.namanwtf.kaon.writing.WritingScript.isHinglish(t) || io.github.namanwtf.kaon.writing.WritingScript.devanagari(t) >= 0.5
+    }
+
     private fun cancel() {
         if (!working) return
         working = false
@@ -215,7 +234,7 @@ class WritingPanel(
         message = when (a.kind) {
             Kind.DONE -> if (a.text.isBlank()) context.getString(R.string.writing_panel_nothing) else null.also { result = a.text }
             Kind.NO_CHANGE -> context.getString(R.string.writing_panel_no_change)
-            Kind.NOTHING -> context.getString(R.string.writing_panel_nothing)
+            Kind.NOTHING -> context.getString(if (hindi()) R.string.writing_panel_nothing_hindi else R.string.writing_panel_nothing)
             Kind.EMPTY -> context.getString(R.string.writing_panel_empty)
             Kind.TOO_LONG -> context.getString(R.string.writing_panel_too_long, WritingHelper.MAX_CHARS)
             Kind.NOT_INSTALLED -> context.getString(R.string.writing_panel_missing)
@@ -268,6 +287,11 @@ class WritingPanel(
         val v = view ?: return
         v.shown = open
         if (!open) return
+        // not on the phone yet: the offer alone, no kinds of help (nothing is asked of the service)
+        host.downloadOffer()?.let { offer ->
+            v.show(WritingPanelView.State(null, false, offer, isMessage = true, canReplace = false, styles = emptySet(), get = context.getString(R.string.ui_writing_download)))
+            return
+        }
         v.show(
             WritingPanelView.State(
                 selected = style,
@@ -287,11 +311,21 @@ class WritingPanel(
         override fun onStyle(style: WritingStyle) = run(style)
         override fun onReplace() = replace()
         override fun onTryAgain() = tryAgain()
+        override fun onGet() {
+            close()
+            host.openDownload()
+        }
         override fun onCancel() = cancel()
         override fun onClose() = close()
     }
 
     companion object {
+        /**
+         * The extra of the launcher intent the panel's Download opens the settings with (true: Settings, Writing help with its
+         * confirmation); here, so that the keyboard names nothing of the settings (UpdaterBoundaryTest).
+         */
+        const val EXTRA_DOWNLOAD = "io.github.namanwtf.kaon.extra.WRITING_HELP"
+
         /** The emulator test's stand-in for the service (set before the keyboard starts); null everywhere else. */
         @Volatile
         internal var requestsForTests: (((WritingProtocol.Answer) -> Unit) -> Requests)? = null
@@ -301,7 +335,8 @@ class WritingPanel(
          * unlock, only in a plain text field (the fields dictation writes in: not an email, web address, number or phone field),
          * never in a password field, a field for a personal detail, nor where nothing may be learned (an incognito field, Kaon's
          * incognito switch, a field that asks for no suggestions); then the phone must be able to run the engine and have the
-         * download. The last two are asked only when everything before says yes.
+         * download, or, with *Show it before the download* ([beforeDownload]), only be able to run it (the panel then offers the
+         * download). The last ones are asked only when everything before says yes.
          */
         fun allowedIn(
             profile: InputProfile,
@@ -309,9 +344,11 @@ class WritingPanel(
             beforeUnlock: Boolean,
             button: Boolean,
             installed: () -> Boolean,
+            beforeDownload: Boolean = false,
+            supported: () -> Boolean = { false },
         ): Boolean = button && !beforeUnlock && profile.allowsDictation &&
             !TranslateBar.personalDetail(profile.inputType) &&
             InputLogic.learnsIn(profile, incognitoForce) &&
-            installed()
+            (installed() || beforeDownload && supported())
     }
 }
