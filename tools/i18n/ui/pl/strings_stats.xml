@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Statystyki pisania</string>
+    <string name="ui_nav_stats_summary">Słowa, przesunięcia i zaoszczędzone dotknięcia, tylko na tym telefonie</string>
+    <string name="ui_stats_title">Statystyki pisania</string>
+    <string name="ui_stats_empty">Liczby rosną w miarę pisania.</string>
+    <string name="ui_stats_off">Liczenie jest wyłączone. Nic nie jest liczone, dopóki go znów nie włączysz. Poniższe liczby są sprzed wyłączenia.</string>
+    <string name="ui_stats_off_empty">Liczenie jest wyłączone. Nic nie jest liczone.</string>
+    <string name="ui_stats_learned">Nauczone słowa</string>
+    <string name="ui_stats_learned_note">Rośnie w miarę pisania. Zostaje na tym telefonie.</string>
+    <string name="ui_stats_words">Wpisane słowa</string>
+    <string name="ui_stats_share">Udział słów pisanych przesunięciem</string>
+    <string name="ui_stats_swiped">Słowa pisane przesunięciem</string>
+    <string name="ui_stats_picked">Z podpowiedzi</string>
+    <string name="ui_stats_flicked">Przesunięte w górę</string>
+    <string name="ui_stats_saved">Zaoszczędzone dotknięcia (szacunek)</string>
+    <string name="ui_stats_corrected">Autokorekty</string>
+    <string name="ui_stats_undone">Cofnięte poprawki</string>
+    <string name="ui_stats_emoji">Wybrane emoji</string>
+    <string name="ui_stats_unknown">Niedostępne</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Zaoszczędzone dotknięcia to szacunek. Dla słowa wpisanego przesunięciem, z podpowiedzi lub przesunięciem w górę liczy litery, których nie dotknięto, minus jedno dotknięcie wykonane zamiast nich.</string>
+    <string name="ui_stats_section_counting">Liczenie</string>
+    <string name="ui_stats_switch">Licz moje pisanie</string>
+    <string name="ui_stats_switch_summary">Zapisuje kilka sum o tym, jak piszesz. W polach haseł i przy prywatnym pisaniu nic nie jest liczone.</string>
+    <string name="ui_stats_reset">Resetuj statystyki</string>
+    <string name="ui_stats_reset_summary">Zeruje powyższe liczniki. Nauczone słowa zostają.</string>
+    <string name="ui_stats_reset_confirm_title">Zresetować statystyki pisania?</string>
+    <string name="ui_stats_reset_confirm_body">Liczniki na tej stronie wrócą do zera. Twoje nauczone słowa i ustawienia pozostaną nietknięte.</string>
+    <string name="ui_stats_reset_confirm_yes">Resetuj</string>
+    <string name="ui_stats_kept_title">Co jest przechowywane</string>
+    <string name="ui_stats_kept_body">Tylko pokazane tutaj sumy, jako zwykłe liczby, w prywatnej pamięci Kaon na tym telefonie. Kaon nigdy nie zachowuje słów, aplikacji, rodzaju pola ani zapisu, kiedy pisano. Nic nie jest liczone w polach haseł, w polach e-maila i adresów stron, w polach, które nie chcą podpowiedzi, ani przy włączonym prywatnym pisaniu. Nic nie jest udostępniane i nie ma sposobu, by te liczby wysłać ani wyeksportować.</string>
+    <string name="ui_priv_point_stats">Statystyki pisania to kilka sum na tym telefonie, nigdy Twoje słowa. Możesz je wyłączyć lub zresetować w Statystykach pisania.</string>
+</resources>

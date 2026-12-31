@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">การเขียน, การพิมพ์, ปุ่ม, ข้อความ, ตัวอักษร, การสะกด, ตัวพิมพ์ใหญ่</string>
+    <string name="ui_kw_page_gestures">ปัด, ลากนิ้ว, เลื่อนนิ้ว, ฟลิก, สัมผัส, นิ้ว, การเคลื่อนไหว, ท่าทาง</string>
+    <string name="ui_kw_page_appearance">รูปลักษณ์, ธีม, สี, โหมดมืด, ขนาด, การสั่น, เสียง, การตอบสนอง, ดีไซน์, หน้าตา</string>
+    <string name="ui_kw_page_languages">ภาษา, รูปแบบแป้น, ภาษาแป้นพิมพ์, หลายภาษา, รูปโลก, แปล, แปลภาษา</string>
+    <string name="ui_kw_page_voice">การพิมพ์ด้วยเสียง, พิมพ์ด้วยเสียง, เสียงพูด, ไมโครโฟน, ไมค์, พูด, เสียงเป็นข้อความ, ส่วนเสริม, voice</string>
+    <string name="ui_kw_page_privacy">ส่วนตัว, ข้อมูล, คำที่เรียนรู้, การติดตาม, ไม่ระบุตัวตน, ปลอดภัย, ความปลอดภัย, อินเทอร์เน็ต, เครือข่าย, ความเป็นส่วนตัว</string>
+    <string name="ui_kw_page_background">เบื้องหลัง, สิทธิ์, อินเทอร์เน็ต, เครือข่าย, บริการ, แบตเตอรี่, การติดตาม, สิ่งที่ทำงาน, ข้อมูล, ส่วนตัว, ความเป็นส่วนตัว, ปลอดภัย</string>
+    <string name="ui_kw_page_updates">อัปเดต, อัปเกรด, เวอร์ชันใหม่, ดาวน์โหลด, ติดตั้ง, รุ่นเผยแพร่, github, อินเทอร์เน็ต, เครือข่าย, ความเป็นส่วนตัว</string>
+    <string name="ui_kw_page_about">เวอร์ชัน, สัญญาอนุญาต, เครดิต, ซอร์สโค้ด, โอเพนซอร์ส, รีเซ็ต, เกี่ยวกับ</string>
+    <string name="ui_kw_page_licences">สัญญาอนุญาต, ใบอนุญาต, โอเพนซอร์ส, เครดิต, ไลบรารี, กฎหมาย, gpl, license</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/offline/res/values/strings_offline.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_offline_import">فائلیں امپورٹ کریں</string>
+    <string name="ui_offline_version">%1$s، آف لائن ایڈیشن</string>
+    <string name="ui_offline_where">Kaon کے اس ایڈیشن میں انٹرنیٹ تک رسائی نہیں، اس لیے یہ کبھی ڈاؤن لوڈ نہیں کرتا۔ یہ فائلیں کسی بھی ڈیوائس (کمپیوٹر، یا اسی فون پر براؤزر) پر github.com/namanwtf/kaon/releases سے حاصل کریں:</string>
+    <string name="ui_offline_from_release">ریلیز %1$s:</string>
+    <string name="ui_offline_also_in">(یا %1$s سے یہی فائلیں)</string>
+    <string name="ui_offline_how">انہیں اس فون پر رکھیں، فائلیں امپورٹ کریں پر ٹیپ کریں اور انہیں چنیں، سب ایک ساتھ یا تھوڑی تھوڑی کر کے۔ Kaon صرف آپ کی چنی ہوئی فائلیں پڑھتا ہے، کوئی فائل صرف تب استعمال کرتا ہے جب اس کا SHA-256 ایپ میں موجود SHA-256 جیسا ہو، اور نجی اسٹوریج میں اپنی کاپی رکھتا ہے، اس لیے آپ بعد میں چنی ہوئی فائلیں حذف کر سکتے ہیں۔</string>
+    <string name="ui_offline_err_not_imported">ابھی درکار: %1$s۔ فائلیں امپورٹ کریں پر ٹیپ کریں اور اسے چنیں؛ اگر آپ پہلے ہی چن چکے ہیں تو شاید یہ منتقل ہو گئی ہے، یا Kaon کے کسی اور ورژن کی ہے۔</string>
+    <string name="ui_offline_updates">Kaon %1$s۔ اس ایڈیشن کو انٹرنیٹ کی اجازت نہیں: یہ کبھی اپ ڈیٹس چیک نہیں کرتا اور کبھی ڈاؤن لوڈ نہیں کرتا۔ نئے ورژن github.com/namanwtf/kaon/releases پر kaon-offline-(version)-(phone type).apk کے نام سے ہیں؛ اسے اس ایپ کے اوپر انسٹال کرنے سے آپ کی ہر ترتیب اور سیکھی ہوئی چیز برقرار رہتی ہے۔ معیاری ایڈیشن (kaon-(version)-(phone type).apk، اسی صفحے سے) بھی اسی طرح اس کے اوپر انسٹال ہوتا ہے، اور واپس بھی۔</string>
+    <string name="ui_offline_sent_body">کچھ نہیں۔ انٹرنیٹ کی اجازت کے بغیر Android ہر وہ کنکشن رد کر دیتا ہے جو Kaon آزما سکتا: جو کچھ آپ ٹائپ کریں، بولیں، امپورٹ کریں یا ترتیب دیں وہ کبھی فون سے باہر نہیں جاتا، اور کسی کو پتہ نہیں چلتا کہ آپ Kaon استعمال کرتے ہیں۔</string>
+    <string name="ui_offline_addon">Kaon Voice ایڈ آن انسٹال نہیں، اور آپ کو اس کی ضرورت نہیں: آواز سے ٹائپنگ بنی ہوئی ہے۔ یہ ایڈیشن ایپس ڈاؤن لوڈ نہیں کرتا؛ ایڈ آن، اگر آپ چاہیں، ریلیز صفحے پر kaon-voice-(version)-(phone type).apk ہے۔</string>
+    <string name="ui_offline_bg_net">کچھ نہیں۔ یہ آف لائن ایڈیشن ہے: اسے انٹرنیٹ کی اجازت نہیں، اس لیے Android خود ہر کنکشن رد کر دیتا ہے۔ اسپیچ ماڈل اور زیادہ درست آواز، ترجمہ، لکھنے میں مدد، اسٹیکر پیک اور زبان اور پیش گوئی کے پیک آپ کی چنی ہوئی فائلوں سے امپورٹ ہوتے ہیں، جس کے لیے کسی اجازت کی ضرورت نہیں، اور ہر ایک ایپ میں موجود SHA-256 سے جانچا جاتا ہے۔</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">edytor układu, edytuj układ, własny układ, mój układ, dostosuj klawisze, zmień klawisze, przemapuj klawisze, mapowanie klawiszy, znaki długiego naciśnięcia, akcenty, rząd cyfr, układ klawiatury, utwórz układ, zrób układ, kopiuj układ, importuj układ, wczytaj układ, plik układu, udostępniony układ, eksportuj układ, udostępnij układ</string>
+</resources>

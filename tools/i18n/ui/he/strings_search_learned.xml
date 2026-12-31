@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">זהיר, תיקון אוטומטי, תיקון, תיקון שגוי, מילים קצרות, שמות, שפות, שפות מעורבות, ביטול, autocorrect</string>
+    <string name="ui_kw_fix_apostrophes">גרש, גרשים, קיצור, צורות מקוצרות, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, תיקון אוטומטי, הינגליש, apostrophe</string>
+    <string name="ui_kw_fix_apostrophes_swipe">החלקה, מוחלק, הקלדה בהחלקה, מילים מוחלקות, גלישה, הקלדה במחוות, גרש, swipe, glide</string>
+    <string name="ui_kw_pairs_word_after">המילה הבאה, המילה שאחרי, תיקון המילה הקודמת, המילה הקודמת תוקנה, זוג מוחלק, החזרת המילה המוחלקת</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, זוגות, מילים מבלבלות, המילה הקודמת, הקשר המשפט, לפי המשפט, גרש</string>
+    <string name="ui_kw_pairs_de_fr">גרמנית, צרפתית, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, זוגות בגרמנית, זוגות בצרפתית, לפי המשפט</string>
+    <string name="ui_kw_light_grammar">דקדוק, בדיקת דקדוק, a or an, an apple, תווית יידוע, מילה כפולה, מילה חוזרת, the the, should of, could of, would of, should have, alot, a lot, i גדולה, i קטנה, תיקוני דקדוק, grammar</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, שייכות, possessive its, it is, דקדוק, לפי המשפט, המילה הקודמת, הקשר המשפט, its שגוי, גרש</string>
+    <string name="ui_kw_page_learned">מילון, המילים שלי, הסרת מילה, לשכוח מילה, מחיקת מילה, נלמד, אוצר מילים, שגיאת הקלדה, מילה שגויה, מה ש-kaon יודעת, שמות, מקומות, כתובות אימייל, מספרי טלפון, כתובות, פרטים אישיים, מוצפן, פרטיות</string>
+</resources>

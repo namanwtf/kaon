@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">มืด, โหมดมืด, ธีมมืด, สว่าง, โหมดสว่าง, กลางคืน, กลางวัน, โหมด, สี, ระบบ, รูปลักษณ์, ธีม, dark mode</string>
+    <string name="ui_kw_dynamic">material you, วอลเปเปอร์, ภาพพื้นหลัง, สี, สีเน้น, monet, ไดนามิก, android 12, สีเข้าชุด</string>
+    <string name="ui_kw_amoled">ดำ, สีดำ, ดำสนิท, oled, amoled, แบตเตอรี่, มืด, พลังงาน, ประหยัดพลังงาน, ประหยัดแบต</string>
+    <string name="ui_kw_key_height">ขนาด, สูง, เตี้ย, ใหญ่, เล็ก, ใหญ่ขึ้น, สูงขึ้น, สเกล, ความสูง, ปรับขนาด, ขนาดปุ่ม</string>
+    <string name="ui_kw_one_handed">มือเดียว, โหมดมือเดียว, นิ้วโป้ง, ย่อ, แป้นพิมพ์เล็ก, แคบ, เอื้อมถึง</string>
+    <string name="ui_kw_side">ซ้าย, ขวา, ถนัดซ้าย, ถนัดขวา, มือ, ด้าน, ขอบ</string>
+    <string name="ui_kw_floating">ลอย, แป้นพิมพ์ลอย, ย้ายได้, ย้ายแป้นพิมพ์, ลากแป้นพิมพ์, แยกออก, แผง, ปรับขนาดแป้นพิมพ์, แป้นพิมพ์เล็ก, ตำแหน่งแป้นพิมพ์, แป้นพิมพ์ขนาดเล็ก, floating</string>
+    <string name="ui_kw_floating_reset">รีเซ็ตตำแหน่ง, รีเซ็ตขนาด, ย้ายกลับ, ตำแหน่งแป้นพิมพ์ลอย, ขนาดแป้นพิมพ์ลอย, แป้นพิมพ์หาย, ตำแหน่งเริ่มต้น</string>
+    <string name="ui_kw_haptics">สั่น, การสั่น, สั่นเมื่อแตะ, แฮปติก, การตอบสนอง, แตะ, vibration, haptic</string>
+    <string name="ui_kw_strength">การสั่น, ความแรง, ความแรงการสั่น, แฮปติก, แรง, เบา, แรงขึ้น, เบาลง</string>
+    <string name="ui_kw_sound">เสียงคลิก, เสียง, เสียงแตะ, เสียงแป้นพิมพ์, ดัง, เงียบ, ปิดเสียง, คลิก</string>
+    <string name="ui_kw_volume">ระดับเสียงคลิก, ระดับเสียง, ดัง, เบา, ดังขึ้น, เบาลง, ความดัง</string>
+    <string name="ui_kw_big_width">แท็บเล็ต, จอพับ, พับได้, กางออก, จอกว้าง, จอใหญ่, ความกว้างแป้นพิมพ์, แคบลง, กึ่งกลาง, ซ้าย, ขวา, ยืด, เต็มความกว้าง</string>
+    <string name="ui_kw_space_full">แป้นเว้นวรรค, เว้นวรรค, ป้ายชื่อ, ชื่อภาษา, ชื่อรูปแบบแป้น, qwerty, dvorak, ชื่อเต็ม, space bar</string>
+</resources>

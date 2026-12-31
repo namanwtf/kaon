@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">הפריסות שלך</string>
+    <string name="ui_cl_intro">אפשר להעתיק כל פריסה ולשנות את המקשים, התווים של לחיצה ארוכה והשורות שלה. היא מקלידה בשפה של הפריסה שממנה הועתקה. מפעילים פריסה שמורה בשפות. הפריסות שמגיעות עם Kaon אף פעם לא משתנות.</string>
+    <string name="ui_cl_new">פריסה חדשה</string>
+    <string name="ui_cl_import">ייבוא קובץ פריסה</string>
+    <string name="ui_cl_share">שיתוף</string>
+    <string name="ui_cl_save_file">שמירה בקובץ</string>
+    <string name="ui_cl_default_name">%1$s (מותאם אישית)</string>
+    <string name="ui_cl_too_many">יש לך %1$d פריסות משלך, המספר המרבי ש-Kaon שומרת.</string>
+    <string name="ui_cl_import_failed">הקובץ הזה אינו פריסה של Kaon, או שהוא גדול מדי.</string>
+    <string name="ui_cl_import_newer">הפריסה הזו דורשת גרסה חדשה יותר של Kaon.</string>
+    <string name="ui_cl_import_line">אי אפשר לקרוא את שורה %1$d בקובץ הפריסה הזה.</string>
+    <string name="ui_cl_tap_hint">כדי לשנות מקש, מקישים עליו, במקלדת או למטה.</string>
+    <string name="ui_cl_name">שם</string>
+    <string name="ui_cl_row">שורה %1$d</string>
+    <string name="ui_cl_add_row">הוספת שורה</string>
+    <string name="ui_cl_key_title">מקש %1$d בשורה %2$d</string>
+    <string name="ui_cl_character">תו</string>
+    <string name="ui_cl_shifted">עם Shift (ריק: האות הגדולה)</string>
+    <string name="ui_cl_popups">לחיצה ארוכה (עם רווחים ביניהם)</string>
+    <string name="ui_cl_width">רוחב %1$s</string>
+    <string name="ui_cl_narrower">צר יותר</string>
+    <string name="ui_cl_wider">רחב יותר</string>
+    <string name="ui_cl_move_left">הזזה שמאלה</string>
+    <string name="ui_cl_move_right">הזזה ימינה</string>
+    <string name="ui_cl_add_key">הוספת מקש</string>
+    <string name="ui_cl_add_gap">הוספת רווח</string>
+    <string name="ui_cl_key_gap">רווח</string>
+    <string name="ui_cl_discard">לצאת בלי לשמור?</string>
+    <string name="ui_cl_leave">יציאה</string>
+    <string name="ui_cl_p_name">יש לתת לה שם של עד %1$d תווים שכולם ניתנים להצגה.</string>
+    <string name="ui_cl_p_layout">לפריסה יש 1 עד %1$d שורות, לכל היותר %2$d מקשים ולפחות אות אחת.</string>
+    <string name="ui_cl_p_row">שורה %1$d: 1 עד %2$d מקשים, ברוחב %3$d לכל היותר (בשורת מקש הרווח לפחות 2).</string>
+    <string name="ui_cl_p_key">%1$s: אי אפשר להשתמש בתו שלו, בתווי Shift או לחיצה ארוכה או ברוחב שלו, או שמקש אחר מקליד את אותה אות.</string>
+    <string name="ui_cl_p_special">נדרש מקש %1$s אחד, ורק אחד.</string>
+</resources>

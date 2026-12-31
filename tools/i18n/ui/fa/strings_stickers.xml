@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">استیکرها</string>
+    <string name="ui_stickers_switch">زبانهٔ استیکرها</string>
+    <string name="ui_stickers_switch_summary">برگهٔ استیکرها در انتهای پنل اموجی، وقتی استیکری در این تلفن باشد، با استیکرهای اخیر و جست‌وجو. هرگز در کادرهای گذرواژه یا ناشناس. خاموش: پنل اموجی مثل قبل.</string>
+    <string name="ui_stickers_pack">بستهٔ استیکر</string>
+    <string name="ui_stickers_download_summary">بستهٔ اختیاری استیکر را بارگیری یا حذف کنید. فقط با ضربهٔ شما بارگیری می‌شود و با SHA-256 درون برنامه بررسی می‌شود.</string>
+    <string name="ui_stickers_own">استیکرهای شما</string>
+    <string name="ui_stickers_own_summary">عکس‌های خودتان را به استیکر تبدیل کنید. انتخابگر عکس Android فقط چیزی را که انتخاب می‌کنید به Kaon نشان می‌دهد: هیچ مجوزی لازم نیست.</string>
+    <string name="sticker_recent">استیکرهای اخیر</string>
+    <string name="sticker_search_hint">جستجوی استیکر</string>
+    <string name="sticker_description">استیکر: %1$s</string>
+    <string name="sticker_own_item">استیکر شما، %1$d از %2$d</string>
+    <string name="sticker_not_accepted">این برنامه استیکر نمی‌پذیرد. چیزی فرستاده نشد.</string>
+    <string name="sticker_failed">استیکر فرستاده نشد. چیزی درج نشد.</string>
+    <string name="sticker_remove_recent">برداشتن از استیکرهای اخیر</string>
+    <string name="sticker_removed_recent">از استیکرهای اخیر برداشته شد</string>
+    <string name="ui_stickers_stored">بستهٔ استیکر: در این تلفن، %1$s</string>
+    <string name="ui_stickers_not_published">بستهٔ استیکر هنوز در دسترس نیست. چیزی بارگیری نشد و Kaon خودش دوباره تلاش نمی‌کند.</string>
+    <string name="ui_stickers_delete_title">بستهٔ استیکر حذف شود؟</string>
+    <string name="ui_stickers_delete_body">%1$s آزاد می‌شود. استیکرهای خودتان می‌مانند.</string>
+    <string name="ui_stickers_add">افزودن تصویر</string>
+    <string name="ui_stickers_adding">در حال ساختن استیکر از تصویرهای شما…</string>
+    <string name="ui_stickers_full">%1$d استیکر دارید، بیشترین تعداد ممکن: برای افزودن بقیه، چندتا را حذف کنید.</string>
+    <string name="ui_stickers_remove_title">این استیکر برداشته شود؟</string>
+    <string name="ui_stickers_remove_body">از این تلفن پاک می‌شود. عکسی که آن را از رویش ساختید سر جایش می‌ماند.</string>
+    <string name="ui_stickers_note">هر عکس در حافظهٔ خصوصی Kaon کپی می‌شود، حداکثر به پهنای ۵۱۲ پیکسل، بدون مکان یا جزئیات دیگرش. جایی که برنامه‌ای عکس نمی‌پذیرد چیزی درج نمی‌شود؛ به‌جایش «هم‌رسانی» برگهٔ هم‌رسانی Android را باز می‌کند. «پاک کردن اموجی‌های اخیر» استیکرهای اخیر را هم فراموش می‌کند.</string>
+    <string name="ui_stickers_notice_title">مجوز بستهٔ استیکر</string>
+    <string name="ui_nav_stickers_summary">برگهٔ استیکرها در پنل اموجی، وقتی استیکری در این تلفن باشد</string>
+    <string name="ui_stickers_missing">بستهٔ استیکر: %1$d استیکر، %2$s برای بارگیری</string>
+    <string name="ui_stickers_failed">بستهٔ استیکر: بارگیری متوقف شد. %1$s</string>
+    <string name="ui_stickers_confirm_title">بستهٔ استیکر بارگیری شود؟</string>
+    <string name="ui_stickers_confirm_body">%1$d استیکر از Fluent Emoji in 3D مایکروسافت (مجوز MIT)، %2$s، از github.com/namanwtf/kaon، در حافظهٔ خصوصی Kaon نگه داشته و با SHA-256 درون برنامه بررسی می‌شوند. فقط درخواست فایل فرستاده می‌شود.</string>
+    <string name="ui_downloads_from_stickers">از github.com/namanwtf/kaon، انتشار %1$s (Microsoft Fluent Emoji، MIT)</string>
+    <string name="ui_stickers_intro">از پنل اموجی برای برنامه‌هایی که عکس می‌پذیرند، مثل بیشتر پیام‌رسان‌ها، استیکر بفرستید: بستهٔ استیکر را بارگیری کنید، عکس‌های خودتان را بیفزایید، یا هر دو. استیکرها در همین تلفن می‌مانند؛ برنامه فقط وقتی روی یکی ضربه بزنید آن را می‌گیرد.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">%1$d استیکر از خودتان (حداکثر %2$d). برای حذف روی آن ضربه بزنید.</item>
+        <item quantity="other">%1$d استیکر از خودتان (حداکثر %2$d). برای حذف روی یکی ضربه بزنید.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d استیکر افزوده شد.</item>
+        <item quantity="other">%1$d استیکر افزوده شد.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$d تصویر خوانده نشد.</item>
+        <item quantity="other">%1$d تصویر خوانده نشد.</item>
+    </plurals>
+</resources>

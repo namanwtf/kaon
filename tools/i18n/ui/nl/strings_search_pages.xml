@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">schrijven, typen, toetsen, tekst, letters, spelling, hoofdletters</string>
+    <string name="ui_kw_page_gestures">vegen, glijden, schuiven, flick, aanraken, vinger, beweging, gebaren</string>
+    <string name="ui_kw_page_appearance">uiterlijk, thema, kleur, donkere modus, grootte, trilling, geluid, feedback, ontwerp</string>
+    <string name="ui_kw_page_languages">taal, indeling, toetsenbordtaal, meertalig, wereldbol, vertalen</string>
+    <string name="ui_kw_page_voice">dicteren, spraak, microfoon, mic, praten, spreken, spraak naar tekst, add-on</string>
+    <string name="ui_kw_page_privacy">privé, gegevens, data, geleerde woorden, tracking, volgen, incognito, veilig, beveiligd, internet, netwerk</string>
+    <string name="ui_kw_page_background">achtergrond, rechten, machtigingen, internet, netwerk, services, batterij, tracking, wat draait, gegevens, privé, privacy, veilig</string>
+    <string name="ui_kw_page_updates">update, bijwerken, upgrade, nieuwe versie, downloaden, installeren, release, github, internet, netwerk, privacy</string>
+    <string name="ui_kw_page_about">versie, licentie, credits, broncode, open source, reset, over</string>
+    <string name="ui_kw_page_licences">licentie, open source, credits, bibliotheken, juridisch, gpl, license</string>
+</resources>

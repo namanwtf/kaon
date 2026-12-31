@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">egna ord, lägg till ord, mina ord, personlig ordlista, användarordlista, ordlista, anpassade ord, genvägar, textgenvägar, textexpansion, förkortningar, fraser, omw</string>
+    <string name="ui_kw_text_shortcuts">genvägar, textgenvägar, textexpansion, expandera, förkortningar, fraser, textsnuttar, omw, on my way, ersätt</string>
+    <string name="ui_kw_shortcuts_on_space">expandera vid mellanslag, mellanslag, automatisk expansion, textexpansion, ersätt automatiskt, genvägar</string>
+    <string name="ui_kw_own_delete_all">radera mina ord, radera genvägar, rensa ordlistan, ta bort allt, integritet</string>
+    <string name="ui_kw_inline_autofill">autofyll, fyll i automatiskt, lösenord, lösenordshanterare, adresser, inloggningar, sparade inloggningar, e-postadresser, kreditkort, engångskod, otp, chips, autofyllchips, förslag i raden, autofill</string>
+</resources>

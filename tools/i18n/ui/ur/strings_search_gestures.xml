@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">انگلی کے اوپر لفظ, تیرتا لفظ, لائیو لفظ, سوائپ پیش نظارہ, سوائپ کرتے وقت لفظ دیکھیں</string>
+    <string name="ui_kw_swipe_context">سوائپ سیاق, جملہ, پچھلا لفظ, الفاظ کے جوڑے, اپوسٹروفی, سوائپ کی درستی, بہتر سوائپ</string>
+    <string name="ui_kw_swipe_model_context">سوائپ سیاق, پہلے کے دو الفاظ, پچھلے الفاظ, اگلے لفظ کا ماڈل, بہتر تجاویز, ڈاؤن لوڈ, سوائپ کی درستی, بہتر سوائپ, غلط سوائپ لفظ</string>
+    <string name="ui_kw_swipe_sharper">سوائپ کی درستی, تیز سوائپ, بہتر سوائپ, دہرے حروف, دوہرے حروف, سوائپ میچنگ, غلط سوائپ لفظ</string>
+    <string name="ui_kw_swipe_long_words">لمبے الفاظ, لمبا سوائپ, بڑے الفاظ, سوائپ کی درستی, سوائپ میچنگ, غلط لمبا لفظ</string>
+    <string name="ui_kw_swipe_word_choice">لفظ کا انتخاب, بہتر لفظ کا انتخاب, سوائپ کی درستی, سوائپ میچنگ, غلط سوائپ لفظ, سوائپ درجہ بندی, بہتر سوائپ</string>
+    <string name="ui_kw_swipe_learn_offset">سوائپ کی جگہ سیکھیں, سوائپ آفسیٹ, سوائپ ڈھل جاتا ہے, ذاتی سوائپ, انگوٹھا, سوائپ نیچے پڑتا ہے, سوائپ کیلیبریشن, سوائپ کی درستی</string>
+    <string name="ui_kw_swipe_record">سوائپس ریکارڈ کریں, سوائپ ریکارڈنگ, سوائپ ڈیٹا, سوائپس ایکسپورٹ, سوائپس شیئر, سوائپس حذف, سوائپ ٹائپنگ بہتر کریں, سوائپ کے نشانات, سوائپ لاگ</string>
+    <string name="ui_kw_swipe_short_words">چھوٹے الفاظ, چھوٹا سوائپ, دو حرفی الفاظ, تین حرفی الفاظ, سوائپ کی درستی, سوائپ میچنگ</string>
+    <string name="ui_kw_swipe_typing">سوائپ, گلائیڈ, اشارے سے ٹائپنگ, پھسلانا, لفظ کا اشارہ, لکیر, الفاظ بنائیں, swipe, glide</string>
+    <string name="ui_kw_flick">فلک, فوری لفظ, متوقع لفظ, اوپر سوائپ, لفظ داخل کریں, شارٹ کٹ, اوپر, flick</string>
+    <string name="ui_kw_flick_hints">اشارہ, اشارے, لیبل, چھوٹے الفاظ, کلیدوں پر الفاظ, متوقع الفاظ</string>
+    <string name="ui_kw_flick_fill">کلیدیں بھریں, ہر کلید, سب کلیدیں, زیادہ الفاظ, کم الفاظ, بے ترتیب الفاظ, کلیدوں پر الفاظ, جملہ, اگلا لفظ</string>
+    <string name="ui_kw_symbols">نمبر, ہندسے, خاص حروف, رموز اوقاف, نیچے سوائپ, علامت, نیچے</string>
+    <string name="ui_kw_trackpad">کرسر, کیریٹ, کرسر ہلائیں, اسپیس بار, پھسلانا, پوائنٹر, ٹچ پیڈ, ٹریک پیڈ, متن میں ترمیم, cursor, trackpad</string>
+    <string name="ui_kw_delete">لفظ حذف کریں, بیک اسپیس, مٹائیں, لفظ ہٹائیں, بائیں سوائپ, بائیں پھسلائیں, غلطی سے</string>
+    <string name="ui_kw_undo">بحال, واپس لائیں, واپس رکھیں, حذف کالعدم, دائیں سوائپ, دوبارہ کریں</string>
+    <string name="ui_kw_trackpad_hold">کرسر, کیریٹ, کرسر ہلائیں, دبائے رکھیں, دیر تک دبائیں, گھسیٹیں, ٹریک پیڈ</string>
+    <string name="ui_kw_sensitivity">حساسیت, ہلکا, مضبوط, عام, اشارے, فلک, سوائپ, کتنا دور, غلطی سے, بہت آسان, بہت مشکل</string>
+    <string name="ui_kw_backspace_slide">بیک اسپیس سلائیڈ, حذف کلید سلائیڈ, الفاظ منتخب کریں, الفاظ حذف کریں, بائیں پھسلائیں, مٹائیں, الفاظ ہٹائیں</string>
+    <string name="ui_kw_delete_run">الفاظ حذف کریں, بار بار سوائپ, سوائپ سے حذف, تیز, کئی الفاظ, سلسلہ</string>
+    <string name="ui_kw_trackpad_select">منتخب کریں, انتخاب, نمایاں کریں, دوسری انگلی, دو انگلیاں, شفٹ, ٹریک پیڈ, کرسر, کاپی</string>
+</resources>

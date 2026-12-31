@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">Bokstavsstorlek</string>
+    <string name="ui_ap_label_size_summary">Hur stora bokstäverna på tangenterna är. De små tipsen, symbolerna och emojin växer och krymper med dem; tangenterna behåller sin storlek. 100 % är den vanliga storleken.</string>
+    <string name="ui_ap_light">Lättare tangentbord</string>
+    <string name="ui_ap_light_summary">För att spara batteri: inget tangentljud, ingen vibration vid tangenttryck, inga tangentbubblor och inga animationer. När Batterisparläge är på är standard; Av behåller alla effekter, som förut.</string>
+    <string name="ui_light_off">Av</string>
+    <string name="ui_light_battery_saver">När Batterisparläge är på</string>
+    <string name="ui_light_always">Alltid</string>
+    <string name="ui_light_now_on">Batterisparläget är på nu, så tangentbordet är lättare.</string>
+    <string name="ui_emoji_local_search">Emojinamn på ditt språk</string>
+    <string name="ui_emoji_local_search_summary">Sök bland emoji och se deras namn på tangentbordets språk, till exempel hindi, tyska eller hinglish; de engelska namnen hittar dem fortfarande. Av söker bara på engelska, som förut.</string>
+    <string name="ui_kaomoji_tab">Fliken Kaomoji</string>
+    <string name="ui_kaomoji_tab_summary">En sista flik i emojipanelen med ansikten gjorda av tecken, till exempel (^‿^) och ¯\\_(ツ)_/¯, grupperade efter känsla.</string>
+    <string name="ui_lang_per_app">Kom ihåg språket för varje app</string>
+    <string name="ui_lang_per_app_summary">Tangentbordet öppnas på det språk du senast bytte till i den appen. Sparas bara på den här telefonen: appens namn och språket, aldrig det du skriver. Inte i inkognito- eller lösenordsfält.</string>
+    <string name="ui_lang_per_app_forget">Glöm apparnas språk</string>
+    <string name="ui_lang_per_app_count">Ihågkommet för %1$d appar.</string>
+    <string name="ui_lang_per_app_none">Ingen app ihågkommen än.</string>
+    <string name="ui_lang_per_app_forgotten">Klart. Varje app öppnas på det senaste språket igen.</string>
+    <string name="ui_backup_section">Dina inställningar</string>
+    <string name="ui_backup_save">Spara inställningarna i en fil</string>
+    <string name="ui_backup_save_summary">Alla tangentbordsinställningar i en liten fil som du väljer, för att konfigurera en ny telefon eller gå tillbaka senare. Inget du har skrivit eller Kaon har lärt sig finns i den.</string>
+    <string name="ui_backup_restore">Återställ inställningarna från en fil</string>
+    <string name="ui_backup_restore_summary">Ställer in tangentbordet som filen säger. Inställningar som inte finns i filen återgår till standard, utom integritetsreglagen; det Kaon har lärt sig rörs inte.</string>
+    <string name="ui_backup_restore_confirm_title">Återställa inställningarna från den här filen?</string>
+    <string name="ui_backup_restore_confirm_body">Dina tangentbordsinställningar blir de som finns i filen. Inställningar som inte finns i filen återgår till standard. ”Lär dig aldrig”, vad Kaon får lära sig och ”Visa nyligen kopierad text” förblir som de är om inte filen ställer in dem. Inget som Kaon har lärt sig rörs.</string>
+    <string name="ui_backup_restore_confirm_yes">Återställ</string>
+    <string name="ui_backup_saved">Sparade %1$d inställningar som skiljer sig från standard.</string>
+    <string name="ui_backup_restored">%1$d inställningar återställdes.</string>
+    <string name="ui_backup_restored_skipped">Återställde %1$d inställningar. %2$d i filen kunde inte användas här och lämnades bort.</string>
+    <string name="ui_backup_open_language_moved">Språket som filen öppnar tangentbordet på är inte ett av dess språk, så tangentbordet öppnas på det första av dem.</string>
+    <string name="ui_backup_not_settings">Det här är ingen inställningsfil för Kaon. Inget har ändrats.</string>
+    <string name="ui_backup_failed">Filen kunde inte öppnas. Inget har ändrats.</string>
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d av %3$d</string>
+    <string name="kaomoji_joy">Glad</string>
+    <string name="kaomoji_love">Kärlek</string>
+    <string name="kaomoji_hello">Hej och hej då</string>
+    <string name="kaomoji_cheer">Jubel</string>
+    <string name="kaomoji_shy">Blyg</string>
+    <string name="kaomoji_unsure">Osäker</string>
+    <string name="kaomoji_surprise">Förvånad</string>
+    <string name="kaomoji_sad">Ledsen</string>
+    <string name="kaomoji_angry">Arg</string>
+    <string name="kaomoji_sleepy">Sömnig</string>
+    <string name="kaomoji_animals">Djur</string>
+</resources>

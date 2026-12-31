@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">میرا ٹائپ کرنے کا انداز سیکھیں, ٹائپنگ کا انداز, ٹچ ماڈل, کلید کے کنارے, موٹی انگلیاں, انگوٹھا, درستی, غلط کلید, ڈھلنا, ذاتی</string>
+    <string name="ui_kw_learn_names">نام, جگہیں, رابطے, لوگ, نام سیکھیں, بڑے حروف, سیکھے گئے الفاظ سوائپ کریں, ذاتی الفاظ</string>
+    <string name="ui_kw_learn_corrections">اصلاحات سیکھیں, میری غلطیاں, میری ٹائپنگ کی غلطیاں, الفاظ درست کریں, teh, becuase, اصلاح کالعدم, ذاتی خود اصلاح, خود اصلاح سیکھتی ہے</string>
+    <string name="ui_kw_chat_shorthand">مختصر نویسی, چیٹ, سلینگ, مخففات, gng, rn, idk, ngl, tbh, u, ur, ٹیکسٹنگ, ہنگلش, nhi, kr, اپوسٹروفی, cest</string>
+    <string name="ui_kw_learn_touch_reset">ٹائپنگ کا انداز ری سیٹ, ٹچ بھول جائیں, کلید کے کنارے, دوبارہ شروع, صاف کریں, حذف, رازداری</string>
+</resources>

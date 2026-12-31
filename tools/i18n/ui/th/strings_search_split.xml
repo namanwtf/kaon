@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">แยก, แป้นพิมพ์แยก, สองซีก, แบ่งครึ่ง, นิ้วโป้ง, แป้นพิมพ์นิ้วโป้ง, จอพับ, กางออก, หน้าจอด้านใน, แท็บเล็ต, แนวนอน, ตะแคง, ช่องว่าง, split</string>
+    <string name="ui_kw_split_repeat">ปุ่มซ้ำ, ทำซ้ำปุ่ม, ปุ่มตรงกลาง, ทั้งสองซีก, ทั้งสองด้าน, g และ v, ปุ่มที่ซ่อน, แยก</string>
+    <string name="ui_kw_split_gap">ช่องว่าง, ระยะห่าง, ตรงกลาง, ตรงกลางว่าง, ระยะทาง, ซีกใกล้กันขึ้น, ซีกใหญ่ขึ้น, ปุ่มใหญ่ขึ้น, แยก</string>
+</resources>

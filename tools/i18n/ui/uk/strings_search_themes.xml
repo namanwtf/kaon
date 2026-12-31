@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">теми, тема, скіни, галерея, вигляд, стилі, кольори, фони</string>
+    <string name="ui_kw_gallery">теми, галерея тем, кольори, вигляд, скін, стиль, фон, градієнт, шпалери, зображення, чорна, висока контрастність, доступність, природа, kaon violet</string>
+    <string name="ui_kw_key_borders">межі клавіш, контур, рамка, краї, лінії клавіш, окремі клавіші</string>
+    <string name="ui_kw_key_corners">кути, заокруглені, круглі клавіші, квадратні клавіші, форма клавіші, радіус</string>
+    <string name="ui_kw_key_gap">інтервал, проміжок, відстань між клавішами, відступ, проміжок клавіш, компактно, широко</string>
+    <string name="ui_kw_photo_choose">фото, зображення, картинка, власне фото, власний фон, зображення з галереї, шпалери</string>
+    <string name="ui_kw_photo_dim">затемнити, затемнення, темрява, яскравість, яскравість фото</string>
+    <string name="ui_kw_photo_blur">розмиття, розмити, пом’якшити, м’яко, різкість, розмиття фото</string>
+</resources>

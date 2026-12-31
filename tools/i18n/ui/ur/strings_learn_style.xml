@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">سیکھنا</string>
+    <string name="ui_learn_touch">سیکھیں کہ آپ کیسے ٹائپ کرتے ہیں</string>
+    <string name="ui_learn_touch_summary">سیکھتا ہے کہ ہر حرف کی کلید پر آپ کی انگلیاں کہاں پڑتی ہیں اور حروف کے درمیان کنارے تھوڑے سے اسی کے مطابق کرتا ہے، ہر اسکرین سائز کے لیے الگ۔ صرف ان الفاظ سے جو آپ نے ٹائپ کر کے رکھے، پاس ورڈ یا پوشیدہ خانوں میں کبھی نہیں، اور صرف اسی فون پر۔ بند ہونے پر کلیدیں پہلے جیسی رہتی ہیں۔</string>
+    <string name="ui_learn_names">نام اور جگہیں سیکھیں</string>
+    <string name="ui_learn_names_summary">hi اور with جیسے الفاظ کے بعد ٹائپ کیے گئے نام پیش کرتا ہے، Kaon کے سیکھے ہوئے الفاظ کو سوائپ کرنے دیتا ہے، اور جب کسی لفظ کو بڑا حرف صرف جملے کے آغاز کی وجہ سے ملا ہو تو اسے چھوٹے حروف میں رکھتا ہے۔ بند ہونے پر پہلے جیسا۔</string>
+    <string name="ui_learn_corrections">آپ کی اصلاحات سے سیکھیں</string>
+    <string name="ui_learn_corrections_summary">جب آپ ایک ہی غلطی دو بار ہاتھ سے درست کریں تو اس کے بعد Kaon اسے آپ کے لیے درست کرتا ہے، اور جو اصلاح آپ دو بار کالعدم کریں وہ بھلا دی جاتی ہے۔ نام، ای میل پتے، فون نمبر یا پتے کبھی نہیں، پاس ورڈ یا پوشیدہ خانوں میں کبھی نہیں، اور صرف اسی فون پر۔ بند ہونے پر پہلے جیسا۔</string>
+    <string name="ui_chat_shorthand">چیٹ کے مختصر الفاظ ویسے ہی رہنے دیں جیسے آپ ٹائپ کریں</string>
+    <string name="ui_chat_shorthand_summary">gng، rn اور idk جیسے الفاظ جیسے ٹائپ کریں ویسے ہی رہتے ہیں، اور پوری شکل پٹی پر پیش کی جاتی ہے۔ بند ہونے پر پہلے جیسا۔</string>
+    <string name="ui_learn_touch_reset">ٹائپ کرنے کا انداز ری سیٹ کریں</string>
+    <string name="ui_learn_touch_reset_hint">ہر اسکرین سائز کے لیے بھول جاتا ہے کہ آپ کے ٹیپ کلیدوں پر کہاں پڑتے ہیں اور آپ کی سوائپس کہاں ہوتی ہیں۔ صرف یہ رکھا جاتا ہے کہ وہ کہاں پڑتے ہیں، آپ کا ٹائپ کیا ہوا کبھی نہیں۔</string>
+    <string name="ui_learn_touch_reset_empty">ابھی کچھ نہیں سیکھا۔ صرف یہ رکھا جاتا ہے کہ ٹیپ کہاں پڑتے ہیں، آپ کا ٹائپ کیا ہوا کبھی نہیں۔</string>
+    <string name="ui_learn_touch_reset_summary">سیکھے گئے ٹیپ: %1$d، اسکرین سائز: %2$d۔ صرف یہ رکھا جاتا ہے کہ ٹیپ کہاں پڑتے ہیں، آپ کا ٹائپ کیا ہوا کبھی نہیں۔</string>
+    <string name="ui_learn_touch_reset_confirm_title">ٹائپ کرنے کا انداز ری سیٹ کریں؟</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon ہر اسکرین سائز کے لیے بھول جاتا ہے کہ ٹیپ اور سوائپ کرتے وقت آپ کی انگلیاں کلیدوں پر کہاں پڑتی ہیں، اور کلیدوں کے معیاری کناروں پر واپس آ جاتا ہے۔ اسے واپس نہیں کیا جا سکتا۔</string>
+    <string name="ui_learn_touch_reset_confirm_yes">ری سیٹ کریں</string>
+    <string name="ui_learn_touch_reset_done">ہو گیا۔ کلیدوں کے کنارے پھر سے معیاری ہیں۔</string>
+</resources>

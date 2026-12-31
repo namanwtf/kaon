@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_strip.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="key_emoji">อีโมจิ</string>
+    <string name="strip_mic">การพิมพ์ด้วยเสียง</string>
+    <string name="popup_keyboards">เลือกแป้นพิมพ์</string>
+    <string name="clip_chip_dismiss">ปิด</string>
+    <string name="clip_chip_paste">วาง</string>
+    <string name="clip_chip_description">วางข้อความที่คัดลอก: %1$s</string>
+    <string name="clip_chip_description_hidden">วางข้อความที่คัดลอก ซ่อนไว้เพราะดูเหมือนเป็นข้อมูลส่วนตัว</string>
+    <string name="ui_voice_strip_mic">ไมโครโฟนในแถบคำแนะนำ</string>
+    <string name="ui_voice_strip_mic_summary">ไมโครโฟนอยู่ที่ปลายด้านขวาของแถบคำแนะนำ ปิด: เป็นปุ่มในแถวล่าง เหมือนเดิม</string>
+    <string name="ui_lang_one_globe">ปุ่มรูปโลกและชื่อภาษาเมื่อมีรูปแบบแป้นเดียว</string>
+    <string name="ui_lang_one_globe_summary">เมื่อมีรูปแบบแป้นเดียวก็ไม่มีอะไรให้สลับ ปุ่มรูปโลกและชื่อบนแป้นเว้นวรรคจึงถูกซ่อน และการกดแป้นจุลภาคค้างจะเสนอแป้นพิมพ์อื่น เปิดตัวเลือกนี้เพื่อแสดงไว้เสมอ</string>
+    <string name="ui_emoji_key">ปุ่มอีโมจิในแถวล่าง</string>
+    <string name="ui_emoji_key_summary">ปุ่มข้างจุลภาคจะเปิดแผงอีโมจิ ปิด: การกดแป้นจุลภาคค้างจะเสนออีโมจิแทน</string>
+    <string name="ui_clipboard_suggest">แสดงข้อความที่เพิ่งคัดลอก</string>
+    <string name="ui_clipboard_suggest_summary">ภายในหนึ่งนาทีหลังคัดลอกข้อความ แถบคำแนะนำจะเสนอให้วางข้อความนั้นเมื่อแป้นพิมพ์เปิด ไม่ทำในช่องรหัสผ่าน ช่องที่ไม่ต้องการคำแนะนำ หรือช่องไม่ระบุตัวตน ข้อความที่ดูเป็นข้อมูลส่วนตัวจะถูกเสนอโดยไม่แสดง ไม่มีการบันทึกข้อความ</string>
+    <string name="ui_comma_settings">การตั้งค่าบนปุ่มจุลภาค</string>
+    <string name="ui_comma_settings_summary">กดแป้นจุลภาคค้างแล้วเลื่อนไปที่รูปเฟืองเพื่อเปิดการตั้งค่า Kaon กดค้างแล้วปล่อยยังคงพิมพ์จุลภาคเหมือนเดิม</string>
+</resources>

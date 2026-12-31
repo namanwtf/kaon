@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Вивчати адреси електронної пошти, номери телефонів і адреси</string>
+    <string name="ui_personal_learn_summary">Те, що ви вводите в призначені для них поля, щойно скористаєтеся цим двічі. Пропонується лише у відповідних полях, зберігається на цьому телефоні, зашифровано. Вимкнено: нічого не вивчається й не пропонується, а вже вивчене залишається, доки ви його не видалите.</string>
+    <string name="ui_personal_delete">Видалити адреси електронної пошти, номери телефонів і адреси</string>
+    <string name="ui_personal_delete_summary">Забути ті, які вивчив Kaon. Ваші слова зберігаються.</string>
+    <string name="ui_personal_delete_title">Видалити вивчені адреси електронної пошти, номери телефонів і адреси?</string>
+    <string name="ui_personal_delete_body">Kaon забуває всі, які вивчив на цьому телефоні. Скасувати це неможливо.</string>
+    <string name="ui_personal_delete_yes">Видалити</string>
+    <string name="ui_personal_deleted">Видалено.</string>
+</resources>

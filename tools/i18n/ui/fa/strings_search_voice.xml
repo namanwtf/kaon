@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_voice.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_voice_key">میکروفون, میک, دیکته کردن, دیکته, گفتار, صحبت, حرف زدن, دکمهٔ صدا</string>
+    <string name="ui_kw_voice_quiet_speech">آرام, آهسته, دور, فاصله, به اندازهٔ یک دست, نه نزدیک, بلند, بلندتر, بلندی صدا, بهره, تقویت, حساسیت میکروفون, شنیدن, نمی‌شنود</string>
+    <string name="ui_kw_voice_live">متن زنده, ناقص, واژه‌ها هنگام صحبت, رونوشت, باتری</string>
+    <string name="ui_kw_voice_accurate">صدای دقیق‌تر, تشخیص بهتر, مدل بزرگ‌تر, whisper small, دقت, واژه‌های اشتباه شنیده‌شده, تایپ صوتی بهتر</string>
+    <string name="ui_kw_voice_live_in_text">واژه‌ها هم‌زمان با صحبتم, تایپ هم‌زمان با صحبت, تایپ زنده, دیکتهٔ زنده, واژه‌ها در کادر متن, بی‌درنگ, جریانی, gboard, دیدن واژه‌ها هنگام صحبت, زیرخط‌دار</string>
+    <string name="ui_kw_voice_use_addon">برنامهٔ kaon voice, افزونه, برنامهٔ جداگانه, برنامهٔ صوتی قدیمی, فعلاً</string>
+    <string name="ui_kw_voice_auto_language">تشخیص زبان, زبان گفتاری, زبان گفتار, زبان خودکار</string>
+    <string name="ui_kw_voice_strip_mic">میکروفون در نوار پیشنهاد, میک در سمت راست, دکمهٔ صدا, کلید اموجی, ردیف پایین</string>
+    <string name="ui_kw_voice_hindi_script">هینگلیش, هندی, دوناگری, حروف لاتین, حروف انگلیسی, لاتین, لاتینی‌شده, خط, نویسه‌گردانی</string>
+    <string name="ui_kw_voice_stop_button">دکمهٔ توقف, توقف دیکته, ضبط, نشانگر ضبط, پویانمایی, تپش, در حال گوش دادن, پویانمایی میکروفون, لغو</string>
+    <string name="ui_kw_voice_keep_screen_on">صفحه روشن, صفحه خاموش, زمان خاموشی صفحه, نمایشگر, بیدار, خواب, صفحه خاموش می‌شود, دیکته متوقف می‌شود</string>
+    <string name="ui_kw_voice_keep_interrupted">قطع‌شده, واژه‌های ازدست‌رفته, متن از دست رفت, همه‌چیز می‌رود, دکمهٔ روشن‌خاموش, صفحه خاموش, صفحه‌کلید بسته, تغییر برنامه, نگه داشتن متن</string>
+</resources>

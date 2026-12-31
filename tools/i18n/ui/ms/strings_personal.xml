@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Pelajari alamat e-mel, nombor telefon dan alamat</string>
+    <string name="ui_personal_learn_summary">Apa yang anda taip ke dalam medan yang dibuat untuknya, setelah anda menggunakannya dua kali. Ditawarkan hanya dalam medan yang sepadan, disimpan pada telefon ini, disulitkan. Mati: tiada apa-apa dipelajari atau ditawarkan, dan apa yang telah dipelajari kekal sehingga anda memadamnya.</string>
+    <string name="ui_personal_delete">Padam alamat e-mel, nombor telefon dan alamat</string>
+    <string name="ui_personal_delete_summary">Lupakan yang telah dipelajari Kaon. Perkataan anda disimpan.</string>
+    <string name="ui_personal_delete_title">Padam alamat e-mel, nombor telefon dan alamat yang dipelajari?</string>
+    <string name="ui_personal_delete_body">Kaon melupakan setiap satu yang telah dipelajarinya, pada telefon ini. Ia tidak boleh dibuat asal.</string>
+    <string name="ui_personal_delete_yes">Padam</string>
+    <string name="ui_personal_deleted">Dipadamkan.</string>
+</resources>

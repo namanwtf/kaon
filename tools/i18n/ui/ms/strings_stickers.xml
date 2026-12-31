@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">Pelekat</string>
+    <string name="ui_stickers_switch">Tab pelekat</string>
+    <string name="ui_stickers_switch_summary">Tab Pelekat di hujung panel emoji sebaik sahaja ada pelekat pada telefon ini, dengan pelekat terbaharu dan carian. Tidak pernah dalam medan kata laluan atau inkognito. Mati: panel emoji seperti dahulu.</string>
+    <string name="ui_stickers_pack">Pek pelekat</string>
+    <string name="ui_stickers_download_summary">Muat turun atau padam pek pelekat pilihan. Dimuat turun hanya apabila anda mengetik, disemak berbanding SHA-256 dalam apl.</string>
+    <string name="ui_stickers_own">Pelekat anda</string>
+    <string name="ui_stickers_own_summary">Jadikan gambar anda sendiri pelekat. Pemilih foto Android menunjukkan kepada Kaon hanya apa yang anda pilih: tiada kebenaran diperlukan.</string>
+    <string name="sticker_recent">Pelekat terbaharu</string>
+    <string name="sticker_search_hint">Cari pelekat</string>
+    <string name="sticker_description">Pelekat: %1$s</string>
+    <string name="sticker_own_item">Pelekat anda %1$d daripada %2$d</string>
+    <string name="sticker_not_accepted">Apl ini tidak menerima pelekat. Tiada apa-apa dihantar.</string>
+    <string name="sticker_failed">Pelekat tidak dapat dihantar. Tiada apa-apa dimasukkan.</string>
+    <string name="sticker_remove_recent">Alih keluar daripada pelekat terbaharu</string>
+    <string name="sticker_removed_recent">Dialih keluar daripada pelekat terbaharu</string>
+    <string name="ui_stickers_stored">Pek pelekat: pada telefon ini, %1$s</string>
+    <string name="ui_stickers_not_published">Pek pelekat belum tersedia. Tiada apa-apa dimuat turun, dan Kaon tidak akan mencuba lagi sendiri.</string>
+    <string name="ui_stickers_delete_title">Padam pek pelekat?</string>
+    <string name="ui_stickers_delete_body">Mengosongkan %1$s. Pelekat anda sendiri kekal.</string>
+    <string name="ui_stickers_add">Tambah gambar</string>
+    <string name="ui_stickers_adding">Membuat pelekat daripada gambar anda…</string>
+    <string name="ui_stickers_full">Anda mempunyai %1$d pelekat, jumlah maksimum: alih keluar sebahagian untuk menambah yang lain.</string>
+    <string name="ui_stickers_remove_title">Alih keluar pelekat ini?</string>
+    <string name="ui_stickers_remove_body">Ia dipadam daripada telefon ini. Gambar yang anda gunakan untuk membuatnya kekal di tempatnya.</string>
+    <string name="ui_stickers_note">Setiap gambar disalin ke dalam storan peribadi Kaon, paling lebar 512 piksel, tanpa lokasi atau butiran lain. Di mana apl tidak menerima gambar, tiada apa-apa dimasukkan; sebaliknya Kongsi membuka helaian perkongsian Android. Kosongkan emoji terbaharu turut melupakan pelekat terbaharu.</string>
+    <string name="ui_stickers_notice_title">Lesen pek pelekat</string>
+    <string name="ui_nav_stickers_summary">Tab Pelekat dalam panel emoji sebaik sahaja ada pelekat pada telefon ini</string>
+    <string name="ui_stickers_missing">Pek pelekat: %1$d pelekat, %2$s untuk dimuat turun</string>
+    <string name="ui_stickers_failed">Pek pelekat: muat turun terhenti. %1$s</string>
+    <string name="ui_stickers_confirm_title">Muat turun pek pelekat?</string>
+    <string name="ui_stickers_confirm_body">%1$d pelekat daripada Fluent Emoji in 3D Microsoft (Lesen MIT), %2$s, daripada github.com/namanwtf/kaon, disimpan dalam storan peribadi Kaon dan disemak berbanding SHA-256 dalam apl. Hanya permintaan untuk fail dihantar.</string>
+    <string name="ui_downloads_from_stickers">Daripada github.com/namanwtf/kaon, keluaran %1$s (Microsoft Fluent Emoji, MIT)</string>
+    <string name="ui_stickers_intro">Hantar pelekat daripada panel emoji ke apl yang menerima gambar, seperti kebanyakan aplikasi pemesejan: muat turun pek pelekat, tambah gambar anda sendiri, atau kedua-duanya. Pelekat kekal pada telefon ini; apl mendapat pelekat hanya apabila anda mengetiknya.</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="other">%1$d pelekat anda (paling banyak %2$d). Ketik satu untuk mengalih keluarnya.</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="other">%1$d pelekat ditambah.</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="other">%1$d gambar tidak dapat dibaca.</item>
+    </plurals>
+</resources>

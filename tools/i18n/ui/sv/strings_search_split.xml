@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">delat, delat tangentbord, två halvor, uppdelat, tummar, tumtangentbord, vikbar, utvikt, inre skärm, surfplatta, liggande, på tvären, mellanrum, split</string>
+    <string name="ui_kw_split_repeat">upprepa tangenter, dubblerade tangenter, mittentangenter, båda halvorna, båda sidor, g och v, dolda tangenter, delning</string>
+    <string name="ui_kw_split_gap">mellanrum, avstånd, mitten, tom mitt, närmare halvor, större halvor, större tangenter, delning</string>
+</resources>

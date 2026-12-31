@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_themes.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_themes">motywy, motyw, skórki, galeria, wygląd, style, kolory, tła</string>
+    <string name="ui_kw_gallery">motywy, galeria motywów, kolory, wygląd, skórka, styl, tło, gradient, tapeta, obraz, czarny, wysoki kontrast, dostępność, natura, kaon violet</string>
+    <string name="ui_kw_key_borders">obramowanie klawiszy, kontur, obramowanie, krawędzie, linie klawiszy, oddzielone klawisze</string>
+    <string name="ui_kw_key_corners">narożniki, zaokrąglone, okrągłe klawisze, kwadratowe klawisze, kształt klawisza, promień</string>
+    <string name="ui_kw_key_gap">odstępy, przerwa, odstęp między klawiszami, margines, odstęp klawiszy, zwarty, szeroki</string>
+    <string name="ui_kw_photo_choose">zdjęcie, obraz, obrazek, własne zdjęcie, własne tło, obraz z galerii, tapeta</string>
+    <string name="ui_kw_photo_dim">przyciemnij, przyciemnienie, ciemność, jasność, jasność zdjęcia</string>
+    <string name="ui_kw_photo_blur">rozmycie, rozmyj, zmiękcz, miękkie, ostrość, rozmycie zdjęcia</string>
+</resources>

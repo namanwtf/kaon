@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">rozmiar liter, rozmiar etykiet, rozmiar czcionki, rozmiar tekstu, większe litery, mniejsze litery, duże litery, duży tekst, czytelność, wzrok, etykiety klawiszy</string>
+    <string name="ui_kw_light_mode">bateria, oszczędzanie baterii, oszczędzanie energii, oszczędzaj baterię, lżej, niski pobór, mniej efektów, animacje, płynniej, wydajność, bez wibracji, bez haptyki, bez dźwięku, bez dźwięku klawiszy</string>
+    <string name="ui_kw_emoji_local_search">wyszukiwanie emoji, nazwy emoji, język emoji, polskie emoji, emoji po polsku, hindi emoji, hinglish emoji, lokalne emoji, przetłumaczone emoji, znajdź emoji, opisy</string>
+    <string name="ui_kw_kaomoji">kaomoji, emotikony, buźki tekstowe, japońskie emotikony, wzruszenie ramion, buźki, uśmiechy, buźki ascii</string>
+    <string name="ui_kw_app_language">język dla aplikacji, język aplikacji, każda aplikacja, zapamiętaj język, automatyczny język, zmiana języka, per aplikacja</string>
+    <string name="ui_kw_app_language_forget">zapomnij języki aplikacji, wyczyść języki aplikacji, usuń, resetuj, język dla aplikacji</string>
+    <string name="ui_kw_backup_save">kopia zapasowa, backup, zapisz ustawienia, eksportuj ustawienia, plik ustawień, nowy telefon, kopiuj ustawienia, json</string>
+    <string name="ui_kw_backup_restore">przywróć, importuj ustawienia, wczytaj ustawienia, plik ustawień, nowy telefon, kopia zapasowa</string>
+</resources>

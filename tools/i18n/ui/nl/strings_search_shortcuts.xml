@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_shortcuts.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_own">eigen woorden, woord toevoegen, mijn woorden, persoonlijk woordenboek, gebruikerswoordenboek, woordenboek, aangepaste woorden, snelkoppelingen, tekstsnelkoppelingen, tekstuitbreiding, afkortingen, zinnen, omw</string>
+    <string name="ui_kw_text_shortcuts">snelkoppelingen, tekstsnelkoppelingen, tekstuitbreiding, uitbreiden, afkortingen, zinnen, fragmenten, omw, on my way, vervangen</string>
+    <string name="ui_kw_shortcuts_on_space">uitbreiden bij spatie, spatiebalk, automatisch uitbreiden, tekstuitbreiding, automatisch vervangen, snelkoppelingen</string>
+    <string name="ui_kw_own_delete_all">mijn woorden verwijderen, snelkoppelingen verwijderen, woordenboek wissen, alles verwijderen, privacy</string>
+    <string name="ui_kw_inline_autofill">automatisch invullen, autofill, wachtwoorden, wachtwoordbeheer, adressen, inloggegevens, opgeslagen inloggegevens, e-mailadressen, creditcard, eenmalige code, otp, chips, autofill-chips, inline suggesties</string>
+</resources>

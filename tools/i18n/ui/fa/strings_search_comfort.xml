@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_label_size">اندازهٔ حروف, اندازهٔ برچسب, اندازهٔ قلم, اندازهٔ فونت, اندازهٔ متن, حروف بزرگ‌تر, حروف کوچک‌تر, متن بزرگ, خوانا, بینایی, برچسب کلیدها</string>
+    <string name="ui_kw_light_mode">باتری, بهینه‌سازی باتری, صرفه‌جویی انرژی, صرفه‌جویی باتری, سبک‌تر, مصرف کم, جلوه‌های کمتر, پویانمایی, انیمیشن, روان‌تر, کارایی, بدون لرزش, بدون بازخورد لمسی, بدون صدا, بدون صدای کلید</string>
+    <string name="ui_kw_emoji_local_search">جست‌وجوی اموجی, نام اموجی‌ها, زبان اموجی, اموجی هندی, اموجی هینگلیش, اموجی محلی, اموجی ترجمه‌شده, یافتن اموجی, شکلک, ایموجی</string>
+    <string name="ui_kw_kaomoji">kaomoji, کائوموجی, شکلک, شکلک متنی, صورتک متنی, شکلک ژاپنی, شانه بالا انداختن, صورتک, لبخند</string>
+    <string name="ui_kw_app_language">زبان هر برنامه, زبان برنامه, هر برنامه, به خاطر سپردن زبان, زبان خودکار, تغییر زبان, برای هر برنامه</string>
+    <string name="ui_kw_app_language_forget">فراموش کردن زبان برنامه‌ها, پاک کردن زبان برنامه‌ها, حذف, بازنشانی, زبان هر برنامه</string>
+    <string name="ui_kw_backup_save">پشتیبان, پشتیبان‌گیری, بکاپ, ذخیرهٔ تنظیمات, برون‌برد تنظیمات, فایل تنظیمات, تلفن جدید, کپی تنظیمات, json</string>
+    <string name="ui_kw_backup_restore">بازیابی, وارد کردن تنظیمات, بارگذاری تنظیمات, فایل تنظیمات, تلفن جدید, پشتیبان</string>
+</resources>

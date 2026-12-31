@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">คำเหนือนิ้ว, คำลอย, คำสด, ตัวอย่างการปัด, เห็นคำขณะปัด</string>
+    <string name="ui_kw_swipe_context">บริบทการปัด, ประโยค, คำก่อนหน้า, คู่คำ, อะพอสทรอฟี, ความแม่นยำการปัด, ปัดฉลาดขึ้น, swipe</string>
+    <string name="ui_kw_swipe_model_context">บริบทการปัด, สองคำก่อนหน้า, คำก่อนหน้า, โมเดลคำถัดไป, คำแนะนำที่ดีขึ้น, ดาวน์โหลด, ความแม่นยำการปัด, ปัดฉลาดขึ้น, ปัดได้คำผิด</string>
+    <string name="ui_kw_swipe_sharper">ความแม่นยำการปัด, ปัดแม่นขึ้น, ปัดดีขึ้น, ตัวอักษรซ้ำ, อักษรคู่, การจับคู่การปัด, ปัดได้คำผิด</string>
+    <string name="ui_kw_swipe_long_words">คำยาว, ปัดยาว, คำที่ยาวกว่า, ความแม่นยำการปัด, การจับคู่การปัด, คำยาวผิด</string>
+    <string name="ui_kw_swipe_word_choice">การเลือกคำ, เลือกคำแม่นขึ้น, ความแม่นยำการปัด, การจับคู่การปัด, ปัดได้คำผิด, การจัดอันดับการปัด, ปัดดีขึ้น</string>
+    <string name="ui_kw_swipe_learn_offset">เรียนรู้ตำแหน่งที่ปัด, ระยะเยื้องการปัด, ปัดปรับตัว, การปัดเฉพาะตัว, นิ้วโป้ง, ปัดต่ำไป, ปรับเทียบการปัด, ความแม่นยำการปัด</string>
+    <string name="ui_kw_swipe_record">บันทึกการปัด, การบันทึกการปัด, ข้อมูลการปัด, ส่งออกการปัด, แชร์การปัด, ลบการปัด, ปรับปรุงการพิมพ์แบบปัด, เส้นทางการปัด, บันทึกล็อกการปัด</string>
+    <string name="ui_kw_swipe_short_words">คำสั้น, ปัดสั้น, คำเล็ก, คำสองตัวอักษร, คำสามตัวอักษร, ความแม่นยำการปัด, การจับคู่การปัด</string>
+    <string name="ui_kw_swipe_typing">ปัด, พิมพ์แบบปัด, ลากนิ้ว, พิมพ์ด้วยท่าทาง, เลื่อนนิ้ว, ลากเส้น, วาดคำ, swipe, glide</string>
+    <string name="ui_kw_flick">ฟลิก, ดีดนิ้ว, คำด่วน, คำที่คาดเดา, ปัดขึ้น, ใส่คำ, ทางลัด, ขึ้น, flick</string>
+    <string name="ui_kw_flick_hints">คำใบ้, ป้ายชื่อ, คำเล็ก, คำบนแป้น, คำที่คาดเดา</string>
+    <string name="ui_kw_flick_fill">เติมแป้น, ทุกแป้น, แป้นทั้งหมด, คำมากขึ้น, คำน้อยลง, คำสุ่ม, คำบนแป้น, ประโยค, คำถัดไป</string>
+    <string name="ui_kw_symbols">ตัวเลข, เลข, อักขระพิเศษ, เครื่องหมายวรรคตอน, ปัดลง, สัญลักษณ์, ลง</string>
+    <string name="ui_kw_trackpad">เคอร์เซอร์, ตัวชี้, ย้ายเคอร์เซอร์, แป้นเว้นวรรค, เลื่อนนิ้ว, ทัชแพด, แทร็กแพด, แก้ไขข้อความ, cursor, trackpad</string>
+    <string name="ui_kw_delete">ลบคำ, แบ็กสเปซ, ลบ, ลบทิ้ง, ปัดซ้าย, เลื่อนซ้าย, ลบโดยไม่ตั้งใจ</string>
+    <string name="ui_kw_undo">กู้คืน, นำกลับมา, ใส่กลับ, ยกเลิกการลบ, ปัดขวา, ทำซ้ำ</string>
+    <string name="ui_kw_trackpad_hold">เคอร์เซอร์, ตัวชี้, ย้ายเคอร์เซอร์, กดค้าง, ลาก, แทร็กแพด</string>
+    <string name="ui_kw_sensitivity">ความไว, เบา, หนักแน่น, ปกติ, ท่าทาง, ฟลิก, ปัด, ไกลแค่ไหน, ไม่ตั้งใจ, ง่ายเกินไป, ยากเกินไป</string>
+    <string name="ui_kw_backspace_slide">เลื่อนแบ็กสเปซ, เลื่อนแป้นลบ, เลือกคำ, ลบคำ, เลื่อนซ้าย, ลบ, ลบหลายคำ</string>
+    <string name="ui_kw_delete_run">ลบคำ, ปัดซ้ำ, ปัดลบ, เร็วขึ้น, หลายคำ, ต่อเนื่อง</string>
+    <string name="ui_kw_trackpad_select">เลือก, การเลือก, ไฮไลต์, นิ้วที่สอง, สองนิ้ว, shift, แทร็กแพด, เคอร์เซอร์, คัดลอก</string>
+</resources>

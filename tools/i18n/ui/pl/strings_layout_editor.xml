@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_cl_title">Twoje własne układy</string>
+    <string name="ui_cl_intro">Skopiuj dowolny układ i zmień jego klawisze, znaki pod długim naciśnięciem i rzędy. Pisze w języku układu, z którego go skopiowano. Zapisany układ włącz w sekcji Języki. Układy dostarczane z Kaon nigdy się nie zmieniają.</string>
+    <string name="ui_cl_new">Nowy układ</string>
+    <string name="ui_cl_import">Importuj plik układu</string>
+    <string name="ui_cl_share">Udostępnij</string>
+    <string name="ui_cl_save_file">Zapisz w pliku</string>
+    <string name="ui_cl_default_name">%1$s (własny)</string>
+    <string name="ui_cl_too_many">Masz %1$d własnych układów, czyli najwięcej, ile Kaon przechowuje.</string>
+    <string name="ui_cl_import_failed">Ten plik nie jest układem Kaon albo jest za duży.</string>
+    <string name="ui_cl_import_newer">Ten układ wymaga nowszej wersji Kaon.</string>
+    <string name="ui_cl_import_line">Nie można odczytać wiersza %1$d tego pliku układu.</string>
+    <string name="ui_cl_tap_hint">Dotknij klawisza, na klawiaturze lub poniżej, aby go zmienić.</string>
+    <string name="ui_cl_name">Nazwa</string>
+    <string name="ui_cl_row">Rząd %1$d</string>
+    <string name="ui_cl_add_row">Dodaj rząd</string>
+    <string name="ui_cl_key_title">Klawisz %1$d w rzędzie %2$d</string>
+    <string name="ui_cl_character">Znak</string>
+    <string name="ui_cl_shifted">Z Shift (puste: wielka litera)</string>
+    <string name="ui_cl_popups">Długie naciśnięcie (oddzielone spacjami)</string>
+    <string name="ui_cl_width">Szerokość %1$s</string>
+    <string name="ui_cl_narrower">Węższy</string>
+    <string name="ui_cl_wider">Szerszy</string>
+    <string name="ui_cl_move_left">Przesuń w lewo</string>
+    <string name="ui_cl_move_right">Przesuń w prawo</string>
+    <string name="ui_cl_add_key">Dodaj klawisz</string>
+    <string name="ui_cl_add_gap">Dodaj odstęp</string>
+    <string name="ui_cl_key_gap">Odstęp</string>
+    <string name="ui_cl_discard">Wyjść bez zapisywania?</string>
+    <string name="ui_cl_leave">Wyjdź</string>
+    <string name="ui_cl_p_name">Nadaj mu nazwę o długości do %1$d znaków, z których wszystkie da się wyświetlić.</string>
+    <string name="ui_cl_p_layout">Układ ma od 1 do %1$d rzędów, najwyżej %2$d klawiszy i co najmniej jedną literę.</string>
+    <string name="ui_cl_p_row">Rząd %1$d: od 1 do %2$d klawiszy, najwyżej %3$d szerokości (w rzędzie spacji co najmniej 2).</string>
+    <string name="ui_cl_p_key">%1$s: nie można użyć jego znaku, znaków z Shift lub długiego naciśnięcia albo szerokości, lub inny klawisz wpisuje tę samą literę.</string>
+    <string name="ui_cl_p_special">Potrzebny jest jeden klawisz %1$s, i tylko jeden.</string>
+</resources>

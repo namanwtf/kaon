@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_search_emoji.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_toolbar_button">verktygsfält, emojiknapp, inställningsknapp, genväg, remsa, förslagsfält, knappar ovanför tangenterna</string>
+    <string name="ui_kw_suggest_emoji">emoji, emoticons, förslag, smileys, emojiförslag, hjärtan, ansikten</string>
+    <string name="ui_emojipack_search_summary">Emoji för ord och fraser på spanska, tyska, hindi, koreanska med flera, som en valfri nedladdning per språk</string>
+    <string name="ui_kw_emoji_languages">emoji på spanska, emoji på tyska, emoji på hindi, hinglish emoji, koreanska emoji, frasemoji, emojifraser, ladda ned emoji, emojipaket, emoji för andra språk, flerspråkiga emoji</string>
+    <string name="ui_kw_fewer_emoji">färre emoji, mindre emoji, emoji mer sällan, sällsynta emoji, för många emoji, emojifraser, gamla emojiförslag</string>
+    <string name="ui_kw_emoji_clear">senaste emoji, emojihistorik, glöm emoji, hudton, rensa, radera, integritet</string>
+    <string name="ui_kw_emoji_key">emojitangent, smileytangent, nedersta raden, emojiknapp, tangenten bredvid kommatecknet</string>
+    <string name="ui_kw_comma_settings">kommatangent, långt tryck, håll in komma, genväg till inställningar, kugghjul</string>
+    <string name="ui_kw_toolbar_classic">verktygsfält, gammalt verktygsfält, tidigare verktygsfält, bara emoji och inställningar, klassiskt, enkelt</string>
+    <string name="ui_kw_toolbar_items">verktygsfält, knappar, redigera, redigeringstangenter, ångra, gör om, klistra in, enhandsläge, inkognito, ordning, anpassa, snabbåtgärder</string>
+</resources>

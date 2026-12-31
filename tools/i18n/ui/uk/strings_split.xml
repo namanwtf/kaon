@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_split">Розділена клавіатура</string>
+    <string name="ui_ap_split_summary">На великому екрані літери розходяться на два боки, під великі пальці, зі спокійним порожнім місцем між ними. «Автоматично» розділяє розкладений внутрішній екран складаного телефона й планшет, який тримають горизонтально; «Завжди на великих екранах» розділяє й планшет, який тримають вертикально; «Вимкнено» лишає клавіатуру цілою, як раніше. Телефони й зовнішній екран ніколи не розділяються, а цифрові клавіатури лишаються цілими, посередині. Там, де клавіатуру розділено, режим однієї руки й ширина на великих екранах не застосовуються; вони діють там, де вона ціла, наприклад на зовнішньому екрані.</string>
+    <string name="ui_split_auto">Автоматично</string>
+    <string name="ui_split_big_screens">Завжди на великих екранах</string>
+    <string name="ui_split_off">Вимкнено</string>
+    <string name="ui_split_sketch">Ескіз широкого екрана з клавіатурою внизу: %1$s.</string>
+    <string name="ui_split_sketch_split">на дві половини біля країв</string>
+    <string name="ui_split_sketch_whole">ціла, посередині</string>
+    <string name="ui_ap_split_repeat">Повторювати середні клавіші</string>
+    <string name="ui_ap_split_gap">Проміжок між половинами</string>
+    <string name="ui_ap_split_gap_summary">Наскільки широка порожня середина розділеної клавіатури. «Середній» — розмір половин Gboard; «Вузький» трохи збільшує половини та їхні клавіші; «Широкий» — розділена клавіатура, якою вона була досі, з найменшими клавішами. На великому планшеті половини закінчуються приблизно на відстані великого пальця, а решту займає середина.</string>
+    <string name="ui_split_gap_narrow">Вузький</string>
+    <string name="ui_split_gap_medium">Середній</string>
+    <string name="ui_split_gap_wide">Широкий</string>
+    <string name="ui_ap_split_repeat_summary">Клавіша, яку середина ряду розтинає навпіл, як-от G і V, є на обох половинах, тож дотягнеться будь-який палець.</string>
+    <string name="ui_ap_one_handed_split">Не використовується на цьому екрані: тут клавіатуру розділено, тож половини вже під великими пальцями. Діє там, де клавіатура ціла, наприклад на зовнішньому екрані. Щоб використати на цьому екрані, вимкніть «Розділена клавіатура».</string>
+    <string name="ui_ap_one_handed_auto_split">Зсуває клавіші до одного боку екрана там, де клавіатура ціла, наприклад на зовнішньому екрані. На цьому екрані «Автоматично» розділяє клавіатуру, тож половини вже під великими пальцями й тут це не діє.</string>
+    <string name="ui_ap_big_width_split">Не використовується на цьому екрані: тут клавіатуру розділено, тож половини йдуть до країв, а цифрові клавіатури лишаються посередині. Діє там, де клавіатура ціла. Щоб вибрати ширину для цього екрана, вимкніть «Розділена клавіатура».</string>
+    <string name="ui_split_last">Останнє рішення клавіатури: %1$s (%2$s).</string>
+    <string name="ui_split_last_no_size">Останнє рішення клавіатури: %1$s.</string>
+    <string name="ui_split_estimate">Оцінка для цього екрана, доки клавіатуру не показано з цим налаштуванням: %1$s (%2$s).</string>
+    <string name="ui_split_here_size">%1$d × %2$d dp</string>
+    <string name="ui_split_here_size_scaled">%1$d × %2$d dp, %3$d × %4$d за типового розміру відображення</string>
+    <string name="ui_split_here_size_unknown">розмір невідомий</string>
+    <string name="ui_split_here_split">розділена</string>
+    <string name="ui_split_here_off">ціла, бо «Розділена клавіатура» вимкнена</string>
+    <string name="ui_split_here_phone">ціла, бо екран розміром із телефон, як-от зовнішній екран</string>
+    <string name="ui_split_here_tablet_upright">ціла, бо «Автоматично» розділяє планшет, лише коли його тримають горизонтально</string>
+    <string name="ui_split_here_narrow">ціла, бо клавіатура надто вузька для двох половин</string>
+    <string name="ui_split_here_unknown">ціла, бо розмір екрана невідомий</string>
+    <string name="key_right_half">%1$s, права половина</string>
+</resources>

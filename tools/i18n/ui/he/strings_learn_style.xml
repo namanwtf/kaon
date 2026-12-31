@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">למידה</string>
+    <string name="ui_learn_touch">למידת אופן ההקלדה שלך</string>
+    <string name="ui_learn_touch_summary">לומד איפה האצבעות שלך נוחתות על כל מקש אות ומזיז מעט את הגבולות בין האותיות בהתאם, בנפרד לכל גודל מסך. רק ממילים שהוקלדו ונשארו, אף פעם לא בשדות סיסמה או בסתר, ורק בטלפון הזה. כשכבוי, המקשים כמו קודם.</string>
+    <string name="ui_learn_names">למידת שמות ומקומות</string>
+    <string name="ui_learn_names_summary">מציע את השמות שמקלידים אחרי מילים כמו hi ו-with, מאפשר להחליק את המילים ש-Kaon למדה, ומשאיר מילה באותיות קטנות כשרק תחילת המשפט נתנה לה אות גדולה. כשכבוי, כמו קודם.</string>
+    <string name="ui_learn_corrections">למידה מהתיקונים שלך</string>
+    <string name="ui_learn_corrections_summary">כשמתקנים את אותה שגיאת הקלדה ביד פעמיים, מאז Kaon מתקנת אותה בשבילך, ותיקון שבוטל פעמיים נשכח. אף פעם לא שמות, כתובות אימייל, מספרי טלפון או כתובות, אף פעם לא בשדות סיסמה או בסתר, ורק בטלפון הזה. כשכבוי, כמו קודם.</string>
+    <string name="ui_chat_shorthand">השארת קיצורי צ׳אט כפי שהוקלדו</string>
+    <string name="ui_chat_shorthand_summary">מילים כמו gng,‏ rn ו-idk נשארות כמו שהוקלדו, והצורה המלאה מוצעת בסרגל. כשכבוי, כמו קודם.</string>
+    <string name="ui_learn_touch_reset">איפוס אופן ההקלדה שנלמד</string>
+    <string name="ui_learn_touch_reset_hint">שוכח איפה ההקשות שלך נוחתות על המקשים ואיפה עוברות ההחלקות שלך, לכל גודל מסך. נשמר רק איפה הן נוחתות, אף פעם לא מה שמקלידים.</string>
+    <string name="ui_learn_touch_reset_empty">עדיין לא נלמד כלום. נשמר רק איפה ההקשות נוחתות, אף פעם לא מה שמקלידים.</string>
+    <string name="ui_learn_touch_reset_summary">הקשות שנלמדו: %1$d, גודלי מסך: %2$d. נשמר רק איפה ההקשות נוחתות, אף פעם לא מה שמקלידים.</string>
+    <string name="ui_learn_touch_reset_confirm_title">לאפס את אופן ההקלדה שנלמד?</string>
+    <string name="ui_learn_touch_reset_confirm_body">‏Kaon תשכח איפה האצבעות שלך נוחתות על המקשים, בהקשה ובהחלקה, לכל גודל מסך, ותחזור לגבולות המקשים הרגילים. אי אפשר לבטל את זה.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">איפוס</string>
+    <string name="ui_learn_touch_reset_done">בוצע. למקשים יש שוב את הגבולות הרגילים.</string>
+</resources>

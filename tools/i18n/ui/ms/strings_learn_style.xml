@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Pembelajaran</string>
+    <string name="ui_learn_touch">Pelajari cara anda menaip</string>
+    <string name="ui_learn_touch_summary">Mempelajari tempat jari anda jatuh pada setiap kekunci huruf dan mengalihkan sedikit sempadan antara huruf supaya sepadan, berasingan untuk setiap saiz skrin. Hanya daripada perkataan yang anda taip dan kekalkan, tidak pernah dalam medan kata laluan atau inkognito, dan hanya pada telefon ini. Apabila mati, kekunci seperti dahulu.</string>
+    <string name="ui_learn_names">Pelajari nama dan tempat</string>
+    <string name="ui_learn_names_summary">Menawarkan nama yang anda taip selepas perkataan seperti hi dan with, membolehkan anda meleret perkataan yang telah dipelajari Kaon, dan mengekalkan perkataan dalam huruf kecil apabila hanya permulaan ayat memberinya huruf besar. Apabila mati, seperti dahulu.</string>
+    <string name="ui_learn_corrections">Belajar daripada pembetulan anda</string>
+    <string name="ui_learn_corrections_summary">Apabila anda membetulkan salah taip yang sama dengan tangan dua kali, Kaon membetulkannya untuk anda sejak itu, dan pembetulan yang anda buat asal dua kali dilupakan. Tidak pernah nama, alamat e-mel, nombor telefon atau alamat, tidak pernah dalam medan kata laluan atau inkognito, dan hanya pada telefon ini. Apabila mati, seperti dahulu.</string>
+    <string name="ui_chat_shorthand">Biarkan singkatan sembang seperti yang anda taip</string>
+    <string name="ui_chat_shorthand_summary">Perkataan seperti gng, rn dan idk kekal seperti yang anda taip, dan bentuk penuhnya ditawarkan pada bar. Apabila mati, seperti dahulu.</string>
+    <string name="ui_learn_touch_reset">Tetapkan semula cara anda menaip</string>
+    <string name="ui_learn_touch_reset_hint">Melupakan tempat ketikan anda jatuh pada kekunci, dan tempat leretan anda berada, untuk setiap saiz skrin. Hanya tempat ia jatuh disimpan, tidak pernah apa yang anda taip.</string>
+    <string name="ui_learn_touch_reset_empty">Belum ada apa-apa dipelajari. Hanya tempat ketikan jatuh disimpan, tidak pernah apa yang anda taip.</string>
+    <string name="ui_learn_touch_reset_summary">Ketikan dipelajari: %1$d, saiz skrin: %2$d. Hanya tempat ketikan jatuh disimpan, tidak pernah apa yang anda taip.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Tetapkan semula cara anda menaip?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon melupakan tempat jari anda jatuh pada kekunci, semasa mengetik dan meleret, untuk setiap saiz skrin, dan kembali kepada sempadan kekunci standard. Ia tidak boleh dibuat asal.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Tetapkan semula</string>
+    <string name="ui_learn_touch_reset_done">Selesai. Kekunci mempunyai sempadan standardnya semula.</string>
+</resources>

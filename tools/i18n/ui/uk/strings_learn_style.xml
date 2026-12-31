@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Навчання</string>
+    <string name="ui_learn_touch">Вивчати, як ви друкуєте</string>
+    <string name="ui_learn_touch_summary">Вивчає, куди ваші пальці влучають на кожній клавіші літери, і трохи зсуває межі між літерами відповідно, окремо для кожного розміру екрана. Лише зі слів, які ви набрали й залишили, ніколи в полях паролів чи анонімних полях і лише на цьому телефоні. Якщо вимкнено, клавіші як раніше.</string>
+    <string name="ui_learn_names">Вивчати імена й місця</string>
+    <string name="ui_learn_names_summary">Пропонує імена, які ви пишете після слів на кшталт hi і with, дозволяє вводити свайпом слова, які вивчив Kaon, і лишає слово з малої літери, коли велику йому дав лише початок речення. Якщо вимкнено, як раніше.</string>
+    <string name="ui_learn_corrections">Вчитися з ваших виправлень</string>
+    <string name="ui_learn_corrections_summary">Коли ви двічі вручну виправляєте ту саму помилку, далі Kaon виправляє її за вас, а виправлення, яке ви двічі скасували, забувається. Ніколи імена, адреси електронної пошти, номери телефонів чи адреси, ніколи в полях паролів чи анонімних полях і лише на цьому телефоні. Якщо вимкнено, як раніше.</string>
+    <string name="ui_chat_shorthand">Залишати чатові скорочення, як ви їх вводите</string>
+    <string name="ui_chat_shorthand_summary">Слова на кшталт gng, rn та idk лишаються, як ви їх пишете, а повна форма пропонується на панелі. Якщо вимкнено, як раніше.</string>
+    <string name="ui_learn_touch_reset">Скинути вивчене про ваш друк</string>
+    <string name="ui_learn_touch_reset_hint">Забуває, куди влучають ваші дотики на клавішах і де пролягають ваші свайпи, для кожного розміру екрана. Зберігається лише те, куди вони влучають, ніколи не те, що ви пишете.</string>
+    <string name="ui_learn_touch_reset_empty">Поки нічого не вивчено. Зберігається лише те, куди влучають дотики, ніколи не те, що ви пишете.</string>
+    <string name="ui_learn_touch_reset_summary">Вивчено дотиків: %1$d, розмірів екрана: %2$d. Зберігається лише те, куди влучають дотики, ніколи не те, що ви пишете.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Скинути вивчене про ваш друк?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon забуде, куди ваші пальці влучають на клавіші, коли ви торкаєтеся і коли проводите свайп, для кожного розміру екрана, і повернеться до стандартних меж клавіш. Скасувати це неможливо.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Скинути</string>
+    <string name="ui_learn_touch_reset_done">Готово. Клавіші знову мають стандартні межі.</string>
+</resources>

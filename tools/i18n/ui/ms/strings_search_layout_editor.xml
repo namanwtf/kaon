@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_layout_editor.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_custom_layouts">editor susun atur, sunting susun atur, susun atur tersuai, susun atur saya, susun atur sendiri, suaikan kekunci, tukar kekunci, petakan semula kekunci, pemetaan kekunci, aksara tekan lama, aksen, baris nombor, susun atur papan kekunci, cipta susun atur, buat susun atur, salin susun atur, import susun atur, muatkan susun atur, fail susun atur, susun atur dikongsi, eksport susun atur, kongsi susun atur</string>
+</resources>

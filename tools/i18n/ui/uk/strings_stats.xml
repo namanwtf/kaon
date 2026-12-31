@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Статистика введення</string>
+    <string name="ui_nav_stats_summary">Слова, свайпи й зекономлені дотики, лише на цьому телефоні</string>
+    <string name="ui_stats_title">Статистика введення</string>
+    <string name="ui_stats_empty">Числа зростають, поки ви друкуєте.</string>
+    <string name="ui_stats_off">Підрахунок вимкнено. Нічого не рахується, доки ви знову його не ввімкнете. Числа нижче — з попереднього часу.</string>
+    <string name="ui_stats_off_empty">Підрахунок вимкнено. Нічого не рахується.</string>
+    <string name="ui_stats_learned">Вивчені слова</string>
+    <string name="ui_stats_learned_note">Зростає, поки ви друкуєте. Залишається на цьому телефоні.</string>
+    <string name="ui_stats_words">Введені слова</string>
+    <string name="ui_stats_share">Частка слів, введених свайпом</string>
+    <string name="ui_stats_swiped">Слова, введені свайпом</string>
+    <string name="ui_stats_picked">З підказок</string>
+    <string name="ui_stats_flicked">Змахом угору</string>
+    <string name="ui_stats_saved">Заощаджені дотики (оцінка)</string>
+    <string name="ui_stats_corrected">Автовиправлення</string>
+    <string name="ui_stats_undone">Скасовані виправлення</string>
+    <string name="ui_stats_emoji">Вибрані емодзі</string>
+    <string name="ui_stats_unknown">Недоступно</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Зекономлені дотики — це оцінка. Для слова, введеного свайпом, підказкою чи змахом угору, рахуються літери, яких ви не торкалися, мінус один дотик, зроблений натомість.</string>
+    <string name="ui_stats_section_counting">Підрахунок</string>
+    <string name="ui_stats_switch">Рахувати моє введення</string>
+    <string name="ui_stats_switch_summary">Зберігати кілька підсумків про те, як ви друкуєте. У полях паролів і під час приватного введення нічого не рахується.</string>
+    <string name="ui_stats_reset">Скинути статистику</string>
+    <string name="ui_stats_reset_summary">Обнулити лічильники вище. Вивчені слова залишаються.</string>
+    <string name="ui_stats_reset_confirm_title">Скинути статистику введення?</string>
+    <string name="ui_stats_reset_confirm_body">Лічильники на цій сторінці повернуться до нуля. Ваші вивчені слова й налаштування не зміняться.</string>
+    <string name="ui_stats_reset_confirm_yes">Скинути</string>
+    <string name="ui_stats_kept_title">Що зберігається</string>
+    <string name="ui_stats_kept_body">Лише показані тут підсумки, як прості числа, у приватному сховищі Kaon на цьому телефоні. Kaon ніколи не зберігає слова, додатки, тип поля чи журнал того, коли ви друкували. Нічого не рахується в полях паролів, у полях електронної пошти та вебадрес, у полях, які не просять підказок, або коли ввімкнено приватне введення. Нічим не діляться, і немає способу надіслати чи експортувати ці числа.</string>
+    <string name="ui_priv_point_stats">Статистика введення — кілька підсумків на цьому телефоні, ніколи не ваші слова. Її можна вимкнути або скинути в розділі «Статистика введення».</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_translate.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_translate">แปล, การแปล, แปลภาษา, ตัวแปล, แปลแบบออฟไลน์, ภาษาอื่น, ภาษาต่างประเทศ, ไทยเป็นอังกฤษ, อังกฤษเป็นไทย, ฮินดีเป็นอังกฤษ, ฮิงกลิช, translate</string>
+    <string name="ui_kw_translate_button">ปุ่มแปล, แถบเครื่องมือ, แป้นแปล, แถบแปล, แสดงการแปล, ซ่อนการแปล</string>
+    <string name="ui_kw_translate_languages">ดาวน์โหลดภาษา, แพ็กภาษา, โมเดลการแปล, ลบภาษา, พื้นที่เก็บข้อมูล, เมกะไบต์, ออฟไลน์, โมเดล</string>
+</resources>

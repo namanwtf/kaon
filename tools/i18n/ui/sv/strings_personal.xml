@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">Lär in e-postadresser, telefonnummer och adresser</string>
+    <string name="ui_personal_learn_summary">Det du skriver i fält avsedda för dem, när du har använt det två gånger. Erbjuds bara i matchande fält, sparas på den här telefonen, krypterat. Av: inget lärs in eller erbjuds, och det som lärts in finns kvar tills du raderar det.</string>
+    <string name="ui_personal_delete">Radera e-postadresser, telefonnummer och adresser</string>
+    <string name="ui_personal_delete_summary">Glöm de som Kaon har lärt sig. Dina ord behålls.</string>
+    <string name="ui_personal_delete_title">Radera inlärda e-postadresser, telefonnummer och adresser?</string>
+    <string name="ui_personal_delete_body">Kaon glömmer alla som den har lärt sig, på den här telefonen. Det går inte att ångra.</string>
+    <string name="ui_personal_delete_yes">Radera</string>
+    <string name="ui_personal_deleted">Raderat.</string>
+</resources>

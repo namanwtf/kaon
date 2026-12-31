@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">เรียนรู้อีเมล หมายเลขโทรศัพท์ และที่อยู่</string>
+    <string name="ui_personal_learn_summary">สิ่งที่คุณพิมพ์ในช่องที่ทำไว้สำหรับสิ่งเหล่านี้ เมื่อใช้ไปแล้วสองครั้ง เสนอเฉพาะในช่องที่ตรงกัน เก็บในโทรศัพท์นี้และเข้ารหัสไว้ ปิด: ไม่เรียนรู้หรือเสนออะไร และสิ่งที่เรียนรู้แล้วจะอยู่จนกว่าคุณจะลบ</string>
+    <string name="ui_personal_delete">ลบอีเมล หมายเลขโทรศัพท์ และที่อยู่</string>
+    <string name="ui_personal_delete_summary">ลืมรายการที่ Kaon เรียนรู้ไว้ คำของคุณจะยังอยู่</string>
+    <string name="ui_personal_delete_title">ลบอีเมล หมายเลขโทรศัพท์ และที่อยู่ที่เรียนรู้ไว้ไหม</string>
+    <string name="ui_personal_delete_body">Kaon จะลืมทุกรายการที่เรียนรู้ในโทรศัพท์นี้ ย้อนกลับไม่ได้</string>
+    <string name="ui_personal_delete_yes">ลบ</string>
+    <string name="ui_personal_deleted">ลบแล้ว</string>
+</resources>

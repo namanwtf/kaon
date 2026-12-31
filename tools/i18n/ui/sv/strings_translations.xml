@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">Kaons språk</string>
+    <string name="ui_applang_title">Appspråk</string>
+    <string name="ui_applang_summary">Språket för Kaons egna skärmar, paneler och meddelanden. Vad tangenterna skriver väljs ovan.</string>
+    <string name="ui_applang_phone">Telefonens språk (%1$s)</string>
+    <string name="ui_applang_english">English (engelska)</string>
+    <string name="ui_applang_size">%1$s, nedladdning på %2$s</string>
+    <string name="ui_applang_offer">Kaon på %1$s, nedladdning på %2$s</string>
+    <string name="ui_applang_offer_note">Kaons skärmar och tangentbordstexter på %1$s. En första översättning, ännu inte granskad av modersmålstalare.</string>
+    <string name="ui_applang_ready">Kaon på %1$s finns på den här telefonen (%2$s).</string>
+    <string name="ui_applang_failed">Kaon på %1$s: nedladdningen avbröts, inget sparades. %2$s</string>
+    <string name="ui_applang_not_published">Kaon på %1$s finns inte än. Inget har laddats ned.</string>
+    <string name="ui_applang_suggest">Föreslå Kaon på telefonens språk</string>
+    <string name="ui_applang_suggest_summary">Startsidan erbjuder översättningen när telefonen är inställd på ett språk som Kaon har en översättning för. Inget laddas ned utan ett tryck.</string>
+    <string name="ui_downloads_ui">Kaon på %1$s (dess skärmar och tangentbordstexter)</string>
+    <string name="ui_downloads_from_ui">Från github.com/namanwtf/kaon, version %1$s (översättningar skrivna för Kaon, GPL-3.0)</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pl translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">podzielona, podzielona klawiatura, dwie połowy, rozdzielona, kciuki, klawiatura kciukowa, składany, rozłożony, wewnętrzny ekran, tablet, poziomo, bokiem, przerwa, split</string>
+    <string name="ui_kw_split_repeat">powtórz klawisze, zduplikowane klawisze, środkowe klawisze, obie połowy, obie strony, g i v, ukryte klawisze, podział</string>
+    <string name="ui_kw_split_gap">przerwa, odstęp, środek, pusty środek, odległość, połowy bliżej, większe połowy, większe klawisze, podział</string>
+</resources>

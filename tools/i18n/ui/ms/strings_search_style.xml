@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">pelajari cara saya menaip, gaya menaip, model sentuhan, sempadan kekunci, jari gemuk, ibu jari, ketepatan, kekunci salah, sesuaikan, peribadi</string>
+    <string name="ui_kw_learn_names">nama, tempat, kenalan, orang, pelajari nama, huruf besar, leret perkataan dipelajari, perkataan peribadi</string>
+    <string name="ui_kw_learn_corrections">pelajari pembetulan, salah taip saya, kesilapan saya, betulkan perkataan, teh, becuase, buat asal pembetulan, autobetul peribadi, autobetul belajar</string>
+    <string name="ui_kw_chat_shorthand">singkatan, sembang, chat, slanga, gng, rn, idk, ngl, tbh, u, ur, mesej, hinglish, nhi, kr, apostrof, cest, x, tak, yg, dgn</string>
+    <string name="ui_kw_learn_touch_reset">tetapkan semula gaya menaip, lupakan sentuhan, sempadan kekunci, mula semula, kosongkan, padam, privasi</string>
+</resources>

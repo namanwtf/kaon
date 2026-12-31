@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sv translation of app/src/main/res/values/strings_learn_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_learning_section">Inlärning</string>
+    <string name="ui_learn_touch">Lär dig hur du skriver</string>
+    <string name="ui_learn_touch_summary">Lär sig var dina fingrar landar på varje bokstavstangent och flyttar gränserna mellan bokstäverna lite för att passa, separat för varje skärmstorlek. Bara från ord du har skrivit och behållit, aldrig i lösenords- eller inkognitofält, och bara på den här telefonen. När det är av är tangenterna som förut.</string>
+    <string name="ui_learn_names">Lär in namn och platser</string>
+    <string name="ui_learn_names_summary">Erbjuder namnen du skriver efter ord som hi och with, låter dig svepa orden som Kaon har lärt sig och behåller ett ord med gemener när bara meningens början gav det versal. När det är av, som förut.</string>
+    <string name="ui_learn_corrections">Lär av dina rättelser</string>
+    <string name="ui_learn_corrections_summary">När du rättar samma stavfel för hand två gånger rättar Kaon det åt dig från och med då, och en rättelse du ångrar två gånger glöms. Aldrig namn, e-postadresser, telefonnummer eller adresser, aldrig i lösenords- eller inkognitofält, och bara på den här telefonen. När det är av, som förut.</string>
+    <string name="ui_chat_shorthand">Lämna chattförkortningar som du skriver dem</string>
+    <string name="ui_chat_shorthand_summary">Ord som gng, rn och idk förblir som du skriver dem, och den fullständiga formen erbjuds i fältet. När det är av, som förut.</string>
+    <string name="ui_learn_touch_reset">Återställ hur du skriver</string>
+    <string name="ui_learn_touch_reset_hint">Glömmer var dina tryck landar på tangenterna och var dina svep går, för varje skärmstorlek. Bara var de landar sparas, aldrig det du skriver.</string>
+    <string name="ui_learn_touch_reset_empty">Inget inlärt än. Bara var trycken landar sparas, aldrig det du skriver.</string>
+    <string name="ui_learn_touch_reset_summary">Inlärda tryck: %1$d, skärmstorlekar: %2$d. Bara var trycken landar sparas, aldrig det du skriver.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Återställa hur du skriver?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon glömmer var dina fingrar landar på tangenterna, när du trycker och när du sveper, för varje skärmstorlek, och går tillbaka till standardgränserna för tangenterna. Det går inte att ångra.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Återställ</string>
+    <string name="ui_learn_touch_reset_done">Klart. Tangenterna har sina standardgränser igen.</string>
+</resources>

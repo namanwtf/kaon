@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_privacy.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_incognito">privé, nooit leren, leren, geschiedenis, geheugen, stoppen met leren, onthouden, vergeten, privacy</string>
+    <string name="ui_kw_clear">verwijderen, vergeten, wissen, geleerde woorden, persoonlijk woordenboek, woorden weghalen, opschonen, privacy, gegevens</string>
+    <string name="ui_kw_export">back-up, overzetten, naar andere telefoon, woorden opslaan, bestand, geleerde woorden, privacy, gegevens, exporteren</string>
+    <string name="ui_kw_import">herstellen, overzetten, naar deze telefoon, woorden laden, bestand, geleerde woorden, gegevens, importeren</string>
+    <string name="ui_kw_clipboard_suggest">klembord, gekopieerde tekst, plakken, kopiëren, onlangs gekopieerd, knipsel</string>
+    <string name="ui_kw_clipboard_history">klembordgeschiedenis, klembordbeheer, klembord, kopieergeschiedenis, gekopieerde items, plakgeschiedenis, vastzetten, vastgezette knipsels, opgeslagen knipsels, recente kopieën</string>
+    <string name="ui_kw_clipboard_history_keep">klembordgeschiedenis, verlopen, vervaltijd, knipsels vergeten, hoe lang, knipsels bewaren, verwijderen na, minuten, uur, dag</string>
+    <string name="ui_kw_before_unlock">vergrendelscherm, vergrendeld, herstarten, opnieuw opstarten, na herstart, voor ontgrendelen, eerste ontgrendeling, direct boot, pincode, wachtwoord, ontgrendelscherm, opstarten, versleuteld, apparaatbeveiligde opslag</string>
+    <string name="ui_kw_spell_accept_learned">spellingcontrole, spelling, spellchecker, rode onderstreping, onderstreping, typfout, woordenboek, geleerde woorden, mijn woorden, eigen woorden, persoonlijk woordenboek, accepteren, andere apps</string>
+    <string name="ui_kw_learn_personal">e-mail, email, e-mailadres, telefoon, telefoonnummer, mobiel, adres, postadres, thuisadres, persoonlijke gegevens, contactgegevens, automatisch invullen, invullen, mijn e-mail onthouden</string>
+    <string name="ui_kw_personal_delete">e-mail verwijderen, telefoonnummer verwijderen, adres verwijderen, e-mail vergeten, adres vergeten, persoonlijke gegevens verwijderen, wissen, opschonen</string>
+</resources>

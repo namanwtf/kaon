@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">Typstatistieken</string>
+    <string name="ui_nav_stats_summary">Woorden, veegbewegingen en bespaarde tikken, alleen op deze telefoon</string>
+    <string name="ui_stats_title">Typstatistieken</string>
+    <string name="ui_stats_empty">De getallen groeien terwijl je typt.</string>
+    <string name="ui_stats_off">Tellen staat uit. Er wordt niets geteld totdat je het weer aanzet. De getallen hieronder zijn van daarvoor.</string>
+    <string name="ui_stats_off_empty">Tellen staat uit. Er wordt niets geteld.</string>
+    <string name="ui_stats_learned">Geleerde woorden</string>
+    <string name="ui_stats_learned_note">Groeit terwijl je typt. Blijft op deze telefoon.</string>
+    <string name="ui_stats_words">Getypte woorden</string>
+    <string name="ui_stats_share">Aandeel woorden door vegen</string>
+    <string name="ui_stats_swiped">Geveegde woorden</string>
+    <string name="ui_stats_picked">Uit suggesties</string>
+    <string name="ui_stats_flicked">Omhoog geveegd</string>
+    <string name="ui_stats_saved">Bespaarde tikken (schatting)</string>
+    <string name="ui_stats_corrected">Autocorrecties</string>
+    <string name="ui_stats_undone">Ongedane correcties</string>
+    <string name="ui_stats_emoji">Gekozen emoji</string>
+    <string name="ui_stats_unknown">Niet beschikbaar</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">Bespaarde tikken is een schatting. Voor een geveegd, voorgesteld of omhoog geveegd woord telt het de letters waar je niet op tikte, min één voor de aanraking die je in plaats daarvan deed.</string>
+    <string name="ui_stats_section_counting">Tellen</string>
+    <string name="ui_stats_switch">Mijn typen tellen</string>
+    <string name="ui_stats_switch_summary">Houd een paar totalen bij over hoe je typt. In wachtwoordvelden of bij privé typen wordt niets geteld.</string>
+    <string name="ui_stats_reset">Statistieken resetten</string>
+    <string name="ui_stats_reset_summary">Zet de tellingen hierboven terug op nul. Geleerde woorden blijven.</string>
+    <string name="ui_stats_reset_confirm_title">Typstatistieken resetten?</string>
+    <string name="ui_stats_reset_confirm_body">De tellingen op deze pagina gaan terug naar nul. Je geleerde woorden en je instellingen worden niet aangeraakt.</string>
+    <string name="ui_stats_reset_confirm_yes">Resetten</string>
+    <string name="ui_stats_kept_title">Wat er wordt bewaard</string>
+    <string name="ui_stats_kept_body">Alleen de totalen die hier staan, als gewone getallen, in de privéopslag van Kaon op deze telefoon. Kaon bewaart nooit de woorden, de apps, het soort veld of een logboek van wanneer je typte. Er wordt niets geteld in wachtwoordvelden, in e-mail- en webadresvelden, in velden die om geen suggesties vragen, of terwijl privé typen aanstaat. Er wordt niets gedeeld, en er is geen manier om deze getallen te versturen of te exporteren.</string>
+    <string name="ui_priv_point_stats">Typstatistieken zijn een paar totalen op deze telefoon, nooit je woorden. Je kunt ze uitzetten of resetten onder Typstatistieken.</string>
+</resources>

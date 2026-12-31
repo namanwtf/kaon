@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- th translation of app/src/main/res/values/strings_search_style.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_learn_touch">เรียนรู้วิธีพิมพ์ของฉัน, สไตล์การพิมพ์, โมเดลการสัมผัส, ขอบปุ่ม, นิ้วใหญ่, นิ้วโป้ง, ความแม่นยำ, กดผิดปุ่ม, ปรับตัว, เฉพาะตัว</string>
+    <string name="ui_kw_learn_names">ชื่อ, สถานที่, รายชื่อติดต่อ, ผู้คน, เรียนรู้ชื่อ, ตัวพิมพ์ใหญ่, ปัดคำที่เรียนรู้, คำส่วนตัว</string>
+    <string name="ui_kw_learn_corrections">เรียนรู้การแก้คำ, คำที่ฉันพิมพ์ผิด, ข้อผิดพลาดของฉัน, แก้คำ, teh, becuase, เลิกทำการแก้, แก้คำอัตโนมัติส่วนตัว, แก้คำอัตโนมัติเรียนรู้</string>
+    <string name="ui_kw_chat_shorthand">คำย่อ, แชต, คำสแลง, ภาษาแชต, gng, rn, idk, ngl, tbh, u, ur, ส่งข้อความ, ฮิงกลิช, nhi, kr, อะพอสทรอฟี, cest</string>
+    <string name="ui_kw_learn_touch_reset">รีเซ็ตสไตล์การพิมพ์, ลืมการสัมผัส, ขอบปุ่ม, เริ่มใหม่, ล้าง, ลบ, ความเป็นส่วนตัว</string>
+</resources>

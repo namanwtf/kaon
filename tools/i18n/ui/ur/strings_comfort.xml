@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_comfort.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_ap_label_size">حروف کا سائز</string>
+    <string name="ui_ap_label_size_summary">کلیدوں پر حروف کتنے بڑے ہیں۔ چھوٹے اشارے، علامات اور ایموجی ان کے ساتھ بڑھتے گھٹتے ہیں؛ کلیدیں اسی سائز کی رہتی ہیں۔ 100% عام سائز ہے۔</string>
+    <string name="ui_ap_light">ہلکا کی بورڈ</string>
+    <string name="ui_ap_light_summary">بیٹری بچانے کے لیے: نہ کلید کی آواز، نہ دبانے پر تھرتھراہٹ، نہ کلید کے بلبلے اور نہ اینیمیشن۔ \"جب بیٹری سیور آن ہو\" طے شدہ ہے؛ \"بند\" ہر اثر پہلے کی طرح رکھتا ہے۔</string>
+    <string name="ui_light_off">بند</string>
+    <string name="ui_light_battery_saver">جب بیٹری سیور آن ہو</string>
+    <string name="ui_light_always">ہمیشہ</string>
+    <string name="ui_light_now_on">ابھی بیٹری سیور آن ہے، اس لیے کی بورڈ ہلکا ہے۔</string>
+    <string name="ui_emoji_local_search">آپ کی زبان میں ایموجی کے نام</string>
+    <string name="ui_emoji_local_search_summary">ایموجی تلاش کریں اور ان کے نام کی بورڈ کی زبان میں دیکھیں، جیسے ہندی، جرمن یا ہنگلش؛ انگریزی نام بھی انہیں ڈھونڈ لیتے ہیں۔ \"بند\" پہلے کی طرح صرف انگریزی میں تلاش کرتا ہے۔</string>
+    <string name="ui_kaomoji_tab">کاؤموجی ٹیب</string>
+    <string name="ui_kaomoji_tab_summary">ایموجی پینل میں ایک آخری ٹیب جس میں حروف سے بنے چہرے ہیں، جیسے (^‿^) اور ¯\\_(ツ)_/¯، احساس کے لحاظ سے گروپ کیے ہوئے۔</string>
+    <string name="ui_lang_per_app">ہر ایپ کے لیے زبان یاد رکھیں</string>
+    <string name="ui_lang_per_app_summary">کی بورڈ اس زبان میں کھلتا ہے جس پر آپ نے اس ایپ میں آخری بار سوئچ کیا تھا۔ صرف اس فون پر رکھا جاتا ہے: ایپ کا نام اور زبان، آپ کا ٹائپ کیا ہوا کبھی نہیں۔ پوشیدہ یا پاس ورڈ کے خانوں میں نہیں۔</string>
+    <string name="ui_lang_per_app_forget">ایپس کی زبانیں بھلا دیں</string>
+    <string name="ui_lang_per_app_count">%1$d ایپس کے لیے یاد ہے۔</string>
+    <string name="ui_lang_per_app_none">ابھی کسی ایپ کی زبان یاد نہیں۔</string>
+    <string name="ui_lang_per_app_forgotten">ہو گیا۔ ہر ایپ پھر سے آخری زبان میں کھلتی ہے۔</string>
+    <string name="ui_backup_section">آپ کی ترتیبات</string>
+    <string name="ui_backup_save">ترتیبات فائل میں محفوظ کریں</string>
+    <string name="ui_backup_save_summary">کی بورڈ کی ہر ترتیب آپ کی چنی ہوئی ایک چھوٹی فائل میں، نیا فون سیٹ کرنے یا بعد میں واپس آنے کے لیے۔ آپ کا ٹائپ کیا ہوا یا Kaon کا سیکھا ہوا کچھ بھی اس میں نہیں۔</string>
+    <string name="ui_backup_restore">فائل سے ترتیبات بحال کریں</string>
+    <string name="ui_backup_restore_summary">کی بورڈ کو فائل کے مطابق سیٹ کرتا ہے۔ جو ترتیبات فائل میں نہیں وہ طے شدہ پر واپس جاتی ہیں، سوائے رازداری کے سوئچز کے؛ Kaon کا سیکھا ہوا نہیں چھیڑا جاتا۔</string>
+    <string name="ui_backup_restore_confirm_title">اس فائل سے ترتیبات بحال کریں؟</string>
+    <string name="ui_backup_restore_confirm_body">آپ کی کی بورڈ ترتیبات فائل والی بن جاتی ہیں۔ جو ترتیبات فائل میں نہیں وہ طے شدہ پر واپس جاتی ہیں۔ \"کبھی نہ سیکھیں\"، Kaon کیا سیکھ سکتا ہے اور \"حال ہی میں کاپی کیا گیا متن دکھائیں\" جیسے ہیں ویسے رہتے ہیں جب تک فائل انہیں سیٹ نہ کرے۔ Kaon کا سیکھا ہوا کچھ نہیں چھیڑا جاتا۔</string>
+    <string name="ui_backup_restore_confirm_yes">بحال کریں</string>
+    <string name="ui_backup_saved">طے شدہ سے مختلف %1$d ترتیبات محفوظ کی گئیں۔</string>
+    <string name="ui_backup_restored">%1$d ترتیبات بحال ہو گئیں۔</string>
+    <string name="ui_backup_restored_skipped">%1$d ترتیبات بحال کی گئیں۔ فائل میں سے %2$d یہاں استعمال نہیں ہو سکیں اور چھوڑ دی گئیں۔</string>
+    <string name="ui_backup_open_language_moved">فائل جس زبان میں کی بورڈ کھولتی ہے وہ اس کی زبانوں میں سے نہیں، اس لیے کی بورڈ ان میں سے پہلی میں کھلتا ہے۔</string>
+    <string name="ui_backup_not_settings">یہ Kaon کی ترتیبات کی فائل نہیں ہے۔ کچھ نہیں بدلا۔</string>
+    <string name="ui_backup_failed">فائل کھل نہیں سکی۔ کچھ نہیں بدلا۔</string>
+    <string name="emoji_kaomoji">کاؤموجی</string>
+    <string name="emoji_kaomoji_description">کاؤموجی، %1$s، %3$d میں سے %2$d</string>
+    <string name="kaomoji_joy">خوش</string>
+    <string name="kaomoji_love">محبت</string>
+    <string name="kaomoji_hello">سلام اور خدا حافظ</string>
+    <string name="kaomoji_cheer">شاباش</string>
+    <string name="kaomoji_shy">شرمیلا</string>
+    <string name="kaomoji_unsure">غیر یقینی</string>
+    <string name="kaomoji_surprise">حیران</string>
+    <string name="kaomoji_sad">اداس</string>
+    <string name="kaomoji_angry">ناراض</string>
+    <string name="kaomoji_sleepy">نیند میں</string>
+    <string name="kaomoji_animals">جانور</string>
+</resources>

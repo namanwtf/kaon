@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_translations.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_applang_section">زبان Kaon</string>
+    <string name="ui_applang_title">زبان برنامه</string>
+    <string name="ui_applang_summary">زبان صفحه‌ها، پنل‌ها و پیام‌های خود Kaon. آنچه کلیدها تایپ می‌کنند در بالا انتخاب می‌شود.</string>
+    <string name="ui_applang_phone">زبان تلفن (%1$s)</string>
+    <string name="ui_applang_english">English (انگلیسی)</string>
+    <string name="ui_applang_size">%1$s، بارگیری %2$s</string>
+    <string name="ui_applang_offer">Kaon به %1$s، بارگیری %2$s</string>
+    <string name="ui_applang_offer_note">صفحه‌ها و متن‌های صفحه‌کلید Kaon به %1$s. ترجمه‌ای نخستین که هنوز گویشوران بومی آن را بررسی نکرده‌اند.</string>
+    <string name="ui_applang_ready">Kaon به %1$s در این تلفن هست (%2$s).</string>
+    <string name="ui_applang_failed">Kaon به %1$s: بارگیری متوقف شد و چیزی نگه داشته نشد. %2$s</string>
+    <string name="ui_applang_not_published">Kaon به %1$s هنوز در دسترس نیست. چیزی بارگیری نشد.</string>
+    <string name="ui_applang_suggest">پیشنهاد Kaon به زبان تلفن</string>
+    <string name="ui_applang_suggest_summary">وقتی زبان تلفن روی زبانی است که Kaon برایش ترجمه دارد، صفحهٔ اصلی ترجمه را پیشنهاد می‌دهد. بدون ضربه چیزی بارگیری نمی‌شود.</string>
+    <string name="ui_downloads_ui">Kaon به %1$s (صفحه‌ها و متن‌های صفحه‌کلید)</string>
+    <string name="ui_downloads_from_ui">از github.com/namanwtf/kaon، انتشار %1$s (ترجمه‌های نوشته‌شده برای Kaon، GPL-3.0)</string>
+</resources>

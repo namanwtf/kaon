@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_stats.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_nav_stats">נתוני הקלדה</string>
+    <string name="ui_nav_stats_summary">מילים, החלקות והקשות שנחסכו, רק בטלפון הזה</string>
+    <string name="ui_stats_title">נתוני הקלדה</string>
+    <string name="ui_stats_empty">המספרים גדלים ככל שמקלידים.</string>
+    <string name="ui_stats_off">הספירה כבויה. שום דבר לא נספר עד שמפעילים אותה שוב. המספרים למטה הם מלפני כן.</string>
+    <string name="ui_stats_off_empty">הספירה כבויה. שום דבר לא נספר.</string>
+    <string name="ui_stats_learned">מילים שנלמדו</string>
+    <string name="ui_stats_learned_note">גדל ככל שמקלידים. נשאר בטלפון הזה.</string>
+    <string name="ui_stats_words">מילים שהוקלדו</string>
+    <string name="ui_stats_share">חלק המילים בהחלקה</string>
+    <string name="ui_stats_swiped">מילים בהחלקה</string>
+    <string name="ui_stats_picked">מתוך ההצעות</string>
+    <string name="ui_stats_flicked">בהחלקה למעלה</string>
+    <string name="ui_stats_saved">הקשות שנחסכו (הערכה)</string>
+    <string name="ui_stats_corrected">תיקונים אוטומטיים</string>
+    <string name="ui_stats_undone">תיקונים שבוטלו</string>
+    <string name="ui_stats_emoji">אמוג׳י שנבחרו</string>
+    <string name="ui_stats_unknown">לא זמין</string>
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+    <string name="ui_stats_estimate_note">הקשות שנחסכו הן הערכה. למילה שהוחלקה, הוצעה או הוכנסה בהחלקה למעלה, נספרות האותיות שלא הוקשו, פחות נגיעה אחת שבוצעה במקומן.</string>
+    <string name="ui_stats_section_counting">ספירה</string>
+    <string name="ui_stats_switch">ספירת ההקלדה שלי</string>
+    <string name="ui_stats_switch_summary">שמירת כמה סיכומים על הדרך שבה מקלידים. שום דבר לא נספר בשדות סיסמה או בהקלדה פרטית.</string>
+    <string name="ui_stats_reset">איפוס הנתונים</string>
+    <string name="ui_stats_reset_summary">איפוס הספירות שלמעלה לאפס. המילים שנלמדו נשארות.</string>
+    <string name="ui_stats_reset_confirm_title">לאפס את נתוני ההקלדה?</string>
+    <string name="ui_stats_reset_confirm_body">הספירות בדף הזה יחזרו לאפס. המילים שנלמדו וההגדרות שלך לא ישתנו.</string>
+    <string name="ui_stats_reset_confirm_yes">איפוס</string>
+    <string name="ui_stats_kept_title">מה נשמר</string>
+    <string name="ui_stats_kept_body">רק הסיכומים שמוצגים כאן, כמספרים פשוטים, באחסון הפרטי של Kaon בטלפון הזה. Kaon אף פעם לא שומרת את המילים, את האפליקציות, את סוג השדה או יומן של מתי הקלדת. שום דבר לא נספר בשדות סיסמה, בשדות אימייל וכתובת אינטרנט, בשדות שמבקשים בלי הצעות, או כשהקלדה פרטית פעילה. שום דבר לא משותף, ואין דרך לשלוח או לייצא את המספרים האלה.</string>
+    <string name="ui_priv_point_stats">נתוני ההקלדה הם כמה סיכומים בטלפון הזה, אף פעם לא המילים שלך. אפשר לכבות או לאפס אותם בנתוני הקלדה.</string>
+</resources>

@@ -45,7 +45,7 @@ trusts only the system certificate authorities):
 | Download "Better suggestions" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's next-word model (one file, gzip) from the fixed release `prediction-packs-2` | the same hosts |
 | Download "Emoji in your languages" for a language (Settings, Typing), on a tap after a confirmation | `GET` of that language's two emoji lists (for Korean also its emoji names; gzip) from the fixed release `emoji-packs-1` | the same hosts |
 | Download the sticker pack (Settings, Stickers), on a tap after a confirmation | the first byte of the archive (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of `kaon-stickers-fluent-3d-1.zip` from the fixed release `stickers-1`; a `Range` header when an interrupted download continues | the same hosts |
-| Download "Kaon in <language>" (Settings, Languages, *App language*, or the offer on Home), on a tap | `GET` of that language's table of Kaon's texts (`<lang>.kui.gz`, one file) from the fixed release `ui-translations-1` (docs/TRANSLATIONS.md) | the same hosts |
+| Download "Kaon in <language>" (Settings, Languages, *App language*, or the offer on Home), on a tap | `GET` of that language's table of Kaon's texts (`<lang>.kui.gz`, one file) from the fixed release `ui-translations-2` (docs/TRANSLATIONS.md) | the same hosts |
 | Download writing help (Settings, Writing help), on a tap after a confirmation | the first byte of the model (`Range: bytes=0-0`, to learn whether the release is published), then `GET` of the engine `libkaonwriting-<abi>.so` and of the model `SmolLM2-135M-Instruct-Q4_K_M.gguf` (or, with *Larger model*, `granite-4.0-350m-Q4_K_M.gguf`) from the fixed release `writing-help-2`; a `Range` header when an interrupted download continues | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
@@ -68,7 +68,7 @@ unpacked (gzip, with a size limit). `translate-models-2` is a pre-release that i
 [MULTILANGUAGE.md](MULTILANGUAGE.md), "Language packs"), `prediction-packs-2` (the "Better suggestions" models, against
 `app/src/main/assets/predictionpacks.tsv`, see [PREDICTION_PACKS.md](PREDICTION_PACKS.md)), `emoji-packs-1` (the
 "Emoji in your languages" lists, against `app/src/main/assets/emojipacks.tsv`, see [EMOJI.md](EMOJI.md)), `stickers-1` (the
-sticker pack, against `app/src/main/assets/stickers.tsv`, see [STICKERS.md](STICKERS.md)) and `ui-translations-1` ("Kaon in
+sticker pack, against `app/src/main/assets/stickers.tsv`, see [STICKERS.md](STICKERS.md)) and `ui-translations-2` ("Kaon in
 <language>", against `app/src/main/assets/uipacks.tsv`, see [TRANSLATIONS.md](TRANSLATIONS.md)).
 
 ## What's downloaded
@@ -96,7 +96,7 @@ open two models at once; a phone that has it keeps using it, one model at a time
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
 docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1`, `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
-bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-1`. The last nine are made by the **Publish downloads**
+bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-2` (after `ui-translations-1`, which 0.1.38 names, published: `ui-translations-2` holds its 15 files, the same bytes, and the 9 languages added after 0.1.38; not published yet). The last nine are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`), and so is one release that no phone asks: `onnxruntime-1`, Kaon's ONNX
 Runtime with the swipe model's operators only, which the APK's *build* fetches (docs/DECISIONS.md, "The APK's size"):
 

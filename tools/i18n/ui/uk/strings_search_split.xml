@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_split.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_split">розділена, розділена клавіатура, дві половини, поділена, великі пальці, клавіатура для великих пальців, складаний, розкладений, внутрішній екран, планшет, горизонтально, боком, проміжок, split</string>
+    <string name="ui_kw_split_repeat">повторювати клавіші, дублювати клавіші, середні клавіші, обидві половини, обидва боки, g і v, приховані клавіші, розділення</string>
+    <string name="ui_kw_split_gap">проміжок, відстань, середина, порожня середина, ближчі половини, більші половини, більші клавіші, розділення</string>
+</resources>

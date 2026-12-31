@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- uk translation of app/src/main/res/values/strings_search_learned.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_careful_correct">обережне, автовиправлення, автокорекція, виправлення, неправильне виправлення, короткі слова, імена, мови, змішані мови, скасувати</string>
+    <string name="ui_kw_fix_apostrophes">апостроф, апострофи, скорочення, скорочені форми, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, автовиправлення, хінгліш</string>
+    <string name="ui_kw_fix_apostrophes_swipe">свайп, введене свайпом, введення свайпом, слова свайпом, ковзання, жестове введення, апостроф, swipe, glide</string>
+    <string name="ui_kw_pairs_word_after">наступне слово, слово, що йде далі, виправити попереднє слово, попереднє слово виправлено, пара зі свайпу, повернути слово свайпу</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, пари, сплутані слова, попереднє слово, контекст речення, за реченням, апостроф</string>
+    <string name="ui_kw_pairs_de_fr">німецька, французька, deutsch, français, a or à, son or sont, on or ont, et or est, ce or se, la or là, quelle or qu\'elle, peu or peut, ma or m\'a, das or dass, den or denn, wen or wenn, seid or seit, wieder or wider, німецькі пари, французькі пари, за реченням</string>
+    <string name="ui_kw_light_grammar">граматика, перевірка граматики, a or an, an apple, артикль, подвоєне слово, повторене слово, the the, should of, could of, would of, should have, alot, a lot, велика i, мала i, граматичні виправлення</string>
+    <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, присвійний, possessive its, it is, граматика, за реченням, попереднє слово, контекст речення, неправильне its, апостроф</string>
+    <string name="ui_kw_page_learned">словник, мої слова, вилучити слово, забути слово, видалити слово, вивчене, лексика, одруківка, неправильне слово, що знає kaon, імена, місця, адреси електронної пошти, номери телефонів, адреси, особисті дані, зашифровано, конфіденційність</string>
+</resources>

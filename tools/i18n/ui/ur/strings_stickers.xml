@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_stickers.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="stickers">اسٹیکرز</string>
+    <string name="ui_stickers_switch">اسٹیکرز ٹیب</string>
+    <string name="ui_stickers_switch_summary">فون پر اسٹیکرز آنے کے بعد ایموجی پینل کے آخر میں اسٹیکرز کا ٹیب، حالیہ اسٹیکرز اور تلاش کے ساتھ۔ پاس ورڈ یا پوشیدہ خانوں میں کبھی نہیں۔ بند: ایموجی پینل پہلے جیسا۔</string>
+    <string name="ui_stickers_pack">اسٹیکر پیک</string>
+    <string name="ui_stickers_download_summary">اختیاری اسٹیکر پیک ڈاؤن لوڈ یا حذف کریں۔ صرف آپ کے ٹیپ پر ڈاؤن لوڈ ہوتا ہے، ایپ میں موجود SHA-256 سے جانچا جاتا ہے۔</string>
+    <string name="ui_stickers_own">آپ کے اسٹیکرز</string>
+    <string name="ui_stickers_own_summary">اپنی تصویروں کو اسٹیکرز بنائیں۔ Android کا فوٹو پکر Kaon کو صرف وہی دکھاتا ہے جو آپ چنیں: کسی اجازت کی ضرورت نہیں۔</string>
+    <string name="sticker_recent">حالیہ اسٹیکرز</string>
+    <string name="sticker_search_hint">اسٹیکرز تلاش کریں</string>
+    <string name="sticker_description">اسٹیکر: %1$s</string>
+    <string name="sticker_own_item">آپ کا اسٹیکر، %2$d میں سے %1$d</string>
+    <string name="sticker_not_accepted">یہ ایپ اسٹیکرز نہیں لیتی۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="sticker_failed">اسٹیکر بھیجا نہیں جا سکا۔ کچھ درج نہیں ہوا۔</string>
+    <string name="sticker_remove_recent">حالیہ اسٹیکرز سے ہٹائیں</string>
+    <string name="sticker_removed_recent">حالیہ اسٹیکرز سے ہٹا دیا</string>
+    <string name="ui_stickers_stored">اسٹیکر پیک: اس فون پر، %1$s</string>
+    <string name="ui_stickers_not_published">اسٹیکر پیک ابھی دستیاب نہیں۔ کچھ ڈاؤن لوڈ نہیں ہوا، اور Kaon خود دوبارہ کوشش نہیں کرے گا۔</string>
+    <string name="ui_stickers_delete_title">اسٹیکر پیک حذف کریں؟</string>
+    <string name="ui_stickers_delete_body">%1$s خالی کرتا ہے۔ آپ کے اپنے اسٹیکرز رہتے ہیں۔</string>
+    <string name="ui_stickers_add">تصاویر شامل کریں</string>
+    <string name="ui_stickers_adding">آپ کی تصاویر سے اسٹیکرز بن رہے ہیں…</string>
+    <string name="ui_stickers_full">آپ کے پاس %1$d اسٹیکرز ہیں، جو زیادہ سے زیادہ حد ہے: دوسرے شامل کرنے کے لیے کچھ ہٹائیں۔</string>
+    <string name="ui_stickers_remove_title">یہ اسٹیکر ہٹائیں؟</string>
+    <string name="ui_stickers_remove_body">یہ اس فون سے حذف ہو جاتا ہے۔ جس تصویر سے آپ نے اسے بنایا وہ اپنی جگہ رہتی ہے۔</string>
+    <string name="ui_stickers_note">ہر تصویر Kaon کی نجی اسٹوریج میں کاپی ہوتی ہے، زیادہ سے زیادہ 512 پکسل چوڑی، اس کی جگہ یا دوسری تفصیلات کے بغیر۔ جو ایپ تصویریں نہیں لیتی وہاں کچھ درج نہیں ہوتا؛ اس کی جگہ شیئر کریں Android کی شیئر شیٹ کھولتا ہے۔ \"حالیہ ایموجی صاف کریں\" حالیہ اسٹیکرز بھی بھلا دیتا ہے۔</string>
+    <string name="ui_stickers_notice_title">اسٹیکر پیک کا لائسنس</string>
+    <string name="ui_nav_stickers_summary">فون پر اسٹیکرز آنے کے بعد ایموجی پینل میں اسٹیکرز کا ٹیب</string>
+    <string name="ui_stickers_missing">اسٹیکر پیک: %1$d اسٹیکرز، %2$s ڈاؤن لوڈ کرنے کے لیے</string>
+    <string name="ui_stickers_failed">اسٹیکر پیک: ڈاؤن لوڈ رک گیا۔ %1$s</string>
+    <string name="ui_stickers_confirm_title">اسٹیکر پیک ڈاؤن لوڈ کریں؟</string>
+    <string name="ui_stickers_confirm_body">Microsoft کے Fluent Emoji in 3D (MIT لائسنس) کے %1$d اسٹیکرز، %2$s، github.com/namanwtf/kaon سے، Kaon کی نجی اسٹوریج میں رکھے جاتے ہیں اور ایپ میں موجود SHA-256 سے جانچے جاتے ہیں۔ صرف فائل کی درخواست بھیجی جاتی ہے۔</string>
+    <string name="ui_downloads_from_stickers">github.com/namanwtf/kaon سے، ریلیز %1$s (Microsoft Fluent Emoji، MIT)</string>
+    <string name="ui_stickers_intro">ایموجی پینل سے اسٹیکرز ان ایپس کو بھیجیں جو تصویریں لیتی ہیں، جیسے زیادہ تر میسنجر: اسٹیکر پیک ڈاؤن لوڈ کریں، اپنی تصویریں شامل کریں، یا دونوں۔ اسٹیکرز اسی فون پر رہتے ہیں؛ ایپ کو اسٹیکر صرف آپ کے ٹیپ کرنے پر ملتا ہے۔</string>
+    <plurals name="ui_stickers_own_count">
+        <item quantity="one">آپ کا %1$d اسٹیکر (زیادہ سے زیادہ %2$d)۔ ہٹانے کے لیے اس پر ٹیپ کریں۔</item>
+        <item quantity="other">آپ کے %1$d اسٹیکرز (زیادہ سے زیادہ %2$d)۔ ہٹانے کے لیے کسی پر ٹیپ کریں۔</item>
+    </plurals>
+    <plurals name="ui_stickers_added">
+        <item quantity="one">%1$d اسٹیکر شامل کیا گیا۔</item>
+        <item quantity="other">%1$d اسٹیکرز شامل کیے گئے۔</item>
+    </plurals>
+    <plurals name="ui_stickers_unreadable">
+        <item quantity="one">%1$d تصویر پڑھی نہیں جا سکی۔</item>
+        <item quantity="other">%1$d تصاویر پڑھی نہیں جا سکیں۔</item>
+    </plurals>
+</resources>

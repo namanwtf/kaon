@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">schrijfhulp, schrijfassistent, nakijken, proeflezen, grammatica, spelling, herschrijven, toon, formeel, vriendelijk, korter, duidelijker, offline ai, taalmodel</string>
+    <string name="ui_kw_writing_button">knop schrijfhulp, werkbalk, nakijkknop, herschrijfknop, schrijfhulp tonen, schrijfhulp verbergen</string>
+    <string name="ui_kw_writing_show_changes">tonen wat er veranderd is, wijzigingen tonen, wijzigingen markeren, wijzigingen aangeven, verschillen, diff, waarschuwen voor verloren getallen, namen controleren</string>
+    <string name="ui_kw_writing_try_again">opnieuw proberen, andere versie, nog eens, opnieuw genereren, opnieuw herschrijven, ander voorstel</string>
+    <string name="ui_kw_writing_check_suggestions">voorstellen controleren, filter, bewaking, slechte voorstellen verbergen, vertaling, verkeerde taal, kwaliteitscontrole, details behouden</string>
+    <string name="ui_kw_writing_selection_first">geselecteerde tekst, selectie, schrijfhulp eerst, snelle toegang, volgorde werkbalk, selectie nakijken</string>
+    <string name="ui_kw_writing_download">schrijfhulp downloaden, model, schrijfhulp verwijderen, opslag, megabytes, offline, granite, smollm, klein model, groter model, kleinere download</string>
+</resources>

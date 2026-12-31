@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_pages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_typing">لکھنا, ٹائپنگ, کلیدیں, متن, حروف, ہجے, بڑے حروف</string>
+    <string name="ui_kw_page_gestures">سوائپ, گلائیڈ, پھسلانا, فلک, ٹچ, انگلی, حرکت, اشارے</string>
+    <string name="ui_kw_page_appearance">شکل, تھیم, رنگ, ڈارک موڈ, سائز, وائبریشن, آواز, ردعمل, ڈیزائن, ظاہری شکل</string>
+    <string name="ui_kw_page_languages">زبان, لے آؤٹ, کی بورڈ کی زبان, کثیر لسانی, گلوب, ترجمہ</string>
+    <string name="ui_kw_page_voice">ڈکٹیشن, بول کر لکھنا, تقریر, مائیکروفون, مائیک, بات کریں, بولیں, آواز سے متن, ایڈ آن, voice</string>
+    <string name="ui_kw_page_privacy">نجی, ڈیٹا, سیکھے گئے الفاظ, ٹریکنگ, پوشیدہ, محفوظ, سیکیورٹی, انٹرنیٹ, نیٹ ورک, رازداری</string>
+    <string name="ui_kw_page_background">پس منظر, اجازتیں, انٹرنیٹ, نیٹ ورک, سروسز, بیٹری, ٹریکنگ, کیا چلتا ہے, ڈیٹا, نجی, رازداری, محفوظ</string>
+    <string name="ui_kw_page_updates">اپ ڈیٹ, اپ گریڈ, نیا ورژن, ڈاؤن لوڈ, انسٹال, ریلیز, github, انٹرنیٹ, نیٹ ورک, رازداری</string>
+    <string name="ui_kw_page_about">ورژن, لائسنس, کریڈٹس, سورس کوڈ, اوپن سورس, ری سیٹ, تعارف</string>
+    <string name="ui_kw_page_licences">لائسنس, اوپن سورس, کریڈٹس, لائبریریاں, قانونی, gpl, license</string>
+</resources>

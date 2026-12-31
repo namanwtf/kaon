@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_personal.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_personal_learn">ای میل پتے، فون نمبر اور پتے سیکھیں</string>
+    <string name="ui_personal_learn_summary">جو آپ ان کے لیے بنے خانوں میں ٹائپ کرتے ہیں، دو بار استعمال کرنے کے بعد۔ صرف میل کھانے والے خانوں میں پیش کیا جاتا ہے، اسی فون پر خفیہ کر کے رکھا جاتا ہے۔ بند: کچھ سیکھا یا پیش نہیں کیا جاتا، اور جو سیکھا جا چکا وہ آپ کے حذف کرنے تک رہتا ہے۔</string>
+    <string name="ui_personal_delete">ای میل پتے، فون نمبر اور پتے حذف کریں</string>
+    <string name="ui_personal_delete_summary">Kaon کے سیکھے ہوئے بھول جائیں۔ آپ کے الفاظ رکھے جاتے ہیں۔</string>
+    <string name="ui_personal_delete_title">سیکھے گئے ای میل پتے، فون نمبر اور پتے حذف کریں؟</string>
+    <string name="ui_personal_delete_body">Kaon اس فون پر سیکھا ہوا ہر ایک بھول جاتا ہے۔ اسے واپس نہیں کیا جا سکتا۔</string>
+    <string name="ui_personal_delete_yes">حذف کریں</string>
+    <string name="ui_personal_deleted">حذف ہو گیا۔</string>
+</resources>

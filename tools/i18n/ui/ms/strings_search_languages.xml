@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_languages.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_languages">bahasa, susun atur, bahasa papan kekunci, glob, qwerty, azerty, qwertz, bahasa melayu, melayu, tambah bahasa, tukar bahasa, pelbagai bahasa, dwibahasa, inscript, bahasa india, bengali, marathi, tamil, telugu, gujerati, kannada, malayalam, punjabi, gurmukhi, urdu, vietnam, croatia, bosnia, serbia, cyril, azerbaijan, uzbek, swahili, basque, galicia, wales, georgia, armenia, korea, hangul, 한국어, jepun, romaji, kana, kanji, 日本語, 12 kekunci, flick, kekunci kana, cina, mandarin, pinyin, ringkas, tradisional, 繁體, taiwan, hong kong, 中文</string>
+    <string name="ui_kw_one_language_globe">kekunci glob, kekunci bahasa, nama bar ruang, nama bahasa, satu susun atur, satu bahasa, bahasa tunggal</string>
+    <string name="ui_kw_mix_languages">menaip pelbagai bahasa, bahasa bercampur, campur kod, bahasa rojak, dua bahasa, dwibahasa, hinglish, manglish, spanglish, tanpa bertukar, beberapa bahasa, bahasa serentak, cadang dalam semua bahasa saya, semua bahasa saya, setiap bahasa, autobetul dalam dua bahasa</string>
+    <string name="ui_kw_translit_space">hindi, devanagari, transliterasi, transliterasikan, hindi dalam huruf rumi, hindi rumi, latin ke devanagari, taip hindi secara fonetik, ruang menukar, tukar ke hindi, bengali, bangla, marathi, tamil, telugu, gujerati, kannada, malayalam, punjabi, gurmukhi, bahasa india dalam huruf rumi, tulisan asli</string>
+    <string name="ui_kw_vietnamese_telex">vietnam, telex, tieng viet, tiếng việt, nada, diakritik, tanda aksen, dấu, vni, unikey, aa, dd, đ</string>
+    <string name="ui_kw_cjk_learn">jepun, cina, 日本語, 中文, kanji, penukaran, tukar, pelajari penukaran, ingat pilihan saya, kana kanji, pinyin, calon, susunan, kedudukan</string>
+    <string name="ui_kw_zh_shortcuts">cina, 中文, pinyin, huruf awal, singkatan, ringkasan, huruf pertama, jianpin, 简拼, apostrof, pemisah suku kata, xi\'an</string>
+    <string name="ui_kw_translit_swipe">hindi, devanagari, transliterasi, leret hindi, gelincir hindi, leret dalam huruf rumi, latin ke devanagari, leretan menukar, bengali, bangla, marathi, tamil, telugu, gujerati, kannada, malayalam, punjabi, gurmukhi</string>
+    <string name="ui_kw_kaon_language">bahasa apl, bahasa aplikasi, bahasa antara muka, bahasa menu, bahasa paparan, terjemahan, terjemah kaon, bahasa saya, tempatan, bahasa melayu, melayu, español, português, français, deutsch, italiano, русский, العربية, हिन्दी, 日本語, 한국어, 中文</string>
+    <string name="ui_kw_kaon_language_suggest">cadang, tawar, terjemahan, bahasa telefon, kad di skrin utama, bukan sekarang</string>
+</resources>

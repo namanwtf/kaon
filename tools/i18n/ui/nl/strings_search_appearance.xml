@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nl translation of app/src/main/res/values/strings_search_appearance.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_theme">donker, donkere modus, licht, lichte modus, nacht, dag, modus, kleur, systeem, weergave, thema, dark mode</string>
+    <string name="ui_kw_dynamic">material you, achtergrond, wallpaper, kleur, kleuren, accent, monet, dynamisch, android 12, bijpassend</string>
+    <string name="ui_kw_amoled">zwart, oled, amoled, batterij, accu, donker, echt zwart, stroom, besparen</string>
+    <string name="ui_kw_key_height">grootte, hoog, laag, groot, klein, groter, hoger, schaal, hoogte, formaat</string>
+    <string name="ui_kw_one_handed">één hand, eenhandig, duim, verkleinen, klein toetsenbord, smal, bereik</string>
+    <string name="ui_kw_side">links, rechts, linkshandig, rechtshandig, hand, kant, rand</string>
+    <string name="ui_kw_floating">zwevend, zwevend toetsenbord, verplaatsbaar, toetsenbord verplaatsen, toetsenbord slepen, losmaken, paneel, formaat toetsenbord, klein toetsenbord, positie toetsenbord, mini toetsenbord, floating</string>
+    <string name="ui_kw_floating_reset">positie resetten, grootte resetten, terugzetten, positie zwevend toetsenbord, grootte zwevend toetsenbord, toetsenbord kwijt, standaardplek</string>
+    <string name="ui_kw_haptics">trillen, trilling, zoemen, haptisch, haptiek, feedback, tik, vibratie</string>
+    <string name="ui_kw_strength">trilling, intensiteit, sterkte, haptisch, sterk, zwak, sterker, zachter</string>
+    <string name="ui_kw_sound">klik, geluid, audio, tikgeluid, hard, stil, dempen, klikken</string>
+    <string name="ui_kw_volume">klikvolume, volume, hard, zacht, harder, zachter, geluidsniveau</string>
+    <string name="ui_kw_big_width">tablet, vouwbaar, opvouwbaar, uitgevouwen, breed scherm, groot scherm, toetsenbordbreedte, smaller, gecentreerd, links, rechts, uitrekken, volledige breedte</string>
+    <string name="ui_kw_space_full">spatiebalk, spatie, label, taalnaam, naam van de indeling, qwerty, dvorak, volledige naam</string>
+</resources>

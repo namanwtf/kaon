@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- fa translation of app/src/main/res/values/strings_search_writing.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_page_writing">کمک نوشتن, دستیار نوشتن, ویرایش, نمونه‌خوانی, دستور زبان, املا, بازنویسی, لحن, رسمی, دوستانه, کوتاه‌تر, روشن‌تر, هوش مصنوعی آفلاین, مدل زبانی</string>
+    <string name="ui_kw_writing_button">دکمهٔ کمک نوشتن, نوار ابزار, دکمهٔ ویرایش, دکمهٔ بازنویسی, نمایش کمک نوشتن, پنهان کردن کمک نوشتن</string>
+    <string name="ui_kw_writing_show_changes">نمایش آنچه تغییر کرد, نمایش تغییرات, برجسته کردن تغییرات, علامت‌گذاری تغییرات, تفاوت‌ها, diff, هشدار عددهای ازدست‌رفته, بررسی نام‌ها</string>
+    <string name="ui_kw_writing_try_again">تلاش دوباره, نسخهٔ دیگر, دوباره, تولید دوباره, بازنویسی دوباره, پیشنهاد دیگر</string>
+    <string name="ui_kw_writing_check_suggestions">بررسی پیشنهادها, فیلتر, محافظ, پنهان کردن پیشنهادهای بد, ترجمه, زبان نادرست, کنترل کیفیت, حفظ جزئیات</string>
+    <string name="ui_kw_writing_selection_first">متن انتخاب‌شده, انتخاب, اول کمک نوشتن, دسترسی سریع, ترتیب نوار ابزار, ویرایش متن انتخاب‌شده</string>
+    <string name="ui_kw_writing_download">بارگیری کمک نوشتن, مدل, حذف کمک نوشتن, فضای ذخیره‌سازی, مگابایت, آفلاین, granite, smollm, مدل کوچک, مدل بزرگ‌تر, بارگیری کوچک‌تر</string>
+</resources>

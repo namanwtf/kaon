@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- he translation of app/src/main/res/values/strings_search.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_search_title">חיפוש</string>
+    <string name="ui_search_entry">חיפוש בהגדרות</string>
+    <string name="ui_search_hint">מקלידים מילה, למשל רטט</string>
+    <string name="ui_search_clear">ניקוי החיפוש</string>
+    <string name="ui_search_intro">אפשר למצוא הגדרה לפי השם שלה, לפי מה שהיא עושה, או לפי מילה שקשורה אליה. זה עובד בלי אינטרנט ובודק רק את ההגדרות של Kaon עצמה.</string>
+    <string name="ui_search_try">כדאי לנסות</string>
+    <string name="ui_search_try_1">רטט</string>
+    <string name="ui_search_try_2">כהה</string>
+    <string name="ui_search_try_3">פרטיות</string>
+    <string name="ui_search_try_4">שפה</string>
+    <string name="ui_search_none">לא נמצא דבר עבור “%1$s”.</string>
+    <string name="ui_search_none_hint">כדאי לנסות מילה קצרה או פשוטה יותר, או לעיין ברשימות שבמסך הבית.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d תוצאה</item>
+        <item quantity="two">%d תוצאות</item>
+        <item quantity="other">%d תוצאות</item>
+    </plurals>
+    <string name="ui_search_count_of">מוצגות %1$d מתוך %2$d תוצאות</string>
+    <string name="ui_search_show_all">הצגת כל %1$d התוצאות</string>
+    <string name="ui_search_turn_on_to_see">יש להפעיל את זה כדי לראות את %1$s</string>
+    <string name="ui_search_open_in">הצגה ב%1$s</string>
+    <string name="ui_search_screen">מסך</string>
+    <string name="ui_search_showing">מוצג: %1$s</string>
+    <string name="ui_search_languages_in_use">שפות בשימוש</string>
+    <string name="ui_search_theme_summary">לפי המערכת, או תמיד בהיר או כהה.</string>
+    <string name="ui_group_expanded">מורחב</string>
+    <string name="ui_group_collapsed">מכווץ</string>
+    <string name="ui_group_open">הרחבה</string>
+    <string name="ui_group_close">כיווץ</string>
+    <string name="ui_typing_fine_tuning">כוונון עדין</string>
+    <string name="ui_typing_fine_tuning_summary">כמה זמן מחזיקים מקש לפני שהתווים הנוספים שלו מופיעים</string>
+    <string name="ui_g_advanced">מחיקה וביטול בהחלקה</string>
+    <string name="ui_g_advanced_summary">החלקה שמאלה מוחקת מילה, החלקה ימינה מחזירה אותה. %1$d מתוך %2$d פעילים.</string>
+</resources>

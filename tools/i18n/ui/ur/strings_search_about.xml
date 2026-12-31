@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ur translation of app/src/main/res/values/strings_search_about.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_source">سورس کوڈ, کوڈ, اوپن سورس, github, ریپوزٹری, ڈویلپر, source code, open source</string>
+    <string name="ui_kw_licence">لائسنس, اجازت نامہ, gpl, قانونی, شرائط, اوپن سورس, licence, license</string>
+    <string name="ui_kw_reset">ری سیٹ, طے شدہ, ڈیفالٹ, بحال, دوبارہ شروع, ترتیبات مٹائیں, فیکٹری, reset</string>
+</resources>

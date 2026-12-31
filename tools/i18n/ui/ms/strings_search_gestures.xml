@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ms translation of app/src/main/res/values/strings_search_gestures.xml (docs/TRANSLATIONS.md): machine-drafted, awaiting native-speaker review. -->
+<resources>
+    <string name="ui_kw_swipe_preview">perkataan di atas jari, perkataan terapung, perkataan langsung, pratonton leretan, lihat perkataan semasa meleret</string>
+    <string name="ui_kw_swipe_context">konteks leretan, ayat, perkataan sebelumnya, pasangan perkataan, apostrof, ketepatan leretan, leretan lebih pintar, swipe</string>
+    <string name="ui_kw_swipe_model_context">konteks leretan, dua perkataan sebelum, perkataan sebelumnya, model perkataan seterusnya, cadangan lebih baik, muat turun, ketepatan leretan, leretan lebih pintar, perkataan leretan salah</string>
+    <string name="ui_kw_swipe_sharper">ketepatan leretan, leretan lebih tajam, leretan lebih baik, huruf berganda, huruf berulang, padanan leretan, perkataan leretan salah</string>
+    <string name="ui_kw_swipe_long_words">perkataan panjang, leretan panjang, perkataan lebih panjang, perkataan besar, ketepatan leretan, padanan leretan, perkataan panjang salah</string>
+    <string name="ui_kw_swipe_word_choice">pilihan perkataan, pilihan perkataan lebih tajam, ketepatan leretan, padanan leretan, perkataan leretan salah, kedudukan leretan, leretan lebih baik</string>
+    <string name="ui_kw_swipe_learn_offset">pelajari tempat anda meleret, ofset leretan, leretan menyesuaikan diri, leretan peribadi, ibu jari, leretan jatuh rendah, kalibrasi leretan, ketepatan leretan</string>
+    <string name="ui_kw_swipe_record">rakam leretan, rakaman leretan, data leretan, eksport leretan, kongsi leretan, padam leretan, tambah baik menaip dengan leretan, jejak leretan, log leretan</string>
+    <string name="ui_kw_swipe_short_words">perkataan pendek, leretan pendek, perkataan kecil, perkataan dua huruf, perkataan tiga huruf, ketepatan leretan, padanan leretan</string>
+    <string name="ui_kw_swipe_typing">leret, meleret, menaip dengan leretan, gelincir, menaip isyarat, isyarat perkataan, jejak, lukis perkataan, swipe, glide</string>
+    <string name="ui_kw_flick">flick, jentik, perkataan pantas, perkataan diramal, leret ke atas, masukkan perkataan, pintasan, atas</string>
+    <string name="ui_kw_flick_hints">petunjuk, pembayang, label, perkataan kecil, perkataan pada kekunci, perkataan diramal</string>
+    <string name="ui_kw_flick_fill">isi kekunci, setiap kekunci, semua kekunci, lebih banyak perkataan, kurang perkataan, perkataan rawak, perkataan pada kekunci, ayat, perkataan seterusnya</string>
+    <string name="ui_kw_symbols">nombor, digit, aksara khas, tanda baca, leret ke bawah, simbol, bawah</string>
+    <string name="ui_kw_trackpad">kursor, karet, alihkan kursor, bar ruang, gelincir, penuding, pad sentuh, pad jejak, trackpad, sunting teks</string>
+    <string name="ui_kw_delete">padam perkataan, backspace, hapus, buang perkataan, leret ke kiri, gelincir ke kiri, tidak sengaja</string>
+    <string name="ui_kw_undo">pulihkan, kembalikan, letak semula, nyahpadam, leret ke kanan, buat semula</string>
+    <string name="ui_kw_trackpad_hold">kursor, karet, alihkan kursor, tahan, tekan lama, seret, pad jejak</string>
+    <string name="ui_kw_sensitivity">kepekaan, ringan, tegas, biasa, isyarat, jentik, leret, sejauh mana, tidak sengaja, terlalu mudah, terlalu sukar</string>
+    <string name="ui_kw_backspace_slide">gelincir backspace, gelincir kekunci padam, pilih perkataan, padam perkataan, gelincir ke kiri, hapus, buang perkataan</string>
+    <string name="ui_kw_delete_run">padam perkataan, leretan berulang, padam dengan leretan, lebih pantas, beberapa perkataan, berturut-turut</string>
+    <string name="ui_kw_trackpad_select">pilih, pilihan, serlahkan, jari kedua, dua jari, shift, pad jejak, kursor, salin</string>
+</resources>
