@@ -27,6 +27,10 @@ object RobotReport {
     fun layoutChosenAgain(layout: String, other: String) =
         add("$currentTest: the keyboard drew '$other', not '$layout', as the field opened; $layout was chosen in the settings again")
 
+    /** Something a test observed and wants in the job log whether it passes or fails (what the system said, say). */
+    @Synchronized
+    fun note(what: String) = add("$currentTest: $what")
+
     private fun add(line: String) {
         Log.w(TAG, line)
         lines += line

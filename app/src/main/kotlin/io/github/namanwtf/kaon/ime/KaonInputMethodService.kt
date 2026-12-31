@@ -313,7 +313,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         super.onCreate()
         mainHandler = Handler(Looper.getMainLooper())
         build()
+        InputViewEvents.state { "service created, language ${session.languageId}, system subtype ${systemSubtypeForLog()}" }
         io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = true)
+    }
+
+    /** The layout of the system's current subtype for this keyboard, for the debug build's state lines only. */
+    private fun systemSubtypeForLog(): String = orElse("?") {
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) ?: "none"
     }
 
     /**
@@ -532,6 +538,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var destroyed = false
 
     override fun onDestroy() {
+        InputViewEvents.state { "service destroyed" }
         destroyed = true
         io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = false)
         teardown() // also lets go of the screen kept on while dictating
@@ -933,6 +940,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        InputViewEvents.state { "input view started, language ${session.languageId}, stored ${prefs.currentLayout}, system subtype ${systemSubtypeForLog()}" }
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
         // "Work before first unlock" off: another keyboard takes the field once this one is on screen, right after this start.
         // Android shows the new keyboard in its place only when the switch is made while a keyboard is shown (as with the
@@ -1275,6 +1283,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
         val id = newSubtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY)
+        InputViewEvents.state {
+            "system subtype $id (language ${session.languageId}, ${SystemClock.uptimeMillis() - announcedAt} ms after the last announce, input view started: $inputViewStarted)"
+        }
         if (id.isEmpty() || id == session.languageId) return
         // a custom layout is announced as its base layout's subtype (it has none of its own): that is not a change of language
         if (id == CustomLayoutIds.baseOf(session.languageId)) return
@@ -1797,11 +1808,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             val own = imm.inputMethodList.firstOrNull { it.packageName == packageName } ?: return@swallow
             // a custom layout has no subtype of its own: its base layout's stands for it
             val subtypeId = CustomLayoutIds.baseOf(layoutId)
-            if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) return@swallow
+            if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) {
+                InputViewEvents.state { "announce $subtypeId: already the system's" }
+                return@swallow
+            }
             for (i in 0 until own.subtypeCount) {
                 val subtype = own.getSubtypeAt(i)
                 if (subtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == subtypeId) {
                     switchInputMethod(own.id, subtype)
+                    InputViewEvents.state { "announce $subtypeId: asked, the system now says ${systemSubtypeForLog()}" }
                     return@swallow
                 }
             }
