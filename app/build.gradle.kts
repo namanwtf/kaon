@@ -1,3 +1,13 @@
+import java.net.ProxySelector
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.time.Duration
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -164,6 +174,169 @@ val translateDeviceFiles = tasks.register<TranslateDeviceFilesTask>("translateFi
     outputs.upToDateWhen { false }
 }
 
+/**
+ * Kaon's ONNX Runtime (docs/DECISIONS.md, "The APK's size"): `libonnxruntime.so` with the swipe model's operators only, built
+ * by tools/onnxruntime/build.sh from ONNX Runtime 1.23.0's sources, 7.6 to 11.3 MB smaller per ABI than the library of Maven
+ * Central's onnxruntime-android, whose Java API and JNI library the app keeps (the two export the same C API). Each ABI's file
+ * is pinned (SHA-256 and size) in tools/onnxruntime/onnxruntime.tsv, which also names the release that carries them
+ * (`release<TAB>onnxruntime-N`, published once by the owner, never changed).
+ *
+ * This task puts the pinned library of each ABI into a generated jniLibs folder, which packaging takes in place of the AAR's
+ * (pickFirsts below; the check after merging native libraries makes sure it did). The file comes from, in this order:
+ *  - -Pkaon.ortDir=DIR: DIR/<abi>/libonnxruntime.so (the build/onnxruntime folder of tools/onnxruntime/build.sh: built from
+ *    source, for F-Droid or before the release is published) or DIR/libonnxruntime-<abi>.so (the release's files);
+ *  - Gradle's cache, ~/.gradle/caches/kaon-onnxruntime/<tag>/ (a file fetched once);
+ *  - the release on github.com, fetched once into that cache.
+ * Wherever it comes from, a file that is not exactly the pinned one fails the build, and so does a fetch that fails (no
+ * network and nothing cached, or a release not published yet). Nothing else is ever put in its place.
+ */
+abstract class OnnxRuntimeLibsTask : DefaultTask() {
+    /** abi<TAB>file name<TAB>sha256<TAB>bytes, one per ABI the APK has. */
+    @get:Input abstract val pins: ListProperty<String>
+    @get:Input abstract val tag: Property<String>
+    @get:Input abstract val repo: Property<String>
+    @get:Input @get:Optional abstract val localDir: Property<String>
+    @get:Internal abstract val cacheDir: Property<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    private fun sha256(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { s ->
+            val buf = ByteArray(1 shl 16)
+            while (true) {
+                val n = s.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun isPinned(f: File, sha: String, bytes: Long) = f.isFile && f.length() == bytes && sha256(f) == sha
+
+    private fun fetch(url: String, target: File) {
+        val client = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .proxy(ProxySelector.getDefault())
+            .connectTimeout(Duration.ofSeconds(30))
+            .build()
+        val request = HttpRequest.newBuilder(URI(url)).timeout(Duration.ofMinutes(10)).build()
+        var last = ""
+        for (attempt in 0 until 3) {
+            if (attempt > 0) Thread.sleep(2000L shl attempt)
+            val part = File(target.path + ".part")
+            try {
+                val response = client.send(request, HttpResponse.BodyHandlers.ofFile(part.toPath()))
+                if (response.statusCode() == 200) {
+                    Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    return
+                }
+                last = "HTTP ${response.statusCode()}"
+                if (response.statusCode() == 404) break // not published (yet): trying again changes nothing
+            } catch (e: java.io.IOException) {
+                last = e.toString()
+            } finally {
+                part.delete()
+            }
+        }
+        throw GradleException(
+            "Kaon's ONNX Runtime: could not fetch $url ($last). The APK needs the pinned library of " +
+                "tools/onnxruntime/onnxruntime.tsv: with no network, build once with it (it is kept in ${cacheDir.get()}), or " +
+                "build the library from source (tools/onnxruntime/checkout.sh, tools/onnxruntime/build.sh) and pass " +
+                "-Pkaon.ortDir=build/onnxruntime. Until the release ${tag.get()} is published, only the latter works.",
+        )
+    }
+
+    @TaskAction
+    fun run() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        val cache = File(cacheDir.get(), tag.get())
+        for (line in pins.get()) {
+            val (abi, name, sha, bytesText) = line.split('\t')
+            val bytes = bytesText.toLong()
+            val target = File(out, "$abi/libonnxruntime.so")
+            target.parentFile.mkdirs()
+            val local = localDir.orNull
+            val source: File = if (local != null) {
+                listOf(File(local, "$abi/libonnxruntime.so"), File(local, name)).firstOrNull { it.isFile }
+                    ?: throw GradleException("-Pkaon.ortDir=$local has neither $abi/libonnxruntime.so nor $name")
+            } else {
+                val cached = File(cache, name)
+                if (!isPinned(cached, sha, bytes)) {
+                    cache.mkdirs()
+                    cached.delete()
+                    val url = "https://github.com/${repo.get()}/releases/download/${tag.get()}/$name"
+                    logger.lifecycle("Kaon's ONNX Runtime: fetching $url")
+                    fetch(url, cached)
+                }
+                cached
+            }
+            if (!isPinned(source, sha, bytes)) {
+                val what = if (local != null) "$source (from -Pkaon.ortDir)" else "$source (fetched from the release ${tag.get()})"
+                if (local == null) source.delete()
+                throw GradleException(
+                    "Kaon's ONNX Runtime: $what is not the pinned library ($name: SHA-256 $sha, $bytes bytes, " +
+                        "tools/onnxruntime/onnxruntime.tsv). Nothing else is put in the APK in its place.",
+                )
+            }
+            source.copyTo(target, overwrite = true)
+        }
+    }
+}
+
+// the pins of tools/onnxruntime/onnxruntime.tsv: its release line and one line per ABI the APK has, each checked here
+val onnxRuntimeCatalog: Pair<String, List<String>> = rootProject.file("tools/onnxruntime/onnxruntime.tsv").readLines()
+    .filter { it.isNotBlank() && !it.startsWith("#") }
+    .map { it.split('\t') }
+    .let { rows ->
+        val tag = rows.singleOrNull { it.size == 2 && it[0] == "release" }?.get(1)
+            ?.takeIf { Regex("onnxruntime-[1-9][0-9]{0,3}").matches(it) }
+            ?: throw GradleException("tools/onnxruntime/onnxruntime.tsv needs exactly one line release<TAB>onnxruntime-N")
+        val libs = kaonAbis.map { abi ->
+            val row = rows.singleOrNull { it.size == 4 && it[0] == abi }
+                ?: throw GradleException("tools/onnxruntime/onnxruntime.tsv pins no library for $abi")
+            require(row[1] == "libonnxruntime-$abi.so" && Regex("[0-9a-f]{64}").matches(row[2]) && row[3].toLongOrNull() != null) {
+                "tools/onnxruntime/onnxruntime.tsv: malformed line for $abi"
+            }
+            row.joinToString("\t")
+        }
+        tag to libs
+    }
+val onnxRuntimeShaByAbi: Map<String, String> = onnxRuntimeCatalog.second.associate { it.split('\t').let { r -> r[0] to r[2] } }
+
+val onnxRuntimeLibs = tasks.register<OnnxRuntimeLibsTask>("onnxRuntimeLibs") {
+    pins.set(onnxRuntimeCatalog.second)
+    tag.set(onnxRuntimeCatalog.first)
+    repo.set("namanwtf/kaon")
+    project.findProperty("kaon.ortDir")?.toString()?.let { localDir.set(rootProject.file(it).absolutePath) }
+    cacheDir.set(File(gradle.gradleUserHomeDir, "caches/kaon-onnxruntime").absolutePath)
+    outputDir.set(layout.buildDirectory.dir("generated/onnxruntime/jniLibs"))
+}
+
+// After the native libraries of a variant are merged: each ABI's libonnxruntime.so must be the pinned one (Kaon's), never the
+// AAR's. Packaging keeps it as it is (keepDebugSymbols below: it is stripped already), so the APK carries the pinned bytes.
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("NativeLibs") && !it.name.contains("AndroidTest") && !it.name.contains("UnitTest") }
+    .configureEach {
+        val pinned = onnxRuntimeShaByAbi
+        val excludedAbis = setOf("x86", "mips", "mips64", "riscv64")
+        doLast {
+            // the AAR's x86 library is merged too and left out when packaging (packaging.jniLibs.excludes): only the APK's ABIs
+            val found = outputs.files.asFileTree.matching { include("**/libonnxruntime.so") }.files.filter { it.parentFile.name !in excludedAbis }
+            check(found.map { it.parentFile.name }.toSet() == pinned.keys) {
+                "$name: libonnxruntime.so for ${found.map { it.parentFile.name }.sorted()}, pinned for ${pinned.keys.sorted()}"
+            }
+            for (f in found) {
+                val abi = f.parentFile.name
+                val md = MessageDigest.getInstance("SHA-256")
+                val sha = md.digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+                check(pinned[abi] == sha) {
+                    "$name: lib/$abi/libonnxruntime.so is not Kaon's pinned ONNX Runtime (tools/onnxruntime/onnxruntime.tsv)"
+                }
+            }
+        }
+    }
+
 androidComponents {
     // the offline edition's manifest (it removes the network permissions) and its words (strings that say "import" where the
     // standard edition says "download"), over the main ones in every build type
@@ -178,12 +351,18 @@ androidComponents {
         (variant as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = false
         (variant as? com.android.build.api.variant.HasAndroidTestBuilder)?.androidTest?.enable = false
     }
-    // the speech sample and the translation engine go into the androidTest APK's assets, never into the app's
+    // the speech sample, the translation engine and the swipe model's reference outputs (OnnxRuntimeReferenceDeviceTest) go into
+    // the androidTest APK's assets, never into the app's
     onVariants(selector().withBuildType("debug")) { variant ->
         (variant as? com.android.build.api.variant.HasDeviceTests)?.deviceTests?.values?.forEach { test ->
             test.sources.assets?.addGeneratedSourceDirectory(speechSample, SpeechSampleTask::outputDir)
             test.sources.assets?.addGeneratedSourceDirectory(translateDeviceFiles, TranslateDeviceFilesTask::outputDir)
+            test.sources.assets?.addStaticSourceDirectory(rootProject.file("swipe/src/test/resources/swipe/ort").path)
         }
+    }
+    // Kaon's ONNX Runtime in every variant, in place of the AAR's library (see OnnxRuntimeLibsTask)
+    onVariants { variant ->
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(onnxRuntimeLibs, OnnxRuntimeLibsTask::outputDir)
     }
 }
 
@@ -293,6 +472,11 @@ android {
         // (ONNX Runtime does). Kaon supports exactly kaonAbis.
         jniLibs {
             excludes += setOf("lib/x86/**", "lib/mips/**", "lib/mips64/**", "lib/riscv64/**")
+            // Kaon's ONNX Runtime (the generated jniLibs of onnxRuntimeLibs, which come first) over the AAR's library of the
+            // same name; the check after merging fails unless it was Kaon's. Already stripped: packaged as it is, so the APK
+            // has exactly the pinned bytes.
+            pickFirsts += kaonAbis.map { "lib/$it/libonnxruntime.so" } // these only: a wildcard would bring x86 back
+            keepDebugSymbols += "**/libonnxruntime.so"
         }
         // Files the libraries carry for build tools only, which nothing in the app reads: the AndroidX version stamps (for
         // Android Studio's inspectors), Kotlin's builtins tables (for kotlin-reflect, which Kaon does not use) and the coroutines
@@ -367,8 +551,10 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material:material-icons-core")
     // Runtime for the swipe engine's neural encoder (the :swipe module compiles against the desktop artifact of the same
-    // ai.onnxruntime API and version). 1.23.0 has minSdk 24 (below ours) and ships 16 KB page aligned native libraries;
-    // 1.20.0 did not, and on 16 KB devices its JNI shim failed to load. Keep both versions in step.
+    // ai.onnxruntime API and version): its Java API and JNI library (libonnxruntime4j_jni.so). Its libonnxruntime.so is replaced
+    // by Kaon's, built from the same version's sources with the swipe model's operators only (onnxRuntimeLibs above,
+    // tools/onnxruntime). 1.23.0 has minSdk 24 (below ours) and ships 16 KB page aligned native libraries; 1.20.0 did not, and
+    // on 16 KB devices its JNI shim failed to load. Keep the versions in step (tools/onnxruntime/checkout.sh builds v1.23.0).
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")

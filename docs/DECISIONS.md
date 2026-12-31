@@ -321,6 +321,64 @@ whisper change is worth 64 KiB on arm64 and 16 KiB on armeabi-v7a.
   `kotlin/**.kotlin_builtins` (tables for kotlin-reflect, which Kaon does not use) and `DebugProbesKt.bin` (the coroutines
   debug agent's) are left out of the keyboard and the add-on (`packaging.resources.excludes`). The licence files stay.
 
+* **ONNX Runtime with the swipe model's operators only** (0.1.39). The Maven AAR's `libonnxruntime.so` carries every
+  operator and the XNNPACK provider, for a model whose graph, as the runtime optimises it, uses 32 operator types. ONNX
+  Runtime's own, documented way to drop the rest is a *reduced operator build*: `tools/ci_build/build.py` of the same tag
+  (v1.23.0) with `--include_ops_by_config`, here `tools/onnxruntime/ops.config` (the model's operators before and after the
+  runtime's graph optimisations, basic to all, so the optimiser finds every fused kernel it uses).
+  `tools/onnxruntime/build.sh` builds it with the AAR's options where they matter (`--android --build_shared_lib
+  --enable_lto --use_nnapi --config Release`, NDK 28.0.13004108, API 26; not `--use_xnnpack`; plus `--disable_ml_ops`), the
+  relocations packed as above, stripped. The same exported C API (`OrtGetApiBase` and the CPU and NNAPI provider entry
+  points, `VERS_1.23.0`), so the AAR's Java classes and JNI library are kept and only its `libonnxruntime.so` is replaced.
+  The model stays the `.onnx` file and the session the same (`ALL_OPT`, CPU provider, one thread).
+
+  | `libonnxruntime.so` | Maven AAR | Kaon's | less |
+  |---|---:|---:|---:|
+  | arm64-v8a | 19,242,472 | 9,510,624 | 9,731,848 |
+  | armeabi-v7a | 13,923,568 | 6,301,108 | 7,622,460 |
+  | x86_64 | 23,048,768 | 11,739,856 | 11,308,912 |
+
+  The APKs (release, unsigned, standard edition, against 0.1.38's as CI built them): arm64-v8a 36,821,637 to 27,089,541
+  bytes (−9,732,096), armeabi-v7a 31,028,765 to 23,410,205 (−7,618,560), x86_64 40,931,689 to 29,626,729 (−11,304,960),
+  universal 77,190,139 to 48,534,523 (−28,655,616); the offline edition by the same. Swipe typing, the model and its outputs
+  are unchanged. A *minimal* build would be smaller still, but needs the model converted to ONNX Runtime's own format.
+
+  How it gets into the APK, and how it is checked:
+  * **Where the libraries come from.** Not from the repository and not built by Gradle: the release `onnxruntime-1`, made
+    once by the owner with the Publish downloads workflow (kind `onnxruntime`, `tools/onnxruntime/publish.sh`: built from the
+    pinned sources, checked, then uploaded). `tools/onnxruntime/onnxruntime.tsv` names the release and pins each ABI's file
+    (SHA-256 and size); a new library needs a new tag. The app's build (`onnxRuntimeLibs` in `app/build.gradle.kts`) fetches
+    each file once into Gradle's cache (`~/.gradle/caches/kaon-onnxruntime/`), checks it against the pin and packages it in
+    place of the AAR's; after the native libraries are merged it checks again that each ABI's `libonnxruntime.so` is the
+    pinned one (never the AAR's), and packaging leaves it as it is, so the APK carries exactly the pinned bytes. With no
+    network and nothing cached the build stops and says what to do; it never falls back to the AAR's library.
+  * **Reproducible.** The workflow "ONNX Runtime" (`.github/workflows/onnxruntime.yml`, run when anything ONNX Runtime is
+    built from or checked with changes, and on request) builds each ABI again on a fresh runner and compares it with the pin
+    byte for byte; each of the three pins was first built here and then again, the same to the byte, on GitHub's runner. What
+    makes that work is in `tools/onnxruntime/build.sh` (the commit, the tools at pinned versions from PyPI,
+    `-ffile-prefix-map`, fixed folders).
+  * **The same outputs as the full runtime.** `tools/onnxruntime/reference_check.sh` runs the swipe model with a library
+    the way the app does, on Android's own C library and dynamic linker (from the emulator's system image) under qemu's user
+    mode, on 19 fixed inputs (the golden traces, two people's swipes, a straight line; layouts of 10, 26, 33 and 64 keys),
+    and compares with the full runtime's outputs (`swipe/src/test/resources/swipe/ort/encoder_reference.bin`, written by the
+    :swipe module's `OnnxRuntimeReferenceTest`, which fails when the model's outputs change). Kaon's library and Maven's give
+    **exactly the same outputs, bit for bit**, on arm64-v8a as a Cortex-A53 and as a Cortex-A76, and on x86_64 as a Nehalem
+    (SSE4) and as a Haswell (AVX2); both are within 2.3e-5 of the reference made on the desktop. armeabi-v7a cannot be run
+    that way: qemu stops a 32-bit ARM process at a misaligned word read that the Linux kernel completes, and ONNX Runtime
+    makes such reads while parsing a model, Maven's library too. Its kernels are the same sources and the same operator list.
+  * **On the emulators.** `OnnxRuntimeReferenceDeviceTest` runs the same inputs through `OnnxEmissionModel` with the APK's
+    runtime and JNI library on every E2E emulator (x86_64, 16 KB pages included); the minified legs still require that the
+    neural swipe model ran under R8.
+  * **A model that needs another operator** does not load with this runtime (the swipe engine would fall back to its
+    geometric model): `tools/onnxruntime/check_ops.py` (in the workflow) compares the model's operators at every optimisation
+    level with the list and names what is missing, and the reference test above fails until the reference is written again.
+  * **Building it from source** (F-Droid, or anyone who does not want the release's files): `tools/onnxruntime/checkout.sh`
+    (ONNX Runtime v1.23.0, about 900 MB, plus the archives its build fetches from GitHub at the SHA-1s its
+    `cmake/deps.txt` pins), then `ANDROID_HOME=... tools/onnxruntime/build.sh --check` (the NDK, python3; 30 to 60 minutes
+    per ABI on 4 cores; `--check` fails unless each library is the pinned one), then build the app with
+    `-Pkaon.ortDir=build/onnxruntime`: the build takes the files from there instead of the release, and checks them against
+    the same pins.
+
 Looked at and left as they are:
 
 * `classes.dex`: R8 already runs in full mode with resource shrinking (R8's own, which removes unused resources more
@@ -337,21 +395,6 @@ Looked at and left as they are:
   quarter of each, for new readers and writers.
 
 Options with a cost, left for a decision:
-
-* **ONNX Runtime built with the swipe model's operators only** (the largest by far): decided for 0.1.39, in two steps. The
-  Maven AAR carries every operator and the XNNPACK and NNAPI providers for a model that uses 27 operator types. ONNX
-  Runtime's own, documented way to drop the rest is a *reduced operator build*: `tools/ci_build/build.py` of the same tag
-  (v1.23.0) with `--include_ops_by_config`, here with the operators of `tools/onnxruntime/ops.config` (the model's operators
-  before and after the runtime's graph optimisations, basic to all, so the optimiser finds every fused kernel it uses). The
-  first step, done: the build (`tools/onnxruntime/build.sh`, reproducible, 7.6 to 11.3 MB smaller per ABI, the same
-  exported C API, so the Maven AAR's Java classes and JNI library still work), its pins and release
-  (`tools/onnxruntime/onnxruntime.tsv`, `onnxruntime-1`, made by the Publish downloads workflow, kind `onnxruntime`), and its
-  checks (the workflow "ONNX Runtime": the rebuild compared with the pins, and the swipe model's outputs compared with the
-  full runtime's on Android's C library under qemu, `tools/onnxruntime/reference_check.sh`; the model's operators against the
-  list, `tools/onnxruntime/check_ops.py`; the stored reference outputs, the :swipe module's `OnnxRuntimeReferenceTest`). The
-  APK still carries Maven's library. The second step, once `onnxruntime-1` is published: the APK's build fetches the pinned
-  libraries and packages them in place of Maven's. A *minimal* build would be smaller still but needs the model converted to
-  the ORT format.
 
 * **The native libraries compressed in the APK** (`jniLibs.useLegacyPackaging = true`): about 13 MB less to download on
   arm64, but Android then extracts the 21 MB of libraries on install, so the app takes about 8 MB *more* space on the phone,

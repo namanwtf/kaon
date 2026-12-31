@@ -528,8 +528,13 @@ What cannot work there, or needs F-Droid's reviewers to decide:
   picks, but F-Droid may still want an anti-feature, or translation left out of its build.
 * **The language, prediction and speech data** are files from Kaon's releases (open data, pinned); they are imported, not
   bundled, as in every edition.
-* **ONNX Runtime** (swipe typing) comes from Maven Central as a prebuilt library (MIT licence), like every other dependency;
-  F-Droid's reviewers may ask for it to be built from source.
+* **ONNX Runtime** (swipe typing, MIT licence): its Java API and JNI library come from Maven Central's onnxruntime-android
+  like every other dependency; its `libonnxruntime.so` is Kaon's, built from ONNX Runtime v1.23.0's sources with the swipe
+  model's operators only, fetched by the build from the release `onnxruntime-1` and checked against
+  `tools/onnxruntime/onnxruntime.tsv`. A recipe that builds it from source runs `tools/onnxruntime/checkout.sh` and
+  `tools/onnxruntime/build.sh --check` (the NDK, python3, and the archives ONNX Runtime's CMake fetches from GitHub at pinned
+  SHA-1s), then Gradle with `-Pkaon.ortDir=build/onnxruntime`; the build is reproducible, so the APK keeps the same bytes
+  (docs/DECISIONS.md, "The APK's size"). The prebuilt JNI library of the AAR may still be a question for F-Droid.
 
 ## Not verified
 

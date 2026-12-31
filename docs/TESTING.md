@@ -215,6 +215,11 @@ something, a default setting nobody tests) therefore need their own check: the `
   with its pin note), checks the pin and loads it with `System.load` from there, on API 34, API 36 and API 36 with 16 KB
   pages; a copy with one changed byte is refused; with the model, a sentence goes through `TranslationService` in the
   `:translate` process. `kaonEngine=true` makes a missing engine a failure.
+* Every leg also runs `OnnxRuntimeReferenceDeviceTest`: the swipe model, through `OnnxEmissionModel`, on the ONNX Runtime
+  the APK carries (Kaon's reduced build, tools/onnxruntime), gives the full runtime's outputs on the 19 fixed inputs of
+  `swipe/src/test/resources/swipe/ort/encoder_reference.bin` (within 1e-4), on API 34, API 36 and API 36 with 16 KB pages.
+  A model that needs an operator the runtime lacks fails here instead of silently falling back to geometric swipe typing.
+  The workflow "ONNX Runtime" does the same for arm64-v8a and x86_64 under qemu (docs/DECISIONS.md, "The APK's size").
 * `MinifiedBuildRulesTest` (JVM, seconds) fails when a shipped source looks something up by name (`getIdentifier`,
   `Class.forName`, `ServiceLoader`...): those break under R8 and the resource shrinker unless a keep rule is added.
 
