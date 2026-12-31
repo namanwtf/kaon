@@ -459,7 +459,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // Before the unlock there is none: the speech model is in credential-encrypted storage, and the setup cannot open.
         val engine = if (locked) NoVoiceBeforeUnlock else KeyboardVoiceEngine.forKeyboard(this, voice, main, { prefs.voiceUseAddon }) {
             // the layout being typed on, as a voice pack hears it: with its pack on the phone, the tap needs no speech model
-            session.language().let { l -> io.github.namanwtf.kaon.ui.state.VoicePacks.languagesOf(listOf(l.id)) { l.locale.ifEmpty { null } }.firstOrNull() }
+            session.language().let { l -> io.github.namanwtf.kaon.dictation.spokenLanguageOf(l.id, l.locale.ifEmpty { null }) }
         }
         dictation = DictationController(engine, ServiceDictationHost(), timer)
         val emojiRepo = EmojiRepository(

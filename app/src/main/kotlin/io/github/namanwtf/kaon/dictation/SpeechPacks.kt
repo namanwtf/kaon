@@ -369,3 +369,22 @@ class SpeechPacks(
         }
     }
 }
+
+/** One of the user's languages as the keyboard dictates it (DictationOptions' language, textLanguage and locale). */
+data class SpokenLanguage(val language: String, val textLanguage: String?, val locale: String?)
+
+private val NOT_LANGUAGES = setOf("numeric", "phone", "symbols1", "symbols2")
+
+/**
+ * How the layout [id] ("hi_inscript", "hi_latn_qwerty", "sr_latn_qwertz") is dictated: its dictation language
+ * ([dictationLanguage]), its [locale] (the layout's `locale:`, "sr-Latn-RS"; null when unknown, then the id's language), and the
+ * Hinglish layout's clean-up language. Null for a layout that is no language (numbers, symbols).
+ */
+fun spokenLanguageOf(id: String, locale: String?): SpokenLanguage? {
+    val parts = id.lowercase().split('_')
+    if (parts[0] in NOT_LANGUAGES) return null
+    val loc = locale?.takeIf { it.isNotBlank() }
+    val language = dictationLanguage(loc ?: parts[0], auto = false).takeIf { it != "auto" } ?: return null
+    val hinglish = language == "hi" && (parts.getOrNull(1) == "latn" || loc?.split('-')?.getOrNull(1)?.lowercase() == "latn")
+    return SpokenLanguage(language, if (hinglish) SpeechPackCatalog.HINGLISH else null, loc)
+}

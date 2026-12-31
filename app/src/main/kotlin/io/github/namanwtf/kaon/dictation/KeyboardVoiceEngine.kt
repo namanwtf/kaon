@@ -144,7 +144,7 @@ class KeyboardVoiceEngine(
             main: Handler,
             addonChosen: () -> Boolean,
             /** The language of the layout being typed on, as a voice pack would hear it ("Voice packs": a pack alone may serve it). */
-            spoken: () -> io.github.namanwtf.kaon.ui.state.SpokenLanguage? = { null },
+            spoken: () -> SpokenLanguage? = { null },
         ): KeyboardVoiceEngine {
             val app = context.applicationContext ?: context
             val models = VoiceModels(context)

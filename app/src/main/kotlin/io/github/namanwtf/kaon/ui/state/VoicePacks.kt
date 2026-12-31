@@ -1,7 +1,6 @@
 package io.github.namanwtf.kaon.ui.state
 
 import io.github.namanwtf.kaon.dictation.SpeechPackCatalog
-import io.github.namanwtf.kaon.dictation.dictationLanguage
 
 /** One voice pack that one or more of the user's languages can use (Settings, Voice typing, "Voice packs"). */
 class VoicePackOffer(
@@ -17,8 +16,8 @@ class VoicePackOffer(
     val ownMegabytes: Int = megabytes,
 )
 
-/** One of the user's languages as the keyboard dictates it (DictationOptions' language, textLanguage and locale). */
-data class SpokenLanguage(val language: String, val textLanguage: String?, val locale: String?)
+/** One of the user's languages as the keyboard dictates it (in `dictation`: the keyboard reads it too). */
+typealias SpokenLanguage = io.github.namanwtf.kaon.dictation.SpokenLanguage
 
 /** What "Voice packs" shows: a pack for each of the user's languages that has one, and the languages that stay on Whisper. */
 class VoicePacks(val offers: List<VoicePackOffer>, val whisperOnly: List<String>) {
@@ -39,14 +38,8 @@ class VoicePacks(val offers: List<VoicePackOffer>, val whisperOnly: List<String>
          * order: its dictation language ([dictationLanguage]), its locale ([localeOf]: the layout's `locale:`, "sr-Latn-RS"; null
          * when unknown, then the id's language), and the Hinglish layout's clean-up language.
          */
-        fun languagesOf(layouts: List<String>, localeOf: (String) -> String? = { null }): List<SpokenLanguage> = layouts.mapNotNull { id ->
-            val parts = id.lowercase().split('_')
-            if (parts[0] in NOT_LANGUAGES) return@mapNotNull null
-            val locale = localeOf(id)?.takeIf { it.isNotBlank() }
-            val language = dictationLanguage(locale ?: parts[0], auto = false).takeIf { it != "auto" } ?: return@mapNotNull null
-            val hinglish = language == "hi" && (parts.getOrNull(1) == "latn" || locale?.split('-')?.getOrNull(1)?.lowercase() == "latn")
-            SpokenLanguage(language, if (hinglish) SpeechPackCatalog.HINGLISH else null, locale)
-        }.distinct()
+        fun languagesOf(layouts: List<String>, localeOf: (String) -> String? = { null }): List<SpokenLanguage> =
+            layouts.mapNotNull { id -> io.github.namanwtf.kaon.dictation.spokenLanguageOf(id, localeOf(id)) }.distinct()
 
         /**
          * For [languages]: the packs that serve them (pack id to the languages, as the `lang` keys they use: "de", "sr-Latn",
@@ -63,7 +56,6 @@ class VoicePacks(val offers: List<VoicePackOffer>, val whisperOnly: List<String>
             return packs to whisper
         }
 
-        private val NOT_LANGUAGES = setOf("numeric", "phone", "symbols1", "symbols2")
     }
 }
 

@@ -1,6 +1,5 @@
 package io.github.namanwtf.kaon.dictation
 
-import io.github.namanwtf.kaon.ui.state.SpokenLanguage
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicInteger
 
