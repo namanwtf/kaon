@@ -83,6 +83,32 @@ class SubtypeFollowTest : KeyboardTestBase() {
         assertEquals(state(step), layout, prefs.currentLayout)
     }
 
+    /** Android's subtype for the keyboard comes to be the one of [layout] (Kaon told it, or it told Kaon). */
+    private fun awaitSystem(layout: String, step: String) {
+        try {
+            Waits.until("Android's subtype to be $layout ($step)") { systemSubtype() == layout }
+        } catch (e: AssertionError) {
+            note("$step: Android's subtype is not $layout")
+            throw AssertionError(state("$step: Android's subtype is not $layout") + "\n" + Waits.inputViewHistory(), e)
+        }
+    }
+
+    /** Picks the subtype of [layout] in Android's own keyboard picker, opened over the field; false if the picker lists none. */
+    private fun pickInAndroidsPicker(keyboard: KeyboardRobot, layout: String): Boolean {
+        val info = context.getSystemService(InputMethodManager::class.java).inputMethodList.first { it.id == kaon }
+        val subtype = (0 until info.subtypeCount).map { info.getSubtypeAt(it) }
+            .first { it.getExtraValueOf(KaonInputMethodService.SUBTYPE_LAYOUT_KEY) == layout }
+        val name = subtype.getDisplayName(context, info.packageName, info.serviceInfo.applicationInfo).toString()
+        keyboard.showInputMethodPicker()
+        val item = device.wait(Until.findObject(By.textContains(name)), Waits.DEFAULT_TIMEOUT_MS)
+        if (item == null) {
+            note("Android's picker lists no '$name': ${device.findObjects(By.textContains("")).mapNotNull { it.text }.take(20)}")
+            return false
+        }
+        item.click()
+        return true
+    }
+
     /** Leaves Kaon for [other] and comes back, as the user does from another keyboard; a new field is opened on Kaon. */
     private fun throughAnotherKeyboard(other: String, meanwhile: () -> Unit = {}): KeyboardRobot {
         closeEditors()
@@ -102,6 +128,8 @@ class SubtypeFollowTest : KeyboardTestBase() {
         keepsDrawing(JA, "after the globe")
         throughAnotherKeyboard(other!!)
         keepsDrawing(JA, "back from $other")
+        // and Android is told: its keyboard picker and its switching order know the language on the keyboard
+        awaitSystem(JA, "back from $other")
     }
 
     @Test
@@ -112,6 +140,7 @@ class SubtypeFollowTest : KeyboardTestBase() {
         keepsDrawing(EN, "opened")
         throughAnotherKeyboard(other!!) { prefs.currentLayout = JA }
         keepsDrawing(JA, "back from $other, $JA chosen in the settings meanwhile")
+        awaitSystem(JA, "back from $other, $JA chosen in the settings meanwhile")
     }
 
     @Test
@@ -128,15 +157,14 @@ class SubtypeFollowTest : KeyboardTestBase() {
         try {
             val keyboard = openEditor()
             keepsDrawing(EN, "opened with both subtypes on in Android")
-            keyboard.showInputMethodPicker()
-            val item = device.wait(Until.findObject(By.textContains("12キー")), Waits.DEFAULT_TIMEOUT_MS)
-            if (item == null) note("the picker lists no 12 keys: ${device.findObjects(By.textContains("")).mapNotNull { it.text }.take(20)}")
-            assumeTrue("Android's picker did not list the 12 keys", item != null)
-            item!!.click()
+            assumeTrue("Android's picker did not list the 12 keys", pickInAndroidsPicker(keyboard, JA))
             keepsDrawing(JA, "picked in Android's picker")
             if (other != null) {
-                throughAnotherKeyboard(other)
+                val back = throughAnotherKeyboard(other)
                 keepsDrawing(JA, "back from $other after the picker")
+                // English picked in the picker now is a change of language like any other, and is taken
+                assertEquals(true, pickInAndroidsPicker(back, EN))
+                keepsDrawing(EN, "English picked in Android's picker after coming back")
             }
         } finally {
             shell("settings put secure enabled_input_methods $before")
