@@ -161,8 +161,9 @@ data class SpeechPackCatalog(
  * engine is a download"): read-only, opened once, its size and full SHA-256 checked through that open file, and the very file
  * that was hashed is what gets loaded (`/proc/self/fd/N`). Once per process, on the decode thread of the first dictation that
  * uses a pack. That descriptor then stays open for the life of the process: Android's runtime knows a loaded library by the
- * name it was loaded under, and a later `/proc/self/fd/N` of another engine (translation, writing help) with the same number
- * would be taken for this one and not loaded. The other way round, a name left by an engine loaded earlier from a descriptor
+ * name it was loaded under, and a later `/proc/self/fd/N` of another engine in the same process with the same number would be
+ * taken for this one and not loaded (on a phone translation and writing help have processes of their own; E2E's test process
+ * loads the translation engine too). The other way round, a name left by an engine loaded earlier from a descriptor
  * since closed, is caught by [TinyAsrContext.loadLibrary], which checks that the engine's own code answers; the file's own
  * path, checked to be the same file, is then loaded instead.
  *

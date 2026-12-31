@@ -1593,7 +1593,9 @@ glue keeps TinyASR's reason of the last failed load (`nativeLoadError`, `TinyAsr
 emulator found a real fault: Android's runtime knows a loaded library by the name it was loaded under, and the translation
 engine, loaded earlier in the same process from `/proc/self/fd/N` and its descriptor then closed, had left the name that the
 voice engine's descriptor got next. `System.load` took the voice engine for loaded without opening it, and the pack failed
-with "No implementation found for nativeLoad" (in most runs: it depends on which descriptor numbers are free). The voice engine
+with "No implementation found for nativeLoad" (in most runs: it depends on which descriptor numbers are free). On a phone the
+translation engine and writing help run in processes of their own (`:translate`, `:writing`), so the keyboard's process loads
+no other engine this way; the test's process does, and the guard costs nothing. The voice engine
 now checks that its own code answers after loading (`nativeVersion`), loads the file's own path (checked to be the same file)
 when it does not, and keeps its descriptor open for the life of the process, so that its name is never handed on to an
 engine loaded after it.
