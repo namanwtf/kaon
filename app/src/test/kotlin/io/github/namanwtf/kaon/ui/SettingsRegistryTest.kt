@@ -454,6 +454,7 @@ class SettingsRegistryTest {
             "writing.try_again" to KaonPrefs.Keys.WRITING_TRY_AGAIN,
             "writing.selection_first" to KaonPrefs.Keys.WRITING_SELECTION_FIRST,
             "writing.check_suggestions" to KaonPrefs.Keys.WRITING_CHECK_SUGGESTIONS,
+            "writing.before_download" to KaonPrefs.Keys.WRITING_BUTTON_BEFORE_DOWNLOAD,
         )) {
             val x = assertNotNull(SettingsRegistry.byId(id), "$id has no registry line")
             assertEquals(Route.WRITING_HELP, x.route)

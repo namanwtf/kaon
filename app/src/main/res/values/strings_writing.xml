@@ -22,6 +22,8 @@
     <string name="writing_panel_too_long_selection">The selection is too long: at most %1$d characters.</string>
     <string name="writing_panel_no_change">Looks right: nothing to change.</string>
     <string name="writing_panel_nothing">No suggestion this time. Try another one.</string>
+    <string name="writing_panel_nothing_hindi">No suggestion this time. The model on this phone knows Hinglish and Hindi only a little and writes English best.</string>
+    <string name="writing_panel_offer">Writing help proofreads and rewrites your text on this phone. It needs %1$s of files, added once in Settings, Writing help. Your text is never sent anywhere.</string>
     <string name="writing_panel_missing">Writing help is no longer on the phone. Download it again in Settings, Writing help.</string>
     <string name="writing_panel_unsupported">Writing help does not work on this phone.</string>
     <string name="writing_panel_failed">Writing help stopped. Try again.</string>
@@ -40,6 +42,8 @@
     <string name="ui_writing_section_keyboard">On the keyboard</string>
     <string name="ui_writing_button">Writing help button</string>
     <string name="ui_writing_button_summary">Shows Writing help on the toolbar (Typing, Show toolbar button) in text fields once it is downloaded. Never in password, email, web address or incognito fields, or fields that ask for no suggestions. Off: no Writing help button on the toolbar.</string>
+    <string name="ui_writing_before_download">Show it before the download</string>
+    <string name="ui_writing_before_download_summary">The button is on the toolbar before writing help is on this phone, and a tap on it offers writing help with its size. Nothing is added until you say so. Off: the button comes once writing help is on the phone.</string>
     <string name="ui_writing_show_changes">Show what changed</string>
     <string name="ui_writing_show_changes_summary">The suggestion marks the words it changed, and a line under it names a number, link, address, emoji or name of your text that it left out, so you can check before you replace. Off: the suggestion as plain text.</string>
     <string name="ui_writing_try_again">Try again button</string>

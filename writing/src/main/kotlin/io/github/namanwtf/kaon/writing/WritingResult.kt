@@ -113,9 +113,15 @@ object WritingResult {
             if (WritingDiff.lost(original, suggestion).isNotEmpty()) return false
         }
         if (REPEATS.containsMatchIn(suggestion) && !REPEATS.containsMatchIn(original)) return false
+        if (PHRASE_REPEATS.containsMatchIn(suggestion) && !PHRASE_REPEATS.containsMatchIn(original)) return false
         for (r in NOT_THE_TEXT) if (r.containsMatchIn(suggestion) && !r.containsMatchIn(original)) return false
-        // a text that is not English given back in English
-        if (a.size >= 3 && english(a) < 0.12 && english(b) >= 0.25) return false
+        // a text that is not English given back in English; Hinglish is not English: a Hinglish answer to it is a rewrite
+        if (a.size >= 3 && english(a) < 0.12 && english(b) >= 0.25 && !stillHinglish(original, suggestion)) return false
+        // Hindi in Devanagari stays in Devanagari, a text in Latin letters in them; Hinglish stays Hinglish
+        if (WritingScript.scriptChanged(original, suggestion)) return false
+        if (WritingScript.isHinglish(original) && WritingScript.hinglish(suggestion) < 0.1 && WritingScript.latinWords(suggestion) >= 3) return false
+        // Formal and Friendlier are the text without its insults
+        if ((style == WritingStyle.FORMAL || style == WritingStyle.FRIENDLIER) && WritingScript.insults(suggestion).isNotEmpty()) return false
         if (style == WritingStyle.PROOFREAD && a.size >= 3) {
             // a correction keeps most of the letters of the text, in the same pairs: typos fixed, not a new text
             val x = pairs(a.joinToString(" "))
@@ -128,14 +134,30 @@ object WritingResult {
         return true
     }
 
-    private val WORD = Regex("[\\p{L}\\p{N}'’]+")
+    /** Whether a Hinglish [original] came back as Hinglish: at least half as much of it as the text had. */
+    private fun stillHinglish(original: String, suggestion: String): Boolean =
+        WritingScript.isHinglish(original) && WritingScript.hinglish(suggestion) >= WritingScript.hinglish(original) / 2
+
+    // (the marks too: Devanagari's vowel signs are marks, not letters)
+    private val WORD = Regex("[\\p{L}\\p{M}\\p{N}'’]+")
     private fun words(s: String) = WORD.findAll(s.lowercase()).map { it.value.replace('’', '\'') }.toList()
 
     /** The model speaking as an assistant, a blank to fill in, markup: never a rewrite of a text that has none. */
     private val NOT_THE_TEXT = listOf(
         Regex(
             "\\bas (?:a|an|the|your) (?:writing |helpful |ai )?assistant\\b|\\bI'?m sorry for any confusion\\b|\\bplease provide the text\\b|" +
-                "\\bI (?:don't|do not) have the ability\\b|\\bI'?m (?:here|ready) to (?:help|assist) you\\b",
+                "\\bI (?:don't|do not) have the ability\\b|\\bI'?m (?:here|ready) to (?:help|assist) you\\b|" +
+                // the model answering the text as a chatbot would
+                "\\bhow (?:can|may) I (?:help|assist)\\b|\\bI can help you\\b|\\bI'?m here (?:when|whenever|if) you need\\b|" +
+                "\\byou'?re (?:very |most )?welcome\\b|" +
+                // a refusal or a lecture instead of the rewrite of a rude text
+                "\\bI (?:can(?:no|')t|am unable to|'m unable to|won't) (?:help|assist|rewrite|do|fulfil|comply)\\b|" +
+                "\\b(?:it'?s|it is) (?:important|not appropriate|not okay|not ok) to\\b|\\b(?:respectful|appropriate) language\\b|" +
+                "\\bplease (?:be respectful|avoid|refrain)\\b|" +
+                // the instructions written back instead of the text
+                "\\bHindi in Latin letters\\b|\\bstays? (?:in Devanagari|Hinglish)\\b|\\bthe rewritten text\\b|\\bnever translate it\\b|" +
+                "\\b(?:warm(?:,| and) friendly|polite(?:,| and) formal) tone\\b|\\bthe text the user gives\\b|" +
+                "^\\s*(?:Hinglish|Hindi|English|Formal|Friendly|Friendlier)(?: version| text)?\\s*:",
             RegexOption.IGNORE_CASE,
         ),
         Regex("\\[(?:your|recipient'?s?|name|company|date)\\b[^\\]\\n]{0,30}\\]", RegexOption.IGNORE_CASE),
@@ -144,6 +166,9 @@ object WritingResult {
 
     /** The same emoji, sign or word five times in a row. */
     private val REPEATS = Regex("(\\S{1,12})(?:\\s?\\1){4,}")
+
+    /** The same two to four words four times in a row (a model caught in a loop). */
+    private val PHRASE_REPEATS = Regex("(\\S{1,20}(?:\\s+\\S{1,20}){1,3}?)(?:[,;.]?\\s+\\1){3,}")
 
     /** English's commonest small words: what a translation into English is made of. */
     private val ENGLISH = setOf(

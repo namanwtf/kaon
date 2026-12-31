@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.ui.screens
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,12 +30,28 @@ import io.github.namanwtf.kaon.ui.state.WritingHelpState
  * goes online by itself: only Download, after a prompt that names both files, their size and where they come from, does.
  */
 @Composable
-fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Unit) {
+fun WritingHelpScreen(
+    model: PrefsModel,
+    host: WritingHelpHost,
+    /** The keyboard's writing panel asked for the download: its confirmation opens at once (when there is one to make). */
+    offerDownload: Boolean = false,
+    onOfferShown: () -> Unit = {},
+    onBack: () -> Unit,
+) {
     DisposableEffect(host) {
         host.refresh()
         onDispose {}
     }
     var confirmDownload by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(offerDownload) {
+        if (offerDownload) {
+            if (host.supported && host.state == WritingHelpState.Missing) {
+                host.select(false)
+                confirmDownload = true
+            }
+            onOfferShown()
+        }
+    }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val bad = MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
     // the offline edition: Android's file picker first, then the "download" from the files picked (see rememberFetch)
@@ -51,6 +68,7 @@ fun WritingHelpScreen(model: PrefsModel, host: WritingHelpHost, onBack: () -> Un
         PrefSwitchRow(model, R.string.ui_writing_button, KaonPrefs::writingHelpButton, summary = R.string.ui_writing_button_summary)
         // the panel's extras (off: the panel and toolbar as they first came); only with the button above on
         val withButton = model.read { writingHelpButton }
+        PrefSwitchRow(model, R.string.ui_writing_before_download, KaonPrefs::writingButtonBeforeDownload, summary = R.string.ui_writing_before_download_summary, enabled = withButton)
         PrefSwitchRow(model, R.string.ui_writing_show_changes, KaonPrefs::writingShowChanges, summary = R.string.ui_writing_show_changes_summary, enabled = withButton)
         PrefSwitchRow(model, R.string.ui_writing_try_again, KaonPrefs::writingTryAgain, summary = R.string.ui_writing_try_again_summary, enabled = withButton)
         PrefSwitchRow(model, R.string.ui_writing_check_suggestions, KaonPrefs::writingCheckSuggestions, summary = R.string.ui_writing_check_suggestions_summary, enabled = withButton)

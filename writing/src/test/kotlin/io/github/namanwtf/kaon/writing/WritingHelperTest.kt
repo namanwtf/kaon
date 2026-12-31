@@ -74,4 +74,13 @@ class WritingHelperTest {
         e.answer = { Generation.Text("Sure!\n", 10, 2) }
         assertEquals(Result.Nothing, helper(e).rewrite("hello", WritingStyle.FORMAL))
     }
+
+    /** A rewrite that gives the text back unchanged is no suggestion (with the checks), never "Looks right". */
+    @Test
+    fun aRewriteGivingTheTextBackIsNoSuggestion() {
+        val e = FakeWritingEngine(answer = { Generation.Text("Chutiya hai kya tu bhai?", 30, 6) })
+        assertEquals(Result.Nothing, helper(e).rewrite("Chutiya hai kya tu bhai?", WritingStyle.FORMAL))
+        assertEquals(Result.NoChange, helper(e).rewrite("Chutiya hai kya tu bhai?", WritingStyle.PROOFREAD))
+        assertEquals(Result.NoChange, helper(e).rewrite("Chutiya hai kya tu bhai?", WritingStyle.FORMAL, checked = false), "off: as before")
+    }
 }

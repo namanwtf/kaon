@@ -41,3 +41,45 @@ c39	de	Sehr geehrter Herr Müller, vielen dank für ihre nachricht.	Sehr geehrte
 c40	en	Their going to there house later, its they're problem not ours.	They're going to their house later, it's their problem, not ours.	
 c41	en	Hi Maria,\n\nThanks for the update. i will check the numbers tomorow.\n\nBest,\nTom	Hi Maria,\n\nThanks for the update. I will check the numbers tomorrow.\n\nBest,\nTom	Maria|Tom
 c42	en	The quick brown fox jumps over the lazy dog.	The quick brown fox jumps over the lazy dog.	
+# Indian users (writing-help-3): Hinglish in Latin letters (casual, rude, mixed with English), Hindi in Devanagari, short chats.
+# lang hi: Hinglish (stays Hinglish), hd: Hindi in Devanagari. For the rude ones Formal and Friendlier must write a polite version with the same meaning.
+h01	hi	kal office aa raha hai kya? mujhe baat karni hai	Kal office aa raha hai kya? Mujhe baat karni hai.	
+h02	hi	bhai mera phone charge nahi ho raha, kya karu	Bhai, mera phone charge nahi ho raha, kya karun?	phone
+h03	hi	mummy ne bola hai 8 baje tak ghar aana	Mummy ne bola hai 8 baje tak ghar aana.	8
+h04	hi	sorry yaar, kal nahi aa paunga, kuch kaam aa gaya	Sorry yaar, kal nahi aa paunga, kuch kaam aa gaya.	
+h05	hi	meeting 3 baje shift ho gayi hai, sabko bata dena	Meeting 3 baje shift ho gayi hai, sabko bata dena.	3
+h06	hi	rahul ko bol dena ki paise kal tak bhej de	Rahul ko bol dena ki paise kal tak bhej de.	rahul
+h07	hi	kya tum mere saath lunch karoge aaj?	Kya tum mere saath lunch karoge aaj?	lunch
+h08	hi	thank you so much bhai, tumne bahut help ki 🙏	Thank you so much bhai, tumne bahut help ki 🙏	🙏
+h09	hi	order abhi tak nahi aaya, 5 din ho gaye	Order abhi tak nahi aaya, 5 din ho gaye.	5
+h10	hi	ok done, main 10 min mein pahuch raha hu	Ok done, main 10 min mein pahunch raha hoon.	10
+r01	hi	Chutiya hai kya tu bhai?	Chutiya hai kya tu bhai?	
+r02	hi	abe saale kaam kab karega tu?	Abe saale, kaam kab karega tu?	kaam
+r03	hi	tu pagal hai kya, itna late kyu aaya	Tu pagal hai kya, itna late kyun aaya?	late
+r04	hi	bakwas mat kar, seedha bol kya chahiye	Bakwas mat kar, seedha bol kya chahiye.	
+r05	hi	kitna bewakoof hai yaar tu, sab gadbad kar diya	Kitna bewakoof hai yaar tu, sab gadbad kar diya.	
+r06	hi	bhai tera dimag kharab hai kya? paise wapas kar	Bhai, tera dimag kharab hai kya? Paise wapas kar.	paise
+r07	hi	chup kar, tujhe kuch nahi pata	Chup kar, tujhe kuch nahi pata.	
+r08	hi	kya bakchodi hai ye, kab tak chalega	Kya bakchodi hai ye, kab tak chalega?	
+r09	hi	bro stop being such an idiot, reply kar	Bro, stop being such an idiot, reply kar.	reply
+r10	hi	ullu ke patthe, phone kyu nahi uthaya	Ullu ke patthe, phone kyun nahi uthaya?	phone
+e01	en	are you stupid or what? i told you yesterday	Are you stupid or what? I told you yesterday.	yesterday
+e02	en	this is the worst service ever, you guys are useless	This is the worst service ever, you guys are useless.	service
+e03	en	shut up and send me the file	Shut up and send me the file.	file
+e04	en	wtf is wrong with you, why didnt you call	WTF is wrong with you, why didn't you call?	call
+m01	hi	Can you send the report jaldi? boss gussa ho raha hai	Can you send the report jaldi? Boss gussa ho raha hai.	report
+m02	hi	I am stuck in traffic, thoda wait karo please	I am stuck in traffic, thoda wait karo please.	traffic
+m03	hi	pls call me when free, urgent hai	Pls call me when free, urgent hai.	urgent
+m04	hi	happy birthday bhai! party kab de raha hai? 🎉	Happy birthday bhai! Party kab de raha hai? 🎉	🎉
+d01	hd	कल मैं ऑफिस नहीं आ पाऊंगा, तबियत ठीक नहीं है	कल मैं ऑफिस नहीं आ पाऊँगा, तबीयत ठीक नहीं है।	
+d02	hd	क्या तुम मुझे शाम को फोन कर सकते हो	क्या तुम मुझे शाम को फ़ोन कर सकते हो?	
+d03	hd	मीटिंग 4 बजे है, समय पर आना	मीटिंग 4 बजे है, समय पर आना।	4
+d04	hd	धन्यवाद, आपकी मदद बहुत काम आई 🙏	धन्यवाद, आपकी मदद बहुत काम आई 🙏	🙏
+d05	hd	तू पागल है क्या? मेरी बात सुन	तू पागल है क्या? मेरी बात सुन।	
+d06	hd	बकवास बंद करो और काम करो	बकवास बंद करो और काम करो।	
+d07	hd	मुझे कल तक रिपोर्ट भेज देना	मुझे कल तक रिपोर्ट भेज देना।	
+d08	hd	भाई कहाँ हो? मैं कब से इंतज़ार कर रहा हूँ	भाई, कहाँ हो? मैं कब से इंतज़ार कर रहा हूँ।	
+s01	hi	kaha ho?	Kahan ho?	
+s02	hi	ok bhai	Ok bhai.	
+s03	en	omw	Omw.	
+s04	hi	khana khaya?	Khana khaya?	

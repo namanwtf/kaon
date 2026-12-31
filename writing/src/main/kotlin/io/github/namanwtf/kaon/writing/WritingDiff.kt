@@ -49,12 +49,15 @@ object WritingDiff {
 
     /**
      * What [original] has that [suggestion] lost: links, email addresses, numbers (dates, times, prices, phone numbers),
-     * emoji and names (a capitalised word inside a sentence), each as the text wrote it. Empty: nothing was lost.
+     * emoji and names (a capitalised word inside a sentence that is not a word of Hinglish or a way to address someone:
+     * [WritingScript.notAName]), each as the text wrote it. Empty: nothing was lost.
      */
     fun lost(original: String, suggestion: String): List<String> {
         val have = suggestion.replace('\u00a0', ' ')
         return KEPT.findAll(original.replace('\u00a0', ' ')).map { it.value.trimEnd('.', ',', ':', '/', '-') }
             .filter { it.isNotEmpty() && !have.contains(it) && !(it[0].isLetter() && have.contains(it, ignoreCase = true)) }
+            // "Bhai", "Yaar", "Kal" with a capital are words of a Hinglish text, "Sir" a way to address: not names
+            .filter { !(it[0].isLetter() && WritingScript.notAName(it)) }
             .distinct().take(3).toList()
     }
 

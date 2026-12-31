@@ -804,6 +804,7 @@ class PrefControlsRenderTest {
             io.github.namanwtf.kaon.R.string.ui_writing_try_again to KaonPrefs::writingTryAgain,
             io.github.namanwtf.kaon.R.string.ui_writing_selection_first to KaonPrefs::writingSelectionFirst,
             io.github.namanwtf.kaon.R.string.ui_writing_check_suggestions to KaonPrefs::writingCheckSuggestions,
+            io.github.namanwtf.kaon.R.string.ui_writing_before_download to KaonPrefs::writingButtonBeforeDownload,
         )
         for ((label, prop) in rows) {
             val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(label))

@@ -1741,4 +1741,48 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("swipe_learn_offset", false))
         file.edit().clear().commit()
     }
+
+    /** The key new after 0.1.38 for the Writing help button before the download (added, never changed later). */
+    private val writing0138: Map<String, Any> = linkedMapOf(
+        "writing_button_before_download" to true,
+    )
+
+    @Test
+    fun theWritingButtonBeforeTheDownloadIsRegisteredOnByDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132, pairsDeFr0133, swipe0133, packs0133, clipboard0133, strong0133,
+            swipe0136, voiceLive0136, writing0136, cjk0137, writing0137, stickers0137, ui0137, swipe0137)
+        for (key in writing0138.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("writing_button_before_download", KaonPrefs.Keys.WRITING_BUTTON_BEFORE_DOWNLOAD)
+        assertEquals(writing0138["writing_button_before_download"], KaonPrefs.Defaults.WRITING_BUTTON_BEFORE_DOWNLOAD)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.writingButtonBeforeDownload)
+        // the Writing help button it goes with keeps its key and its default (on)
+        assertEquals(writing0136["writing_help_button"], p.writingHelpButton)
+        // an update finds nothing to bring up to date
+        p.migrate()
+        assertTrue(writing0138.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        // a user who turned the Writing help button off keeps it off: no button, before or after the download
+        file.edit().putBoolean("writing_help_button", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.writingHelpButton, "the user's own choice is kept")
+        assertEquals(true, q.writingButtonBeforeDownload, "(it only matters with the button on)")
+        file.edit().clear().putBoolean("writing_button_before_download", false).commit()
+        val r = KaonPrefs.from(context)
+        r.migrate()
+        assertEquals(false, r.writingButtonBeforeDownload, "the user's own choice is kept")
+        r.writingButtonBeforeDownload = true
+        assertEquals(true, file.getBoolean("writing_button_before_download", false))
+        file.edit().clear().commit()
+    }
 }

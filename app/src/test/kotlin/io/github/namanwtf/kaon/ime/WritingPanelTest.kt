@@ -79,6 +79,10 @@ class WritingPanelTest {
         var again = false
         var kinds = WritingStyle.entries.toSet()
         var checks = false
+        var offer: String? = null
+        var opened = 0
+        override fun downloadOffer() = offer
+        override fun openDownload() { opened++ }
         override fun checkSuggestions() = checks
         override fun showChanges() = changes
         override fun tryAgain() = again
@@ -152,6 +156,14 @@ class WritingPanelTest {
         assertEquals(0, asked, "the disk is never asked where the answer is no anyway")
         assertFalse(allowed(plain, installed = false), "not downloaded: the toolbar of 0.1.36")
         assertTrue(allowed(plain))
+        // Show it before the download: offered without the download where the phone can run it, never where it cannot
+        fun before(p: InputProfile, supported: Boolean, button: Boolean = true) =
+            WritingPanel.allowedIn(p, false, false, button, installed = { false }, beforeDownload = true, supported = { supported })
+        assertTrue(before(plain, supported = true))
+        assertFalse(before(plain, supported = false), "a phone that cannot run it")
+        assertFalse(before(plain, supported = true, button = false), "the Writing help button off: no button at all")
+        assertFalse(before(password, supported = true))
+        assertFalse(WritingPanel.allowedIn(plain, false, false, true, installed = { false }, beforeDownload = false, supported = { true }), "off: as in 0.1.38")
         assertTrue(allowed(InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 0, null, 0)))
     }
 
@@ -358,5 +370,46 @@ class WritingPanelTest {
         tapReplace()
         assertEquals("We possess an apple.|", ed.dump())
         assertFalse(againShown(), "nothing to try again after Replace")
+    }
+
+    /** A Hinglish or Hindi text with nothing to show says why (with the checks on); off, and for English, the message as before. */
+    @Test
+    fun nothingForHinglishOrHindiSaysWhy() {
+        for ((text, checks, why) in listOf(
+            Triple("Chutiya hai kya tu bhai?", true, true),
+            Triple("तू पागल है क्या? मेरी बात सुन", true, true),
+            Triple("are you stupid or what", true, false),
+            Triple("Chutiya hai kya tu bhai?", false, false),
+        )) {
+            host.checks = checks
+            field(text)
+            if (!panel.open) panel.toggle()
+            tapStyle(WritingStyle.FORMAL)
+            reply("", Kind.NOTHING)
+            val want = context.getString(if (why) R.string.writing_panel_nothing_hindi else R.string.writing_panel_nothing)
+            assertTrue(shown().contains(want), "$text checks=$checks: ${shown()}")
+        }
+    }
+
+    /** Before the download (*Show it before the download*): the panel offers it with its size, asks nothing of the service. */
+    @Test
+    fun beforeTheDownloadThePanelOffersItAndSendsNothing() {
+        field("we has a apple")
+        host.offer = context.getString(R.string.writing_panel_offer, "105.6 MB")
+        panel.toggle()
+        assertTrue(panel.open)
+        assertTrue(shown().contains("105.6 MB"), shown())
+        val labels = WritingStyle.entries.map { context.getString(WritingPanelView.labelOf(it)) }
+        assertTrue(labels.none { it in view.texts() }, "no kinds of help before the download: ${shown()}")
+        tap(context.getString(R.string.ui_writing_download))
+        assertEquals(1, host.opened, "Download opens Writing help's confirmation in the settings")
+        assertFalse(panel.open, "the panel closes")
+        assertEquals(0, made, "the service is never started")
+        assertTrue(requests.sent.isEmpty())
+        // once it is on the phone: the panel as before
+        host.offer = null
+        panel.toggle()
+        assertEquals(labels, labels.filter { it in view.texts() }, shown())
+        assertFalse(context.getString(R.string.ui_writing_download) in view.texts())
     }
 }

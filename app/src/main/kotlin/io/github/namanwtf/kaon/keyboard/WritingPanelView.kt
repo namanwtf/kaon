@@ -40,12 +40,15 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         val canTryAgain: Boolean = false,
         /** The kinds of help shown (those of the model on the phone). */
         val styles: Set<WritingStyle> = WritingStyle.entries.toSet(),
+        /** Writing help is not on the phone yet: the label of the chip that offers its download beside [text], or null. */
+        val get: String? = null,
     )
 
     interface Listener {
         fun onStyle(style: WritingStyle)
         fun onReplace()
         fun onTryAgain() {}
+        fun onGet() {}
         fun onCancel()
         fun onClose()
     }
@@ -60,6 +63,7 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
     private val text = TextView(context)
     private val replace = chip()
     private val again = chip()
+    private val get = chip()
     private val note = TextView(context)
     private val cancel = chip()
     private val progress = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal)
@@ -103,6 +107,8 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         again.contentDescription = context.getString(R.string.writing_panel_try_again)
         again.setOnClickListener { listener?.onTryAgain() }
         again.visibility = GONE
+        get.setOnClickListener { listener?.onGet() }
+        get.visibility = GONE
         cancel.text = context.getString(R.string.writing_panel_cancel)
         cancel.setOnClickListener { listener?.onCancel() }
         textRow.orientation = HORIZONTAL
@@ -110,6 +116,7 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         textRow.addView(text, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         textRow.addView(again, chipParams())
         textRow.addView(replace, chipParams())
+        textRow.addView(get, chipParams())
         textRow.addView(cancel, chipParams())
         addView(textRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -159,6 +166,8 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
         cancel.visibility = if (s.working) VISIBLE else GONE
         progress.visibility = if (s.working) VISIBLE else GONE
         again.visibility = if (s.canTryAgain) VISIBLE else GONE
+        get.visibility = if (s.get != null) VISIBLE else GONE
+        get.text = s.get.orEmpty()
         textRow.visibility = if (s.text == null) GONE else VISIBLE
         note.visibility = if (s.warning == null) GONE else VISIBLE
         note.text = s.warning.orEmpty()
@@ -171,6 +180,7 @@ class WritingPanelView(context: Context) : LinearLayout(context) {
             paint(close, t.keyFill, t.keyText)
             paint(cancel, t.keyFill, t.keyText)
             paint(replace, t.accentKeyFill, t.accentKeyText)
+            paint(get, t.accentKeyFill, t.accentKeyText)
             paint(again, t.keyFill, t.keyText)
             text.setTextColor(if (s.isMessage) t.hintText else t.stripText)
             note.setTextColor(t.hintText)

@@ -5,8 +5,10 @@ the strip. You see the suggestion first, with what it changed marked; nothing in
 Undo takes it back. Everything runs on the phone: a small open language model and the engine that runs it, both an optional
 download from Kaon's own GitHub releases (111 MB with the small model, 242 MB with the larger one). What you type is never sent anywhere, kept, logged or learned.
 
-It is **off for everyone** until it is downloaded in Settings, Writing help. Without the download the keyboard is exactly as
-it was before writing help: no button, no panel, no engine, no extra process (`WritingToolbarTest` holds it).
+Nothing is downloaded until you ask for it in Settings, Writing help. Before the download the toolbar has a Writing help button
+all the same (*Show it before the download*, on): its panel only says what writing help is and offers the download with its
+size, and asks nothing of the engine. With that switch off, the keyboard without the download is exactly as it was before
+writing help: no button, no panel, no engine, no extra process (`WritingToolbarTest`, `WritingPanelTest` hold both).
 
 This page is the design note (the research and the decisions) and the description of what was built.
 
@@ -111,6 +113,61 @@ them* (`writing_check_suggestions`, on) turns all of this off together with the 
 cleaning are exactly 0.1.37's and every suggestion is shown as the model wrote it (`WritingPromptTest`,
 `WritingResultTest`, `WritingHelperTest`, `WritingPanelTest` hold it).
 
+### Hinglish and Hindi (0.1.39)
+
+On a phone, the text "Chutiya hai kya tu bhai?" (Hinglish, rude) selected and Formal tapped gave "No suggestion this time. Try
+another one." The eval driver showed why, with the app's prompt: Granite 350M did not understand the text and wrote another,
+English one for every kind (Formal "What is the meaning of this question?", Friendlier "What's the meaning of this?",
+Clearer "What does it mean when someone asks about the meaning of life?"); the check "a text that is not English given back in
+English" held each back, rightly. Not a refusal and not an empty answer: the model knows no Hinglish. SmolLM2 135M (Proofread
+only in the app) gave it back unchanged, and in the other kinds "Hello?", a refusal or an invented dialogue.
+
+`cases.tsv` now has 40 texts as people in India type them (ids `h`, `r`, `e`, `m`, `d`, `s`): casual Hinglish with numbers,
+names and emoji, rude Hinglish with the usual insults, rude English, Hinglish mixed with English, Hindi in Devanagari (two of
+them rude) and short chats ("kaha ho?", "omw"). The rules a suggestion is held to: the language and the script of the text
+(Hinglish stays Hinglish), the meaning, no insult left in Formal and Friendlier, never a refusal, a lecture or an answer to the
+message. `score.py` prints them in their own table; `run.py` runs Proofread, Formal and Friendlier on all 40, Clearer and
+Shorter on ten (`ONLY=hremds` runs just these, and an interrupted run goes on where it stopped).
+
+Every model allowed (Apache-2.0; not Gemma, LFM2, Falcon-H1 or Llama) up to 1.7 B was run on them, with the app's prompt (v4),
+with a prompt that names Hinglish and Devanagari and says to write a rude text without its insults (v5), one that also says to
+change the wording always (v6), and one with a worked Hinglish example (v7). "Polite, same meaning" is by reading, of Formal
+on the ten rude Hinglish texts, with the best of the prompts; speed is llama.cpp's on two threads of the test machine (a phone's
+big cores are about as fast; the little ones slower), memory the file plus the context's cache (1,024 tokens).
+
+| Model (Q4_K_M) | File | Prompt read and ten rude texts in Formal | Polite, same meaning, Hinglish | Prompt / answer tokens a second | Context cache |
+|---|---|---|---|---|---|
+| SmolLM2 135M (Download) | 105 MB | gives the text back, "Hello?", refusals | 0 | 587 / 132 | 23 MB |
+| Granite 4.0 350M (Larger model) | 237 MB | v4: an unrelated English text every time; v7: broken Hinglish, the example's words in other answers | 0 (v4), 3 (v7) | 630 / 51 | 28 MB |
+| Granite 4.0 H 350M | 223 MB | gives the text back, or writes the system message back | 0 | 347 / 47 | (hybrid: small) |
+| Qwen2.5 0.5B Instruct | 491 MB | gives the text back, or English | 0 | 211 / 31 | 12 MB |
+| Qwen3 0.6B (thinking off) | 397 MB | gives the text back, writes the system message back; v7: 2, and the example's words in another | 0 (v5), 2 (v7) | 348 / 29 | 112 MB |
+| Granite 4.0 1B | 1,024 MB | understands some, answers in English ("You seem to be quite late, didn't you arrive on time") | 0 in Hinglish | 135 / 12 | 80 MB |
+| Qwen2.5 1.5B Instruct | 1,117 MB | English that changes the meaning ("Your order should be ready by now") | 0 (v5), 1 (v7) | 82 / 11 | 28 MB |
+| Qwen3 1.7B (thinking off) | 1,107 MB | gives the text back; v6 only turns *tu* into *aap* and keeps the insult | 0 (v6), 1 (v7) | 94 / 9 | 112 MB |
+
+Nothing between 120 and 150 MB exists but SmolLM2 135M, and no model up to 1.7 B (a 1.1 GB download, five to ten times slower)
+rewrites rude Hinglish politely in more than one text in ten. So **the download is unchanged** (`writing-help-2`, no new tag)
+and the prompt too: v5 to v7 did not help Granite on these texts and v7's example leaked into other answers, as the English
+examples did before. What changed is what the panel shows and says:
+
+* **Hinglish is not English** (`WritingScript`): a Hinglish answer to a Hinglish text is no translation, even with English
+  words in it ("Kya aap samajh nahi rahe, bhai?" is shown), and *Bhai*, *Yaar*, *Kal* with a capital are no names that *Show
+  what changed* says were lost.
+* **Held back as well now**: Hindi in Devanagari answered in Latin letters (or the other way round); Hinglish answered in
+  English; a Formal or Friendlier answer that still has an insult (*chutiya*, *pagal*, *idiot*, पागल, …); a refusal or a lecture
+  ("I can't help with that", "It's important to use respectful language"); the model answering as a chatbot ("How can I assist
+  you today?", "Sure, I can help you with that", "You're welcome!"); the instructions written back ("Hinglish (Hindi in Latin
+  letters) stays Hinglish"); the same few words four times in a row; and for Clearer, Friendlier, Formal and Shorter the text
+  given back unchanged, which is no rewrite (it said "Looks right: nothing to change"; Proofread still does).
+* **Why there is none**: when nothing can be shown for a Hinglish or Hindi text, the panel says "No suggestion this time. The
+  model on this phone knows Hinglish and Hindi only a little and writes English best." instead of only "Try another one".
+
+On the old 42 texts these checks hold back nothing they did not before (Granite: Proofread 19 fixed / 26 shown / 8 held, the
+other kinds 8, 8, 8, 8 fine of 15; SmolLM2 15 / 24 / 4). All of it is part of *Check suggestions before showing them*: off, the
+prompt, the cleaning and the messages are 0.1.37's. A model that does write good Hinglish would be a download of 2 GB or more
+(3 B parameters and up): not proposed, as it is beyond what a keyboard should ask a phone to download and run.
+
 ### The engine
 
 llama.cpp (ggml-org, MIT), release v1.2.0 (commit `7b923e6`), as a submodule (`third_party/llama.cpp`), compiled with the NDK
@@ -138,6 +195,10 @@ The engine is the one of `writing-help-1`, unchanged (Try again needs nothing ne
 
 ## How it works on the phone
 
+* **Before the download** (*Show it before the download*, on): on a phone that can run the engine the button is there, and its
+  panel has one line ("Writing help proofreads and rewrites your text on this phone. It needs 105.6 MB of files, added once in
+  Settings, Writing help. Your text is never sent anywhere.") and Download, which closes the panel and opens Settings, Writing help with the confirmation; nothing
+  is downloaded until that is confirmed, nothing is asked of the engine. Off: no button before the download.
 * **The button.** With the download on the phone and the *Writing help button* switch on (the default), a Writing help button
   joins the very end of the toolbar (after Clipboard and Translate when they are there), in plain text fields only; while text
   is selected it moves to the front, one tap away (*First when text is selected*, on; off: always at the end). Never in
@@ -155,7 +216,8 @@ The engine is the one of `writing-help-1`, unchanged (Try again needs nothing ne
 * **Replace** writes the suggestion in place of what was read, with the spaces around it kept, as one edit (the translation's
   `InputLogic.replaceWithTranslation`): Undo takes it back, nothing of it is learned, and the next word typed is not paired
   with its last word. If the field changed meanwhile, nothing is written and the panel says so; a suggestion for text that is
-  no longer there is dropped. A suggestion that is the text itself says "Looks right: nothing to change."
+  no longer there is dropped. A Proofread suggestion that is the text itself says "Looks right: nothing to change."; for the
+  other kinds it is "No suggestion this time" (the text given back is no rewrite).
 * **Show what changed** (on; off: the suggestion as plain text, as in 0.1.37). The words the suggestion changed or added are
   marked with a light wash of the theme's accent (`WritingDiff.changes`: a word-level longest common subsequence, changed
   words next to each other marked as one, a very long pair marked whole instead of compared), and a line under the suggestion
@@ -249,10 +311,11 @@ Settings, Writing help (Home, *Writing help*; found by search as "writing help",
   the one on the phone once it has arrived; the engine is not downloaded again). A note under it says what each model is
   for. Until the release `writing-help-2` is published, Download says calmly that writing help is not available yet (HTTP 404
   for its first byte, asked before anything is downloaded) and nothing is kept;
-* *Writing help button* (`writing_help_button`, on), *Show what changed* (`writing_show_changes`, on), *Try again button*
+* *Writing help button* (`writing_help_button`, on), *Show it before the download* (`writing_button_before_download`, on),
+  *Show what changed* (`writing_show_changes`, on), *Try again button*
   (`writing_try_again`, on), *Check suggestions before showing them* (`writing_check_suggestions`, on) and *First when text is
-  selected* (`writing_selection_first`, on): see [SETTINGS.md](SETTINGS.md#writing-help). Each of the last four off is exactly
-  the panel, prompt, cleaning or toolbar of 0.1.37.
+  selected* (`writing_selection_first`, on): see [SETTINGS.md](SETTINGS.md#writing-help). *Show it before the download* off is
+  exactly the toolbar of 0.1.38; each of the last four off is exactly the panel, prompt, cleaning or toolbar of 0.1.37.
 
 The offline edition (docs/UPDATES.md, "The offline edition") imports the same files instead: its confirmation names
 `SmolLM2-135M-Instruct-Q4_K_M.gguf` (or, for Larger model, `granite-4.0-350m-Q4_K_M.gguf`) and `libkaonwriting-<abi>.so` of the
@@ -268,7 +331,8 @@ The download also appears in Settings, Updates, *What's downloaded*, with Delete
   Clearer, Friendlier and Formal change the meaning now and then, and both may answer a question instead of rewriting it. The
   panel never changes text by itself, marks what changed and names a lost detail, so a poor suggestion costs a tap on ✕ or ↻.
 * The small model knows English only and offers Proofread only. The larger one works best in English and knows the eleven
-  other languages listed above, and no Indian language; Hinglish is mostly left as it is or lost.
+  other languages listed above, and no Indian language: Hinglish and Hindi are mostly held back, with a line that says why (see
+  "Hinglish and Hindi"). No model small enough to download does better.
 * Not measured on a phone (see "Measured").
 * 1,000 characters at a time.
 * A phone needs about 115 MB free for the small model's download (250 MB for the larger one), and Android 9 or later, 64-bit,

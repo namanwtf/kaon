@@ -69,6 +69,9 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     /** The keyboard's notice asked to download the pack of this layout (ime/PackNotice); shown once by Settings, Languages. */
     private var packRequest by mutableStateOf<String?>(null)
 
+    /** The keyboard's writing panel asked for writing help's download: Writing help opens with its confirmation. */
+    private var writingRequest by mutableStateOf(false)
+
     private var imeStatus by mutableStateOf(ImeStatus.NONE)
     private var voiceState by mutableStateOf(VoiceAddonState.NOT_INSTALLED)
 
@@ -87,6 +90,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         enableEdgeToEdge()
         refreshState()
         if (savedInstanceState == null) packRequest = packRequestOf(intent)
+        if (savedInstanceState == null) writingRequest = intent?.getBooleanExtra(EXTRA_WRITING_HELP, false) == true
         setContent {
             io.github.namanwtf.kaon.ui.screens.TranslatedDirection {
             SettingsApp(
@@ -124,6 +128,8 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 downloads = { DownloadsList(this, speech) },
                 packRequest = packRequest,
                 onPackRequestShown = { packRequest = null },
+                writingRequest = writingRequest,
+                onWritingRequestShown = { writingRequest = false },
                 uiPacks = { LanguagePacksController.ui(this) },
             )
             }
@@ -147,6 +153,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         packRequestOf(intent)?.let { packRequest = it }
+        if (intent.getBooleanExtra(EXTRA_WRITING_HELP, false)) writingRequest = true
     }
 
     /** A layout that needs a language pack, named by the keyboard's notice; anything else (any app can start this) is ignored. */
@@ -236,5 +243,8 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     companion object {
         /** The layout whose language pack the keyboard's notice offers (a layout id of the packs' catalog; anything else is ignored). */
         const val EXTRA_PACK_FOR_LAYOUT = io.github.namanwtf.kaon.ime.PackNotice.EXTRA_LAYOUT
+
+        /** True: the keyboard's writing panel offers writing help's download (Writing help opens with its confirmation). */
+        const val EXTRA_WRITING_HELP = "io.github.namanwtf.kaon.extra.WRITING_HELP"
     }
 }

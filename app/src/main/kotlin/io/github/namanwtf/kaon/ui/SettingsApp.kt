@@ -141,6 +141,12 @@ fun SettingsApp(
      */
     packRequest: String? = null,
     onPackRequestShown: () -> Unit = {},
+    /**
+     * The keyboard's writing panel asked for writing help's download: Settings, Writing help opens with its confirmation.
+     * [onWritingRequestShown] clears it once shown. False: the settings as before.
+     */
+    writingRequest: Boolean = false,
+    onWritingRequestShown: () -> Unit = {},
     /** "Kaon in <language>" (docs/TRANSLATIONS.md), made when Languages opens or Home has one to offer (the app passes the real one). */
     uiPacks: () -> LanguagePacksHost = { NoLanguagePacks },
 ) {
@@ -188,6 +194,14 @@ fun SettingsApp(
                     packRequest == null -> {}
                     Route.ONBOARDING in nav.stack -> onPackRequestShown()
                     nav.stack.lastOrNull() != Route.LANGUAGES -> nav = nav.push(Route.LANGUAGES)
+                }
+            }
+            // the writing panel's Download: straight to Writing help, which shows the confirmation and clears the request
+            LaunchedEffect(writingRequest) {
+                when {
+                    !writingRequest -> {}
+                    Route.ONBOARDING in nav.stack -> onWritingRequestShown()
+                    nav.stack.lastOrNull() != Route.WRITING_HELP -> nav = nav.push(Route.WRITING_HELP)
                 }
             }
             // The words typed in search are kept while a result is looked at (Back returns to the same results) and across a
@@ -318,7 +332,9 @@ fun SettingsApp(
                     )
                     Route.LICENCES -> LicencesScreen(platform::openUrl) { nav = nav.pop() }
                     Route.TRANSLATION -> TranslationScreen(model, remember(translation) { translation() }) { nav = nav.pop() }
-                    Route.WRITING_HELP -> io.github.namanwtf.kaon.ui.screens.WritingHelpScreen(model, remember(writingHelp) { writingHelp() }) { nav = nav.pop() }
+                    Route.WRITING_HELP -> io.github.namanwtf.kaon.ui.screens.WritingHelpScreen(
+                        model, remember(writingHelp) { writingHelp() }, offerDownload = writingRequest, onOfferShown = onWritingRequestShown,
+                    ) { nav = nav.pop() }
                     Route.STICKERS -> io.github.namanwtf.kaon.ui.screens.StickersScreen(model, remember(stickers) { stickers() }) { nav = nav.pop() }
                 }
             }

@@ -10,6 +10,7 @@ import androidx.test.uiautomator.Until
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.WritingPanel
 import io.github.namanwtf.kaon.keyboard.LayerKind
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.settings.ToolbarChoice
 import io.github.namanwtf.kaon.writing.WritingFiles
 import io.github.namanwtf.kaon.writing.WritingProtocol
@@ -149,5 +150,34 @@ class WritingHelpPanelTest : KeyboardTestBase() {
         byText("See you then, take 1.")
         assertEquals(listOf(0, 1), variants.toList())
         robot.assertText("see you at 8")
+    }
+
+    /**
+     * *Show it before the download* (on by default): without the download the toolbar's button is there all the same, and its
+     * panel offers the download with its size, asks nothing of the engine, and Download opens Settings, Writing help with its
+     * confirmation (nothing is downloaded until that is confirmed).
+     */
+    @Test
+    fun beforeTheDownloadTheButtonOffersItWithItsSize() {
+        org.junit.Assume.assumeTrue("the phone can run writing help", WritingFiles.supported(context))
+        WritingFiles.installedForTests = false
+        KaonPrefs.from(context).writingButtonBeforeDownload = true
+        // the first-run setup is done (it would come first otherwise)
+        val ui = context.getSharedPreferences("kaon_ui_state", android.content.Context.MODE_PRIVATE)
+        ui.edit().putBoolean("onboarding_done", true).commit()
+        val robot = openEditor()
+        robot.type("we has a apple")
+        byDesc(context.getString(R.string.toolbar_writing)).click()
+        val get = byText(context.getString(R.string.ui_writing_download))
+        val offer = device.findObject(By.textContains(" MB"))
+        assertTrue("the offer names the size", offer != null && offer.text.contains(" MB"))
+        assertNull("no kind of help before the download", device.findObject(By.text(context.getString(R.string.writing_style_proofread))))
+        get.click()
+        // Settings, Writing help, with the download's confirmation
+        byText(context.getString(R.string.ui_writing_confirm_title), timeoutMs = 20_000)
+        assertTrue("nothing was sent", sent.isEmpty())
+        device.pressBack()
+        device.pressBack()
+        ui.edit().clear().commit()
     }
 }

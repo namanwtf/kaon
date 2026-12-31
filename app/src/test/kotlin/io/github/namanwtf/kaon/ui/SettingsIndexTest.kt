@@ -482,6 +482,7 @@ class SettingsSearchScenarioTest {
         assertTrue(index().search("try again").take(3).any { it.item.id == "writing.try_again" }, titles("try again").toString())
         assertTrue(index().search("selected text").take(3).any { it.item.id == "writing.selection_first" }, titles("selected text").toString())
         assertTrue(index().search("check suggestions").take(3).any { it.item.id == "writing.check_suggestions" }, titles("check suggestions").toString())
+        assertTrue(index().search("before the download").take(3).any { it.item.id == "writing.before_download" }, titles("before the download").toString())
     }
 
     /** Stickers (docs/STICKERS.md): the screen by the words people use, the switch and the pack by their own. */

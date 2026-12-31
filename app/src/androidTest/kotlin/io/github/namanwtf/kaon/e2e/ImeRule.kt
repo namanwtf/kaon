@@ -125,6 +125,9 @@ class ImeRule(private val configure: KaonPrefs.() -> Unit = {}) : TestRule {
             prefs.emojiKey = false
             prefs.commaSettings = false
             prefs.toolbarButton = true
+            // no Writing help button before its download (the toolbar the robot's tests were written for; WritingHelpPanelTest
+            // turns it on)
+            prefs.writingButtonBeforeDownload = false
             prefs.clipboardSuggest = false
             // the whole keyboard the robot computes, also on a big screen (SplitKeyboardTest chooses for itself)
             prefs.splitKeyboard = "off"
