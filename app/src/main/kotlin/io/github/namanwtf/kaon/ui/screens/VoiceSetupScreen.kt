@@ -99,6 +99,11 @@ fun VoiceSetupScreen(
     addonOffered: Boolean = false,
     /** "Use the Kaon Voice app for now": remembered until the model is downloaded; the screen closes. */
     onUseAddon: () -> Unit = {},
+    /**
+     * A voice pack serves one of the user's languages and none is on the phone yet ("Voice packs" on): the ready step says where
+     * it is (Settings, Voice typing). Nothing is downloaded from here. False: the ready step of 0.1.38.
+     */
+    packsOffered: Boolean = false,
 ) {
     val step = voiceSetupStep(micGranted, micBlocked, model, redownload, engineOff)
     // the offline edition picks the model's files first (see rememberFetch); the standard edition downloads at once
@@ -160,6 +165,7 @@ fun VoiceSetupScreen(
                     }
                     VoiceSetupStep.READY -> {
                         Body(stringResource(R.string.ui_vsetup_ready_body))
+                        if (packsOffered) Body(stringResource(R.string.ui_vsetup_ready_packs))
                         Buttons { KaonButton(stringResource(R.string.ui_vsetup_done), onClose) }
                     }
                 }

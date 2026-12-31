@@ -583,6 +583,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val VOICE_KEEP_INTERRUPTED = "voice_keep_interrupted"
 
         /**
+         * Boolean (new after 0.1.38). "Voice packs" (Settings, Voice typing; docs/VOICE.md): a language with a downloaded voice
+         * pack is dictated with it (TinyASR), every other language with Whisper. Off: no pack is offered, looked at or loaded,
+         * and every language is dictated with Whisper exactly as in 0.1.38; downloaded packs stay on the phone until removed.
+         */
+        const val VOICE_PACKS = "voice_packs"
+
+        /**
          * Boolean (after 0.1.33), on by default. "Next-word suggestions in the languages of the packs": a language added after
          * 0.1.30 whose pack holds its word pairs (`<language>.kdp`, language-packs-2) uses them for the strip after a space,
          * the ranking while a word is typed, the flick-up words and the swipe's context. Off: those languages read no pairs,
@@ -737,6 +744,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             STICKERS,
             UI_LANGUAGE, UI_LANGUAGE_OFFER,
             SWIPE_WORD_CHOICE, SWIPE_LEARN_OFFSET,
+            VOICE_PACKS,
         )
     }
 
@@ -939,6 +947,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val VOICE_KEEP_SCREEN_ON = true
         const val VOICE_STOP_BUTTON = true
         const val VOICE_KEEP_INTERRUPTED = true
+
+        /** On: a voice pack makes fewer mistakes than Whisper and uses a small part of its battery (docs/VOICE.md, "Voice packs"). */
+        const val VOICE_PACKS = true
 
         /** On: the pairs come only with a pack the user downloaded (language-packs-2); off reads none, as 0.1.33 did. */
         const val NEXT_WORD_PACK_LANGUAGES = true
@@ -1445,6 +1456,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var voiceLiveInText: Boolean
         get() = prefs.getBoolean(Keys.VOICE_LIVE_IN_TEXT, Defaults.VOICE_LIVE_IN_TEXT)
         set(v) = put(Keys.VOICE_LIVE_IN_TEXT, v)
+
+    /** "Voice packs" ([Keys.VOICE_PACKS]): off, every language is dictated with Whisper as in 0.1.38. */
+    var voicePacks: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_PACKS, Defaults.VOICE_PACKS)
+        set(v) = put(Keys.VOICE_PACKS, v)
 
     /** "Keep what I said if dictation is interrupted" ([Keys.VOICE_KEEP_INTERRUPTED]). */
     var voiceKeepInterrupted: Boolean

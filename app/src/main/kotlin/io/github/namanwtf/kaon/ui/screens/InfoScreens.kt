@@ -196,6 +196,7 @@ private fun BuiltInVoiceScreen(
                 VoiceAddonCards(state, true, canOpenSetup, canOpenPage = canInstall, install = addonInstall, onOpenSetup = onOpenSetup, onOpenPage = onInstall)
             }
         }
+        VoicePacksCard(model, builtIn)
         VoiceSettingsSections(model, R.string.ui_voice_privacy_builtin_title, R.string.ui_voice_privacy_builtin_body)
     }
 }

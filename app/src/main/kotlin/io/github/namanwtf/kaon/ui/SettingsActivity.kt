@@ -63,6 +63,26 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     // voice typing built in: the speech model's one-time download (nothing happens until a tap) and the microphone permission
     private val speech by lazy { SpeechModelController.get(this) }
     private val accurateVoice by lazy { SpeechModelController.accurate(this) }
+
+    /** "Voice packs" for the languages the user enabled (read by the voice screen; the catalog is read once per process). */
+    private fun voicePacks(): io.github.namanwtf.kaon.ui.state.VoicePacks {
+        val catalog = io.github.namanwtf.kaon.dictation.SpeechPackCatalog.of(this)
+        if (!catalog.offered) return io.github.namanwtf.kaon.ui.state.VoicePacks.NONE
+        val packs = io.github.namanwtf.kaon.dictation.SpeechPacks(this)
+        val languages = io.github.namanwtf.kaon.ui.state.VoicePacks.languagesOf(prefs.enabledLayouts)
+        val (served, whisper) = io.github.namanwtf.kaon.ui.state.VoicePacks.plan(languages, catalog)
+        val offers = served.mapNotNull { (pack, langs) ->
+            val files = packs.filesFor(pack, catalog).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            io.github.namanwtf.kaon.ui.state.VoicePackOffer(
+                pack = pack,
+                languages = langs,
+                megabytes = ((files.sumOf { it.localBytes } + (1 shl 19)) shr 20).toInt(),
+                files = files.map { io.github.namanwtf.kaon.ui.state.ReleaseFile(it.name, catalog.tag) },
+                host = io.github.namanwtf.kaon.updates.SpeechPackController.get(this, pack),
+            )
+        }
+        return io.github.namanwtf.kaon.ui.state.VoicePacks(offers, whisper)
+    }
     private var micGranted by mutableStateOf(false)
     private var voiceEngineOff by mutableStateOf(false)
 
@@ -114,6 +134,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                         voiceEngineOff = false
                     },
                     accurate = accurateVoice,
+                    packs = ::voicePacks,
                 ),
                 translation = { TranslationModelsController.get(this) },
                 writingHelp = { io.github.namanwtf.kaon.updates.WritingHelpController.get(this) },

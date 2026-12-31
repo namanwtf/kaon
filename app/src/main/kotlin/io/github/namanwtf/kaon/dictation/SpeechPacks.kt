@@ -1,0 +1,273 @@
+package io.github.namanwtf.kaon.dictation
+
+import android.content.Context
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.system.ErrnoException
+import android.system.Os
+import io.github.namanwtf.kaon.voice.engine.Recognizer
+import io.github.namanwtf.kaon.voice.engine.TinyAsrContext
+import java.io.File
+import java.io.FileInputStream
+import java.io.IOException
+import java.security.MessageDigest
+
+/**
+ * The catalog of voice packs (docs/VOICE.md, "Voice packs"): app/src/main/assets/voice/speechpacks.tsv, compiled into the app. It
+ * pins every file of the release it names (`speech-packs-N`): the speech engine of each ABI (`libkaontinyasr-<abi>.so`, built by
+ * tools/voice/build_tinyasr.sh from TinyASR's sources), TinyASR's voice detector, and the packs, each pack one TinyASR model of
+ * one family of languages. Its `lang` lines say which of Kaon's languages a pack is used for, and under which TinyASR code: only
+ * the languages where the pack was measured to make fewer mistakes than Kaon's Whisper models (docs/VOICE.md has the tables);
+ * every other language stays on Whisper.
+ */
+data class SpeechPackCatalog(
+    val tag: String,
+    /** The engine of each ABI. */
+    val engines: Map<String, PackFile>,
+    val vad: PackFile?,
+    /** The packs by id ("hi-mr-ur"). */
+    val packs: Map<String, PackFile>,
+    /** Kaon's dictation language ("hi", or [HINGLISH]) to its pack id and TinyASR code. */
+    val languages: Map<String, PackLanguage>,
+) {
+    /** One pinned file: its name in the release, the SHA-256 and size of those bytes, and the size it unpacks to (0: kept as is). */
+    data class PackFile(val name: String, val sha256: String, val bytes: Long, val unpackedBytes: Long) {
+        /** The name of the finished file on the phone ("hi-mr-ur.tzf" for "hi-mr-ur.tzf.gz"). */
+        val localName: String get() = if (unpackedBytes > 0) name.removeSuffix(".gz") else name
+
+        /** The room the finished file takes. */
+        val localBytes: Long get() = if (unpackedBytes > 0) unpackedBytes else bytes
+    }
+
+    data class PackLanguage(val pack: String, val code: String)
+
+    val offered: Boolean get() = tag.isNotEmpty() && vad != null && packs.isNotEmpty()
+
+    /**
+     * The pack and TinyASR code for a dictation in [language] ("hi"; "auto" has none: TinyASR hears one language at a time) with
+     * the clean-up language [textLanguage] ("hinglish" on the Hinglish layout, where Whisper is asked for "en": TinyASR is asked
+     * for Hindi, and the keyboard writes its Devanagari words in Latin letters as for Whisper's). Null: Whisper.
+     */
+    fun route(language: String, textLanguage: String?): PackLanguage? {
+        val key = if (textLanguage == HINGLISH) HINGLISH else language
+        return languages[key]?.takeIf { it.pack in packs }
+    }
+
+    companion object {
+        const val ASSET = "voice/speechpacks.tsv"
+        const val HINGLISH = "hinglish"
+        private val PIN = Regex("[0-9a-f]{64}")
+        private val NAME = Regex("[A-Za-z0-9._-]{1,80}")
+        private val TAG = Regex("speech-packs-[1-9][0-9]{0,3}")
+
+        val EMPTY = SpeechPackCatalog("", emptyMap(), null, emptyMap(), emptyMap())
+
+        /** Reads the catalog; anything malformed makes it [EMPTY] (no pack is offered or used), never half a catalog. */
+        fun parse(text: String): SpeechPackCatalog {
+            var tag = ""
+            val engines = LinkedHashMap<String, PackFile>()
+            var vad: PackFile? = null
+            val packs = LinkedHashMap<String, PackFile>()
+            val languages = LinkedHashMap<String, PackLanguage>()
+            for (raw in text.lineSequence()) {
+                if (raw.isBlank() || raw.startsWith("#")) continue
+                val f = raw.split('\t')
+                when (f[0]) {
+                    "release" -> {
+                        if (f.size != 2 || !TAG.matches(f[1]) || tag.isNotEmpty()) return EMPTY
+                        tag = f[1]
+                    }
+                    "lang" -> {
+                        if (f.size != 4 || f[1].isEmpty() || f[2].isEmpty() || f[3].isEmpty()) return EMPTY
+                        languages[f[1]] = PackLanguage(f[2], f[3])
+                    }
+                    "engine", "vad", "pack" -> {
+                        if (f.size != 6 || !NAME.matches(f[2]) || !PIN.matches(f[3])) return EMPTY
+                        val bytes = f[4].toLongOrNull() ?: return EMPTY
+                        val unpacked = f[5].toLongOrNull() ?: return EMPTY
+                        if (bytes <= 0 || unpacked < 0 || (unpacked > 0) != f[2].endsWith(".gz")) return EMPTY
+                        val file = PackFile(f[2], f[3], bytes, unpacked)
+                        when (f[0]) {
+                            "engine" -> engines[f[1]] = file
+                            "vad" -> vad = file
+                            else -> packs[f[1]] = file
+                        }
+                    }
+                    else -> return EMPTY
+                }
+            }
+            if (tag.isEmpty()) return EMPTY
+            return SpeechPackCatalog(tag, engines, vad, packs, languages)
+        }
+
+        @Volatile private var loaded: SpeechPackCatalog? = null
+
+        /** The app's catalog, read once from its asset (off the main thread: the first use is on a session's decode thread). */
+        fun of(context: Context): SpeechPackCatalog = loaded ?: synchronized(this) {
+            loaded ?: (try {
+                context.applicationContext.assets.open(ASSET).use { parse(it.readBytes().toString(Charsets.UTF_8)) }
+            } catch (_: IOException) {
+                EMPTY
+            }).also { loaded = it }
+        }
+    }
+}
+
+/**
+ * Where the voice packs live on the phone, whether a pack is ready, and how one is loaded for a dictation. Nothing here goes
+ * online: the download is the settings side's (updates/SpeechPackController). The files are in voice typing's private no-backup
+ * folder ([VoiceModels.folder]), in a folder of their own ([FOLDER]), each with the downloader's pin note, as the speech models.
+ *
+ * The engine is native code that came as a download, so it is handled as the translation engine is (docs/TRANSLATE.md, "The
+ * engine is a download"): read-only, opened once, its size and full SHA-256 checked through that open file, and the very file
+ * that was hashed is what gets loaded (`/proc/self/fd/N`). Once per process, on the decode thread of the first dictation that
+ * uses a pack.
+ */
+class SpeechPacks(
+    val dir: File,
+    private val catalog: () -> SpeechPackCatalog,
+    private val abis: Array<String> = Build.SUPPORTED_ABIS,
+) {
+    constructor(context: Context) : this(File(VoiceModels.folder(context), FOLDER), { SpeechPackCatalog.of(context) })
+
+    /** The engine of this phone's first ABI the catalog has (VOICE_ABIS only). */
+    fun engine(c: SpeechPackCatalog = catalog()): SpeechPackCatalog.PackFile? =
+        abis.firstOrNull { it in VOICE_ABIS && it in c.engines }?.let { c.engines[it] }
+
+    /** The files a pack needs on this phone: the engine, the voice detector and the pack itself (empty: none for this phone). */
+    fun filesFor(pack: String, c: SpeechPackCatalog = catalog()): List<SpeechPackCatalog.PackFile> {
+        val engine = engine(c) ?: return emptyList()
+        val vad = c.vad ?: return emptyList()
+        val file = c.packs[pack] ?: return emptyList()
+        return listOf(engine, vad, file)
+    }
+
+    /** Every file of [pack] is in place, verified for this build (a pin note equal to the catalog's pin). */
+    fun ready(pack: String, c: SpeechPackCatalog = catalog()): Boolean {
+        val files = filesFor(pack, c)
+        return files.isNotEmpty() && files.all { verified(it) }
+    }
+
+    /** The packs on the phone, verified. */
+    fun readyPacks(c: SpeechPackCatalog = catalog()): List<String> = c.packs.keys.filter { ready(it, c) }
+
+    /** Bytes [pack]'s own file takes, with the shared engine and voice detector when no other pack is on the phone. */
+    fun bytesOnDisk(pack: String, c: SpeechPackCatalog = catalog()): Long {
+        val own = c.packs[pack] ?: return 0L
+        val others = c.packs.keys.any { it != pack && File(dir, c.packs.getValue(it).localName).isFile }
+        val shared = if (others) emptyList() else listOfNotNull(engine(c), c.vad)
+        return (listOf(own) + shared).sumOf { File(dir, it.localName).takeIf(File::isFile)?.length() ?: 0L }
+    }
+
+    /** Deletes [pack] (and the engine and voice detector when no other pack needs them). */
+    fun remove(pack: String, c: SpeechPackCatalog = catalog()): Boolean {
+        val own = c.packs[pack] ?: return true
+        var ok = delete(own)
+        val others = c.packs.keys.any { it != pack && File(dir, c.packs.getValue(it).localName).isFile }
+        if (!others) {
+            dir.listFiles()?.forEach { if (it.isFile && !it.delete()) ok = false }
+            if (dir.isDirectory && !dir.delete()) ok = false
+        }
+        return ok
+    }
+
+    /** Deletes every pack and the engine (the base speech model's removal takes them along). */
+    fun removeAll(): Boolean {
+        var ok = true
+        dir.listFiles()?.forEach { if (it.isFile && !it.delete()) ok = false }
+        if (dir.isDirectory && !dir.delete()) ok = false
+        return ok
+    }
+
+    private fun delete(f: SpeechPackCatalog.PackFile): Boolean {
+        var ok = true
+        for (name in listOf(f.localName, f.localName + VoiceModels.NOTE_SUFFIX, f.name + PART)) {
+            val file = File(dir, name)
+            if (file.exists() && !file.delete()) ok = false
+        }
+        return ok
+    }
+
+    private fun verified(f: SpeechPackCatalog.PackFile): Boolean {
+        val file = File(dir, f.localName)
+        if (!file.isFile || file.length() != f.localBytes) return false
+        val note = File(dir, f.localName + VoiceModels.NOTE_SUFFIX)
+        return try {
+            note.isFile && note.length() <= 256 && note.readText().trim().lowercase() == f.sha256
+        } catch (_: IOException) {
+            false
+        }
+    }
+
+    /**
+     * The recogniser for a dictation in [language] / [textLanguage] when a verified pack serves it, loaded now (the session's
+     * decode thread); null when no pack serves it, a file is missing, or the engine or the pack does not load: the dictation
+     * then loads Whisper as before.
+     */
+    fun load(language: String, textLanguage: String?, threads: Int): Recognizer? {
+        val c = catalog()
+        val route = c.route(language, textLanguage) ?: return null
+        if (!ready(route.pack, c)) return null
+        val engine = engine(c) ?: return null
+        if (!loadEngine(File(dir, engine.localName), engine)) return null
+        val pack = c.packs.getValue(route.pack)
+        val vad = c.vad ?: return null
+        return TinyAsrContext.load(
+            File(dir, pack.localName).path, File(dir, vad.localName).path, route.code, language, threads,
+        )
+    }
+
+    companion object {
+        const val FOLDER = "tinyasr"
+        private const val PART = ".part"
+        private const val WRITE_BITS = 0b010_010_010 // S_IWUSR | S_IWGRP | S_IWOTH
+
+        @Volatile private var engineLoaded = false
+
+        /** The engine checked and loaded, once per process; false when it is not exactly the pinned file or does not load. */
+        @Synchronized
+        internal fun loadEngine(file: File, pin: SpeechPackCatalog.PackFile): Boolean {
+            if (engineLoaded) return true
+            // read-only, as after the download: applied again (a no-op unless something changed it), then checked below
+            file.setReadOnly()
+            val pfd = try {
+                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            } catch (_: IOException) {
+                return false
+            }
+            try {
+                val st = Os.fstat(pfd.fileDescriptor)
+                if (st.st_size != pin.bytes || st.st_mode and WRITE_BITS != 0) return false
+                // a stream on a descriptor it does not own: closing it would not close the descriptor (see VerifiedEngine)
+                if (sha256(FileInputStream(pfd.fileDescriptor)) != pin.sha256) return false
+                var ok = TinyAsrContext.loadLibrary("/proc/self/fd/${pfd.fd}")
+                if (!ok) {
+                    // a linker that refuses the /proc path: the file's own path, only while it is still the file that was checked
+                    val now = try { Os.stat(file.path) } catch (_: ErrnoException) { null }
+                    if (now != null && now.st_dev == st.st_dev && now.st_ino == st.st_ino && now.st_mode and WRITE_BITS == 0) {
+                        ok = TinyAsrContext.loadLibrary(file.absolutePath)
+                    }
+                }
+                engineLoaded = ok
+                return ok
+            } catch (_: ErrnoException) {
+                return false
+            } catch (_: IOException) {
+                return false
+            } finally {
+                try { pfd.close() } catch (_: IOException) {}
+            }
+        }
+
+        private fun sha256(input: FileInputStream): String {
+            val md = MessageDigest.getInstance("SHA-256")
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+            return md.digest().joinToString("") { "%02x".format(it) }
+        }
+    }
+}

@@ -592,6 +592,26 @@ The message says how many settings were restored and how many entries of the fil
   `InputLogicDictationPreviewTest`, `VoiceWhileDictatingServiceTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and
   `SettingsIndexTest`.
 
+## Voice packs
+
+| Setting | Screen | Key | Default | Off / 0.1.38 |
+|---|---|---|---|---|
+| Use voice packs | Voice typing, Voice packs, before Dictation (`voice.packs`) | `voice_packs` | on | off: no pack is offered, looked at or loaded; every language is dictated with the Whisper model (base, or the more accurate one), exactly as in 0.1.38 |
+
+- On: a language with its voice pack on the phone (TinyASR, Apache-2.0) is dictated with it; every other language, and
+  detecting the language, with the Whisper model as before. The section lists the user's languages (from the enabled layouts):
+  one card per pack that serves one of them, with its size and **Download voice pack**, progress, **Remove voice pack**, or "not
+  available yet" while its release `speech-packs-1` is not published, and one calm line naming the languages without a pack
+  ("Welsh: no voice pack, voice typing uses the speech model."). A pack is offered once the speech model is on the phone; it is
+  never fetched by itself, and removing the speech model removes the packs too.
+- The default is on, yet nothing changes on a phone until a pack is downloaded on a tap: a phone updated from 0.1.38 keeps
+  dictating with its base or more accurate model and fetches nothing (`VoicePacksTest.aPhoneWithItsSpeechModelsKeepsUsingThemWithNothingFetched`);
+  off is exactly 0.1.38 (`VoicePacksTest.offIsExactly0138`: the switch is read and nothing else, Whisper loads as before).
+- The packs are files, not settings: a settings file neither carries nor removes them. The offline edition imports them from
+  picked files (**Import voice pack**). A new key with nothing to migrate (`PreferenceCompatibilityTest`, map
+  `voicePacks0138`). Tested by `VoicePacksTest`, `TinyAsrContextTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and
+  `SettingsIndexTest`. Which language uses which engine, and the measurements behind it: [VOICE.md](VOICE.md), "Voice packs".
+
 ## Your own layouts (no setting)
 
 Settings, Languages, **Your own layouts** (`Route.CUSTOM_LAYOUTS`, `ui/screens/CustomLayoutsScreen.kt`): the layout editor,

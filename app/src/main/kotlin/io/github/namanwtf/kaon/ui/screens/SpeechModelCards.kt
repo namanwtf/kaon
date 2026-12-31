@@ -192,3 +192,107 @@ internal fun speechFiles(): List<io.github.namanwtf.kaon.ui.state.ReleaseFile> =
 /** The more accurate model's file as the offline edition names it: the asset of the release its catalog names (voicemodels.tsv). */
 internal fun accurateFiles(): List<io.github.namanwtf.kaon.ui.state.ReleaseFile> =
     listOf(io.github.namanwtf.kaon.ui.state.ReleaseFile(VoiceModels.ACCURATE_FILE, VoiceModels.ACCURATE_TAG))
+
+/**
+ * "Voice packs" (docs/VOICE.md): the switch ([KaonPrefs.voicePacks]; off, every language is dictated with Whisper as in 0.1.38),
+ * then, while it is on, one card per pack that one of the user's languages can use (its languages and size; Download, progress
+ * and Cancel, Remove, or "not available yet" while its release is not published), and a calm line naming the user's languages
+ * that have no pack and stay on Whisper. A pack is downloadable once the speech model is on the phone, as the more accurate
+ * voice: it is used next to it, for its own languages only.
+ */
+@Composable
+internal fun VoicePacksCard(model: io.github.namanwtf.kaon.ui.components.PrefsModel, builtIn: BuiltInVoice) {
+    val packs = builtIn.packs()
+    val title = stringResource(R.string.ui_voice_packs_title)
+    AnchoredSection(title) {
+        SectionTitle(title)
+        io.github.namanwtf.kaon.ui.components.SettingsGroup {
+            io.github.namanwtf.kaon.ui.components.PrefSwitchRow(
+                model, R.string.ui_voice_packs, io.github.namanwtf.kaon.settings.KaonPrefs::voicePacks, summary = R.string.ui_voice_packs_summary,
+            )
+        }
+        if (!model.read { voicePacks }) return@AnchoredSection
+        for (offer in packs.offers) VoicePackCard(builtIn, offer)
+        if (packs.whisperOnly.isNotEmpty()) {
+            io.github.namanwtf.kaon.ui.components.BodyNote(
+                stringResource(R.string.ui_voice_packs_whisper, voiceLanguageNames(packs.whisperOnly)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun VoicePackCard(builtIn: BuiltInVoice, offer: io.github.namanwtf.kaon.ui.state.VoicePackOffer) {
+    val host = offer.host
+    val state = host.state
+    val colors = MaterialTheme.colorScheme
+    val calm = colors.surfaceContainer to colors.onSurface
+    val primary = colors.secondaryContainer to colors.onSecondaryContainer
+    val good = colors.tertiaryContainer to colors.onTertiaryContainer
+    val bad = colors.errorContainer to colors.onErrorContainer
+    val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+    val names = voiceLanguageNames(offer.languages)
+    var confirmRemove by rememberSaveable(offer.pack) { mutableStateOf(false) }
+    val fetch = rememberFetch()
+    val get = { fetch(host::download) }
+    when (state) {
+        SpeechModelState.Missing ->
+            if (builtIn.speech.state is SpeechModelState.Ready) {
+                AddonCard(stringResource(R.string.ui_voice_pack_offer, names, offer.megabytes) + whereToGet(offer.files), Glyph.MIC, primary, live) {
+                    KaonTonalButton(fetchLabel(R.string.ui_voice_pack_download), get)
+                }
+            } else {
+                AddonCard(stringResource(R.string.ui_voice_pack_needs_base, names, offer.megabytes), Glyph.INFO, calm, Modifier) {}
+            }
+        is SpeechModelState.Downloading -> {
+            val fraction = state.fraction
+            val text = if (fraction == null) stringResource(R.string.ui_vsetup_downloading_unknown)
+            else stringResource(R.string.ui_voice_pack_downloading, names, (fraction * 100).toInt())
+            AddonCard(text, Glyph.UPDATE, primary, live, below = {
+                if (fraction != null) LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+                else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }) { KaonTonalButton(stringResource(R.string.ui_vsetup_cancel), host::cancel) }
+        }
+        is SpeechModelState.Ready ->
+            AddonCard(stringResource(R.string.ui_voice_pack_ready, names, "%.0f".format(state.bytes / 1_048_576.0)), Glyph.CHECK, good, live) {
+                KaonTonalButton(stringResource(R.string.ui_voice_pack_remove), { confirmRemove = true })
+            }
+        is SpeechModelState.Failed ->
+            if (state.error.kind == io.github.namanwtf.kaon.updater.ErrorKind.HTTP && state.error.detail == "404") {
+                AddonCard(stringResource(R.string.ui_voice_pack_not_published, names), Glyph.INFO, calm, live) {
+                    KaonTonalButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
+                }
+            } else {
+                val text = if (state.error.kind == io.github.namanwtf.kaon.updater.ErrorKind.STORAGE && state.error.detail == "space")
+                    stringResource(R.string.ui_voice_pack_err_space, offer.megabytes) else speechErrorText(state)
+                AddonCard(text, Glyph.INFO, bad, live) {
+                    KaonButton(fetchLabel(R.string.ui_upd_try_again), get)
+                    KaonTonalButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
+                }
+            }
+    }
+    if (confirmRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            title = { Text(stringResource(R.string.ui_voice_pack_remove)) },
+            text = { Text(stringResource(R.string.ui_voice_pack_remove_confirm, names, offer.megabytes)) },
+            confirmButton = {
+                KaonTextButton(stringResource(R.string.ui_voice_model_remove_yes), {
+                    confirmRemove = false
+                    host.remove()
+                })
+            },
+            dismissButton = { KaonTextButton(stringResource(R.string.ui_vsetup_cancel), { confirmRemove = false }) },
+        )
+    }
+}
+
+/** Dictation languages' names in the phone's language ("Hindi, Hinglish": the Hinglish layout's is "Hinglish"), joined. */
+@Composable
+internal fun voiceLanguageNames(codes: List<String>): String {
+    val hinglish = stringResource(R.string.ui_voice_packs_hinglish)
+    return codes.joinToString { code ->
+        if (code == io.github.namanwtf.kaon.dictation.SpeechPackCatalog.HINGLISH) hinglish
+        else java.util.Locale.forLanguageTag(if (code == "no") "nb" else if (code == "tl") "fil" else code).getDisplayLanguage().ifEmpty { code }
+    }
+}

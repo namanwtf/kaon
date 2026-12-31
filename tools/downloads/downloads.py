@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The releases the app downloads files from on a tap (docs/UPDATES.md, "Publishing the downloads"), and their pins.
 
-Nine catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
+Ten catalogs compiled into the app pin every file the app downloads, and name the release that carries them on their
 `release` line:
 
   models   translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv   translate-models-N
@@ -11,6 +11,7 @@ Nine catalogs compiled into the app pin every file the app downloads, and name t
   emoji    app/src/main/assets/emojipacks.tsv                                         emoji-packs-N
   voice    app/voicemodels.tsv                                                        voice-models-N (N >= 2; voice-models-1,
            the base speech model, is the release workflow's, pinned in tools/voice/models.sha256)
+  speech   app/src/main/assets/voice/speechpacks.tsv                                  speech-packs-N
   writing  writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv     writing-help-N
   stickers app/src/main/assets/stickers.tsv                                           stickers-N
   ui       app/src/main/assets/uipacks.tsv                                            ui-translations-N
@@ -68,6 +69,8 @@ KINDS = {
     "emoji": ("app/src/main/assets/emojipacks.tsv", "emoji-packs", (3, 4, 5), {"NOTICE-emoji.txt", "notes.md"}),
     # "More accurate voice" (docs/VOICE.md): the optional larger speech model, fetched at a pinned Hugging Face commit
     "voice": ("app/voicemodels.tsv", "voice-models", (0, 1, 2), {"LICENSE-whisper.txt", "notes.md"}),
+    # "Voice packs" (docs/VOICE.md): the speech engine of each ABI, TinyASR's voice detector and its language packs
+    "speech": ("app/src/main/assets/voice/speechpacks.tsv", "speech-packs", (2, 3, 4), {"LICENSE-tinyasr.txt", "notes.md"}),
     # writing help (docs/WRITING_HELP.md): the model and the engine of each ABI, one catalog, one release
     "writing": ("writing/src/main/resources/io/github/namanwtf/kaon/writing/writing.tsv", "writing-help", (2, 3, 4),
                 {"LICENSE-model.txt", "NOTICE-engine.txt", "notes.md"}),
@@ -114,6 +117,9 @@ def read_catalog_fallbacks(kind, text=None):
         f = line.split("\t")
         if f[0] == "release":
             tags.append(f[1] if len(f) == 2 else "")
+            continue
+        if f[0] == "lang" and kind == "speech":
+            # lang<TAB>kaon language<TAB>pack<TAB>TinyASR code: which pack a language uses (no file of its own)
             continue
         if f[0] == "older" and kind == "engine":
             # older<TAB>translate-engine-M<TAB>abi name sha256 bytes: an engine a phone may still have (read_older_engines)

@@ -515,6 +515,18 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun theVoicePacksSwitchIsAVoiceSettingThatSaysWhatOffIs() {
+        val e = assertNotNull(SettingsRegistry.byId("voice.packs"), "voice.packs is missing from the registry")
+        assertEquals(KaonPrefs.Keys.VOICE_PACKS, e.prefKey)
+        assertEquals(Route.VOICE, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
+        assertTrue("every language uses the speech model" in summary, summary)
+        assertTrue("tinyasr" in context.getString(e.keywords!!), "found by the engine's name")
+    }
+
+    @Test
     fun theWhileDictatingSwitchesAreVoiceSwitchesRightAfterDetectTheLanguageAndSayWhatOffIs() {
         val voice = entries.filter { it.route == Route.VOICE }.map { it.id }
         val ids = listOf("voice.stop_button" to KaonPrefs.Keys.VOICE_STOP_BUTTON, "voice.keep_screen_on" to KaonPrefs.Keys.VOICE_KEEP_SCREEN_ON,

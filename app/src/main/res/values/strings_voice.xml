@@ -51,6 +51,22 @@
     <string name="ui_voice_accurate_remove_confirm">Voice typing goes back to the standard speech model. Downloading the more accurate voice again takes about %1$d MB.</string>
     <string name="ui_voice_accurate_not_published">The more accurate voice is not available yet. Nothing was downloaded, and Kaon will not try again by itself.</string>
     <string name="ui_voice_accurate_err_space">There is not enough free space. The more accurate voice needs about %1$d MB.</string>
+    <!-- Settings, Voice typing: voice packs (TinyASR), per language -->
+    <string name="ui_voice_packs_title">Voice packs</string>
+    <string name="ui_voice_packs">Use voice packs</string>
+    <string name="ui_voice_packs_summary">A language with its voice pack on this phone is recognised with it: fewer misheard words, and each dictation finishes in a fraction of the time and battery. Other languages use the speech model above. Off: every language uses the speech model, as before.</string>
+    <string name="ui_voice_pack_offer">Voice pack for %1$s (%2$d MB): fewer misheard words than the speech model, and far less battery. Nothing is added before you tap.</string>
+    <string name="ui_voice_pack_needs_base">The voice pack for %1$s (%2$d MB) can be added once the speech model above is on this phone.</string>
+    <string name="ui_voice_pack_download">Download voice pack</string>
+    <string name="ui_voice_pack_downloading">Adding the voice pack for %1$s… %2$d%%</string>
+    <string name="ui_voice_pack_ready">%1$s: voice typing uses its voice pack (%2$s MB on this phone).</string>
+    <string name="ui_voice_pack_remove">Remove voice pack</string>
+    <string name="ui_voice_pack_remove_confirm">%1$s goes back to the speech model. Adding the voice pack again takes about %2$d MB.</string>
+    <string name="ui_voice_pack_not_published">The voice pack for %1$s is not available yet. Nothing was added, and Kaon will not try again by itself.</string>
+    <string name="ui_voice_pack_err_space">There is not enough free space. The voice pack needs about %1$d MB.</string>
+    <string name="ui_voice_packs_whisper">%1$s: no voice pack, voice typing uses the speech model.</string>
+    <string name="ui_voice_packs_hinglish">Hinglish</string>
+    <string name="ui_vsetup_ready_packs">For fewer misheard words in your languages, add their voice pack in Settings, Voice typing, Voice packs.</string>
     <string name="ui_voice_mic_needed">Kaon is not allowed to use the microphone yet. It is asked for only when you set up voice typing.</string>
     <string name="ui_voice_mic_allow">Allow microphone</string>
     <string name="ui_voice_addon_section">Kaon Voice add-on</string>

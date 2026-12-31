@@ -1312,6 +1312,72 @@ changes: the same session, cleaner, previews and pins.
 * distil-whisper is English only, and the Hindi fine-tunes of small and medium on Hugging Face write Devanagari only and have
   licences that vary per model, so neither was chosen.
 
+### Voice packs (TinyASR, after 0.1.38)
+
+**What it is.** Settings, Voice typing, *Voice packs*: one switch, **Use voice packs** (`voice_packs`, on), and under it one card
+per pack that serves one of the user's languages (from the enabled layouts): "Voice pack for Hindi, Hinglish (43 MB): fewer
+misheard words than the speech model, and far less battery." with **Download voice pack**, progress and Cancel, and **Remove
+voice pack** once it is there. One calm line names the user's languages that have no pack ("Welsh: no voice pack, voice typing
+uses the speech model."). A language whose pack is on the phone is dictated with it; every other language, and *Detect the
+language*, with the Whisper model exactly as before (the base model, or the more accurate one). The setup screen's last step
+points to the section when a pack would serve one of the user's languages; nothing is downloaded from there.
+
+A pack is [TinyASR](https://github.com/dkaraush/tinyasr) (Telegram's speech recogniser: a 4-bit Zipformer-style transducer of
+about 30-40 MB per family of languages, in Rust without dependencies). Its code and its model files are under the
+**Apache License 2.0**; the models were trained primarily on YODAS v3 (CC BY 3.0); its voice detector is Silero VAD (MIT). Both
+licences allow redistribution and are compatible with Kaon's GPL-3.0; the release carries `LICENSE-tinyasr.txt` (the full
+Apache text, the training data's and Silero's notices).
+
+**Off is exactly 0.1.38.** With the switch off no pack is offered, looked at or loaded: `KeyboardVoiceEngine.packLoader` reads
+the switch on the decode thread and returns nothing, and `BuiltInEngine.files` loads Whisper as in 0.1.38
+(`VoicePacksTest.offIsExactly0138`). Downloaded packs stay on the phone until removed.
+
+**Updating keeps what is on the phone.** The default is on, but nothing happens until a pack is downloaded on a tap: a phone
+that has the base model (`voice-models-1`) or the more accurate one (`voice-models-2`) keeps dictating with them in every
+language and fetches nothing (`VoicePacksTest.aPhoneWithItsSpeechModelsKeepsUsingThemWithNothingFetched`). The packs are new
+files in a folder of their own and replace nothing, so no `older` line is needed (docs/UPDATES.md). A pack is used next to the
+speech model, never alone: the card offers it once the speech model is on the phone, and removing the speech model removes the
+packs too (one row in *What's downloaded*).
+
+**The files.** `app/src/main/assets/voice/speechpacks.tsv` (kind `speech` of tools/downloads/downloads.py, release
+`speech-packs-1`, manifest `tools/downloads/manifests/speech-packs-1.tsv`) pins every file by SHA-256 and size:
+
+* `libkaontinyasr-<abi>.so` for arm64-v8a (866,176 bytes), armeabi-v7a (620,348) and x86_64 (1,229,576): TinyASR's library at
+  commit `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` with Kaon's JNI glue (`voiceengine/src/tinyasr/kaon_tinyasr_jni.c`), built
+  by `tools/voice/build_tinyasr.sh` with Rust 1.97.0 and NDK 28.0.13004108, 16 KB aligned (every LOAD segment 0x4000), stripped,
+  without build id. The build is reproducible: two checkouts in different folders gave the same bytes, and `--check` compares
+  them with the pins. armeabi-v7a is built with NEON (TinyASR's kernels need it; every armeabi-v7a phone Android supports has it).
+  At run time TinyASR picks its kernels by the CPU (arm64: i8mm, dotprod or NEON; x86_64: AVX-512 VNNI, AVX2).
+* `silero_vad.onnx.gz` (1,936,861 bytes, 2,204,103 unpacked): TinyASR's voice detector, which its loader requires.
+* one `<pack>.tzf.gz` per pack (31-39 MB, 37-43 MB unpacked), unchanged from TinyASR's repository at that commit.
+
+The engine is native code that came as a download, so it is handled exactly as the translation engine (docs/TRANSLATE.md, "The
+engine is a download"): kept read-only, opened once, its size and full SHA-256 checked through that open file, and the very file
+that was hashed is what is loaded (`/proc/self/fd/N`; `SpeechPacks.loadEngine`), once per process, on the decode thread of the
+first dictation that uses a pack. It links only libc, libm and libdl: no socket, no network code, no file writes; it reads the
+two model files it is given. **The APK does not grow** by any of it: the engine, the detector and the packs are downloads;
+the APK gains the glue's Kotlin side and the catalog (a few kilobytes).
+
+**On the phone.** The download is the speech model's (`SpeechModelController`, `ModelDownloader`, `SpeechPackController`) into
+`no_backup/voice/tinyasr/`, private and out of backups, with the same pin notes; the gzip files are unpacked once verified, and
+a file of another size than the catalog's is not used. A first pack brings the engine and the detector with it; later packs
+find them in place. Each dictation decides on its decode thread, right before a model loads (`BuiltInEngine.loadWithPack`): the
+pack when the switch is on, the dictation's language has a `lang` line, and every file of its pack is verified; otherwise, or if
+it does not load, the Whisper model in the same dictation. The same session runs either way: the microphone, the gain stage,
+Silero (whisper.cpp's) and the endpointer find the utterances, the same clean-up and Hinglish romaniser tidy the text, the same
+crash sentinel guards the native code. TinyASR is asked for one language (`TinyAsrContext`): the final text is its full-context
+pass with its default beam of 4, a live preview its greedy pass; TinyASR's own punctuation and capitals are kept, and the "..."
+it puts on a sentence it thinks was cut off is left out at the end of an utterance. The pack is freed at the end of every
+dictation, as Whisper is.
+
+**Languages.** TinyASR hears one language per pass, chosen by the keyboard's layout: `lang` lines map Kaon's dictation language
+(`dictationLanguage`) to its pack and TinyASR's code. Hinglish (the Hinglish layout, which asks Whisper for English with a
+Hinglish prompt) asks the Hindi pack for `hi`: TinyASR writes Hindi in Devanagari with English words in Latin letters ("US Corps
+of Engineers ने अंदाज़ा ..."), and Kaon's romaniser writes the Devanagari in Latin letters as it does for Whisper. Each pack is
+multilingual by family (`hi-mr-ur` hears Hindi, Marathi and Urdu; `en-es-it-pt` English, Spanish, Italian and Portuguese).
+
+<!-- VOICE-PACKS-TABLES -->
+
 ## Latency and battery (estimates, not measured)
 
 Nothing below was measured on a device; there was none. They are planning numbers from whisper.cpp's published

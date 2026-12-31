@@ -10,6 +10,7 @@ import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.voiceclient.DictationOptions
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 import io.github.namanwtf.kaon.voiceclient.VoiceError
+import io.github.namanwtf.kaon.voice.session.ThreadPolicy
 
 /** Which engine a tap on the mic key uses. */
 enum class VoiceRoute {
@@ -144,7 +145,11 @@ class KeyboardVoiceEngine(
             val readiness = VoiceReadiness({ models.speechReady }, VoiceReadiness.IO)
             val prefs = KaonPrefs.from(app) // already in memory: the keyboard reads the same preferences file all the time
             return KeyboardVoiceEngine(
-                builtIn = BuiltInEngine(BuiltInEngine.files(models) { roomForAccurate(app) }, post = { main.post(it) }, guard = guard),
+                builtIn = BuiltInEngine(
+                    BuiltInEngine.files(models, roomForAccurate = { roomForAccurate(app) }, packs = packLoader(SpeechPacks(app)) { prefs.voicePacks }),
+                    post = { main.post(it) },
+                    guard = guard,
+                ),
                 addon = VoiceClientEngine(voice),
                 modelReady = readiness::modelReadyForTap,
                 micGranted = { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
@@ -156,6 +161,15 @@ class KeyboardVoiceEngine(
                 },
                 quietSpeech = { prefs.voiceQuietSpeech },
             )
+        }
+
+        /**
+         * The voice packs of [packs] while Settings, Voice typing, "Voice packs" is on ([on], read on the decode thread of each
+         * dictation): off, no pack is looked at or loaded, and every dictation loads Whisper as in 0.1.38.
+         */
+        internal fun packLoader(packs: SpeechPacks, on: () -> Boolean): BuiltInEngine.PackLoader = BuiltInEngine.PackLoader { options ->
+            if (!on()) null
+            else packs.load(options.language, options.textLanguage, ThreadPolicy.resolve(options.threads, Runtime.getRuntime().availableProcessors()))
         }
 
         /** Has this phone the memory for the more accurate speech model now (read on the session's decode thread)? */

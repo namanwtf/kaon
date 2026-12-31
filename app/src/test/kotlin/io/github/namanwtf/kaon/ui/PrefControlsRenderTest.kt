@@ -940,6 +940,21 @@ class PrefControlsRenderTest {
         assertEquals(KaonPrefs.Defaults.VOICE_QUIET_SPEECH, prefs.voiceQuietSpeech, "only these switches changed")
     }
 
+    /** "Use voice packs" (after 0.1.38): on the voice screen with the built-in engine, on at first, and a click stores it. */
+    @Test
+    fun theVoicePacksSwitchIsOnTheVoiceScreenOnAtFirstAndAClickStoresIt() {
+        prefs.resetAll()
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.VOICE_PACKS && it.route == Route.VOICE })
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.VOICE, rememberPrefsModel(prefs)) } }
+        val row = androidx.compose.ui.test.isToggleable() and
+            androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_voice_packs), substring = true)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled().performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.voicePacks, "the click is stored")
+        rule.onNode(row).assertIsOff()
+        assertEquals(KaonPrefs.Defaults.VOICE_QUIET_SPEECH, prefs.voiceQuietSpeech, "only this switch changed")
+    }
+
     /** "Record my swipes": right under "Better long words", off at first, dimmed while swipe typing is off, with Share and Delete. */
     @Test
     fun theRecordSwipesSwitchIsUnderLongWordsOffAtFirst() {

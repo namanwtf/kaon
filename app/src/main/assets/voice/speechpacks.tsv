@@ -1,0 +1,18 @@
+# Kaon's voice packs (docs/VOICE.md, "Voice packs"), as the app downloads them from Kaon's release named on the release
+# line: the speech engine of each ABI, built from TinyASR's sources by tools/voice/build_tinyasr.sh (which gives exactly these
+# bytes), TinyASR's voice detector, and TinyASR's packs (Apache-2.0), gzip compressed as TinyASR publishes them. The app keeps a
+# file only if its SHA-256 is the one here; a .gz file is unpacked once verified, to the size in the last column. A changed
+# file needs a new release tag (CI compares the pins with tools/downloads/manifests/<tag>.tsv).
+release	speech-packs-1
+# kind	key	name	sha256	bytes	unpacked bytes (0: kept as downloaded)
+engine	arm64-v8a	libkaontinyasr-arm64-v8a.so	be2609405c06b2f011f1567bd5517128d175f5830df9b8cafb139f982fefd0b2	866176	0
+engine	armeabi-v7a	libkaontinyasr-armeabi-v7a.so	f8ff0aa93b7a3d18284e73684f1bac07203e47064bc33db3217d8ad5dce62fbf	620348	0
+engine	x86_64	libkaontinyasr-x86_64.so	1dcee071f81fcdc2050fc304dd54d712728c563961dca71399b9fa9427cce1e4	1229576	0
+vad	-	silero_vad.onnx.gz	4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13	1936861	2204103
+pack	en-es-it-pt	en-es-it-pt.tzf.gz	7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20	32201841	36923569
+pack	hi-mr-ur	hi-mr-ur.tzf.gz	5f537351717b1770462a9d5b5c073e02a8f861b7610afcf517f7b7127cff3840	31845599	42916681
+# The languages a pack is used for: those where it was measured to make fewer mistakes than the Whisper models (docs/VOICE.md,
+# "Voice packs"); every other language stays on Whisper. lang<TAB>Kaon's dictation language<TAB>pack<TAB>TinyASR's code
+lang	en	en-es-it-pt	en
+lang	hi	hi-mr-ur	hi
+lang	hinglish	hi-mr-ur	hi

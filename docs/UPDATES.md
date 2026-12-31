@@ -75,7 +75,7 @@ sticker pack, against `app/src/main/assets/stickers.tsv`, see [STICKERS.md](STIC
 
 Settings, Updates ends with *What's downloaded*: every file group Kaon downloaded on a tap, each with its size on the phone,
 where it came from (the release and whose files they are) and Delete: the language packs, the translation languages, the
-translation engine, voice typing's speech model, the "Better suggestions" models, writing help (its model and engine,
+translation engine, voice typing's speech model (one row with the more accurate voice and the voice packs, which go with it), the "Better suggestions" models, writing help (its model and engine,
 one row), the sticker pack (your own stickers are not a download: they stay, and are removed in Settings, Stickers) and "Kaon in <language>". With nothing downloaded it says so. Deleting there is the same as
 deleting from the screen the download was made on (a language pack's layouts stay and type without its data; the last
 translation language takes the engine with it). A language pack's row names what of it is on the phone ("Bengali language
@@ -87,8 +87,8 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 
 ## Publishing the downloads (owner)
 
-The ten releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`voice-models-2` (the more accurate voice, docs/VOICE.md), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
+The eleven releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
+`voice-models-2` (the more accurate voice, docs/VOICE.md), `speech-packs-1` (the voice packs, TinyASR, docs/VOICE.md, "Voice packs"; not published yet: each card says so until it is), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
 0.1.37 name, published December 2026; `translate-models-2` holds its 66 files and the 227 of the 37 languages added after
 0.1.37, docs/TRANSLATE.md), `translate-engine-2` (after `translate-engine-1`, published December 2026, whose engine cannot
 open two models at once; a phone that has it keeps using it, one model at a time, and is offered the new one, docs/TRANSLATE.md,
@@ -96,11 +96,11 @@ open two models at once; a phone that has it keeps using it, one model at a time
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
 docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1`, `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
-bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-1`. The last nine are made by the **Publish downloads**
+bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-1`. The last ten are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`):
 
 1. On github.com: **Actions › Publish downloads › Run workflow**.
-2. Pick what to publish (models, packs, engine, prediction, emoji, voice, writing, stickers or ui) and run it. It always uses `main`, and the release tag is the one the
+2. Pick what to publish (models, packs, engine, prediction, emoji, voice, speech, writing, stickers or ui) and run it. It always uses `main`, and the release tag is the one the
    catalog on `main` names on its `release` line.
 
 The workflow has two jobs, so that nothing but the repository's own small checker runs with a token that can write:
@@ -111,7 +111,9 @@ The workflow has two jobs, so that nothing but the repository's own small checke
   storage.googleapis.com), `tools/dicts/publish_language_packs.sh` (the packs, compressed from the files in the repository),
   `tools/translate/publish_engine.sh` (the engine, rebuilt with the pinned NDK), `tools/dicts/publish_prediction_packs.sh`
   (the "Better suggestions" models, committed compressed in `tools/dicts/predpacks/`), `tools/emoji/publish_emoji_packs.sh`
-  (the "Emoji in your languages" lists, compressed from `app/src/main/assets/emoji/`), `tools/writing/publish.sh` (writing
+  (the "Emoji in your languages" lists, compressed from `app/src/main/assets/emoji/`), `tools/voice/publish_speech_packs.sh`
+  (the voice packs: TinyASR's packs and voice detector fetched from its repository at the pinned commit, and the speech engine
+  rebuilt from source with the pinned Rust and NDK by `tools/voice/build_tinyasr.sh`, which must give the pinned bytes), `tools/writing/publish.sh` (writing
   help: the engine rebuilt with the pinned NDK, and IBM's model fetched from huggingface.co at the pinned revision; see
   [WRITING_HELP.md](WRITING_HELP.md)), `tools/stickers/publish_stickers.sh` (the sticker pack, committed in `tools/stickers/`;
   see [STICKERS.md](STICKERS.md)) or `tools/i18n/publish_ui_packs.sh` ("Kaon in <language>", the tables committed in
@@ -215,6 +217,11 @@ unpacked); in this build:
 * `predictionpacks.tsv`: `en.kdlm.gz`, `de.kdlm.gz`, `fr.kdlm.gz` and `pt.kdlm.gz` of `prediction-packs-1` (the models
   0.1.37 downloads, read by the same code: the `.kdlm` format did not change).
 * `engine.tsv`: `translate-engine-1` (docs/TRANSLATE.md, "Updating from 0.1.37"), the same rule with its own line format.
+
+Voice typing's files need no such line: the voice packs (`speech-packs-1`, after 0.1.38) are new files in a folder of their own
+(`no_backup/voice/tinyasr/`) and replace nothing. A phone that has the base model (`voice-models-1`) or the more accurate one
+(`voice-models-2`) keeps both, under the same pins, and keeps dictating with them in every language until a pack is downloaded
+on a tap; nothing is fetched by itself (`VoicePacksTest.aPhoneWithItsSpeechModelsKeepsUsingThemWithNothingFetched`).
 
 On the phone (`LanguagePackStore.usableFile`) a file whose pin note and size are those of an `older` line counts as there: the
 keyboard reads it as before (Chinese converts, Better suggestions suggests), nothing is fetched, and Settings shows the newer

@@ -1,0 +1,8 @@
+# The files of Kaon's release speech-packs-1, as the app pins them: name, SHA-256, bytes. Written once by
+# tools/downloads/downloads.py write-manifest and never changed: a pin that changes needs a new release tag.
+en-es-it-pt.tzf.gz	7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20	32201841
+hi-mr-ur.tzf.gz	5f537351717b1770462a9d5b5c073e02a8f861b7610afcf517f7b7127cff3840	31845599
+libkaontinyasr-arm64-v8a.so	be2609405c06b2f011f1567bd5517128d175f5830df9b8cafb139f982fefd0b2	866176
+libkaontinyasr-armeabi-v7a.so	f8ff0aa93b7a3d18284e73684f1bac07203e47064bc33db3217d8ad5dce62fbf	620348
+libkaontinyasr-x86_64.so	1dcee071f81fcdc2050fc304dd54d712728c563961dca71399b9fa9427cce1e4	1229576
+silero_vad.onnx.gz	4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13	1936861

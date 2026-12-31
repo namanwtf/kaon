@@ -50,6 +50,18 @@ class VoiceSetupActivity : ComponentActivity() {
     }
 
     private val prefs by lazy { KaonPrefs.from(this) }
+
+    /** "Voice packs" is on and a pack serves one of the user's languages, none of them on the phone yet (read once, it is small). */
+    private val packsOffered by lazy {
+        prefs.voicePacks && runCatching {
+            val catalog = io.github.namanwtf.kaon.dictation.SpeechPackCatalog.of(this)
+            val packs = io.github.namanwtf.kaon.dictation.SpeechPacks(this)
+            val served = io.github.namanwtf.kaon.ui.state.VoicePacks.plan(
+                io.github.namanwtf.kaon.ui.state.VoicePacks.languagesOf(prefs.enabledLayouts), catalog,
+            ).first.keys
+            served.any { packs.filesFor(it, catalog).isNotEmpty() } && packs.readyPacks(catalog).isEmpty()
+        }.getOrDefault(false)
+    }
     private val speech by lazy { SpeechModelController.get(this) }
 
     private var micGranted by mutableStateOf(false)
@@ -107,6 +119,7 @@ class VoiceSetupActivity : ComponentActivity() {
                         engineOff = false
                     },
                     addonOffered = addonInstalled && !addonFailed,
+                    packsOffered = packsOffered,
                     onUseAddon = {
                         prefs.voiceUseAddon = true
                         finish()

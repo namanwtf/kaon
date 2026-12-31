@@ -170,6 +170,7 @@ class SpeechModelController(
                 onRemoved = {
                     removed()
                     accurateInstance?.let { a -> mainThread()(a::refresh) }
+                    SpeechPackController.refreshAll()
                 },
             )
         }

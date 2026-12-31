@@ -409,3 +409,19 @@ class ModelDownloader(
         }
     }
 }
+
+/**
+ * Where the voice packs come from (docs/VOICE.md, "Voice packs"): the speech engine of each ABI (`libkaontinyasr-<abi>.so`, built
+ * reproducibly by tools/voice/build_tinyasr.sh), TinyASR's voice detector and its language packs (Apache-2.0, gzip compressed as
+ * TinyASR publishes them), on their own pre-release ([TAG]), each file pinned in the app's catalog (assets/voice/speechpacks.tsv).
+ */
+object SpeechPackSource {
+    /** The tags this source's releases have (`speech-packs-N`): the app's catalog names the one its pins are on. */
+    val TAG = Regex("speech-packs-[1-9][0-9]{0,3}")
+
+    /** The file [name] of the release [tag] (one of [TAG]; anything else is refused, never put into a link). */
+    fun url(tag: String, name: String): String {
+        require(TAG.matches(tag)) { "not a release of this source: $tag" }
+        return "${UpdateSource.DOWNLOAD_PREFIX}$tag/$name"
+    }
+}
