@@ -245,6 +245,6 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         const val EXTRA_PACK_FOR_LAYOUT = io.github.namanwtf.kaon.ime.PackNotice.EXTRA_LAYOUT
 
         /** True: the keyboard's writing panel offers writing help's download (Writing help opens with its confirmation). */
-        const val EXTRA_WRITING_HELP = "io.github.namanwtf.kaon.extra.WRITING_HELP"
+        const val EXTRA_WRITING_HELP = io.github.namanwtf.kaon.ime.WritingPanel.EXTRA_DOWNLOAD
     }
 }

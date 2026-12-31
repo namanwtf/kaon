@@ -2760,7 +2760,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (beforeUnlock) return
         val component = packageManager.getLaunchIntentForPackage(packageName)?.component ?: return
         val intent = Intent().setComponent(component)
-            .putExtra(io.github.namanwtf.kaon.ui.SettingsActivity.EXTRA_WRITING_HELP, true)
+            .putExtra(WritingPanel.EXTRA_DOWNLOAD, true)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         try {
             startActivity(intent)

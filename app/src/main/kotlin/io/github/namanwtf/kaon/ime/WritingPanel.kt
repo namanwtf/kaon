@@ -320,6 +320,12 @@ class WritingPanel(
     }
 
     companion object {
+        /**
+         * The extra of the launcher intent the panel's Download opens the settings with (true: Settings, Writing help with its
+         * confirmation); here, so that the keyboard names nothing of the settings (UpdaterBoundaryTest).
+         */
+        const val EXTRA_DOWNLOAD = "io.github.namanwtf.kaon.extra.WRITING_HELP"
+
         /** The emulator test's stand-in for the service (set before the keyboard starts); null everywhere else. */
         @Volatile
         internal var requestsForTests: (((WritingProtocol.Answer) -> Unit) -> Requests)? = null
