@@ -272,6 +272,52 @@ class LanguageStateTest {
     }
 
     @Test
+    fun aFreshKeyboardDrawsTheStoredLanguageAndTellsAndroidNotTheOtherWayRound() {
+        // the user chose German; Android, which made the keyboard anew, still has English
+        prefs.currentLayout = "de_qwertz"
+        idle()
+        told.clear()
+        systemHas(subtype("en_qwerty"))
+        service.onDestroy()
+        service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        service.switchSubtype = { _, subtype -> told += subtype.getExtraValueOf("KeyboardLayoutSet"); systemHas(subtype) }
+        root = service.onCreateInputView() as ViewGroup
+        keyboard = root.getChildAt(1) as KeyboardView
+        startField(InputType.TYPE_CLASS_TEXT)
+        assertEquals("de_qwertz", shown)
+        settled()
+        assertEquals(listOf("de_qwertz"), told)
+        assertEquals("de_qwertz", prefs.currentLayout)
+    }
+
+    @Test
+    fun aStoredLanguageTheKeyboardDidNotHearOfIsDrawnAtTheNextFieldAndToldToAndroid() {
+        // stored while the keyboard was not listening (it was being made anew): the next field starts in it, not in the
+        // language the keyboard had, and Android is told it
+        settled()
+        told.clear()
+        systemHas(subtype("en_qwerty"))
+        val listener = KaonInputMethodService::class.java.getDeclaredField("prefListener").apply { isAccessible = true }.get(service)
+        val p = KaonInputMethodService::class.java.getDeclaredField("prefs").apply { isAccessible = true }.get(service) as KaonPrefs
+        val remove = KaonPrefs::class.java.methods.first { it.name == "removeListener" }
+        val add = KaonPrefs::class.java.methods.first { it.name == "addListener" }
+        remove.invoke(p, listener)
+        prefs.currentLayout = "fr_azerty"
+        idle()
+        add.invoke(p, listener)
+        assertEquals("en_qwerty", shown, "nothing heard yet")
+        shownAgain()
+        assertEquals("fr_azerty", shown)
+        settled()
+        assertEquals(listOf("fr_azerty"), told)
+        // and a pick in Android's picker afterwards is still taken and stored
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1600))
+        systemAnnounces(subtype("de_qwertz").also(::systemHas))
+        assertEquals("de_qwertz", shown)
+        assertEquals("de_qwertz", prefs.currentLayout)
+    }
+
+    @Test
     fun androidIsNeverToldWhileAnotherKeyboardIsSelectedOrTheLockScreenIsHandedToOne() {
         keyboard.listener!!.onLanguageSwitch() // en -> de
         settled()

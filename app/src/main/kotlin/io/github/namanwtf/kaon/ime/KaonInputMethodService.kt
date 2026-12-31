@@ -280,6 +280,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // the floating keyboard's place, as the keyboard itself just stored it at the end of a drag: nothing to apply
         if (key == KaonPrefs.Keys.FLOATING_PLACE && prefs.floatingPlace == floatPlaceText) return@Listener
         // the settings app (the languages screen, "reset all") changed the current language: the open keyboard follows
+        if (key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) storedLanguageSeen = prefs.currentLayout
         if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
         // Kaon's incognito switch changed (the toolbar, the settings): the spell checker follows at once, in this field too
         if (key == null || key == KaonPrefs.Keys.INCOGNITO_FORCE) updateSpellCheckGate()
@@ -347,6 +348,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         repo = LayoutRepository(UserLayouts.source(this))
         customLayoutsSeen = CustomLayoutStore.version
         session = KeyboardSession(repo)
+        storedLanguageSeen = prefs.currentLayout
         session.setLanguage(prefs.currentLayout)
         provider = SafeSuggestionProvider(if (locked) SuggestionProviders.beforeUnlock(this) else SuggestionProviders.factory(this))
         logic = InputLogic(provider, this)
@@ -495,6 +497,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // where the letters of the word being typed were tapped, for spatial auto-correct (memory only, one word at a time)
         WordTaps().also { touch.wordTaps = it; logic.wordTaps = it }
         prefs.addListener(prefListener)
+        // a language stored while the keyboard was being built (above, before the listener) is not missed
+        if (prefs.currentLayout != storedLanguageSeen) {
+            storedLanguageSeen = prefs.currentLayout
+            session.setLanguage(prefs.currentLayout)
+        }
         CustomLayoutStore.listeners.add(customLayoutsListener)
         chipsDeclared = InlineAutofill.declared(this)
         if (chipsDeclared) chipThemeCache = SystemPalette.resolve(this, prefs)
@@ -943,6 +950,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         super.onStartInputView(info, restarting)
         InputViewEvents.state { "input view started, language ${session.languageId}, stored ${prefs.currentLayout}, system subtype ${systemSubtypeForLog()}" }
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
+        followMissedLanguage()
         // "Work before first unlock" off: another keyboard takes the field once this one is on screen, right after this start.
         // Android shows the new keyboard in its place only when the switch is made while a keyboard is shown (as with the
         // keyboard picker); a switch made in onStartInput, before the show, left the field with no keyboard on screen.
@@ -1783,6 +1791,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun setLanguage(id: String, announce: Boolean = true) {
         session.setLanguage(id)
         prefs.currentLayout = session.languageId
+        storedLanguageSeen = prefs.currentLayout
         if (inputViewStarted) Comfort.languageChosen(prefs, { appLanguages }, lastEditorInfo?.packageName, packageName, profile, session.languageId)
         if (announce) announceLanguage(session.languageId)
         applyLanguageToLogic()
@@ -1820,9 +1829,31 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private val appLanguages: AppLanguages
         get() = appLanguagesMade ?: AppLanguages.from(this).also { if (AppStorage.isUnlocked(this)) appLanguagesMade = it }
 
+    /**
+     * The stored language ([KaonPrefs.currentLayout]) as the keyboard last read it: when it was built, from the settings'
+     * listener, or as it stored it itself. A field start where the stored language is another one ([followMissedLanguage]) means
+     * a change the keyboard did not hear of (stored while the keyboard was being made again: Android makes it anew when it is
+     * selected again, and the settings' listener is added only at the end of [build]). The language an app opens in ("Remember
+     * the language for each app") is never stored, so it is left alone.
+     */
+    private var storedLanguageSeen: String? = null
+
+    /** At each field start (see [storedLanguageSeen]): only the state changes, the field's start does the rest. */
+    private fun followMissedLanguage() {
+        val stored = prefs.currentLayout
+        if (stored == storedLanguageSeen) return
+        InputViewEvents.state { "the stored language $stored was not heard of (last read $storedLanguageSeen, on the keyboard ${session.languageId})" }
+        storedLanguageSeen = stored
+        if (stored == session.languageId) return
+        session.setLanguage(stored)
+        announceLanguage(session.languageId)
+        emoji.languageChanged()
+    }
+
     /** The language the settings app stored is not the one on the keyboard (any more): switch to it. */
     private fun followStoredLanguage() {
         val id = prefs.currentLayout
+        storedLanguageSeen = id
         if (inputViewStarted) {
             setLanguage(id)
             return

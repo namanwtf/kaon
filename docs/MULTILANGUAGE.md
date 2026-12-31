@@ -906,11 +906,21 @@ Languages and layouts, `currentLayout`). The two are kept in step, and Kaon's ch
   stored, so it is the same before the first unlock and in the offline edition. No setting: the keyboard draws the same
   language as 0.1.38 in every case, only Android's tick follows it.
 
+* **A choice stored while the keyboard is made anew.** Android makes Kaon's keyboard anew when it is selected again (the
+  emulator showed the service created twice in half a second). The keyboard reads the stored language as it is made and
+  listens to the settings only once it is made, so a language stored in between was missed: up to 0.1.38 the keyboard then
+  drew the language it had read (English) while Japanese 12 keys was stored, and storing Japanese again changed nothing
+  (the same value is no change to the settings). Kaon now notes the stored language it last read, looks again once it
+  listens, and at every field start: a stored language it did not hear of is the one drawn, and Android is told it. The
+  language an app opens in ("Remember the language for each app") is never stored, so it is not undone.
+
 Measured on the emulator (API 34, `SubtypeFollowTest`, robot report in the job log): back from another keyboard Android's
 subtype was English (US) with Japanese 12 keys on the keyboard, in every case (after the globe key, after the settings,
 after Android's own picker) and with the keyboard's service made anew each time; no subtype change reached Kaon then. The
 keyboard kept drawing Kaon's choice in all three. Android never handed Kaon a stale subtype through
-`onCurrentInputMethodSubtypeChanged` in these runs.
+`onCurrentInputMethodSubtypeChanged` in these runs. The missed choice above was seen twice in the whole E2E suite
+(`JapaneseFlickTypingTest`, on main and on this branch): "service created, language en_qwerty" twice, then "input view
+started, language en_qwerty, stored ja_12key" for 30 s.
 
 ## Your own layouts
 

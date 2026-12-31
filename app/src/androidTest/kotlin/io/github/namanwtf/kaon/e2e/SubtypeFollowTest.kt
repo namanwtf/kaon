@@ -149,6 +149,29 @@ class SubtypeFollowTest : KeyboardTestBase() {
     }
 
     @Test
+    fun aLanguageStoredJustAsTheKeyboardIsMadeAnewIsDrawn() {
+        // Android makes Kaon's keyboard anew when it is selected again; a language stored while it is being made (before it
+        // listens to the settings) was missed, and the keyboard drew the old one (E2E on main and on this fix's first head).
+        // The choice is stored at a few moments around the selection, to land in that window as often as possible.
+        val other = otherKeyboard()
+        assumeTrue("no other keyboard on this device", other != null)
+        openEditor()
+        awaitDrawn(EN, "opened")
+        for ((i, delayMs) in listOf(0L, 40L, 120L, 300L).withIndex()) {
+            val (from, to) = if (i % 2 == 0) EN to JA else JA to EN
+            closeEditors()
+            select(other!!)
+            shell("ime set $kaon")
+            if (delayMs > 0) SystemClock.sleep(delayMs)
+            prefs.currentLayout = to
+            select(kaon)
+            openEditor()
+            keepsDrawing(to, "stored $to (from $from) ${delayMs} ms after Kaon was selected again")
+            awaitSystem(to, "stored $to (from $from) ${delayMs} ms after Kaon was selected again")
+        }
+    }
+
+    @Test
     fun aLanguagePickedInAndroidsOwnPickerIsTaken() {
         val other = otherKeyboard()
         // the user switched both languages on in Android's settings (Languages, On-screen keyboard, Kaon), so the picker lists them

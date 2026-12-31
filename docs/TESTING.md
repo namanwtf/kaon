@@ -140,12 +140,14 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   "Kaon's language and Android's"). Japanese 12 keys chosen with the globe key, chosen in the settings while another keyboard
   is used, and picked in Android's own keyboard picker (`showInputMethodPicker`, the row of that subtype that names Kaon)
   is still drawn and stored after switching to another keyboard of the emulator and back (`ime set`), and Android's subtype is
-  then that language too; English picked in Android's picker after that is taken. The picker test switches both subtypes on
+  then that language too; English picked in Android's picker after that is taken. A language stored at 0, 40, 120 and 300 ms after Kaon is
+  selected again (while Android makes the keyboard anew) is drawn and told to Android. The picker test switches both subtypes on
   in `enabled_input_methods` and puts the setting back. Each step notes what the keyboard drew, what it stored and what
   Android said, with the keyboard's last subtype events (`InputViewEvents.state`, debug builds only), in the robot report.
   JVM tests: `LanguageStateTest` (a stale subtype after the keyboard is shown again is replaced by the keyboard's language
   once the field has settled; a change Android passes on meanwhile is taken and not told back; one look per showing; nothing told while another
-  keyboard is selected or the lock screen is handed to one, which the emulator's direct-boot check caught on the first try).
+  keyboard is selected or the lock screen is handed to one, which the emulator's direct-boot check caught on the first try; a fresh keyboard draws the stored language and tells
+  Android, and a stored language the keyboard did not hear of is drawn at the next field).
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one
