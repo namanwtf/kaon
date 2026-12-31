@@ -144,7 +144,8 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   in `enabled_input_methods` and puts the setting back. Each step notes what the keyboard drew, what it stored and what
   Android said, with the keyboard's last subtype events (`InputViewEvents.state`, debug builds only), in the robot report.
   JVM tests: `LanguageStateTest` (a stale subtype after the keyboard is shown again is replaced by the keyboard's language
-  once the field has settled; a change Android passes on meanwhile is taken and not told back; one look per showing).
+  once the field has settled; a change Android passes on meanwhile is taken and not told back; one look per showing; nothing told while another
+  keyboard is selected or the lock screen is handed to one, which the emulator's direct-boot check caught on the first try).
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one

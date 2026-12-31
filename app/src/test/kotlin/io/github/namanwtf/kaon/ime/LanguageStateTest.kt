@@ -53,6 +53,7 @@ class LanguageStateTest {
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         service.switchSubtype = { _, subtype -> told += subtype.getExtraValueOf("KeyboardLayoutSet"); systemHas(subtype) }
         shadowOf(imm).setInputMethodInfoList(listOf(ownInfo()))
+        selected(kaonId)
         root = service.onCreateInputView() as ViewGroup
         keyboard = root.getChildAt(1) as KeyboardView
         strip = root.getChildAt(0) as SuggestionStripView
@@ -114,6 +115,13 @@ class LanguageStateTest {
             ResolveInfo::class.java, Boolean::class.javaPrimitiveType, String::class.java, List::class.java, Int::class.javaPrimitiveType, Boolean::class.javaPrimitiveType,
         )
         return c.newInstance(ri, false, null, layouts.map(::subtype), 0, false)
+    }
+
+    private val kaonId get() = android.content.ComponentName(app.packageName, KaonInputMethodService::class.java.name).flattenToShortString()
+
+    /** The keyboard Android has selected ([id], as its secure setting holds it). */
+    private fun selected(id: String) {
+        android.provider.Settings.Secure.putString(app.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD, id)
     }
 
     /** The keyboard hidden (another keyboard used meanwhile, say) and shown again in a new field. */
@@ -261,6 +269,27 @@ class LanguageStateTest {
         settled()
         assertEquals(emptyList(), told)
         assertEquals("en_qwerty", shown)
+    }
+
+    @Test
+    fun androidIsNeverToldWhileAnotherKeyboardIsSelectedOrTheLockScreenIsHandedToOne() {
+        keyboard.listener!!.onLanguageSwitch() // en -> de
+        settled()
+        told.clear()
+        systemHas(subtype("en_qwerty"))
+        // the user switched to another keyboard just as this one was shown: telling Android a subtype of this keyboard would
+        // select it again
+        shownAgain()
+        selected("com.example.other/.OtherKeyboard")
+        settled()
+        assertEquals(emptyList(), told)
+        // before the first unlock with "Work before first unlock" off, Kaon hands the field to another keyboard
+        selected(kaonId)
+        KaonInputMethodService::class.java.getDeclaredField("steppingAside").apply { isAccessible = true }.setBoolean(service, true) // its setter is the unlock check's
+        shownAgain()
+        settled()
+        assertEquals(emptyList(), told)
+        assertEquals("de_qwertz", shown)
     }
 
     @Test

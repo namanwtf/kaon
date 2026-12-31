@@ -1111,8 +1111,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private val subtypeCheck = Runnable {
         if (destroyed || !inputViewStarted) return@Runnable
+        // telling Android a subtype of this keyboard also selects it: never while Kaon hands the lock screen to another
+        // keyboard, nor once another keyboard has been selected meanwhile
+        if (steppingAside || !selectedNow()) return@Runnable
         if (SystemClock.uptimeMillis() - subtypeChangedAt < SUBTYPE_CHECK_DELAY_MS) return@Runnable
         announceLanguage(session.languageId, echoWindow = false)
+    }
+
+    /** Kaon is the keyboard Android has selected now (its secure setting, readable before the first unlock too). */
+    private fun selectedNow(): Boolean = orElse(false) {
+        val current = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD)
+        current?.let { android.content.ComponentName.unflattenFromString(it)?.packageName } == packageName
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -1861,7 +1870,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var announcedAt = Long.MIN_VALUE / 2
 
     /** Tells Android the keyboard's subtype (a test replaces it: Robolectric has no system to tell). */
-    internal var switchSubtype: (String, InputMethodSubtype) -> Unit = { id, subtype -> switchInputMethod(id, subtype) }
+    internal var switchSubtype: (String, InputMethodSubtype) -> Unit = { id, subtype ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) switchInputMethod(id, subtype)
+    }
 
     // ---- dictation ----
 

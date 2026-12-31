@@ -900,7 +900,9 @@ Languages and layouts, `currentLayout`). The two are kept in step, and Kaon's ch
   picker had English (US) ticked; picking English there then did nothing, because to Android it was no change. Now, once the
   first field after the keyboard is shown again has settled (0.5 s), Kaon looks at Android's subtype once and, where it is
   not the language on the keyboard, tells Android. A subtype change Android passes on in that half second is taken as
-  always, and then nothing is told. One look per showing of the keyboard, one delayed message and no timer kept; nothing is
+  always, and then nothing is told. Telling Android a subtype of Kaon also selects Kaon, so nothing is told once another
+  keyboard has been selected meanwhile (`Settings.Secure.DEFAULT_INPUT_METHOD`), nor while Kaon hands the lock screen to
+  another keyboard before the first unlock ("Work before first unlock" off). One look per showing of the keyboard, one delayed message and no timer kept; nothing is
   stored, so it is the same before the first unlock and in the offline edition. No setting: the keyboard draws the same
   language as 0.1.38 in every case, only Android's tick follows it.
 
