@@ -93,6 +93,7 @@ object SpeechPackController {
                 files = files.map { ReleaseFile(it.name, release(catalog, it.name)) },
                 host = get(app, pack),
                 ownMegabytes = megabytes(catalog.packs.getValue(pack).localBytes),
+                sharedWithModelMegabytes = megabytes(packs.detectorFile().localBytes),
             )
         }
         return VoicePacks(offers, unserved)

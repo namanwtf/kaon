@@ -1065,13 +1065,14 @@ class PrefControlsRenderTest {
         assertEquals(!KaonPrefs.Defaults.VOICE_LIVE_IN_TEXT, prefs.voiceLiveInText)
     }
 
-    /** "More accurate voice": its heading is on the voice screen, and with no speech model yet it says the model comes first. */
+    /** "More accurate voice": its row is on the voice screen ("More voice options"), and with no speech model yet it says the model comes first. */
     @Test
     fun theAccurateVoiceIsOfferedUnderTheSpeechModel() {
         rule.setContent { KaonTheme(theme) { ScreenOf(Route.VOICE, rememberPrefsModel(prefs)) } }
         rule.onNode(androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_voice_accurate_title))).performScrollTo().assertExists()
-        val needs = context.getString(io.github.namanwtf.kaon.R.string.ui_voice_accurate_needs_base, io.github.namanwtf.kaon.dictation.VoiceModels.ACCURATE_MEGABYTES)
-        assertTrue(rule.onAllNodesWithText(needs).fetchSemanticsNodes().isNotEmpty(), "the card says the speech model comes first")
-        assertTrue(rule.onAllNodesWithText(context.getString(io.github.namanwtf.kaon.R.string.ui_voice_accurate_download)).fetchSemanticsNodes().isEmpty())
+        val needs = context.getString(io.github.namanwtf.kaon.R.string.ui_voice_row_accurate_needs, io.github.namanwtf.kaon.dictation.VoiceModels.ACCURATE_MEGABYTES)
+        assertTrue(rule.onAllNodesWithText(needs).fetchSemanticsNodes().isNotEmpty(), "the row says the speech model comes first")
+        val download = context.getString(io.github.namanwtf.kaon.R.string.ui_voice_accurate_download)
+        assertTrue(rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(download)).fetchSemanticsNodes().isEmpty(), "and offers no download")
     }
 }

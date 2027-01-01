@@ -75,4 +75,10 @@ object SettingGroups {
 
     /** The photo theme's options (0.1.9): new settings only, so it starts closed. */
     const val APPEARANCE_PHOTO = "appearance_photo"
+
+    /**
+     * Settings, Voice typing, "More voice options" (after 0.1.39): the speech model, the voice packs, the more accurate voice and
+     * "Use voice packs", each added after groups were, under the one card of the user's languages; so it starts closed.
+     */
+    const val VOICE_MORE = "voice_more"
 }

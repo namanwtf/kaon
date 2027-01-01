@@ -86,8 +86,12 @@ internal fun BetterSuggestionsSection(model: PrefsModel, host: LanguagePacksHost
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
         )
         if (rows.isNotEmpty()) {
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (row in rows) PredictionPackCard(row, host, texts, onGet = { confirmGet = row.id }, onDelete = { confirmDelete = row.id })
+            // one quiet row per language, one action each (after 0.1.39: they were a card each)
+            io.github.namanwtf.kaon.ui.components.SettingsGroup {
+                rows.forEachIndexed { i, row ->
+                    if (i > 0) io.github.namanwtf.kaon.ui.components.RowDivider()
+                    PredictionPackCard(row, host, texts, onGet = { confirmGet = row.id }, onDelete = { confirmDelete = row.id })
+                }
             }
         }
     }
@@ -107,30 +111,28 @@ internal fun BetterSuggestionsSection(model: PrefsModel, host: LanguagePacksHost
     }
 }
 
-/** One language's model: what downloading it costs, how far a download is, why it stopped, or that it is on the phone. */
+/** One language's model, as a row: what downloading it costs, how far a download is, why it stopped, or that it is on the phone. */
 @Composable
 internal fun PredictionPackCard(pack: PackRow, host: LanguagePacksHost, texts: PackTexts, onGet: () -> Unit, onDelete: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val calm = colors.surfaceContainer to colors.onSurface
-    val primary = colors.secondaryContainer to colors.onSecondaryContainer
-    val bad = colors.errorContainer to colors.onErrorContainer
-    val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     val name = packName(pack.id)
     val fetch = rememberFetch()
     val again = { fetch { host.download(pack.id, null) } }
+    val dismiss = DownloadAction(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
+    val download = stringResource(R.string.ui_pack_download)
+    val delete = stringResource(R.string.ui_pack_delete)
     when (val s = pack.state) {
-        is PackState.Downloading -> AddonCard(
-            downloadingText(name, s.file, s.done, s.total), Glyph.UPDATE, primary, live,
-            below = { LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth()) },
-        ) { KaonTonalButton(stringResource(R.string.ui_pack_cancel), host::cancel) }
-        is PackState.Failed -> AddonCard(stringResource(texts.failed, name, errorText(s.error)), Glyph.INFO, bad, live) {
-            if (!host.busy) KaonButton(fetchLabel(R.string.ui_upd_try_again), again)
-            KaonTonalButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
-        }
-        PackState.NotPublished -> AddonCard(stringResource(texts.notPublished, name), Glyph.INFO, calm, live) {
-            if (!host.busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), again)
-            KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
-        }
+        is PackState.Downloading -> DownloadPartRow(
+            name, downloadingText(name, s.file, s.done, s.total),
+            listOf(DownloadAction(stringResource(R.string.ui_pack_cancel), host::cancel)), busy = true, progress = s.fraction,
+        )
+        is PackState.Failed -> DownloadPartRow(
+            name, stringResource(texts.failed, name, errorText(s.error)),
+            listOfNotNull(DownloadAction(fetchLabel(R.string.ui_upd_try_again), again).takeIf { !host.busy }, dismiss),
+        )
+        PackState.NotPublished -> DownloadPartRow(
+            name, stringResource(texts.notPublished, name),
+            listOfNotNull(DownloadAction(fetchLabel(R.string.ui_translate_check_again), again).takeIf { !host.busy }, dismiss),
+        )
         is PackState.Ready -> {
             // kept from an earlier Kaon in an older release's version (it is used as it is): the newer one, on a tap only
             val error = s.error
@@ -140,23 +142,22 @@ internal fun PredictionPackCard(pack: PackRow, host: LanguagePacksHost, texts: P
                 s.notPublished -> "\n" + stringResource(R.string.ui_pack_update_not_published, packParts(s.missing))
                 else -> "\n" + stringResource(R.string.ui_pack_update, packParts(s.missing), mbText(s.update))
             }
-            AddonCard(stringResource(texts.ready, name, mbText(s.bytes)) + update, Glyph.CHECK, calm, Modifier) {
-                if (s.update > 0 && !host.busy) {
-                    val label = when {
-                        error != null -> R.string.ui_upd_try_again
-                        s.notPublished -> R.string.ui_translate_check_again
-                        else -> R.string.ui_pack_download
-                    }
-                    KaonTextButton(if (label == R.string.ui_pack_download) stringResource(label) else fetchLabel(label), onGet)
+            val actions = ArrayList<DownloadAction>()
+            if (s.update > 0 && !host.busy) {
+                val label = when {
+                    error != null -> fetchLabel(R.string.ui_upd_try_again)
+                    s.notPublished -> fetchLabel(R.string.ui_translate_check_again)
+                    else -> download
                 }
-                KaonTextButton(stringResource(R.string.ui_pack_delete), onDelete)
+                actions += DownloadAction(label, onGet, "$label, $name")
             }
+            actions += DownloadAction(delete, onDelete, "$delete, $name")
+            DownloadPartRow(name, stringResource(texts.ready, name, mbText(s.bytes)) + update, actions)
         }
-        else -> AddonCard(
-            stringResource(texts.offer, name, mbText(pack.downloadBytes), mbText(pack.diskBytes)), Glyph.UPDATE, calm, Modifier,
-        ) {
-            if (!host.busy) KaonTonalButton(stringResource(R.string.ui_pack_download), onGet)
-        }
+        else -> DownloadPartRow(
+            name, stringResource(texts.offer, name, mbText(pack.downloadBytes), mbText(pack.diskBytes)),
+            if (host.busy) emptyList() else listOf(DownloadAction(download, onGet, "$download, $name")),
+        )
     }
 }
 
@@ -172,7 +173,7 @@ private fun PredictionConfirmDialog(pack: PackRow, texts: PackTexts, onYes: () -
 }
 
 @Composable
-private fun PredictionDeleteDialog(pack: PackRow, texts: PackTexts, onYes: () -> Unit, onNo: () -> Unit) {
+internal fun PredictionDeleteDialog(pack: PackRow, texts: PackTexts, onYes: () -> Unit, onNo: () -> Unit) {
     val bytes = (pack.state as? PackState.Ready)?.bytes ?: pack.diskBytes
     AlertDialog(
         onDismissRequest = onNo,

@@ -287,6 +287,8 @@ fun SettingsApp(
                     Route.LANGUAGES -> LanguagesScreen(
                         model, remember(languagePacks) { languagePacks() }, packRequest = packRequest, onPackRequestShown = onPackRequestShown,
                         onOpenCustomLayouts = { nav = nav.push(Route.CUSTOM_LAYOUTS) }, uiPacks = remember(uiPacks) { uiPacks() },
+                        // each language's next-word model and emoji suggestions are offered with it (made when this screen opens)
+                        predictions = remember(predictionPacks) { predictionPacks() }, emojiPacks = remember(emojiPacks) { emojiPacks() },
                     ) { nav = nav.pop() }
                     Route.CUSTOM_LAYOUTS -> io.github.namanwtf.kaon.ui.screens.CustomLayoutsScreen(model) { nav = nav.pop() }
                     Route.VOICE -> VoiceScreen(

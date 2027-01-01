@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ui.screens
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,10 +89,16 @@ fun LanguagesScreen(
     onOpenCustomLayouts: () -> Unit = {},
     /** "Kaon in <language>" (docs/TRANSLATIONS.md): the translations of Kaon's own texts. */
     uiPacks: LanguagePacksHost = NoLanguagePacks,
+    /** The next-word models ("Better suggestions", docs/PREDICTION_PACKS.md): part of each language's downloads here. */
+    predictions: LanguagePacksHost = NoLanguagePacks,
+    /** The emoji suggestions per language (docs/EMOJI.md): part of each language's downloads here. */
+    emojiPacks: LanguagePacksHost = NoLanguagePacks,
     onBack: () -> Unit,
 ) {
-    DisposableEffect(packs) {
+    DisposableEffect(packs, predictions, emojiPacks) {
         packs.refresh()
+        if (predictions !== packs) predictions.refresh()
+        if (emojiPacks !== packs && emojiPacks !== predictions) emojiPacks.refresh()
         onDispose {}
     }
     var confirmAdd by rememberSaveable { mutableStateOf<String?>(null) }
@@ -124,30 +131,17 @@ fun LanguagesScreen(
         AnchoredSection(stringResource(R.string.ui_lang_in_use)) {
         SectionTitle(stringResource(R.string.ui_lang_in_use))
         SettingsGroup(Modifier.animateContentSize()) {
+            // each language's downloads once: a second layout of the same language with the same parts says nothing more
+            val shown = ArrayList<LanguagePart>()
             selection.enabled.forEachIndexed { index, id ->
                 if (index > 0) RowDivider()
                 val name = names[id] ?: id
-                val pack = packs.packOf(id)
+                val parts = languageParts(id, packs, predictions, emojiPacks)
+                val repeat = parts.isNotEmpty() && parts.all { p -> shown.any { it.same(p) && it.have == p.have } }
+                shown += parts
                 EnabledLayoutRow(
                     name = name,
-                    // a layout of a language added after 0.1.30: what its pack takes, or that it types without it
-                    note = when (val s = pack?.state) {
-                        null -> null
-                        is PackState.Ready -> if (pack.readyFor(id)) {
-                            stringResource(R.string.ui_pack_stored, packParts(pack.kinds - s.missing.toSet()).replaceFirstChar { it.uppercase() }, mbText(s.bytes))
-                        } else if (s.notPublished) {
-                            stringResource(R.string.ui_pack_not_published, packName(pack.id))
-                        } else {
-                            stringResource(R.string.ui_pack_missing_in_use, packPartText(pack))
-                        }
-                        is PackState.Downloading -> downloadingText(packName(pack.id), s.file, s.done, s.total)
-                        else -> stringResource(R.string.ui_pack_missing_in_use, packPartText(pack))
-                    },
-                    onDownload = if (pack != null && !pack.readyFor(id) && pack.state !is PackState.Downloading && !packs.busy) {
-                        { confirmGet = id }
-                    } else {
-                        null
-                    },
+                    downloads = { if (!repeat) LanguageDownloadsLine(languageName(id, name), parts) },
                     lastUsed = id == selection.startLayout(current),
                     canMoveUp = selection.canMoveUp(id),
                     canMoveDown = selection.canMoveDown(id),
@@ -226,8 +220,8 @@ fun LanguagesScreen(
             }
         }
 
-        // the packs on the phone, with Delete: shown only once one was downloaded (the screen is as before for everyone else)
-        val stored = packs.packs.filter { it.state is PackState.Ready }
+        // the packs on the phone of languages not in use, with Delete (those in use are under "Choose" of their layout)
+        val stored = packs.packs.filter { p -> p.state is PackState.Ready && selection.enabled.none { packs.packOf(it)?.id == p.id } }
         if (stored.isNotEmpty()) {
             SectionTitle(stringResource(R.string.ui_pack_section))
             SettingsGroup {
@@ -314,8 +308,7 @@ fun LanguagesScreen(
 @Composable
 private fun EnabledLayoutRow(
     name: String,
-    note: String? = null,
-    onDownload: (() -> Unit)? = null,
+    downloads: @Composable () -> Unit = {},
     lastUsed: Boolean,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
@@ -324,33 +317,39 @@ private fun EnabledLayoutRow(
     onDown: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .settingAnchor(name)
-            .heightIn(min = 64.dp)
-            .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(0.dp),
-    ) {
-        Column(Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-            if (lastUsed) {
-                Text(
-                    stringResource(R.string.ui_lang_last_used),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+    Column(Modifier.fillMaxWidth().settingAnchor(name).padding(bottom = 4.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
+        ) {
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                if (lastUsed) {
+                    Text(
+                        stringResource(R.string.ui_lang_last_used),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
-            if (note != null) {
-                Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (onDownload != null) KaonTextButton(stringResource(R.string.ui_pack_download), onDownload)
+            RowIconButton(Icons.Filled.KeyboardArrowUp, canMoveUp, onUp, stringResource(R.string.ui_lang_move_up, name))
+            RowIconButton(Icons.Filled.KeyboardArrowDown, canMoveDown, onDown, stringResource(R.string.ui_lang_move_down, name))
+            RowIconButton(Icons.Filled.Close, canRemove, onRemove, stringResource(R.string.ui_lang_remove, name))
         }
-        RowIconButton(Icons.Filled.KeyboardArrowUp, canMoveUp, onUp, stringResource(R.string.ui_lang_move_up, name))
-        RowIconButton(Icons.Filled.KeyboardArrowDown, canMoveDown, onDown, stringResource(R.string.ui_lang_move_down, name))
-        RowIconButton(Icons.Filled.Close, canRemove, onRemove, stringResource(R.string.ui_lang_remove, name))
+        // the language's downloads under the whole row, full width: one line, one action, and Choose
+        Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp)) { downloads() }
     }
+}
+
+/** The name a layout's downloads are said for: its language ("Hindi"), or the layout's own name when that is unknown. */
+internal fun languageName(layout: String, layoutName: String): String {
+    val language = KdicDictionaries.languageOf(layout)
+    val name = java.util.Locale.forLanguageTag(language).getDisplayLanguage(java.util.Locale.getDefault())
+    return if (name.isBlank() || name == language) layoutName else name.replaceFirstChar { it.titlecase(java.util.Locale.getDefault()) }
 }
 
 @Composable

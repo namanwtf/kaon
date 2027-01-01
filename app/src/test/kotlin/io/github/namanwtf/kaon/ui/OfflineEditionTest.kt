@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -19,7 +20,7 @@ import io.github.namanwtf.kaon.langpacks.LanguagePackStore
 import io.github.namanwtf.kaon.langpacks.PackFlavor
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
-import io.github.namanwtf.kaon.ui.screens.AccurateVoiceCard
+import io.github.namanwtf.kaon.ui.screens.AccurateVoiceRow
 import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
 import io.github.namanwtf.kaon.ui.screens.WritingHelpScreen
 import io.github.namanwtf.kaon.ui.screens.fetchLabel
@@ -112,10 +113,10 @@ class OfflineEditionTest {
         override fun refresh() {}
     }
 
-    /** Voice typing with its speech model on the phone and the more accurate one not yet: the card that offers it. */
+    /** Voice typing with its speech model on the phone and the more accurate one not yet: the row that offers it ("More voice options"). */
     private fun showAccurateOffer(accurate: FakeSpeech) {
         val voice = BuiltInVoice(FakeSpeech(SpeechModelState.Ready(60L shl 20)), micGranted = true, onAllowMic = {}, onUninstallAddon = {}, accurate = accurate)
-        rule.setContent { KaonTheme(theme) { AccurateVoiceCard(voice) } }
+        rule.setContent { KaonTheme(theme) { AccurateVoiceRow(voice) } }
     }
 
     /** Writing help's controller on an empty folder, for this phone type: nothing on the phone, nothing downloaded. */
@@ -188,9 +189,10 @@ class OfflineEditionTest {
         assumeFalse(Edition.OFFLINE)
         val accurate = FakeSpeech(SpeechModelState.Missing)
         showAccurateOffer(accurate)
-        val offer = context().getString(R.string.ui_voice_accurate_offer, VoiceModels.ACCURATE_MEGABYTES)
-        assertEquals(offer, text(offer.take(20)), "no file list is added")
-        rule.onNodeWithText("Download more accurate voice").performClick()
+        val offer = context().getString(R.string.ui_voice_row_accurate_missing, VoiceModels.ACCURATE_MEGABYTES)
+        assertEquals(offer, text(offer.take(20)), "its size, and no file list")
+        assertTrue(rule.onAllNodesWithText("Release ", substring = true).fetchSemanticsNodes().isEmpty(), "no file list is added")
+        rule.onNodeWithContentDescription("Download more accurate voice").performClick()
         rule.waitForIdle()
         assertEquals(listOf("download"), accurate.calls)
     }
@@ -267,10 +269,10 @@ class OfflineEditionTest {
         assumeTrue(Edition.OFFLINE)
         val accurate = FakeSpeech(SpeechModelState.Missing)
         showAccurateOffer(accurate)
-        val card = text("More accurate voice, a larger file")
+        val card = text("Release ${VoiceModels.ACCURATE_TAG}:")
         assertTrue("Release ${VoiceModels.ACCURATE_TAG}:\n• ${VoiceModels.ACCURATE_FILE}" in card, card)
         assertEquals("voice-models-2", VoiceModels.ACCURATE_TAG)
-        rule.onNodeWithText("Import more accurate voice").assertExists()
+        rule.onNodeWithContentDescription("Import more accurate voice").assertExists()
         assertTrue(rule.onAllNodesWithText("Download", substring = true).fetchSemanticsNodes().isEmpty())
         // and when an import stopped: Import files again, never a download
         accurate.state = SpeechModelState.Failed(io.github.namanwtf.kaon.updater.UpdateError(ErrorKind.NOT_IMPORTED, VoiceModels.ACCURATE_FILE))

@@ -89,7 +89,7 @@ class SettingsSmokeTest {
 
     /**
      * Voice typing, built in, on a device without the speech model and without the add-on: the settings offer the one-time
-     * model download (a button this test never taps: nothing in CI calls GitHub), no longer the add-on's download (changed on
+     * download for the user's languages (a button this test never taps: nothing in CI calls GitHub), no longer the add-on's download (changed on
      * purpose with the built-in voice typing), and the key switch writes the preference the keyboard reads.
      */
     @Test
@@ -98,8 +98,11 @@ class SettingsSmokeTest {
         compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(navLabel).fetchSemanticsNodes().isNotEmpty() }
         scrollAndClick(compose.onNodeWithText(navLabel))
 
-        val download = string("ui_voice_model_download")
-        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(download).fetchSemanticsNodes().isNotEmpty() }
+        // one card for the user's languages with one recommended download, "Download (57 MB)" or the voice pack's size (changed
+        // on purpose after 0.1.39: the speech model had a card of its own)
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(string("ui_vsetup_packs_title")).fetchSemanticsNodes().isNotEmpty() }
+        val download = string("ui_vsetup_download") + " ("
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(download, substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(string("ui_voice_intro_builtin")).assertExists()
         assertTrue(
             "the add-on is no longer offered for download",

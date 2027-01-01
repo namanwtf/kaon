@@ -586,7 +586,7 @@ The message says how many settings were restored and how many entries of the fil
 | Setting | Screen | Key | Default | Off / 0.1.36 |
 |---|---|---|---|---|
 | Show words as I speak | Voice typing, right after Show words while you speak (`voice.live_in_text`) | `voice_live_in_text` | on | off: the words heard so far are on the suggestion strip only, made the way 0.1.36 makes them, and nothing is written into the field before the final text |
-| More accurate voice | Voice typing, under Speech model (`voice.accurate`, a button, not a preference) | none | not downloaded | not downloaded or removed: the base model, as in 0.1.36 |
+| More accurate voice | Voice typing, More voice options (`voice.accurate`, a button, not a preference; group `voice_more`) | none | not downloaded | not downloaded or removed: the base model, as in 0.1.36 |
 
 - *Show words as I speak* needs *Show words while you speak* (it is dimmed while that is off). On, the words heard so far are
   underlined composing text in the field, where the final text will go, about every second of new speech and never during
@@ -606,20 +606,24 @@ The message says how many settings were restored and how many entries of the fil
 
 | Setting | Screen | Key | Default | Off / 0.1.38 |
 |---|---|---|---|---|
-| Use voice packs | Voice typing, Voice packs, before Dictation (`voice.packs`) | `voice_packs` | on | off: no pack is offered, looked at or loaded; every language is dictated with the Whisper model (base, or the more accurate one), exactly as in 0.1.38 |
+| Use voice packs | Voice typing, More voice options, before Dictation (`voice.packs`; group `voice_more`) | `voice_packs` | on | off: no pack is offered, looked at or loaded; every language is dictated with the Whisper model (base, or the more accurate one), exactly as in 0.1.38 |
 
 - On: a language with its voice pack on the phone (TinyASR, Apache-2.0) is dictated with it; every other language, and
   detecting the language while the speech model is on the phone, with the Whisper model as before. A pack works alone: with
-  only packs, the mic needs no speech model for their languages, and detecting the language uses the layout's pack. The section lists the user's languages (from the enabled layouts):
-  one card per pack that serves one of them, with its size and **Download voice pack**, progress, **Remove voice pack**, or "not
-  available yet" while its release `speech-packs-1` is not published, and one calm line naming the languages without a pack
-  ("Welsh: no voice pack, voice typing uses the speech model."). A pack is offered with or without the speech model; it is
+  only packs, the mic needs no speech model for their languages, and detecting the language uses the layout's pack.
+- The screen (after 0.1.39, presentation only: the key, its default and what it does are unchanged): one card, *Voice typing
+  for your languages* (`voice.languages`), says what is on the phone and offers one recommended download with its size, the
+  pack where a language has one and the speech model for the others and for *Detect the language*, shared files counted
+  once; ready, it says so with **Manage**. Everything else is under *More voice options* (group `voice_more`, closed; a search
+  for "more accurate voice", "voice pack" or "speech model" opens it): the speech model (`voice.speech_model`), one row per pack
+  that serves one of the user's languages (its size and Download, progress, Remove, or "not available yet" while its release
+  `speech-packs-1` is not published), the more accurate voice, one calm line naming the languages without a pack ("Welsh: no
+  voice pack, voice typing uses the speech model.") and the switch. A pack is offered with or without the speech model; it is
   never fetched by itself. Removing the speech model leaves the packs; each pack has its own row in What's downloaded, and the
   engine goes with the last pack.
-- The mic's setup screen, with the switch on: when every one of the user's languages has a pack it offers the packs in place
-  of the speech model ("Voice typing for Hindi, Hinglish needs a voice pack of 47 MB"), with "Speech model instead" second; when
-  only some have, both, one line each with the languages it serves; with Detect the language on, one sentence says that with
-  only packs the layout's language is dictated. Off: the speech model's step of 0.1.38. [VOICE.md](VOICE.md), "Voice packs".
+- The mic's setup screen, with the switch on, reads the same way: "Voice typing for Hindi, Hinglish needs about 47 MB of files,
+  added once", one **Download (47 MB)** for all of it, and "Speech model instead (57 MB)" as a quiet second choice when packs cover
+  every language. Off: the speech model's step of 0.1.38. [VOICE.md](VOICE.md), "Voice packs".
 - Which pack and code a dictation uses follows the layout: Serbian's Latin layout gets TinyASR's Latin Serbian, its Cyrillic
   layout Cyrillic; the Traditional Chinese layout stays on the speech model (Traditional characters were not measured); the
   card names such a language with its script ("Serbian (Latin)"). The setup screen's last step says where the packs are when one
@@ -667,10 +671,13 @@ docs/TRANSLATE.md, "The engine is a download"; docs/UPDATES.md, "What's download
 without a tap, so there is no default to turn off. What is on the phone is files in `no_backup/`, not preferences: a settings
 file neither carries nor removes them, and no key was added (`PreferenceCompatibilityTest`, `SettingsRegistryTest` unchanged).
 A language added after 0.1.30 is switched on in `enabled_layouts` only once its pack is on the phone; a layout switched on in
-0.1.31 or 0.1.32 stays on after the update and shows a Download button for its pack in Settings, Languages.
+0.1.31 or 0.1.32 stays on after the update and shows "Get everything for Bengali" for its pack in Settings, Languages. After
+0.1.39 each layout in use there has one line for all its language's downloads (its pack, its "Better suggestions" model, its
+emoji in the language): "Get everything for Hindi, 3.2 MB" or "Ready, 3.2 MB on this phone", and **Choose** for each part with
+Download or Delete ([MULTILANGUAGE.md](MULTILANGUAGE.md), "Downloads per language"). No setting was added.
 
 The "Better suggestions" downloads (docs/PREDICTION_PACKS.md) add no setting either: Settings, Typing has a section
-"Better suggestions" (registry action `typing.better_suggestions`, after "Smart punctuation") with one card per language of
+"Better suggestions" (registry action `typing.better_suggestions`, after "Smart punctuation") with one row per language of
 an enabled layout that has a model in `assets/predictionpacks.tsv` (Download after a confirmation, Cancel, Delete; failed and
 not-yet-published states as for the language packs), and What's downloaded lists each model with Delete. Without a model on
 the phone the keyboard suggests exactly as 0.1.33 (`NoModelGoldenTest` compares the engine with 0.1.33's answers,
@@ -679,7 +686,7 @@ deleting it is the way back.
 
 The "Emoji in your languages" downloads (docs/EMOJI.md) add no setting either: Settings, Typing has a section "Emoji in your
 languages" (registry action `typing.emoji_languages`, after the emoji settings) with one card per language of an enabled layout
-that has lists in `assets/emojipacks.tsv` (the same cards, dialogs and states as "Better suggestions"), and What's downloaded
+that has lists in `assets/emojipacks.tsv` (the same rows, dialogs and states as "Better suggestions"), and What's downloaded
 lists each with Delete. "Suggest emoji" off still turns every emoji suggestion off, "Fewer emoji suggestions" brings back the
 rules of 0.1.6 for every language, and "Emoji names in your language" off keeps Korean's search in English. Without a download
 the keyboard is exactly 0.1.37 (`EmojiLanguagesTest`).

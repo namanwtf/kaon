@@ -14,6 +14,8 @@ class VoicePackOffer(
     val host: SpeechModelHost,
     /** The pack's own file alone (what a second pack adds: the engine and voice detectors are shared). */
     val ownMegabytes: Int = megabytes,
+    /** Of the engine and voice detectors, what the speech model already brings when it is on the phone (its voice detector). */
+    val sharedWithModelMegabytes: Int = 0,
 )
 
 /** One of the user's languages as the keyboard dictates it (in `dictation`: the keyboard reads it too). */
