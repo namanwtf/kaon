@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.ime
 import android.content.Context
 import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.SeedFlickPredictor
+import io.github.namanwtf.kaon.ime.swipe.ElidedSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.KdicSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.LearnedSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
@@ -184,10 +185,14 @@ object KaonPrediction {
         return KdicFlickPredictor(dicts, UserDictionaryStore.inMemory(), SeedFlickPredictor(KdicSwipeWordSource(dicts)), loadOnCaller = false)
     }
 
-    /** The swipe words before the first unlock: the dictionaries in the APK only, no learned word (see [swipeWordSource]). */
-    fun swipeWordSourceBeforeUnlock(context: Context): SwipeWordSource {
+    /**
+     * The swipe words before the first unlock: the dictionaries in the APK only, no learned word (see [swipeWordSource]);
+     * [elisions] is "Elided words in one swipe" as the keyboard reads its settings then (the app's own preferences cannot be
+     * opened before the unlock).
+     */
+    fun swipeWordSourceBeforeUnlock(context: Context, elisions: () -> Boolean): SwipeWordSource {
         val app = context.applicationContext ?: context
-        return TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app))
+        return ElidedSwipeWordSource(TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app)), elisions)
     }
 
     /**
@@ -202,13 +207,14 @@ object KaonPrediction {
 
     /**
      * The swipe words: the dictionary of the layout's language (on "Hindi (Latin to Devanagari)" the Latin spellings of its table,
-     * [TranslitSwipeWordSource]), and with "Learn names and places" on the user's learned words of that language too (read when the lexicon is built, again in the background whenever the learned words change).
+     * [TranslitSwipeWordSource]), with "Elided words in one swipe" on the glued forms of French, Italian and Catalan
+     * ([ElidedSwipeWordSource]), and with "Learn names and places" on the user's learned words of that language too (read when the lexicon is built, again in the background whenever the learned words change).
      */
     fun swipeWordSource(context: Context): SwipeWordSource {
         val app = context.applicationContext
         val prefs = KaonPrefs.from(app)
         val store = learnedData(app)
-        val base = TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app))
+        val base = ElidedSwipeWordSource(TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app))) { prefs.swipeElisions }
         // the epoch of this store; a store that is not kept (made before the first unlock) has none: a fresh one, never a crash
         val epoch = synchronized(this) { learnedEpoch?.takeIf { this.store === store } } ?: LearnedEpoch()
         return learnedSwipeWords(store, base, { prefs.learnNames }, epoch)

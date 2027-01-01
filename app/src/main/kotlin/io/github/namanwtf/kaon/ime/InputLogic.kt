@@ -187,6 +187,13 @@ class InputLogic(
         var translitSwipe = true
 
         /**
+         * "Elided words in one swipe" (`KaonPrefs.Keys.SWIPE_ELISIONS`): on a French, Italian or Catalan layout a word swiped right
+         * after a typed elision head ("l'", "qu'", "dell'") joins it with no space, and the head is kept as typed (no
+         * correction). The swipe words themselves are the swipe word source's. Off: a space goes in between, as in 0.1.39.
+         */
+        var swipeElisions = false
+
+        /**
          * On the Vietnamese layout only: Telex ([VietnameseTelex]: `aa` â, `dd` đ, `s` `f` `r` `x` `j` the tones, ...), from
          * `KaonPrefs.Keys.VIETNAMESE_TELEX`. Off (the default): every letter types as itself, as in 0.1.33.
          */
@@ -1239,7 +1246,7 @@ class InputLogic(
     fun onSwipeWords(swiped: List<String>) {
         val ed = editor ?: return
         // "Hindi (Latin to Devanagari)": the Latin spellings swiped become the Devanagari words they stand for
-        val words = if (config.translitSwipe && Transliteration.isLayout(languageId)) provider.swipeWords(swiped, languageId) else swiped
+        var words = if (config.translitSwipe && Transliteration.isLayout(languageId)) provider.swipeWords(swiped, languageId) else swiped
         val best = words.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return
         if (!smartText) return
         // a swiped word is the user's own typing: the word as swiped, as for a typed word the letters typed, not what a fix
@@ -1255,7 +1262,13 @@ class InputLogic(
             previousWordsCache = null // the word before the next one typed is the swiped one
             contextWords = null
             if (ed.hasSelection() && composing.isEmpty()) ed.commitText("")
-            if (composing.isNotEmpty()) {
+            // "Elided words in one swipe": after a typed "l'" the swiped word joins it ("l'" + "homme"), without a head of its own
+            val head = if (config.swipeElisions) typedElisionHead(ed) else 0
+            if (head > 0) {
+                if (composing.isNotEmpty()) finishWord(ed, "", allowCorrection = false)
+                words = words.map { Elision.content(it, KdicDictionaries.languageOf(languageId)) }.filter { it.isNotEmpty() }.distinct()
+                if (words.isEmpty()) return@batch
+            } else if (composing.isNotEmpty()) {
                 finishWord(ed, " ", allowCorrection = true)
                 ed.commitText(" ")
             } else {
@@ -1266,7 +1279,8 @@ class InputLogic(
             val fixing = swipeFixes()
             val wide = ed.textBefore(if (fixing && config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
             val before = if (wide.length > WORD_LOOKBACK) wide.subSequence(wide.length - WORD_LOOKBACK, wide.length) else wide
-            val previous = learnedPrevious(before, 0)
+            // (after a typed head the word before is the one before the head: "l'homme" is learned as "homme" after it)
+            val previous = learnedPrevious(before, head)
             // "Pick its or it's by the sentence": "it's" after "of" or "changed" goes in as "its", the decoder's choice on the strip
             val ordered = if (config.twinsBySentence && !Transliteration.isLayout(languageId)) {
                 provider.swipeTwins(words, adjacentWord(before), languageId).ifEmpty { words }
@@ -1482,6 +1496,18 @@ class InputLogic(
         refreshSuggestions(keepStrip = true) // the emoji and flick-up words follow the word swapped in
         updateAutoShift()
         return true
+    }
+
+    /**
+     * The length of the elision head just typed before the cursor ("l'", "qu’", "dell'": the word being typed, or the end of the
+     * text when it is not composing), on a layout of a language with elision; 0 when there is none.
+     */
+    private fun typedElisionHead(ed: TextEditor): Int {
+        val language = KdicDictionaries.languageOf(languageId)
+        if (!Elision.applies(language)) return 0
+        val word = if (composing.isNotEmpty()) composing.toString() else TextUtil.trailingWord(ed.textBefore(WORD_LOOKBACK))
+        val parts = Elision.split(word, language) ?: return 0
+        return if (parts.tail.isEmpty()) word.length else 0
     }
 
     private fun addSpaceBeforeWord(ed: TextEditor) {

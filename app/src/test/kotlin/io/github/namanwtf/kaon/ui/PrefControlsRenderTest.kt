@@ -1014,11 +1014,42 @@ class PrefControlsRenderTest {
         rule.onNode(row).assertIsNotEnabled().assertIsOff()
         prefs.swipeTyping = true
         rule.waitForIdle()
-        // under "Learn where you swipe" up to 0.1.39; after it, under "Swipe through every key (Indian scripts)", which is under that
-        val indic = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_indic_keys), substring = true))
+        // under "Learn where you swipe" up to 0.1.39; after it, under "Elided words in one swipe", which is under
+        // "Swipe through every key (Indian scripts)", which is under "Learn where you swipe"
+        val elisions = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_elisions), substring = true))
             .fetchSemanticsNode().boundsInRoot
         val rec = rule.onNode(row).fetchSemanticsNode().boundsInRoot
-        assertTrue(rec.top >= indic.bottom - 1f && rec.top - indic.bottom < indic.height, "under swipe through every key: $indic, $rec")
+        assertTrue(rec.top >= elisions.bottom - 1f && rec.top - elisions.bottom < elisions.height, "under elided words in one swipe: $elisions, $rec")
+    }
+
+    /** "Elided words in one swipe": right under "Swipe through every key (Indian scripts)", on at first, stored on its own, dimmed without swipe typing. */
+    @Test
+    fun theElidedWordsSwitchIsUnderSwipeThroughEveryKeyAndDimmedWithoutSwipeTyping() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SWIPE_ELISIONS && it.route == Route.GESTURES })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.GESTURES, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val elisions = row(io.github.namanwtf.kaon.R.string.ui_swipe_elisions)
+        val indic = row(io.github.namanwtf.kaon.R.string.ui_swipe_indic_keys)
+        rule.onNode(elisions).performScrollTo().assertIsOn().assertIsEnabled()
+        val under = rule.onNode(indic).fetchSemanticsNode().boundsInRoot
+        val it = rule.onNode(elisions).fetchSemanticsNode().boundsInRoot
+        assertTrue(it.top >= under.bottom - 1f && it.top - under.bottom < under.height, "under swipe through every key: $under, $it")
+        rule.onNode(elisions).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.swipeElisions, "the click is stored")
+        assertEquals(true, prefs.swipeIndicKeys, "and only this switch changed")
+        assertEquals(true, prefs.swipeLearnOffset, "and only this switch changed")
+        assertEquals(true, prefs.swipeWordChoice, "and only this switch changed")
+        rule.onNode(elisions).assertIsOff()
+        rule.onNode(elisions).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.swipeElisions)
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(elisions).assertIsNotEnabled().assertIsOn()
+        prefs.resetAll()
     }
 
     /** "Let the next word fix a swiped pair": right under the pairs switch, on at first, dimmed while it or swipe typing is off. */

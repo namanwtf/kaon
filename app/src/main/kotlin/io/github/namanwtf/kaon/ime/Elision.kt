@@ -24,6 +24,9 @@ object Elision {
 
     fun applies(language: String) = language in HEADS
 
+    /** The elision heads of [language] ("l", "qu", ...), lower case; empty for a language without elision. */
+    fun heads(language: String): Set<String> = HEADS[language].orEmpty()
+
     /** The text up to and including the apostrophe (as typed, ' or the typographic one) and the rest. */
     class Parts(val head: String, val tail: String)
 

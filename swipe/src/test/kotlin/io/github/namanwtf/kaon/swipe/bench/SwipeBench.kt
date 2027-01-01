@@ -6,6 +6,7 @@ package io.github.namanwtf.kaon.swipe.bench
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.WordFlags
 import io.github.namanwtf.kaon.swipe.SwipeContextPrior
+import io.github.namanwtf.kaon.swipe.SwipeElisions
 import io.github.namanwtf.kaon.swipe.SwipeEngine
 import io.github.namanwtf.kaon.swipe.SwipeEngineTest
 import io.github.namanwtf.kaon.swipe.SwipeLayout
@@ -371,7 +372,11 @@ class SwipeBench {
             val l = BenchLayouts.load(name, indicKeys = true) ?: continue
             val dict = KdicDictionary.read(File(dictDir, "$lang.kdic").readBytes())
             val list = words(dict)
-            val lex = SwipeLexiconBuilder.build(l.letters, list, l.folds)
+            // "Elided words in one swipe" (on by default): French, Italian and Catalan swipe the glued forms too; the lexicon
+            // of 0.1.39 is kept for the numbers before it, on the same strokes
+            val elisions = SwipeElisions.applies(lang)
+            val before = SwipeLexiconBuilder.build(l.letters, list, l.folds)
+            val lex = if (elisions) SwipeLexiconBuilder.build(l.letters, SwipeElisions.words(lang, list), l.folds) else before
             val top = ArrayList<String>()
             for ((w, _) in list) {
                 if (top.size >= 2000) break
@@ -381,16 +386,22 @@ class SwipeBench {
             val gen = SyntheticSwipes(l, 20261212L + name.hashCode(), levels[0].landingSd, levels[0].overshoot)
             val now = Score()
             val old = Score()
+            val was = Score()
             for (w in top) {
                 val t = gen.generate(lex.pathOf(w)!!) ?: continue
                 now.add(rank(engine, t, lex, w, l))
-                old.add(rank(engine, t, lex, w, l, classic = true))
+                old.add(rank(engine, t, before, w, l, classic = true))
+                if (elisions) was.add(rank(engine, t, before, w, l))
             }
             val k = "swipe.lang.$name"
             out.put("$k.top2000.top1", 100.0 * now.top1 / now.n.coerceAtLeast(1))
             out.put("$k.top2000.top3", 100.0 * now.top3 / now.n.coerceAtLeast(1))
             out.put("$k.top2000.classic.top1", 100.0 * old.top1 / old.n.coerceAtLeast(1))
             out.put("$k.top2000.classic.top3", 100.0 * old.top3 / old.n.coerceAtLeast(1))
+            if (elisions) {
+                out.put("$k.top2000.before_elisions.top1", 100.0 * was.top1 / was.n.coerceAtLeast(1))
+                out.put("$k.top2000.before_elisions.top3", 100.0 * was.top3 / was.n.coerceAtLeast(1))
+            }
             val file = File(corpusDir, if (lang == "hi-latn") "hinglish_corpus.txt" else "bench/cv_$lang.txt")
             if (file.isFile) {
                 val pairs = SentenceSwipes.pairs(SentenceSwipes.lines(file)).take(1500)
@@ -401,14 +412,20 @@ class SwipeBench {
                     engine.shortWords = false
                     engine.longWords = false
                     val classicCases = try {
-                        SentenceSwipes.decode(pairs, engine, l, lex, SyntheticSwipes(l, seed, level.landingSd, level.overshoot))
+                        SentenceSwipes.decode(pairs, engine, l, before, SyntheticSwipes(l, seed, level.landingSd, level.overshoot))
                     } finally {
                         engine.classic = false
                         engine.shortWords = true
                         engine.longWords = true
                     }
-                    val r = SentenceSwipes.score(cases, dict, SwipeContextPrior.Params.SHARPER)
+                    val r = SentenceSwipes.score(cases, dict, SwipeContextPrior.Params.SHARPER, elisions = lang.takeIf { elisions })
                     val rc = SentenceSwipes.score(classicCases, dict, SwipeContextPrior.Params())
+                    if (elisions) {
+                        val wasCases = SentenceSwipes.decode(pairs, engine, l, before, SyntheticSwipes(l, seed, level.landingSd, level.overshoot))
+                        val rw = SentenceSwipes.score(wasCases, dict, SwipeContextPrior.Params.SHARPER)
+                        out.put("$k.${level.id}.sentences.before_elisions.top1", rw.pct(rw.top1))
+                        out.put("$k.${level.id}.sentences.before_elisions.top3", rw.pct(rw.top3))
+                    }
                     out.put("$k.${level.id}.sentences.n", r.n.toDouble())
                     out.put("$k.${level.id}.sentences.top1", r.pct(r.top1))
                     out.put("$k.${level.id}.sentences.top3", r.pct(r.top3))

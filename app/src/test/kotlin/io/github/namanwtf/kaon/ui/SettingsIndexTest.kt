@@ -334,6 +334,17 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun elidedWordsInOneSwipeIsFound() {
+        for (q in listOf("elided words", "elision", "glued words")) {
+            assertEquals("gestures.swipe_elisions", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        // the words that found the switches next to it still find them first
+        assertEquals("gestures.swipe_learn_offset", index().search("learn where you swipe").firstOrNull()?.item?.id, titles("learn where you swipe").toString())
+        assertEquals("gestures.swipe_record", index().search("record swipes").firstOrNull()?.item?.id, titles("record swipes").toString())
+        assertEquals("typing.fix_apostrophes", index().search("fix missing apostrophes").firstOrNull()?.item?.id, titles("fix missing apostrophes").toString())
+    }
+
+    @Test
     fun swipeWordChoiceAndOffsetAreFound() {
         for (q in listOf("word choice", "sharper word choice", "swipe ranking")) {
             assertEquals("gestures.swipe_word_choice", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")

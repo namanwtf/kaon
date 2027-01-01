@@ -290,6 +290,7 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_swipe_learn_offset, KaonPrefs::swipeLearnOffset, summary = R.string.ui_swipe_learn_offset_summary, enabled = model.read { swipeTyping })
             RowDivider()
             PrefSwitchRow(model, R.string.ui_swipe_indic_keys, KaonPrefs::swipeIndicKeys, summary = R.string.ui_swipe_indic_keys_summary, enabled = model.read { swipeTyping })
+            PrefSwitchRow(model, R.string.ui_swipe_elisions, KaonPrefs::swipeElisions, summary = R.string.ui_swipe_elisions_summary, enabled = model.read { swipeTyping })
             RowDivider()
             SwipeRecordSwitch(model, enabled = model.read { swipeTyping })
             SwipeRecordRows()

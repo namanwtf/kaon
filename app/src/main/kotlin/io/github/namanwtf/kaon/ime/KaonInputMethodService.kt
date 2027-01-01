@@ -404,7 +404,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         val timer = HandlerTimer(main)
         swipe = SwipeTypingController(
-            if (locked) KaonPrediction.swipeWordSourceBeforeUnlock(this) else KaonPrediction.swipeWordSource(this),
+            if (locked) KaonPrediction.swipeWordSourceBeforeUnlock(this) { prefs.swipeElisions } else KaonPrediction.swipeWordSource(this),
             deliver = { main.post(it) }, timer = timer, guard = if (locked) NoNeuralBeforeUnlock else NeuralGuards.get(this),
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
@@ -456,6 +456,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             params = { if (prefs.swipeSharper) SwipeContextPrior.Params.SHARPER else SwipeContextPrior.Params() },
             // "Read the words before with Better suggestions": only a model the bar's engine has open (nothing is opened here)
             modelContext = { prefs.swipeModelContext }, models = { if (locked) null else PredictionPacks.modelIfOpen(it) },
+            elisions = { prefs.swipeElisions },
         )
         swipe.priorSource = { lang ->
             // off: the one word before, exactly as in 0.1.36
@@ -1443,6 +1444,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.lightGrammar = prefs.lightGrammar
         c.translitSpace = prefs.translitSpace
         c.translitSwipe = prefs.translitSwipe
+        c.swipeElisions = prefs.swipeElisions
         c.vietnameseTelex = prefs.vietnameseTelex
         c.zhShortcuts = prefs.zhShortcuts
         c.cjkLearn = prefs.cjkLearn
