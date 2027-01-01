@@ -292,6 +292,8 @@ private fun PlanStep(
         else -> {
             val names = voiceLanguageNames(plan.missingFor.ifEmpty { plan.languages })
             Body(if (plan.onlyBetter(model)) planMissingText(plan, model) else stringResource(R.string.ui_voice_plan_setup, names, plan.megabytes))
+            // Detect the language with only packs: said once, calmly, and not asked for (as in 0.1.39)
+            if (plan.detectNeedsModel) Body(stringResource(R.string.ui_vsetup_packs_detect))
             whereToGet(planFiles(plan)).takeIf { it.isNotEmpty() }?.let { Body(it.trimStart()) }
             Buttons {
                 KaonTextButton(stringResource(R.string.ui_vsetup_cancel), onClose)

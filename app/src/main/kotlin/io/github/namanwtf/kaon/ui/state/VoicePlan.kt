@@ -3,8 +3,10 @@ package io.github.namanwtf.kaon.ui.state
 /**
  * What voice typing recommends for the user's languages (Settings, Voice typing, "Voice typing for your languages", and the
  * setup screen's download step): the best choice per language, so that nobody has to choose between engines. A language
- * with a voice pack gets its pack; the languages without one, and "Detect the language", get the speech model. With "Use voice
- * packs" off ([packsOn] false) every language gets the speech model, exactly as the switch has always meant. Only the
+ * with a voice pack gets its pack; the languages without one get the speech model. "Detect the language" adds nothing (as in
+ * 0.1.39: with only packs a dictation is in the keyboard's language, and the speech model stays a choice the user makes, under
+ * "More voice options" or "Speech model instead"; [detectNeedsModel] says so). With "Use voice packs" off ([packsOn] false)
+ * every language gets the speech model, exactly as the switch has always meant. Only the
  * presentation follows this: every download still happens on a tap, through the same hosts.
  *
  * [get] is what of that is not on the phone yet (missing, downloading, or stopped), packs first; [megabytes] is the room it
@@ -18,6 +20,11 @@ class VoicePlan(
     val megabytes: Int,
     /** The languages the speech model is for: those no pack serves (every one without packs). */
     val modelFor: List<String> = languages,
+    /**
+     * "Detect the language" is on, packs serve every language and the speech model is not on the phone: detecting needs the
+     * speech model, which is not asked for (the setup screen says so in one calm sentence, as 0.1.39 did).
+     */
+    val detectNeedsModel: Boolean = false,
 ) {
     /** One recommended download: the speech model, or a voice pack. */
     sealed interface Item {
@@ -66,8 +73,9 @@ class VoicePlan(
         fun of(speech: SpeechModelHost, packs: VoicePacks, packsOn: Boolean, detectLanguage: Boolean): VoicePlan {
             val offers = if (packsOn) packs.offers else emptyList()
             val languages = (packs.offers.flatMap { it.languages } + packs.whisperOnly).distinct()
-            // the speech model: for the languages no pack serves, for "Detect the language", and for everything without packs
-            val modelWanted = offers.isEmpty() || (packsOn && packs.whisperOnly.isNotEmpty()) || detectLanguage
+            // the speech model: for the languages no pack serves, and for everything without packs; never only for "Detect the
+            // language" (0.1.39's choice: a phone whose languages all have their pack stays light)
+            val modelWanted = offers.isEmpty() || packs.whisperOnly.isNotEmpty()
             val modelReady = speech.state is SpeechModelState.Ready
             val packsToGet = offers.filter { it.host.state !is SpeechModelState.Ready }
             val get = ArrayList<Item>()
@@ -82,7 +90,7 @@ class VoicePlan(
             }
             if (get.any { it is Item.Model }) mb += MODEL_MEGABYTES
             val modelFor = if (offers.isEmpty()) languages else packs.whisperOnly
-            return VoicePlan(languages, get, mb.coerceAtLeast(0), modelFor)
+            return VoicePlan(languages, get, mb.coerceAtLeast(0), modelFor, detectNeedsModel = detectLanguage && !modelWanted && !modelReady)
         }
     }
 }

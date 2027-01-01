@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ui.state
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The one recommended voice download (Settings, Voice typing and the setup screen): what Kaon picks per language, and its size. */
@@ -39,12 +40,27 @@ class VoicePlanTest {
     }
 
     @Test
-    fun languagesWithoutAPackAndDetectingTheLanguageAddTheSpeechModelCountingItsDetectorOnce() {
+    fun languagesWithoutAPackAddTheSpeechModelCountingItsDetectorOnce() {
         val some = VoicePlan.of(Host(), VoicePacks(listOf(offer(listOf("hi"), 47, 41)), listOf("cy")), packsOn = true, detectLanguage = false)
         assertEquals(41 + 6 - 2 + model, some.megabytes)
         assertEquals(listOf("hi", "cy"), some.missingFor)
+        assertFalse(some.detectNeedsModel)
+    }
+
+    /** "Detect the language" with a pack for every language: as in 0.1.39, the speech model is neither recommended nor needed for "ready". */
+    @Test
+    fun detectingTheLanguageDoesNotAskForTheSpeechModelWhenPacksServeEveryLanguage() {
         val detect = VoicePlan.of(Host(), VoicePacks(listOf(offer(listOf("hi"), 47, 41)), emptyList()), packsOn = true, detectLanguage = true)
-        assertTrue(detect.get.any { it is VoicePlan.Item.Model })
+        assertTrue(detect.get.none { it is VoicePlan.Item.Model })
+        assertEquals(47, detect.megabytes)
+        assertEquals(listOf("hi"), detect.missingFor)
+        assertTrue(detect.detectNeedsModel, "said once on the setup screen, not asked for")
+        val ready = VoicePlan.of(Host(), VoicePacks(listOf(offer(listOf("hi"), 47, 41, SpeechModelState.Ready(45_000_000))), emptyList()), packsOn = true, detectLanguage = true)
+        assertTrue(ready.ready, "the packs on the phone are ready, detecting or not")
+        // with the speech model on the phone there is nothing to say
+        val withModel = VoicePlan.of(Host(SpeechModelState.Ready(58_000_000)), VoicePacks(listOf(offer(listOf("hi"), 47, 41, SpeechModelState.Ready(45_000_000))), emptyList()), packsOn = true, detectLanguage = true)
+        assertTrue(withModel.ready)
+        assertFalse(withModel.detectNeedsModel)
     }
 
     @Test

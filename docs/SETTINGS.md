@@ -613,8 +613,8 @@ The message says how many settings were restored and how many entries of the fil
   only packs, the mic needs no speech model for their languages, and detecting the language uses the layout's pack.
 - The screen (after 0.1.39, presentation only: the key, its default and what it does are unchanged): one card, *Voice typing
   for your languages* (`voice.languages`), says what is on the phone and offers one recommended download with its size, the
-  pack where a language has one and the speech model for the others and for *Detect the language*, shared files counted
-  once; ready, it says so with **Manage**. Everything else is under *More voice options* (group `voice_more`, closed; a search
+  pack where a language has one and the speech model for the others, shared files counted once (*Detect the language* adds
+  nothing, as in 0.1.39: with a pack for every language it is ready without the speech model); ready, it says so with **Manage**. Everything else is under *More voice options* (group `voice_more`, closed; a search
   for "more accurate voice", "voice pack" or "speech model" opens it): the speech model (`voice.speech_model`), one row per pack
   that serves one of the user's languages (its size and Download, progress, Remove, or "not available yet" while its release
   `speech-packs-1` is not published), the more accurate voice, one calm line naming the languages without a pack ("Welsh: no

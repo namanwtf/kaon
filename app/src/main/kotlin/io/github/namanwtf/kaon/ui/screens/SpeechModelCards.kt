@@ -131,8 +131,6 @@ internal fun planMissingText(plan: VoicePlan, speech: SpeechModelState): String 
     if (plan.onlyBetter(speech)) return stringResource(R.string.ui_voice_plan_better, planNames(plan.missingFor).orEmpty())
     val missing = planNames(plan.missingFor)
     return when {
-        // everything but "Detect the language" works with the packs on the phone
-        missing == null && plan.languages.isNotEmpty() -> stringResource(R.string.ui_voice_plan_detect)
         missing == null -> stringResource(R.string.ui_voice_plan_missing_any)
         else -> stringResource(R.string.ui_voice_plan_missing, missing)
     }

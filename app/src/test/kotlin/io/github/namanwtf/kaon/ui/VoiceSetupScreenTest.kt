@@ -289,16 +289,24 @@ class VoiceSetupScreenTest {
         assertTrue(gone("Voice typing is ready"), "Welsh still needs the speech model")
     }
 
-    /** Detect the language on, only packs: the speech model comes with the one download (it is what detects the language). */
+    /**
+     * Detect the language on, only packs: as in 0.1.39 the speech model is not asked for. The one download is the pack, the
+     * sentence about detecting is said once, and the speech model stays the quiet second choice.
+     */
     @Test
-    fun detectingTheLanguageAddsTheSpeechModelToTheOneDownload() {
+    fun detectingTheLanguageWithOnlyPacksDoesNotAskForTheSpeechModel() {
         val taps = Taps()
         val hindi = FakeSpeech()
         withPacks(FakeSpeech(), io.github.namanwtf.kaon.ui.state.VoicePacks(listOf(offer("hi-mr-ur", listOf("hi"), 47, 41, hindi)), emptyList()), taps, detect = true)
-        rule.onNodeWithText("Voice typing for Hindi needs about 104 MB of files", substring = true).assertExists()
-        rule.onNodeWithText("Download (104 MB)").performClick()
+        rule.onNodeWithText("Voice typing for Hindi needs about 47 MB of files", substring = true).assertExists()
+        rule.onNodeWithText("Kaon listens for the language of the keyboard you are typing on", substring = true).assertExists()
+        rule.onNodeWithText("Download (47 MB)").performClick()
         assertEquals(listOf("download"), hindi.calls)
-        assertEquals(listOf("model"), taps.list)
+        assertTrue(taps.list.isEmpty(), "the speech model is not part of the download")
+        rule.onNodeWithText("Speech model instead (57 MB)").performScrollTo().assertExists()
+        hindi.state = SpeechModelState.Ready(47_000_000)
+        rule.waitForIdle()
+        rule.onNodeWithText("Voice typing is ready").assertExists()
     }
 
     /** "Voice packs" off (no packs passed): exactly the download step of 0.1.38. */

@@ -108,8 +108,9 @@ shows a message whose **Set up** button opens the built-in setup.
 **Settings, Voice typing.** One card first, **Voice typing for your languages** (after 0.1.39; before, the speech model, the
 more accurate voice and each voice pack had a card of their own): one line on what is on the phone and, while something is
 missing, one recommended download with its size, "Download (57 MB)". Kaon picks per language: the voice pack where a language
-has one (with **Use voice packs** on), the speech model for the languages without one and for *Detect the language*; the shared
-files are counted once (`VoicePlan`). While it runs: how far, with Cancel; when it stopped: why, with Try again. Once everything
+has one (with **Use voice packs** on), the speech model for the languages without one; the shared files are counted once
+(`VoicePlan`). *Detect the language* adds nothing to it: as in 0.1.39, a phone whose languages all have their pack is "ready"
+without the speech model (a dictation is then in the keyboard's language), and the speech model stays under More voice options. While it runs: how far, with Cancel; when it stopped: why, with Try again. Once everything
 is there: "Ready for Hindi. Works without the internet." with a small **Manage**. Every other choice is under **More voice
 options**, folded (and opened by Manage, or by a settings search for "more accurate voice", "voice pack" or "speech model"):
 the speech model (download, progress and Cancel, "On this phone, 57 MB" with **Remove**, asked first), each voice pack, the
@@ -1344,12 +1345,14 @@ empty `loadFirst`, the add-on's and every other caller's, is the session of 0.1.
 reads like the settings card (after 0.1.39; before, the packs and the speech model were offered one by one): titled "Voice
 typing for your languages", one sentence, "Voice typing for Hindi, Hinglish needs about 47 MB of files, added once. Kaon checks
 them and keeps them on this phone.", and one **Download (47 MB)** for everything the languages need
-(`VoicePlan`: each language's pack where it has one, the speech model for the others and for *Detect the language*, the shared
-files once; two packs, "about 82 MB"). While it runs, one line and one bar for all of it, with Cancel; when it stopped, why,
+(`VoicePlan`: each language's pack where it has one, the speech model for the others, the shared files once; two packs,
+"about 82 MB"). While it runs, one line and one bar for all of it, with Cancel; when it stopped, why,
 with Try again. When packs cover every language and the speech model is not there, a quiet **Speech model instead (57 MB)**
 stays under the buttons (heavier, for every language, and it can detect the language). Once everything is there the step is
-"ready". With *Detect the language* on, the speech model is part of the one download (it is what detects the language); a
-dictation with only packs stays in the layout's language (`SpeechPacks.spokenLanguage`; the layout's locale reaches the built-in
+"ready". With *Detect the language* on and the speech model not there, the speech model is still not asked for (0.1.39's choice,
+kept: asking would put 57 MB in front of someone whose languages all have their pack, for a feature they get by switching
+layouts); one calm sentence says so, "Detect the language needs the speech model. With only voice packs, Kaon listens for the
+language of the keyboard you are typing on.", and a dictation with only packs stays in the layout's language (`SpeechPacks.spokenLanguage`; the layout's locale reaches the built-in
 engine with *Detect the language* too, never the add-on). Switch off, or no pack for any of the user's languages: the step of
 0.1.38. A phone with the base or more accurate model never sees the step and keeps everything, with nothing fetched. When the
 speech model was set up and no pack is there, the ready step points to Settings, Voice typing.

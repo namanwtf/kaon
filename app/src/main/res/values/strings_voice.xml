@@ -71,7 +71,6 @@
     <string name="ui_voice_plan_missing">%1$s: not set up yet. One step, then voice typing works without the internet.</string>
     <string name="ui_voice_plan_missing_any">Not set up yet. One step, then voice typing works without the internet.</string>
     <string name="ui_voice_plan_better">Ready with the speech model. A voice pack makes %1$s more accurate and saves battery.</string>
-    <string name="ui_voice_plan_detect">Ready. To detect the language you speak, Kaon also needs the speech model.</string>
     <string name="ui_voice_plan_ready">Ready for %1$s. Works without the internet.</string>
     <string name="ui_voice_plan_ready_any">Ready. Works without the internet.</string>
     <string name="ui_voice_plan_downloading">Getting voice typing ready for %1$s… %2$d%%</string>
