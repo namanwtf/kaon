@@ -121,6 +121,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val STRONG_CORRECTION = "strong_correction"
 
         /**
+         * Boolean (after 0.1.39). "More slips caught when typing in a hurry": a word that is no word is corrected when where each
+         * letter was tapped makes the correction likely, also into a rarer word than before and, in German, a capitalised noun
+         * (docs/AUTOCORRECT.md, "Hurried typing"). It acts only while [SPATIAL_CORRECTION] is on. On by default; off corrects
+         * exactly as 0.1.39.
+         */
+        const val HURRIED_CORRECTION = "hurried_correction"
+
+        /**
          * Boolean (after 0.1.24). "Fix missing apostrophes (dont → don't)", on an English or Hinglish layout: "dont", "cant", "im",
          * "thats" and the other forms that always mean a contraction become it on space (with auto-correct on), also on the
          * Hinglish layout, whose dictionary has them as words; "lets" becomes "let's" at the start of a sentence or after "ok",
@@ -720,7 +728,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             LEARN_PERSONAL,
             CHAT_SHORTHAND, LEARN_CORRECTIONS,
             TEXT_SHORTCUTS, SHORTCUTS_ON_SPACE, INLINE_AUTOFILL,
-            SPATIAL_CORRECTION, STRONG_CORRECTION,
+            SPATIAL_CORRECTION, STRONG_CORRECTION, HURRIED_CORRECTION,
             MIX_LANGUAGES,
             FIX_APOSTROPHES,
             FIX_APOSTROPHES_SWIPE,
@@ -811,6 +819,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          * levels measured in docs/AUTOCORRECT.md, changes no more right words than 0.1.33 (off is 0.1.33).
          */
         const val STRONG_CORRECTION = true
+        /** On: fixes more of the slips of hurried typing (docs/AUTOCORRECT.md, "Hurried typing"; off is 0.1.39). */
+        const val HURRIED_CORRECTION = true
         const val SUGGESTIONS = true
         const val DOUBLE_SPACE_PERIOD = true
         const val SMART_PUNCTUATION = true
@@ -1353,6 +1363,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var strongCorrection: Boolean
         get() = prefs.getBoolean(Keys.STRONG_CORRECTION, Defaults.STRONG_CORRECTION)
         set(v) = put(Keys.STRONG_CORRECTION, v)
+
+    /** "More slips caught when typing in a hurry" ([Keys.HURRIED_CORRECTION]). */
+    var hurriedCorrection: Boolean
+        get() = prefs.getBoolean(Keys.HURRIED_CORRECTION, Defaults.HURRIED_CORRECTION)
+        set(v) = put(Keys.HURRIED_CORRECTION, v)
 
     var learnTouch: Boolean
         get() = prefs.getBoolean(Keys.LEARN_TOUCH, Defaults.LEARN_TOUCH)

@@ -281,6 +281,47 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun hurriedTypingFindsTheHurriedCorrectionSwitch() {
+        for (q in listOf("hurried typing", "in a hurry", "rushed typing", "german nouns", "heavier slips", "more slips caught")) {
+            assertEquals("typing.hurried_correct", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        // the words that found the switches next to it before still find them first
+        assertEquals("typing.strong_correct", index().search("catch slips").firstOrNull()?.item?.id, titles("catch slips").toString())
+        assertEquals("typing.spatial_correct", index().search("where you tap").firstOrNull()?.item?.id, titles("where you tap").toString())
+    }
+
+    /**
+     * "More slips caught when typing in a hurry" takes no first place it did not ask for: every word of its title, summary and
+     * synonyms, and the searches that found the correction settings before it, still find first what they found before it
+     * existed; it is still among the results for "correction".
+     */
+    @Test
+    fun theHurriedCorrectionSwitchTakesNoOneElsesFirstPlace() {
+        val before = SearchIndexSource.buildIndex(
+            SettingsRegistry.entries.filter { it.id != "typing.hurried_correct" }, { context.getString(it) },
+            io.github.namanwtf.kaon.ui.state.SearchEnv(35, true, context), emptyList(),
+        )
+        val now = index()
+        val own = setOf("hurried typing", "in a hurry", "typing in a hurry", "rushed typing", "heavier slips", "rare words", "german nouns",
+            "capitalised nouns", "capitalized nouns", "noun capitals", "hurry", "hurried", "rushed", "heavier", "nouns", "noun", "capitalised",
+            "capitalized", "rarer", "rare", "misspelt", "slipped", "several", "agree", "more slips", "caught")
+        val texts = listOf(R.string.ui_hurried_correct, R.string.ui_hurried_correct_summary, R.string.ui_kw_hurried_correct).map { context.getString(it) }
+        val words = texts.flatMap { t -> t.lowercase().split(Regex("[^\\p{L}0-9]+")).filter { it.length > 1 } } +
+            texts.last().split(',').map { it.trim().lowercase() } +
+            listOf("sloppy typing", "correction", "autocorrect", "auto correct", "typos", "typo", "fast typing", "catch slips", "spelling",
+                "fat fingers", "wrong key", "where you tap", "german", "names", "short words")
+        val moved = ArrayList<String>()
+        for (q in words.distinct()) {
+            if (q in own) continue
+            val was = before.search(q).firstOrNull()?.item?.id ?: continue
+            val got = now.search(q).firstOrNull()?.item?.id
+            if (was != got) moved += "$q: $was -> $got"
+        }
+        assertEquals(emptyList(), moved)
+        assertTrue(now.search("correction").any { it.item.id == "typing.hurried_correct" }, titles("correction").toString())
+    }
+
+    @Test
     fun confusedWordsAndGrammarFindTheirSwitches() {
         for (q in listOf("we're or were", "then or than", "lose or loose", "affect or effect", "confused words")) {
             assertEquals("typing.pairs_by_sentence", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")

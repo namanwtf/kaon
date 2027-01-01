@@ -660,6 +660,22 @@ own). Tests: `CustomLayoutsScreenTest`, `PrefControlsRenderTest`, `SettingsRegis
   `StrongCorrectionTypingTest`, `StrongCorrectionReviewTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and
   `SettingsSearchScenarioTest` (it is found by its own words and takes no other setting's first place in search).
 
+## More slips caught when typing in a hurry
+
+| Setting | Screen | Key | Default | Off / 0.1.39 |
+|---|---|---|---|---|
+| More slips caught when typing in a hurry | Typing, under Catch slips when typing quickly (`typing.hurried_correct`); dimmed while Auto-correct or Use where you tap is off | `hurried_correction` | on | off: every word is corrected exactly as in 0.1.39 |
+
+- What it adds, how it was chosen and measured, and its limits: [AUTOCORRECT.md](AUTOCORRECT.md), "Hurried typing". It only
+  adds corrections where the rules of 0.1.39 make none, for a word that is no word, when where its letters were tapped makes
+  the correction likely; nothing is stored. It works from where the letters were tapped, so it does nothing while Use where
+  you tap is off (the switch is then dimmed and keeps its own value). It does not depend on Catch slips when typing quickly.
+- A new key with nothing to migrate (`PreferenceCompatibilityTest`, map `hurried0139`). Off is checked against outputs
+  recorded from v0.1.39 (`HurriedCorrectionOffGoldenTest`); tested by `HurriedCorrectionTest` (prediction),
+  `StrongCorrectionReviewTest` (on, with Catch slips, must end as 0.1.33 for every sentence a review found),
+  `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsSearchScenarioTest` (it is found by its own words and takes
+  no other setting's first place in search).
+
 ## Downloads (no setting)
 
 The language packs, the translation engine and the What's downloaded list (docs/MULTILANGUAGE.md, "Language packs";

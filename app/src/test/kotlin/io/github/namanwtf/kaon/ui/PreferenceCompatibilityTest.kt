@@ -1825,4 +1825,44 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("voice_packs", false))
         file.edit().clear().commit()
     }
+
+    /** After 0.1.39: "More slips caught when typing in a hurry" (Settings, Typing), on; off, auto-correct is exactly 0.1.39's. */
+    private val hurried0139: Map<String, Any> = linkedMapOf(
+        "hurried_correction" to true,
+    )
+
+    @Test
+    fun theHurriedCorrectionKeyIsRegisteredOnByDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128, spell0129,
+            context0130, translate0130, voice0132, pairsDeFr0133, swipe0133, packs0133, clipboard0133, strong0133,
+            swipe0136, voiceLive0136, writing0136, cjk0137, writing0137, stickers0137, ui0137, swipe0137, writing0138, voicePacks0138)
+        for (key in hurried0139.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("hurried_correction", KaonPrefs.Keys.HURRIED_CORRECTION)
+        assertEquals(hurried0139["hurried_correction"], KaonPrefs.Defaults.HURRIED_CORRECTION)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.hurriedCorrection)
+        // the correction switches next to it keep their keys and defaults
+        assertEquals(strong0133["strong_correction"], p.strongCorrection)
+        assertEquals(spatial["spatial_correction"], p.spatialCorrection)
+        assertEquals(v015["auto_correct"], p.autoCorrect)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(hurried0139.keys.none { file.contains(it) }, "nothing is written for a user who never chose")
+        file.edit().putBoolean("hurried_correction", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.hurriedCorrection, "the user's own choice is kept")
+        q.hurriedCorrection = true
+        assertEquals(true, file.getBoolean("hurried_correction", false))
+        file.edit().clear().commit()
+    }
 }

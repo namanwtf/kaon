@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
  */
 class StrongCorrectionOffGoldenTest {
 
-    private fun typist(dictionaries: KdicDictionaries) = Typist(dictionaries, PredictionTestSupport.tempDir(), strong = false)
+    private fun typist(dictionaries: KdicDictionaries) = Typist(dictionaries, PredictionTestSupport.tempDir(), strong = false, hurried = false)
 
     private fun bar(f: Typist.Field) = f.bar.joinToString(" ") { (if (it.autoCorrect) "*" else "") + it.text }
 
