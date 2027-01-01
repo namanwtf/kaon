@@ -45,6 +45,14 @@ class SettingsSearchUiTest {
     @get:Rule
     val rule = createComposeRule()
 
+    private companion object {
+        /**
+         * How long a wait may take before the test fails. A wait ends as soon as its condition is met; the margin is for a
+         * loaded CI machine, where the first search of a test has taken over 5 s.
+         */
+        const val WAIT_MS = 20_000L
+    }
+
     private lateinit var context: Context
     private lateinit var prefs: KaonPrefs
 
@@ -89,7 +97,7 @@ class SettingsSearchUiTest {
 
     private fun type(text: String) {
         rule.onNode(hasSetTextAction()).performTextInput(text)
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("result", substring = true).fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithText("Nothing found", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("result", substring = true).fetchSemanticsNodes().isNotEmpty() || rule.onAllNodesWithText("Nothing found", substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -126,11 +134,11 @@ class SettingsSearchUiTest {
         type("vibrate")
         rule.onNodeWithText("Vibrate on key press").performClick()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Vibrate on key press").fetchSemanticsNodes().isNotEmpty() && rule.onAllNodesWithText("Size and position").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Vibrate on key press").fetchSemanticsNodes().isNotEmpty() && rule.onAllNodesWithText("Size and position").fetchSemanticsNodes().isNotEmpty() }
         // we are on the Appearance screen now
         rule.onNodeWithText("Key height").assertExists()
         rule.onNodeWithContentDescription("Back").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("vibrate", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("vibrate", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Vibrate on key press").assertExists() // the results of the same query
     }
 
@@ -141,10 +149,10 @@ class SettingsSearchUiTest {
         openSearch()
         type("swipe left to delete")
         rule.onNodeWithText("Swipe left to delete words").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Delete and undo swipes").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Delete and undo swipes").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         // the switch itself is there: the group was opened for it
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Swipe left to delete words").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Swipe left to delete words").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(true, UiPrefs.from(context).groupOpen("gestures_advanced"))
     }
 
@@ -157,7 +165,7 @@ class SettingsSearchUiTest {
         rule.onNodeWithText("Key sound").assertExists()
         tester.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Key sound").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Key sound").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Key sound").assertExists()
     }
 
@@ -172,7 +180,7 @@ class SettingsSearchUiTest {
         tester.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
         // still on the Appearance screen after the restore
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Size and position").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Size and position").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -189,7 +197,7 @@ class SettingsSearchUiTest {
         rule.waitForIdle()
         assertEquals(0, built, "the index was built by visiting a screen")
         openSearch()
-        rule.waitUntil(5_000) { built == 1 }
+        rule.waitUntil(WAIT_MS) { built == 1 }
         rule.waitForIdle()
         assertEquals(1, built, "the index is built once, when search opens")
         rule.onNodeWithContentDescription("Back").performClick()
@@ -223,9 +231,9 @@ class SettingsSearchUiTest {
         // a result pushed and Back from it: the same results
         type("vibrate")
         rule.onNodeWithText("Vibrate on key press").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Size and position").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Size and position").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Back").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Vibrate on key press").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Vibrate on key press").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -249,7 +257,7 @@ class SettingsSearchUiTest {
         openSearch()
         type("vibration strength")
         rule.onNodeWithText("Vibration strength").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Turn this on to see Vibration strength").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Turn this on to see Vibration strength").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -258,11 +266,11 @@ class SettingsSearchUiTest {
         openSearch()
         type("key height")
         rule.onNodeWithText("Key height").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Showing Key height")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Showing Key height")).fetchSemanticsNodes().isNotEmpty() }
         val node = rule.onNode(androidx.compose.ui.test.hasContentDescription("Showing Key height")).fetchSemanticsNode()
         assertEquals(androidx.compose.ui.semantics.LiveRegionMode.Polite, node.config[androidx.compose.ui.semantics.SemanticsProperties.LiveRegion])
         // the row itself is marked as the one that was asked for
-        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(io.github.namanwtf.kaon.ui.components.SettingAnchored)).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(io.github.namanwtf.kaon.ui.components.SettingAnchored)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -271,9 +279,9 @@ class SettingsSearchUiTest {
         val source = SearchIndexSource { SettingsIndex(items) }
         var query by androidx.compose.runtime.mutableStateOf("layout")
         rule.setContent { io.github.namanwtf.kaon.ui.theme.KaonTheme(io.github.namanwtf.kaon.ui.state.UiThemeSpec(dark = true, dynamic = false, amoled = false)) { io.github.namanwtf.kaon.ui.screens.SearchScreen(query, { query = it }, source, {}, {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Showing 30 of 45 results").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Showing 30 of 45 results").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Show all 45 results").performScrollTo().performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("45 results").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("45 results").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("Show all 45 results").assertCountEquals(0)
     }
 
