@@ -62,6 +62,42 @@ class InputLogicSwipeTest {
     }
 
     @Test
+    fun aWordSwipedAfterATypedElisionHeadJoinsItWithElidedWordsOn() {
+        logic.languageId = "fr_azerty"
+        logic.config.swipeElisions = true
+        start()
+        type("je vois l'")
+        logic.onSwipeWords(listOf("homme", "hommes"))
+        assertEquals("je vois l'homme |", ed.dump())
+        assertEquals(listOf("homme", "hommes"), recorder.suggestions.map { it.text })
+        // a glued form swiped after the head takes no second head ("qu'" + "qu'il" is "qu'il")
+        type("qu’")
+        logic.onSwipeWords(listOf("qu'il", "quil"))
+        assertEquals("je vois l'homme qu’il |", ed.dump())
+        type("d'")
+        logic.onSwipeWords(listOf("abord"))
+        assertEquals("je vois l'homme qu’il d'abord |", ed.dump())
+        // an apostrophe that ends no head of the language ("aujourd'"), or another word: a space as before
+        type("aujourd'")
+        logic.onSwipeWords(listOf("hui"))
+        assertEquals("je vois l'homme qu’il d'abord aujourd' hui |", ed.dump())
+    }
+
+    @Test
+    fun withElidedWordsOffOrOnALayoutWithoutElisionASpaceGoesInAfterTheHeadAsIn0139() {
+        for ((layout, on) in listOf("fr_azerty" to false, "en_qwerty" to true, "de_qwertz" to true)) {
+            logic.languageId = layout
+            logic.config.swipeElisions = on
+            val field = FakeTextEditor()
+            logic.startInput(field, profile())
+            type("l'")
+            logic.onSwipeWords(listOf("homme"))
+            assertEquals("l' homme |", field.dump(), "$layout, on: $on")
+        }
+        logic.languageId = "en_qwerty"
+    }
+
+    @Test
     fun theBestWordIsCommittedWithATrailingSpace() {
         start()
         logic.onSwipeWords(listOf("hello", "hells", "hallo"))

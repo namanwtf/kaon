@@ -241,6 +241,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_LEARN_OFFSET = "swipe_learn_offset"
 
         /**
+         * Boolean (after 0.1.39). "Elided words in one swipe": on a French, Italian or Catalan layout, a word glued to the word
+         * before it by an apostrophe ("l'homme", "c'est", "qu'il", "dell'arte") can be swiped in one stroke through all its
+         * letters (the glued forms are added to the swipe words, from lists counted in Common Voice text; heads such as "qu" that
+         * are hardly ever words alone are no longer swipes of their own), the sentence context reads such a word by the word after
+         * its apostrophe, and a word swiped right after a typed "l'" or "qu'" joins it with no space. On by default; off is the
+         * swiping of 0.1.39.
+         */
+        const val SWIPE_ELISIONS = "swipe_elisions"
+
+        /**
          * Boolean (after 0.1.33). "Record my swipes to improve swipe typing (stays on this phone)": each swipe's stroke, the letter
          * keys and the word finally kept are written to the app's private no-backup storage, capped at about the last 2000
          * swipes, never in password, incognito, no-learning or personal-detail fields and never before the first unlock
@@ -753,6 +763,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             UI_LANGUAGE, UI_LANGUAGE_OFFER,
             SWIPE_WORD_CHOICE, SWIPE_LEARN_OFFSET,
             VOICE_PACKS,
+            SWIPE_ELISIONS,
         )
     }
 
@@ -832,6 +843,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_WORD_CHOICE = true
         /** On: where the user's swipes lie is learned and taken off new strokes (off is 0.1.37, nothing learned). */
         const val SWIPE_LEARN_OFFSET = true
+        /** On: French, Italian and Catalan elided words ("l'homme", "c'est") are swiped in one stroke (off is 0.1.39). */
+        const val SWIPE_ELISIONS = true
         /** Off: no swipe is recorded (on keeps the user's own swipes on the phone, to share by hand). */
         const val SWIPE_RECORD = false
         /** On: the word after a swiped pair word can put the word as swiped back (off is 0.1.33). */
@@ -1192,6 +1205,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeLearnOffset: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_LEARN_OFFSET, Defaults.SWIPE_LEARN_OFFSET)
         set(v) = put(Keys.SWIPE_LEARN_OFFSET, v)
+
+    /** "Elided words in one swipe" under "Learn where you swipe" ([Keys.SWIPE_ELISIONS]). */
+    var swipeElisions: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_ELISIONS, Defaults.SWIPE_ELISIONS)
+        set(v) = put(Keys.SWIPE_ELISIONS, v)
 
     /** "Record my swipes to improve swipe typing" under "Better long words" ([Keys.SWIPE_RECORD]). */
     var swipeRecord: Boolean

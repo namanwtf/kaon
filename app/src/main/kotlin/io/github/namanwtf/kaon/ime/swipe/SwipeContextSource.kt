@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.ime.KdicDictionaries
 import io.github.namanwtf.kaon.ime.UserDictionaryStore
 import io.github.namanwtf.kaon.prediction.KdlmModel
 import io.github.namanwtf.kaon.swipe.SwipeContextPrior
+import io.github.namanwtf.kaon.swipe.SwipeElisions
 import io.github.namanwtf.kaon.swipe.SwipeModelPrior
 import io.github.namanwtf.kaon.swipe.SwipePrior
 import java.text.Normalizer
@@ -25,6 +26,11 @@ import java.text.Normalizer
  * open already (the bar's engine uses it: [models] never opens a file), the two words before the swipe are read by it
  * ([SwipeModelPrior] over [KdlmSwipeModel]), with the pairs above inside. Only with the new language data on, as on the bar.
  * Without the download, or off, the prior is exactly the one of 0.1.36.
+ *
+ * "Elided words in one swipe" ([elisions], on): on a layout of a language with elision (French, Italian, Catalan) the word
+ * before is read without its elision head, as the strip reads it ("l'homme" is "homme"; a lone "l'" gives no pair), and a glued
+ * candidate ("l'homme") is asked about by the word after its apostrophe ([SwipeElisions.prior]), as the pairs count it. Off,
+ * or on another layout, the prior is exactly the one of 0.1.39.
  */
 class SwipeContextSource(
     private val dictionaries: KdicDictionaries,
@@ -36,6 +42,8 @@ class SwipeContextSource(
     private val modelContext: () -> Boolean = { false },
     /** The "Better suggestions" model of a dictionary language if one is open now, without opening anything. */
     private val models: (String) -> KdlmModel? = { null },
+    /** "Elided words in one swipe", asked once per stroke. */
+    private val elisions: () -> Boolean = { false },
 ) {
     /**
      * The prior for a word swiped after [previous] (null: at the start of a sentence or field), or null if nothing is known.
@@ -43,6 +51,15 @@ class SwipeContextSource(
      * known, and no next-word model is read.
      */
     fun priorFor(languageId: String, previous: String?, before: List<String>? = null): SwipePrior? {
+        val language = KdicDictionaries.languageOf(languageId)
+        if (!elisions() || !SwipeElisions.applies(language)) return priorOf(languageId, previous, before)
+        // the word before as the strip reads it; after a lone head ("l'") no pair is known
+        val prev = previous?.let { Elision.content(normalisePrevious(it), language) }
+        if (prev != null && prev.isEmpty()) return null
+        return SwipeElisions.prior(priorOf(languageId, prev, before), language)
+    }
+
+    private fun priorOf(languageId: String, previous: String?, before: List<String>?): SwipePrior? {
         val pairs = pairsPrior(languageId, previous)
         if (before == null || !modelContext() || !nextWordData()) return pairs
         val dict = dictionaries.peek(languageId) ?: return pairs

@@ -82,7 +82,23 @@ class SwipeFailureLab {
 
     // ------------------------------------------------------------------ data
 
-    class Lang(val id: String, val dict: KdicDictionary, val lex: SwipeLexicon, val layout: SwipeLayout, val rank: Map<String, Int>)
+    class Lang(val id: String, val dict: KdicDictionary, val lex: SwipeLexicon, val layout: SwipeLayout, val rank: Map<String, Int>, val words: List<Pair<String, Int>> = emptyList()) {
+        /** The lexicon with "Elided words in one swipe" ([io.github.namanwtf.kaon.swipe.SwipeElisions]): [lex] in a language without elision. */
+        val elided: SwipeLexicon by lazy { elidedFrom(-1) }
+
+        private val floors = java.util.concurrent.ConcurrentHashMap<Int, SwipeLexicon>()
+
+        /** [elided] with the glued forms of words of frequency [minBase] or more only (-1: as the keyboard makes them). */
+        fun elidedFrom(minBase: Int): SwipeLexicon = floors.getOrPut(minBase) {
+            if (!io.github.namanwtf.kaon.swipe.SwipeElisions.applies(id)) lex
+            else SwipeLexiconBuilder.build(
+                layout.letters,
+                if (minBase < 0) io.github.namanwtf.kaon.swipe.SwipeElisions.words(id, words) else io.github.namanwtf.kaon.swipe.SwipeElisions.words(id, words, minBase),
+            ).also {
+                println("LAB-ELIDED $id from $minBase: ${lex.wordCount} -> ${it.wordCount} words, ${lex.approxMemoryBytes() / 1024} -> ${it.approxMemoryBytes() / 1024} KiB")
+            }
+        }
+    }
 
     private fun lang(id: String, layout: SwipeLayout): Lang {
         val dict = KdicDictionary.read(File(dictDir, "$id.kdic").readBytes())
@@ -91,7 +107,7 @@ class SwipeFailureLab {
         list.sortByDescending { it.second }
         val rank = HashMap<String, Int>()
         list.forEachIndexed { i, (w, _) -> rank.putIfAbsent(SwipeContextPrior.key(w), i) }
-        return Lang(id, dict, SwipeLexiconBuilder.build(layout.letters, list), layout, rank)
+        return Lang(id, dict, SwipeLexiconBuilder.build(layout.letters, list), layout, rank, list)
     }
 
     /** One stroke to decode: the word meant, the word before (context) and the word right before (rules), the stroke in px. */
@@ -457,21 +473,28 @@ class SwipeFailureLab {
      * The pipeline of [Pipeline] with "Sharper word choice" ([io.github.namanwtf.kaon.swipe.SwipeReranker]) after the prior,
      * as [SwipeEngine] runs it; [weights] null is the shipped weights.
      */
-    class Reranked(name: String, private val weights: DoubleArray? = null, priorFn: ((SwipeFailureLab, Case, Lang, SwipePrior?) -> SwipePrior?)? = null) :
-        Pipeline(name, priorFn = priorFn) {
+    class Reranked(
+        name: String, private val weights: DoubleArray? = null,
+        /** "Elided words in one swipe": the lexicon with the glued forms, the context read without elision heads. */
+        val elision: Boolean = false,
+        /** With [elision]: only words of this frequency or more get glued forms. */
+        private val minBase: Int = -1,
+        priorFn: ((SwipeFailureLab, Case, Lang, SwipePrior?) -> SwipePrior?)? = null,
+    ) : Pipeline(name, priorFn = priorFn) {
         private val decoder = SwipeBeamDecoder(params)
         private val rescorer = SwipeShapeRescorer(shortShape!!)
         private val rr = io.github.namanwtf.kaon.swipe.SwipeReranker(weights ?: io.github.namanwtf.kaon.swipe.SwipeReranker.WEIGHTS)
         override fun decode(lab: SwipeFailureLab, c: Case, lang: Lang, p: Prep, prior: SwipePrior?): List<SwipeCandidate> {
             val em = p.em ?: return emptyList()
             val k = SwipeEngine.PRIOR_POOL
-            val dec = decoder.decode(em, lang.lex, k, long)
-            val shaped = rescorer.rescore(dec, p.nx, p.ny, p.m, lang.layout, lang.lex, k)
+            val lex = if (elision) lang.elidedFrom(minBase) else lang.lex
+            val dec = decoder.decode(em, lex, k, long)
+            val shaped = rescorer.rescore(dec, p.nx, p.ny, p.m, lang.layout, lex, k)
             val ctx = if (prior == null) shaped else SwipeEngine.withPrior(shaped, prior, k)
             val nt = DoubleArray(p.m) { (c.ts[it] - c.ts[0]).toDouble() }
             for (i in 1 until p.m) if (nt[i] < nt[i - 1]) nt[i] = nt[i - 1]
             val s = rr.stroke(p.nx, p.ny, nt, p.m, lang.layout)
-            return rr.rerank(ctx, dec.associate { it.surface to it.score }, shaped.associate { it.surface to it.score }, s, lang.layout, lang.lex, lab.keep)
+            return rr.rerank(ctx, dec.associate { it.surface to it.score }, shaped.associate { it.surface to it.score }, s, lang.layout, lex, lab.keep)
         }
     }
 
@@ -525,8 +548,15 @@ class SwipeFailureLab {
             val w = if (name == "shipped") null else g.substringAfter(':').split('/').map { it.toDouble() }.toDoubleArray()
             listOf(Reranked("rr-$name", w), Reranked("rr-$name+model", w) { lab, c, lang, base -> lab.twoWords(c, lang, base) })
         }
+        // KAON_SWIPE_FAIL_ELISION: "Elided words in one swipe" after the shipped word choice, without and with the download
+        val elVs = if (System.getenv("KAON_SWIPE_FAIL_ELISION") == null) emptyList() else listOf(
+            Reranked("elision", elision = true),
+            Reranked("elision+model", priorFn = { lab, c, lang, base -> lab.twoWords(c, lang, base, elision = true) }, elision = true),
+        ) + (System.getenv("KAON_SWIPE_FAIL_ELISION_FLOORS")?.split(',')?.map { it.trim().toInt() }.orEmpty()).map {
+            Reranked("elision-from-$it", elision = true, minBase = it)
+        }
         val only = System.getenv("KAON_SWIPE_FAIL_VARIANTS")?.split(',')
-        return all.filter { only == null || it.name == "v0.1.33" || it.name in only } + lmVs + boostVs + beamVs + rrVs
+        return all.filter { only == null || it.name == "v0.1.33" || it.name in only } + lmVs + boostVs + beamVs + rrVs + elVs
     }
 
     private val priors = HashMap<String, SwipeContextPrior?>()
@@ -645,10 +675,14 @@ class SwipeFailureLab {
     }
 
     /** The prior of "Read the words before with Better suggestions", as the keyboard builds it (SwipeContextSource). */
-    fun twoWords(c: Case, lang: Lang, base: SwipePrior?, params: io.github.namanwtf.kaon.swipe.SwipeModelPrior.Params = io.github.namanwtf.kaon.swipe.SwipeModelPrior.Params()): SwipePrior? {
+    fun twoWords(
+        c: Case, lang: Lang, base: SwipePrior?, params: io.github.namanwtf.kaon.swipe.SwipeModelPrior.Params = io.github.namanwtf.kaon.swipe.SwipeModelPrior.Params(),
+        elision: Boolean = false,
+    ): SwipePrior? {
         if (!c.hasContext) return base
         val m = modelOf(lang) ?: return base
         val prev = c.before.takeLast(2).map { SwipeContextPrior.key(it.trim().trimEnd('.', ',', '!', '?', ';', ':'), lang.dict.locale) }
+            .map { if (elision) io.github.namanwtf.kaon.swipe.SwipeElisions.content(it, lang.id) else it }
         return io.github.namanwtf.kaon.swipe.SwipeModelPrior(LabModel(m, prev), base as? SwipeContextPrior, params, lang.dict.locale)
     }
 
@@ -661,9 +695,15 @@ class SwipeFailureLab {
     /** The bar's words after the decode, as the keyboard orders them (the "its" rule and the pairs on English layouts). */
     private fun ranked(v: Variant, c: Case, lang: Lang, p: Prep): List<String> {
         val ctx = (v as? Pipeline)?.ctx ?: SwipeContextPrior.Params.SHARPER
-        val base = priorOf(c, lang, ctx)
+        val elision = (v as? Reranked)?.elision == true && io.github.namanwtf.kaon.swipe.SwipeElisions.applies(lang.id)
+        // "Elided words in one swipe": the word before read without its elision head, as the strip reads it
+        val cc = if (elision && c.previous != null) {
+            Case(c.set, c.word, io.github.namanwtf.kaon.swipe.SwipeElisions.content(c.previous, lang.id), c.hasContext, c.adjacent, c.xs, c.ys, c.ts, c.fast, c.loop, c.before, c.session)
+        } else c
+        val base = priorOf(cc, lang, ctx)
         val fn = (v as? Pipeline)?.priorFn
-        val cands = v.decode(this, c, lang, p, if (fn != null) fn(this, c, lang, base) else base)
+        val made = if (fn != null) fn(this, c, lang, base) else base
+        val cands = v.decode(this, c, lang, p, if (elision) io.github.namanwtf.kaon.swipe.SwipeElisions.prior(made, lang.id) else made)
         var words = cands.map { it.surface }
         if (v.rules && c.hasContext && lang.id == "en" && words.isNotEmpty()) {
             words = ApostropheTwins.reorder(words, c.adjacent, lang.dict)
@@ -710,6 +750,8 @@ class SwipeFailureLab {
                 res.encode += p.encodeMs
                 val cats = listOf("all") + categories(c, lang, p, scale)
                 var base = -2
+                val ranks = IntArray(vs.size)
+                val tops = arrayOfNulls<String>(vs.size)
                 for ((i, v) in vs.withIndex()) {
                     val t0 = now()
                     val words = ranked(v, c, lang, p)
@@ -738,10 +780,17 @@ class SwipeFailureLab {
                             val mine = v.decode(this, c, lang, p, priorOf(c, lang, SwipeContextPrior.Params.SHARPER)).map { it.surface }
                             check(direct == mine) { "the lab's v0.1.33 differs from the engine for ${c.word}: $direct / $mine" }
                         }
-                    } else {
-                        if (r == 0 && base != 0) { res.fixed[i]++; if (res.changes[i].size < 40) res.changes[i] += "+ ${c.word} (was ${ranked(vs[0], c, lang, p).firstOrNull()}) after ${c.previous}" }
-                        if (r != 0 && base == 0) { res.broken[i]++; if (res.changes[i].size < 80) res.changes[i] += "- ${c.word} (now ${words.firstOrNull()}) after ${c.previous}" }
                     }
+                    ranks[i] = r
+                    tops[i] = words.firstOrNull()
+                }
+                // fixed / broken against v0.1.33, or against the variant KAON_SWIPE_FAIL_BASE names
+                val b = vs.indexOfFirst { it.name == System.getenv("KAON_SWIPE_FAIL_BASE") }.coerceAtLeast(0)
+                for (i in vs.indices) {
+                    if (i == b) continue
+                    val r = ranks[i]
+                    if (r == 0 && ranks[b] != 0) { res.fixed[i]++; if (res.changes[i].size < 40) res.changes[i] += "+ ${c.word} (was ${tops[b]}) after ${c.previous}" }
+                    if (r != 0 && ranks[b] == 0) { res.broken[i]++; if (res.changes[i].size < 80) res.changes[i] += "- ${c.word} (now ${tops[i]}) after ${c.previous}" }
                 }
                 historyAfter(c, lang)
                 learnOffset(c, lang, p)
@@ -821,7 +870,7 @@ class SwipeFailureLab {
         say("| category | n | " + res.variants.joinToString(" | ") { "$it top-1 / top-3 %" } + " |")
         say("|---|---|" + res.variants.joinToString("") { "---|" })
         for ((cat, t) in res.cats) say("| $cat | ${t[0].n} | " + t.joinToString(" | ") { it.cell() } + " |")
-        if (res.variants.size > 1) say("| fixed / broken against v0.1.33 | | - | " + (1 until res.variants.size).joinToString(" | ") { "${res.fixed[it]} / ${res.broken[it]}" } + " |")
+        if (res.variants.size > 1) say("| fixed / broken against ${System.getenv("KAON_SWIPE_FAIL_BASE") ?: "v0.1.33"} | | - | " + (1 until res.variants.size).joinToString(" | ") { "${res.fixed[it]} / ${res.broken[it]}" } + " |")
         say("| decode after the encoder, CPU p50 / p95 ms | | " + res.times.joinToString(" | ") { "%.2f / %.2f".format(q(it, 50), q(it, 95)) } + " |")
         val all = res.cats["all"]?.get(0)?.n ?: 0
         say()

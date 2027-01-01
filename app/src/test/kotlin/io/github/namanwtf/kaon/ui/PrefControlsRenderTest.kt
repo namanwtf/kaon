@@ -982,10 +982,39 @@ class PrefControlsRenderTest {
         rule.onNode(row).assertIsNotEnabled().assertIsOff()
         prefs.swipeTyping = true
         rule.waitForIdle()
-        val learn = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_learn_offset), substring = true))
+        val elisions = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_elisions), substring = true))
             .fetchSemanticsNode().boundsInRoot
         val rec = rule.onNode(row).fetchSemanticsNode().boundsInRoot
-        assertTrue(rec.top >= learn.bottom - 1f && rec.top - learn.bottom < learn.height, "under learn where you swipe: $learn, $rec")
+        assertTrue(rec.top >= elisions.bottom - 1f && rec.top - elisions.bottom < elisions.height, "under elided words in one swipe: $elisions, $rec")
+    }
+
+    /** "Elided words in one swipe": right under "Learn where you swipe", on at first, stored on its own, dimmed without swipe typing. */
+    @Test
+    fun theElidedWordsSwitchIsUnderLearnWhereYouSwipeAndDimmedWithoutSwipeTyping() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SWIPE_ELISIONS && it.route == Route.GESTURES })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.GESTURES, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val elisions = row(io.github.namanwtf.kaon.R.string.ui_swipe_elisions)
+        val learn = row(io.github.namanwtf.kaon.R.string.ui_swipe_learn_offset)
+        rule.onNode(elisions).performScrollTo().assertIsOn().assertIsEnabled()
+        val under = rule.onNode(learn).fetchSemanticsNode().boundsInRoot
+        val it = rule.onNode(elisions).fetchSemanticsNode().boundsInRoot
+        assertTrue(it.top >= under.bottom - 1f && it.top - under.bottom < under.height, "under learn where you swipe: $under, $it")
+        rule.onNode(elisions).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.swipeElisions, "the click is stored")
+        assertEquals(true, prefs.swipeLearnOffset, "and only this switch changed")
+        assertEquals(true, prefs.swipeWordChoice, "and only this switch changed")
+        rule.onNode(elisions).assertIsOff()
+        rule.onNode(elisions).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.swipeElisions)
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(elisions).assertIsNotEnabled().assertIsOn()
+        prefs.resetAll()
     }
 
     /** "Let the next word fix a swiped pair": right under the pairs switch, on at first, dimmed while it or swipe typing is off. */

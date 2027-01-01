@@ -1089,3 +1089,63 @@ the taps; both live in one file.
 **Limits.** It corrects an offset, not a shape: a stroke that rounds corners or stops short is for the word choice. It learns
 from the words kept, so a word kept by mistake teaches a little of the wrong offset (one swipe of 120 at most). The FUTO people
 barely have an offset, so the measurement on them is the "costs nothing" line; the gains are on simulated offsets.
+
+## Elided words in one stroke (after 0.1.39)
+
+**Measured first.** French swipes were read right less often than any other language with a "Better suggestions" download
+(human-like strokes over held-out Common Voice sentences on AZERTY: 79.2 % top-1, English 90.9 %). `SwipeFailureLab` sorts
+what 0.1.33 missed there (21.6 % of 3 209 swipes): a word that is not a swipe word 9.9 points, **7.1 of them elided words**
+("l'homme", "c'est", "n'a", "qu'il", 228 swipes, every one missed); a key more or fewer in the middle of the path 5.5 (two
+words on one path); the same keys spelled otherwise 1.5 (accents, "œ"); a key more or fewer at the end 1.1, mostly "qui" read
+as the fragment "qu"; another first key 1.1. Hyphenated words are swiped in parts; AZERTY's geometry showed no cause of its
+own. Italian elides less (42 of 2 834 swipes, 1.5 %), Catalan in between (104 of 2 832, 3.7 %).
+
+The cause is the word list, not the decoder. The dictionaries are counted from text that splits "l'homme" into "l'" and
+"homme" (wordfreq's tokens), so French, Italian and Catalan had no elided word, and kept the heads as words of their own
+("qu" at frequency 216 of 255 in French, "aujourd", Italian "dell", "quest", "sull") next to chat spellings without the apostrophe
+("cest", "quil", "jai"). The folded key path of "l'homme" is "lhomme": no word of the list had it.
+
+**The change** (`SwipeElisions`, "Elided words in one swipe", `swipe_elisions`). When the swipe words of one of these
+languages are read, each elision head gets the words that follow it, glued ("l'" + "homme"), at the frequency of the word
+lowered by the head's offset, and the heads that are far more often heads than words are left out. The rules are counted in
+Common Voice text (CC0) outside the benches' buckets, by `tools/dicts/swipe_elisions.py` (the output is committed as
+`SwipeElisionData`, about 44 kB of source):
+
+* the heads before a noun (French and Catalan "l", "d"; Italian "l", "dell") take any word of frequency 90 or more (of 255;
+  about nine French words in ten) that starts with a vowel or an h, except frequent words (300 uses or more) found after them
+  in under 0.2 % of their uses ("et", "il", "avec"; "anche", "è"). French and Catalan "l" and "d" have a list each: "l'" is also
+  a pronoun before a verb ("l'a", "l'ont"). Italian's other heads before a noun ("all", "nell", "dall", "sull", "un", "quest",
+  "quell", "d") come before their words too rarely for that (a median share under 1 %, 32 · log10 under −64) and take only the
+  words seen after them, as the heads below;
+* the other heads ("c", "j", "n", "s", "m", "t", "qu", "jusqu", "lorsqu"; Italian "c", "anch", "sant"...) take only the words
+  seen after them at least 5 times and in 0.2 % of their uses or more ("c'est", "j'ai", "qu'il", "s'est");
+* the offset of a head is 32 · log10 of the median share of its words' uses that come after it (French "l'" −20, "d'" −35,
+  "c'" −37, "qu'" −64; Italian "l'" −20, "dell'" −36, "un'" −32 over its own words), so "l'homme" is about a fifth as common as
+  "homme", "qu'elle" a hundredth of "elle";
+* a glued form on the same keys as a word of the list comes one step after that word ("la" before "l'a"), unless the text holds
+  the glued form more often than the word ("cest" and "c'est", "quil" and "qu'il", "lune" and "l'une": a list of 144 French,
+  20 Italian and 43 Catalan words), where it comes one step before;
+* heads seen alone in under a tenth of their uses as heads are no longer swipes ("qu", "jusqu", "lorsqu", "puisqu",
+  "quelqu", "aujourd"; Italian "dell", "all", "nell", "quest", "quell", "anch", "tutt"...). Catalan has none.
+
+The sentence context (`SwipeContextSource`) reads the word before without its head, as the bar does, and asks about a glued
+candidate by the word after its apostrophe (`SwipeElisions.prior`): the pairs count "de homme", not "de l'homme". A word swiped
+right after a typed "l'" or "qu'" (a head the keyboard knows, `Elision`) joins it with no space and without its own head.
+
+**Chosen on the tuning sentences** (bucket 1) of French and Italian: the first version, without the per-head list of "l'" and
+the order on one path, broke 18 French words against 114 fixed (top-1 83.7 %); with them 16 against 117 (83.9 %). Italian:
+45 fixed, 3 broken (84.2 → 85.6 %). Nothing else was tried on these sets.
+
+**Held out** (bucket 0, the first 1 500 sentences of each language; docs/BENCHMARK.md, "Swipe: elided words in one stroke"):
+French 79.2 / 86.9 → 84.8 / 92.9 % top-1 / top-3 (with the download 81.4 → 87.5 %), 183 fixed, 4 broken; Italian 84.9 → 86.0 %
+(33 / 0); Catalan 81.7 → 84.6 % (84 / 2). The elided words themselves: 0 → 76.8 % (French), 78.6 % (Italian), 79.8 %
+(Catalan). English, German, Spanish and Portuguese are unchanged swipe for swipe; every other language's swipe words are
+untouched.
+
+**Cost.** The decode after the encoder takes 0.06 to 0.08 ms more on these three layouts (a larger word tree: French
+0.67 / 0.90 → 0.74 / 0.96 ms p50 / p95), the encoder nothing more. The glued forms are made once with the word tree, on the
+swipe thread. Off, the swipe words, the context and the text are exactly those of 0.1.39.
+
+**Limits.** The lists are what Common Voice holds: a rare word after "qu'" or "s'" is not a glued form, and open heads glue
+rare words that are never elided ("d'ya"). A stroke whose path is also a glued form's can now be read as it ("quelle" as
+"qu'elle", "quinze" as "qu'une"). Human-like synthetic strokes, not people's: there are no recorded French swipes to replay.

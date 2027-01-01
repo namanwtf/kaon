@@ -456,6 +456,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             params = { if (prefs.swipeSharper) SwipeContextPrior.Params.SHARPER else SwipeContextPrior.Params() },
             // "Read the words before with Better suggestions": only a model the bar's engine has open (nothing is opened here)
             modelContext = { prefs.swipeModelContext }, models = { if (locked) null else PredictionPacks.modelIfOpen(it) },
+            elisions = { prefs.swipeElisions },
         )
         swipe.priorSource = { lang ->
             // off: the one word before, exactly as in 0.1.36
@@ -1443,6 +1444,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.lightGrammar = prefs.lightGrammar
         c.translitSpace = prefs.translitSpace
         c.translitSwipe = prefs.translitSwipe
+        c.swipeElisions = prefs.swipeElisions
         c.vietnameseTelex = prefs.vietnameseTelex
         c.zhShortcuts = prefs.zhShortcuts
         c.cjkLearn = prefs.cjkLearn

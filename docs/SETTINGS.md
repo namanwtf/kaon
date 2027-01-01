@@ -129,7 +129,15 @@ decoded. Off, nothing is learned or read and strokes are decoded as drawn, as in
 are new keys with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`, block `swipe0137`). Tested
 by `SwipeWordChoiceTest`, `SwipeHandOffsetTest`, `TouchKeysSwipeOffsetTest`, `SwipeOutcomesPairTest`,
 `SwipeTypingControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`; docs/GESTURES.md,
-swipe/docs/swipe-accuracy.md. After them comes "Record my swipes to improve swipe typing"
+swipe/docs/swipe-accuracy.md. Then "Elided words in one swipe" (`gestures.swipe_elisions`, `swipe_elisions`, on after 0.1.39;
+dimmed while swipe typing is off): on a French, Italian or Catalan layout "l'homme", "c'est", "qu'il" or "dell'arte" is swiped
+in one stroke through all its letters (the glued forms are added to the swipe words from lists in the swipe module, and heads
+such as "qu" that are hardly ever words alone are no longer swipes of their own), the sentence context reads such a word by the
+word after its apostrophe, and a word swiped right after a typed "l'" joins it with no space. Other layouts never change. Off,
+the swipe words, the context and the text are exactly as in 0.1.39 (`SwipeElisionsAppTest`, `InputLogicSwipeTest`). A new key
+with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`, block `swipe0139`). Tested by
+`SwipeElisionsTest`, `SwipeElisionsAppTest`, `InputLogicSwipeTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and
+`SettingsIndexTest`; docs/GESTURES.md, docs/BENCHMARK.md. After it comes "Record my swipes to improve swipe typing"
 (`gestures.swipe_record`, `swipe_record`, **off**; dimmed while swipe typing is off): on, each swipe's stroke, the letter keys
 and the word finally kept are written to the app's private no-backup storage, about the last 2000 swipes, never in a password,
 incognito, no-learning or no-suggestion field, a field that declares itself as a personal-detail field (email, phone, web

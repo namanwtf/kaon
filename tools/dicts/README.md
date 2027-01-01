@@ -206,6 +206,21 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
 * No Chinese, Japanese, Korean or Vietnamese (they need segmentation or a different input method).
 * Apostrophes: only en, fr and uk dictionaries contain words with apostrophes. For French/Italian elision
   ("l'homme") the app should treat the apostrophe as a word break unless the word before it is in the dictionary.
+  For swipe typing (after 0.1.39) the glued forms of French, Italian and Catalan are added to the swipe words by the keyboard,
+  from lists written by `swipe_elisions.py` (below); the dictionaries themselves do not change.
+
+### Elided words for swipe typing (`swipe_elisions.py`, after 0.1.39)
+
+A swipe draws "l'homme" as one word, and the dictionaries, counted from text that splits it into "l'" and "homme", have no
+such word ("Elided words in one swipe", docs/GESTURES.md). `swipe_elisions.py` counts, in the same Common Voice text as
+`fetch_ngrams.py` (CC0; at its pinned commit, never a line of the held-out or tuning buckets nor one holding a bench
+sentence), how often each head ("l", "qu", "dell"...) comes before each word in French, Italian and Catalan, and writes
+`swipe/src/main/kotlin/io/github/namanwtf/kaon/swipe/SwipeElisionData.kt`: the heads with their frequency offset and, for the
+heads that do not take any word, the words they take; per language the frequent words no head before a noun takes; the heads
+that are hardly ever words alone ("qu", "dell"), no longer offered as swipes; and the words that come after a glued form on
+the same keys ("cest" after "c'est"). The rules are in the script's docstring; `--check` compares with the committed file.
+
+    python swipe_elisions.py --cache /path/to/cache      # clones Common Voice's text at the pinned commit (about 240 MB)
 
 ## Hinglish (`hi-latn.kdic`)
 

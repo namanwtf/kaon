@@ -8,6 +8,7 @@
     <string name="ui_kw_swipe_long_words">long words, long swipe, longer words, big words, swipe accuracy, swipe matching, wrong long word</string>
     <string name="ui_kw_swipe_word_choice">word choice, sharper word choice, swipe accuracy, swipe matching, wrong swiped word, swipe ranking, better swipe</string>
     <string name="ui_kw_swipe_learn_offset">learn where you swipe, swipe offset, swipe adapts, personal swipe, thumb, swipe lands low, swipe calibration, swipe accuracy</string>
+    <string name="ui_kw_swipe_elisions">elision, elided words, glued words, l\'homme, c\'est, qu\'il, j\'ai, dell\'arte, l\'any</string>
     <string name="ui_kw_swipe_record">record swipes, swipe recording, swipe data, export swipes, share swipes, delete swipes, improve swipe typing, swipe traces, swipe log</string>
     <string name="ui_kw_swipe_short_words">short words, short swipe, small words, two letter words, three letter words, swipe accuracy, swipe matching</string>
     <string name="ui_kw_swipe_typing">glide, gesture typing, slide, swipe, word gesture, trace, draw words, shape writing</string>

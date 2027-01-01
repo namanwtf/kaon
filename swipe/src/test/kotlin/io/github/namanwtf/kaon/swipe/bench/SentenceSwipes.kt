@@ -6,9 +6,11 @@ package io.github.namanwtf.kaon.swipe.bench
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.swipe.SwipeCandidate
 import io.github.namanwtf.kaon.swipe.SwipeContextPrior
+import io.github.namanwtf.kaon.swipe.SwipeElisions
 import io.github.namanwtf.kaon.swipe.SwipeEngine
 import io.github.namanwtf.kaon.swipe.SwipeLayout
 import io.github.namanwtf.kaon.swipe.SwipeLexicon
+import io.github.namanwtf.kaon.swipe.SwipePrior
 import io.github.namanwtf.kaon.swipe.SyntheticSwipes
 import io.github.namanwtf.kaon.swipe.WordFolding
 import java.io.File
@@ -85,18 +87,25 @@ object SentenceSwipes {
 
     private fun rankOf(list: List<SwipeCandidate>, word: String) = list.indexOfFirst { SwipeContextPrior.key(it.surface) == SwipeContextPrior.key(word) }
 
-    /** Top-1 and top-3 of [cases] with [params] (null: without context), and the top-1 fixes and breaks against none. */
-    fun score(cases: List<Case>, dict: KdicDictionary, params: SwipeContextPrior.Params?): Result {
+    /**
+     * Top-1 and top-3 of [cases] with [params] (null: without context), and the top-1 fixes and breaks against none. With
+     * [elisions] (a dictionary language, "Elided words in one swipe"), the prior as the keyboard builds it then: the word before
+     * without its elision head, a glued candidate asked about by the word after its apostrophe ([SwipeElisions.prior]).
+     */
+    fun score(cases: List<Case>, dict: KdicDictionary, params: SwipeContextPrior.Params?, elisions: String? = null): Result {
         var top1 = 0
         var top3 = 0
         var fixed = 0
         var broken = 0
-        val priors = HashMap<String?, SwipeContextPrior?>()
+        val priors = HashMap<String?, SwipePrior?>()
         for (c in cases) {
             val base = rankOf(c.candidates, c.word)
             val r = if (params == null) base else {
                 val key = c.previous?.lowercase()
-                val p = if (priors.containsKey(key)) priors[key] else prior(dict, c.previous, params).also { priors[key] = it }
+                val p = if (priors.containsKey(key)) priors[key] else {
+                    if (elisions == null) prior(dict, c.previous, params)
+                    else SwipeElisions.prior(prior(dict, c.previous?.let { SwipeElisions.content(it, elisions) }, params), elisions)
+                }.also { priors[key] = it }
                 rankOf(withPrior(c.candidates, p), c.word)
             }
             if (r == 0) top1++
@@ -108,6 +117,6 @@ object SentenceSwipes {
     }
 
     /** [candidates] reordered as [SwipeEngine.decode] does with [prior] (none: unchanged). */
-    fun withPrior(candidates: List<SwipeCandidate>, prior: SwipeContextPrior?): List<SwipeCandidate> =
+    fun withPrior(candidates: List<SwipeCandidate>, prior: SwipePrior?): List<SwipeCandidate> =
         if (prior == null) candidates else SwipeEngine.withPrior(candidates, prior, candidates.size)
 }
