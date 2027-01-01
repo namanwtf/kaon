@@ -897,10 +897,10 @@ give "lhomme", "l'homme" or "homme" wrong.
 
 "Elided words in one swipe" (`swipe_elisions`, on; docs/GESTURES.md) adds the glued forms to the swipe words of those three
 languages, from lists counted in Common Voice text (CC0) that the benches never measure on (`tools/dicts/swipe_elisions.py`,
-its output `SwipeElisionData.kt` is in the swipe module): the heads before a noun ("l'", "d'"; Italian also "dell'", "un'",
-"all'"...) take any word with a vowel or an h first but those that almost never follow them ("et", "il"; French "l'" has its
-own list, being also a pronoun before a verb), the other heads take the words seen after them ("c'est", "j'ai", "qu'il",
-"s'est"), each a little less common than its word by how often the word is elided in the text; a glued form on the same keys as
+its output `SwipeElisionData.kt` is in the swipe module): the heads before a noun (French and Catalan "l'", "d'", Italian
+"l'", "dell'") take any word of frequency 90 or more with a vowel or an h first but those that almost never follow them ("et",
+"il"; "l'" and "d'" have a list of their own, "l'" being also a pronoun before a verb), the other heads take the words seen
+after them ("c'est", "j'ai", "qu'il", "s'est", "un'altra", "nell'anno"), each a little less common than its word by how often the word is elided in the text; a glued form on the same keys as
 a word comes after it ("la" before "l'a") unless the text holds the glued form more often ("c'est" before "cest"); and heads
 that are hardly ever words alone are no longer swipes of their own ("qu", "jusqu", "dell"). The sentence context reads a glued
 word by the word after its apostrophe, as the pairs count it, and a word swiped right after a typed "l'" joins it with no space.
@@ -913,34 +913,49 @@ setting at its default:
 
 | set | swipes | all | 1-2 letters | 3 | 4 | 5-7 | 8+ | doubled letter | elided words | fixed / broken |
 |---|---|---|---|---|---|---|---|---|---|---|
-| French, Common Voice | 3 209 | 79.2 / 86.9 → **84.8 / 92.9** | 93.3 → 94.1 | 84.0 → 90.9 | 74.8 → 84.4 | 72.1 → 77.6 | 67.5 → 75.8 | 62.1 → 70.4 | 0.0 → 76.8 | 183 / 4 |
-| the same, with Better suggestions | 3 209 | 81.4 / 87.3 → **87.5 / 93.5** | 93.5 → 94.4 | 84.4 → 91.9 | 79.2 → 89.1 | 76.1 → 82.6 | 68.5 → 77.1 | 65.6 → 74.7 | 0.0 → 79.8 | |
-| Italian, Common Voice | 2 834 | 84.9 / 92.2 → **86.0 / 93.5** | 94.2 → 94.2 | 88.3 → 88.7 | 85.3 → 86.1 | 82.2 → 83.2 | 80.1 → 82.8 | 77.7 → 81.4 | 0.0 → 78.6 | 33 / 0 |
-| the same, with Better suggestions | 2 834 | 87.4 / 92.8 → **88.5 / 94.0** | 95.1 → 95.1 | 90.9 → 91.3 | 86.9 → 87.6 | 86.3 → 87.1 | 81.9 → 84.8 | 81.6 → 85.2 | 0.0 → 81.0 | |
+| French, Common Voice | 3 209 | 79.2 / 86.9 → **84.8 / 92.9** | 93.3 → 94.1 | 84.0 → 90.9 | 74.8 → 84.4 | 72.1 → 77.5 | 67.5 → 75.6 | 62.1 → 70.4 | 0.0 → 75.9 | 181 / 4 |
+| the same, with Better suggestions | 3 209 | 81.4 / 87.3 → **87.4 / 93.5** | 93.5 → 94.4 | 84.4 → 91.9 | 79.2 → 89.1 | 76.1 → 82.5 | 68.5 → 76.8 | 65.6 → 74.7 | 0.0 → 78.9 | |
+| Italian, Common Voice | 2 834 | 84.9 / 92.2 → **86.1 / 93.4** | 94.2 → 94.2 | 88.3 → 88.7 | 85.3 → 86.1 | 82.2 → 83.5 | 80.1 → 82.7 | 77.7 → 81.6 | 0.0 → 83.3 | 35 / 0 |
+| the same, with Better suggestions | 2 834 | 87.4 / 92.8 → **88.5 / 94.0** | 95.1 → 95.1 | 90.9 → 91.3 | 86.9 → 87.6 | 86.3 → 87.3 | 81.9 → 84.5 | 81.6 → 85.0 | 0.0 → 81.0 | |
 | Catalan, Common Voice | 2 832 | 81.7 / 89.1 → **84.6 / 92.3** | 91.1 → 91.3 | 87.2 → 89.4 | 76.8 → 79.6 | 77.4 → 80.7 | 74.3 → 81.1 | 67.8 → 69.3 | 0.0 → 79.8 | 84 / 2 |
 | the same, with a Catalan next-word model (the lab's) | 2 832 | 84.7 / 89.5 → 87.7 / 92.7 | | | | | | | 0.0 → 84.6 | |
 | French, tuning sentences | 2 384 | 79.7 / 87.5 → 83.9 / 92.7 | 91.0 → 91.3 | 84.3 → 91.0 | 80.0 → 86.1 | 71.8 → 76.0 | 71.8 → 78.0 | 65.6 → 71.0 | 3.9 → 75.5 | 117 / 16 |
-| Italian, tuning sentences | 2 921 | 84.2 / 91.7 → 85.6 / 93.4 | 94.0 → 94.2 | 90.8 → 90.8 | 87.4 → 87.4 | 79.9 → 81.1 | 80.1 → 83.7 | 77.8 → 80.9 | 0.0 → 76.3 | 45 / 3 |
+| Italian, tuning sentences | 2 921 | 84.2 / 91.7 → 85.7 / 93.4 | 94.0 → 94.2 | 90.8 → 90.8 | 87.4 → 87.9 | 79.9 → 81.3 | 80.1 → 83.4 | 77.8 → 80.7 | 0.0 → 76.3 | 45 / 2 |
+| Catalan, tuning sentences (measured only) | 2 860 | 81.5 / 88.1 → 85.1 / 92.1 | 90.0 → 90.5 | 86.5 → 89.3 | 83.6 → 87.4 | 77.8 → 81.9 | 71.1 → 78.6 | 67.4 → 69.1 | 0.0 → 79.8 | 106 / 2 |
 | English, German, Spanish, Portuguese, Common Voice | 11 922 | unchanged, swipe for swipe (90.9, 87.1, 88.6, 89.2 top-1) | | | | | | | | 0 / 0 |
 
 (Fixed / broken: top-1 against 0.1.39 on the same strokes. "Catalan with a next-word model": the lab's model of the
 Catalan text; Catalan has no "Better suggestions" download.) Every other language's swipe words and context are the same as
 in 0.1.39 by construction (`SwipeElisionsAppTest`), and the Kaon Bench rows of every layout below show it.
 
-* **What is left in French** (15.2 % of the swipes missed, from 20.8): the elided words still missed are 1.7 points (53 of
+* **What is left in French** (15.2 % of the swipes missed, from 20.8): the elided words still missed are 1.7 points (55 of
   228: rare words after a head, and two forms on one path, "qu'elle" / "quelle"); the other causes above are untouched
   (names and rare words not in the dictionary 2.8, two words on one path 5.5, accents and "œ" 1.5, as measured before). The
-  breaks (4 held out, 16 in tuning) are words whose path is a glued form's: "quelle" read as "qu'elle", "quinze" as "qu'une",
-  "léger" as "l'effet"; in tuning also "la" as "l'a" after "Elle" (which the context prefers, and may be right).
+  breaks (4 held out, 16 in tuning) are words whose path is a glued form's: "quelle" read as "qu'elle" (twice), "quinze" as
+  "qu'une", "léger" as "l'effet"; in tuning also "la" as "l'a" after "Elle" (which the context prefers, and may be right). In
+  Catalan "passat" became "part" and "lectual" "l'actual"; Italian broke none held out. No category of any set lost more than
+  0.4 point top-1 but the few doubled-letter Catalan swipes (49: 67.3 → 65.3, one swipe).
 * **Italian** gains less because it elides less (1.5 % of its swipes, against 7.1 % in French); its misses are mostly two
   words on one path (6.0 points) and words not in the dictionary (5.2, of which 1.5 elided).
-* **Time**: the decode after the encoder, as the lab times it, 0.1.39 → on: French 0.67 / 0.90 → 0.74 / 0.96 ms p50 / p95,
-  Italian 0.67 / 1.20 → 0.73 / 1.28, Catalan 0.61 / 0.79 → 0.65 / 0.87 (a larger word tree); the other languages do not
-  change (0.62 to 0.68 ms). The encoder's 1.3 / 1.7 ms does not change. The glued forms are made once when the swipe words of
+* **Kaon Bench's synthetic swipe rows** (`:swipe:kaonBench`, every letter layout, the same strokes before and after; the
+  rows `before_elisions` hold 0.1.39's numbers): the held-out sentences with their context, top-1 standard / sloppy, French
+  AZERTY 80.7 / 79.5 → **86.4 / 85.0**, Italian 88.5 / 85.8 → **89.2 / 86.5**, Catalan 85.7 / 83.4 → **88.4 / 86.3** (top-3
+  87.5 → 93.9, 93.3 → 94.1, 90.5 → 93.6 standard). The 2 000 most frequent words swiped alone, with no sentence: French 88.55
+  → 87.85 top-1 (14 of 2 000 fewer; one is "qu", no longer a swipe of its own, the others are words a glued form now
+  outranks with no context to tell them apart) and 96.3 → 96.2 top-3, Italian 91.55 → 91.40 (3 fewer; "all" and "dell" are two
+  of them) and 97.9 → 97.75, Catalan 93.95 unchanged. Every row of every other layout is the same number as in 0.1.39.
+* **Time**: the decode after the encoder, as the lab times it on the held-out strokes, 0.1.39 → on: French 0.76 / 1.20 →
+  0.81 / 1.27 ms p50 / p95, Italian 0.62 / 0.84 → 0.65 / 0.89, Catalan 0.61 / 0.80 → 0.64 / 0.87 (a larger word tree); the
+  other languages do not change (0.60 to 0.71 ms p50, the same words). The encoder's 1.3–1.4 ms p50 does not change. The glued forms are made once when the swipe words of
   the language are read (on the swipe thread, with the word tree), never per stroke.
-* **Memory**: the word tree of French, Italian and Catalan grows (`SwipeElisionsTest` prints it): SWIPE_ELISIONS_MEMORY.
-  Nothing is loaded for any other language, nothing runs between swipes.
-* **Size**: the lists are code in the swipe module (about 44 kB of Kotlin source, 13 kB compressed): APK_SIZE_LINE.
+* **Memory**: the word tree of the swipe language grows, French 59 947 → 80 859 words (2.4 → 3.6 MiB), Italian 59 914 →
+  80 694 (2.4 → 3.7 MiB), Catalan 40 000 → 59 003 (1.6 → 2.7 MiB). Two rules keep it there, chosen on the tuning sentences:
+  only words of frequency 90 or more of 255 take a head (every rarer word together gained no swipe in tuning and would add a
+  fifth to the French tree), and an Italian head before a noun that its words follow less than about one use in a hundred
+  ("un'", "all'", "nell'", "sull'", "quest'"...) takes only the words seen after it (with every word it took the Italian tree to
+  11.2 MiB, for 0.1 point). Nothing is loaded for any other language, nothing runs between swipes.
+* **Size**: the lists are code in the swipe module (47 kB of Kotlin source, 14 kB compressed): the release APK grows by
+  17 872 bytes (arm64 27 141 979 → 27 159 851, each split the same, CI "APK sizes").
 * **Off** (`swipe_elisions` false) the swipe words, the context and the text are exactly those of 0.1.39
   (`SwipeElisionsAppTest`, `InputLogicSwipeTest`).
 

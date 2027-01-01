@@ -1109,7 +1109,7 @@ The cause is the word list, not the decoder. The dictionaries are counted from t
 languages are read, each elision head gets the words that follow it, glued ("l'" + "homme"), at the frequency of the word
 lowered by the head's offset, and the heads that are far more often heads than words are left out. The rules are counted in
 Common Voice text (CC0) outside the benches' buckets, by `tools/dicts/swipe_elisions.py` (the output is committed as
-`SwipeElisionData`, about 44 kB of source):
+`SwipeElisionData`, 47 kB of source, 14 kB compressed; the APK grows by 17.9 kB):
 
 * the heads before a noun (French and Catalan "l", "d"; Italian "l", "dell") take any word of frequency 90 or more (of 255;
   about nine French words in ten) that starts with a vowel or an h, except frequent words (300 uses or more) found after them
@@ -1134,16 +1134,22 @@ right after a typed "l'" or "qu'" (a head the keyboard knows, `Elision`) joins i
 
 **Chosen on the tuning sentences** (bucket 1) of French and Italian: the first version, without the per-head list of "l'" and
 the order on one path, broke 18 French words against 114 fixed (top-1 83.7 %); with them 16 against 117 (83.9 %). Italian:
-45 fixed, 3 broken (84.2 → 85.6 %). Nothing else was tried on these sets.
+45 fixed, 3 broken (84.2 → 85.6 %). Then the size: with every word after every open head, the Italian word tree went from
+2.4 to 11.2 MiB (every Italian head was open) and the French one from 2.4 to 4.1 MiB. Gluing only words of frequency 90 or
+more (`SwipeElisions.MIN_BASE`; 100 and 110 were also tried) changed no top-1 in French or Italian tuning (83.9, 85.6 %; 110
+cost 0.2 point in French) and listing the rare Italian heads (`OPEN_MIN_OFFSET`) none either (85.7 %, 45 fixed, 2 broken):
+French 3.6 MiB, Italian 3.7, Catalan 2.7 (from 2.9). Nothing else was tried on these sets.
 
 **Held out** (bucket 0, the first 1 500 sentences of each language; docs/BENCHMARK.md, "Swipe: elided words in one stroke"):
-French 79.2 / 86.9 → 84.8 / 92.9 % top-1 / top-3 (with the download 81.4 → 87.5 %), 183 fixed, 4 broken; Italian 84.9 → 86.0 %
-(33 / 0); Catalan 81.7 → 84.6 % (84 / 2). The elided words themselves: 0 → 76.8 % (French), 78.6 % (Italian), 79.8 %
-(Catalan). English, German, Spanish and Portuguese are unchanged swipe for swipe; every other language's swipe words are
+French 79.2 / 86.9 → 84.8 / 92.9 % top-1 / top-3 (with the download 81.4 → 87.4 %), 181 fixed, 4 broken; Italian 84.9 / 92.2
+→ 86.1 / 93.4 % (35 / 0); Catalan 81.7 / 89.1 → 84.6 / 92.3 % (84 / 2). The elided words themselves: 0 → 75.9 % (French),
+83.3 % (Italian), 79.8 % (Catalan). English, German, Spanish and Portuguese are unchanged swipe for swipe; every other language's swipe words are
 untouched.
 
-**Cost.** The decode after the encoder takes 0.06 to 0.08 ms more on these three layouts (a larger word tree: French
-0.67 / 0.90 → 0.74 / 0.96 ms p50 / p95), the encoder nothing more. The glued forms are made once with the word tree, on the
+**Cost.** The decode after the encoder takes 0.03 to 0.05 ms more at p50 on these three layouts (a larger word tree: French
+0.76 / 1.20 → 0.81 / 1.27 ms p50 / p95, Italian 0.62 / 0.84 → 0.65 / 0.89, Catalan 0.61 / 0.80 → 0.64 / 0.87), the encoder
+nothing more. The word tree: French 59 947 → 80 859 words (2.4 → 3.6 MiB), Italian 59 914 → 80 694 (2.4 → 3.7 MiB), Catalan
+40 000 → 59 003 (1.6 → 2.7 MiB), loaded only while that language is the swipe language. The glued forms are made once with the word tree, on the
 swipe thread. Off, the swipe words, the context and the text are exactly those of 0.1.39.
 
 **Limits.** The lists are what Common Voice holds: a rare word after "qu'" or "s'" is not a glued form, and open heads glue
