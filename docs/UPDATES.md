@@ -89,7 +89,7 @@ Cancel; a cancelled or refused download keeps nothing and, for a language pack, 
 ## Publishing the downloads (owner)
 
 The eleven releases the app downloads from are made by hand, once, by the owner: `voice-models-1` (already published),
-`voice-models-2` (the more accurate voice, docs/VOICE.md), `speech-packs-1` (the voice packs, TinyASR, docs/VOICE.md, "Voice packs"; not published yet: each card says so until it is), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
+`voice-models-2` (the more accurate voice, docs/VOICE.md), `speech-packs-1` (the voice packs, TinyASR, docs/VOICE.md, "Voice packs"; published January 2027), `translate-models-2` (after `translate-models-1`, which 0.1.31 to
 0.1.37 name, published December 2026; `translate-models-2` holds its 66 files and the 227 of the 37 languages added after
 0.1.37, docs/TRANSLATE.md), `translate-engine-2` (after `translate-engine-1`, published December 2026, whose engine cannot
 open two models at once; a phone that has it keeps using it, one model at a time, and is offered the new one, docs/TRANSLATE.md,
@@ -97,7 +97,7 @@ open two models at once; a phone that has it keeps using it, one model at a time
 `language-packs-1`, which 0.1.33 names; `language-packs-2` was never published, `language-packs-3` holds its files and those
 of Korean, Japanese and Chinese, and `language-packs-4`, after 0.1.37, those with Chinese rebuilt and Traditional Chinese,
 docs/CJK.md), `prediction-packs-2` (after `prediction-packs-1`, which 0.1.37 names), `emoji-packs-1`, `writing-help-2` (after `writing-help-1`, which 0.1.37 names: `writing-help-2` holds its files, the same
-bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` (not published yet: Settings, Stickers says so until it is) and `ui-translations-2` (after `ui-translations-1`, which 0.1.38 names, published: `ui-translations-2` holds its 15 files, the same bytes, and the 9 languages added after 0.1.38; not published yet). The last ten are made by the **Publish downloads**
+bytes, and the small model that Download now fetches first, docs/WRITING_HELP.md), `stickers-1` and `ui-translations-2` (after `ui-translations-1`, which 0.1.38 names, published: `ui-translations-2` holds its 15 files, the same bytes, and the 9 languages added after 0.1.38; published December 2026). The last ten are made by the **Publish downloads**
 workflow (`.github/workflows/publish-downloads.yml`), and so is one release that no phone asks: `onnxruntime-1`, Kaon's ONNX
 Runtime with the swipe model's operators only, which the APK's *build* fetches (docs/DECISIONS.md, "The APK's size"):
 

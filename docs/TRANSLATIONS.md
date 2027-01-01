@@ -167,8 +167,7 @@ follow Kaon's new and reworded texts.
 
 ## Publishing (owner)
 
-`ui-translations-1` is published. The catalog of this version names `ui-translations-2`, which is not published yet: until it
-is, a tap on Download says calmly that the translation is not available yet and downloads nothing (a translation already on the
-phone from `ui-translations-1` stays and is used, since its pin is unchanged). Publish all 24 files of the catalog as
-`ui-translations-2`. To publish: Actions, **Publish downloads**, kind `ui` (docs/UPDATES.md, "Publishing the
+`ui-translations-1` and `ui-translations-2` (all 24 files of this version's catalog, December 2026) are published. A release
+not published yet would make a tap on Download say calmly that the translation is not available yet and download nothing (a
+translation already on the phone stays and is used while its pin is unchanged). To publish a later one: Actions, **Publish downloads**, kind `ui` (docs/UPDATES.md, "Publishing the
 downloads"), or `tools/i18n/publish_ui_packs.sh --run` from the owner's computer.

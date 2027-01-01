@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.1.39
+
+A lighter app and better voice typing. The keyboard is about 9.7 MB smaller than 0.1.38 on most phones, with the same
+swipe results. Voice typing can now use a voice pack per language (31–39 MB download), more accurate than the speech model
+for every language Kaon measured and much lighter on the battery. Kaon's own screens come in 9 more languages, and Writing
+help is easier to find. Nothing has been taken out: every new behaviour that is on by default has a switch that brings back
+0.1.38 exactly, and files you already downloaded keep working. As before, nothing here has been tried on a real phone yet;
+it is checked by unit tests and by the emulators in CI.
+
+### Added
+
+- **Voice packs.** Settings › Voice typing › Voice packs: a pack for your language (TinyASR, Apache-2.0), in the new
+  `speech-packs-1` release. A pack works on its own, so a Hindi user downloads one pack and not the 57 MB speech model
+  as well. Measured word errors, English 7.9 % (speech model 13.7 %), Hindi 11.9 % (speech model over 100 %), Hinglish in
+  Latin letters 3.9 % (46 % before), with about a tenth of the processor time. Languages without a pack (Catalan, Welsh,
+  Basque, Filipino, Galician, Swahili) and *Detect the language* keep using the speech model. Setup offers the pack with
+  its size, or the pack and the speech model side by side when only some of your languages have one. Turn off "Use voice
+  packs" for 0.1.38's voice typing. See `docs/VOICE.md`.
+- **Kaon in 9 more languages** (24 in all): Urdu, Polish, Dutch, Persian, Ukrainian, Thai, Malay, Hebrew and Swedish, in
+  the new `ui-translations-2` release. Urdu, Persian and Hebrew read right to left. Machine-drafted, awaiting
+  native-speaker review.
+- **Writing help button before the download.** The Writing help button is on the toolbar from the start; before the
+  download it opens a short panel that explains Writing help and offers the 105.6 MB download. Turn off "Show it before the
+  download" (Settings › Writing help) for 0.1.38's toolbar.
+
+### Changed
+
+- **The app is about 9.7 MB smaller** (7.6 to 11.3 MB per kind of phone): it carries its own build of ONNX Runtime with only
+  what the swipe model needs, published as `onnxruntime-1` and pinned by its checksum. Swipe gives exactly the same
+  results as before, checked against 19 reference outputs on the computer and on the emulators.
+- **Writing help with Hinglish and Hindi.** A suggestion that gives your text back unchanged no longer counts, and when
+  the model cannot help with Hinglish it says so plainly instead of "No suggestion this time". A Formal or Friendlier
+  suggestion that keeps an insult is held back.
+
+### Fixed
+
+- **The keyboard's language and Android's stay in step.** A language picked in Android's own keyboard picker is always
+  taken, and the keyboard no longer comes up in the previous language after a quick switch.
+
 ## 0.1.38
 
 A smaller app with more in it. The keyboard is about 4.7 MB smaller than 0.1.37 on every phone, and it adds stickers,

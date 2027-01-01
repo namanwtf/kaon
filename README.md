@@ -253,7 +253,10 @@ Tap the mic at the end of the suggestion bar and talk. Speech is turned into tex
 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (the multilingual Whisper base model), and fillers, stutters and
 self-corrections are tidied up. The first tap asks for the microphone (Android's own dialog) and offers to download the speech
 model once, about 57 MB, from Kaon's GitHub release; each file is checked against a SHA-256 built into the app. The model is
-loaded only while you dictate. *Hear quieter speech* (on by default) lets you talk with the phone further away. Details:
+loaded only while you dictate. For most languages a **voice pack** (31–39 MB, [TinyASR](https://github.com/dkaraush/tinyasr),
+Apache-2.0) can take its place: more accurate, much lighter on the battery, and enough on its own; setup offers it with its
+size (*Use voice packs*, on by default; off is voice typing as before). *Hear quieter speech* (on by default) lets you talk
+with the phone further away. Details:
 [docs/VOICE.md](docs/VOICE.md).
 
 </details>
@@ -433,13 +436,23 @@ Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/i
 
 ## What's new
 
-**0.1.38, the current release**
+**0.1.39, the current release**
+
+- **About 9.7 MB smaller**, with the same swipe results and nothing taken out.
+- **Voice packs:** voice typing per language, more accurate than the speech model and much lighter on the battery. No speech model needed.
+- **Kaon's own screens in 24 languages**, now with Urdu, Polish, Dutch, Persian, Ukrainian, Thai, Malay, Hebrew and Swedish.
+- **Writing help** is on the toolbar from the start, and it handles Hinglish more honestly.
+
+<details>
+<summary><b>Earlier: 0.1.38</b></summary>
 
 - **About 4.7 MB smaller**, with nothing taken out.
 - **Stickers** in the emoji panel, and your own pictures as stickers.
-- **Kaon's own screens in 24 languages**, translation for **48 languages**, and better next words for **20 languages**.
+- **Kaon's own screens in 15 languages**, translation for **48 languages**, and better next words for **20 languages**.
 - **Emoji in your language**, a **lighter Writing help** (111 MB), and **sharper swipe** with no download.
 - **Japanese 12 keys**, **Traditional Chinese** and pinyin shortcuts.
+
+</details>
 
 <details>
 <summary><b>Earlier: 0.1.37</b></summary>

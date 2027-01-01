@@ -421,8 +421,8 @@ android {
         applicationId = "io.github.namanwtf.kaon"
         minSdk = 26
         targetSdk = 37
-        versionCode = 138
-        versionName = "0.1.38"
+        versionCode = 139
+        versionName = "0.1.39"
         if (!splitAbis) {
             ndk { abiFilters += kaonAbis }
         }
