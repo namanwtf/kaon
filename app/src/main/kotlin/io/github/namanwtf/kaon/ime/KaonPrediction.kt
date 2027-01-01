@@ -185,11 +185,14 @@ object KaonPrediction {
         return KdicFlickPredictor(dicts, UserDictionaryStore.inMemory(), SeedFlickPredictor(KdicSwipeWordSource(dicts)), loadOnCaller = false)
     }
 
-    /** The swipe words before the first unlock: the dictionaries in the APK only, no learned word (see [swipeWordSource]). */
-    fun swipeWordSourceBeforeUnlock(context: Context): SwipeWordSource {
+    /**
+     * The swipe words before the first unlock: the dictionaries in the APK only, no learned word (see [swipeWordSource]);
+     * [elisions] is "Elided words in one swipe" as the keyboard reads its settings then (the app's own preferences cannot be
+     * opened before the unlock).
+     */
+    fun swipeWordSourceBeforeUnlock(context: Context, elisions: () -> Boolean): SwipeWordSource {
         val app = context.applicationContext ?: context
-        val prefs = KaonPrefs.from(app)
-        return ElidedSwipeWordSource(TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app))) { prefs.swipeElisions }
+        return ElidedSwipeWordSource(TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app)), elisions)
     }
 
     /**

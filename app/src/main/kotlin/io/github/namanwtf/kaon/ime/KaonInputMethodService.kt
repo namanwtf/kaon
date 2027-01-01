@@ -404,7 +404,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         val timer = HandlerTimer(main)
         swipe = SwipeTypingController(
-            if (locked) KaonPrediction.swipeWordSourceBeforeUnlock(this) else KaonPrediction.swipeWordSource(this),
+            if (locked) KaonPrediction.swipeWordSourceBeforeUnlock(this) { prefs.swipeElisions } else KaonPrediction.swipeWordSource(this),
             deliver = { main.post(it) }, timer = timer, guard = if (locked) NoNeuralBeforeUnlock else NeuralGuards.get(this),
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
