@@ -559,7 +559,21 @@ class SettingsRegistryTest {
         val summary = context.getString(assertNotNull(e.summary))
         assertTrue("phone" in summary && "password" in summary, "the description says it stays on the phone and where it never records: $summary")
         val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
-        assertEquals(gestures.indexOf("gestures.swipe_learn_offset") + 1, gestures.indexOf("gestures.swipe_record"), "$gestures")
+        // (after 0.1.39 "Swipe through every key (Indian scripts)" sits between the two)
+        assertEquals(gestures.indexOf("gestures.swipe_indic_keys") + 1, gestures.indexOf("gestures.swipe_record"), "$gestures")
+    }
+
+    @Test
+    fun swipeThroughEveryKeyIsAGesturesSwitchRightAfterLearnWhereYouSwipe() {
+        val e = assertNotNull(SettingsRegistry.byId("gestures.swipe_indic_keys"), "the setting is gone from the registry")
+        assertEquals(KaonPrefs.Keys.SWIPE_INDIC_KEYS, e.prefKey)
+        assertEquals(Route.GESTURES, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
+        assertTrue("InScript" in summary && "Hindi" in summary, "the description says which keyboards it is for: $summary")
+        val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
+        assertEquals(gestures.indexOf("gestures.swipe_learn_offset") + 1, gestures.indexOf("gestures.swipe_indic_keys"), "$gestures")
     }
 
     @Test

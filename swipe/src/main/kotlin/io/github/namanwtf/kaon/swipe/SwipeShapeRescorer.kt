@@ -162,7 +162,7 @@ internal class SwipeShapeRescorer(val config: ShapeRescoring) {
      * or -1 if the word cannot be drawn on this layout.
      */
     private fun shapeCost(surface: String, layout: SwipeLayout, lexicon: SwipeLexicon): Double {
-        val path = WordFolding.fold(surface, lexicon::columnOf) ?: return -1.0
+        val path = lexicon.pathOf(surface) ?: return -1.0
         if (path.isEmpty()) return -1.0
         if (polyX.size < path.length) {
             polyX = DoubleArray(path.length)

@@ -1703,6 +1703,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.shortWords = prefs.swipeShortWords
         swipe.longWords = prefs.swipeLongWords
         swipe.rerank = prefs.swipeWordChoice
+        swipe.everyKey = prefs.swipeIndicKeys
         swipeOffsets?.enabled = prefs.swipeLearnOffset
         // the setting alone (a panel over the letters keeps what is held), if it was turned on in this install
         swipeRecorder?.let { it.enabled = recordingOn(SwipeRecordStore.get(this)) }

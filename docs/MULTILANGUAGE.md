@@ -473,7 +473,14 @@ way (a rules word such as कओन is never learned from a space the user took 
 
 Swiping works on the Latin keys: the swipe word list of this layout is the table's Latin spellings, weighted by their best
 word (so no offensive word can be swiped: none is in the table). The swiped word is written in Devanagari (the Latin word and
-the other choices on the bar).
+the other choices on the bar). Measured on the held-out chat sentences (each Latin word swiped as written, synthetic strokes, Kaon Bench
+"Swipe on the Indian-script layouts"): the swipe writes the right Devanagari word for 88.6 % of the words and
+has it among the first three for 92.6 %; tapping the same Latin word and a space writes it for
+93.8 %.
+
+On the **InScript** layout a word is swiped through every key it is typed with, the vowel signs and the virama too, and a
+letter on shift or a long press through its key ("Swipe through every key (Indian scripts)", Settings > Gestures, on after
+0.1.39; off, a swipe reads the consonant keys only, as in 0.1.39); see "Swipe" under "The other Indian languages".
 
 ### Settings
 
@@ -570,6 +577,51 @@ of text (kept as 1.2 to 1.8 MB while its layout is in use, freed when another la
 thread when a field starts on its layout. Malayalam's and Punjabi's Latin-letters layouts came later (their tables and rules
 are only in the language-packs-2 packs, see "Language packs"); a Malayalam or Punjabi pack downloaded from language-packs-1
 keeps its native-script layout and offers the two new files as an update.
+
+### Swipe
+
+Swipe typing works on both kinds of layout.
+
+* **InScript** ("Swipe through every key (Indian scripts)", `swipe_indic_keys`, Settings > Gestures, on after 0.1.39): a word
+  is drawn through every key it is typed with, the vowel signs (matras) and the virama too (किताब through क ि त ा ब), and a
+  letter on shift or a long press is drawn through its key (भ through ब, आ through ा, ष through स). Up to 0.1.39 a swipe
+  there read the consonant keys only and a word with a shifted letter (और, आप, भी, था) could not be swiped at all; off, it is
+  exactly so again. On the held-out sentences (every word, synthetic strokes, with the sentence context of the pack; Kaon Bench,
+  docs/BENCHMARK.md):
+
+  | Language | Words | A swipe: 0.1.39 / now | Top-1: 0.1.39 (its own keys) / now | Now, top-3 |
+  |---|---|---|---|---|
+  | Hindi | 2067 | 47.0 % / 99.7 % | 23.9 % / **83.1 %** | 90.8 % |
+  | Bengali | 2682 | 43.7 % / 98.9 % | 22.2 % / **78.5 %** | 86.2 % |
+  | Marathi | 2622 | 41.4 % / 98.6 % | 19.0 % / **75.0 %** | 80.2 % |
+  | Tamil | 2335 | 28.1 % / 99.8 % | 6.9 % / **51.0 %** | 59.1 % |
+  | Telugu | 2502 | 57.2 % / 98.0 % | 25.1 % / **68.8 %** | 74.1 % |
+  | Gujarati | 3044 | 40.6 % / 97.5 % | 17.4 % / **73.4 %** | 80.3 % |
+  | Kannada | 2560 | 46.4 % / 98.2 % | 22.1 % / **66.9 %** | 71.2 % |
+  | Malayalam | 2522 | 21.3 % / 98.3 % | 8.8 % / **56.6 %** | 60.0 % |
+  | Punjabi | 3135 | 41.4 % / 99.8 % | 20.0 % / **84.0 %** | 90.5 % |
+
+* **Latin letters**: the swipe words are the table's Latin spellings and the swiped one is written in the script, as for
+  Hindi above (the same held-out sentences people romanised as the table above, each Latin word swiped as written):
+
+  | Language | Words | The swipe writes the word | Among the first three | Tapped and a space |
+  |---|---|---|---|---|
+  | Hindi | 272 | **88.6 %** | 92.6 % | 93.8 % |
+  | Bengali | 3508 | **67.5 %** | 72.4 % | 73.8 % |
+  | Marathi | 2666 | **68.0 %** | 72.6 % | 73.7 % |
+  | Tamil | 2636 | **53.3 %** | 57.2 % | 62.1 % |
+  | Telugu | 2802 | **56.9 %** | 60.7 % | 61.7 % |
+  | Gujarati | 4519 | **63.0 %** | 69.2 % | 74.5 % |
+  | Kannada | 3240 | **58.7 %** | 63.4 % | 67.3 % |
+  | Malayalam | 2390 | **50.0 %** | 53.3 % | 50.6 % |
+  | Punjabi | 4890 | **72.9 %** | 77.9 % | 77.9 % |
+
+Tamil and Malayalam stay lowest: their words are long and joined, so many are not in the dictionary, and a long path over
+40 close keys is hard to draw and to read; tapping such a word is often quicker (the setting's description says so). Words that
+differ only by a letter that shares a key (फ़ोन / फोन, a nukta; बारी / भारी) have the same stroke and are told apart by their
+frequency and the sentence only. A two-key word between neighbouring keys (पर, कर) is a tap, as on every layout. The strokes
+are synthetic: no recorded Indic swipes exist, and people's strokes read lower, as for every language
+(swipe/docs/swipe-accuracy.md, "Swipe on the Indian-script layouts (after 0.1.39)").
 
 ### Known limits
 

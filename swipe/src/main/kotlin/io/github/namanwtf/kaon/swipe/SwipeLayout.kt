@@ -24,6 +24,8 @@ package io.github.namanwtf.kaon.swipe
  * @property width width of the letter-key bounding box, in input units (> 0).
  * @property height height of the letter-key bounding box, in input units (> 0).
  * @property keyWidth typical letter key width in input units; used to tell taps from swipes.
+ * @property folds characters that are not keys but are typed with a key's shift or long press, each with its key
+ *   ([SwipeKeyFolds]: the Indian-script layouts with "Swipe through every key"); empty on every other layout.
  */
 class SwipeLayout(
     letters: CharArray,
@@ -34,11 +36,13 @@ class SwipeLayout(
     val width: Float = 1f,
     val height: Float = 1f,
     keyWidth: Float = Float.NaN,
+    folds: Map<Char, Char> = emptyMap(),
 ) {
     val letters: CharArray
     val centersX: FloatArray
     val centersY: FloatArray
     val keyWidth: Float
+    val folds: Map<Char, Char>
 
     init {
         require(letters.size == centersX.size && letters.size == centersY.size) {
@@ -57,6 +61,7 @@ class SwipeLayout(
         this.centersX = FloatArray(keep.size) { centersX[keep[it]] }
         this.centersY = FloatArray(keep.size) { centersY[keep[it]] }
         this.keyWidth = if (keyWidth.isNaN() || keyWidth <= 0f) estimateKeyWidth() else keyWidth
+        this.folds = folds.filter { (c, k) -> k in this.letters && c !in this.letters }
     }
 
     val size: Int get() = letters.size
@@ -114,6 +119,7 @@ class SwipeLayout(
             top: FloatArray,
             right: FloatArray,
             bottom: FloatArray,
+            folds: Map<Char, Char> = emptyMap(),
         ): SwipeLayout {
             val n = letters.size
             require(left.size == n && top.size == n && right.size == n && bottom.size == n) {
@@ -147,6 +153,7 @@ class SwipeLayout(
                 FloatArray(k) { ((top[keep[it]] + bottom[keep[it]]) / 2f - t) / h },
                 originX = l, originY = t, width = w, height = h,
                 keyWidth = widths[k / 2],
+                folds = folds,
             )
         }
     }

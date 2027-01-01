@@ -52,6 +52,8 @@ object SwipeTestSupport {
             viewWidth = 1080f,
             viewHeight = 700f,
             layoutId = layout.id,
+            // as KeyboardView publishes them: the shifted text, then the long-press characters
+            alternates = idx.map { i -> layout.keys[i].let { k -> if (k.shiftedText != k.text) listOf(k.shiftedText) + k.popups else k.popups } },
         )
         return geo to g
     }

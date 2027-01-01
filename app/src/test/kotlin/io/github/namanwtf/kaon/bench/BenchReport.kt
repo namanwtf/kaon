@@ -198,7 +198,11 @@ object BenchReport {
         if (langs.isNotEmpty()) {
             append("\n### Swipe in every language with a letter layout (synthetic strokes, neural decoder)\n\n")
             append("The layout's own key geometry; the 2 000 most frequent words of the language's dictionary that are a swipe, each once, standard noise; ")
-            append("and up to 1 500 words of its held-out sentences in order, with the sentence context. Now (in brackets: as in 0.1.22).\n\n")
+            append("and up to 1 500 words of its held-out sentences in order, with the sentence context. Now (in brackets: as in 0.1.22). ")
+            append("The InScript layouts (`*_inscript`) with \"Swipe through every key\" (the default after 0.1.39): every word is a swipe there, drawn through ")
+            append("the keys it is typed with. The Latin-letters layouts (`*_translit_qwerty`): the 2 000 most frequent Latin spellings of the ")
+            append("language's table, right when the word written is the spelling's word, and the held-out sentences people wrote in Latin letters ")
+            append("(without a sentence context: the pairs are of native-script words).\n\n")
             header("layout", listOf("2 000 words top-1", "2 000 words top-3", "sentences, standard: top-1", "sentences, sloppy: top-1", "sentence words"))
             for (n in langs) {
                 val k = "swipe.lang.$n"
@@ -214,6 +218,35 @@ object BenchReport {
         ).joinToString("; ") { (id, what) -> "$what ${f("swipe.en.userpairs.$id.base", 0)} / ${f("swipe.en.userpairs.$id.ctx", 0)}" })
         append(".\n")
 
+        val indic = m.keys.mapNotNull { Regex("swipe\\.indic\\.(.+_inscript)\\.words").matchEntire(it)?.groupValues?.get(1) }.sorted()
+        if (indic.isNotEmpty()) {
+            append("\n### Swipe on the Indian-script layouts (held-out sentences, every word)\n\n")
+            append("Every word of each language's held-out sentences in order, standard noise, with the sentence context (the language pack's word pairs, ")
+            append("as on a phone with the pack); a word that cannot be swiped is a miss. InScript: the stroke a finger draws through every key the word is ")
+            append("typed with (किताब through क ि त ा ब, भारत through ब ा र त), read with \"Swipe through every key\" (now) and with the keys of 0.1.39 ")
+            append("(the consonant keys only); and the stroke through 0.1.39's keys alone (क त ब; a word with a letter on shift or a long press has none), ")
+            append("read as 0.1.39 reads it. The model-free decoder on the now strokes.\n\n")
+            header("layout", listOf("words", "in the dictionary", "a swipe: 0.1.39 / now", "top-1 now", "top-3 now", "0.1.39, stroke through every key", "0.1.39, stroke through its keys", "model-free now", "decode CPU p50 / p95 (ms), now (0.1.39)", "lexicon words, MB: now (0.1.39)"))
+            for (n in indic) {
+                val k = "swipe.indic.$n"
+                row("`$n`", listOf(f("$k.words", 0), p("$k.in_dictionary"), "${p("$k.swipeable_0139")} / ${p("$k.swipeable_now")}", "**${p("$k.top1_now")}**", p("$k.top3_now"),
+                    p("$k.top1_0139_every_key"), p("$k.top1_0139_consonants"), p("$k.top1_geometric"),
+                    "${f("$k.decode_cpu_ms_p50", 2)} / ${f("$k.decode_cpu_ms_p95", 2)} (${f("$k.decode_cpu_ms_p50_0139", 2)} / ${f("$k.decode_cpu_ms_p95_0139", 2)})",
+                    "${f("$k.lexicon_words", 0)}, ${f("$k.lexicon_mb")} (${f("$k.lexicon_words_0139", 0)}, ${f("$k.lexicon_mb_0139")})"))
+            }
+            val latin = m.keys.mapNotNull { Regex("swipe\\.indic\\.(.+_translit_qwerty)\\.words").matchEntire(it)?.groupValues?.get(1) }.sorted()
+            if (latin.isNotEmpty()) {
+                append("\nThe Latin-letters layouts, on the held-out sentences people wrote in Latin letters (Dakshina's romanised test split; Hindi: Kaon's ")
+                append("chat sentences, tools/voice/hinglish/heldout.tsv), each Latin word swiped as written, right when the word written is the word of ")
+                append("the native-script sentence. Unchanged since 0.1.39 (measured for the first time); \"tapped\" is the same Latin word typed and a space.\n\n")
+                header("layout", listOf("words", "a swipe", "the swipe writes the word", "among the first three", "tapped and a space", "Latin spelling read back", "decode CPU p50 / p95 (ms)", "lexicon spellings, MB"))
+                for (n in latin) {
+                    val k = "swipe.indic.$n"
+                    row("`$n`", listOf(f("$k.words", 0), p("$k.swipeable_now"), "**${p("$k.top1_now")}**", p("$k.top3_now"), p("$k.typed_top1"), p("$k.latin_top1"),
+                        "${f("$k.decode_cpu_ms_p50", 2)} / ${f("$k.decode_cpu_ms_p95", 2)}", "${f("$k.lexicon_words", 0)}, ${f("$k.lexicon_mb")}"))
+                }
+            }
+        }
         append("\n### Flick-up words on the keys (English, contextual rule as shipped)\n\n")
         header("held-out text", listOf("start of sentence: hit / keys / wrong", "after a word", "1 letter typed", "2 letters typed"))
         for ((id, name) in listOf("play" to "play (1895), test part", "chat" to "chat messages", "chat2" to "chat messages, second set")) {

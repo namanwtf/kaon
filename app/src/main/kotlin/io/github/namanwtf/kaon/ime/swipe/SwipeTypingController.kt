@@ -210,8 +210,23 @@ class SwipeTypingController(
 
     override fun isEnabled(): Boolean = allowed && layout != null && words.isAvailable(languageId)
 
+    /** The letter keys the view published last, so that [everyKey] can be applied to them again. */
+    private var geometry: LetterKeyGeometry? = null
+
+    /**
+     * "Swipe through every key" on the Indian-script layouts ([SwipeLayouts.fromGeometry]); off, their keys are those of 0.1.39.
+     * Every other layout is the same either way. Set by the service; main thread.
+     */
+    var everyKey = true
+        set(value) {
+            if (field == value) return
+            field = value
+            geometry?.let { layout = SwipeLayouts.fromGeometry(it, value) }
+        }
+
     override fun onLetterKeys(geometry: LetterKeyGeometry) {
-        layout = SwipeLayouts.fromGeometry(geometry)
+        this.geometry = geometry
+        layout = SwipeLayouts.fromGeometry(geometry, everyKey)
         // the view lays out when the keyboard appears: that is the moment to get the model ready (idempotent)
         warmUp()
     }
@@ -519,7 +534,8 @@ class SwipeTypingController(
         return SwipeResults.format(offered, shifted, top, CaseText.localeOf(KdicDictionaries.languageOf(lang)), allCaps)
     }
 
-    private fun keyOf(layout: SwipeLayout, lang: String) = lang + "|" + String(layout.letters)
+    private fun keyOf(layout: SwipeLayout, lang: String) =
+        lang + "|" + String(layout.letters) + if (layout.folds.isEmpty()) "" else "|" + layout.folds.entries.joinToString("") { "${it.key}${it.value}" }
 
     /**
      * The lexicon for [layout] and [lang]. The one built for these letters is used as it is, also when the words changed since:
@@ -535,7 +551,7 @@ class SwipeTypingController(
             return cached
         }
         w.cancelRebuild() // built for other letters: of no use now
-        val built = SwipeLexiconBuilder.build(layout.letters, words.load(lang))
+        val built = SwipeLexiconBuilder.build(layout.letters, words.load(lang), layout.folds)
         w.lexicon = built
         w.lexiconKey = key
         w.lexiconLetters = letters
@@ -563,7 +579,7 @@ class SwipeTypingController(
                 val key = letters + "|" + words.version(lang)
                 val list = words.load(lang)
                 if (synchronized(w) { token != w.rebuildToken }) return@Runnable // hidden meanwhile: no build while hidden
-                val built = SwipeLexiconBuilder.build(layout.letters, list)
+                val built = SwipeLexiconBuilder.build(layout.letters, list, layout.folds)
                 w.executor.execute {
                     synchronized(w) {
                         if (token != w.rebuildToken) return@execute // dropped (hidden, released, other letters)

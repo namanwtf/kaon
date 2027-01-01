@@ -129,7 +129,12 @@ decoded. Off, nothing is learned or read and strokes are decoded as drawn, as in
 are new keys with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`, block `swipe0137`). Tested
 by `SwipeWordChoiceTest`, `SwipeHandOffsetTest`, `TouchKeysSwipeOffsetTest`, `SwipeOutcomesPairTest`,
 `SwipeTypingControllerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`; docs/GESTURES.md,
-swipe/docs/swipe-accuracy.md. After them comes "Record my swipes to improve swipe typing"
+swipe/docs/swipe-accuracy.md. Then "Swipe through every key (Indian scripts)" (`gestures.swipe_indic_keys`, `swipe_indic_keys`,
+on after 0.1.39; dimmed while swipe typing is off): on the InScript layouts a word is drawn through every key it is typed
+with, the vowel signs and the virama too, and a letter on shift or a long press through its key (भ through ब, आ through ा);
+every other layout is unchanged. Off, a swipe on InScript reads the consonant keys only, as in 0.1.39 (`SwipeIndicKeysTest`).
+A new key with nothing to migrate; a user's own choice is kept (`PreferenceCompatibilityTest`, block `swipeIndic0139`).
+After them comes "Record my swipes to improve swipe typing"
 (`gestures.swipe_record`, `swipe_record`, **off**; dimmed while swipe typing is off): on, each swipe's stroke, the letter keys
 and the word finally kept are written to the app's private no-backup storage, about the last 2000 swipes, never in a password,
 incognito, no-learning or no-suggestion field, a field that declares itself as a personal-detail field (email, phone, web

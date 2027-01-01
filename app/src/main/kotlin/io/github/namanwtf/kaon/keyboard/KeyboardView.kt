@@ -984,11 +984,14 @@ class KeyboardView(context: Context) : View(context) {
         val l = layout ?: return
         if (laidOutWidth <= 0) return
         val letters = ArrayList<String>()
+        val alternates = ArrayList<List<String>>()
         val idx = ArrayList<Int>()
         // split: each letter once, where it is on the whole keyboard (swipe strokes are mapped there too, see swipeX)
         val second = split?.second
         for (i in l.keys.indices) if (l.keys[i].type == KeyType.LETTER && second?.getOrNull(i) != true) {
-            letters += l.keys[i].text
+            val k = l.keys[i]
+            letters += k.text
+            alternates += if (k.shiftedText != k.text) listOf(k.shiftedText) + k.popups else k.popups
             idx += i
         }
         val n = idx.size
@@ -997,7 +1000,7 @@ class KeyboardView(context: Context) : View(context) {
             val i = idx[j]
             le[j] = geometry.unsplitLeft(i); to[j] = geometry.top[i]; ri[j] = geometry.unsplitRight(i); bo[j] = geometry.bottom[i]
         }
-        host.onLetterKeys(LetterKeyGeometry(letters, le, to, ri, bo, width.toFloat(), height.toFloat(), l.id))
+        host.onLetterKeys(LetterKeyGeometry(letters, le, to, ri, bo, width.toFloat(), height.toFloat(), l.id, alternates))
     }
 
     // ---- swipe trail: a short fading line behind the finger while a swipe-typing stroke is in progress ----

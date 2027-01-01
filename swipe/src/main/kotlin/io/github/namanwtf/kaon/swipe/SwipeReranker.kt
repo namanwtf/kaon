@@ -72,7 +72,7 @@ internal class SwipeReranker(private val weights: DoubleArray = WEIGHTS) {
         s: Stroke, layout: SwipeLayout, lexicon: SwipeLexicon, out: DoubleArray, offset: Int,
     ): Boolean {
         updateScale(layout)
-        val path = WordFolding.fold(surface, lexicon::columnOf) ?: return false
+        val path = lexicon.pathOf(surface) ?: return false
         if (path.isEmpty()) return false
         if (pathX.size < path.length) {
             pathX = DoubleArray(path.length)

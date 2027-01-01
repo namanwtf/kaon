@@ -31,7 +31,7 @@ object SwipeHandOffset {
      */
     fun measure(xs: FloatArray, ys: FloatArray, n: Int, layout: SwipeLayout, word: String): FloatArray? {
         if (n < 2 || n > xs.size || n > ys.size) return null
-        val path = WordFolding.fold(word, layout::indexOf) ?: return null
+        val path = WordFolding.fold(word, layout::indexOf, layout.folds) ?: return null
         val (kw, rh) = KeyScale.estimate(layout.padded.keys, layout.padded.numLetters)
         val keyW = kw * layout.width
         val rowH = rh * layout.height

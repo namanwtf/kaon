@@ -542,6 +542,38 @@ class PrefControlsRenderTest {
         prefs.resetAll()
     }
 
+    /** "Swipe through every key (Indian scripts)" (after 0.1.39): under "Learn where you swipe", on at first, dimmed without swipe typing. */
+    @Test
+    fun theSwipeIndicKeysSwitchIsUnderLearnWhereYouSwipeOnAtFirst() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SWIPE_INDIC_KEYS && it.route == Route.GESTURES })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.GESTURES, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val indic = row(io.github.namanwtf.kaon.R.string.ui_swipe_indic_keys)
+        val learn = row(io.github.namanwtf.kaon.R.string.ui_swipe_learn_offset)
+        rule.onNode(indic).performScrollTo().assertIsOn().assertIsEnabled().performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.swipeIndicKeys, "the click is stored")
+        assertEquals(true, prefs.swipeLearnOffset, "and only this switch changed")
+        assertEquals(true, prefs.swipeWordChoice, "and only this switch changed")
+        rule.onNode(indic).assertIsOff()
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(indic).assertIsNotEnabled().assertIsOff()
+        prefs.swipeTyping = true
+        rule.waitForIdle()
+        // the next switch after "Learn where you swipe", top to bottom
+        rule.onNode(learn).performScrollTo()
+        rule.waitForIdle()
+        val a = rule.onNode(learn).fetchSemanticsNode()
+        val b = rule.onNode(indic).fetchSemanticsNode()
+        val order = rule.onAllNodes(androidx.compose.ui.test.isToggleable()).fetchSemanticsNodes().sortedBy { it.boundsInRoot.top }.map { it.id }
+        assertEquals(order.indexOf(a.id) + 1, order.indexOf(b.id), "under learn where you swipe: ${a.boundsInRoot}, ${b.boundsInRoot}")
+        assertTrue(b.boundsInRoot.top >= a.boundsInRoot.bottom - 1f, "under learn where you swipe: ${a.boundsInRoot}, ${b.boundsInRoot}")
+        prefs.resetAll()
+    }
+
     /** "Better long words": right under "Better short words" on the gestures screen, on at first, dimmed while swipe typing is off. */
     @Test
     fun theLongWordsSwitchIsUnderShortWordsAndDimmedWithoutSwipeTyping() {
@@ -982,10 +1014,11 @@ class PrefControlsRenderTest {
         rule.onNode(row).assertIsNotEnabled().assertIsOff()
         prefs.swipeTyping = true
         rule.waitForIdle()
-        val learn = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_learn_offset), substring = true))
+        // under "Learn where you swipe" up to 0.1.39; after it, under "Swipe through every key (Indian scripts)", which is under that
+        val indic = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_indic_keys), substring = true))
             .fetchSemanticsNode().boundsInRoot
         val rec = rule.onNode(row).fetchSemanticsNode().boundsInRoot
-        assertTrue(rec.top >= learn.bottom - 1f && rec.top - learn.bottom < learn.height, "under learn where you swipe: $learn, $rec")
+        assertTrue(rec.top >= indic.bottom - 1f && rec.top - indic.bottom < indic.height, "under swipe through every key: $indic, $rec")
     }
 
     /** "Let the next word fix a swiped pair": right under the pairs switch, on at first, dimmed while it or swipe typing is off. */

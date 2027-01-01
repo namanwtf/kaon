@@ -221,6 +221,12 @@ class LetterKeyGeometry(
     val viewWidth: Float,
     val viewHeight: Float,
     val layoutId: String,
+    /**
+     * What each key types with shift and on a long press (its shifted text, then its long-press characters), indexed like
+     * [letters]: on the Indian-script layouts a swipe draws such a character through its key ("Swipe through every key",
+     * `SwipeLayouts.fromGeometry`). Empty when not known.
+     */
+    val alternates: List<List<String>> = emptyList(),
 )
 
 /**

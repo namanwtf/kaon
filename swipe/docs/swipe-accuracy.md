@@ -1089,3 +1089,100 @@ the taps; both live in one file.
 **Limits.** It corrects an offset, not a shape: a stroke that rounds corners or stops short is for the word choice. It learns
 from the words kept, so a word kept by mistake teaches a little of the wrong offset (one swipe of 120 at most). The FUTO people
 barely have an offset, so the measurement on them is the "costs nothing" line; the gains are on simulated offsets.
+
+## Swipe on the Indian-script layouts (after 0.1.39)
+
+**What a swipe did up to 0.1.39.** Two kinds of layout write an Indian script, and a swipe worked differently on each.
+
+* *InScript* (`hi_inscript` and the eight of docs/MULTILANGUAGE.md, "The other Indian languages"). The swipe keys were the keys
+  whose text is a letter (`SwipeLayouts.fromGeometry`): the consonants and a few independent vowels, about 18 keys. The
+  vowel signs (matras: ा ि ी ु ू े ै ो ौ), the virama ् and the anusvara ं are marks, not letters, so they were not keys; a
+  word's path skipped them (किताब was the path क त ब). A letter on shift or a long press (the aspirates भ घ ध थ छ ठ ढ ख फ झ,
+  the independent vowels अ आ इ ई उ ऊ ए ऐ ओ औ, ष ण ञ ङ and the nukta letters) had no key, and a word with one was left out of
+  the swipe words altogether (और, आप, भी, था), so only 47.0 % of the words of Hindi's held-out
+  sentences could be swiped at all (21-57 % across the nine languages). The encoder, trained on Latin
+  layouts, read the stroke as drawn; a natural stroke goes over the matra keys on its way (क, then ि, then त), which the
+  encoder could not place among 18 keys.
+* *Latin letters, written in the script* (`hi_translit_qwerty` and the eight others). The swipe words are the Latin
+  spellings of the language's table (`TranslitSwipeWordSource`), the decoder reads the stroke on QWERTY as it does English,
+  and the best Latin spelling is written as its word in the script (`TransliteratingSuggestionProvider.swipeWords`, "Swipes
+  write the script"). This already works as Hinglish does. Kaon Bench showed "0 words" for these rows only because it built
+  their swipe words from the native-script dictionary on Latin keys; they are measured now (below).
+
+Kaon Bench's sentence rows of the Indic languages were also too low for a reason of its own: the sentences were cut into
+words at every mark (a word ended at its first matra), so only a few hundred pieces were left. Sentence words keep their
+marks now (`SentenceSwipes`; no other language's text has a mark inside a word, so no other row changes).
+
+**The change** (`SwipeKeyFolds`, "Swipe through every key (Indian scripts)", `swipe_indic_keys`, on). On a layout with an
+Indic mark on a key, every key with one letter or one Indic mark is a swipe key (about twice as many as before), and each letter on
+a key's shift or long press that is not a key itself folds onto that key: a word's path is the keys it is typed with (किताब
+is क ि त ा ब, भारत is ब ा र त, आपका is ा प क ा, a nukta letter ज़ the key ज). Every word of the dictionary has a path
+(99-100 %; `SwipeIndicKeysTest`). The decoder, the encoder and every weight are the same; the layout is only an input to
+them. The Latin-letters layouts and every other script load exactly as before.
+
+**Measured on held-out text** (Kaon Bench, "Swipe on the Indian-script layouts"; every word of each language's held-out
+Common Voice sentences, `cv_<lang>.txt`, in order; standard noise; the sentence context with the pack's word pairs). Decided
+on the tuning sentences (`tune_cv_<lang>.txt`, `IndicSwipeLab`, `KAON_INDIC_LAB=inscript`) before the held-out ones were run;
+nothing was fitted (the decoder's numbers are those of every language). Top-1, a word that cannot be swiped counts as a miss:
+
+| layout | a swipe: 0.1.39 / now | 0.1.39, stroke through its own keys | 0.1.39, stroke through every key | now | now, top-3 | model-free, now |
+|---|---|---|---|---|---|---|
+| `hi_inscript` | 47.0 % / 99.7 % | 23.9 % | 19.5 % | **83.1 %** | 90.8 % | 74.4 % |
+| `bn_inscript` | 43.7 % / 98.9 % | 22.2 % | 17.0 % | **78.5 %** | 86.2 % | 63.2 % |
+| `mr_inscript` | 41.4 % / 98.6 % | 19.0 % | 11.7 % | **75.0 %** | 80.2 % | 56.8 % |
+| `ta_inscript` | 28.1 % / 99.8 % | 6.9 % | 3.0 % | **51.0 %** | 59.1 % | 47.8 % |
+| `te_inscript` | 57.2 % / 98.0 % | 25.1 % | 10.1 % | **68.8 %** | 74.1 % | 57.6 % |
+| `gu_inscript` | 40.6 % / 97.5 % | 17.4 % | 10.8 % | **73.4 %** | 80.3 % | 64.9 % |
+| `kn_inscript` | 46.4 % / 98.2 % | 22.1 % | 10.8 % | **66.9 %** | 71.2 % | 55.0 % |
+| `ml_inscript` | 21.3 % / 98.3 % | 8.8 % | 3.5 % | **56.6 %** | 60.0 % | 49.0 % |
+| `pa_inscript` | 41.4 % / 99.8 % | 20.0 % | 18.4 % | **84.0 %** | 90.5 % | 75.9 % |
+
+The "0.1.39, stroke through its own keys" column is the fairest picture of 0.1.39 (a finger that knew to skip the matras);
+the one through every key is what a finger does. Decoding costs 1.9-2.2 / 2.2-3.0 ms a stroke against 2.0-2.2 / 2.3-3.1 ms (desktop JVM, CPU time, p50 / p95, now against 0.1.39
+on the same strokes): the trie has more keys and the paths are longer, still about the cost of an English stroke. The swipe
+lexicon is built once per layout, in the background as before: 43-173 ms against 24-127 ms, and it holds more words (every word of the dictionary: 1.0-4.7 MB in memory against 0.3-1.3 MB while the layout is in use).
+
+**The Latin-letters layouts** (unchanged, measured for the first time): each Latin word of the held-out sentences people
+romanised (Dakshina's test split; Hindi: Kaon's chat sentences, tools/voice/hinglish/heldout.tsv) swiped as written, right when
+the word written is the word of the native-script sentence:
+
+| layout | words | the swipe writes the word | among the first three | the same Latin word tapped and a space |
+|---|---|---|---|---|
+| `hi_translit_qwerty` | 272 | **88.6 %** | 92.6 % | 93.8 % |
+| `bn_translit_qwerty` | 3508 | **67.5 %** | 72.4 % | 73.8 % |
+| `mr_translit_qwerty` | 2666 | **68.0 %** | 72.6 % | 73.7 % |
+| `ta_translit_qwerty` | 2636 | **53.3 %** | 57.2 % | 62.1 % |
+| `te_translit_qwerty` | 2802 | **56.9 %** | 60.7 % | 61.7 % |
+| `gu_translit_qwerty` | 4519 | **63.0 %** | 69.2 % | 74.5 % |
+| `kn_translit_qwerty` | 3240 | **58.7 %** | 63.4 % | 67.3 % |
+| `ml_translit_qwerty` | 2390 | **50.0 %** | 53.3 % | 50.6 % |
+| `pa_translit_qwerty` | 4890 | **72.9 %** | 77.9 % | 77.9 % |
+
+A swipe is bounded by the table, as the space is (a Latin spelling the table does not have writes what the rules make of it);
+the rest are QWERTY neighbours (eti / ei, thayo / thato, mattu / may, tamma / tanna) and long vowels typed double or single
+(aave / aavee).
+
+**Tried and left out.**
+
+* *The model-free decoder on InScript*: lower than the encoder everywhere (the last column above), so the encoder stays.
+* *The native-script sentence context for the Latin-letters layouts* (each Latin candidate read as its best word, the
+  language pack's pairs of those words): on Hindi's tuning sentences (dev.tsv) 86.7 → 86.7 %, no gain, so it was left out.
+  The other eight languages have no tuning sentences (Dakshina's romanised text is a test split only), and the first lab run
+  read their held-out files for it: −0.1 to +0.8 points (Gujarati the most, Telugu −0.1). Nothing was fitted or shipped from
+  that run, and the lab now skips those languages when tuning; the numbers in the table above are the bench's, on strokes
+  of their own.
+* *The context on InScript* already runs (the pairs are of native words, `SwipeContextSource`): on the tuning sentences it adds
+  +0.1 to +3.4 points top-1 (Bengali the most) and costs Malayalam 0.1.
+
+**Limits.**
+
+* Tamil and Malayalam stay lowest: their words are long (a Malayalam word often joins three), so many are not in the
+  dictionary (72.6 % of Malayalam's sentence words, 74.4 % of Tamil's), and a long path through 40
+  close keys is hard to draw and read. The setting's description says so: tapping such a word is quicker.
+* Words that differ only by a letter that folds onto the same key have the same stroke (फ़ोन / फोन, a nukta; बारी / भारी) and
+  are told apart by frequency and the sentence only.
+* A two-key word whose keys are neighbours (पर, कर, तक) is shorter than the 1.2 key widths a swipe needs and is a tap, as on
+  every layout; a path that runs over र on its way reads the word with it (करे / के).
+* A stroke drawn the 0.1.39 way (consonants only) is read less well with the setting on: turn it off to keep that way of
+  swiping, exactly as in 0.1.39.
+* Strokes are synthetic (no recorded Indic swipes exist); people's strokes would be lower, as they are for every language.

@@ -10,7 +10,6 @@ import io.github.namanwtf.kaon.swipe.SwipeEngine
 import io.github.namanwtf.kaon.swipe.SwipeLayout
 import io.github.namanwtf.kaon.swipe.SwipeLexicon
 import io.github.namanwtf.kaon.swipe.SyntheticSwipes
-import io.github.namanwtf.kaon.swipe.WordFolding
 import java.io.File
 
 /**
@@ -24,7 +23,9 @@ object SentenceSwipes {
     /** One swiped word: the word meant, the word before it (null at the start of a sentence), the decoder's candidates. */
     class Case(val word: String, val previous: String?, val candidates: List<SwipeCandidate>)
 
-    private val token = Regex("[\\p{L}][\\p{L}'’]*|[.!?]")
+    // a word's marks are part of it (the vowel signs of the Indian scripts: किताब is one word, not क, त and ब; only the Indian
+    // held-out texts have marks), and their danda ends a sentence
+    private val token = Regex("[\\p{L}][\\p{L}\\p{M}'’]*|[.!?।]")
 
     /** (previous word or null, word) for every word of [lines], sentence ends (. ! ?) and line starts resetting the context. */
     fun pairs(lines: List<String>): List<Pair<String?, String>> {
@@ -33,7 +34,7 @@ object SentenceSwipes {
             var prev: String? = null
             for (m in token.findAll(line)) {
                 val v = m.value
-                if (v == "." || v == "!" || v == "?") {
+                if (v == "." || v == "!" || v == "?" || v == "।") {
                     prev = null
                     continue
                 }
@@ -55,7 +56,7 @@ object SentenceSwipes {
     ): List<Case> {
         val out = ArrayList<Case>(pairs.size)
         for ((prev, w) in pairs) {
-            val path = WordFolding.fold(w, lexicon::columnOf) ?: continue
+            val path = lexicon.pathOf(w) ?: continue
             if (path.toSet().size < 2) continue
             val t = gen.generate(path) ?: continue
             out += Case(w, prev, engine.decode(t.xs, t.ys, t.ts, t.size, layout, lexicon, POOL))

@@ -241,6 +241,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_LEARN_OFFSET = "swipe_learn_offset"
 
         /**
+         * Boolean (after 0.1.39). "Swipe through every key (Indian scripts)": on the InScript layouts (Hindi, Bengali, Marathi,
+         * Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi) a swipe passes every key a word is typed with, the vowel signs,
+         * the virama and the anusvara too, and a letter on a key's shift or long press is drawn through that key (भ through ब,
+         * आ through ा), so every word of the dictionary can be swiped. Every other layout is the same either way. On by
+         * default; off is the swipe of 0.1.39 (the consonant keys only, words with a shifted letter not swiped).
+         */
+        const val SWIPE_INDIC_KEYS = "swipe_indic_keys"
+
+        /**
          * Boolean (after 0.1.33). "Record my swipes to improve swipe typing (stays on this phone)": each swipe's stroke, the letter
          * keys and the word finally kept are written to the app's private no-backup storage, capped at about the last 2000
          * swipes, never in password, incognito, no-learning or personal-detail fields and never before the first unlock
@@ -753,6 +762,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             UI_LANGUAGE, UI_LANGUAGE_OFFER,
             SWIPE_WORD_CHOICE, SWIPE_LEARN_OFFSET,
             VOICE_PACKS,
+            SWIPE_INDIC_KEYS,
         )
     }
 
@@ -832,6 +842,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_WORD_CHOICE = true
         /** On: where the user's swipes lie is learned and taken off new strokes (off is 0.1.37, nothing learned). */
         const val SWIPE_LEARN_OFFSET = true
+        /** On: a swipe on an InScript layout passes every key, vowel signs too (off is the swipe of 0.1.39). */
+        const val SWIPE_INDIC_KEYS = true
         /** Off: no swipe is recorded (on keeps the user's own swipes on the phone, to share by hand). */
         const val SWIPE_RECORD = false
         /** On: the word after a swiped pair word can put the word as swiped back (off is 0.1.33). */
@@ -1192,6 +1204,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeLearnOffset: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_LEARN_OFFSET, Defaults.SWIPE_LEARN_OFFSET)
         set(v) = put(Keys.SWIPE_LEARN_OFFSET, v)
+
+    /** "Swipe through every key (Indian scripts)" under "Learn where you swipe" ([Keys.SWIPE_INDIC_KEYS]). */
+    var swipeIndicKeys: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_INDIC_KEYS, Defaults.SWIPE_INDIC_KEYS)
+        set(v) = put(Keys.SWIPE_INDIC_KEYS, v)
 
     /** "Record my swipes to improve swipe typing" under "Better long words" ([Keys.SWIPE_RECORD]). */
     var swipeRecord: Boolean

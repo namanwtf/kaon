@@ -113,6 +113,7 @@ class SwipeBench {
             for (lang in listOf("en", "hi-latn")) run(lang, neural, geometric)
             recorded(neural)
             languages(neural)
+            indic(neural, geometric)
         } finally {
             neural.close()
             geometric.close()
@@ -364,21 +365,24 @@ class SwipeBench {
         for (name in BenchLayouts.letterLayouts()) {
             val lang = BenchLayouts.languageOf(name)
             if (name == "en_dvorak" || !File(dictDir, "$lang.kdic").isFile) continue
-            val l = BenchLayouts.load(name) ?: continue
+            TranslitSwipes.languageOf(name)?.let { translitRow(name, it, engine); continue }
+            // "Swipe through every key" (the default): on an InScript layout its vowel signs are keys and its shifted letters fold
+            // onto their keys; every other layout loads exactly as without it
+            val l = BenchLayouts.load(name, indicKeys = true) ?: continue
             val dict = KdicDictionary.read(File(dictDir, "$lang.kdic").readBytes())
             val list = words(dict)
-            val lex = SwipeLexiconBuilder.build(l.letters, list)
+            val lex = SwipeLexiconBuilder.build(l.letters, list, l.folds)
             val top = ArrayList<String>()
             for ((w, _) in list) {
                 if (top.size >= 2000) break
-                val path = WordFolding.fold(w, lex::columnOf) ?: continue
+                val path = lex.pathOf(w) ?: continue
                 if (path.toSet().size >= 2) top += w
             }
             val gen = SyntheticSwipes(l, 20261212L + name.hashCode(), levels[0].landingSd, levels[0].overshoot)
             val now = Score()
             val old = Score()
             for (w in top) {
-                val t = gen.generate(WordFolding.fold(w, lex::columnOf)!!) ?: continue
+                val t = gen.generate(lex.pathOf(w)!!) ?: continue
                 now.add(rank(engine, t, lex, w, l))
                 old.add(rank(engine, t, lex, w, l, classic = true))
             }
@@ -413,6 +417,189 @@ class SwipeBench {
                 }
             }
             println("SWIPE-BENCH language $name: top2000 ${now.top1}/${now.n} (0.1.22 ${old.top1})")
+        }
+    }
+
+    /** Where the swiped Latin spelling's written word is [native]: 0 first, 1 or 2 among the first three, -1 not. */
+    private fun translitRank(engine: SwipeEngine, t: SyntheticSwipes.Trace, l: SwipeLayout, tl: TranslitSwipes.Language, native: String, classic: Boolean): Int {
+        engine.classic = classic
+        engine.shortWords = !classic
+        engine.longWords = !classic
+        try {
+            val cands = engine.decode(t.xs, t.ys, t.ts, t.size, l, tl.lexicon, 3).map { it.surface }
+            return TranslitSwipes.written(cands, tl.transliterator).take(3).indexOf(native)
+        } finally {
+            engine.classic = false
+            engine.shortWords = true
+            engine.longWords = true
+        }
+    }
+
+    /**
+     * A layout that types Latin letters and writes an Indian script ([TranslitSwipes]): the 2 000 most frequent Latin spellings
+     * of its table, right when the word written is the best word of the spelling swiped (another spelling of the same word is
+     * right too); and up to 1 500 words of the held-out sentences people wrote in Latin letters ([TranslitSwipes.heldOut]), each
+     * right when the word written is the word of the native-script sentence. The native-script sentence context does not reach
+     * these Latin swipes (the pairs are of native words), so the sentence columns have none; now and the matching of 0.1.22.
+     */
+    private fun translitRow(name: String, lang: String, engine: SwipeEngine) {
+        val l = BenchLayouts.load(name) ?: return
+        val tl = TranslitSwipes.load(lang, l)
+        val top = tl.spellings.asSequence().map { it.first }.filter { it.toSet().size >= 2 }.take(2000).toList()
+        val gen = SyntheticSwipes(l, 20261212L + name.hashCode(), levels[0].landingSd, levels[0].overshoot)
+        val now = Score()
+        val old = Score()
+        for (sp in top) {
+            val native = tl.table.lookup(sp).firstOrNull()?.word ?: continue
+            val t = gen.generate(sp) ?: continue
+            now.add(translitRank(engine, t, l, tl, native, classic = false))
+            old.add(translitRank(engine, t, l, tl, native, classic = true))
+        }
+        val k = "swipe.lang.$name"
+        out.put("$k.top2000.top1", 100.0 * now.top1 / now.n.coerceAtLeast(1))
+        out.put("$k.top2000.top3", 100.0 * now.top3 / now.n.coerceAtLeast(1))
+        out.put("$k.top2000.classic.top1", 100.0 * old.top1 / old.n.coerceAtLeast(1))
+        out.put("$k.top2000.classic.top3", 100.0 * old.top3 / old.n.coerceAtLeast(1))
+        val pairs = TranslitSwipes.heldOut(lang).flatten().filter { (_, lat) -> TranslitSwipes.path(lat)?.let { it.toSet().size >= 2 } == true }.take(1500)
+        for ((li, level) in levels.withIndex()) {
+            val g = SyntheticSwipes(l, 20261213L + li * 101 + name.hashCode(), level.landingSd, level.overshoot)
+            val r = Score()
+            val rc = Score()
+            for ((native, lat) in pairs) {
+                val t = g.generate(TranslitSwipes.path(lat)!!) ?: continue
+                r.add(translitRank(engine, t, l, tl, native, classic = false))
+                rc.add(translitRank(engine, t, l, tl, native, classic = true))
+            }
+            out.put("$k.${level.id}.sentences.n", r.n.toDouble())
+            out.put("$k.${level.id}.sentences.top1", 100.0 * r.top1 / r.n.coerceAtLeast(1))
+            out.put("$k.${level.id}.sentences.top3", 100.0 * r.top3 / r.n.coerceAtLeast(1))
+            out.put("$k.${level.id}.sentences.classic.top1", 100.0 * rc.top1 / rc.n.coerceAtLeast(1))
+            out.put("$k.${level.id}.sentences.classic.top3", 100.0 * rc.top3 / rc.n.coerceAtLeast(1))
+        }
+        println("SWIPE-BENCH language $name (Latin letters): top2000 ${now.top1}/${now.n} (0.1.22 ${old.top1})")
+    }
+
+    /** The dictionary of [lang] with its language pack's next-word table where there is one, as on a phone with the pack. */
+    private fun dictWithPack(lang: String): KdicDictionary {
+        val d = KdicDictionary.read(File(dictDir, "$lang.kdic").readBytes())
+        val kdp = File(dictDir, "$lang.kdp")
+        return if (kdp.isFile) d.withPairsFrom(kdp.readBytes()) else d
+    }
+
+    private fun pct(k: Int, n: Int) = 100.0 * k / n.coerceAtLeast(1)
+
+    private fun q(list: List<Double>, p: Int) = list.sorted().let { if (it.isEmpty()) 0.0 else it[(it.size * p / 100).coerceAtMost(it.size - 1)] }
+
+    /**
+     * Swipe on the Indian-script layouts, every word of each language's held-out sentences in order (standard noise, the
+     * sentence context with the pack's word pairs, as on a phone with the language pack); a word that cannot be swiped counts
+     * as a miss. InScript: the strokes a finger draws through every key the word is typed with, read with the keys of 0.1.39
+     * (the consonant keys only) and with "Swipe through every key" (the default), and the strokes drawn through 0.1.39's keys
+     * alone read as 0.1.39 reads them; the model-free decoder on the same strokes. Latin letters ([TranslitSwipes]): the Latin
+     * words people wrote for the sentence, the word written against the word of the native-script sentence, and what tapping
+     * the same Latin word and a space writes.
+     */
+    private fun indic(engine: SwipeEngine, geometric: SwipeEngine) {
+        for (name in BenchLayouts.letterLayouts().filter { BenchLayouts.isIndic(it) }) {
+            val lang = BenchLayouts.languageOf(name)
+            val oldL = BenchLayouts.load(name)!!
+            val newL = BenchLayouts.load(name, indicKeys = true)!!
+            val dict = dictWithPack(lang)
+            val list = words(dict)
+            var c0 = System.nanoTime()
+            val oldLex = SwipeLexiconBuilder.build(oldL.letters, list)
+            val oldBuild = (System.nanoTime() - c0) / 1e6
+            c0 = System.nanoTime()
+            val newLex = SwipeLexiconBuilder.build(newL.letters, list, newL.folds)
+            val newBuild = (System.nanoTime() - c0) / 1e6
+            val pairs = SentenceSwipes.pairs(SentenceSwipes.lines(File(corpusDir, "bench/cv_$lang.txt")))
+            val genNew = SyntheticSwipes(newL, 20261214L + name.hashCode(), levels[0].landingSd, levels[0].overshoot)
+            val genOld = SyntheticSwipes(oldL, 20261215L + name.hashCode(), levels[0].landingSd, levels[0].overshoot)
+            val params = SwipeContextPrior.Params.SHARPER
+            var n = 0; var swOld = 0; var swNew = 0; var now1 = 0; var now3 = 0; var oldEvery = 0; var oldCons = 0; var geo1 = 0
+            val tNow = ArrayList<Double>(); val tOld = ArrayList<Double>()
+            fun ranked(cands: List<io.github.namanwtf.kaon.swipe.SwipeCandidate>, prev: String?, w: String) =
+                SentenceSwipes.withPrior(cands, SentenceSwipes.prior(dict, prev, params)).indexOfFirst { same(it.surface, w) }
+            for ((i, pw) in pairs.withIndex()) {
+                val (prev, w) = pw
+                n++
+                val pOld = oldLex.pathOf(w)?.takeIf { it.toSet().size >= 2 }
+                val pNew = newLex.pathOf(w)?.takeIf { it.toSet().size >= 2 }
+                if (pOld != null) swOld++
+                if (pOld != null) genOld.generate(pOld)?.let { t ->
+                    if (ranked(engine.decode(t.xs, t.ys, t.ts, t.size, oldL, oldLex, SentenceSwipes.POOL), prev, w) == 0) oldCons++
+                }
+                if (pNew == null) continue
+                swNew++
+                val t = genNew.generate(pNew) ?: continue
+                var c = now()
+                val a = engine.decode(t.xs, t.ys, t.ts, t.size, newL, newLex, SentenceSwipes.POOL)
+                if (i >= 30) tNow += (now() - c) / 1e6
+                val r = ranked(a, prev, w)
+                if (r == 0) now1++
+                if (r in 0..2) now3++
+                c = now()
+                val b = engine.decode(t.xs, t.ys, t.ts, t.size, oldL, oldLex, SentenceSwipes.POOL)
+                if (i >= 30) tOld += (now() - c) / 1e6
+                if (ranked(b, prev, w) == 0) oldEvery++
+                if (ranked(geometric.decode(t.xs, t.ys, t.ts, t.size, newL, newLex, SentenceSwipes.POOL), prev, w) == 0) geo1++
+            }
+            val k = "swipe.indic.$name"
+            out.put("$k.words", n.toDouble())
+            out.put("$k.in_dictionary", pct(pairs.count { dict.contains(it.second.lowercase(dict.locale)) }, n))
+            out.put("$k.swipeable_0139", pct(swOld, n))
+            out.put("$k.swipeable_now", pct(swNew, n))
+            out.put("$k.top1_now", pct(now1, n))
+            out.put("$k.top3_now", pct(now3, n))
+            out.put("$k.top1_0139_every_key", pct(oldEvery, n))
+            out.put("$k.top1_0139_consonants", pct(oldCons, n))
+            out.put("$k.top1_geometric", pct(geo1, n))
+            out.put("$k.decode_cpu_ms_p50", q(tNow, 50))
+            out.put("$k.decode_cpu_ms_p95", q(tNow, 95))
+            out.put("$k.decode_cpu_ms_p50_0139", q(tOld, 50))
+            out.put("$k.decode_cpu_ms_p95_0139", q(tOld, 95))
+            out.put("$k.lexicon_words", newLex.wordCount.toDouble())
+            out.put("$k.lexicon_words_0139", oldLex.wordCount.toDouble())
+            out.put("$k.lexicon_mb", newLex.approxMemoryBytes() / 1e6)
+            out.put("$k.lexicon_mb_0139", oldLex.approxMemoryBytes() / 1e6)
+            out.put("$k.lexicon_build_ms", newBuild)
+            out.put("$k.lexicon_build_ms_0139", oldBuild)
+            println("SWIPE-BENCH indic $name: $n words, now ${pct(now1, n)} (0.1.39 every-key strokes ${pct(oldEvery, n)}, consonant strokes ${pct(oldCons, n)})")
+        }
+        for (name in BenchLayouts.letterLayouts().filter { TranslitSwipes.languageOf(it) != null }) {
+            val lang = TranslitSwipes.languageOf(name)!!
+            val l = BenchLayouts.load(name) ?: continue
+            val tl = TranslitSwipes.load(lang, l)
+            val gen = SyntheticSwipes(l, 20261216L + name.hashCode(), levels[0].landingSd, levels[0].overshoot)
+            var n = 0; var sw = 0; var typed = 0; var latin = 0; var w1 = 0; var w3 = 0
+            val times = ArrayList<Double>()
+            for ((native, lat0) in TranslitSwipes.heldOut(lang).flatten()) {
+                n++
+                val lat = TranslitSwipes.path(lat0) ?: continue
+                if (tl.transliterator.choices(lat, 3).best == native) typed++
+                if (lat.toSet().size < 2) continue
+                sw++
+                val t = gen.generate(lat) ?: continue
+                val c = now()
+                val cands = engine.decode(t.xs, t.ys, t.ts, t.size, l, tl.lexicon, 3).map { it.surface }
+                if (n > 30) times += (now() - c) / 1e6
+                if (cands.firstOrNull() == lat) latin++
+                val written = TranslitSwipes.written(cands, tl.transliterator)
+                if (written.firstOrNull() == native) w1++
+                if (native in written.take(3)) w3++
+            }
+            val k = "swipe.indic.$name"
+            out.put("$k.words", n.toDouble())
+            out.put("$k.swipeable_now", pct(sw, n))
+            out.put("$k.typed_top1", pct(typed, n))
+            out.put("$k.latin_top1", pct(latin, n))
+            out.put("$k.top1_now", pct(w1, n))
+            out.put("$k.top3_now", pct(w3, n))
+            out.put("$k.decode_cpu_ms_p50", q(times, 50))
+            out.put("$k.decode_cpu_ms_p95", q(times, 95))
+            out.put("$k.lexicon_words", tl.lexicon.wordCount.toDouble())
+            out.put("$k.lexicon_mb", tl.lexicon.approxMemoryBytes() / 1e6)
+            println("SWIPE-BENCH indic $name: $n words, the swipe writes the word ${pct(w1, n)}, typing it ${pct(typed, n)}")
         }
     }
 

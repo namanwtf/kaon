@@ -34,6 +34,8 @@ class SwipeLexicon internal constructor(
     internal val entryFreq: ByteArray,
     internal val poolStart: IntArray,
     internal val pool: CharArray,
+    /** Letters typed with another key's shift or long press, folded onto that key ([SwipeKeyFolds]); empty for most layouts. */
+    val folds: Map<Char, Char> = emptyMap(),
 ) {
     private val columnOfChar = HashMap<Char, Int>(alphabet.size * 2).apply {
         for (i in alphabet.indices) put(alphabet[i], i)
@@ -60,6 +62,9 @@ class SwipeLexicon internal constructor(
     val wordCount: Int get() = entryFreq.size
 
     fun columnOf(ch: Char): Int = columnOfChar[ch] ?: -1
+
+    /** The key path of [word] on this lexicon's keys ([WordFolding.fold] with [folds]), or null if it cannot be drawn. */
+    fun pathOf(word: String): String? = WordFolding.fold(word, this::columnOf, folds)
 
     internal fun depth(node: Int): Int = nodeDepth[node].toInt()
     internal fun visits(node: Int): Int = nodeVisits[node].toInt()
@@ -114,7 +119,7 @@ class SwipeLexicon internal constructor(
 
     /** Surface forms stored at the key path [word] folds to, with frequencies. */
     fun lookup(word: String): List<Pair<String, Int>> {
-        val path = WordFolding.fold(word, this::columnOf) ?: return emptyList()
+        val path = pathOf(word) ?: return emptyList()
         val node = nodeOf(path)
         if (node < 0) return emptyList()
         return (entryStart[node] until entryStart[node + 1]).map { surface(it, node) to freq(it) }
@@ -151,8 +156,9 @@ class SwipeLexicon internal constructor(
  * Words are folded with [WordFolding.fold]; words that cannot be typed on the alphabet, empty
  * key paths and frequency 0 are skipped. For a repeated surface form the highest frequency wins.
  */
-class SwipeLexiconBuilder(alphabet: CharArray) {
+class SwipeLexiconBuilder(alphabet: CharArray, folds: Map<Char, Char> = emptyMap()) {
     private val alphabet: CharArray = alphabet.copyOf()
+    private val folds: Map<Char, Char> = folds.toMap()
     private val columnOf = HashMap<Char, Int>(alphabet.size * 2)
     private val best = HashMap<String, Int>()
 
@@ -171,7 +177,7 @@ class SwipeLexiconBuilder(alphabet: CharArray) {
     fun add(word: String, freq: Int): Boolean {
         val f = freq.coerceIn(0, 255)
         if (f == 0 || word.isEmpty()) return false
-        val path = WordFolding.fold(word) { columnOf[it] ?: -1 }
+        val path = WordFolding.fold(word, { columnOf[it] ?: -1 }, folds)
         if (path.isNullOrEmpty() || path.length > MAX_WORD_LENGTH) return false
         val prev = best[word]
         if (prev == null || prev < f) best[word] = f
@@ -187,7 +193,7 @@ class SwipeLexiconBuilder(alphabet: CharArray) {
         var totalChars = 0
         for ((w, f) in best) {
             // fold to column indices encoded as chars so that sorting follows column order
-            val p = WordFolding.fold(w) { columnOf[it] ?: -1 }!!
+            val p = WordFolding.fold(w, { columnOf[it] ?: -1 }, folds)!!
             val sb = CharArray(p.length) { columnOf[p[it]]!!.toChar() }
             surfaces[i] = w
             paths[i] = String(sb)
@@ -266,6 +272,7 @@ class SwipeLexiconBuilder(alphabet: CharArray) {
             entryFreq,
             poolStart,
             pool.toString().toCharArray(),
+            folds,
         )
     }
 
@@ -279,9 +286,9 @@ class SwipeLexiconBuilder(alphabet: CharArray) {
         /** Longest key path stored; longer words are skipped. */
         const val MAX_WORD_LENGTH = 64
 
-        /** Builds a lexicon from (word, frequency) pairs. */
-        fun build(alphabet: CharArray, words: Iterable<Pair<String, Int>>): SwipeLexicon {
-            val b = SwipeLexiconBuilder(alphabet)
+        /** Builds a lexicon from (word, frequency) pairs; [folds] as in [SwipeLayout.folds]. */
+        fun build(alphabet: CharArray, words: Iterable<Pair<String, Int>>, folds: Map<Char, Char> = emptyMap()): SwipeLexicon {
+            val b = SwipeLexiconBuilder(alphabet, folds)
             for ((w, f) in words) b.add(w, f)
             return b.build()
         }
@@ -306,7 +313,15 @@ object WordFolding {
      * @return the key path (alphabet letters), or null if the word has a letter that cannot be
      *   folded into the alphabet. May be empty (no letters at all).
      */
-    fun fold(word: String, columnOf: (Char) -> Int): String? {
+    fun fold(word: String, columnOf: (Char) -> Int): String? = fold(word, columnOf, emptyMap())
+
+    /**
+     * As [fold], with [folds]: a character that is not a key but is typed with a key's shift or long press (the aspirate भ on
+     * shift of ब, the vowel आ on shift of ा, ष on a long press of स on the InScript layouts) is drawn through that key; so is a
+     * mark typed that way (the candrabindu ँ on shift of ं). Each value of [folds] must be a key ([columnOf] >= 0). An empty
+     * map folds exactly as [fold] without it.
+     */
+    fun fold(word: String, columnOf: (Char) -> Int, folds: Map<Char, Char>): String? {
         val lower = word.lowercase(Locale.ROOT)
         val out = StringBuilder(lower.length)
         var i = 0
@@ -317,12 +332,20 @@ object WordFolding {
                 out.append(cp.toChar())
                 continue
             }
+            val key = if (cp < 0x10000 && folds.isNotEmpty()) folds[cp.toChar()] else null
+            if (key != null) {
+                out.append(key)
+                continue
+            }
             if (!Character.isLetter(cp)) continue
             val mapped = (if (cp < 0x10000) TABLE[cp.toChar()] else null) ?: stripDiacritics(cp)
             if (mapped.isEmpty()) return null
             for (ch in mapped) {
-                if (columnOf(ch) < 0) return null
-                out.append(ch)
+                if (columnOf(ch) >= 0) {
+                    out.append(ch)
+                    continue
+                }
+                out.append(folds[ch] ?: return null)
             }
         }
         return out.toString()

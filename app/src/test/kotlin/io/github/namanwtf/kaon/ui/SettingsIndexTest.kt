@@ -323,6 +323,17 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun swipeThroughEveryKeyIsFound() {
+        for (q in listOf("swipe through every key", "inscript swipe", "matra", "virama")) {
+            assertEquals("gestures.swipe_indic_keys", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("glide typing").any { it.item.id == "gestures.swipe_indic_keys" }, titles("glide typing").toString())
+        // the words that found the switches next to it still find them first
+        assertEquals("gestures.swipe_learn_offset", index().search("learn where you swipe").firstOrNull()?.item?.id, titles("learn where you swipe").toString())
+        assertEquals("gestures.swipe_record", index().search("record swipes").firstOrNull()?.item?.id, titles("record swipes").toString())
+    }
+
+    @Test
     fun swipeWordChoiceAndOffsetAreFound() {
         for (q in listOf("word choice", "sharper word choice", "swipe ranking")) {
             assertEquals("gestures.swipe_word_choice", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
