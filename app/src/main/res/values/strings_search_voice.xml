@@ -14,6 +14,6 @@
     <string name="ui_kw_voice_keep_screen_on">screen on, screen off, screen timeout, display, awake, sleep, screen turns off, dictation stops</string>
     <string name="ui_kw_voice_keep_interrupted">interrupted, lost words, text lost, everything goes away, power button, screen off, keyboard closed, app switch, keep text</string>
     <string name="ui_kw_voice_packs">voice packs, tinyasr, telegram, faster voice, better recognition, misheard words, battery, language pack for voice, whisper, engine</string>
-    <string name="ui_kw_voice_languages">download voice typing, set up voice typing, offline voice, voice for my language, speech download, voice download</string>
-    <string name="ui_kw_voice_speech_model">speech model, whisper, remove speech model, delete voice model, voice model, detect language model</string>
+    <string name="ui_kw_voice_languages">download voice typing, set up voice typing, offline voice, speech download, voice download</string>
+    <string name="ui_kw_voice_speech_model">speech model, whisper, remove speech model, delete voice model, voice model</string>
 </resources>

@@ -131,7 +131,7 @@ internal fun LanguageDownloadsLine(name: String, parts: List<LanguagePart>) {
                 }
             }
             wanted.isNotEmpty() -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                val label = stringResource(R.string.ui_lang_get_all, name, mbText(wanted.sumOf { it.toGet }))
+                val label = stringResource(R.string.ui_lang_get_all, name, mbText(wanted.filter { !it.host.busy }.ifEmpty { wanted }.sumOf { it.toGet }).replace(' ', '\u00A0'))
                 Box(Modifier.weight(1f)) {
                     if (canGet) KaonTonalButton(label, { confirmAll = true }) else Text(label, style = small, color = dim)
                 }

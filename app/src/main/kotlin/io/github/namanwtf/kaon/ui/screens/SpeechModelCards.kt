@@ -124,12 +124,12 @@ internal fun planFiles(plan: VoicePlan): List<io.github.namanwtf.kaon.ui.state.R
     plan.get.flatMap { if (it is VoicePlan.Item.Pack) it.offer.files else speechFiles() }.distinct()
 
 @Composable
-private fun names(codes: List<String>): String? = codes.takeIf { it.isNotEmpty() }?.let { voiceLanguageNames(it) }
+private fun planNames(codes: List<String>): String? = codes.takeIf { it.isNotEmpty() }?.let { voiceLanguageNames(it) }
 
 @Composable
 internal fun planMissingText(plan: VoicePlan, speech: SpeechModelState): String {
-    if (plan.onlyBetter(speech)) return stringResource(R.string.ui_voice_plan_better, names(plan.missingFor).orEmpty())
-    val missing = names(plan.missingFor)
+    if (plan.onlyBetter(speech)) return stringResource(R.string.ui_voice_plan_better, planNames(plan.missingFor).orEmpty())
+    val missing = planNames(plan.missingFor)
     return when {
         // everything but "Detect the language" works with the packs on the phone
         missing == null && plan.languages.isNotEmpty() -> stringResource(R.string.ui_voice_plan_detect)
@@ -140,11 +140,11 @@ internal fun planMissingText(plan: VoicePlan, speech: SpeechModelState): String 
 
 @Composable
 private fun planReadyText(plan: VoicePlan): String =
-    names(plan.languages)?.let { stringResource(R.string.ui_voice_plan_ready, it) } ?: stringResource(R.string.ui_voice_plan_ready_any)
+    planNames(plan.languages)?.let { stringResource(R.string.ui_voice_plan_ready, it) } ?: stringResource(R.string.ui_voice_plan_ready_any)
 
 @Composable
 internal fun planProgressText(plan: VoicePlan): String {
-    val langs = names(plan.missingFor) ?: names(plan.languages)
+    val langs = planNames(plan.missingFor) ?: planNames(plan.languages)
     val fraction = plan.fraction
     return when {
         langs == null && fraction == null -> stringResource(R.string.ui_voice_row_downloading_unknown)

@@ -81,7 +81,7 @@
     <string name="ui_voice_plan_manage">Manage</string>
     <string name="ui_voice_plan_setup">Voice typing for %1$s needs about %2$d MB of files, added once. Kaon checks them and keeps them on this phone.</string>
     <string name="ui_voice_more_title">More voice options</string>
-    <string name="ui_voice_speech_model_summary">For every language, and to detect the language you speak. Add it or remove it here.</string>
+    <string name="ui_voice_speech_model_summary">Used where there is no voice pack, and to detect what you speak. Add it or remove it here.</string>
     <string name="ui_voice_more_summary">Speech model, voice packs and the more accurate voice</string>
     <string name="ui_voice_row_model">For every language, and to detect the language. About %1$d MB</string>
     <string name="ui_voice_row_pack">Voice pack for %1$s</string>

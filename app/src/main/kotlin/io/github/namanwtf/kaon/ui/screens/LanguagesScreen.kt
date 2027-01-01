@@ -141,7 +141,7 @@ fun LanguagesScreen(
                 shown += parts
                 EnabledLayoutRow(
                     name = name,
-                    downloads = { if (!repeat) LanguageDownloadsLine(languageName(id, name), parts) },
+                    downloads = { if (!repeat) LanguageDownloadsLine(downloadsLanguageName(id, name), parts) },
                     lastUsed = id == selection.startLayout(current),
                     canMoveUp = selection.canMoveUp(id),
                     canMoveDown = selection.canMoveDown(id),
@@ -346,7 +346,7 @@ private fun EnabledLayoutRow(
 }
 
 /** The name a layout's downloads are said for: its language ("Hindi"), or the layout's own name when that is unknown. */
-internal fun languageName(layout: String, layoutName: String): String {
+internal fun downloadsLanguageName(layout: String, layoutName: String): String {
     val language = KdicDictionaries.languageOf(layout)
     val name = java.util.Locale.forLanguageTag(language).getDisplayLanguage(java.util.Locale.getDefault())
     return if (name.isBlank() || name == language) layoutName else name.replaceFirstChar { it.titlecase(java.util.Locale.getDefault()) }
