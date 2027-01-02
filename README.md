@@ -436,12 +436,22 @@ Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/i
 
 ## What's new
 
-**0.1.39, the current release**
+**0.1.40, the current release**
+
+- **Swipe on the Indian-script keyboards:** every key can be swiped, Hindi first-choice accuracy from 24 % to 83 %.
+- **French, Italian and Catalan:** elided words like *l'homme* or *dell'arte* in one swipe.
+- **More slips caught when you type in a hurry**, with careful typing unchanged.
+- **Simpler download screens:** one recommended download for voice typing, and one line per language.
+
+<details>
+<summary><b>Earlier: 0.1.39</b></summary>
 
 - **About 9.7 MB smaller**, with the same swipe results and nothing taken out.
 - **Voice packs:** voice typing per language, more accurate than the speech model and much lighter on the battery. No speech model needed.
 - **Kaon's own screens in 24 languages**, now with Urdu, Polish, Dutch, Persian, Ukrainian, Thai, Malay, Hebrew and Swedish.
 - **Writing help** is on the toolbar from the start, and it handles Hinglish more honestly.
+
+</details>
 
 <details>
 <summary><b>Earlier: 0.1.38</b></summary>

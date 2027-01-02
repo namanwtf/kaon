@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.1.40
+
+Better swipe on the Indian-script keyboards and for French, Italian and Catalan, more slips caught when typing in a hurry,
+and simpler download screens for voice typing and languages. The app grows by about 35 KB and no new download is needed.
+Nothing has been taken out: every new behaviour that is on by default has a switch that brings back 0.1.39 exactly, and
+files you already downloaded keep working. As before, nothing here has been tried on a real phone yet; it is checked by
+unit tests and by the emulators in CI.
+
+### Added
+
+- **Swipe through every key on the Indian-script keyboards.** Settings › Gestures › "Swipe through every key (Indian
+  scripts)", on. On the InScript keyboards every word is drawn through the keys it is typed with, vowel signs and
+  shifted letters included. First-choice accuracy on held-out text, 0.1.39 → now: Hindi 24 → 83 %, Bengali 22 → 79 %,
+  Marathi 19 → 75 %, Gujarati 17 → 73 %, Punjabi 20 → 84 %, Telugu 25 → 69 %, Kannada 22 → 67 %, Malayalam 9 → 57 %,
+  Tamil 7 → 51 %. The keyboards in Latin letters are measured for the first time (Hindi 89 %, Malayalam 50 %). It uses
+  1 to 5 MB of memory while an InScript keyboard is in use (0.3 to 1.3 MB before), with no extra time per swipe. Tamil and
+  Malayalam stay the weakest; all strokes are simulated. Off: the InScript swipe of 0.1.39.
+- **Elided words in one swipe** for French, Italian and Catalan. Settings › Gestures › "Elided words in one swipe", on:
+  *l'homme*, *c'est*, *qu'il*, *dell'arte* or *l'any* in one stroke. First-choice accuracy on held-out sentences: French
+  79.2 → 84.8 %, Italian 84.9 → 86.1 %, Catalan 81.7 → 84.6 %; other languages are unchanged. A few words are now read as
+  an elided pair (French "quelle" as "qu'elle", 4 of the held-out French words and 2 Catalan ones), and frequent words
+  swiped on their own are slightly lower (French 88.6 → 87.9 %, Italian 91.6 → 91.4 %). Off: swipe as in 0.1.39.
+- **More slips caught when typing in a hurry.** Settings › Typing › Catch slips › "More slips caught when typing in a
+  hurry", on. It corrects only a word that is no word in any of your languages and that you did not teach Kaon, when the
+  taps lean clearly towards the right keys, and capitalised German nouns inside a sentence. Words left wrong when typing
+  fast, 0.1.39 → now: English 6.9 → 6.0 %, German 20.3 → 15.6 %, French 11.9 → 10.7 %, Hinglish 10.5 → 9.6 %; on the
+  emulator 11.6 → 10.7 % (HeliBoard 5.8 %). Careful typing is unchanged, and so are the words it keeps as typed. Rarely,
+  a word of a language you type without its dictionary turned on is changed (Hinglish "hain" to "gain"). Off:
+  auto-correct as in 0.1.39. See `docs/AUTOCORRECT.md`, "Hurried typing".
+
+### Changed
+
+- **Voice typing has one download.** Settings › Voice typing starts with one card, *Voice typing for your languages*: what
+  is on the phone and one recommended download with its size (the voice pack where your language has one, the speech
+  model for the others, shared files counted once). The speech model, each voice pack, the more accurate voice and "Use
+  voice packs" are under *More voice options*. The mic's setup screen offers the same single download. *Detect the
+  language* works as in 0.1.39. No setting changed. See `docs/VOICE.md`.
+- **Languages has one line per language.** Settings › Languages shows each language in use with one action for
+  everything it can download (its language pack, its next-word model and its emoji), "Get everything for Hindi, 3.2 MB",
+  and **Choose** for each part with its size, Download or Delete. Nothing is downloaded before you tap. See
+  `docs/MULTILANGUAGE.md`, "Downloads per language".
+
 ## 0.1.39
 
 A lighter app and better voice typing. The keyboard is about 9.7 MB smaller than 0.1.38 on most phones, with the same
