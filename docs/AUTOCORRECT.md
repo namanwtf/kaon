@@ -764,6 +764,12 @@ rule reads the candidates the bar has already ranked for that key and runs only 
 comparisons, and for the pairs one or two dictionary lookups. No table, model or download is added, nothing new is held in
 memory and nothing runs in the background.
 
+**On the emulator** (the head-to-head of [BENCHMARK.md](BENCHMARK.md), the same sentences and taps as for 0.1.39): n2
+committed WER 11.57 -> 10.74 %, n1 0.56 and n3 4.91 % unchanged, false corrections the same at every level (clean 0.00, n1
+0.58, n2 0.80, n3 0.00 %). HeliBoard has 5.79 and 2.15 %. Of Kaon's 16 wrong words at n3, 14 are in two sentences in which
+a tap on the lower edge of n or b typed a space, which no correction undoes; at n2 two-letter words are the next largest
+share (14 of 39).
+
 **Limits.** Simulated taps again: the gain is measured with a generic finger. A word that is missing from the dictionary and
 typed well towards the next key, one key from a frequent word, can still be changed (backspace right after brings it back,
 as for any correction): 55 more right words changed in about 335 000 of the cross-language check, most where a language

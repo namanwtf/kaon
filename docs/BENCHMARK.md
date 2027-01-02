@@ -1049,8 +1049,8 @@ primary source by the vendor or the project.
   12.1 % against AOSP 14.3 % and HeliBoard 5.8 %; n3 4.9 % against 3.4 / 2.1 %); 0.1.8 had 16.0 % and 8.9 %. *Catch
   slips when typing quickly* (after 0.1.33, [AUTOCORRECT.md](AUTOCORRECT.md)) takes n2 to 11.6 % with no more false
   corrections; n3 stays at 4.9 % there. *More slips caught when typing in a hurry* (after 0.1.39) takes n2 to 10.7 %
-  (HeliBoard 5.8 %) with the same false corrections; n3 stays at 4.9 % (HeliBoard 2.1 %), where most of the words left
-  wrong are in two sentences whose words no longer line up with the text (see "Head-to-head").
+  (HeliBoard 5.8 %) with the same false corrections; n3 stays at 4.9 % (HeliBoard 2.1 %), where 14 of the 16 words left
+  wrong are in two sentences in which a tap on the lower edge of n or b typed a space (see "Head-to-head").
 * **Cost**: well under a millisecond of desktop CPU per key at p50, a few ms to load a language; a phone needs its own numbers
   (E2E log line, and a real phone).
 
@@ -1069,6 +1069,13 @@ primary source by the vendor or the project.
 3. **Better English completion from the first letters** (rank completions with the previous word, as the next-word table
    already does between words). Success: completion top-3 after 1 letter from 40 / 36 % to 50 %, KSR on Common Voice English
    from 34.5 % to 38 %, next-word top-1 nearer Gboard's 16 %.
+4. **Heavier slips on the emulator, after 0.1.39** (*More slips caught when typing in a hurry*). Target: close most of the
+   gap to HeliBoard at n2 and n3 (Kaon 11.6 / 4.9 %, HeliBoard 5.8 / 2.1 %) with false corrections no higher. Reached: n2
+   10.7 %, n3 4.9 %, false corrections the same; on the JVM bench German n2 20.3 to 15.6 %. What is left on the emulator
+   ("Head-to-head") is mostly not the correction: at n3, 14 of the 16 wrong words are in two sentences where a tap on the
+   lower edge of n or b typed a space; at n2 the next largest share is two-letter words (14 of 39). Next: where the space
+   bar begins under the bottom letter row, and two-letter slips after a known word, each with its own setting and a review
+   of what it changes in other languages.
 
 ## Head-to-head (emulator)
 
@@ -1230,24 +1237,37 @@ swiping is not touched by the setting, and the run before measured it at 93.3 % 
 taps, Kaon's typing job; raw results on `bench-out` (`runs/<date>-<run id>/`). 0.1.39 as released (run
 [53184410712](https://github.com/namanwtf/kaon/actions/runs/53184410712), Kaon at `11806229`, *Catch slips* on, the new
 setting not there yet), the first tuning (run [53203255104](https://github.com/namanwtf/kaon/actions/runs/53203255104),
-`6b3d4507`) and the setting as it ships (run [53224049865](https://github.com/namanwtf/kaon/actions/runs/53224049865),
-`eb990a4a`):
+`6b3d4507`) and the setting as it ships (runs [53224049865](https://github.com/namanwtf/kaon/actions/runs/53224049865),
+`eb990a4a`, and [53232911190](https://github.com/namanwtf/kaon/actions/runs/53232911190), `d46a872b`, the same code with
+the harness logging every sentence left wrong; Kaon's numbers are the same to the digit in both):
 
 | committed WER / false corrections | Kaon 0.1.39 | first tuning | as it ships | AOSP LatinIME 14 | HeliBoard 4.2 |
 |---|---|---|---|---|---|
 | n1 | 0.56 / 0.58 % | 0.56 / 0.58 % | 0.56 / 0.58 % | 2.81 / 0.30 % | 3.09 / 0.60 % |
-| n2 | 11.57 / 0.80 % | 9.64 / 0.80 % | **10.74** / 0.80 % | 11.85 / 0.41 % | **5.79** / 0.00 % |
+| n2 | 11.57 / 0.80 % | 9.64 / 0.80 % | **10.74** / 0.80 % | 9.64 to 13.22 / 0.41 to 0.43 % | **5.79** / 0.00 % |
 | n3 | 4.91 / 0.00 % | 4.91 / 0.00 % | **4.91** / 0.00 % | 3.37 / 0.00 % | **2.15** / 0.00 % |
 
-(AOSP's n2 is from the 0.1.39 run: in the last run its n2 part stopped with an error.) Clean typing changed no right word,
-the strip and the keystroke savings are as in 0.1.39 (41.57 %), swipe 93.33 % of 60 words. The first tuning gained four
-words more at n2; the shipped one gives them back for the words of other languages it leaves alone
-([AUTOCORRECT.md](AUTOCORRECT.md), "Hurried typing"). At n3 nothing moved, and in every Kaon run 2 of the 50 sentences at
-n2 and at n3 ended with a different number of words than they were typed with (the harness's "unaligned"), which counts
-every word of those sentences as wrong: at n3 that is most of Kaon's 16 wrong words of 326. HeliBoard had none. In the
-same passes 2 (n3) and 5 (n2) taps typed something other than a letter, which points at taps drawn within half a key of
-a letter of the bottom row but landing on the row below (the space bar or the keys beside it); this is not a correction
-the setting could make.
+(AOSP's n2 moved between runs: 11.85, 9.64 and 13.22 %, and stopped with an error once; HeliBoard's repeats.) Clean typing
+changed no right word, the strip and the keystroke savings are as in 0.1.39 (41.57 %), swipe 93.33 % of 60 words. The
+first tuning gained four words more at n2; the shipped one gives them back for the words of other languages it leaves
+alone ([AUTOCORRECT.md](AUTOCORRECT.md), "Hurried typing").
+
+**What is left wrong on the emulator** (the sentences logged in run 53232911190, Kaon's typing job):
+
+* At n3 16 of 326 words, 14 of them in two sentences whose words no longer line up with the text (the harness counts every
+  word of such a sentence as wrong): a tap meant for the n of "think" and one for the b of "miserable" landed on the space
+  bar ("thi k", "misera le"). The harness draws a tap again only when it is more than 0.55 of a key from every letter's
+  centre, and Kaon's bottom letter row ends halfway to the row below, so a tap on the lower edge of b or n can reach the
+  space bar (of m, the period key); HeliBoard typed both words as letters. The other two words are "tao" for "two" and "ztork" for "stork".
+* At n2 39 of 363 words: 12 in two sentences where a tap meant for n or b typed a space again; 3 where a tap meant for a
+  letter landed on shift or the period key ("tuesdy", "a.azinf", "y" for "my"); 14 two-letter words, which Kaon corrects
+  only when the taps show the slip plainly and never when they spell a word ("ir" for "it", "jn" for "in", "sm" for "am";
+  "us" for "is" and "if" for "of"); and 10 longer words, most with two or three slips ("obstijately", "ftahpn" for
+  "dragon", "vrew" for "grew").
+
+So at n3 Kaon's auto-correct left 2 words of 312 in the sentences that lined up, and the gap to HeliBoard is where a tap
+near the bottom of the letters is taken to belong. Kaon's row boundaries were not changed here: moving the one above the
+space bar would change what every tap on its top edge types, a decision about the keyboard's layout, not its correction.
 
 What Kaon can learn (ideas only, nothing here is copied from the other keyboards):
 
