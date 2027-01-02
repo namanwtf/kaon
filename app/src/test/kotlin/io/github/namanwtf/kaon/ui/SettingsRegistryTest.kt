@@ -651,6 +651,22 @@ class SettingsRegistryTest {
         assertTrue("download" in context.getString(assertNotNull(accurate.summary)))
     }
 
+    /**
+     * Settings, Voice typing after 0.1.39: one card for the user's languages, every other choice under "More voice options";
+     * a search for the more accurate voice, a voice pack or the speech model opens that fold.
+     */
+    @Test
+    fun theVoiceChoicesAreFoldedUnderMoreVoiceOptionsAndSearchOpensIt() {
+        for (id in listOf("voice.accurate", "voice.packs", "voice.speech_model")) {
+            val entry = assertNotNull(SettingsRegistry.byId(id), id)
+            assertEquals(Route.VOICE, entry.route, id)
+            assertEquals(io.github.namanwtf.kaon.ui.state.SettingGroups.VOICE_MORE, entry.group, id)
+        }
+        val languages = assertNotNull(SettingsRegistry.byId("voice.languages"))
+        assertEquals(null, languages.group, "the one card is never folded")
+        assertEquals(KaonPrefs.Keys.VOICE_PACKS, SettingsRegistry.byId("voice.packs")?.prefKey, "the switch keeps its key")
+    }
+
     /** A switch's description says what off does, in words rather than a version number: as before, the earlier way, or as usual. */
     private fun saysWhatOffDoes(summary: String) =
         ("Off" in summary || "off" in summary) && ("before" in summary || "earlier" in summary || "as usual" in summary)

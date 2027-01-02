@@ -65,6 +65,35 @@
     <string name="ui_voice_pack_err_space">There is not enough free space. The voice pack needs about %1$d MB.</string>
     <string name="ui_voice_packs_whisper">%1$s: no voice pack, voice typing uses the speech model.</string>
     <string name="ui_voice_packs_hinglish">Hinglish</string>
+    <!-- Settings, Voice typing after 0.1.39: one card for the user's languages (its title is ui_vsetup_packs_title). Kaon picks
+         the download per language (its voice pack where it has one, the speech model for the others and for Detect the
+         language); every other choice is folded under "More voice options". %1$s is a list of language names. -->
+    <string name="ui_voice_plan_missing">%1$s: not set up yet. One step, then voice typing works without the internet.</string>
+    <string name="ui_voice_plan_missing_any">Not set up yet. One step, then voice typing works without the internet.</string>
+    <string name="ui_voice_plan_better">Ready with the speech model. A voice pack makes %1$s more accurate and saves battery.</string>
+    <string name="ui_voice_plan_ready">Ready for %1$s. Works without the internet.</string>
+    <string name="ui_voice_plan_ready_any">Ready. Works without the internet.</string>
+    <string name="ui_voice_plan_downloading">Getting voice typing ready for %1$s… %2$d%%</string>
+    <string name="ui_voice_plan_downloading_unknown">Getting voice typing ready for %1$s…</string>
+    <!-- a button: %1$s is "Download" (in Kaon Offline "Import files"), %2$d its size -->
+    <string name="ui_voice_plan_button">%1$s (%2$d MB)</string>
+    <string name="ui_voice_plan_manage">Manage</string>
+    <string name="ui_voice_plan_setup">Voice typing for %1$s needs about %2$d MB of files, added once. Kaon checks them and keeps them on this phone.</string>
+    <string name="ui_voice_more_title">More voice options</string>
+    <string name="ui_voice_speech_model_summary">Used where there is no voice pack, and to detect what you speak. Add it or remove it here.</string>
+    <string name="ui_voice_more_summary">Speech model, voice packs and the more accurate voice</string>
+    <string name="ui_voice_row_model">For every language, and to detect the language. About %1$d MB</string>
+    <string name="ui_voice_row_pack">Voice pack for %1$s</string>
+    <string name="ui_voice_row_pack_missing">More accurate, far less battery. %1$d MB</string>
+    <string name="ui_voice_row_accurate_missing">Fewer misheard words, but slower. %1$d MB</string>
+    <string name="ui_voice_row_accurate_needs">Needs the speech model first. %1$d MB</string>
+    <string name="ui_voice_row_ready">On this phone, %1$s MB</string>
+    <string name="ui_voice_row_downloading">Getting it ready… %1$d%%</string>
+    <string name="ui_voice_row_downloading_unknown">Getting it ready…</string>
+    <string name="ui_voice_row_not_published">Not available yet. Kaon will not try again by itself.</string>
+    <string name="ui_voice_packs_summary_short">A language with a voice pack uses it: as accurate or more, with far less battery. Off: every language uses the speech model, as before.</string>
+    <string name="ui_vsetup_model_instead_size">Speech model instead (%1$d MB)</string>
+    <string name="ui_vsetup_ready_packs_settings">For fewer misheard words in your languages, add their voice pack in Settings, Voice typing.</string>
     <!-- the setup screen with "Voice packs" on: a pack alone serves its languages, so it is offered in place of the speech
          model (with the speech model as the second choice) when every language of the user has one, and next to it when only
          some have; each line says which languages each download serves. Every word true in both editions (nothing says download). -->

@@ -37,7 +37,9 @@ import io.github.namanwtf.kaon.ui.components.GlyphIcon
 import io.github.namanwtf.kaon.ui.components.KaonButton
 import io.github.namanwtf.kaon.ui.components.KaonTextButton
 import io.github.namanwtf.kaon.ui.state.SpeechModelState
+import io.github.namanwtf.kaon.ui.state.SpeechModelHost
 import io.github.namanwtf.kaon.ui.state.VoicePacks
+import io.github.namanwtf.kaon.ui.state.VoicePlan
 
 /** The steps of voice typing's setup screen; only the missing ones are shown. */
 enum class VoiceSetupStep {
@@ -108,9 +110,9 @@ fun VoiceSetupScreen(
      */
     packsOffered: Boolean = false,
     /**
-     * "Voice packs" on, and a pack serves one of the user's languages: the download step offers the packs (a pack alone serves
-     * its languages) in place of the speech model when every language has one, with the speech model as the second choice,
-     * and both, each with its languages, when only some have. Null: the download step of 0.1.38.
+     * "Voice packs" on, and a pack serves one of the user's languages: the download step offers, in one sentence and one
+     * button, what the user's languages need ([VoicePlan]: each language's pack where it has one, the speech model for the
+     * others), with the speech model alone as a quiet second choice when packs cover everything. Null: the step of 0.1.38.
      */
     packs: VoicePacks? = null,
     /** "Detect the language" is on: with only packs, the layout's language is dictated, and the step says so once. */
@@ -173,13 +175,13 @@ fun VoiceSetupScreen(
                         if (addonOffered) UseAddon(onUseAddon)
                     }
                     VoiceSetupStep.DOWNLOAD -> {
-                        if (offered != null && !redownload) PacksStep(offered, detectLanguage, model, download, onCancelDownload, onDismissError, onClose)
+                        if (offered != null && !redownload) PlanStep(offered, detectLanguage, model, onDownload, onCancelDownload, onDismissError, onClose)
                         else DownloadStep(model, redownload, download, onCancelDownload, onDismissError, onClose)
                         if (addonOffered && !busy) UseAddon(onUseAddon)
                     }
                     VoiceSetupStep.READY -> {
                         Body(stringResource(R.string.ui_vsetup_ready_body))
-                        if (packsOffered) Body(stringResource(R.string.ui_vsetup_ready_packs))
+                        if (packsOffered) Body(stringResource(R.string.ui_vsetup_ready_packs_settings))
                         Buttons { KaonButton(stringResource(R.string.ui_vsetup_done), onClose) }
                     }
                 }
@@ -238,13 +240,24 @@ private fun DownloadStep(
     }
 }
 
+/** The speech model as the setup screen has it (its state and the activity's callbacks), for [VoicePlan]. */
+private class SetupSpeech(override val state: SpeechModelState, val onDownload: () -> Unit, val onCancel: () -> Unit, val onDismiss: () -> Unit) : SpeechModelHost {
+    override fun download() = onDownload()
+    override fun cancel() = onCancel()
+    override fun remove() {}
+    override fun dismiss() = onDismiss()
+    override fun refresh() {}
+}
+
 /**
- * The download step with voice packs: every language covered, the packs first (one Download for all of them) and the speech
- * model as the second choice; some covered, one line per download with the languages it serves, each with its own button.
- * Each line shows its own progress, error or "on this phone".
+ * The download step with voice packs, read the same way as Settings, Voice typing: one sentence with the user's languages and
+ * the size of everything they need ([VoicePlan]: each language's voice pack where it has one, the speech model for the others
+ * and for "Detect the language", shared files once), and one Download button for all of it. While it runs: how far, with
+ * Cancel; when it stopped: why, with Try again. The speech model alone stays offered as a quiet second choice when the
+ * packs are all the plan needs.
  */
 @Composable
-private fun PacksStep(
+private fun PlanStep(
     packs: VoicePacks,
     detect: Boolean,
     model: SpeechModelState,
@@ -254,86 +267,41 @@ private fun PacksStep(
     onClose: () -> Unit,
 ) {
     val fetch = rememberFetch()
-    val all = packs.allCovered
-    val missing = packs.offers.filter { it.host.state is SpeechModelState.Missing }
-    val modelLine = model !is SpeechModelState.Missing
-    if (all) {
-        val names = voiceLanguageNames(packs.offers.flatMap { it.languages })
-        Body(
-            if (packs.offers.size == 1) stringResource(R.string.ui_vsetup_packs_one, names, packs.megabytes)
-            else stringResource(R.string.ui_vsetup_packs_many, names, packs.megabytes),
-        )
-    } else {
-        Body(stringResource(R.string.ui_vsetup_packs_some))
-    }
-    for (offer in packs.offers) {
-        val host = offer.host
-        SetupRow(
-            stringResource(R.string.ui_vsetup_row_pack, voiceLanguageNames(offer.languages), offer.megabytes),
-            host.state,
-            button = !all,
-            onGet = { fetch(host::download) },
-            onCancel = host::cancel,
-            onDismiss = host::dismiss,
-            notPublished = stringResource(R.string.ui_voice_pack_not_published, voiceLanguageNames(offer.languages)),
-        )
-    }
-    // the speech model: for the languages no pack serves, or (every language covered) only once it was chosen instead
-    if (!all) {
-        SetupRow(
-            stringResource(R.string.ui_vsetup_row_model, voiceLanguageNames(packs.whisperOnly), VoiceModels.APPROX_MEGABYTES),
-            model, button = true, onGet = onDownloadModel, onCancel = onCancelModel, onDismiss = onDismissModel,
-        )
-    } else if (modelLine) {
-        SetupRow(stringResource(R.string.ui_vsetup_row_model, voiceLanguageNames(packs.offers.flatMap { it.languages }), VoiceModels.APPROX_MEGABYTES),
-            model, button = false, onGet = onDownloadModel, onCancel = onCancelModel, onDismiss = onDismissModel)
-    }
-    if (detect && model !is SpeechModelState.Ready) Body(stringResource(R.string.ui_vsetup_packs_detect))
-    val files = packs.offers.flatMap { it.files }.distinct() + if (!all) speechFiles() else emptyList()
-    whereToGet(files).takeIf { it.isNotEmpty() }?.let { Body(it.trimStart()) }
-    if (all && !modelLine) {
-        Body(stringResource(R.string.ui_vsetup_model_instead, VoiceModels.APPROX_MEGABYTES))
-        Buttons { KaonTextButton(fetchLabel(R.string.ui_vsetup_model_instead_button), onDownloadModel) }
-    }
-    Buttons {
-        KaonTextButton(stringResource(if (missing.isEmpty()) R.string.ui_vsetup_close else R.string.ui_vsetup_cancel), onClose)
-        if (all && missing.isNotEmpty()) KaonButton(fetchLabel(R.string.ui_vsetup_download), { fetch { missing.forEach { it.host.download() } } })
-    }
-}
-
-/** One download of the setup screen: what it is and for which languages, then its button, progress, error or "on this phone". */
-@Composable
-private fun SetupRow(
-    label: String,
-    state: SpeechModelState,
-    button: Boolean,
-    onGet: () -> Unit,
-    onCancel: () -> Unit,
-    onDismiss: () -> Unit,
-    /** What a pack's release not published yet (HTTP 404) is called; null: the speech model's words. */
-    notPublished: String? = null,
-) {
+    val speech = SetupSpeech(model, onDownloadModel, onCancelModel, onDismissModel)
+    val plan = VoicePlan.of(speech, packs, packsOn = true, detectLanguage = detect)
     val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    when (state) {
-        SpeechModelState.Missing -> {
-            Body(label)
-            if (button) Buttons { KaonButton(fetchLabel(R.string.ui_vsetup_download), onGet) }
-        }
-        is SpeechModelState.Downloading -> {
-            val fraction = state.fraction
-            Body(stringResource(R.string.ui_vsetup_row_adding, label, ((fraction ?: 0f) * 100).toInt()), live)
+    val running = plan.running
+    val failed = plan.failed
+    val getAll = { fetch { plan.get.forEach { if (!it.host.state.busy) it.host.download() } } }
+    when {
+        running.isNotEmpty() -> {
+            Body(planProgressText(plan), live)
+            val fraction = plan.fraction
             if (fraction != null) LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
             else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_cancel), onCancel) }
+            Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_cancel), { running.forEach { it.host.cancel() } }) }
         }
-        is SpeechModelState.Ready -> Body(stringResource(R.string.ui_vsetup_row_ready, label), live)
-        is SpeechModelState.Failed -> {
-            val e = state.error
-            val notYet = notPublished != null && e.kind == io.github.namanwtf.kaon.updater.ErrorKind.HTTP && e.detail == "404"
-            Body(if (notYet) notPublished!! else label + ": " + speechErrorText(state), live)
+        failed != null -> {
+            Body(planErrorText(failed), live)
             Buttons {
-                KaonTextButton(stringResource(R.string.ui_upd_dismiss), onDismiss)
-                KaonButton(fetchLabel(R.string.ui_upd_try_again), onGet)
+                KaonTextButton(stringResource(R.string.ui_vsetup_close), { plan.get.forEach { if (it.host.state is SpeechModelState.Failed) it.host.dismiss() }; onClose() })
+                KaonButton(fetchLabel(R.string.ui_upd_try_again), getAll)
+            }
+        }
+        plan.ready -> Buttons { KaonButton(stringResource(R.string.ui_vsetup_done), onClose) }
+        else -> {
+            val names = voiceLanguageNames(plan.missingFor.ifEmpty { plan.languages })
+            Body(if (plan.onlyBetter(model)) planMissingText(plan, model) else stringResource(R.string.ui_voice_plan_setup, names, plan.megabytes))
+            // Detect the language with only packs: said once, calmly, and not asked for (as in 0.1.39)
+            if (plan.detectNeedsModel) Body(stringResource(R.string.ui_vsetup_packs_detect))
+            whereToGet(planFiles(plan)).takeIf { it.isNotEmpty() }?.let { Body(it.trimStart()) }
+            Buttons {
+                KaonTextButton(stringResource(R.string.ui_vsetup_cancel), onClose)
+                KaonButton(planButtonLabel(plan.megabytes), getAll)
+            }
+            // the packs cover every language: the speech model alone stays a quiet second choice (heavier; it can detect the language)
+            if (plan.get.none { it is VoicePlan.Item.Model } && model is SpeechModelState.Missing) {
+                Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_model_instead_size, VoiceModels.APPROX_MEGABYTES), { fetch(onDownloadModel) }) }
             }
         }
     }

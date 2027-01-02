@@ -889,11 +889,25 @@ keyboard until the pack arrives: a language half-there (no suggestions, Latin-le
 because their table is missing) would look broken, and the layout would have to change under the user's fingers when the
 pack lands. Waiting keeps it one step: added means complete.
 
+**Downloads per language** (Settings, Languages, after 0.1.39). Each layout in use has one line under its name for everything
+its language can download, and one action: its language pack (the dictionary and typing data of the table above), its
+next-word model ("Better suggestions", docs/PREDICTION_PACKS.md) and its emoji in the language (docs/EMOJI.md), each only where
+it exists. Something missing: "Get everything for Hindi, 3.2 MB" (a confirmation names each part and its size, then the parts
+download one after the other, each verified as before). Downloading: the file and how far, with Cancel. Stopped: why, with Try
+again and Dismiss. All there: "Ready, 3.2 MB on this phone". **Choose** opens the parts, each with its size and Download,
+Delete (asked first, as before) or the update a newer release added. A second layout of the same language says nothing more.
+*More layouts* shows a layout whose pack is not on the phone as one quiet row ("Needs its files first: 0.7 MB", **Add**,
+which asks first as below) instead of a card; *Downloaded languages* lists only the packs of languages not in use.
+Nothing is downloaded before a tap, and Settings, Typing still has the "Better suggestions" and "Emoji in your languages"
+sections (one row per language now, not a card each). No setting was added: it is how the screen shows the same downloads.
+In Kaon Offline the same action opens the file picker once for all the parts.
+
 **A layout without its pack** can still be met: someone who added a language in 0.1.31 or 0.1.32 (its data was in that APK)
 and updates, or who deletes a pack whose layout stays on. Then the layout types as a plain keyboard: its letters, no
 dictionary (no suggestions, corrections, swipe words or spell checking for it), a Latin-letters layout passes the Latin
-letters through as typed, and emoji search uses English names. Settings, Languages shows such a layout with "Not
-downloaded: this layout types without suggestions" and a Download button; nothing is fetched without that tap. A test holds
+letters through as typed, and emoji search uses English names. Settings, Languages shows such a layout with "Get everything
+for Bengali" (up to 0.1.39: "Not downloaded: this layout types without suggestions" and a Download button); nothing is fetched
+without that tap. A test holds
 this (`LanguagePackKeyboardTest`).
 
 **The keyboard says so too**, because the person updating may never open Settings: at the start of a field where such a

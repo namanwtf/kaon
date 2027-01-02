@@ -105,8 +105,16 @@ shows a message whose **Set up** button opens the built-in setup.
   broke off (an asset stuck in the state `starter`) stops it with the command that deletes that asset.
 * **Remove speech model** in Settings, Voice typing deletes the files (after a confirmation); voice typing then asks again.
 
-**Settings, Voice typing.** The speech model (not downloaded with **Download speech model**, downloading with a percentage and
-Cancel, on the phone with its size and **Remove speech model**, or why the last download stopped), a card with **Allow
+**Settings, Voice typing.** One card first, **Voice typing for your languages** (after 0.1.39; before, the speech model, the
+more accurate voice and each voice pack had a card of their own): one line on what is on the phone and, while something is
+missing, one recommended download with its size, "Download (57 MB)". Kaon picks per language: the voice pack where a language
+has one (with **Use voice packs** on), the speech model for the languages without one; the shared files are counted once
+(`VoicePlan`). *Detect the language* adds nothing to it: as in 0.1.39, a phone whose languages all have their pack is "ready"
+without the speech model (a dictation is then in the keyboard's language), and the speech model stays under More voice options. While it runs: how far, with Cancel; when it stopped: why, with Try again. Once everything
+is there: "Ready for Hindi. Works without the internet." with a small **Manage**. Every other choice is under **More voice
+options**, folded (and opened by Manage, or by a settings search for "more accurate voice", "voice pack" or "speech model"):
+the speech model (download, progress and Cancel, "On this phone, 57 MB" with **Remove**, asked first), each voice pack, the
+more accurate voice and the switch **Use voice packs**, one short row each. Then a card with **Allow
 microphone** while Kaon may not use it, **Voice typing stopped working** with **Try again** after a crash, the three existing
 switches unchanged, the switch **Hear quieter speech** (on; see "Hearing quieter speech" below), the choice **Write Hindi voice
 typing in** (*Latin letters*, the default, or *Devanagari*; it only matters on the Hinglish layout, see "Hinglish in Latin
@@ -1252,11 +1260,12 @@ a native speaker beyond the sentences above.
 
 ### More accurate voice (optional download, after 0.1.36)
 
-**What it is.** Settings, Voice typing, *More accurate voice* (under Speech model): "More accurate voice, larger download
-(181 MB)". One tap downloads `ggml-small-q5_1.bin`, OpenAI's multilingual Whisper small (244 M parameters) as whisper.cpp's
+**What it is.** Settings, Voice typing, *More voice options*, *More accurate voice*: "Fewer misheard words, but slower. 181 MB"
+(up to 0.1.39 a card under the speech model, "More accurate voice, larger download (181 MB)"). One tap downloads `ggml-small-q5_1.bin`, OpenAI's multilingual Whisper small (244 M parameters) as whisper.cpp's
 5-bit file, from the release `voice-models-2`; when it is on the phone and verified, every dictation uses it instead of the base
 model. **Remove more accurate voice** goes back to the base model. The base model stays the default and is still needed (the
-card offers the download once it is on the phone, and removing the speech model removes this one too).
+row offers the download once it is on the phone, "Needs the speech model first" before, and removing the speech model removes
+this one too).
 
 **The pin.** `app/voicemodels.tsv` (compiled into the app as `BuildConfig.VOICE_ACCURATE_*` by app/build.gradle.kts):
 `release<TAB>voice-models-2` and `ggml-small-q5_1.bin`, SHA-256
@@ -1315,13 +1324,14 @@ changes: the same session, cleaner, previews and pins.
 
 ### Voice packs (TinyASR, after 0.1.38)
 
-**What it is.** Settings, Voice typing, *Voice packs*: one switch, **Use voice packs** (`voice_packs`, on), and under it one card
-per pack that serves one of the user's languages (from the enabled layouts): "Voice pack for Hindi, Hinglish (47 MB): as accurate
-as the speech model or more, with far less battery." with **Download voice pack**, progress and Cancel, and **Remove
-voice pack** once it is there. One calm line names the user's languages that have no pack ("Welsh: no voice pack, voice typing
-uses the speech model."). A language whose pack is on the phone is dictated with it; every other language, and *Detect the
-language* while the speech model is on the phone, with the Whisper model exactly as before (the base model, or the more
-accurate one).
+**What it is.** Settings, Voice typing: the switch **Use voice packs** (`voice_packs`, on) and one row per pack that serves one
+of the user's languages (from the enabled layouts), "Voice pack for Hindi, Hinglish", "More accurate, far less battery. 47 MB",
+with Download, progress and Cancel, and Remove once it is there, all under *More voice options*; one calm line there names the
+user's languages that have no pack ("Welsh: no voice pack, voice typing uses the speech model."). The packs a user needs are
+offered first by the card *Voice typing for your languages*, as part of its one recommended download (above, "Settings, Voice
+typing"). Up to 0.1.39 the switch and the packs were a section of their own. A language whose pack is on the phone is
+dictated with it; every other language, and *Detect the language* while the speech model is on the phone, with the Whisper
+model exactly as before (the base model, or the more accurate one).
 
 **A pack works alone.** A pack brings everything a dictation of its languages needs (the engine, TinyASR's voice detector, and
 the session's own voice detector, below), so a phone needs the Whisper model only for languages without a pack and for
@@ -1331,25 +1341,21 @@ asks for setup only when neither the speech model nor a verified pack of the lay
 speech model), and the dictation then runs on the pack with no speech file at all (`FileSessions.create`'s `loadFirst`; an
 empty `loadFirst`, the add-on's and every other caller's, is the session of 0.1.38).
 
-**The setup screen** (the mic's first tap, `VoiceSetupActivity`), with the switch on and a pack for one of the user's languages:
-
-* *Every language has a pack*: titled "Voice typing for your languages", it offers the packs in place of the speech model,
-  with their real sizes: "Voice typing for Hindi, Hinglish needs a voice pack of 47 MB. Kaon adds it once, checks it, and keeps
-  it on this phone." (two packs: "needs these voice packs, 82 MB in all", the shared files counted once), one **Download** for
-  all of them, and the speech model second: "Or the speech model instead, about 57 MB, for every language. It is heavier, and
-  it can also detect the language you speak." with **Speech model instead**. Once the packs are there the step is "ready".
-* *Some languages have a pack*: "Each of your languages needs one of these, added once and kept on this phone: its voice pack
-  where it has one, the speech model for the others.", then one line per download with the languages it serves, each with its
-  own **Download**, progress, error or "on this phone": "Voice pack for Hindi, 47 MB", "Speech model for Welsh, about 57 MB".
-* *Detect the language is on* and the speech model is not on the phone: one calm sentence, "Detect the language needs the
-  speech model. With only voice packs, Kaon listens for the language of the keyboard you are typing on." Nothing more is asked:
-  with only packs a dictation in "auto" is in the layout's language (`SpeechPacks.spokenLanguage`; the layout's locale now
-  reaches the built-in engine with *Detect the language* too, never the add-on). This is the calmer of the two choices: asking
-  for the speech model would put a 57 MB download in front of someone whose languages all have their pack, for a feature they
-  can get by switching layouts. With the speech model on the phone, detecting stays Whisper's exactly as before.
-* Switch off, or no pack for any of the user's languages: the step of 0.1.38. A phone with the base or more accurate model
-  never sees the step and keeps everything, with nothing fetched. When the speech model was set up and no pack is there, the
-  ready step points to Settings, Voice typing, Voice packs.
+**The setup screen** (the mic's first tap, `VoiceSetupActivity`), with the switch on and a pack for one of the user's languages,
+reads like the settings card (after 0.1.39; before, the packs and the speech model were offered one by one): titled "Voice
+typing for your languages", one sentence, "Voice typing for Hindi, Hinglish needs about 47 MB of files, added once. Kaon checks
+them and keeps them on this phone.", and one **Download (47 MB)** for everything the languages need
+(`VoicePlan`: each language's pack where it has one, the speech model for the others, the shared files once; two packs,
+"about 82 MB"). While it runs, one line and one bar for all of it, with Cancel; when it stopped, why,
+with Try again. When packs cover every language and the speech model is not there, a quiet **Speech model instead (57 MB)**
+stays under the buttons (heavier, for every language, and it can detect the language). Once everything is there the step is
+"ready". With *Detect the language* on and the speech model not there, the speech model is still not asked for (0.1.39's choice,
+kept: asking would put 57 MB in front of someone whose languages all have their pack, for a feature they get by switching
+layouts); one calm sentence says so, "Detect the language needs the speech model. With only voice packs, Kaon listens for the
+language of the keyboard you are typing on.", and a dictation with only packs stays in the layout's language (`SpeechPacks.spokenLanguage`; the layout's locale reaches the built-in
+engine with *Detect the language* too, never the add-on). Switch off, or no pack for any of the user's languages: the step of
+0.1.38. A phone with the base or more accurate model never sees the step and keeps everything, with nothing fetched. When the
+speech model was set up and no pack is there, the ready step points to Settings, Voice typing.
 
 A pack is [TinyASR](https://github.com/dkaraush/tinyasr) (Telegram's speech recogniser: a 4-bit Zipformer-style transducer of
 about 30-40 MB per family of languages, in Rust without dependencies). Its code and its model files are under the

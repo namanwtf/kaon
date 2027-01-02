@@ -688,6 +688,19 @@ class SettingsSearchScenarioTest {
         }
         assertTrue(index(voice = false).search("type as i speak").none { it.item.id.startsWith("voice.") })
     }
+
+    @Test
+    fun theVoiceDownloadsAreFoundByTheWordsPeopleUse() {
+        for (q in listOf("voice pack", "voice packs", "use voice packs")) {
+            assertTrue(index().search(q).take(3).any { it.item.id == "voice.packs" }, "$q: ${titles(q)}")
+        }
+        for (q in listOf("speech model", "remove speech model")) {
+            assertTrue(index().search(q).take(3).any { it.item.id == "voice.speech_model" }, "$q: ${titles(q)}")
+        }
+        for (q in listOf("download voice typing", "offline voice")) {
+            assertTrue(index().search(q).take(3).any { it.item.id == "voice.languages" }, "$q: ${titles(q)}")
+        }
+    }
 }
 
 

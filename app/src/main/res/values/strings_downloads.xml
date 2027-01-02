@@ -40,6 +40,19 @@
     <string name="ui_pack_section">Downloaded languages</string>
     <string name="ui_pack_delete_title">Delete %1$s?</string>
     <string name="ui_pack_delete_body">Frees %1$s. Its layouts stay, and type without suggestions until you download it again.</string>
+    <!-- Settings, Languages after 0.1.39: per language in use, one line with one action; "everything" is what that language
+         has to download (its language pack, next-word model, emoji suggestions), each part once. %1$s a language, %2$s a size. -->
+    <string name="ui_lang_get_all">Get everything for %1$s, %2$s</string>
+    <string name="ui_lang_get_all_title">Get everything for %1$s?</string>
+    <string name="ui_lang_get_all_body">Each file is checked against the SHA-256 in the app and kept in Kaon\'s private storage. Nothing you type leaves this phone.</string>
+    <string name="ui_lang_ready">Ready, %1$s on this phone</string>
+    <string name="ui_lang_choose">Choose</string>
+    <string name="ui_lang_choose_description">Choose what to keep for %1$s</string>
+    <string name="ui_lang_part_language">Dictionary and typing data</string>
+    <string name="ui_lang_part_missing">Not on this phone yet: %1$s (%2$s once added)</string>
+    <string name="ui_lang_part_ready">On this phone, %1$s</string>
+    <string name="ui_lang_add">Add</string>
+    <string name="ui_lang_more_missing">Needs its files first: %1$s</string>
 
     <!-- the keyboard's strip, at the start of a field, when the language in use needs a pack that is not on the phone (an update
          from a version that carried it in the app); its button opens Settings, Languages with the pack's confirmation -->

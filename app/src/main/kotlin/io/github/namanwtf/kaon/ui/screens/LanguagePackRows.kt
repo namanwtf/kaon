@@ -61,56 +61,51 @@ internal fun packPartText(pack: PackRow): String {
 }
 
 /**
- * The row of a layout whose language pack is not on the phone, under "More layouts": while its pack downloads, the file and
- * how far it is with Cancel; after a failure, why, with Try again; otherwise the layout's name and what adding it downloads.
+ * The row of a layout whose language pack is not on the phone, under "More layouts": its name and one line with one action.
+ * Not there: what adding it downloads, with "Download and add" (which asks first, naming each part). Downloading: the file and
+ * how far, with Cancel. Stopped: why, with Try again. Not published yet: said calmly, with Check again.
  */
 @Composable
 internal fun PackLayoutCard(name: String, layout: String, pack: PackRow, host: LanguagePacksHost, onAdd: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val calm = colors.surfaceContainer to colors.onSurface
-    val primary = colors.secondaryContainer to colors.onSecondaryContainer
-    val bad = colors.errorContainer to colors.onErrorContainer
-    val live = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     // the offline edition: Android's file picker first (see rememberFetch); the standard edition downloads at once
     val fetch = rememberFetch()
     val again = { fetch { host.download(pack.id, layout) } }
+    val dismiss = DownloadAction(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
+    val tryAgain = fetchLabel(R.string.ui_upd_try_again)
+    val failed = { _: io.github.namanwtf.kaon.updater.UpdateError ->
+        listOfNotNull(DownloadAction(tryAgain, again).takeIf { !host.busy }, dismiss)
+    }
+    val offer = @Composable {
+        val add = stringResource(R.string.ui_pack_add_yes)
+        DownloadPartRow(
+            name, stringResource(R.string.ui_lang_more_missing, mbText((pack.state as? PackState.Ready)?.update?.takeIf { it > 0 } ?: pack.downloadBytes)),
+            if (host.busy) emptyList() else listOf(DownloadAction(stringResource(R.string.ui_lang_add), onAdd, "$add, $name")),
+        )
+    }
     when (val s = pack.state) {
-        is PackState.Downloading -> AddonCard(
-            downloadingText(name, s.file, s.done, s.total), Glyph.UPDATE, primary, live,
-            below = { LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth()) },
-        ) { KaonTonalButton(stringResource(R.string.ui_pack_cancel), host::cancel) }
-        is PackState.Failed -> AddonCard(stringResource(R.string.ui_pack_failed, name, errorText(s.error)), Glyph.INFO, bad, live) {
-            if (!host.busy) KaonButton(fetchLabel(R.string.ui_upd_try_again), again)
-            KaonTonalButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
-        }
-        PackState.NotPublished -> AddonCard(stringResource(R.string.ui_pack_not_published, name), Glyph.INFO, calm, live) {
-            if (!host.busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), again)
-            KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
-        }
+        is PackState.Downloading -> DownloadPartRow(
+            name, downloadingText(name, s.file, s.done, s.total),
+            listOf(DownloadAction(stringResource(R.string.ui_pack_cancel), host::cancel)), busy = true, progress = s.fraction,
+        )
+        is PackState.Failed -> DownloadPartRow(name, stringResource(R.string.ui_pack_failed, name, errorText(s.error)), failed(s.error))
+        PackState.NotPublished -> DownloadPartRow(
+            name, stringResource(R.string.ui_pack_not_published, name),
+            listOfNotNull(DownloadAction(fetchLabel(R.string.ui_translate_check_again), again).takeIf { !host.busy }, dismiss),
+        )
         // the pack is on the phone, but not what this layout needs (a Latin-letters table a newer release added): the last try
         // found it not published yet, or stopped
         is PackState.Ready -> {
             val error = s.error
             when {
-                error != null -> AddonCard(stringResource(R.string.ui_pack_failed, name, errorText(error)), Glyph.INFO, bad, live) {
-                    if (!host.busy) KaonButton(fetchLabel(R.string.ui_upd_try_again), again)
-                    KaonTonalButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
-                }
-                s.notPublished -> AddonCard(stringResource(R.string.ui_pack_not_published, name), Glyph.INFO, calm, live) {
-                    if (!host.busy) KaonTonalButton(fetchLabel(R.string.ui_translate_check_again), again)
-                    KaonTextButton(stringResource(R.string.ui_upd_dismiss), { host.dismiss(pack.id) })
-                }
-                else -> AddonCard(stringResource(R.string.ui_pack_needs_download, name) + "\n" + packPartText(pack), Glyph.GLOBE, calm, Modifier) {
-                    if (!host.busy) KaonTonalButton(stringResource(R.string.ui_pack_add_yes), onAdd)
-                }
+                error != null -> DownloadPartRow(name, stringResource(R.string.ui_pack_failed, name, errorText(error)), failed(error))
+                s.notPublished -> DownloadPartRow(
+                    name, stringResource(R.string.ui_pack_not_published, name),
+                    listOfNotNull(DownloadAction(fetchLabel(R.string.ui_translate_check_again), again).takeIf { !host.busy }, dismiss),
+                )
+                else -> offer()
             }
         }
-        else -> AddonCard(
-            stringResource(R.string.ui_pack_needs_download, name) + "\n" + packPartText(pack),
-            Glyph.GLOBE, calm, Modifier,
-        ) {
-            if (!host.busy) KaonTonalButton(stringResource(R.string.ui_pack_add_yes), onAdd)
-        }
+        else -> offer()
     }
 }
 

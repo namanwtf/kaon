@@ -120,7 +120,7 @@ class AccurateVoiceTest {
         runBackground()
         val failed = assertIs<SpeechModelState.Failed>(c.state)
         assertEquals(ErrorKind.HTTP, failed.error.kind)
-        assertEquals("404", failed.error.detail, "AccurateVoiceCard shows ui_voice_accurate_not_published for this")
+        assertEquals("404", failed.error.detail, "the more accurate voice's row says it is not available yet")
         assertFalse(models.accurateReady)
         assertEquals(1, asked.size, "asked once, on the tap; never again by itself")
     }

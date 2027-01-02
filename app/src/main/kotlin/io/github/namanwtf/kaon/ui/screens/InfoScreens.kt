@@ -157,8 +157,9 @@ private fun ColumnScope.VoiceSettingsSections(model: PrefsModel, @StringRes priv
 }
 
 /**
- * Settings, Voice typing with voice typing built in: the speech model first (download, progress, remove; "stopped working"
- * with Try again after a crash), the microphone permission, and below them the Kaon Voice add-on, only for people who have
+ * Settings, Voice typing with voice typing built in: "Voice typing for your languages" first (one card: what is on the phone
+ * and the one download Kaon recommends; "stopped working" with Try again after a crash), the microphone permission, "More voice
+ * options" folded away (the speech model, each voice pack, the more accurate voice, the Use voice packs switch), and below them the Kaon Voice add-on, only for people who have
  * it: while the model is not downloaded the mic key can use it if they choose so ("Use Kaon Voice for now", also offered by
  * the setup screen); once the model is there, a note says it can be uninstalled. The add-on is no longer offered for download
  * to people who do not have it.
@@ -179,8 +180,11 @@ private fun BuiltInVoiceScreen(
     val modelReady = speech is SpeechModelState.Ready
     SettingsScaffold(stringResource(R.string.ui_voice_title), onBack) {
         BodyNote(stringResource(R.string.ui_voice_intro_builtin))
-        SpeechModelCards(builtIn)
-        AccurateVoiceCard(builtIn)
+        // one card for the user's languages (Kaon picks each download), the microphone, then every other choice folded away
+        VoiceEngineCard(builtIn)
+        VoiceLanguagesCard(model, builtIn)
+        VoiceMicCard(builtIn)
+        MoreVoiceOptions(model, builtIn)
         if (state != VoiceAddonState.NOT_INSTALLED) {
             SectionTitle(stringResource(R.string.ui_voice_addon_section))
             if (modelReady) {
@@ -196,7 +200,6 @@ private fun BuiltInVoiceScreen(
                 VoiceAddonCards(state, true, canOpenSetup, canOpenPage = canInstall, install = addonInstall, onOpenSetup = onOpenSetup, onOpenPage = onInstall)
             }
         }
-        VoicePacksCard(model, builtIn)
         VoiceSettingsSections(model, R.string.ui_voice_privacy_builtin_title, R.string.ui_voice_privacy_builtin_body)
     }
 }
