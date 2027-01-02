@@ -39,5 +39,7 @@ adb logcat -d -s KaonH2H:I > "$out/logcat.txt" 2>&1 || true
 grep -o 'KaonH2H [^ :][^ ]* .*' "$out/logcat.txt" | tr -d '\r' > "$out/h2h.txt" || true
 echo "--- $name ($pkg $version) ---"
 cat "$out/h2h.txt"
+# the sentences the harness found wrong (HeadToHeadBench.detail), in the job log too
+grep -o 'detail .*' "$out/logcat.txt" | tr -d '\r' || true
 grep -m1 -A20 -E "There was|Exception|Error" "$out/instrument.txt" || tail -5 "$out/instrument.txt"
 exit 0

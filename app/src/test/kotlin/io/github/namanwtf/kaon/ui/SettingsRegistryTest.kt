@@ -341,6 +341,20 @@ class SettingsRegistryTest {
         assertEquals(typing.indexOf("typing.spatial_correct") + 1, typing.indexOf("typing.strong_correct"), "$typing")
     }
 
+    @Test
+    fun theHurriedCorrectionSwitchIsATypingSwitchRightAfterCatchSlips() {
+        val e = assertNotNull(SettingsRegistry.byId("typing.hurried_correct"), "typing.hurried_correct is gone from the registry")
+        assertEquals(KaonPrefs.Keys.HURRIED_CORRECTION, e.prefKey)
+        assertEquals(Route.TYPING, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue(saysWhatOffDoes(summary), "the description says what off does: $summary")
+        assertTrue("0.1.39" in summary, "and which version off is: $summary")
+        assertTrue("German" in summary, "and names the German nouns: $summary")
+        val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
+        assertEquals(typing.indexOf("typing.strong_correct") + 1, typing.indexOf("typing.hurried_correct"), "$typing")
+    }
+
     // ---- the registry files ----
 
     private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()

@@ -8,7 +8,8 @@ import kotlin.test.assertEquals
 /**
  * "Stronger correction for fast typing" changes no correct word that 0.1.33 leaves alone: sentences with words a review of the
  * setting found it changed (Hinglish and German words split in two, one-letter words, names inside a sentence, rare words next
- * to a frequent one), typed on the shipped dictionaries with the setting on and off, must end the same. Each sentence is typed
+ * to a frequent one), typed on the shipped dictionaries with the setting on and off, must end the same. "On" is the
+ * default of today, with "More slips caught when typing in a hurry" on too; "off" is 0.1.33 (both off). Each sentence is typed
  * on the key centres, and again with each letter that differs from the wrong word the review saw tapped 0.4 key towards that
  * word's letter (and, for a split, the bottom-row letters tapped 0.3 key low, where a space tapped high would land).
  */
@@ -129,7 +130,7 @@ class StrongCorrectionReviewTest {
     fun noWordTheReviewFoundIsChanged() {
         val dictionaries = KdicDictionaries(PredictionTestSupport.source)
         val on = Typist(dictionaries, PredictionTestSupport.tempDir(), strong = true)
-        val off = Typist(dictionaries, PredictionTestSupport.tempDir(), strong = false)
+        val off = Typist(dictionaries, PredictionTestSupport.tempDir(), strong = false, hurried = false)
         val wrong = ArrayList<String>()
         for (c in cases) for (pushed in listOf(false, true)) {
             val a = type(on, c, pushed)

@@ -86,6 +86,9 @@ data class Candidate(
  *   pair from it (English reads it as before)
  * @property strongCorrection "Catch slips when typing quickly" is on: the engine's [io.github.namanwtf.kaon.prediction.StrongCorrection]
  *   rules (several slips judged by their taps, a missed space). False is 0.1.33
+ * @property hurriedCorrection "More slips caught when typing in a hurry" is on: the engine's
+ *   [io.github.namanwtf.kaon.prediction.HurriedCorrection] rules (a word that is no word corrected when its taps make the
+ *   correction likely). False is 0.1.39
  */
 data class SuggestionRequest(
     val composing: String,
@@ -110,6 +113,7 @@ data class SuggestionRequest(
     val pairsDeFr: Boolean = false,
     val adjacentGlued: Boolean = false,
     val strongCorrection: Boolean = false,
+    val hurriedCorrection: Boolean = false,
     /** Japanese and Chinese: the conversions the user picked come first ("Learn the words you convert"; off: as in 0.1.37). */
     val conversionsLearned: Boolean = true,
     /** Chinese: a reading of consonants alone is read as initials ("Pinyin initials and syllable breaks"; off: as in 0.1.37). */

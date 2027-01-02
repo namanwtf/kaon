@@ -63,6 +63,14 @@ class HeadToHeadBench {
     private val touch = TouchInjector(automation)
     private var scenario: ActivityScenario<EditorTestActivity>? = null
 
+    /**
+     * A sentence left wrong, in the job's logcat artifact only: what was meant, the letters typed and what the field holds. The
+     * line does not start with "KaonH2H " and a metric, so the collector never reads it.
+     */
+    private fun detail(id: String, kind: String, want: List<String>, typed: List<String>, got: List<String>) {
+        Log.i("KaonH2H", "detail $id $kind want=${want.joinToString(" ")} | typed=${typed.joinToString(" ")} | got=${got.joinToString(" ")}")
+    }
+
     private fun out(metric: String, value: Any) {
         val line = "KaonH2H $metric $value"
         Log.i("KaonH2H", line)
@@ -504,9 +512,11 @@ class HeadToHeadBench {
             val want = words(s)
             val got = words(text())
             if (got.size != want.size) {
+                detail(id, "unaligned", want, typedWords, got)
                 unaligned++; n += want.size; committedWrong += want.size; typedWrong += want.size
                 continue
             }
+            if (noise != null && want.indices.any { got[it] != want[it] }) detail(id, "wrong", want, typedWords, got)
             for (j in want.indices) {
                 n++
                 val okTyped = typedWords[j] == want[j]

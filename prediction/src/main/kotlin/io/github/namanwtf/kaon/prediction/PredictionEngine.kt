@@ -184,6 +184,8 @@ data class PredictionConfig(
     val spatialSureMinZipf: Float = 2.5f,
     /** "Catch slips when typing quickly" ([predict] with strong = true): how sure a correction must be. */
     val strong: StrongCorrection = StrongCorrection(),
+    /** "More slips caught when typing in a hurry" ([predict] with hurried = true): how sure a correction must be. */
+    val hurried: HurriedCorrection = HurriedCorrection(),
 ) {
     /** The costs of [TrieSearch.fuzzy] for letters with a known tap, made once per configuration. */
     val spatialCosts: SpatialCosts = SpatialCosts(
@@ -313,7 +315,7 @@ class PredictionEngine(
     fun predict(
         typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean, taps: TouchEvidence?, tapOffset: Int,
         context: List<String>? = null,
-        strong: Boolean = false, strongSpace: Boolean = false,
+        strong: Boolean = false, strongSpace: Boolean = false, hurried: Boolean = false,
     ): Prediction {
         // dictionaries hold composed (NFC) text: "e" + combining acute must find "\u00e9"
         val composed = nfc(typed)
@@ -321,7 +323,7 @@ class PredictionEngine(
         // by the app's own keyboard layer) is the same word: look it up straight, give the answers back curly
         val curly = composed.indexOf('\u2019') >= 0 && composed.indexOf('\'') < 0
         val lookedUp = if (curly) composed.replace('\u2019', '\'') else composed
-        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart, taps, tapOffset, context, strong, strongSpace)
+        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart, taps, tapOffset, context, strong, strongSpace, hurried)
         if (curly) p = p.withCurlyApostrophes()
         return if (composed == typed) p else p.copy(typed = typed)
     }
@@ -334,7 +336,7 @@ class PredictionEngine(
     private fun predictComposed(
         typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean, taps: TouchEvidence? = null, tapOffset: Int = 0,
         context: List<String>? = null,
-        strong: Boolean = false, strongSpace: Boolean = false,
+        strong: Boolean = false, strongSpace: Boolean = false, hurried: Boolean = false,
     ): Prediction {
         if (max <= 0) return Prediction(typed, emptyList(), null, isValidWord(typed))
         if (typed.isEmpty()) return Prediction(typed, nextWords(previousWord, max, context = context), null, true)
@@ -439,6 +441,10 @@ class PredictionEngine(
         if (auto == null && strong && config.autoCorrect) {
             val strongTaps = if (taps != null && spells(taps, tapOffset, typedKey)) taps else null
             auto = decideStrong(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart, strongTaps, tapOffset, prevKey, strongSpace)
+        }
+        // "More slips caught when typing in a hurry": again only where every rule above makes no correction
+        if (auto == null && hurried && config.autoCorrect && taps != null && spells(taps, tapOffset, typedKey)) {
+            auto = decideHurried(typed, typedKey, style, typedValid, otherZipf, ranked, atSentenceStart, taps, tapOffset, cands[typedKey]?.score, prevKey)?.let { it to null }
         }
         // "wont" is a word too ("as was his wont"): after a possessive or "the" it is that word; "won't" stays first on the bar
         if (auto != null && auto.first.forced && typedKey == "wont" && prevKey != null && prevKey.lowercase(Locale.ROOT) in MissingApostrophes.WONT_AS_NOUN_AFTER) auto = null
@@ -1741,6 +1747,104 @@ class PredictionEngine(
         if (best.score - maxOf(second, typedZipf) < config.strong.margin) return null
         if (!pairOk(prevKey, best.word)) return null
         return best
+    }
+
+    /**
+     * "More slips caught when typing in a hurry" (docs/AUTOCORRECT.md, "Hurried typing"): a word that is no word of any enabled
+     * language nor learned, of three letters or more, whose best candidate changes only letters the taps support
+     * ([HurriedCorrection.tapMax] each) and scores at least [HurriedCorrection.minScore] with a lead of
+     * [HurriedCorrection.margin]. A capitalised word inside a sentence only when the first enabled language capitalises its
+     * nouns ([HurriedCorrection.NOUN_LANGUAGES]), with [HurriedCorrection.nounMinScore].
+     */
+    private fun decideHurried(
+        typed: String, typedKey: String, style: CaseStyle, typedValid: Boolean, otherZipf: Float, ranked: List<Cand>,
+        atSentenceStart: Boolean, taps: TouchEvidence, tapOffset: Int, typedScore: Float?, prevKey: String?,
+    ): Cand? {
+        val h = config.hurried
+        val n = typedKey.length
+        if (otherZipf >= 0f || n < 3) return null
+        if (typedValid) return hurriedRealWord(typed, typedKey, style, ranked, atSentenceStart, taps, tapOffset, typedScore, prevKey)
+        if (style == CaseStyle.UPPER || style == CaseStyle.MIXED) return null
+        if (typedKey.endsWith('\'') || typedKey.endsWith('\u2019')) return null
+        if (inSpatialGuards(typed)) return null
+        if (user?.isLearnedWord(typedKey) == true) return null
+        val best = ranked.firstOrNull() ?: return null
+        if (best.extra != 0 || best.cost <= 0f || best.apostropheOnly || best.eszettVariant || best.forced || best.dict == null) return null
+        if (best.word.indexOf(' ') >= 0) return null
+        if (best.word.count { it == '\'' } < typedKey.count { it == '\'' || it == '\u2019' }) return null
+        var minScore = h.minScore
+        var tapMax = h.tapMax
+        var noun = false
+        if (style == CaseStyle.CAPITALISED && !atSentenceStart) {
+            // a capital inside a sentence is a name, mostly; a noun where nouns take one (the dictionaries of those languages
+            // hold their nouns in lower case, so the capital itself cannot tell a noun from a name)
+            if (!h.nouns || dictionaries.first().language !in HurriedCorrection.NOUN_LANGUAGES) return null
+            minScore = h.nounMinScore
+            tapMax = h.nounTapMax
+            noun = true
+        } else if (style == CaseStyle.CAPITALISED && !h.capitalisedAtStart) return null
+        if (n < h.minLength) return null
+        if (hurriedSupport(best.word, typedKey, taps, tapOffset, tapMax).isNaN()) return null
+        // two slips in a short word are rare; a short word of another language one or two keys from a word is not ("vous": "boys")
+        if (n < h.oneSlipUnder && changedLetters(best.word, typedKey) > 1) return null
+        if (best.zipf() < h.minZipf || best.score < minScore) return null
+        // a name, as often as a noun: below [HurriedCorrection.nounPairUnder] only a noun the pairs know after the word before
+        if (noun && best.score < h.nounPairUnder && !knownPair(prevKey, best.word)) return null
+        val second = ranked.getOrNull(1)?.score ?: -Float.MAX_VALUE
+        if (best.score - second < h.margin) return null
+        return best
+    }
+
+    /**
+     * A slip that spelled a real word: the best candidate changes only letters tapped towards its keys
+     * ([HurriedCorrection.realTapMax] each) and beats the typed word, with its frequency and its fit after the word before it,
+     * by [HurriedCorrection.realGap].
+     */
+    private fun hurriedRealWord(
+        typed: String, typedKey: String, style: CaseStyle, ranked: List<Cand>, atSentenceStart: Boolean, taps: TouchEvidence,
+        tapOffset: Int, typedScore: Float?, prevKey: String?,
+    ): Cand? {
+        val h = config.hurried
+        if (!h.realWords || typedKey.length < h.realMinLength) return null
+        if (style != CaseStyle.LOWER && !(style == CaseStyle.CAPITALISED && atSentenceStart)) return null
+        if (typedKey.indexOf('\'') >= 0 || typedKey.indexOf('\u2019') >= 0) return null
+        if (inSpatialGuards(typed) || user?.isLearnedWord(typedKey) == true) return null
+        val t = typedScore ?: return null
+        val best = ranked.firstOrNull() ?: return null
+        if (best.extra != 0 || best.cost <= 0f || best.apostropheOnly || best.eszettVariant || best.forced || best.dict == null) return null
+        if (best.word.indexOf(' ') >= 0 || best.word.indexOf('\'') >= 0) return null
+        val spatial = hurriedSupport(best.word, typedKey, taps, tapOffset, h.realTapMax)
+        if (spatial.isNaN()) return null
+        if (best.zipf() < h.realMinZipf || best.score - t < h.realGap) return null
+        if (h.realNeedsPair && (!knownPair(prevKey, best.word) || knownPair(prevKey, typedKey))) return null
+        val second = ranked.getOrNull(1)?.score ?: -Float.MAX_VALUE
+        if (best.score - second < h.margin) return null
+        return best
+    }
+
+    /** How many letters [word] has that [typedKey] has not, place by place (the same length). */
+    private fun changedLetters(word: String, typedKey: String): Int {
+        var c = 0
+        for (j in typedKey.indices) if (j < word.length && word[j] != typedKey[j]) c++
+        return c
+    }
+
+    /** [tapSupport] with [HurriedCorrection.tapMax]: the summed spatial cost of the changed letters, or NaN. */
+    private fun hurriedSupport(word: String, typedKey: String, taps: TouchEvidence, tapOffset: Int, tapMax: Float = config.hurried.tapMax): Float {
+        if (word.length != typedKey.length) return Float.NaN
+        var spatial = 0f
+        var changed = 0
+        for (j in typedKey.indices) {
+            if (word[j] == typedKey[j]) continue
+            if (Folding.fold(word[j]) == Folding.fold(typedKey[j])) return Float.NaN
+            changed++
+            val p = taps.penalty(tapOffset + j, word[j])
+            if (p.isNaN()) return Float.NaN
+            val cost = config.spatialCosts.cost(p)
+            if (cost > tapMax + 1e-4f) return Float.NaN
+            spatial += cost
+        }
+        return if (changed > 0) spatial else Float.NaN
     }
 
     /** Whether [word] may be the correction after [prevKey]: always, or with [StrongCorrection.needsPair] only a [knownPair]. */

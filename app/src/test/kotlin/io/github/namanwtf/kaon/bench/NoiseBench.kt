@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.bench
 
 import io.github.namanwtf.kaon.ime.KdicDictionaries
 import io.github.namanwtf.kaon.ime.PredictionTestSupport
+import io.github.namanwtf.kaon.prediction.HurriedCorrection
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.prediction.StrongCorrection
@@ -11,9 +12,11 @@ import java.util.Random
 import kotlin.test.Test
 
 /**
- * Auto-correct under heavy typing noise, off ("Catch slips when typing quickly" off, exactly 0.1.33) against on, per language
- * and noise level, with the false corrections counted as carefully as the fixes (docs/AUTOCORRECT.md, "Catch slips when typing
- * quickly"). Measurement only; skipped unless KAON_NOISE_BENCH names an output directory:
+ * Auto-correct under heavy typing noise, off against on, per language and noise level, with the false corrections counted as
+ * carefully as the fixes. KAON_NOISE_FEATURE names the setting: `hurried` (the default; "More slips caught when typing in
+ * a hurry", docs/AUTOCORRECT.md "Hurried typing": off is exactly 0.1.39) or `strong` ("Catch slips when typing quickly",
+ * the section of that name: off is exactly 0.1.33, both settings off). Measurement only; skipped unless
+ * KAON_NOISE_BENCH names an output directory:
  *
  *     KAON_NOISE_BENCH=out KAON_NOISE_SET=tune ./gradlew :app:testDebugUnitTest --tests 'io.github.namanwtf.kaon.bench.NoiseBench'
  *
@@ -42,6 +45,7 @@ class NoiseBench {
         val levels = env("KAON_NOISE_LEVELS", "clean,n1,n2,n3,x").split(',')
         val limit = env("KAON_NOISE_LIMIT", "0").toInt()
         val examples = env("KAON_NOISE_EXAMPLES", "0").toInt()
+        val feature = env("KAON_NOISE_FEATURE", "hurried")
         val grid = System.getenv("KAON_NOISE_GRID")?.let(::File)?.takeIf { it.isFile }
         val modes: List<Pair<String, PredictionConfig?>> = if (grid != null) {
             listOf("off" to null) + grid.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.map { line ->
@@ -56,13 +60,16 @@ class NoiseBench {
         val report = StringBuilder()
         val sums = LinkedHashMap<String, DoubleArray>() // mode -> wer sum, fc sum
         for ((name, config) in modes) {
-            val typist = Typist(dictionaries, PredictionTestSupport.tempDir(), strong = config != null, config = config ?: PredictionConfig())
+            val on = config != null
+            val typist = if (feature == "strong") Typist(dictionaries, PredictionTestSupport.tempDir(), strong = on, hurried = false, config = config ?: PredictionConfig())
+            else Typist(dictionaries, PredictionTestSupport.tempDir(), strong = true, hurried = on, config = config ?: PredictionConfig())
             for (c in corpora) {
                 for ((li, level) in levels.withIndex()) {
                     val seed = (if (set == "tune") 777L else 20261208L) + 31L * li + c.id.hashCode()
                     val timed = level == "n2"
                     if (timed) {
                         typist.suggestNanos.clear()
+                        wordNanos.clear()
                         typist.timing = true
                     }
                     val r = measure(typist, dictionaries, c, level, seed, examples, "$name ${c.id} $level")
@@ -80,6 +87,13 @@ class NoiseBench {
                         val t = "%-10s %-8s per-key suggest CPU p50 %.0f us p95 %.0f us (%d calls)".format(name, c.id, ns[ns.size / 2] / 1e3, ns[(ns.size * 95) / 100] / 1e3, ns.size)
                         println("NOISE $t")
                         report.append(t).append('\n')
+                        // every question asked while one word was typed and put in (its letters, its space and the bar after it)
+                        val w = wordNanos.drop(100).sorted()
+                        if (w.size > 100) {
+                            val tw = "%-10s %-8s per-word suggest CPU p50 %.0f us p95 %.0f us (%d words)".format(name, c.id, w[w.size / 2] / 1e3, w[(w.size * 95) / 100] / 1e3, w.size)
+                            println("NOISE $tw")
+                            report.append(tw).append('\n')
+                        }
                     }
                     val s = sums.getOrPut(name) { DoubleArray(2) }
                     if (level != "clean") s[0] += r.werAfter
@@ -98,7 +112,26 @@ class NoiseBench {
     /** A grid line's values on top of the shipped tuning. */
     private fun configFrom(p: Map<String, Float>): PredictionConfig {
         val b = StrongCorrection()
-        return PredictionConfig(strong = b.copy(
+        val h = HurriedCorrection()
+        return PredictionConfig(hurried = h.copy(
+            minScore = p["h.score"] ?: h.minScore,
+            minZipf = p["h.zipf"] ?: h.minZipf,
+            margin = p["h.margin"] ?: h.margin,
+            tapMax = p["h.tapmax"] ?: h.tapMax,
+            nouns = p["h.nouns"]?.let { it > 0f } ?: h.nouns,
+            nounMinScore = p["h.nounscore"] ?: h.nounMinScore,
+            nounTapMax = p["h.nountap"] ?: h.nounTapMax,
+            minLength = p["h.len"]?.toInt() ?: h.minLength,
+            oneSlipUnder = p["h.one"]?.toInt() ?: h.oneSlipUnder,
+            capitalisedAtStart = p["h.start"]?.let { it > 0f } ?: h.capitalisedAtStart,
+            nounPairUnder = p["h.nounpair"] ?: h.nounPairUnder,
+            realWords = p["h.real"]?.let { it > 0f } ?: h.realWords,
+            realMinLength = p["h.reallen"]?.toInt() ?: h.realMinLength,
+            realTapMax = p["h.realtap"] ?: h.realTapMax,
+            realMinZipf = p["h.realzipf"] ?: h.realMinZipf,
+            realGap = p["h.realgap"] ?: h.realGap,
+            realNeedsPair = p["h.realpair"]?.let { it > 0f } ?: h.realNeedsPair,
+        ), strong = b.copy(
             slipMinZipf = p["minzipf"] ?: b.slipMinZipf,
             margin = p["margin"] ?: b.margin,
             budgetScale = p["budget"] ?: b.budgetScale,
@@ -174,6 +207,9 @@ class NoiseBench {
 
     private val shown = HashMap<String, Int>()
 
+    /** CPU time of all the questions of each word while the typist times them (the n2 pass), in nanoseconds. */
+    private val wordNanos = ArrayList<Long>()
+
     private fun measure(typist: Typist, dictionaries: KdicDictionaries, c: BenchCorpus, level: String, seed: Long, examples: Int, tag: String): Result {
         val r = Result()
         val board = typist.board(c.layoutId)
@@ -191,7 +227,14 @@ class NoiseBench {
         for (s in c.sentences) {
             val f = typist.Field(c)
             val bars = ArrayList<String>()
+            var mark = typist.suggestNanos.size
             val typed = NoiseTyping.type(f, board, s, level, rnd) {
+                if (typist.timing) {
+                    var sum = 0L
+                    for (i in mark until typist.suggestNanos.size) sum += typist.suggestNanos[i]
+                    wordNanos += sum
+                    mark = typist.suggestNanos.size
+                }
                 if (examples > 0) bars += f.bar.joinToString(" ") { (if (it.autoCorrect) "*" else "") + it.text + ":" + it.kind.name.take(3) }
             }
             val want = BenchText.words(s).map { it.text }

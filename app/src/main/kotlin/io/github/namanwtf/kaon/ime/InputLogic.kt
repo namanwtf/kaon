@@ -112,6 +112,14 @@ class InputLogic(
          */
         var strongCorrection = false
 
+        /**
+         * "More slips caught when typing in a hurry" (`KaonPrefs.Keys.HURRIED_CORRECTION`): a word that is no word is corrected when
+         * where its letters were tapped makes the correction likely, also into a rarer word, and in German a capitalised noun
+         * ([SuggestionRequest.hurriedCorrection]); it acts only while [spatialCorrection] is on too. Off gives the behaviour of
+         * 0.1.39.
+         */
+        var hurriedCorrection = false
+
         /** Ask [flickPredictor] for the words of the flick-up gesture (the service switches it from the preference). */
         var flickWords = false
 
@@ -1400,6 +1408,9 @@ class InputLogic(
 
     /** "Catch slips when typing quickly" works from where the letters were tapped: off while *Use where you tap* is off. */
     private fun strongCorrection(): Boolean = config.strongCorrection && config.spatialCorrection
+
+    /** "More slips caught when typing in a hurry" works from where the letters were tapped too: off while *Use where you tap* is off. */
+    private fun hurriedCorrection(): Boolean = config.hurriedCorrection && config.spatialCorrection
 
     /**
      * True if [out] is two words that "Catch slips when typing quickly" put in for [typed]: the space was missed ("ofthe") or
@@ -2933,6 +2944,7 @@ class InputLogic(
             taps = if (config.spatialCorrection && typed.isNotEmpty()) wordTaps?.evidence else null,
             spatial = config.spatialCorrection && wordTaps != null,
             strongCorrection = strongCorrection(),
+            hurriedCorrection = hurriedCorrection(),
             shorthand = config.chatShorthand,
             learnCorrections = ownCorrections,
             mixLanguages = config.mixLanguages,

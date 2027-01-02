@@ -641,6 +641,51 @@ class PrefControlsRenderTest {
         assertTrue(its.top >= swiped.bottom - 1f && its.top - swiped.bottom < swiped.height, "under the swiped words' switch: $swiped, $its")
     }
 
+    /** "More slips caught when typing in a hurry": under "Catch slips", on at first, dimmed while auto-correct or "Use where you tap" is off. */
+    @Test
+    fun theHurriedCorrectionSwitchIsUnderCatchSlips() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.HURRIED_CORRECTION && it.route == Route.TYPING })
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val hurried = row(io.github.namanwtf.kaon.R.string.ui_hurried_correct)
+        val strongRow = row(io.github.namanwtf.kaon.R.string.ui_strong_correct)
+        rule.onNode(hurried).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(hurried).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.hurriedCorrection, "the click is stored")
+        assertEquals(true, prefs.strongCorrection, "and only this switch changed")
+        assertEquals(true, prefs.spatialCorrection, "and only this switch changed")
+        assertEquals(true, prefs.autoCorrect, "and only this switch changed")
+        rule.onNode(hurried).assertIsOff()
+        rule.onNode(hurried).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.hurriedCorrection)
+        val above = rule.onNode(strongRow).fetchSemanticsNode().boundsInRoot
+        val here = rule.onNode(hurried).fetchSemanticsNode().boundsInRoot
+        assertTrue(here.top >= above.bottom - 1f && here.top - above.bottom < above.height, "under the catch-slips switch: $above, $here")
+        // dimmed while auto-correct is off: it then does nothing
+        prefs.autoCorrect = false
+        rule.waitForIdle()
+        rule.onNode(hurried).assertIsNotEnabled()
+        prefs.autoCorrect = true
+        rule.waitForIdle()
+        rule.onNode(hurried).assertIsEnabled().assertIsOn()
+        // and while "Use where you tap" is off: it works from where the letters were tapped
+        prefs.spatialCorrection = false
+        rule.waitForIdle()
+        rule.onNode(hurried).assertIsNotEnabled()
+        assertEquals(true, prefs.hurriedCorrection, "the choice itself is kept")
+        prefs.spatialCorrection = true
+        rule.waitForIdle()
+        rule.onNode(hurried).assertIsEnabled().assertIsOn()
+        // "Catch slips" off leaves it as it is: each switch adds its own corrections
+        prefs.strongCorrection = false
+        rule.waitForIdle()
+        rule.onNode(hurried).assertIsEnabled().assertIsOn()
+        prefs.strongCorrection = true
+    }
+
     /** "Catch slips when typing quickly": under "Use where you tap", on at first, dimmed while auto-correct or "Use where you tap" is off. */
     @Test
     fun theStrongCorrectionSwitchIsUnderWhereYouTap() {

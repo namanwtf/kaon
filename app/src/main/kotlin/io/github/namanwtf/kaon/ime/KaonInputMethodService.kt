@@ -1432,6 +1432,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.carefulCorrection = prefs.carefulCorrection
         c.spatialCorrection = prefs.spatialCorrection
         c.strongCorrection = prefs.strongCorrection
+        c.hurriedCorrection = prefs.hurriedCorrection
         c.chatShorthand = prefs.chatShorthand
         c.learnCorrections = prefs.learnCorrections
         c.mixLanguages = prefs.mixLanguages
