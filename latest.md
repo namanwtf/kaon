@@ -1,26 +1,26 @@
-Run 53203255104 on 2027-01-01, Kaon at `6b3d45077a6e`; Android 14 (API 34) x86_64 emulator, Pixel 6 profile.
+Run 53224049865 on 2027-01-02, Kaon at `eb990a4a636e`; Android 14 (API 34) x86_64 emulator, Pixel 6 profile.
 
 | metric | AnySoftKeyboard 1.13.1059 | AOSP LatinIME 14 | FlorisBoard 0.5.2 | HeliBoard 4.2 | Kaon 0.1.39-debug |
 |---|---|---|---|---|---|
 | clean typing: right words changed | - | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
-| n1: WER before correction (taps as typed) | - | 7.02 % | 3.09 % | 7.02 % | 2.53 % |
+| n1: WER before correction (taps as typed) | - | 6.46 % | 3.09 % | 7.02 % | 2.53 % |
 | n1: committed WER | - | 2.81 % | 3.09 % | 3.09 % | 0.56 % |
 | n1: false-correction rate | - | 0.30 % | 0.00 % | 0.60 % | 0.58 % |
-| n2: WER before correction | - | 33.33 % | 30.03 % | 31.40 % | 30.85 % |
-| n2: committed WER | - | 9.64 % | 31.40 % | 5.79 % | 9.64 % |
-| n2: false-correction rate | - | 0.41 % | 1.97 % | 0.00 % | 0.80 % |
-| n3: WER before correction | - | 11.66 % | 17.18 % | 13.19 % | 8.90 % |
+| n2: WER before correction | - | - | 30.03 % | 31.13 % | 30.85 % |
+| n2: committed WER | - | - | 31.40 % | 5.79 % | 10.74 % |
+| n2: false-correction rate | - | - | 1.97 % | 0.00 % | 0.80 % |
+| n3: WER before correction | - | 12.27 % | 17.18 % | 14.11 % | 8.90 % |
 | n3: committed WER | - | 3.37 % | 17.79 % | 2.15 % | 4.91 % |
 | n3: false-correction rate | - | 0.00 % | 0.74 % | 0.00 % | 0.00 % |
-| next word in the strip (top-3, 20 sentences) | - | 0.74 % | not measurable | 13.24 % | 21.32 % |
+| next word in the strip (top-3, 20 sentences) | - | 0.74 % | not measurable | 13.24 % | 20.59 % |
 | completion in the strip after 1 letter | - | 29.37 % | not measurable | 28.57 % | 42.86 % |
 | completion in the strip after 2 letters | - | 49.00 % | not measurable | 45.00 % | 53.00 % |
 | completion in the strip after 3 letters | - | 53.62 % | not measurable | 52.17 % | 59.42 % |
-| keystroke savings (ideal user, 20 sentences) | - | 19.52 % | not measurable | 20.93 % | 41.57 % |
-| tap to text, p50 | - | 200 ms | 150 ms | 194 ms | 105 ms |
-| tap to text, p95 | - | 297 ms | 231 ms | 291 ms | 148 ms |
+| keystroke savings (ideal user, 20 sentences) | - | 19.52 % | not measurable | 21.07 % | 41.57 % |
+| tap to text, p50 | - | 153 ms | 162 ms | 189 ms | 148 ms |
+| tap to text, p95 | - | 231 ms | 247 ms | 287 ms | 217 ms |
 | letter keys found by calibration | - | 26 | 26 | 26 | 26 |
-| status | partial: the harness could not find the letter keys | complete | complete | complete | complete |
+| status | partial: the harness could not find the letter keys | partial: n2 stopped with an error | complete | complete | complete |
 
 Swipe, Kaon 0.1.39-debug: top-1 93.33 % of 60 words (complete).
 
