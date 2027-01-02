@@ -42,6 +42,12 @@ unit tests and by the emulators in CI.
   and **Choose** for each part with its size, Download or Delete. Nothing is downloaded before you tap. See
   `docs/MULTILANGUAGE.md`, "Downloads per language".
 
+### Fixed
+
+- **The keyboard's language and Android's stay in step after a quick switch to another keyboard and back.** Android could
+  reset its subtype for Kaon without hiding Kaon's window, so the keyboard picker showed the wrong language until the next
+  time the keyboard was hidden. Kaon now also looks once when an app's editor binds to it again.
+
 ## 0.1.39
 
 A lighter app and better voice typing. The keyboard is about 9.7 MB smaller than 0.1.38 on most phones, with the same

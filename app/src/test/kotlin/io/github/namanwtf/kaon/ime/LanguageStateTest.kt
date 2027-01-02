@@ -272,6 +272,30 @@ class LanguageStateTest {
     }
 
     @Test
+    fun backFromAnotherKeyboardWithoutAHiddenWindowAndroidIsStillTold() {
+        keyboard.listener!!.onLanguageSwitch() // en -> de, told to Android
+        settled()
+        told.clear()
+        // a quick switch to another keyboard and back: Android unbinds and binds the editor again, resets its subtype to one of
+        // its own choosing and never hides this keyboard's window (E2E, SubtypeFollowTest)
+        service.onUnbindInput()
+        systemHas(subtype("en_qwerty"))
+        service.onBindInput()
+        startField(InputType.TYPE_CLASS_TEXT)
+        assertEquals("de_qwertz", shown)
+        assertEquals(emptyList(), told, "not before the field has settled")
+        settled()
+        assertEquals(listOf("de_qwertz"), told)
+        assertEquals("de_qwertz", prefs.currentLayout)
+        // and once only: more fields in the same editor look no more
+        told.clear()
+        systemHas(subtype("fr_azerty"))
+        startField(InputType.TYPE_CLASS_TEXT)
+        settled()
+        assertEquals(emptyList(), told)
+    }
+
+    @Test
     fun aFreshKeyboardDrawsTheStoredLanguageAndTellsAndroidNotTheOtherWayRound() {
         // the user chose German; Android, which made the keyboard anew, still has English
         prefs.currentLayout = "de_qwertz"

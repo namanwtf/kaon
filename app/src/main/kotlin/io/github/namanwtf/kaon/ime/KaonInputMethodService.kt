@@ -1272,6 +1272,24 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         return autofill.onResponse(response)
     }
 
+    /**
+     * The editor's app let go of the keyboard, or another keyboard was selected: Android does that without hiding the keyboard's
+     * window when the switch is quick (E2E, back from another keyboard with Android's subtype reset and nothing told). The next
+     * field shown checks Android's subtype once, as after a hidden window ([subtypeCheck]).
+     */
+    override fun onUnbindInput() {
+        super.onUnbindInput()
+        subtypeCheckDue = true
+        InputViewEvents.state { "input unbound" }
+    }
+
+    /** A new app's editor (or this keyboard selected again) binds to the keyboard: as [onUnbindInput]. */
+    override fun onBindInput() {
+        super.onBindInput()
+        subtypeCheckDue = true
+        InputViewEvents.state { "input bound" }
+    }
+
     override fun onWindowHidden() {
         InputViewEvents.note("window hidden", started = false)
         subtypeCheckDue = true // another keyboard may be used next, and Android may pick a subtype of its own for this one

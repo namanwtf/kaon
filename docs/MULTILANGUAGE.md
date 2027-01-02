@@ -968,7 +968,7 @@ Languages and layouts, `currentLayout`). The two are kept in step, and Kaon's ch
   not the language on the keyboard, tells Android. A subtype change Android passes on in that half second is taken as
   always, and then nothing is told. Telling Android a subtype of Kaon also selects Kaon, so nothing is told once another
   keyboard has been selected meanwhile (`Settings.Secure.DEFAULT_INPUT_METHOD`), nor while Kaon hands the lock screen to
-  another keyboard before the first unlock ("Work before first unlock" off). One look per showing of the keyboard, one delayed message and no timer kept; nothing is
+  another keyboard before the first unlock ("Work before first unlock" off). After 0.1.39 the look is also due when an app's editor binds to Kaon again (`onBindInput`, `onUnbindInput`): a quick switch to another keyboard and back can reset Android's subtype without ever hiding Kaon's window. One look per showing of the keyboard or per binding, one delayed message and no timer kept; nothing is
   stored, so it is the same before the first unlock and in the offline edition. No setting: the keyboard draws the same
   language as 0.1.38 in every case, only Android's tick follows it.
 
