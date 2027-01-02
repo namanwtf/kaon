@@ -14,13 +14,21 @@ data class HurriedCorrection(
     val minScore: Float = 2.2f,
     /** The least frequent word (Zipf) it may give: as "Catch slips" (a rarer one is too often a right word: "use npm" is no "bpm", "the dojo" no "soho"). */
     val minZipf: Float = 3.4f,
+    /**
+     * A word that is no word needs at least this many letters: a short word of a language that is not enabled is a key or two
+     * from a word as often as a slip is ("ein" is no "win", "das" no "dad").
+     */
+    val minLength: Int = 4,
+    /** A word of fewer letters than this may have only one letter changed ("vous" is no "boys"). */
+    val oneSlipUnder: Int = 6,
     /** The lead over the next candidate (score points) it needs. */
     val margin: Float = 0.3f,
     /**
-     * Each letter it changes must have been tapped at a spatial cost of at most this: with the default spread, at least a tenth
+     * Each letter it changes must have been tapped at a spatial cost of at most this: with the default spread, nearly a quarter
      * of the way from the middle of its key towards the key it becomes (a tap in the middle of the key next door costs 0.57).
+     * Looser, words of a language that is not enabled change more often ("nuit" into "unit").
      */
-    val tapMax: Float = 0.45f,
+    val tapMax: Float = 0.3f,
     /**
      * In a language that writes its nouns with a capital ([NOUN_LANGUAGES]), a capitalised word inside a sentence is a noun
      * more often than a name: it may be corrected there, with [nounMinScore].

@@ -121,6 +121,8 @@ class NoiseBench {
             nouns = p["h.nouns"]?.let { it > 0f } ?: h.nouns,
             nounMinScore = p["h.nounscore"] ?: h.nounMinScore,
             nounTapMax = p["h.nountap"] ?: h.nounTapMax,
+            minLength = p["h.len"]?.toInt() ?: h.minLength,
+            oneSlipUnder = p["h.one"]?.toInt() ?: h.oneSlipUnder,
             capitalisedAtStart = p["h.start"]?.let { it > 0f } ?: h.capitalisedAtStart,
             nounPairUnder = p["h.nounpair"] ?: h.nounPairUnder,
             realWords = p["h.real"]?.let { it > 0f } ?: h.realWords,

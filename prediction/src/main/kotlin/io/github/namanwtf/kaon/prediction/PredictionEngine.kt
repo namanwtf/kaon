@@ -1783,7 +1783,10 @@ class PredictionEngine(
             tapMax = h.nounTapMax
             noun = true
         } else if (style == CaseStyle.CAPITALISED && !h.capitalisedAtStart) return null
+        if (n < h.minLength) return null
         if (hurriedSupport(best.word, typedKey, taps, tapOffset, tapMax).isNaN()) return null
+        // two slips in a short word are rare; a short word of another language one or two keys from a word is not ("vous": "boys")
+        if (n < h.oneSlipUnder && changedLetters(best.word, typedKey) > 1) return null
         if (best.zipf() < h.minZipf || best.score < minScore) return null
         // a name, as often as a noun: below [HurriedCorrection.nounPairUnder] only a noun the pairs know after the word before
         if (noun && best.score < h.nounPairUnder && !knownPair(prevKey, best.word)) return null
@@ -1817,6 +1820,13 @@ class PredictionEngine(
         val second = ranked.getOrNull(1)?.score ?: -Float.MAX_VALUE
         if (best.score - second < h.margin) return null
         return best
+    }
+
+    /** How many letters [word] has that [typedKey] has not, place by place (the same length). */
+    private fun changedLetters(word: String, typedKey: String): Int {
+        var c = 0
+        for (j in typedKey.indices) if (j < word.length && word[j] != typedKey[j]) c++
+        return c
     }
 
     /** [tapSupport] with [HurriedCorrection.tapMax]: the summed spatial cost of the changed letters, or NaN. */
